@@ -1,0 +1,97 @@
+// LeetCode 837 · 新 21 点 / New 21 Game · Medium
+// 11_动态规划 / 10_概率与期望 · 全局 #509
+// https://leetcode.cn/problems/new-21-game/
+// 记忆化搜索、动态规划、动态规划 (自顶向下)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0837.New%2021%20Game/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/new-21-game.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 记忆化搜索
+// 从 $0$ 开始每次均匀加 $[1,maxPts]$，达到 $k$ 停止，求点数不超过 $n$ 的概率。 $k,n≤ 10^4$，按每次抽牌展开博弈树不可行，应对「当前点数」做记忆化。 $dfs(i)$ 为已有 $i$ 点时的成功概率。 $i≥ k$ 时停止并按是否 $≤ n$ 返回； $i=k-1$ 可闭式算出。其余用相邻状态的差分把转移从 $O(maxPts)$ 降到 $O(1)$。 我们设计一个函数 $dfs(i)$，表示当前分数为 $i$ 时，到最终停止抽取数字时，分数不超过 $n$ 的概率。那么答案就是 $dfs(0)$。
+// 以上方法的时间复杂度为 O(k maxPts)，会超出时间限制，我们需要优化一下。 时间复杂度 O(k + maxPts)，空间复杂度 O(k + maxPts)。其中 k 为最大分数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0837.New%2021%20Game/README.md
+namespace method1 {
+class Solution {
+public:
+    double new21Game(int n, int k, int maxPts) {
+        vector<double> f(k);
+        auto dfs = [&](this auto&& dfs, int i) -> double {
+            if (i >= k) {
+                return i <= n ? 1 : 0;
+            }
+            if (i == k - 1) {
+                return min(n - k + 1, maxPts) * 1.0 / maxPts;
+            }
+            if (f[i]) {
+                return f[i];
+            }
+            return f[i] = dfs(i + 1) + (dfs(i + 1) - dfs(i + maxPts + 1)) / maxPts;
+        };
+        return dfs(0);
+    }
+};
+}
+
+// 解法 2 · 动态规划
+// 方法一已经从高分往低分填好这张表。同一转移是： $f[i]$ 由 $f[i+1]$ 与窗口右端 $f[i+maxPts+1]$ 推出。 $[k,min(n,k+maxPts))$ 的终止态为 $1$，其余为 $0$。答案为 $f[0]$，时间仍是线性的。 方法一已经按上述转移填表。下面直接写出同一组递推。 定义 $f[i]$ 表示当前分数为 $i$ 时，到最终停止抽取数字时，分数不超过 $n$ 的概率。那么答案就是 $f[0]$。 当 $k ≤ i ≤ min(n, k + maxPts - 1)$ 时，有 $f[i] = 1$。 当 $i = k - 1$ 时，有 $f[i] = min(n-k+1, maxPts) / maxPts$。 当 $i \lt k - 1$ 时，有 $f[i] = f[i + 1] + (f[i + 1] - f[i + maxPts + 1]) / maxPts$。
+// 时间复杂度 O(k + maxPts)，空间复杂度 O(k + maxPts)。其中 k 为最大分数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0837.New%2021%20Game/README.md
+namespace method2 {
+class Solution {
+public:
+    double new21Game(int n, int k, int maxPts) {
+        if (k == 0) {
+            return 1.0;
+        }
+        double f[k + maxPts];
+        memset(f, 0, sizeof(f));
+        for (int i = k; i < min(n + 1, k + maxPts); ++i) {
+            f[i] = 1;
+        }
+        f[k - 1] = min(n - k + 1, maxPts) * 1.0 / maxPts;
+        for (int i = k - 2; i >= 0; --i) {
+            f[i] = f[i + 1] + (f[i + 1] - f[i + maxPts + 1]) / maxPts;
+        }
+        return f[0];
+    }
+};
+}
+
+// 解法 3 · 动态规划 (自顶向下)
+// This problem asks for the probability of ending with a score between `k` and `n` (inclusive). Alice draws cards with values 1 to `maxPts` with equal probability until her score reaches `k` or more. We can think recursively: from a given score, what is the probability of eventually ending at or below `n`? If our score is already >= `k`, we stop drawing. The outcome is successful (probability `1`) if `score <= n`, and failed …
+// 时间: O(k * m) 空间: O(k)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/new-21-game.md
+namespace method3 {
+class Solution {
+private:
+    vector<double> dp;
+
+public:
+    double new21Game(int n, int k, int maxPts) {
+        dp.resize(k, -1.0);
+        return dfs(0, n, k, maxPts);
+    }
+
+private:
+    double dfs(int score, int n, int k, int maxPts) {
+        if (score >= k) {
+            return score <= n ? 1.0 : 0.0;
+        }
+        if (dp[score] != -1.0) {
+            return dp[score];
+        }
+
+        double prob = 0;
+        for (int i = 1; i <= maxPts; i++) {
+            prob += dfs(score + i, n, k, maxPts);
+        }
+
+        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        dp[score] = prob / maxPts;
+        return dp[score];
+    }
+};
+}
+
+using Solution = method1::Solution;

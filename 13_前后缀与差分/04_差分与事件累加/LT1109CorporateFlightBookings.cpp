@@ -1,0 +1,83 @@
+// LeetCode 1109 · 航班预订统计 / Corporate Flight Bookings · Medium
+// 13_前后缀与差分 / 04_差分与事件累加 · 全局 #908
+// https://leetcode.cn/problems/corporate-flight-bookings/
+// 差分数组、树状数组 + 差分思想
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1109.Corporate%20Flight%20Bookings/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 差分数组
+// 每次预订给闭区间 $[first,last]$ 加上同一增量。若对区间内每个航班逐格修改，总时间与区间长度之和成正比，最坏达 $O(nm)$。 差分数组在左端点 $+seats$、在 $last+1$ 处 $-seats$，把一次区间更新降为两次单点操作；最后对差分数组求前缀和，即还原每个航班的座位数。 我们注意到，每一次预订都是在某个区间 `[first, last]` 内的所有航班上预订了 $seats$ 个座位。因此，我们可以利用差分数组的思想，对于每一次预订，将 $first$ 位置的数加上 $seats$，将 `last + 1` 位置的数减去 $seats$。最后，对差分数组求前缀和，即可得到每个航班预定的座位总数。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为航班数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1109.Corporate%20Flight%20Bookings/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<int> corpFlightBookings(vector<vector<int>>& bookings, int n) {
+        vector<int> ans(n);
+        for (auto& e : bookings) {
+            int first = e[0], last = e[1], seats = e[2];
+            ans[first - 1] += seats;
+            if (last < n) {
+                ans[last] -= seats;
+            }
+        }
+        for (int i = 1; i < n; ++i) {
+            ans[i] += ans[i - 1];
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 树状数组 + 差分思想
+// 方法一的差分数组依赖最后一次整体前缀和，适合离线出答案。树状数组把「单点加、前缀查」均做到 $O(log n)$：对 $first$ 加、 $last+1$ 减后，查询位置 $i$ 的前缀和即航班 $i$ 的座位数。本题无需在线查询，渐近略慢，作为区间更新的另一种实现。 我们也可以利用树状数组，结合差分的思想，来实现上述操作。我们可以将每一次预订看作是在某个区间 `[first, last]` 内的所有航班上预订了 `seats` 个座位。因此，我们可以对每一次预订，对树状数组的 $first$ 位置加上 `seats`，对树状数组的 `last + 1` 位置减去 `seats`。最后，对树状数组每个位置求前缀和，即可得到每个航班预定的座位总数。 以下是树状数组的基本介绍： 树状数组，也称作“二叉索引树”（Binary Indexed Tree）或 Fenwick 树。
+// 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为航班数。 这两个操作的时间复杂度均为 O(log n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1109.Corporate%20Flight%20Bookings/README.md
+namespace method2 {
+class BinaryIndexedTree {
+public:
+    BinaryIndexedTree(int _n)
+        : n(_n)
+        , c(_n + 1) {}
+
+    void update(int x, int delta) {
+        while (x <= n) {
+            c[x] += delta;
+            x += x & -x;
+        }
+    }
+
+    int query(int x) {
+        int s = 0;
+        while (x) {
+            s += c[x];
+            x -= x & -x;
+        }
+        return s;
+    }
+
+private:
+    int n;
+    vector<int> c;
+};
+
+class Solution {
+public:
+    vector<int> corpFlightBookings(vector<vector<int>>& bookings, int n) {
+        BinaryIndexedTree* tree = new BinaryIndexedTree(n);
+        for (auto& e : bookings) {
+            int first = e[0], last = e[1], seats = e[2];
+            tree->update(first, seats);
+            tree->update(last + 1, -seats);
+        }
+        vector<int> ans(n);
+        for (int i = 0; i < n; ++i) {
+            ans[i] = tree->query(i + 1);
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

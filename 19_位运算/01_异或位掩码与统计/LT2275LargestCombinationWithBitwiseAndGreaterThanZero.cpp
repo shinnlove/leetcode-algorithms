@@ -1,0 +1,32 @@
+// LeetCode 2275 · 按位与结果大于零的最长组合 / Largest Combination With Bitwise AND Greater Than Zero · Medium
+// 19_位运算 / 01_异或位掩码与统计 · 全局 #1779
+// https://leetcode.cn/problems/largest-combination-with-bitwise-and-greater-than-zero/
+// 位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2275.Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 位运算
+// 子集的按位与大于 $0$，当且仅当存在某一比特在子集中全为 $1$。要子集尽量大，等价于某一比特上 $1$ 的个数的最大值。 $n ≤ 10^5$，枚举子集不可行。 对每一位 $i$，统计 $x>>i\&1$ 的个数，取最大。位数由最大值决定，不超过 $24$。
+// 时间复杂度 O(n log M)，空间复杂度 O(1)。其中 n 和 M 分别是数组 candidates 的长度和数组中的最大值。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2275.Largest%20Combination%20With%20Bitwise%20AND%20Greater%20Than%20Zero/README.md
+namespace method1 {
+class Solution {
+public:
+    int largestCombination(vector<int>& candidates) {
+        int mx = *max_element(candidates.begin(), candidates.end());
+        int m = 32 - __builtin_clz(mx);
+        int ans = 0;
+        for (int i = 0; i < m; ++i) {
+            int cnt = 0;
+            for (int x : candidates) {
+                cnt += x >> i & 1;
+            }
+            ans = max(ans, cnt);
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

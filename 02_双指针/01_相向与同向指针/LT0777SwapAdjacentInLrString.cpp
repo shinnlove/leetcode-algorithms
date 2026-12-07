@@ -1,0 +1,79 @@
+// LeetCode 777 · 在 LR 字符串中交换相邻字符 / Swap Adjacent in LR String · Medium
+// 02_双指针 / 01_相向与同向指针 · 全局 #1640
+// https://leetcode.cn/problems/swap-adjacent-in-lr-string/
+// 双指针、逐项迭代
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0777.Swap%20Adjacent%20in%20LR%20String/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/777.%20Swap%20Adjacent%20in%20LR%20String
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 双指针
+// `XL`→`LX`、`RX`→`XR` 相当于 `L` 左移、`R` 右移，且二者不能穿过对方。 $n≤ 10^4$，去掉 `X` 后字母序列必须相同。 对齐非 `X` 字符后，每个 `L` 在 $start$ 中的下标不能小于目标（不能右移），每个 `R` 不能大于目标（不能左移）。 双指针跳过 `X` 后逐对检验。
+// 时间复杂度 O(n)。其中 n 表示字符串 start 或 end 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0777.Swap%20Adjacent%20in%20LR%20String/README.md
+namespace method1 {
+class Solution {
+public:
+    bool canTransform(string start, string end) {
+        int n = start.size();
+        int i = 0, j = 0;
+        while (true) {
+            while (i < n && start[i] == 'X') ++i;
+            while (j < n && end[j] == 'X') ++j;
+            if (i == n && j == n) return true;
+            if (i == n || j == n || start[i] != end[j]) return false;
+            if (start[i] == 'L' && i < j) return false;
+            if (start[i] == 'R' && i > j) return false;
+            ++i;
+            ++j;
+        }
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return t` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/777.%20Swap%20Adjacent%20in%20LR%20String
+namespace method2 {
+class Solution {
+ public:
+  bool canTransform(string start, string end) {
+    if (removeX(start) != removeX(end))
+      return false;
+
+    int i = 0;  // start's index
+    int j = 0;  // end's index
+
+    while (i < start.length() && j < end.length()) {
+      while (i < start.length() && start[i] == 'X')
+        ++i;
+      while (j < end.length() && end[j] == 'X')
+        ++j;
+      if (i == start.length() && j == end.length())
+        return true;
+      if (i == start.length() || j == end.length())
+        return false;
+      // L can only move to left.
+      if (start[i] == 'L' && i < j)
+        return false;
+      // R can only move to right.
+      if (start[i] == 'R' && i > j)
+        return false;
+      ++i;
+      ++j;
+    }
+
+    return true;
+  }
+
+ private:
+  string removeX(const string& s) {
+    string t = s;
+    std::erase(t, 'X');
+    return t;
+  }
+};
+}
+
+using Solution = method1::Solution;

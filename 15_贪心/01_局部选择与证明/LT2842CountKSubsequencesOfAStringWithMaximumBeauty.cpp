@@ -1,0 +1,185 @@
+// LeetCode 2842 · 统计一个字符串的 k 子序列美丽值最大的数目 / Count K-Subsequences of a String With Maximum Beauty · Hard
+// 15_贪心 / 01_局部选择与证明 · 全局 #1921
+// https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/
+// 贪心 + 组合数学
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2842.Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心 + 组合数学
+// 美丽值是子序列中各字符频次之和，且字符须互异。应优先选用频次最高的若干字符。将频次降序排列，严格大于第 $k$ 大频次的字符必须全选；并列在阈值上的字符用组合数从中选满剩余名额，再乘以该频次的幂。
+// 时间复杂度 O(n)，空间复杂度 O(／\Sigma／)。其中 n 是字符串的长度，而 \Sigma 是字符集。本题中字符集为小写字母，因此 ／\Sigma／ = 26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2842.Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty/README.md
+namespace method1 {
+class Solution {
+public:
+    int countKSubsequencesWithMaxBeauty(string s, int k) {
+        int f[26]{};
+        int cnt = 0;
+        for (char& c : s) {
+            if (++f[c - 'a'] == 1) {
+                ++cnt;
+            }
+        }
+        if (cnt < k) {
+            return 0;
+        }
+        vector<int> vs(cnt);
+        for (int i = 0, j = 0; i < 26; ++i) {
+            if (f[i]) {
+                vs[j++] = f[i];
+            }
+        }
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(vs.rbegin(), vs.rend());
+        const int mod = 1e9 + 7;
+        long long ans = 1;
+        int val = vs[k - 1];
+        int x = 0;
+        for (int v : vs) {
+            x += v == val;
+        }
+        for (int v : vs) {
+            if (v == val) {
+                break;
+            }
+            --k;
+            ans = ans * v % mod;
+        }
+        int c[x + 1][x + 1];
+        memset(c, 0, sizeof(c));
+        for (int i = 0; i <= x; ++i) {
+            c[i][0] = 1;
+            for (int j = 1; j <= i; ++j) {
+                c[i][j] = (c[i - 1][j] + c[i - 1][j - 1]) % mod;
+            }
+        }
+        auto qpow = [&](long long a, int n) {
+            long long ans = 1;
+            for (; n; n >>= 1) {
+                if (n & 1) {
+                    ans = ans * a % mod;
+                }
+                a = a * a % mod;
+            }
+            return ans;
+        };
+        ans = (ans * c[x][k] % mod) * qpow(val, k) % mod;
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 排序、哈希计数
+// 思考：$k=1$ 要怎么做？ 从出现次数最多的字符中选一个字母。 思考：$k=2$ 要怎么做？ 从出现次数最多的开始选，如果有多个出现次数最多的呢？ 例如 $s=aaaabbbbcccc,\ k=2$，那么需要从 $3$ 种字母中选 $k$ 种，每种都有 $4$ 个字符可以选（题目说相同字符组成的子序列也算不同的），所以方案数为 $$ 4^k · C_3^k $$ 统计每个字符出现次数的个数，然后从大到小遍历次数 $c$ 及其个数 $num$。 - 如果 $num<k$，那么这 $c$ 种字符每种选一个，方案数为 $c^{num}$，然后将 $k$ 减去 $num$。 - 如果 $num≥ k$，根据上面的讨论，方案数为 $c^k· C_{num}^k$。 所有方案数相乘即为答案。 如果 $k$ 太大（循环中没有出现 $num≥ k$），那么不存在合法子序列，返回 $0$。 有关模运算的小知识见文末的讲解。
+// 时间复杂度：O(n)，其中 n 为 s 的长度。时间主要用在遍历字符串 s 上了。 空间复杂度：O(／\Sigma／)。其中 ／\Sigma／ 为字符集合的大小，本题中字符均为小写字母，所以 ／\Sigma／=26。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/112/d/README.md
+namespace method2 {
+class Solution {
+    const long long MOD = 1e9 + 7;
+
+    long long pow(long long x, int n) {
+        long long res = 1;
+        for (; n; n /= 2) {
+            if (n % 2) res = res * x % MOD;
+            x = x * x % MOD;
+        }
+        return res;
+    }
+
+    // 适用于 n 和 k 都比较小的场景（本题至多 26）
+    long long comb(long long n, int k) {
+        auto res = n;
+        for (int i = 2; i <= k; i++)
+            res = res * --n / i; // n,n-1,n-2,... 中的前 i 个数至少有一个因子 i
+        return res % MOD;
+    }
+
+public:
+    int countKSubsequencesWithMaxBeauty(string s, int k) {
+        int cnt[26]{};
+        for (char c: s)
+            cnt[c - 'a']++;
+        map<int, int> cc;
+        for (int c: cnt)
+            if (c) cc[-c]++; // -c 方便从大到小遍历
+
+        long long ans = 1;
+        for (auto [c, num]: cc) {
+            if (num >= k)
+                return ans * pow(-c, k) % MOD * comb(num, k) % MOD;
+            ans = ans * pow(-c, num) % MOD;
+            k -= num;
+        }
+        return 0; // k 太大，无法选 k 个不一样的字符
+    }
+};
+}
+
+// 解法 3 · 散列表、递归调用实现
+// 代码使用散列表、递归调用。与首解相比，省去字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2842.%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty%20Solved
+namespace method3 {
+class Solution {
+ public:
+  int countKSubsequencesWithMaxBeauty(string s, int k) {
+    unordered_map<char, int> count;
+    for (const char c : s)
+      ++count[c];
+    if (count.size() < k)
+      return 0;
+
+    long ans = 1;
+
+    for (const auto& [fc, numOfChars] : getFreqCountPairs(count)) {
+      if (numOfChars >= k) {
+        ans *= nCk(numOfChars, k);
+        ans %= kMod;
+        return ans * modPow(fc, k) % kMod;
+      }
+      ans *= modPow(fc, numOfChars);
+      ans %= kMod;
+      k -= numOfChars;
+    }
+
+    return ans;
+  }
+
+ private:
+  static constexpr int kMod = 1'000'000'007;
+
+  vector<pair<int, int>> getFreqCountPairs(
+      const unordered_map<char, int>& count) {
+    unordered_map<int, int> freqCount;
+    for (const auto& [_, value] : count)
+      ++freqCount[value];
+    vector<pair<int, int>> freqCountPairs;
+    for (const auto& [fc, numOfChars] : freqCount)
+      freqCountPairs.emplace_back(fc, numOfChars);
+    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    ranges::sort(freqCountPairs, ranges::greater{},
+                 [](const pair<int, int>& freqCountPair) {
+      return freqCountPair.first;
+    });
+    return freqCountPairs;
+  }
+
+  long nCk(int n, int k) {
+    long res = 1;
+    for (int i = 1; i <= k; ++i)
+      res = res * (n - i + 1) / i;
+    return res;
+  }
+
+  long modPow(long x, long n) {
+    if (n == 0)
+      return 1;
+    if (n % 2 == 1)
+      return x * modPow(x % kMod, (n - 1)) % kMod;
+    return modPow(x * x % kMod, (n / 2)) % kMod;
+  }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,119 @@
+# LeetCode 947 · 移除最多的同行或同列石头 / Most Stones Removed with Same Row or Column · Medium
+# 07_图与网格搜索 / 04_连通性与并查集 · 全局 #516
+# https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
+# 并查集、并查集（优化）、状态遍历
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0947.Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column/README.md
+# https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/112/c/947.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 并查集
+# 同行或同列的石头可互相到达，一个连通块最后只能留一块，故答案为 $n$ 减去连通块数。两两检查是否同行同列并入并查集，成功合并的次数即为可移除数。 我们可以用并查集维护石头之间的关系。如果两块石头在同一行或同一列，我们就认为它们之间有关系，可以通过并查集将它们连接起来。最后，我们统计并查集中有多少个连通分量，这个数值就是可以剩余的石头的数量，那么总共可以移除的石头数量就是石头总数减去剩余的石头数量。我们也可以在合并的时候，记录成功合并的次数，这个次数就是可以移除的石头的数量。
+# 时间复杂度 O(n^2 α(n))，空间复杂度 O(n)。其中 n 为石头的数量。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0947.Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column/README.md
+class UnionFindV1:
+    def __init__(self, n):
+        self.p = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        if self.p[x] != x:
+            self.p[x] = self.find(self.p[x])
+        return self.p[x]
+
+    def union(self, a, b):
+        pa, pb = self.find(a), self.find(b)
+        if pa == pb:
+            return False
+        if self.size[pa] > self.size[pb]:
+            self.p[pb] = pa
+            self.size[pa] += self.size[pb]
+        else:
+            self.p[pa] = pb
+            self.size[pb] += self.size[pa]
+        return True
+
+
+class SolutionV1:
+    def removeStones(self, stones: list[list[int]]) -> int:
+        uf = UnionFindV1(len(stones))
+        ans = 0
+        for i, (x1, y1) in enumerate(stones):
+            for j, (x2, y2) in enumerate(stones[:i]):
+                if x1 == x2 or y1 == y2:
+                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
+                    ans += uf.union(i, j)
+        return ans
+
+# 解法 2 · 并查集（优化）
+# 方法一对石头两两连边，为平方级。行与列本身可作为并查集元素：把列加上偏移后与行合并，同一行或同一列自动连通。剩余块数等于不同行根的个数。 我们可以将石头的纵坐标加上一个偏移量，这样就可以将横坐标和纵坐标统一起来，然后用并查集维护横坐标和纵坐标之间的关系。 我们遍历每一块石头，将横坐标与纵坐标进行合并。 最后，我们再遍历所有石头，将每块石头的横坐标的根节点放到一个集合中，那么这个集合的数量就是可以剩余的石头的数量，总共可以移除的石头数量就是石头总数减去剩余的石头数量。
+# 时间复杂度 O(n α(m))，空间复杂度 O(m)。其中 n 和 m 分别为石头的数量和横纵坐标的最大值。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0947.Most%20Stones%20Removed%20with%20Same%20Row%20or%20Column/README.md
+class UnionFindV2:
+    def __init__(self, n):
+        self.p = list(range(n))
+        self.size = [1] * n
+
+    def find(self, x):
+        if self.p[x] != x:
+            self.p[x] = self.find(self.p[x])
+        return self.p[x]
+
+    def union(self, a, b):
+        pa, pb = self.find(a), self.find(b)
+        if pa == pb:
+            return False
+        if self.size[pa] > self.size[pb]:
+            self.p[pb] = pa
+            self.size[pa] += self.size[pb]
+        else:
+            self.p[pa] = pb
+            self.size[pb] += self.size[pa]
+        return True
+
+
+class SolutionV2:
+    def removeStones(self, stones: list[list[int]]) -> int:
+        m = 10001
+        uf = UnionFindV2(m << 1)
+        for x, y in stones:
+            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
+            uf.union(x, y + m)
+        return len(stones) - len({uf.find(x) for x, _ in stones})
+
+# 解法 3 · 逐项维护状态
+# 如果一对点（石头），横坐标相同或者纵坐标相同，那么在这两个点之间连一条边，可以得到一个无向图。 这个图的大小为 $k$ 的连通块，可以移除其中 $k-1$ 块石头。移除后，剩下的 $1$ 块石头由于没有同行或同列的其他石头，所以不能移除。 每个连通块都剩下 $1$ 块石头，所以最终剩下「图的连通块个数」块石头。 移除的石头个数，就是 $n$ 减去图的连通块个数。 如果 $O(n^2)$ 枚举所有点对，连边，就太慢了。 对于 $x$ 相同的点，我们可以把这些点都连到同一个代表（或者说中介）上。对于 $y$ 相同的点，同理，把这些点都连到同一个代表（或者说中介）上。 如果两个点可以通过中介互相到达，那么这两个点属于同一个连通块。 这样只需要连 $2n$ 条边，大大地提高了效率。 进一步地，直接把中介 $x$ 和中介 $y$ 相连，这样只需要连 $n$ 条边。
+# 时间复杂度：O(nlog n)，其中 n 是 stones 的长度。并查集我只写了路径压缩，单次操作的均摊复杂度是 O(log n)。 空间复杂度：O(n)。
+# 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/112/c/947.md
+class SolutionV3:
+    def removeStones(self, stones: List[List[int]]) -> int:
+        # 哈希表并查集
+        fa = {}
+
+        def find(x: int) -> int:
+            if x not in fa:
+                return x
+            if fa[x] != x:
+                fa[x] = find(fa[x])
+            return fa[x]
+
+        OFFSET = 10001
+        for x, y in stones:
+            fa[find(x)] = find(y + OFFSET)
+
+        # 记录不同的代表元
+        st = {find(p[0]) for p in stones}
+
+        return len(stones) - len(st)
+
+Solution = SolutionV1

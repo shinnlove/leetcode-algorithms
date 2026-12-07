@@ -1,0 +1,101 @@
+// LeetCode 859 · 亲密字符串 / Buddy Strings · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #698
+// https://leetcode.cn/problems/buddy-strings/
+// 字符统计、哈希集合
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0859.Buddy%20Strings/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/859.%20Buddy%20Strings
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 字符统计
+// 恰好交换 $s$ 中两个字符后等于 $goal$。长度不同或字母计数不同则不可能。 $n≤ 2· 10^4$，一次扫描数出不同位置即可。 不同位置恰为 $2$ 时，交换这两处即可（计数已保证字母可对齐）。完全相同则需要某个字母出现至少两次，才能做一次无效果交换。 首先，先理解亲密字符串的意思： - 若两个字符串的长度或字符出现的频数不等，一定不是亲密字符串； - 若两个字符串对应位置不相等的字符数量为 2，或者数量为 0 并且字符串存在两个相同字符，则是亲密字符串。 因此，我们先判断两个字符串长度，若不等，直接返回 `false`。 接着，统计两个字符串的字符频数，记为 `cnt1` 和 `cnt2`，若 `cnt1` 不等于 `cnt2`，直接返回 `false`。 然后枚举两个字符串，统计对应位置不相等的字符数量，若为 2，则返回 `true`；若为 0，且字符串存在两个相同字符，则返回 `true`。
+// 时间复杂度 O(n)，空间复杂度 O(C)。其中 n 是字符串 s 或 goal 的长度；而 C 为字符集大小。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0859.Buddy%20Strings/README.md
+namespace method1 {
+class Solution {
+public:
+    bool buddyStrings(string s, string goal) {
+        int m = s.size(), n = goal.size();
+        if (m != n) return false;
+        int diff = 0;
+        vector<int> cnt1(26);
+        vector<int> cnt2(26);
+        for (int i = 0; i < n; ++i) {
+            ++cnt1[s[i] - 'a'];
+            ++cnt2[goal[i] - 'a'];
+            if (s[i] != goal[i]) ++diff;
+        }
+        bool f = false;
+        for (int i = 0; i < 26; ++i) {
+            if (cnt1[i] != cnt2[i]) return false;
+            if (cnt1[i] > 1) f = true;
+        }
+        return diff == 2 || (diff == 0 && f);
+    }
+};
+}
+
+// 解法 2 · 哈希集合
+// 完整实现位于本题的 C++ 文件。返回处 `return ranges::any_of(count, [](int freq) { return freq > 1; })` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/859.%20Buddy%20Strings
+namespace method2 {
+class Solution {
+ public:
+  bool buddyStrings(string s, string goal) {
+    if (s.length() != goal.length())
+      return false;
+    if (s == goal && hasDuplicateLetters(s))
+      return true;
+
+    vector<int> diffIndices;
+
+    for (int i = 0; i < s.length(); ++i)
+      if (s[i] != goal[i])
+        diffIndices.push_back(i);
+
+    return diffIndices.size() == 2 &&
+           s[diffIndices[0]] == goal[diffIndices[1]] &&
+           s[diffIndices[1]] == goal[diffIndices[0]];
+  }
+
+ private:
+  bool hasDuplicateLetters(const string& s) {
+    vector<int> count(26);
+    for (const char c : s)
+      ++count[c - 'a'];
+    return ranges::any_of(count, [](int freq) { return freq > 1; });
+  }
+};
+}
+
+// 解法 3 · 哈希集合实现
+// 代码使用哈希集合。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 时间 O(n)，空间 O(1)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/buddy-strings.cpp
+namespace method3 {
+// Time:  O(n)
+// Space: O(1)
+
+class Solution {
+public:
+    bool buddyStrings(string A, string B) {
+        if (A.length() != B.length()) {
+            return false;
+        }
+        vector<int> diff;
+        for (int i = 0; i < A.length(); ++i) {
+            if (A[i] != B[i]) {
+                diff.emplace_back(i);
+                if (diff.size() > 2) {
+                    return false;
+                }
+            }
+        }
+        return (diff.empty() && unordered_set<char>(A.begin(), A.end()).size() < A.size()) ||
+               (diff.size() == 2 && A[diff[0]] == B[diff[1]] && A[diff[1]] == B[diff[0]]);
+    }
+};
+}
+
+using Solution = method1::Solution;

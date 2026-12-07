@@ -1,0 +1,174 @@
+# LeetCode 3161 · 物块放置查询 / Block Placement Queries · Hard
+# 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #559
+# https://leetcode.cn/problems/block-placement-queries/
+# 树状数组 + 有序集合、倒序回答询问+并查集+树状数组
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3161.Block%20Placement%20Queries/README.md
+# https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/131/d/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+from sortedcontainers import SortedList, SortedDict, SortedSet
+
+# 解法 1 · 树状数组 + 有序集合
+# 障碍只增不减，询问某前缀内能否放下长 $sz$ 的块。在线对每个询问扫空隙是 $O(q^2)$。 倒序处理可把「插入障碍」变成「删除障碍」，删除只会使空隙变大。树状数组维护「以某坐标为右端的空隙」的前缀最大值。 先把全部障碍（加哨兵）放进有序集合并写入空隙，再倒序：询问时看 $x$ 左侧最大空隙与尾巴 $x-pre$；删除时把后继空隙更新为 $nxt-pre$。答案再反转回原序。 障碍物只会增加，因此可以离线倒序处理询问，将「加入障碍物」转化为「删除障碍物」。删除后相邻空隙只会变大，而树状数组可以高效维护前缀最大值。 我们先将所有障碍物放入有序集合，并在两端加入哨兵 $0$ 和 $m+1$（ $m$ 为出现过的最大坐标）。对每一对相邻障碍物 $x_1, x_2$，在树状数组的 $x_2$ 位置更新空隙长度 $x_2 - x_1$。 然后倒序遍历询问： - 类型 $2$：找到不超过 $x$ 的最后一个障碍物 $pre$。
+# 时间复杂度 O(q log m)，空间复杂度 O(m)。其中 q 是询问数， m 是坐标的最大值。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3161.Block%20Placement%20Queries/README.md
+class BinaryIndexedTreeV1:
+    def __init__(self, n: int):
+        self.n = n
+        self.c = [0] * (n + 1)
+
+    def update(self, x: int, v: int):
+        while x <= self.n:
+            self.c[x] = max(self.c[x], v)
+            x += x & -x
+
+    def query(self, x: int) -> int:
+        mx = 0
+        while x:
+            mx = max(mx, self.c[x])
+            x -= x & -x
+        return mx
+
+
+class SolutionV1:
+    def getResults(self, queries: list[list[int]]) -> list[bool]:
+        m = max(q[1] for q in queries)
+        sl = SortedList([0, m + 1])
+        for q in queries:
+            if q[0] == 1:
+                sl.add(q[1])
+        tree = BinaryIndexedTreeV1(m + 1)
+        for x1, x2 in pairwise(sl):
+            tree.update(x2, x2 - x1)
+        ans = []
+        for q in reversed(queries):
+            x = q[1]
+            if q[0] == 1:
+                i = sl.index(x)
+                tree.update(sl[i + 1], sl[i + 1] - sl[i - 1])
+                sl.remove(x)
+            else:
+                # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
+                i = sl.bisect_right(x)
+                pre = sl[i - 1]
+                ans.append(tree.query(pre) >= q[2] or x - pre >= q[2])
+        return ans[::-1]
+
+# 解法 2 · 倒序回答询问+并查集+树状数组
+# - 时间复杂度：$O(U + qlog U)$，其中 $q$ 是 $queries$ 的长度，$U$ 是 $x$ 的最大值。注意题目保证 $U≤ 3q$。 - 空间复杂度：$O(U)$。 用并查集实现方法二中有序集合的删除、查找前驱和查找后继。 需要维护两个并查集，分别记作 $left$ 和 $right$。 - 删除 $x$：把 $left$ 中的 $x$ 指向 $x-1$，把 $right$ 中的 $x$ 指向 $x+1$。如果要批量删除开区间 $(p,q)$ 中的元素 $x$，可以把 $left$ 中的 $x$ 指向 $p$，把 $right$ 中的 $x$ 指向 $q$。 - 查找 $x$ 的前驱：$x-1$ 在 $left$ 中的代表元。 - 查找 $x$ 的后继：$x+1$ 在 $right$ 中的代表元。如果 $x$ 已经删除，也可以查询 $x$ 在 $right$ 中的代表元。
+# 时间复杂度：O(U + qlog U)，其中 q 是 queries 的长度，U 是 x 的最大值。注意题目保证 U≤ 3q。 空间复杂度：O(U)。
+# 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/131/d/README.md
+class SolutionV2:
+    def getResults(self, queries: List[List[int]]) -> List[bool]:
+        m = max(q[1] for q in queries) + 1
+        t = [0] * m
+
+        def update(i: int, val: int) -> None:
+            while i < m:
+                t[i] = max(t[i], val)
+                i += i & -i
+
+        def pre_max(i: int) -> int:
+            res = 0
+            while i:
+                res = max(res, t[i])
+                i &= i - 1
+            return res
+
+        left = list(range(m + 1))
+        right = left.copy()
+
+        def find(fa: List[int], x: int) -> int:
+            if fa[x] != x:
+                fa[x] = find(fa, fa[x])
+            return fa[x]
+
+        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        pos = [0] + sorted(q[1] for q in queries if q[0] == 1)
+        for p, q in pairwise(pos):
+            update(q, q - p)
+            for j in range(p + 1, q):
+                left[j] = p  # 删除 j
+                right[j] = q
+        for j in range(pos[-1] + 1, m):
+            left[j] = pos[-1]  # 删除 j
+            right[j] = m
+
+        ans = []
+        for q in reversed(queries):
+            x = q[1]
+            pre = find(left, x - 1)  # x 左侧最近障碍物的位置
+            if q[0] == 1:
+                left[x] = x - 1  # 删除 x
+                right[x] = x + 1
+                nxt = find(right, x)  # x 右侧最近障碍物的位置
+                update(nxt, nxt - pre)  # 更新 d[nxt] = nxt - pre
+            else:
+                # 最大长度要么是 [0,pre] 中的最大 d，要么是 [pre,x] 这一段的长度
+                max_gap = max(pre_max(pre), x - pre)
+                ans.append(max_gap >= q[2])
+
+        ans.reverse()
+        return ans
+
+Solution = SolutionV1
+
+from sortedcontainers import SortedDict, SortedSet, SortedList
+
+# 解法 3 · 正序回答询问+有序集合+线段树
+# 看示例 2： - 首先，在 $x=7$ 处放置一个障碍物。这会产生一个长度为 $7$ 的没有障碍物的区间 $[0,7]$（边界上的障碍物不计入）。 - 然后，在 $x=2$ 处放置一个障碍物。移除原来的长度 $7$，分裂成两个长度分别为 $2,5$ 的没有障碍物的区间 $[0,2],[2,7]$。 这个过程中的区间长度 $7,2,5$ 应该保存在哪些位置上，从而方便我们查询？ 例如 $x=8$，也就是查询的范围是 $[0,8]$。在上图中，$8$ 左侧最近障碍物的位置为 $7$。我们可以把这个查询分成两个部分： 1. 查询「完整」的没有障碍物的区间，这有 $[0,2],[2,7]$ 两段。问题变成计算这两个区间的最大长度。 2. 查询「不完整」的没有障碍物的区间，也就是 $[7,8]$ 这一段。问题变成计算这个区间的长度，也就是 $x$ 到其左侧最近障碍物的距离。 如果二者的最大值 $≥ sz$，那么可以放入长为 $sz$ 的物块。
+# 时间复杂度：O(U + qlog U)，其中 q 是 queries 的长度，U 是 x 的最大值。注意题目保证 U≤ 3q。 空间复杂度：O(U)。
+# 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/131/d/README.md
+class SolutionV3:
+    def getResults(self, queries: List[List[int]]) -> List[bool]:
+        m = max(q[1] for q in queries) + 1
+        t = [0] * (2 << m.bit_length())
+
+        # 把 i 处的值改成 val
+        def update(o: int, l: int, r: int, i: int, val: int) -> None:
+            if l == r:
+                t[o] = val
+                return
+            m = (l + r) // 2
+            if i <= m:
+                update(o * 2, l, m, i, val)
+            else:
+                update(o * 2 + 1, m + 1, r, i, val)
+            t[o] = max(t[o * 2], t[o * 2 + 1])
+
+        # 查询 [0,R] 中的最大值
+        def query(o: int, l: int, r: int, R: int) -> int:
+            if r <= R:
+                return t[o]
+            m = (l + r) // 2
+            if R <= m:
+                return query(o * 2, l, m, R)
+            return max(t[o * 2], query(o * 2 + 1, m + 1, r, R))
+
+        sl = SortedList([0, m])  # 哨兵
+        ans = []
+        for q in queries:
+            x = q[1]
+            # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            i = sl.bisect_left(x)
+            pre = sl[i - 1]  # x 左侧最近障碍物的位置
+            if q[0] == 1:
+                nxt = sl[i]  # x 右侧最近障碍物的位置
+                sl.add(x)
+                update(1, 0, m, x, x - pre)    # 更新 d[x] = x - pre
+                update(1, 0, m, nxt, nxt - x)  # 更新 d[nxt] = nxt - x
+            else:
+                # 最大长度要么是 [0,pre] 中的最大 d，要么是 [pre,x] 这一段的长度
+                max_gap = max(query(1, 0, m, pre), x - pre)
+                ans.append(max_gap >= q[2])
+        return ans

@@ -1,0 +1,2 @@
+package com.shinnlove.springall.algorithm.leetcode.support;
+import java.util.*;public class NestedInteger {private Integer v;private List<NestedInteger>children=new ArrayList<>();public NestedInteger(){}public NestedInteger(int n){v=n;}public boolean isInteger(){return v!=null;}public Integer getInteger(){return v;}public List<NestedInteger>getList(){return children;}public void add(NestedInteger x){v=null;children.add(x);}public void setInteger(int n){v=n;children.clear();}}

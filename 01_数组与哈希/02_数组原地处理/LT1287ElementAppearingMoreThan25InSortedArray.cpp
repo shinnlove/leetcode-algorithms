@@ -1,0 +1,70 @@
+// LeetCode 1287 · 有序数组中出现次数超过25%的元素 / Element Appearing More Than 25% In Sorted Array · Easy
+// 01_数组与哈希 / 02_数组原地处理 · 全局 #761
+// https://leetcode.cn/problems/element-appearing-more-than-25-in-sorted-array/
+// 遍历、逐项迭代
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1287.Element%20Appearing%20More%20Than%2025%25%20In%20Sorted%20Array/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1287.%20Element%20Appearing%20More%20Than%2025%25%20In%20Sorted%20Array
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 遍历
+// 有序数组中必有元素出现超过 $25\%$，即跨度至少 $⌊ n/4 ⌋$。若 $arr[i]=arr[i+⌊ n/4 ⌋]$，该值已覆盖足够长度。从左扫描第一次命中即可，利用有序把计数变成下标比较。 我们从头开始遍历数组 $arr$，对于每个元素 $arr[i]$，我们检查 $arr[i]$ 是否等于 $arr[i + ≤ft⌊ \frac{n}{4} \right⌋]$，其中 $n$ 是数组的长度。如果等于，那么 $arr[i]$ 就是我们要找的元素，直接返回即可。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 arr 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1287.Element%20Appearing%20More%20Than%2025%25%20In%20Sorted%20Array/README.md
+namespace method1 {
+class Solution {
+public:
+    int findSpecialInteger(vector<int>& arr) {
+        for (int i = 0;; ++i) {
+            if (arr[i] == (arr[i + (arr.size() >> 2)])) {
+                return arr[i];
+            }
+        }
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return arr[i]` 给出了这一版最终取值的位置。
+// 时间 ，空间 O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1287.%20Element%20Appearing%20More%20Than%2025%25%20In%20Sorted%20Array
+namespace method2 {
+class Solution {
+ public:
+  int findSpecialInteger(vector<int>& arr) {
+    const int n = arr.size();
+    const int quarter = n / 4;
+
+    for (int i = 0; i < n - quarter; ++i)
+      if (arr[i] == arr[i + quarter])
+        return arr[i];
+
+    throw;
+  }
+};
+}
+
+// 解法 3 · 二分查找
+// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
+// 时间 O(logn)，空间 O(1)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/element-appearing-more-than-25-in-sorted-array.cpp
+namespace method3 {
+// Time:  O(logn)
+// Space: O(1)
+
+class Solution {
+public:
+    int findSpecialInteger(vector<int>& arr) {
+        for (const auto& x : {arr[arr.size() / 4], arr[arr.size() / 2], arr[arr.size() * 3 / 4]}) {
+            // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            if (distance(lower_bound(arr.cbegin(), arr.cend(), x),
+                         upper_bound(arr.cbegin(), arr.cend(), x)) * 4 > arr.size()) {
+                return x;
+            }
+        }
+        return -1;
+    }
+};
+}
+
+using Solution = method1::Solution;

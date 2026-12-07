@@ -1,0 +1,105 @@
+// LeetCode 484 · 寻找排列 / Find Permutation · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #1782
+// https://leetcode.cn/problems/find-permutation/
+// 贪心、Using 栈、双指针
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0484.Find%20Permutation/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-permutation.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心
+// 由 $I/D$ 串构造最小的 $1..n+1$ 排列。字典序最小应尽量保持升序，只在必须下降的地方调整。 先写成 $1,2,\ldots,n+1$，再把每一段连续 $D$ 对应的区间翻转。 $I$ 处保持原相对顺序。 翻转一段 $D$ 恰好把该区间变成递减，且不增大未涉及的前缀，因此得到最小排列。
+// 时间复杂度 O(n)。其中 n 表示字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0484.Find%20Permutation/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<int> findPermutation(string s) {
+        int n = s.size();
+        vector<int> ans(n + 1);
+        iota(ans.begin(), ans.end(), 1);
+        int i = 0;
+        while (i < n) {
+            int j = i;
+            while (j < n && s[j] == 'D') {
+                ++j;
+            }
+            reverse(ans.begin() + i, ans.begin() + j + 1);
+            i = max(i + 1, j);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · Using 栈
+// To produce the lexicographically smallest permutation, we want to place smaller numbers as early as possible. The string tells us the relationship between consecutive elements: 'I' means increasing, 'D' means decreasing. When we encounter a sequence of 'D's, we need to reverse the order of those numbers. A stack naturally handles this: push numbers onto the stack during 'D' sequences, then pop them all when we hit an 'I' (o…
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-permutation.md
+namespace method2 {
+class Solution {
+public:
+    vector<int> findPermutation(string s) {
+        vector<int> res(s.length() + 1);
+        stack<int> stk;
+        int j = 0;
+
+        for (int i = 1; i <= s.length(); i++) {
+            if (s[i - 1] == 'I') {
+                stk.push(i);
+                while (!stk.empty()) {
+                    res[j++] = stk.top();
+                    stk.pop();
+                }
+            } else {
+                stk.push(i);
+            }
+        }
+
+        stk.push(s.length() + 1);
+        while (!stk.empty()) {
+            res[j++] = stk.top();
+            stk.pop();
+        }
+
+        return res;
+    }
+};
+}
+
+// 解法 3 · 双指针
+// We can build the result directly without explicitly reversing subarrays. For 'I' characters, we simply place the next available number. For 'D' sequences, we need to place a decreasing run of numbers. When we find a sequence of `k` consecutive 'D's, we fill those `k+1` positions with decreasing values starting from the highest value in that range. This is done by identifying the 'D' segment boundaries and filling values in …
+// 时间: O(n) 空间: O(1)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-permutation.md
+namespace method3 {
+class Solution {
+public:
+    vector<int> findPermutation(string s) {
+        int n = s.length();
+        vector<int> res(n + 1);
+        res[0] = 1;
+        int i = 1;
+
+        while (i <= n) {
+            res[i] = i + 1;
+            int j = i;
+
+            if (s[i - 1] == 'D') {
+                while (i <= n && s[i - 1] == 'D') {
+                    i++;
+                }
+
+                for (int k = j - 1, c = i; k <= i - 1; k++, c--) {
+                    res[k] = c;
+                }
+            } else {
+                i++;
+            }
+        }
+
+        return res;
+    }
+};
+}
+
+using Solution = method1::Solution;

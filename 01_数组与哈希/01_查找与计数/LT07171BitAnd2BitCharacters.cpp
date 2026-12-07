@@ -1,0 +1,26 @@
+// LeetCode 717 · 1 比特与 2 比特字符 / 1-bit and 2-bit Characters · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1584
+// https://leetcode.cn/problems/1-bit-and-2-bit-characters/
+// 直接遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0717.1-bit%20and%202-bit%20Characters/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 直接遍历
+// 编码只含 $0$ 与 $10$、 $11$，问最后一位是否单独构成一个一比特字符。数组长度有限，从左到右按规则解码即可，无需回溯。 解码无歧义：遇到 $0$ 必是一比特，遇到 $1$ 必吞下后一位。因此只需模拟到倒数第二位之前，看停下来的位置是否恰好是最后一位。 下标 $i$ 每次增加 $bits[i]+1$，循环条件为 $i<n-1$。结束后 $i=n-1$ 当且仅当最后一位是单独的 $0$。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 bits 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0717.1-bit%20and%202-bit%20Characters/README.md
+namespace method1 {
+class Solution {
+public:
+    bool isOneBitCharacter(vector<int>& bits) {
+        int i = 0, n = bits.size();
+        while (i < n - 1) {
+            i += bits[i] + 1;
+        }
+        return i == n - 1;
+    }
+};
+}
+
+using Solution = method1::Solution;

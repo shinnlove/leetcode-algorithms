@@ -1,0 +1,115 @@
+// LeetCode 1438 · 绝对差不超过限制的最长连续子数组 / Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit · Medium
+// 03_滑动窗口 / 01_变长窗口 · 全局 #496
+// https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
+// 有序集合 + 滑动窗口、二分查找 + 滑动窗口、滑动窗口 + 双向队列
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1438.Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 有序集合 + 滑动窗口
+// 子数组的最大最小之差随窗口变长而不减。 $n≤ 10^5$，枚举所有区间是 $O(n^2)$。固定右端点，左端只需右移到窗口极值差不超过 $limit$。 有序集合同时给出当前窗口的最小、最大值，超限则删除左端元素。最长合法窗口即答案。 我们可以枚举每个位置作为子数组的右端点，找到其对应的最靠左的左端点，满足区间内中最大值与最小值的差值不超过 $limit$。过程中，我们用有序集合维护窗口内的最大值和最小值。
+// 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1438.Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit/README.md
+namespace method1 {
+class Solution {
+public:
+    int longestSubarray(vector<int>& nums, int limit) {
+        multiset<int> s;
+        int ans = 0, j = 0;
+        for (int i = 0; i < nums.size(); ++i) {
+            s.insert(nums[i]);
+            while (*s.rbegin() - *s.begin() > limit) {
+                s.erase(s.find(nums[j++]));
+            }
+            ans = max(ans, i - j + 1);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 二分查找 + 滑动窗口
+// 方法一对每个右端点动态收缩，长度本身具有单调性：若存在长为 $mid$ 的合法段，则更短的也存在。可二分长度，再用两个单调队列检查是否有窗口满足差值约束。 时间仍为 $O(n log n)$，把「求最长」改成了判定问题。 我们注意到，如果一个长度为 $k$ 的子数组满足条件，那么长度 $k' < k$ 的子数组也满足条件，这存在着单调性，因此，我们可以使用二分查找，找到最长的满足条件的子数组。 我们定义二分查找的左边界 $l = 0$，右边界 $r = n$。对于每个 $mid = \frac{l + r + 1}{2}$，我们检查是否存在一个长度为 $mid$ 的子数组满足条件。如果存在，我们更新 $l = mid$，否则更新 $r = mid - 1$。那么问题转换为数组中是否存在一个长度为 $mid$ 的子数组满足条件，这其实是求滑动窗口中的最大值和最小值的差值不超过 $limit$。我们可以用两个单调队列分别维护窗口内的最大值和最小值。
+// 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1438.Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit/README.md
+namespace method2 {
+class Solution {
+public:
+    int longestSubarray(vector<int>& nums, int limit) {
+        auto check = [&](int k) {
+            deque<int> min_q;
+            deque<int> max_q;
+            for (int i = 0; i < nums.size(); ++i) {
+                if (!min_q.empty() && i - min_q.front() + 1 > k) {
+                    min_q.pop_front();
+                }
+                if (!max_q.empty() && i - max_q.front() + 1 > k) {
+                    max_q.pop_front();
+                }
+                while (!min_q.empty() && nums[min_q.back()] >= nums[i]) {
+                    min_q.pop_back();
+                }
+                while (!max_q.empty() && nums[max_q.back()] <= nums[i]) {
+                    max_q.pop_back();
+                }
+                min_q.push_back(i);
+                max_q.push_back(i);
+                if (i >= k - 1 && nums[max_q.front()] - nums[min_q.front()] <= limit) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        int l = 1, r = nums.size();
+        while (l < r) {
+            int mid = (l + r + 1) >> 1;
+            if (check(mid)) {
+                l = mid;
+            } else {
+                r = mid - 1;
+            }
+        }
+        return l;
+    }
+};
+}
+
+// 解法 3 · 滑动窗口 + 双向队列
+// 方法一、二都带对数因子。窗口最大、最小本身可用两个单调双端队列在摊还 $O(1)$ 内维护，右端扩张、左端在差值超限时收缩，总体线性。 我们可以使用双向队列维护窗口内的最大值和最小值。我们维护两个双向队列，分别存储窗口内的最大值和最小值的下标。定义两个指针 $l$ 和 $r$ 分别指向窗口的左边界和右边界。 每次向右移动右边界 $r$，判断最大值队列的队尾下标对应的元素是否小于当前元素，如果小于，则将队尾元素出队，直到最大值队列的队尾元素对应的元素不小于当前元素。同理，判断最小值队列的队尾下标对应的元素是否大于当前元素，如果大于，则将队尾元素出队，直到最小值队列的队尾元素对应的元素不大于当前元素。然后，将当前元素的下标入队。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1438.Longest%20Continuous%20Subarray%20With%20Absolute%20Diff%20Less%20Than%20or%20Equal%20to%20Limit/README.md
+namespace method3 {
+class Solution {
+public:
+    int longestSubarray(vector<int>& nums, int limit) {
+        deque<int> max_q;
+        deque<int> min_q;
+        int n = nums.size();
+        int l = 0;
+
+        for (int r = 0; r < n; ++r) {
+            while (!max_q.empty() && nums[max_q.back()] < nums[r]) {
+                max_q.pop_back();
+            }
+            while (!min_q.empty() && nums[min_q.back()] > nums[r]) {
+                min_q.pop_back();
+            }
+            max_q.push_back(r);
+            min_q.push_back(r);
+
+            if (nums[max_q.front()] - nums[min_q.front()] > limit) {
+                ++l;
+                if (max_q.front() < l) {
+                    max_q.pop_front();
+                }
+                if (min_q.front() < l) {
+                    min_q.pop_front();
+                }
+            }
+        }
+        return n - l;
+    }
+};
+}
+
+using Solution = method1::Solution;

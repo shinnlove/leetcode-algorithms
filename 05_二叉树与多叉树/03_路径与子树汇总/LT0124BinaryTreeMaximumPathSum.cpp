@@ -1,0 +1,78 @@
+// LeetCode 124 · 二叉树中的最大路径和 / Binary Tree Maximum Path Sum · Hard
+// 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #43
+// https://leetcode.cn/problems/binary-tree-maximum-path-sum/
+// 后序递归维护向下单臂与全局路径、显式后序栈与单臂贡献表、逐个选最高节点，分别计算两侧单臂
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0124.Binary%20Tree%20Maximum%20Path%20Sum/README.md
+// 本版依据题面独立实现
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 后序递归维护向下单臂与全局路径
+// 路径可以经过任意节点，不必过根，也可以在某节点「拐弯」同时走左右子树。枚举所有路径在 $n ≤ 3× 10^4$ 下不可行。 对每个节点，能向上贡献的只是「节点值加上左右中较大的一条非负链」；左右都接上的和只用于更新全局答案，不能再往上传。负贡献应丢弃，因此递归返回前对子树结果与 $0$ 取最大。 我们思考二叉树递归问题的经典套路： 1. 终止条件（何时终止递归） 2. 递归处理左右子树 3. 合并左右子树的计算结果 对于本题，我们设计一个函数 $dfs(root)$，它返回以 $root$ 为根节点的二叉树的最大路径和。 函数 $dfs(root)$ 的执行逻辑如下： 如果 $root$ 不存在，那么 $dfs(root)$ 返回 $0$； 否则，我们递归计算 $root$ 的左子树和右子树的最大路径和，分别记为 $left$ 和 $right$。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0124.Binary%20Tree%20Maximum%20Path%20Sum/README.md
+namespace method1 {
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    int maxPathSum(TreeNode* root) {
+        int ans = -1001;
+        function<int(TreeNode*)> dfs = [&](TreeNode* root) {
+            if (!root) {
+                return 0;
+            }
+            int left = max(0, dfs(root->left));
+            int right = max(0, dfs(root->right));
+            ans = max(ans, left + right + root->val);
+            return root->val + max(left, right);
+        };
+        dfs(root);
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 显式后序栈与单臂贡献表
+// 入栈时先安排一次退出事件。退出时左右孩子的单臂贡献已经确定；穿过当前节点的完整路径可取两边，传给父节点的量只能取一边。
+// 时间 O(n)，辅助 O(n)，可处理深链。
+// 本版依据题面独立实现
+namespace method2 {
+class Solution {
+public:
+    int maxPathSum(TreeNode* root){
+        vector<pair<TreeNode*,bool>>work={{root,false}};unordered_map<TreeNode*,int>gain;int best=INT_MIN;
+        while(!work.empty()){auto[u,done]=work.back();work.pop_back();if(!u)continue;
+            if(done){int a=max(0,gain[u->left]),b=max(0,gain[u->right]);best=max(best,u->val+a+b);gain[u]=u->val+max(a,b);}
+            else{work.emplace_back(u,true);work.emplace_back(u->right,false);work.emplace_back(u->left,false);}}
+        return best;
+    }
+};
+}
+
+// 解法 3 · 逐个选最高节点，分别计算两侧单臂
+// 每条非空简单路径有唯一的最高节点。把每个节点都当最高点，重新计算其两侧向下的最佳收益，用于验证单次后序为何能去掉重复计算。
+// 时间 O(nh)，偏斜树最坏 O(n²)，递归栈 O(h)。
+// 本版依据题面独立实现
+namespace method3 {
+class Solution {
+public:
+    int arm(TreeNode* u){return u?max(0,u->val+max(arm(u->left),arm(u->right))):0;}
+    int maxPathSum(TreeNode* root){
+        int best=INT_MIN;vector<TreeNode*> work={root};
+        while(!work.empty()){auto*u=work.back();work.pop_back();best=max(best,u->val+arm(u->left)+arm(u->right));
+            if(u->left)work.push_back(u->left);if(u->right)work.push_back(u->right);}return best;
+    }
+};
+}
+
+using Solution = method1::Solution;

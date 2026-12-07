@@ -1,0 +1,85 @@
+// LeetCode 206 · 反转链表 / Reverse Linked List · Easy
+// 08_链表 / 01_反转与重连 · 全局 #27
+// https://leetcode.cn/problems/reverse-linked-list/
+// 头插法、递归、显式栈逆序重新串链
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0206.Reverse%20Linked%20List/README.md
+// 本版依据题面条件独立编写
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 头插法
+// 把结点依次放入数组再反向重建可行，但只需改指针。头插可在一次遍历中完成反转：当前结点不断插到哑结点之后。 遍历结束时 $dummy.next$ 即为新头，空间为常数。 我们创建一个虚拟头节点 $dummy$，然后遍历链表，将每个节点依次插入 $dummy$ 的下一个节点。遍历结束，返回 $dummy.next$。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为链表的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0206.Reverse%20Linked%20List/README.md
+namespace method1 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode* dummy = new ListNode();
+        ListNode* curr = head;
+        while (curr) {
+            ListNode* next = curr->next;
+            curr->next = dummy->next;
+            dummy->next = curr;
+            curr = next;
+        }
+        return dummy->next;
+    }
+};
+}
+
+// 解法 2 · 递归
+// 头插已是线性迭代。也可先递归反转后继链表，再把当前结点接到新尾之后。 指针操作更短，但系统栈占用 $O(n)$ 空间。 递归反转链表的第二个节点到尾部的所有节点，然后 $head$ 插在反转后的链表的尾部。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为链表的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0206.Reverse%20Linked%20List/README.md
+namespace method2 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        if (!head || !head->next) return head;
+        ListNode* ans = reverseList(head->next);
+        head->next->next = head;
+        head->next = nullptr;
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 显式栈逆序重新串链
+// 先保存所有节点，再按栈顶顺序重新连接。尾节点必须手工断开，避免保留原 next 链造成环。
+// 时间 O(n)，辅助 O(n)。
+// 本版依据题面条件独立编写
+namespace method3 {
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head){
+        if(!head)return nullptr;vector<ListNode*> nodes;
+        for(auto*p=head;p;p=p->next)nodes.push_back(p);
+        auto*first=nodes.back();auto*tail=first;nodes.pop_back();
+        while(!nodes.empty()){tail->next=nodes.back();nodes.pop_back();tail=tail->next;}
+        tail->next=nullptr;return first;
+    }
+};
+}
+
+using Solution = method1::Solution;

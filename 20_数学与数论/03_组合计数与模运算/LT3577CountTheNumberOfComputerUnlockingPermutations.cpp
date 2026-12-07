@@ -1,0 +1,30 @@
+// LeetCode 3577 · 统计计算机解锁顺序排列数 / Count the Number of Computer Unlocking Permutations · Medium
+// 20_数学与数论 / 03_组合计数与模运算 · 全局 #1258
+// https://leetcode.cn/problems/count-the-number-of-computer-unlocking-permutations/
+// 脑筋急转弯
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3577.Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 脑筋急转弯
+// 编号 $0$ 已解锁，其它机器只能被复杂度严格更小且已解锁的机器打开。若存在 $i>0$ 使 $complexity[i] ≤ complexity[0]$，则该机永远无法解锁。 否则 $0$ 能打开其余所有机器，解锁顺序是 $\{1,\ldots,n-1\}$ 的任意排列，共 $(n-1)!$ 种。一边扫描一边累乘即可。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 complexity 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3577.Count%20the%20Number%20of%20Computer%20Unlocking%20Permutations/README.md
+namespace method1 {
+class Solution {
+public:
+    int countPermutations(vector<int>& complexity) {
+        const int mod = 1e9 + 7;
+        long long ans = 1;
+        for (int i = 1; i < complexity.size(); ++i) {
+            if (complexity[i] <= complexity[0]) {
+                return 0;
+            }
+            ans = ans * i % mod;
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

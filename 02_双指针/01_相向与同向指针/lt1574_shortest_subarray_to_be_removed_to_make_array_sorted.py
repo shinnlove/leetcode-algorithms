@@ -1,0 +1,97 @@
+# LeetCode 1574 · 删除最短的子数组使剩余数组有序 / Shortest Subarray to be Removed to Make Array Sorted · Medium
+# 02_双指针 / 01_相向与同向指针 · 全局 #697
+# https://leetcode.cn/problems/shortest-subarray-to-be-removed-to-make-array-sorted/
+# 双指针 + 二分查找、双指针、逐项迭代
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1574.Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted/README.md
+# https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1574.%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 双指针 + 二分查找
+# 删除一段连续子数组后使剩余部分非递减，求最短删除长度。 $n≤ 10^5$，不能枚举删除区间。剩余数组只能是「一段前缀加一段后缀」，且前缀的末元不超过后缀的首元。 先找出最长非递减前缀 $[0,i]$ 与后缀 $[j,n)$。整段有序则答案为 $0$；否则至少可删掉整段后缀或整段前缀。再枚举前缀右端 $l$，在后缀中二分第一个 $≥ arr[l]$ 的位置 $r$，删除 $(l,r)$ 并取最短。 我们先找出数组的最长非递减前缀和最长非递减后缀，分别记为 $nums[0..i]$ 和 $nums[j..n-1]$。 如果 $i ≥ j$，说明数组本身就是非递减的，返回 $0$。 否则，我们可以选择删除右侧后缀，也可以选择删除左侧前缀，因此初始时答案为 $min(n - i - 1, j)$。
+# 时间复杂度 O(n log n)，空间复杂度 O(1)。其中 n 为数组长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1574.Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted/README.md
+class SolutionV1:
+    def findLengthOfShortestSubarray(self, arr: list[int]) -> int:
+        n = len(arr)
+        i, j = 0, n - 1
+        while i + 1 < n and arr[i] <= arr[i + 1]:
+            i += 1
+        while j - 1 >= 0 and arr[j - 1] <= arr[j]:
+            j -= 1
+        if i >= j:
+            return 0
+        ans = min(n - i - 1, j)
+        for l in range(i + 1):
+            # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            r = bisect_left(arr, arr[l], lo=j)
+            ans = min(ans, r - l - 1)
+        return ans
+
+# 解法 2 · 双指针
+# 方法一对每个 $l$ 单独二分，多出 $log n$ 因子。前缀与后缀都有序，随着 $l$ 增大，对应的 $r$ 只增不减，右指针单调右移即可，总时间降为线性。 与方法一类似，我们先找出数组的最长非递减前缀和最长非递减后缀，分别记为 $nums[0..i]$ 和 $nums[j..n-1]$。 如果 $i ≥ j$，说明数组本身就是非递减的，返回 $0$。 否则，我们可以选择删除右侧后缀，也可以选择删除左侧前缀，因此初始时答案为 $min(n - i - 1, j)$。 接下来，我们枚举左侧前缀的最右端点 $l$，对于每个 $l$，我们直接利用双指针找到第一个大于等于 $nums[l]$ 的位置，记为 $r$，此时我们可以删除 $nums[l+1..r-1]$，并且更新答案 $ans = min(ans, r - l - 1)$。继续枚举 $l$，最终得到答案。
+# 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为数组长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1574.Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted/README.md
+class SolutionV2:
+    def findLengthOfShortestSubarray(self, arr: list[int]) -> int:
+        n = len(arr)
+        i, j = 0, n - 1
+        while i + 1 < n and arr[i] <= arr[i + 1]:
+            i += 1
+        while j - 1 >= 0 and arr[j - 1] <= arr[j]:
+            j -= 1
+        if i >= j:
+            return 0
+        ans = min(n - i - 1, j)
+        r = j
+        for l in range(i + 1):
+            while r < n and arr[r] < arr[l]:
+                r += 1
+            ans = min(ans, r - l - 1)
+        return ans
+
+# 解法 3 · 逐项维护状态
+# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+# 时间 O(n)，空间 O(1)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1574.%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted
+class SolutionV3:
+  def findLengthOfShortestSubarray(self, arr: list[int]) -> int:
+    n = len(arr)
+    l = 0
+    r = n - 1
+
+    # arr[0..l] is non-decreasing.
+    while l < n - 1 and arr[l + 1] >= arr[l]:
+      l += 1
+    # arr[r..n - 1] is non-decreasing.
+    while r > 0 and arr[r - 1] <= arr[r]:
+      r -= 1
+    # Remove arr[l + 1..n - 1] or arr[0..r - 1].
+    ans = min(n - 1 - l, r)
+
+    # Since arr[0..l] and arr[r..n - 1] are non-decreasing, we place pointers
+    # at the rightmost indices, l and n - 1, and greedily shrink them toward
+    # the leftmost indices, 0 and r, respectively. By removing arr[i + 1..j],
+    # we ensure that `arr` becomes non-decreasing.
+    i = l
+    j = n - 1
+    while i >= 0 and j >= r and j > i:
+      if arr[i] <= arr[j]:
+        j -= 1
+      else:
+        i -= 1
+      ans = min(ans, j - i)
+
+    return ans
+
+Solution = SolutionV1

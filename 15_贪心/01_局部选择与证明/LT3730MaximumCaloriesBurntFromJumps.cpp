@@ -1,0 +1,33 @@
+// LeetCode 3730 · 跳跃燃烧的最大卡路里 / Maximum Calories Burnt from Jumps · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #1724
+// https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/
+// 贪心 + 排序
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3730.Maximum%20Calories%20Burnt%20from%20Jumps/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心 + 排序
+// 消耗是相邻高度差的平方，从 $0$ 起跳且不能返回地面。差的平方对两端极值更敏感，排序后在最高与最低之间交替跳跃，可使每一步的落差尽量大。
+// 时间复杂度 O(n log n)，空间复杂度 O(log n)。其中 n 是数组的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3730.Maximum%20Calories%20Burnt%20from%20Jumps/README.md
+namespace method1 {
+class Solution {
+public:
+    long long maxCaloriesBurnt(vector<int>& heights) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        ranges::sort(heights);
+        long long ans = 0;
+        int pre = 0;
+        int r = heights.size() - 1;
+        for (int l = 0; l < r; ++l, --r) {
+            ans += 1LL * (heights[r] - pre) * (heights[r] - pre);
+            ans += 1LL * (heights[l] - heights[r]) * (heights[l] - heights[r]);
+            pre = heights[l];
+        }
+        ans += 1LL * (heights[r] - pre) * (heights[r] - pre);
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

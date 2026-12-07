@@ -1,0 +1,53 @@
+// LeetCode 1332 · 删除回文子序列 / Remove Palindromic Subsequences · Easy
+// 02_双指针 / 01_相向与同向指针 · 全局 #1398
+// https://leetcode.cn/problems/remove-palindromic-subsequences/
+// 脑筋急转弯
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1332.Remove%20Palindromic%20Subsequences/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 脑筋急转弯
+// 每次删除一个回文子序列，字符只有 `'a'`、`'b'`。任意同字母子序列都是回文，故至多两次（先删完 `'a'` 再删完 `'b'`）。若 $s$ 本身已是回文，一次即可。判断 $s$ 是否等于其反转即可在两者之间抉择。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1332.Remove%20Palindromic%20Subsequences/README.md
+namespace method1 {
+class Solution {
+public:
+    int removePalindromeSub(string s) {
+        for (int i = 0, j = s.size() - 1; i < j; ++i, --j) {
+            if (s[i] != s[j]) {
+                return 2;
+            }
+        }
+        return 1;
+    }
+};
+}
+
+// 解法 2 · 递归调用实现
+// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return true` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(1)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-palindromic-subsequences.cpp
+namespace method2 {
+// Time:  O(n)
+// Space: O(1)
+
+class Solution {
+public:
+    int removePalindromeSub(string s) {
+        return 2 - is_palindrome(s) - s.empty();
+    }
+
+private:
+    bool is_palindrome(const string& s) {
+        for (int i = 0; i < s.length() / 2; ++i) {
+            if (s[i] != s[s.length() - 1 - i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+}
+
+using Solution = method1::Solution;

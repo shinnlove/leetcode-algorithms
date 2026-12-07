@@ -1,0 +1,40 @@
+// LeetCode 2095 · 删除链表的中间节点 / Delete the Middle Node of a Linked List · Medium
+// 08_链表 / 01_反转与重连 · 全局 #245
+// https://leetcode.cn/problems/delete-the-middle-node-of-a-linked-list/
+// 快慢指针
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2095.Delete%20the%20Middle%20Node%20of%20a%20Linked%20List/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 快慢指针
+// 删除中间结点（偶数个时偏后那个），需找到其前驱。快慢指针：慢从哑结点出发、快从头出发，快走两步慢走一步，快到末尾时慢恰好在中间前一个。 改 `slow.next` 跳过中间结点。长度为 $1$ 时哑结点使头被正确删掉。 快慢指针法是一种用于解决链表中的问题的常用技巧。我们可以维护两个指针，一个慢指针 $slow$ 和一个快指针 $fast$。初始时 $slow$ 指向一个虚拟节点，该虚拟节点的 $next$ 指针指向链表的头节点 $head$，而 $fast$ 指向链表的头节点 $head$。 然后，我们每次将慢指针向后移动一个位置，将快指针向后移动两个位置，直到快指针到达链表的末尾。此时，慢指针指向的节点的下一个节点就是链表的中间节点。我们将慢指针指向的节点的 $next$ 指针指向下下个节点，即可删除中间节点。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是链表的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2095.Delete%20the%20Middle%20Node%20of%20a%20Linked%20List/README.md
+namespace method1 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* deleteMiddle(ListNode* head) {
+        ListNode* dummy = new ListNode(0, head);
+        ListNode* slow = dummy;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        slow->next = slow->next->next;
+        return dummy->next;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,96 @@
+// LeetCode 3862 · 找出最小平衡下标 / Find the Smallest Balanced Index · Medium
+// 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1498
+// https://leetcode.cn/problems/find-the-smallest-balanced-index/
+// 枚举、优化前、相向双指针
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3800-3899/3862.Find%20the%20Smallest%20Balanced%20Index/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/492/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 枚举
+// 平衡下标满足左侧和等于右侧积。 $n ≤ 10^5$，元素为正，右侧积随下标左移严格增大。 下标左移时左侧和减小、右侧积增大，等式至多成立一次，故存在则唯一，不必从左扫完全部位置。 自右向左维护剩余左侧和与右侧积，相等即返回；若积已不小于剩余和，其后更不可能相等。 一次逆序遍历即可判定。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3800-3899/3862.Find%20the%20Smallest%20Balanced%20Index/README.md
+namespace method1 {
+class Solution {
+public:
+    int smallestBalancedIndex(vector<int>& nums) {
+        long long s = 0, p = 1;
+        for (int x : nums) {
+            s += x;
+        }
+        for (int i = nums.size() - 1; i >= 0; --i) {
+            s -= nums[i];
+            if (s == p) {
+                return i;
+            }
+            if (p > LLONG_MAX / nums[i]) {
+                break;
+            }
+            p *= nums[i];
+            if (p >= s) {
+                break;
+            }
+        }
+        return -1;
+    }
+};
+}
+
+// 解法 2 · 优化前
+// 定义 $sum[i]$ 表示 $[0,i-1]$ 的元素和（前缀和）。特别地，$sum[0] = 0$。 定义 $mul[i]$ 表示 $[i+1,n-1]$ 的元素积（后缀积）。特别地，$mul[n-1] = 1$。 问题变成： - 寻找满足 $sum[i] = mul[i]$ 的最小的下标 $i$。 由于 $nums[i] > 0$，所以 $sum$ 是严格递增的，$mul$ 是（非严格）递减的。画出函数图像的话，至多有一个交点。 所以本题要么无解，要么恰好有一个解。 代码实现时，可以先把 $sum$ 算出来，然后倒着遍历 $nums$，同时计算 $mul$。这样做，$mul$ 可以简化成一个变量。 此外，当 $i=0$ 时，$sum[0] = 0$，$mul[0]>0$，所以 $sum[0] \ne mul[0]$。所以第二个循环只需循环到 $i=1$。
+// 时间复杂度：O(n)，其中 n 是 nums 的长度。 空间复杂度：O(n)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/492/b/README.md
+namespace method2 {
+class Solution {
+public:
+    int smallestBalancedIndex(vector<int>& nums) {
+        int n = nums.size();
+        vector<long long> sum(n); // sum[i] 表示 [0,i-1] 之和
+        for (int i = 0; i < n - 1; i++) {
+            sum[i + 1] = sum[i] + nums[i];
+        }
+
+        long long mul = 1; // [i+1,n-1] 之积
+        for (int i = n - 1; i > 0; i--) {
+            if (sum[i] == mul) { // [0,i-1] 之和等于 [i+1,n-1] 之积
+                return i;
+            }
+            // 如果 mul * nums[i] > sum[i-1]，那么继续向左遍历，mul 越来越大（或者不变），sum 越来越小，不可能找到答案
+            // 为避免乘法溢出，改成等价的除法
+            if (mul > sum[i - 1] / nums[i]) {
+                break;
+            }
+            mul *= nums[i];
+        }
+        return -1;
+    }
+};
+}
+
+// 解法 3 · 相向双指针
+// - 时间复杂度：$O(n)$，其中 $n$ 是 $nums$ 的长度。 - 空间复杂度：$O(1)$。 左指针从 $0$ 开始，右指针从 $n-1$ 开始。 比较前缀和与后缀积的大小，谁小就移动哪边的指针（排除了一个错误答案）。 注意前缀和等于后缀积的情况。由于 $nums$ 包含 $1$： - 如果把前缀和加上 $1$，移动左指针，万一剩下的数都是 $1$，这会导致前缀和始终大于后缀积，最后返回的是 $-1$，计算错误。 - 右指针是可以移动的（排除了一个错误答案）。反证法：假设右指针是答案，由于 $nums$ 中的数都是正数，前缀和加上中间剩余的数会大于后缀积，矛盾。 所以前缀和等于后缀积的情况，要移动右指针。 优化：由于 $n≤ 10^5$ 以及 $nums[i]≤ 10^9$，所以前缀和不会超过 $10^{14}$。因此，一旦发现后缀积超过 $10^{14}$，那么后续不可能出现前缀和等于后缀积的情况，可以直接返回 $-1$。
+// 时间复杂度：O(n)，其中 n 是 nums 的长度。 空间复杂度：O(1)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/492/b/README.md
+namespace method3 {
+class Solution {
+public:
+    int smallestBalancedIndex(vector<int>& nums) {
+        long long sum = 0, mul = 1;
+        int l = 0, r = nums.size() - 1;
+        while (l < r) {
+            if (sum < mul) {
+                sum += nums[l++];
+            } else {
+                if (mul > (long long) 1e14 / nums[r]) {
+                    return -1;
+                }
+                mul *= nums[r--];
+            }
+        }
+        return sum == mul ? l : -1;
+    }
+};
+}
+
+using Solution = method1::Solution;

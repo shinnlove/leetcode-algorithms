@@ -1,0 +1,104 @@
+// LeetCode 160 · 相交链表 / Intersection of Two Linked Lists · Easy
+// 08_链表 / 04_环与交点 · 全局 #124
+// https://leetcode.cn/problems/intersection-of-two-linked-lists/
+// 双指针、哈希集合、枚举所有候选
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0160.Intersection%20of%20Two%20Linked%20Lists/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-two-linked-lists.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 双指针
+// 找两链表第一个公共节点。哈希记下一条链再扫另一条是 $O(m+n)$ 时间、 $O(m)$ 空间；进阶要 $O(1)$ 内存。 $m,n≤ 3× 10^4$。 两条指针走完各自的链后改走另一条，路程都是 $a+b$，若有交点则在交点相遇，否则同时走到空。不必先算长度。 我们使用两个指针 $a$, $b$ 分别指向两个链表 $headA$, $headB$。 同时遍历链表，当 $a$ 到达链表 $headA$ 的末尾时，重新定位到链表 $headB$ 的头节点；当 $b$ 到达链表 $headB$ 的末尾时，重新定位到链表 $headA$ 的头节点。 若两指针相遇，所指向的结点就是第一个公共节点。若没相遇，说明两链表无公共节点，此时两个指针都指向 `null`，返回其中一个即可。
+// 时间复杂度 O(m + n)，空间复杂度 O(1)。其中 m 和 n 分别是链表 headA 和 headB 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0160.Intersection%20of%20Two%20Linked%20Lists/README.md
+namespace method1 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode(int x) : val(x), next(NULL) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        ListNode *a = headA, *b = headB;
+        while (a != b) {
+            a = a ? a->next : headB;
+            b = b ? b->next : headA;
+        }
+        return a;
+    }
+};
+}
+
+// 解法 2 · 哈希集合
+// We can use a hash set to store all nodes from the first list. Then, as we traverse the second list, we check if each node exists in the set. The first node found in the set is the intersection point since it is the earliest shared node.
+// 时间: O(m + n) 空间: O(m)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-two-linked-lists.md
+namespace method2 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode(int x) : val(x), next(NULL) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        unordered_set<ListNode*> nodeSet;
+
+        ListNode* cur = headA;
+        while (cur) {
+            nodeSet.insert(cur);
+            cur = cur->next;
+        }
+
+        cur = headB;
+        while (cur) {
+            if (nodeSet.find(cur) != nodeSet.end()) {
+                return cur;
+            }
+            cur = cur->next;
+        }
+
+        return nullptr;
+    }
+};
+}
+
+// 解法 3 · 枚举所有候选
+// The most straightforward approach is to check every node in the first list against every node in the second list. If two nodes are the same object (not just equal values), we found the intersection point. This works because intersection means the lists share actual node references, not just duplicate values.
+// 时间: O(m * n) 空间: O(1) extra space.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-two-linked-lists.md
+namespace method3 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode(int x) : val(x), next(NULL) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* getIntersectionNode(ListNode* headA, ListNode* headB) {
+        while (headA) {
+            ListNode* cur = headB;
+            while (cur) {
+                if (headA == cur) {
+                    return headA;
+                }
+                cur = cur->next;
+            }
+            headA = headA->next;
+        }
+        return nullptr;
+    }
+};
+}
+
+using Solution = method1::Solution;

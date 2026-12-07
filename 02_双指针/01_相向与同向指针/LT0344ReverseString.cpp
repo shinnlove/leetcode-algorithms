@@ -1,0 +1,65 @@
+// LeetCode 344 · 反转字符串 / Reverse String · Easy
+// 02_双指针 / 01_相向与同向指针 · 全局 #263
+// https://leetcode.cn/problems/reverse-string/
+// 双指针、Array、递归
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0344.Reverse%20String/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/reverse-string.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 双指针
+// 原地反转字符数组。额外数组再写回需 $O(n)$ 空间。首尾交换即可。 双指针 $i,j$ 分别从两端逼近，交换后相向移动直至相遇。一次扫描、常数空间。 我们用两个指针 $i$ 和 $j$，初始时分别指向数组的首尾，每次将 $i$ 和 $j$ 对应的元素交换，然后 $i$ 向后移动， $j$ 向前移动，直到 $i$ 和 $j$ 相遇。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0344.Reverse%20String/README.md
+namespace method1 {
+class Solution {
+public:
+    void reverseString(vector<char>& s) {
+        for (int i = 0, j = s.size() - 1; i < j;) {
+            swap(s[i++], s[j--]);
+        }
+    }
+};
+}
+
+// 解法 2 · Array
+// The simplest approach is to build the reversed string in a separate array. We iterate through the original array from the end to the beginning, collecting characters in a new temporary array. Then we copy the reversed characters back to the original array. This works because reading backward gives us characters in reverse order.
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/reverse-string.md
+namespace method2 {
+class Solution {
+public:
+    void reverseString(vector<char>& s) {
+        vector<char> tmp;
+        for (int i = s.size() - 1; i >= 0; i--) {
+            tmp.push_back(s[i]);
+        }
+        for (int i = 0; i < s.size(); i++) {
+            s[i] = tmp[i];
+        }
+    }
+};
+}
+
+// 解法 3 · 递归
+// We can reverse a string recursively by thinking of it as swapping the outermost characters, then reversing the inner substring. If we have pointers at both ends (`l` and `r`), we first recurse to handle the inner portion, then swap the current pair on the way back up. This naturally reverses the array through the call stack.
+// 时间: O(n) 空间: O(n) for recursion stack.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/reverse-string.md
+namespace method3 {
+class Solution {
+public:
+    void reverseString(vector<char>& s) {
+        reverse(s, 0, s.size() - 1);
+    }
+
+private:
+    void reverse(vector<char>& s, int l, int r) {
+        if (l < r) {
+            reverse(s, l + 1, r - 1);
+            swap(s[l], s[r]);
+        }
+    }
+};
+}
+
+using Solution = method1::Solution;

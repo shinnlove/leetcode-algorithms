@@ -1,0 +1,105 @@
+// LeetCode 3418 · 机器人可以获得的最大金币数 / Maximum Amount of Money Robot Can Earn · Medium
+// 11_动态规划 / 05_网格与路径 · 全局 #1697
+// https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/
+// 记忆化搜索、动态规划、二、1:1 翻译成递推
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3418.Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3418.%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/432/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 记忆化搜索
+// 机器人从左上走到右下，只能向右或向下，并至多感化两次强盗（把负格当作 $0$）。网格 $500× 500$，若再乘上感化次数，状态量约为 $500× 500× 3$，记忆化可行。 朴素路径计数不含「在此格是否动用一次感化」这一维，会把不同剩余次数的最优混在一起。 状态 $(i,j,k)$ 表示从该格出发、仍可感化 $k$ 次的最大收益。转移先加上本格金币再走向下或右；若本格为负且 $k>0$，还可不取本格金币并消耗一次感化。终点按剩余次数决定是否把负数抬成 $0$。
+// 时间复杂度 O(mnk)，空间复杂度 O(mnk)。其中 m 和 n 分别是二维数组 coins 的行数和列数，而 k 是感化机会的状态数，本题中 k = 3。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3418.Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn/README.md
+namespace method1 {
+class Solution {
+public:
+    int maximumAmount(vector<vector<int>>& coins) {
+        int m = coins.size(), n = coins[0].size();
+        vector<vector<vector<int>>> f(m, vector<vector<int>>(n, vector<int>(3, -1)));
+        auto dfs = [&](this auto&& dfs, int i, int j, int k) -> int {
+            if (i >= m || j >= n) {
+                return INT_MIN / 2;
+            }
+            if (f[i][j][k] != -1) {
+                return f[i][j][k];
+            }
+            if (i == m - 1 && j == n - 1) {
+                return k > 0 ? max(0, coins[i][j]) : coins[i][j];
+            }
+            int ans = coins[i][j] + max(dfs(i + 1, j, k), dfs(i, j + 1, k));
+            if (coins[i][j] < 0 && k > 0) {
+                ans = max({ans, dfs(i + 1, j, k - 1), dfs(i, j + 1, k - 1)});
+            }
+            return f[i][j][k] = ans;
+        };
+        return dfs(0, 0, 2);
+    }
+};
+}
+
+// 解法 2 · 动态规划
+// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp[m - 1][n - 1])` 给出了这一版最终取值的位置。
+// 时间 O(mn)，空间 O(mn)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3418.%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn
+namespace method2 {
+class Solution {
+ public:
+  int maximumAmount(vector<vector<int>>& coins) {
+    const int m = coins.size();
+    const int n = coins[0].size();
+    // dp[i][j][k] := the maximum profit at position (i, j) with k remaining
+    // neutralizations
+    vector<vector<vector<int>>> dp(
+        m, vector<vector<int>>(n, vector<int>(4, -INT_MAX / 2)));
+
+    // Base case: the robot starts at the top-left corner.
+    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+    dp[0][0][2] = coins[0][0];
+    if (coins[0][0] < 0)
+      dp[0][0][1] = 0;  // Neutralize the robber.
+
+    for (int i = 0; i < m; ++i)
+      for (int j = 0; j < n; ++j)
+        for (int k = 0; k < 3; ++k) {
+          if (i > 0)
+            dp[i][j][k] = max({dp[i][j][k], dp[i - 1][j][k] + coins[i][j],
+                               dp[i - 1][j][k + 1]});
+          if (j > 0)
+            dp[i][j][k] = max({dp[i][j][k], dp[i][j - 1][k] + coins[i][j],
+                               dp[i][j - 1][k + 1]});
+        }
+
+    return ranges::max(dp[m - 1][n - 1]);
+  }
+};
+}
+
+// 解法 3 · 二、1:1 翻译成递推
+// - 时间复杂度：$O(mn)$，其中 $m$ 和 $n$ 分别为 $coins$ 的行数和列数。由于每个状态只会计算一次，动态规划的时间复杂度 $=$ 状态个数 $×$ 单个状态的计算时间。本题状态个数等于 $O(mn)$，单个状态的计算时间为 $O(1)$，所以总的时间复杂度为 $O(mn)$。 - 空间复杂度：$O(mn)$。保存多少状态，就需要多少空间。 1:1 地把记忆化搜索翻译成递推，见 讲解。 代码实现时，可以把 $f[0][1][k]$ 初始化成 $0$，这样我们无需单独计算 $f[1][1]$。
+// 时间复杂度：O(mn)，其中 m 和 n 分别为 coins 的行数和列数。 空间复杂度：O(mn)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/432/b/README.md
+namespace method3 {
+class Solution {
+public:
+    int maximumAmount(vector<vector<int>>& coins) {
+        int m = coins.size(), n = coins[0].size();
+        vector f(m + 1, vector(n + 1, array<int, 3>{INT_MIN / 2, INT_MIN / 2, INT_MIN / 2}));
+        f[0][1] = {0, 0, 0};
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                int x = coins[i][j];
+                f[i + 1][j + 1][0] = max(f[i + 1][j][0], f[i][j + 1][0]) + x;
+                f[i + 1][j + 1][1] = max({f[i + 1][j][1] + x, f[i][j + 1][1] + x,
+                                          f[i + 1][j][0], f[i][j + 1][0]});
+                f[i + 1][j + 1][2] = max({f[i + 1][j][2] + x, f[i][j + 1][2] + x,
+                                          f[i + 1][j][1], f[i][j + 1][1]});
+            }
+        }
+        return f[m][n][2];
+    }
+};
+}
+
+using Solution = method1::Solution;

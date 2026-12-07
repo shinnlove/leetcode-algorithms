@@ -1,0 +1,71 @@
+# LeetCode 1423 · 可获得的最大点数 / Maximum Points You Can Obtain from Cards · Medium
+# 03_滑动窗口 / 01_变长窗口 · 全局 #338
+# https://leetcode.cn/problems/maximum-points-you-can-obtain-from-cards/
+# 滑动窗口、Prefix & 后缀 Sums、枚举所有候选
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1423.Maximum%20Points%20You%20Can%20Obtain%20from%20Cards/README.md
+# https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-points-you-can-obtain-from-cards.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 滑动窗口
+# 每次只能从两端取牌，共取 $k$ 张，等价于左边取 $i$ 张、右边取 $k-i$ 张。 $n≤ 10^5$，不能对每个 $i$ 重新求和。 先取右端 $k$ 张作为窗口，再依次用左端一张替换窗口最左的那张右端牌，线性更新和并取最大。 我们可以用一个长度为 $k$ 的滑动窗口来模拟这个过程。 初始时我们将窗口放在数组的末尾，即索引为 $n-k$ 到索引 $n-1$ 的这 $k$ 个位置，窗口内卡牌的点数之和记为 $s$，初始答案 $ans$ 的值也为 $s$。这其实是从数组的开头拿走 $0$ 张卡牌的情况。 接下来，我们考虑从数组的开头依次拿 $1, 2, ..., k$ 张卡牌的情况，假设取到的卡牌为 $cardPoints[i]$，那么我们将其加入 $s$，由于窗口的长度限制为 $k$，我们需要将 $cardPoints[n-k+i]$ 从 $s$ 中减去，这样我们就可以计算出拿到的 $k$ 张卡牌的点数之和，更新答案 $ans$。
+# 时间复杂度 O(k)，空间复杂度 O(1)。其中 k 给题目中给出的整数。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1423.Maximum%20Points%20You%20Can%20Obtain%20from%20Cards/README.md
+class SolutionV1:
+    def maxScore(self, cardPoints: list[int], k: int) -> int:
+        ans = s = sum(cardPoints[-k:])
+        for i, x in enumerate(cardPoints[:k]):
+            s += x - cardPoints[-k + i]
+            ans = max(ans, s)
+        return ans
+
+# 解法 2 · Prefix & 后缀 Sums
+# Instead of recomputing sums for each split, we precompute prefix sums (sums from the left) and suffix sums (sums from the right). Then for any split, we can get the total in constant time by combining the appropriate prefix and suffix values.
+# 时间: O(n) 空间: O(n)
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-points-you-can-obtain-from-cards.md
+class SolutionV2:
+    def maxScore(self, cardPoints: List[int], k: int) -> int:
+        n = len(cardPoints)
+
+        prefix = [0] * (n + 1)
+        for i in range(n):
+            prefix[i + 1] = prefix[i] + cardPoints[i]
+
+        suffix = [0] * (n + 1)
+        for i in range(n - 1, -1, -1):
+            suffix[i] = suffix[i + 1] + cardPoints[i]
+
+        res = 0
+        for left in range(k + 1):
+            right = k - left
+            res = max(res, prefix[left] + suffix[n - right])
+
+        return res
+
+# 解法 3 · 枚举所有候选
+# Since we can only take cards from the beginning or end, any valid selection forms two contiguous segments: one from the left and one from the right, totaling `k` cards. We can try all possible splits: take `0` from left and `k` from right, take `1` from left and `k-1` from right, and so on.
+# 时间: O(k ^ 2) 空间: O(1) extra space.
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-points-you-can-obtain-from-cards.md
+class SolutionV3:
+    def maxScore(self, cardPoints: List[int], k: int) -> int:
+        n = len(cardPoints)
+        res = 0
+
+        for left in range(k + 1):
+            leftSum = sum(cardPoints[:left])
+            rightSum = sum(cardPoints[n - (k - left):])
+            res = max(res, leftSum + rightSum)
+
+        return res
+
+Solution = SolutionV1

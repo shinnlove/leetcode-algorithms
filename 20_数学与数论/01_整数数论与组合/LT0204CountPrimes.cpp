@@ -1,0 +1,55 @@
+// LeetCode 204 · 计数质数 / Count Primes · Medium
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #297
+// https://leetcode.cn/problems/count-primes/
+// 埃氏筛、枚举所有候选
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0204.Count%20Primes/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-primes.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 埃氏筛
+// 对每个 $x$ 试除到 $\sqrt{x}$ 可统计素数，但 $n$ 可达 $5× 10^6$，重复试除偏慢。若 $x$ 为素数，则 $2x,3x,\ldots$ 必为合数。 为此用埃氏筛：从小到大扫描，遇到素数便将其倍数标记为合数，最后统计仍为素数的个数。每个合数只被其因子划去，时间约为 $O(n log log n)$。 如果 $x$ 是质数，那么大于 $x$ 的 $x$ 的倍数 $2x$,$3x$,… 一定不是质数，因此我们可以从这里入手。 设 $primes[i]$ 表示数 $i$ 是不是质数，如果是质数则为 $true$，否则为 $false$。 我们在 $[2,n]$ 范围内顺序遍历每个数 $i$，如果这个数为质数（ $primes[i] = true$），质数个数增 1，然后将其所有的倍数 $j$ 都标记为合数（除了该质数本身），即 $primes[j]=false$，这样在运行结束的时候我们即能知道质数的个数。
+// 时间复杂度 O(n log log n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0204.Count%20Primes/README.md
+namespace method1 {
+class Solution {
+public:
+    int countPrimes(int n) {
+        vector<bool> primes(n, true);
+        int ans = 0;
+        for (int i = 2; i < n; ++i) {
+            if (primes[i]) {
+                ++ans;
+                for (int j = i; j < n; j += i) primes[j] = false;
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 枚举所有候选
+// The most straightforward way to count primes is to check each number individually. A number is prime if it has no divisors other than 1 and itself. We can optimize the divisibility check by only testing divisors up to the square root of the number, since if a number has a factor larger than its square root, it must also have a corresponding factor smaller than its square root.
+// 时间: O(n √ {n}) 空间: O(1)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-primes.md
+namespace method2 {
+class Solution {
+public:
+    int countPrimes(int n) {
+        int res = 0;
+        for (int num = 2; num < n; num++) {
+            bool isPrime = true;
+            for (int i = 2; i * i <= num; i++) {
+                if (num % i == 0) {
+                    isPrime = false;
+                    break;
+                }
+            }
+            if (isPrime) res++;
+        }
+        return res;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,105 @@
+package com.shinnlove.springall.algorithm.leetcode.greedy_15.choice;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.shinnlove.springall.algorithm.leetcode.support.*;
+import java.math.*;
+import java.text.*;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.time.*;
+import java.time.temporal.*;
+import java.util.function.*;
+import java.util.regex.*;
+import java.util.stream.*;
+
+/**
+ * LeetCode 763 · 划分字母区间 / Partition Labels · Medium
+ * 15_贪心 / 01_局部选择与证明 · 全局 #207
+ * https://leetcode.cn/problems/partition-labels/
+ * 贪心
+ * https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0763.Partition%20Labels/README.md
+ */
+public class LT0763PartitionLabels {
+    public List<Integer> partitionLabels(String s) {
+        return new Method1.Solution().partitionLabels(s);
+    }
+
+    /**
+     * 解法 1 · 贪心
+     * 要把串切成尽量多的段，使每段字母不在其他段出现。长度 $500$，关键是每个字母的最后出现位置决定它必须被圈进哪一段。 从左扫描并维护当前段必须覆盖到的最右下标：每见到一个字母就用它的末次位置扩大右端。走到该右端才能安全切开。 先建 $last$，再一遍贪心切段，记下长度。时间 $O(n)$。 我们先用数组或哈希表 $last$ 记录字符串 $s$ 中每个字母最后一次出现的位置。 接下来我们使用贪心的方法，将字符串划分为尽可能多的片段。 从左到右遍历字符串 $s$，遍历的同时维护当前片段的开始下标 $j$ 和结束下标 $i$，初始均为 $0$。 对于每个访问到的字母 $c$，获取到最后一次出现的位置 $last[c]$。由于当前片段的结束下标一定不会小于 $last[c]$，因此令 $mx = max(mx, last[c])$。
+     * 时间复杂度 O(n)，空间复杂度 O(／\Sigma／)。其中 n 为字符串 s 的长度，而 ／\Sigma／ 为字符集的大小。本题中 ／\Sigma／ = 26。
+     * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0763.Partition%20Labels/README.md
+     */
+    public static class Method1 {
+        public static class Solution {
+            public List<Integer> partitionLabels(String s) {
+                // 要把串切成尽量多的段，使每段字母不在其他段出现。长度 500，关键是每个字母的最后出现位置决定它必须被圈进哪一段。 从左扫描并维护当前段必须覆盖到的最右下标：每见到一个字母就用它的末次位置扩大右端。走到该右端才能安全切开。 先建 last，再一遍贪心切段，记下长度。时间 O(n)。
+                int[] last = new int[26];
+                int n = s.length();
+                for (int i = 0; i < n; ++i) {
+                    last[s.charAt(i) - 'a'] = i;
+                }
+                List<Integer> ans = new ArrayList<>();
+                int mx = 0, j = 0;
+                for (int i = 0; i < n; ++i) {
+                    mx = Math.max(mx, last[s.charAt(i) - 'a']);
+                    if (mx == i) {
+                        ans.add(i - j + 1);
+                        j = i + 1;
+                    }
+                }
+                return ans;
+            }
+        }
+    }
+
+
+    /**
+     * 解法 2 · 哈希表
+     * 代码使用散列表。与首解相比，省去字符编码表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
+     * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_763.java
+     */
+    public static class Method2 {
+        public static class Solution {
+        /*
+         * My completely original solution on 10/14/2021.
+         *
+         * Again, using a pen and paper to visualize how this works,
+         * from the left to the right of the given string helps
+         * sort out the algorithm greatly and clears up any ambiguities!
+         */
+        public List<Integer> partitionLabels(String s) {
+            List<Integer> ans = new ArrayList<>();
+            Map<Character, Integer> lastIndexMap = new HashMap<>();
+            for (int i = 0; i < s.length(); i++) {
+                lastIndexMap.put(s.charAt(i), i);
+            }
+            for (int i = 0; i < s.length(); i++) {
+                int boundary = i;
+                int start = i;
+                do {
+                    int lastIndex = lastIndexMap.get(s.charAt(i));
+                    boundary = Math.max(lastIndex, boundary);
+                    i++;
+                } while (i < boundary);
+                if (i > boundary) {
+                    i--;
+                }
+                ans.add(boundary - start + 1);
+            }
+            return ans;
+        }
+
+        }
+    }
+
+    public static void main(String[] args) {
+        ExampleRunner.run(763, new Class<?>[]{Method1.Solution.class, Method2.Solution.class}, CASES);
+    }
+
+    private static final String CASES = "{\"id\":763,\"name\":\"partitionLabels\",\"systemdesign\":false,\"examples\":[{\"inputs\":[\"ababcbacadefegdehijhklij\"],\"expected\":[9,7,8]},{\"inputs\":[\"eccbbbbdec\"],\"expected\":[10]}]}";
+}

@@ -1,0 +1,77 @@
+// LeetCode 1794 · 统计距离最小的子串对个数 / Count Pairs of Equal Substrings With Minimum Difference · Medium
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1800
+// https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/
+// 贪心 + 哈希表
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1794.Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心 + 哈希表
+// 四元组要求两段子串相等且 $j-a$ 最小。子串相等可收缩到单字符：取 $firstString$ 尽量靠左的字符与 $secondString$ 尽量靠右的相同字符。 哈希表记下 $secondString$ 每个字符最后出现的位置。扫 $firstString$ 的每个 $i$，用 $i-last[c]$ 更新全局最小差及其出现次数。
+// 时间复杂度 O(m + n)，空间复杂度 O(C)。其中 m 和 n 分别是 firstString 和 secondString 的长度，而 C 是字符集的大小。本题中 C = 26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1794.Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference/README.md
+namespace method1 {
+class Solution {
+public:
+    int countQuadruples(string firstString, string secondString) {
+        int last[26] = {0};
+        for (int i = 0; i < secondString.size(); ++i) {
+            last[secondString[i] - 'a'] = i + 1;
+        }
+        int ans = 0, mi = 1 << 30;
+        for (int i = 0; i < firstString.size(); ++i) {
+            int j = last[firstString[i] - 'a'];
+            if (j) {
+                int t = i - j;
+                if (mi > t) {
+                    mi = t;
+                    ans = 1;
+                } else if (mi == t) {
+                    ++ans;
+                }
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O((／classes／ + ／extraStudents／) log ／classes／)，空间 O(26) = O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1794.%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference
+namespace method2 {
+class Solution {
+ public:
+  int countQuadruples(const string& s1, const string& s2) {
+    // To minimize j - a, the length of the substring should be 1. This is
+    // because for substrings with a size greater than 1, a will decrease,
+    // causing j - a to become larger.
+    int ans = 0;
+    int diff = INT_MAX;  // diff := j - a
+    vector<int> firstJ(26, -1);
+    vector<int> lastA(26, -1);
+
+    for (int j = s1.length() - 1; j >= 0; --j)
+      firstJ[s1[j] - 'a'] = j;
+
+    for (int a = 0; a < s2.length(); ++a)
+      lastA[s2[a] - 'a'] = a;
+
+    for (int i = 0; i < 26; ++i) {
+      if (firstJ[i] == -1 || lastA[i] == -1)
+        continue;
+      if (firstJ[i] - lastA[i] < diff) {
+        diff = firstJ[i] - lastA[i];
+        ans = 0;
+      }
+      if (firstJ[i] - lastA[i] == diff)
+        ++ans;
+    }
+
+    return ans;
+  }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,76 @@
+// LeetCode 287 · 寻找重复数 / Find the Duplicate Number · Medium
+// 02_双指针 / 01_相向与同向指针 · 全局 #109
+// https://leetcode.cn/problems/find-the-duplicate-number/
+// 二分查找、排序、哈希集合
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0287.Find%20the%20Duplicate%20Number/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-duplicate-integer.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 二分查找
+// 不能改数组且只用常数空间，排序或哈希都不符合。抽屉原理： $[1,x]$ 中若出现次数大于 $x$，则重复值落在该段。 对值域二分，统计 $≤ mid$ 的个数，大于 $mid$ 则答案在左侧，否则在右侧。 我们可以发现，如果 $[1,..x]$ 中的数字个数大于 $x$，那么重复的数字一定在 $[1,..x]$ 中，否则重复的数字一定在 $[x+1,..n]$ 中。 因此，我们可以二分枚举 $x$，每次判断 $[1,..x]$ 中的数字个数是否大于 $x$，从而确定重复的数字在哪个区间中，进而缩小区间范围，直到找到重复的数字。
+// 时间复杂度 O(n log n)，空间复杂度 O(1)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0287.Find%20the%20Duplicate%20Number/README.md
+namespace method1 {
+class Solution {
+public:
+    int findDuplicate(vector<int>& nums) {
+        int l = 0, r = nums.size() - 1;
+        while (l < r) {
+            int mid = (l + r) >> 1;
+            int cnt = 0;
+            for (int& v : nums) {
+                cnt += v <= mid;
+            }
+            if (cnt > mid) {
+                r = mid;
+            } else {
+                l = mid + 1;
+            }
+        }
+        return l;
+    }
+};
+}
+
+// 解法 2 · 排序
+// If we sort the array, any duplicate numbers will appear next to each other. So after sorting, we just scan once and check if any two consecutive elements are equal. The first equal pair we find is the duplicate.
+// 时间: O(n log n) 空间: O(1) or O(n) depending on the sorting algorithm.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-duplicate-integer.md
+namespace method2 {
+class Solution {
+public:
+    int findDuplicate(std::vector<int>& nums) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(nums.begin(), nums.end());
+        for (int i = 0; i < nums.size() - 1; i++) {
+            if (nums[i] == nums[i + 1]) {
+                return nums[i];
+            }
+        }
+        return -1;
+    }
+};
+}
+
+// 解法 3 · 哈希集合
+// We can detect duplicates by remembering which numbers we have already seen. As we scan the array, each new number is checked: - If it's not in the set, we add it. - If it is already in the set, that number must be the duplicate. A set gives constant-time lookup, so this approach is simple and efficient.
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-duplicate-integer.md
+namespace method3 {
+class Solution {
+public:
+    int findDuplicate(std::vector<int>& nums) {
+        unordered_set<int> seen;
+        for (int num : nums) {
+            if (seen.find(num) != seen.end()) {
+                return num;
+            }
+            seen.insert(num);
+        }
+        return -1;
+    }
+};
+}
+
+using Solution = method1::Solution;

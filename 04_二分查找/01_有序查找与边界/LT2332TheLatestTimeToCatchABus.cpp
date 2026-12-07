@@ -1,0 +1,33 @@
+// LeetCode 2332 · 坐上公交的最晚时间 / The Latest Time to Catch a Bus · Medium
+// 04_二分查找 / 01_有序查找与边界 · 全局 #1411
+// https://leetcode.cn/problems/the-latest-time-to-catch-a-bus/
+// 模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2332.The%20Latest%20Time%20to%20Catch%20a%20Bus/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 要在不与他人撞车的前提下最晚到达。车辆与乘客均可达 $10^5$，须先排序再线性模拟上车。 按发车时刻依次让已到达乘客上车，记下末班剩余空位。若有空位则从末班时刻往前避开已有乘客；否则从最后上车者的时刻往前找空隙。
+// 时间复杂度 O(n log n + m log m)，空间复杂度 O(log n + log m)。其中 n 和 m 分别是公交车和乘客的数量。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2332.The%20Latest%20Time%20to%20Catch%20a%20Bus/README.md
+namespace method1 {
+class Solution {
+public:
+    int latestTimeCatchTheBus(vector<int>& buses, vector<int>& passengers, int capacity) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(buses.begin(), buses.end());
+        sort(passengers.begin(), passengers.end());
+        int j = 0, c = 0;
+        for (int t : buses) {
+            c = capacity;
+            while (c && j < passengers.size() && passengers[j] <= t) --c, ++j;
+        }
+        --j;
+        int ans = c ? buses[buses.size() - 1] : passengers[j];
+        while (~j && ans == passengers[j]) --j, --ans;
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

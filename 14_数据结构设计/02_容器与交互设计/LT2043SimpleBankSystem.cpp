@@ -1,0 +1,53 @@
+// LeetCode 2043 · 简易银行系统 / Simple Bank System · Medium
+// 14_数据结构设计 / 02_容器与交互设计 · 全局 #803
+// https://leetcode.cn/problems/simple-bank-system/
+// 模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2043.Simple%20Bank%20System/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 账户数与单次金额范围大，但每笔操作只改一两个余额。用数组按下标存余额，编号从 $1$ 起故访问 $account-1$。 转账、取款先判编号合法且余额足够；存款只判编号。各操作 $O(1)$。 我们可以使用一个数组 $balance$ 来存储每个账户的余额。对于每个操作，我们只需要根据题目要求进行相应的判断和更新即可。 对于 $transfer$ 操作，我们需要检查账户编号是否合法以及账户余额是否足够，如果满足条件则进行转账操作。 对于 $deposit$ 操作，我们只需要检查账户编号是否合法，然后进行存款操作。 对于 $withdraw$ 操作，我们需要检查账户编号是否合法以及账户余额是否足够，如果满足条件则进行取款操作。
+// 以上每个操作的时间复杂度均为 O(1)，因此整体时间复杂度为 O(q)，其中 q 是操作次数。空间复杂度 O(1)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2043.Simple%20Bank%20System/README.md
+namespace method1 {
+class Bank {
+public:
+    vector<long long> balance;
+    int n;
+
+    Bank(vector<long long>& balance) {
+        this->balance = balance;
+        n = balance.size();
+    }
+
+    bool transfer(int account1, int account2, long long money) {
+        if (account1 > n || account2 > n || balance[account1 - 1] < money) return false;
+        balance[account1 - 1] -= money;
+        balance[account2 - 1] += money;
+        return true;
+    }
+
+    bool deposit(int account, long long money) {
+        if (account > n) return false;
+        balance[account - 1] += money;
+        return true;
+    }
+
+    bool withdraw(int account, long long money) {
+        if (account > n || balance[account - 1] < money) return false;
+        balance[account - 1] -= money;
+        return true;
+    }
+};
+
+/**
+ * Your Bank object will be instantiated and called as such:
+ * Bank* obj = new Bank(balance);
+ * bool param_1 = obj->transfer(account1,account2,money);
+ * bool param_2 = obj->deposit(account,money);
+ * bool param_3 = obj->withdraw(account,money);
+ */
+}
+
+using Bank = method1::Bank;

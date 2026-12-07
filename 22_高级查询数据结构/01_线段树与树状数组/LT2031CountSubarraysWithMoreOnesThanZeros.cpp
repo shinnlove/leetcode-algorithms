@@ -1,0 +1,151 @@
+// LeetCode 2031 · 1 比 0 多的子数组个数 / Count Subarrays With More Ones Than Zeros · Medium
+// 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1801
+// https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/
+// 前缀和 + 树状数组
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2031.Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 前缀和 + 树状数组
+// 将 $0$ 视为 $-1$ 后，子数组 $1$ 多于 $0$ 当且仅当前缀和严格上升。枚举右端时，需统计历史前缀中小于当前 $s$ 的个数。 $n$ 较大时，有序插入须对数结构。 前缀和取值在 $[-n,n]$，平移 $n+1$ 后可用树状数组做前缀计数。初始放入 $0$ 一次，每步先查询再更新，并对 $10^9+7$ 取模。
+// 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2031.Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros/README.md
+namespace method1 {
+class BinaryIndexedTree {
+private:
+    int n;
+    vector<int> c;
+
+public:
+    BinaryIndexedTree(int n)
+        : n(n)
+        , c(n + 1, 0) {}
+
+    void update(int x, int v) {
+        for (; x <= n; x += x & -x) {
+            c[x] += v;
+        }
+    }
+
+    int query(int x) {
+        int s = 0;
+        for (; x > 0; x -= x & -x) {
+            s += c[x];
+        }
+        return s;
+    }
+};
+
+class Solution {
+public:
+    int subarraysWithMoreZerosThanOnes(vector<int>& nums) {
+        int n = nums.size();
+        int base = n + 1;
+        BinaryIndexedTree tree(n + base);
+        tree.update(base, 1);
+        const int mod = 1e9 + 7;
+        int ans = 0, s = 0;
+        for (int x : nums) {
+            s += (x == 0) ? -1 : 1;
+            ans += tree.query(s - 1 + base);
+            ans %= mod;
+            tree.update(s + base, 1);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 前缀和
+// 把前缀累计量保存在树状数组，查询和单点更新逐层跳转。
+// 时间 O(nlog n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2031.%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros
+namespace method2 {
+class FenwickTree {
+ public:
+  FenwickTree(int n) : sums(n + 1) {}
+
+  void add(int i, int delta) {
+    while (i < sums.size()) {
+      sums[i] += delta;
+      i += lowbit(i);
+    }
+  }
+
+  int get(int i) const {
+    int sum = 0;
+    while (i > 0) {
+      sum += sums[i];
+      i -= lowbit(i);
+    }
+    return sum;
+  }
+
+ private:
+  vector<int> sums;
+
+  static inline int lowbit(int i) {
+    return i & -i;
+  }
+};
+
+class Solution {
+ public:
+  int subarraysWithMoreZerosThanOnes(vector<int>& nums) {
+    constexpr int kMod = 1'000'000'007;
+    const int n = nums.size();
+    int ans = 0;
+    int prefix = 0;
+    // Map [-n, n] to [1, 2 * n + 1].
+    FenwickTree tree(2 * n + 1);
+    tree.add(remap(0, n), 1);
+
+    for (const int num : nums) {
+      prefix += num == 0 ? -1 : 1;
+      // If prefix[j] > prefix[i], where 0 <= i < j < |prefix|, that means that
+      // there are more ones than zeros in nums[i + 1, j].
+      ans += tree.get(remap(prefix - 1, n));
+      ans %= kMod;
+      tree.add(remap(prefix, n), 1);
+    }
+
+    return ans;
+  }
+
+ private:
+  int remap(int i, int n) {
+    return i + n + 1;
+  }
+};
+}
+
+// 解法 3 · 哈希计数
+// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-subarrays-with-more-ones-than-zeros.cpp
+namespace method3 {
+// Time:  O(n)
+// Space: O(n)
+
+class Solution {
+public:
+    int subarraysWithMoreZerosThanOnes(vector<int>& nums) {
+        static const int MOD = 1e9 + 7;
+
+        vector<int> lookup(2 * size(nums) + 1);
+        lookup[0 + size(nums)] = 1;
+        int result = 0, total = 0, same = 0, more = 0;
+        for (const auto& num : nums) {
+            total += (num == 1) ? 1 : -1;
+            const int new_same = lookup[total + size(nums)];
+            const int new_more = (num == 1) ? (same + more + 1) % MOD : (more - new_same + MOD) % MOD;
+            ++lookup[total + size(nums)];
+            result = (result + new_more) % MOD;
+            same = new_same, more = new_more;
+        }
+        return result;
+    }
+};
+}
+
+using Solution = method1::Solution;

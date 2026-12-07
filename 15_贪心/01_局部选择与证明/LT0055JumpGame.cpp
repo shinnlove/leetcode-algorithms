@@ -1,0 +1,94 @@
+// LeetCode 55 · 跳跃游戏 / Jump Game · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #44
+// https://leetcode.cn/problems/jump-game/
+// 贪心、递归、动态规划 (自顶向下)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0055.Jump%20Game/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心
+// 题目只关心最后一个下标是否可达。从每个位置展开全部跳跃，或用动态规划判断每个下标能否到达，最坏时间均为 $O(n^2)$。 $n ≤ 10^4$ 偏紧，且不必记下中间每一步如何跳。 能到达的下标构成一段前缀：维护当前最远可达位置 $mx$，若出现 $i > mx$，则之后均不可达。 因此从左扫描，用 $i + nums[i]$ 更新 $mx$；若能扫完全部下标，终点即可达。 我们用变量 $mx$ 维护当前能够到达的最远下标，初始时 $mx = 0$。 我们从左到右遍历数组，对于遍历到的每个位置 $i$，如果 $mx \lt i$，说明当前位置无法到达，直接返回 `false`。否则，我们可以通过跳跃从位置 $i$ 到达的最远位置为 $i+nums[i]$，我们用 $i+nums[i]$ 更新 $mx$ 的值，即 $mx = max(mx, i + nums[i])$。 遍历结束，直接返回 `true`。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为数组的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0055.Jump%20Game/README.md
+namespace method1 {
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        int mx = 0;
+        for (int i = 0; i < nums.size(); ++i) {
+            if (mx < i) {
+                return false;
+            }
+            mx = max(mx, i + nums[i]);
+        }
+        return true;
+    }
+};
+}
+
+// 解法 2 · 递归
+// This problem asks whether we can reach the last index of the array starting from the first index. At every position `i`, the value `nums[i]` tells us the maximum jump length from that index. So from index `i`, we can jump to any index between `i + 1` and `i + nums[i]`. Using recursion, we try all possible jumps from the current index and see if any path eventually reaches the last index. The recursive function represents: "…
+// 时间: O(n!) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game.md
+namespace method2 {
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        return dfs(nums, 0);
+    }
+
+private:
+    bool dfs(vector<int>& nums, int i) {
+        if (i == nums.size() - 1) {
+            return true;
+        }
+        int end = min((int)nums.size() - 1, i + nums[i]);
+        for (int j = i + 1; j <= end; ++j) {
+            if (dfs(nums, j)) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+}
+
+// 解法 3 · 动态规划 (自顶向下)
+// This problem asks whether we can reach the last index of the array starting from index `0`. At each index `i`, the value `nums[i]` tells us how far we can jump. From there, we can choose any next index within that jump range. The plain recursive approach explores all possible jumps, but it repeats the same work many times. To avoid this, we use top-down dynamic programming (memoization). The recursive function represents: "…
+// 时间: O(n ^ 2) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game.md
+namespace method3 {
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        unordered_map<int, bool> memo;
+        return dfs(nums, 0, memo);
+    }
+
+private:
+    bool dfs(vector<int>& nums, int i, unordered_map<int, bool>& memo) {
+        if (memo.count(i)) {
+            return memo[i];
+        }
+        if (i == nums.size() - 1) {
+            return true;
+        }
+        if (nums[i] == 0) {
+            return false;
+        }
+
+        int end = min((int)nums.size(), i + nums[i] + 1);
+        for (int j = i + 1; j < end; j++) {
+            if (dfs(nums, j, memo)) {
+                memo[i] = true;
+                return true;
+            }
+        }
+        memo[i] = false;
+        return false;
+    }
+};
+}
+
+using Solution = method1::Solution;

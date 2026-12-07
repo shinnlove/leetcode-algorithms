@@ -1,0 +1,124 @@
+// LeetCode 40 · 组合总和 II / Combination Sum II · Medium
+// 10_回溯 / 01_排列组合与子集 · 全局 #264
+// https://leetcode.cn/problems/combination-sum-ii/
+// 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）、回溯 (哈希表)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0040.Combination%20Sum%20II/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/combination-target-sum-ii.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 排序 + 剪枝 + 回溯
+// 与上一题不同，每个数只能使用一次，且 $candidates$ 中含有重复值。若不处理重复，同一组数会按不同下标组合被搜索多次。 $n ≤ 100$、 $target ≤ 30$，更需要剪枝。 因此先排序，使相同数字相邻。同一层中若 $j \gt i$ 且值与前一个相同，说明该值已经作为本层选择搜索过，可以直接跳过。递归改为 $dfs(j+1, \ldots)$，表示该下标用过就不能再用；若剩余 $s$ 小于当前值，则整支停止。 我们可以先对数组进行排序，方便剪枝以及跳过重复的数字。 接下来，我们设计一个函数 $dfs(i, s)$，表示从下标 $i$ 开始搜索，且剩余目标值为 $s$，其中 $i$ 和 $s$ 都是非负整数，当前搜索路径为 $t$，答案为 $ans$。 在函数 $dfs(i, s)$ 中，我们先判断 $s$ 是否为 $0$，如果是，则将当前搜索路径 $t$ 加入答案 $ans$ 中，然后返回。
+// 时间复杂度 O(2^n n)，空间复杂度 O(n)。其中 n 为数组 candidates 的长度。由于剪枝，实际的时间复杂度要远小于 O(2^n n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0040.Combination%20Sum%20II/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(candidates.begin(), candidates.end());
+        vector<vector<int>> ans;
+        vector<int> t;
+        function<void(int, int)> dfs = [&](int i, int s) {
+            if (s == 0) {
+                ans.emplace_back(t);
+                return;
+            }
+            if (i >= candidates.size() || s < candidates[i]) {
+                return;
+            }
+            for (int j = i; j < candidates.size(); ++j) {
+                if (j > i && candidates[j] == candidates[j - 1]) {
+                    continue;
+                }
+                t.emplace_back(candidates[j]);
+                dfs(j + 1, s - candidates[j]);
+                t.pop_back();
+            }
+        };
+        dfs(0, target);
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 排序 + 剪枝 + 回溯（写法二）
+// 方法一已经在循环中跳过同层重复值，去重与多叉枚举写在同一层。我们也可以改成选或不选：选当前 $x$ 则下标加一；不选则一次跳过整段等于 $x$ 的数，避免同一组合被不同下标复现。复杂度不变，只是把去重写到「不选」那一支。 我们也可以将函数 $dfs(i, s)$ 的实现逻辑改为另一种写法。如果我们选择当前数字，那么我们将当前数字加入搜索路径 $t$ 中，然后递归调用函数 $dfs(i + 1, s - candidates[i])$，然后将当前数字从搜索路径 $t$ 中移除。如果我们不选择当前数字，那么我们可以跳过与当前数字相同的所有数字，然后递归调用函数 $dfs(j, s)$，其中 $j$ 为第一个与当前数字不同的数字的下标。
+// 时间复杂度 O(2^n n)，空间复杂度 O(n)。其中 n 为数组 candidates 的长度。由于剪枝，实际的时间复杂度要远小于 O(2^n n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0040.Combination%20Sum%20II/README.md
+namespace method2 {
+class Solution {
+public:
+    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(candidates.begin(), candidates.end());
+        vector<vector<int>> ans;
+        vector<int> t;
+        function<void(int, int)> dfs = [&](int i, int s) {
+            if (s == 0) {
+                ans.emplace_back(t);
+                return;
+            }
+            if (i >= candidates.size() || s < candidates[i]) {
+                return;
+            }
+            int x = candidates[i];
+            t.emplace_back(x);
+            dfs(i + 1, s - x);
+            t.pop_back();
+            while (i < candidates.size() && candidates[i] == x) {
+                ++i;
+            }
+            dfs(i, s);
+        };
+        dfs(0, target);
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 回溯 (哈希表)
+// Instead of sorting and skipping duplicates, this method uses a frequency map that stores how many times each number appears. Example: If input is `[1,1,2,2,2,3]`, we convert it into: - Unique list: `[1, 2, 3]` - Count map: `{1: 2, 2: 3, 3: 1}` Now each number can be chosen up to its allowed count, and we explore combinations using backtracking. This avoids duplicates because we never pick the same number more times than it …
+// 时间: O(n * 2 ^ n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/combination-target-sum-ii.md
+namespace method3 {
+class Solution {
+public:
+    vector<vector<int>> res;
+    unordered_map<int, int> count;
+    vector<vector<int>> combinationSum2(vector<int>& nums, int target) {
+        vector<int> cur;
+        vector<int> A;
+        for (int num : nums) {
+            if (!count[num]) {
+                A.push_back(num);
+            }
+            count[num]++;
+        }
+        backtrack(A, target, cur, 0);
+        return res;
+    }
+
+    void backtrack(vector<int>& nums, int target, vector<int>& cur, int i) {
+        if (target == 0) {
+            res.push_back(cur);
+            return;
+        }
+        if (target < 0 || i >= nums.size()) {
+            return;
+        }
+
+        if (count[nums[i]]) {
+            cur.push_back(nums[i]);
+            count[nums[i]]--;
+            backtrack(nums, target - nums[i], cur, i);
+            count[nums[i]]++;
+            cur.pop_back();
+        }
+
+        backtrack(nums, target, cur, i + 1);
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,183 @@
+package com.shinnlove.springall.algorithm.leetcode.tree_05.bst;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Queue;
+import java.util.List;
+
+import com.shinnlove.springall.algorithm.leetcode.support.*;
+import java.math.*;
+import java.text.*;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.time.*;
+import java.time.temporal.*;
+import java.util.function.*;
+import java.util.regex.*;
+import java.util.stream.*;
+
+/**
+ * LeetCode 1932 · 合并多棵二叉搜索树 / Merge BSTs to Create Single BST · Hard
+ * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1636
+ * https://leetcode.cn/problems/merge-bsts-to-create-single-bst/
+ * 哈希计数
+ * https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1932.%20Merge%20BSTs%20to%20Create%20Single%20BST
+ */
+public class LT1932MergeBstsToCreateSingleBst {
+    /**
+     * 解法 1 · 哈希计数
+     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 时间 O(n)，空间 O(n)
+     * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1932.%20Merge%20BSTs%20to%20Create%20Single%20BST
+     */
+    public static class Method1 {
+        public static class Solution {
+          public TreeNode canMerge(List<TreeNode> trees) {
+            Map<Integer, TreeNode> valToNode = new HashMap<>(); // {val: node}
+            Map<Integer, Integer> count = new HashMap<>();      // {val: freq}
+
+            for (TreeNode tree : trees) {
+              valToNode.put(tree.val, tree);
+              count.merge(tree.val, 1, Integer::sum);
+              if (tree.left != null)
+                count.merge(tree.left.val, 1, Integer::sum);
+              if (tree.right != null)
+                count.merge(tree.right.val, 1, Integer::sum);
+            }
+
+            for (TreeNode tree : trees)
+              if (count.get(tree.val) == 1) {
+                if (isValidBST(tree, null, null, valToNode) && valToNode.size() <= 1)
+                  return tree;
+                return null;
+              }
+
+            return null;
+          }
+
+          private boolean isValidBST(TreeNode tree, TreeNode minNode, TreeNode maxNode,
+                                     Map<Integer, TreeNode> valToNode) {
+            if (tree == null)
+              return true;
+            if (minNode != null && tree.val <= minNode.val)
+              return false;
+            if (maxNode != null && tree.val >= maxNode.val)
+              return false;
+            if (tree.left == null && tree.right == null && valToNode.containsKey(tree.val)) {
+              final int val = tree.val;
+              tree.left = valToNode.get(val).left;
+              tree.right = valToNode.get(val).right;
+              valToNode.remove(val);
+            }
+
+            return                                                 //
+                isValidBST(tree.left, minNode, tree, valToNode) && //
+                isValidBST(tree.right, tree, maxNode, valToNode);
+          }
+        }
+    }
+
+
+    /**
+     * 解法 2 · 哈希表、层次、队列
+     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
+     * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1901_2000/s1932_merge_bsts_to_create_single_bst/Solution.java
+     */
+    public static class Method2 {
+        public static class Solution {
+            private static final Map<Integer, TreeNode> ROOT_VALS = new HashMap<>();
+
+            public TreeNode canMerge(List<TreeNode> trees) {
+                TreeNode root = findRoot(trees);
+                if (root == null) {
+                    return null;
+                }
+
+                for (TreeNode t : trees) {
+                    ROOT_VALS.put(t.val, t);
+                }
+
+                bfs(root);
+
+                if (!isValidBST(root) || ROOT_VALS.size() != 1) {
+                    return null;
+                }
+
+                return root;
+            }
+
+            private TreeNode findRoot(List<TreeNode> trees) {
+                TreeNode root = null;
+                Map<Integer, Integer> valCnts = new HashMap<>();
+                for (TreeNode t : trees) {
+                    valCnts.put(t.val, valCnts.getOrDefault(t.val, 0) + 1);
+                    if (t.left != null) {
+                        valCnts.put(t.left.val, valCnts.getOrDefault(t.left.val, 0) + 1);
+                    }
+                    if (t.right != null) {
+                        valCnts.put(t.right.val, valCnts.getOrDefault(t.right.val, 0) + 1);
+                    }
+                }
+
+                for (TreeNode t : trees) {
+                    if (valCnts.get(t.val) == 1) {
+                        if (root == null) {
+                            root = t;
+                        } else {
+                            return null;
+                        }
+                    }
+                }
+
+                return root;
+            }
+
+            private void bfs(TreeNode root) {
+                Queue<TreeNode> q = new ArrayDeque<>();
+                q.offer(root);
+
+                while (!q.isEmpty()) {
+                    int size = q.size();
+                    for (int i = 0; i < size; i++) {
+                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
+                        TreeNode parent = q.poll();
+                        if (parent.left != null && ROOT_VALS.containsKey(parent.left.val)) {
+                            TreeNode toConnect = ROOT_VALS.get(parent.left.val);
+                            ROOT_VALS.remove(toConnect.val);
+                            parent.left = toConnect;
+                            q.offer(parent.left);
+                        }
+                        if (parent.right != null && ROOT_VALS.containsKey(parent.right.val)) {
+                            TreeNode toConnect = ROOT_VALS.get(parent.right.val);
+                            ROOT_VALS.remove(toConnect.val);
+                            parent.right = toConnect;
+                            q.offer(parent.right);
+                        }
+                    }
+                }
+            }
+
+            private boolean isValidBST(TreeNode root) {
+                return isValidBST(root, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            }
+
+            private boolean isValidBST(TreeNode root, int min, int max) {
+                if (root == null) {
+                    return true;
+                }
+                if (root.val <= min || root.val >= max) {
+                    return false;
+                }
+
+                return isValidBST(root.left, min, root.val) && isValidBST(root.right, root.val, max);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        ExampleRunner.run(1932, new Class<?>[]{Method1.Solution.class, Method2.Solution.class}, CASES);
+    }
+
+    private static final String CASES = "{\"id\":1932,\"name\":\"canMerge\",\"systemdesign\":false,\"examples\":[{\"inputs\":[[[2,1],[3,2,5],[5,4]]],\"expected\":[3,2,5,1,null,4]},{\"inputs\":[[[5,3,8],[3,2,6]]],\"expected\":[]},{\"inputs\":[[[5,4],[3]]],\"expected\":[]}]}";
+}

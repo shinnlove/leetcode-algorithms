@@ -1,0 +1,83 @@
+# LeetCode 22 · 括号生成 / Generate Parentheses · Medium
+# 10_回溯 / 01_排列组合与子集 · 全局 #12
+# https://leetcode.cn/problems/generate-parentheses/
+# DFS + 剪枝、枚举括号串并检验前缀平衡、动态规划
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0022.Generate%20Parentheses/README.md
+# https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/generate-parentheses.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · DFS + 剪枝
+# 合法括号串的长度固定为 $2n$。若先枚举所有由左、右括号组成的串再筛出合法者，方案数为 $2^{2n}$。 $n ≤ 8$ 时可以接受，但绝大多数前缀已经不可能构成合法序列。 一旦某前缀中右括号多于左括号，或某一侧的个数超过 $n$，则无论后续如何补全都无法得到合法串。因此只需维护已放入的左、右括号个数 $l$、 $r$，并始终保证 $l ≥ r$ 且二者均不超过 $n$；当 $l = r = n$ 时收入答案。 为此我们用 DFS 依次尝试追加左括号或右括号，以上述不等式剪枝。搜索空间远小于全枚举，额外空间仅为当前串的 $O(n)$。 题目中 $n$ 的范围为 $[1, 8]$，因此我们直接通过“暴力搜索 + 剪枝”的方式通过本题。 我们设计一个函数 $dfs(l, r, t)$，其中 $l$ 和 $r$ 分别表示左括号和右括号的数量，而 $t$ 表示当前的括号序列。那么我们可以得到如下的递归结构：
+# 时间复杂度 O(n 2^{2n})，空间复杂度 O(n)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0022.Generate%20Parentheses/README.md
+class SolutionV1:
+    def generateParenthesis(self, n: int) -> list[str]:
+        def dfs(l: int, r: int, t: str):
+            if l > n or r > n or l < r:
+                return
+            if l == n and r == n:
+                ans.append(t)
+                return
+            dfs(l + 1, r, t + "(")
+            dfs(l, r + 1, t + ")")
+
+        ans = []
+        dfs(0, 0, "")
+        return ans
+
+# 解法 2 · 枚举括号串并检验前缀平衡
+# Generate all strings of length `2n` using only `'('` and `')'`. Most will be invalid, so for each completed string we validate it: - Keep a `balance` (opens count). - `'('` increases `balance`, `')'` decreases it. - If `balance` ever becomes negative, there are too many `)` early, which is invalid. - At the end, `balance` must be `0`, meaning all opens are closed.
+# 时间: O(2 ^ {2n} * n) 空间: O(2 ^ {2n} * n)
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/generate-parentheses.md
+class SolutionV2:
+    def generateParenthesis(self, n: int) -> List[str]:
+        res = []
+
+        def valid(s: str):
+            open = 0
+            for c in s:
+                open += 1 if c == '(' else -1
+                if open < 0:
+                    return False
+            return not open
+
+        def dfs(s: str):
+            if n * 2 == len(s):
+                if valid(s):
+                    res.append(s)
+                return
+
+            dfs(s + '(')
+            dfs(s + ')')
+
+        dfs("")
+        return res
+
+# 解法 3 · 动态规划
+# A valid parentheses string can be built from smaller valid strings. Think of this pattern: `( left ) right` - `left` is a valid parentheses string with `i` pairs. - `right` is a valid parentheses string with `k - i - 1` pairs. - Wrapping `left` with `()` guarantees balance. - Appending `right` keeps the string valid. So, every valid result for `k` pairs is formed by combining smaller answers.
+# 时间: O(\frac{4^n}{√{n}}) 空间: O(n)
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/generate-parentheses.md
+class SolutionV3:
+    def generateParenthesis(self, n):
+        res = [[] for _ in range(n+1)]
+        res[0] = [""]
+
+        for k in range(n + 1):
+            for i in range(k):
+                for left in res[i]:
+                    for right in res[k-i-1]:
+                        res[k].append("(" + left + ")" + right)
+
+        return res[-1]
+
+Solution = SolutionV1

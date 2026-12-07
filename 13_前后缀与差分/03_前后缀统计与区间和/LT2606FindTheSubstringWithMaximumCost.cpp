@@ -1,0 +1,86 @@
+// LeetCode 2606 · 找到最大开销的子字符串 / Find the Substring With Maximum Cost · Medium
+// 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1668
+// https://leetcode.cn/problems/find-the-substring-with-maximum-cost/
+// 前缀和 + 维护前缀和的最小值、转化为最大子数组和问题、哈希计数
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2606.Find%20the%20Substring%20With%20Maximum%20Cost/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/101/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 前缀和 + 维护前缀和的最小值
+// 子串开销是区间价值和，空串开销为 $0$。若枚举左右端点再求和， $n ≤ 10^5$ 不可行。 固定右端后，最大开销等于当前前缀和减去历史上的最小前缀和（含空前缀 $0$）。因此扫一遍维护前缀和 $tot$ 及其最小值 $mi$，用 $tot-mi$ 更新答案。 字符价值先放入哈希表，未出现的字母取默认序号。
+// 时间复杂度 O(n)，空间复杂度 O(C)。其中 n 为字符串 s 的长度；而 C 为字符集的大小，本题中 C=26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2606.Find%20the%20Substring%20With%20Maximum%20Cost/README.md
+namespace method1 {
+class Solution {
+public:
+    int maximumCostSubstring(string s, string chars, vector<int>& vals) {
+        vector<int> d(26);
+        iota(d.begin(), d.end(), 1);
+        int m = chars.size();
+        for (int i = 0; i < m; ++i) {
+            d[chars[i] - 'a'] = vals[i];
+        }
+        int ans = 0, tot = 0, mi = 0;
+        for (char& c : s) {
+            int v = d[c - 'a'];
+            tot += v;
+            ans = max(ans, tot - mi);
+            mi = min(mi, tot);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 转化为最大子数组和问题
+// 方法一显式维护全局最小前缀。同一问题等价于最大子数组和：若当前累计为负，则丢弃前缀再从下一个字符开始。 Kadane 形式 $f=max(f,0)+v$ 省去前缀数组，答案同样覆盖空串（初值 $0$）。
+// 时间复杂度 O(n)，空间复杂度 O(C)。其中 n 为字符串 s 的长度；而 C 为字符集的大小，本题中 C=26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2606.Find%20the%20Substring%20With%20Maximum%20Cost/README.md
+namespace method2 {
+class Solution {
+public:
+    int maximumCostSubstring(string s, string chars, vector<int>& vals) {
+        vector<int> d(26);
+        iota(d.begin(), d.end(), 1);
+        int m = chars.size();
+        for (int i = 0; i < m; ++i) {
+            d[chars[i] - 'a'] = vals[i];
+        }
+        int ans = 0, f = 0;
+        for (char& c : s) {
+            int v = d[c - 'a'];
+            f = max(f, 0) + v;
+            ans = max(ans, f);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 哈希计数
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间复杂度：O(n+／\Sigma／)，其中 n 为 nums 的长度，／\Sigma／ 为字符集合的大小，本题中字符均为小写字母，所以 ／\Sigma／=26。 空间复杂度：O(／\Sigma／)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/101/b/README.md
+namespace method3 {
+class Solution {
+public:
+    int maximumCostSubstring(string s, string chars, vector<int>& vals) {
+        int mapping[26]{};
+        iota(mapping, mapping + 26, 1);
+        for (int i = 0; i < chars.length(); i++) {
+            mapping[chars[i] - 'a'] = vals[i];
+        }
+
+        // 最大子数组和（允许子数组为空）
+        int ans = 0, f = 0;
+        for (char c : s) {
+            f = max(f, 0) + mapping[c - 'a'];
+            ans = max(ans, f);
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

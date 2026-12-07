@@ -1,0 +1,93 @@
+// LeetCode 2344 · 使数组可以被整除的最少删除次数 / Minimum Deletions to Make Array Divisible · Hard
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #1943
+// https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/
+// 数学 + 排序、数学 + 枚举（无需排序）
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2344.Minimum%20Deletions%20to%20Make%20Array%20Divisible/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 数学 + 排序
+// 删去若干元素后，剩下的最小值须整除 $numsDivide$ 中每一个。该最小值必是 $\gcd(numsDivide)$ 的因子。 $n$ 可达 $10^5$。 先求 $x=\gcd(numsDivide)$，再将 $nums$ 升序扫描，第一个整除 $x$ 的值之前的个数即为删除次数；若没有则无解。
+// 时间复杂度 O(m + log M + n log n)。其中 n 和 m 分别是数组 nums 和 numsDivide 的长度，而 M 是数组 numsDivide 中的最大值。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2344.Minimum%20Deletions%20to%20Make%20Array%20Divisible/README.md
+namespace method1 {
+class Solution {
+public:
+    int minOperations(vector<int>& nums, vector<int>& numsDivide) {
+        int x = 0;
+        for (int& v : numsDivide) {
+            x = gcd(x, v);
+        }
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(nums.begin(), nums.end());
+        for (int i = 0; i < nums.size(); ++i) {
+            if (x % nums[i] == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+}
+
+// 解法 2 · 数学 + 枚举（无需排序）
+// 方法一为找最小合法因子而排序。直接扫描得到能整除 $x$ 的最小 $y$，再数小于 $y$ 的元素，时间降为线性。
+// 时间复杂度 O(m + log M + n)，空间复杂度 O(1)。其中 n 和 m 分别是数组 nums 和 numsDivide 的长度，而 M 是数组 numsDivide 中的最大值。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2344.Minimum%20Deletions%20to%20Make%20Array%20Divisible/README.md
+namespace method2 {
+class Solution {
+public:
+    int minOperations(vector<int>& nums, vector<int>& numsDivide) {
+        int x = 0;
+        for (int& v : numsDivide) {
+            x = gcd(x, v);
+        }
+        int y = 1 << 30;
+        for (int& v : nums) {
+            if (x % v == 0) {
+                y = min(y, v);
+            }
+        }
+        if (y == 1 << 30) {
+            return -1;
+        }
+        int ans = 0;
+        for (int& v : nums) {
+            ans += v < y;
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 数学, gcd
+// 完整实现位于本题的 C++ 文件。返回处 `return total + static_cast<int>(x < mn)` 给出了这一版最终取值的位置。
+// 时间 O(n + m + logr), r is max(numsDivide)，空间 O(1)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-deletions-to-make-array-divisible.cpp
+namespace method3 {
+// Time:  O(n + m + logr), r is max(numsDivide)
+// Space: O(1)
+
+// math, gcd
+class Solution {
+public:
+    int minOperations(vector<int>& nums, vector<int>& numsDivide) {
+        const int g = accumulate(cbegin(numsDivide), cend(numsDivide), numsDivide[0],
+                                 [](const auto& total, const auto& x) {
+                                     return gcd(total, x);
+                                 });
+        int mn = numeric_limits<int>::max();
+        for (const auto& x : nums) {
+            if (g % x == 0) {
+                mn = min(mn, x);
+            }
+        }
+        return mn != numeric_limits<int>::max() ? accumulate(cbegin(nums), cend(nums), 0,
+                                                             [&](const auto& total, const auto& x) {
+                                                                 return total + static_cast<int>(x < mn);
+                                                             }): -1;
+    }
+};
+}
+
+using Solution = method1::Solution;

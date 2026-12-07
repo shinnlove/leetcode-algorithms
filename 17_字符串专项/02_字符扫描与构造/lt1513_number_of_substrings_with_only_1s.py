@@ -1,0 +1,35 @@
+# LeetCode 1513 · 仅含 1 的子串数 / Number of Substrings With Only 1s · Medium
+# 17_字符串专项 / 02_字符扫描与构造 · 全局 #1592
+# https://leetcode.cn/problems/number-of-substrings-with-only-1s/
+# 遍历计数
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1513.Number%20of%20Substrings%20With%20Only%201s/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 遍历计数
+# 统计全为 $1$ 的子串个数， $n≤ 10^5$，不能枚举全部 $O(n^2)$ 个子串。被 $0$ 隔开的连续 $1$ 段彼此独立，只需对每段计数。 长度为 $k$ 的全 $1$ 段贡献 $k(k+1)/2$ 个子串，也等价于扫描时维护当前连续 $1$ 长度 $cur$：每多一个 $1$， $cur$ 加一并把 $cur$ 累入答案；遇到 $0$ 则清零。这样不必预先切段。
+# 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为字符串 s 的长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1513.Number%20of%20Substrings%20With%20Only%201s/README.md
+class SolutionV1:
+    def numSub(self, s: str) -> int:
+        mod = 10**9 + 7
+        ans = cur = 0
+        for c in s:
+            if c == "0":
+                cur = 0
+            else:
+                cur += 1
+                ans = (ans + cur) % mod
+        return ans
+
+Solution = SolutionV1

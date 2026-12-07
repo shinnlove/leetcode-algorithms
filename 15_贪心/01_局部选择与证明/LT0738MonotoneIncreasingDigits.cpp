@@ -1,0 +1,35 @@
+// LeetCode 738 · 单调递增的数字 / Monotone Increasing Digits · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #1420
+// https://leetcode.cn/problems/monotone-increasing-digits/
+// 贪心
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0738.Monotone%20Increasing%20Digits/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心
+// 求不超过 $n$ 的最大各位非降数。从 $n$ 向下逐个检查位数过多；需要直接改数字本身。 从高位找到第一处下降后，若只把后面改成 $9$，前面可能仍大于原数。应把下降处左侧连续偏大的位都减一，直到重新非降，再把右侧全部置 $9$，得到的是不超过 $n$ 的最大非降数。 先扫到第一处 $s[i-1]>s[i]$，再回退减一，最后把 $i$ 之后写成 $9$。位数为 $O(log n)$。
+// 时间复杂度 O(log n)，空间复杂度 O(log n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0738.Monotone%20Increasing%20Digits/README.md
+namespace method1 {
+class Solution {
+public:
+    int monotoneIncreasingDigits(int n) {
+        string s = to_string(n);
+        int i = 1;
+        for (; i < s.size() && s[i - 1] <= s[i]; ++i)
+            ;
+        if (i < s.size()) {
+            for (; i > 0 && s[i - 1] > s[i]; --i) {
+                --s[i - 1];
+            }
+            ++i;
+            for (; i < s.size(); ++i) {
+                s[i] = '9';
+            }
+        }
+        return stoi(s);
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,89 @@
+// LeetCode 926 · 将字符串翻转到单调递增 / Flip String to Monotone Increasing · Medium
+// 11_动态规划 / 03_子序列与字符串 · 全局 #696
+// https://leetcode.cn/problems/flip-string-to-monotone-increasing/
+// 前缀和 + 枚举、动态规划 (自顶向下)、动态规划 (自底向上)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0926.Flip%20String%20to%20Monotone%20Increasing/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/flip-string-to-monotone-increasing.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 前缀和 + 枚举
+// 单调递增即某分割点左侧全为 $0$、右侧全为 $1$。 $n≤ 10^5$，对每个分割点重扫代价过高。记全串 $0$ 的个数为 $tot$，枚举分割点时用前缀 $0$ 的个数 $cur$ 即可算出左侧翻 $1$、右侧翻 $0$ 的次数 $i-cur+tot-cur$，取最小者。 我们可以先统计字符串 $s$ 中 $0$ 的个数，记为 $tot$。定义一个答案变量 $ans$，初始时 $ans = tot$，表示将所有 $0$ 变成 $1$ 的翻转次数。 然后，我们可以枚举每个位置 $i$，将位置 $i$ 及其左边的所有 $1$ 变成 $0$，将位置 $i$ 右边的所有 $0$ 变成 $1$，计算这种情况下的翻转次数，即 $i + 1 - cur + tot - cur$，其中 $cur$ 表示位置 $i$ 及其左边的 $0$ 的个数，更新答案 $ans = min(ans, i + 1 - cur + tot - cur)$。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0926.Flip%20String%20to%20Monotone%20Increasing/README.md
+namespace method1 {
+class Solution {
+public:
+    int minFlipsMonoIncr(string s) {
+        int tot = count(s.begin(), s.end(), '0');
+        int ans = tot, cur = 0;
+        for (int i = 1; i <= s.size(); ++i) {
+            cur += s[i - 1] == '0';
+            ans = min(ans, i - cur + tot - cur);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 动态规划 (自顶向下)
+// A monotone increasing binary string consists of some number of 0s followed by some number of 1s. At each position, we need to decide whether to keep the character as is or flip it. The key insight is that we can track whether we are still in the "all zeros" portion or have transitioned to the "all ones" portion. If we are still allowed to have zeros (`mono = true`), we can either keep a `0` or flip a `1` to `0`, or we can t…
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/flip-string-to-monotone-increasing.md
+namespace method2 {
+class Solution {
+public:
+    int minFlipsMonoIncr(string s) {
+        int n = s.length();
+        vector<vector<int>> dp(n, vector<int>(2, -1));
+        return dfs(0, 1, s, dp);
+    }
+
+private:
+    int dfs(int i, int mono, const string& s, vector<vector<int>>& dp) {
+        if (i == s.length()) return 0;
+        if (dp[i][mono] != -1) return dp[i][mono];
+
+        if (mono == 1 && s[i] == '0') {
+            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            dp[i][mono] = min(1 + dfs(i + 1, 0, s, dp), dfs(i + 1, mono, s, dp));
+        } else if (mono == 1 && s[i] == '1') {
+            dp[i][mono] = min(1 + dfs(i + 1, mono, s, dp), dfs(i + 1, 0, s, dp));
+        } else if (mono == 0 && s[i] == '1') {
+            dp[i][mono] = dfs(i + 1, mono, s, dp);
+        } else {
+            dp[i][mono] = 1 + dfs(i + 1, mono, s, dp);
+        }
+        return dp[i][mono];
+    }
+};
+}
+
+// 解法 3 · 动态规划 (自底向上)
+// Instead of recursion, we can iterate through the string from right to left and build up the solution. For each position, we track the minimum flips needed if that position and everything after it should be all `1`s versus if we are still in the flexible zone where `0`s are allowed. Processing from right to left lets us use already-computed results for positions ahead of the current one. The state transitions mirror the top-…
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/flip-string-to-monotone-increasing.md
+namespace method3 {
+class Solution {
+public:
+    int minFlipsMonoIncr(string s) {
+        int n = s.size();
+        vector<vector<int>> dp(n + 1, vector<int>(2, 0));
+
+        for (int i = n - 1; i >= 0; i--) {
+            if (s[i] == '0') {
+                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                dp[i][1] = min(1 + dp[i + 1][0], dp[i + 1][1]);
+                dp[i][0] = 1 + dp[i + 1][0];
+            } else { // s[i] == '1'
+                dp[i][1] = min(1 + dp[i + 1][1], dp[i + 1][0]);
+                dp[i][0] = dp[i + 1][0];
+            }
+        }
+
+        return dp[0][1];
+    }
+};
+}
+
+using Solution = method1::Solution;

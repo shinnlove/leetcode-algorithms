@@ -1,0 +1,118 @@
+// LeetCode 410 · 分割数组的最大值 / Split Array Largest Sum · Hard
+// 04_二分查找 / 02_答案二分 · 全局 #277
+// https://leetcode.cn/problems/split-array-largest-sum/
+// 二分查找、递归、动态规划 (自顶向下)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0410.Split%20Array%20Largest%20Sum/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/split-array-largest-sum.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 二分查找
+// 枚举全部分割点组合，段数与长度都会爆炸。观察到：子数组和的上限越大，所需段数越少，可行性关于上限单调。 对上限 $mid$ 二分，贪心从左累加，超过 $mid$ 就新开一段，判断段数是否不超过 $k$。左界为 $max(nums)$，右界为总和。 二分找最小可行上限，把组合搜索换成线性校验。 我们注意到，当子数组的和的最大值越大，子数组的个数越少，当存在一个满足条件的子数组和的最大值时，那么比这个最大值更大的子数组和的最大值一定也满足条件。也就是说，我们可以对子数组和的最大值进行二分查找，找到满足条件的最小值。
+// 时间复杂度 O(n log m)，空间复杂度 O(1)。其中 n 和 m 分别是数组的长度和数组所有元素的和。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0410.Split%20Array%20Largest%20Sum/README.md
+namespace method1 {
+class Solution {
+public:
+    int splitArray(vector<int>& nums, int k) {
+        int left = 0, right = 0;
+        for (int& x : nums) {
+            left = max(left, x);
+            right += x;
+        }
+        auto check = [&](int mx) {
+            int s = 1 << 30, cnt = 0;
+            for (int& x : nums) {
+                s += x;
+                if (s > mx) {
+                    s = x;
+                    ++cnt;
+                }
+            }
+            return cnt <= k;
+        };
+        while (left < right) {
+            int mid = (left + right) >> 1;
+            if (check(mid)) {
+                right = mid;
+            } else {
+                left = mid + 1;
+            }
+        }
+        return left;
+    }
+};
+}
+
+// 解法 2 · 递归
+// We want to split the array into k subarrays and minimize the maximum sum among them. Using recursion, we try every possible way to form the first subarray, then recursively solve for the remaining elements with k-1 subarrays. For each split point, we track the maximum sum between the current subarray and the best result from the recursive call, then take the minimum across all choices.
+// 时间: O(n * 2 ^ n) 空间: O(n) for recursion stack.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/split-array-largest-sum.md
+namespace method2 {
+class Solution {
+public:
+    int splitArray(vector<int>& nums, int k) {
+        int n = nums.size();
+        return dfs(nums, 0, k, n);
+    }
+
+private:
+    int dfs(vector<int>& nums, int i, int m, int n) {
+        if (i == n) {
+            return m == 0 ? 0 : INT_MAX;
+        }
+        if (m == 0) {
+            return INT_MAX;
+        }
+
+        int res = INT_MAX, curSum = 0;
+        for (int j = i; j <= n - m; j++) {
+            curSum += nums[j];
+            res = min(res, max(curSum, dfs(nums, j + 1, m - 1, n)));
+        }
+
+        return res;
+    }
+};
+}
+
+// 解法 3 · 动态规划 (自顶向下)
+// The recursive solution has overlapping subproblems since we may compute `dfs(i, m)` multiple times with the same parameters. By caching results in a memoization table, we avoid redundant computation. The state is defined by the current index and remaining subarrays to form.
+// 时间: O(k * n ^ 2) 空间: O(k * n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/split-array-largest-sum.md
+namespace method3 {
+class Solution {
+    vector<vector<int>> dp;
+
+public:
+    int splitArray(vector<int>& nums, int k) {
+        int n = nums.size();
+        dp.assign(n, vector<int>(k + 1, -1));
+        return dfs(nums, 0, k, n);
+    }
+
+private:
+    int dfs(vector<int>& nums, int i, int m, int n) {
+        if (i == n) {
+            return m == 0 ? 0 : INT_MAX;
+        }
+        if (m == 0) {
+            return INT_MAX;
+        }
+        if (dp[i][m] != -1) {
+            return dp[i][m];
+        }
+
+        int res = INT_MAX, curSum = 0;
+        for (int j = i; j <= n - m; j++) {
+            curSum += nums[j];
+            res = min(res, max(curSum, dfs(nums, j + 1, m - 1, n)));
+        }
+
+        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        return dp[i][m] = res;
+    }
+};
+}
+
+using Solution = method1::Solution;

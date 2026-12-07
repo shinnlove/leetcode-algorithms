@@ -1,0 +1,31 @@
+// LeetCode 1111 · 有效括号的嵌套深度 / Maximum Nesting Depth of Two Valid Parentheses Strings · Medium
+// 06_栈与队列 / 01_栈队列与解析 · 全局 #936
+// https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/
+// 贪心
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1111.Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心
+// 每个括号都要指定组别，再检查两组是否都合法。 $n ≤ 10^4$，把每个位置的组别枚举一遍并不现实。改成贪心也可以：左括号分给当前较浅的一组，右括号跟回同一组。这样做是对的，但扫描时要同时记下两组的深度。 深度是沿嵌套一层层加上去的。一条深度为 $d$ 的链有 $d$ 层，分给两组之后，其中一组至少分到 $⌈ d/2 ⌉$ 层。把相邻层交错开，两组的深度就分别是 $⌈ d/2 ⌉$ 和 $⌊ d/2 ⌋$。 组号取层号的奇偶就够了，只留一个平衡度 $x$。左括号落在即将进入的那一层，要看加深之前的 $x$；右括号得跟着配对的左括号走，要看回退之后的 $x$。同一对括号读到的奇偶相同，拆出来的两个子序列仍然合法。 我们用变量 $x$ 记录当前的平衡度，也就是尚未匹配的左括号个数，它同时也是当前位置的嵌套深度。 从左到右扫描 $seq$。遇到左括号，先把 $x$ 的奇偶写入答案，偶数为 $0$、奇数为 $1$，然后 $x$ 加一。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是字符串 seq 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1111.Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<int> maxDepthAfterSplit(string seq) {
+        int n = seq.size();
+        vector<int> ans(n);
+        for (int i = 0, x = 0; i < n; ++i) {
+            if (seq[i] == '(') {
+                ans[i] = x++ & 1;
+            } else {
+                ans[i] = --x & 1;
+            }
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,132 @@
+# LT_2050_图与网格搜索_并行课程_III
+
+[Java（3 解）](<LT2050ParallelCoursesIII.java>) · [Python（3 解）](<lt2050_parallel_courses_iii.py>) · [C++（3 解）](<LT2050ParallelCoursesIII.cpp>)
+
+全局 **#0886 / 2000** · **32.18 分** · 困难 · 07_图与网格搜索 / 02_拓扑排序
+
+中国站 2050 · 美国站 2050 · Parallel Courses III · 图、拓扑排序、数组、动态规划、有向无环图
+
+## 题意与边界
+
+给你一个整数 n ，表示有 n 节课，课程编号从 1 到 n 。同时给你一个二维整数数组 relations ，其中 relations[j] = [prevCourse j , nextCourse j ] ，表示课程 prevCourse j 必须在课程 nextCourse j 之前 完成（先修课的关系）。同时给你一个下标从 0 开始的整数数组 time ，其中 time[i] 表示完成第 (i+1) 门课程需要花费的 月份 数。 
+
+ 请你根据以下规则算出完成所有课程所需要的 最少 月份数： 
+
+ 
+ 如果一门课的所有先修课都已经完成，你可以在 任意 时间开始这门课程。 
+ 你可以 同时 上 任意门课程 。 
+ 
+
+ 请你返回完成所有课程所需要的 最少 月份数。 
+
+ 注意： 测试数据保证一定可以完成所有课程（也就是先修课的关系构成一个有向无环图）。
+
+1 <= n <= 5 * 10^(4) 
+ 0 <= relations.length <= min(n * (n - 1) / 2, 5 * 10^(4)) 
+ relations[j].length == 2 
+ 1 <= prevCourse j , nextCourse j <= n 
+ prevCourse j != nextCourse j 
+ 所有的先修课程对 [prevCourse j , nextCourse j ] 都是 互不相同 的。 
+ time.length == n 
+ 1 <= time[i] <= 10^(4) 
+ 先修课程图是一个有向无环图。
+
+输入 `[3,[[1,3],[2,3]],[3,2,5]]` → `8`
+
+输入 `[5,[[1,5],[2,5],[3,5],[3,4],[4,5]],[1,2,3,4,5]]` → `12`
+
+## 解法与取舍
+
+| 实现位置 | 方法 | 时间与辅助空间 |
+|---|---|---|
+| Java 1 · Python 1 · C++ 1 | 拓扑排序 + 动态规划 | 时间复杂度 O(m + n)，空间复杂度 O(m + n)。其中 m 是数组 relations 的长度。 |
+| Java 2 · Python 2 · C++ 2 | 深度优先搜索 | 时间: O(V + E) 空间: O(V + E) |
+| Java 3 · Python 3 · C++ 3 | 迭代 DFS | 时间: O(V + E) 空间: O(V + E) |
+
+### 拓扑排序 + 动态规划
+
+课程带先修关系与学时，完成时间为最长依赖链上的学时和。 $n ≤ 5 × 10^4$，不能枚举路径。入度为零的课可立即开始，其完成时间为自身学时。
+拓扑序下， $f[j] = max(f[j], f[i]+time[j])$，即所有先修都结束后再学 $j$。答案为所有 $f$ 的最大。
+队列处理入度，保证每个点在先修齐全后更新一次。
+
+我们首先根据给定的先修课程关系，构建出一个有向无环图，对该图进行拓扑排序，然后根据拓扑排序的结果，使用动态规划求出完成所有课程所需要的最少时间。
+
+我们定义以下几个数据结构或变量：
+
+- 邻接表 $g$ 存储有向无环图，同时使用一个数组 $indeg$ 存储每个节点的入度；
+- 队列 $q$ 存储所有入度为 $0$ 的节点；
+- 数组 $f$ 存储每个节点的最早完成时间，初始时 $f[i] = 0$；
+- 变量 $ans$ 记录最终的答案，初始时 $ans = 0$；
+
+当 $q$ 非空时，依次取出队首节点 $i$，遍历 $g[i]$ 中的每个节点 $j$，更新 $f[j] = max(f[j], f[i] + time[j])$，同时更新 $ans = max(ans, f[j])$，并将 $j$ 的入度减 $1$，如果此时 $j$ 的入度为 $0$，则将 $j$ 加入队列 $q$ 中；
+
+
+```python
+class Solution:
+    def minimumTime(self, n: int, relations: list[list[int]], time: list[int]) -> int:
+        g = defaultdict(list)
+        indeg = [0] * n
+        for a, b in relations:
+            g[a - 1].append(b - 1)
+            indeg[b - 1] += 1
+        q = deque()
+        f = [0] * n
+        ans = 0
+        for i, (v, t) in enumerate(zip(indeg, time)):
+            if v == 0:
+                q.append(i)
+                f[i] = t
+                ans = max(ans, t)
+        while q:
+            # 从队首取出待扩展状态；新发现的状态从队尾加入。
+            i = q.popleft()
+            for j in g[i]:
+                f[j] = max(f[j], f[i] + time[j])
+                ans = max(ans, f[j])
+                indeg[j] -= 1
+                if indeg[j] == 0:
+                    q.append(j)
+        return ans
+```
+
+### 深度优先搜索
+
+Each course has a duration, and we can take courses in parallel as long as prerequisites are satisfied. The minimum time to finish all courses equals the longest path in the dependency graph, where path length is the sum of course durations along that path.
+
+For each course, we need to find the maximum time required to complete it and all its dependent courses. Using DFS with memoization, we compute the total time starting from each course by taking the maximum of all paths through its dependencies, plus the course's own duration.
+
+### 迭代 DFS
+
+The recursive DFS can be converted to an iterative version using an explicit stack. This avoids potential stack overflow for deep recursion and gives more control over the traversal order.
+
+We use a two-phase approach: first push a node onto the stack, then when we pop it again after processing its children, we compute its final value. A "processed" flag distinguishes between these two phases.
+
+## 手写时容易漏掉
+
+- 拓扑排序 + 动态规划：课程带先修关系与学时，完成时间为最长依赖链上的学时和。 n \le 5 \times 10^4，不能枚举路径。入度为零的课可立即开始，其完成时间为自身学时。
+
+## 三语源码与本地验证
+
+Java 类 `LT2050ParallelCoursesIII`，包名 `com.shinnlove.springall.algorithm.leetcode.graph_07.topological`。题目入口 `minimumTime`。每种语言的编号与上表一致。
+
+`python3 run.py --id 2050 --lang java`。将最后一项改为 `python` 或 `cpp` 可运行另外两份代码。每个保留实现已通过本题 2 组本地用例。
+
+## 关联题与条件变化
+
+| 对照题 | 复习时对照什么 |
+|---|---|
+| [1136 并行课程](<LT_1136_图与网格搜索_并行课程.md>) | 拓扑排序：学期数是有向图中最长的先修链，且同一学期只能修当前入度为 0 的课。按层做拓扑排序：每层同时修完队列中的课，层数即学期数。若结束后仍有课未修，则存在环，返回 -1 |
+| [630 课程表 III](<../../09_堆与TopK/04_堆辅助贪心/LT_0630_堆与TopK_课程表_III.md>) | 贪心 + 优先队列（大根堆）：每门课有时长与截止日期，求最多能上几门。按组合搜索在课程数 n\le 10^4 时不可行。   按截止时间排序后尽量都上；若当前总时长超过截止，就丢掉已选中时长最大的一门（大根堆），为后面更紧的课腾出时间。堆中剩余即最优门数 |
+| [1834 单线程 CPU](<../../09_堆与TopK/02_多路归并与调度/LT_1834_堆与TopK_单线程_CPU.md>) | 按到达时间排序，再按耗时和编号选任务 |
+| [2192 有向无环图中一个节点的所有祖先](<LT_2192_图与网格搜索_有向无环图中一个节点的所有祖先.md>) | BFS：DAG 中求每个点的全部祖先，并按编号升序。若对每个点反向 DFS，重复走入边较多时偏慢，且还要去重排序。 n\le 1000，从每个点正向遍历子孙，把该点写入子孙的祖先列表， naturally 按起点编号有序 |
+| [2115 从给定原材料中找到所有可以做出的菜](<LT_2115_图与网格搜索_从给定原材料中找到所有可以做出的菜.md>) | 从原材料启动拓扑释放：每种配料指向依赖它的菜，记录每道菜尚缺的配料数。把现有原材料入队，逐个释放依赖；缺料数变零的菜也成为可用原材料。依赖环不能凭空获得 |
+
+## 题解与数据来源
+
+[中国站](https://leetcode.cn/problems/parallel-courses-iii/) · [美国站](https://leetcode.com/problems/parallel-courses-iii/) · [中文官方正文](https://leetcode.cn/problems/parallel-courses-iii/solutions/bing-xing-ke-cheng-iii-by-leetcode-solut-aw43/)
+
+官方正文列出 方法一：记忆化搜索。
+
+[C++1 / Java1 / Python1](https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2050.Parallel%20Courses%20III/README.md) · [C++2 / C++3 / Java2 / Java3 / Python2 / Python3](https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/parallel-courses-iii.md)
+
+公司样本命中 Google、Amazon、TikTok。F 频率 12.03，B 覆盖 9.15，C 官方清单 0.0，T 迁移 9.0，E 学习成本 2.0。

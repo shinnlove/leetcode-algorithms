@@ -1,0 +1,84 @@
+# LeetCode 311 · 稀疏矩阵的乘法 / Sparse Matrix Multiplication · Medium
+# 01_数组与哈希 / 01_查找与计数 · 全局 #682
+# https://leetcode.cn/problems/sparse-matrix-multiplication/
+# 直接相乘、预处理、枚举所有候选
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0311.Sparse%20Matrix%20Multiplication/README.md
+# https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/311.%20Sparse%20Matrix%20Multiplication
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 直接相乘
+# 矩阵乘法按定义对每个 $(i,j)$ 累加 $k$ 维内积，规模受约束时 $O(mnk)$ 可接受。稀疏矩阵中大量乘积为零，但仍按三层循环完整计算。 为此先写出三重循环，保证语义正确，再考虑跳过零元。 我们可以直接按照矩阵乘法的定义，计算出结果矩阵中的每一个元素。
+# 时间复杂度 O(mnk)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵 mat1 的行数和矩阵 mat2 的列数，而 k 是矩阵 mat1 的列数或矩阵 mat2 的行数。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0311.Sparse%20Matrix%20Multiplication/README.md
+class SolutionV1:
+    def multiply(self, mat1: list[list[int]], mat2: list[list[int]]) -> list[list[int]]:
+        m, n = len(mat1), len(mat2[0])
+        ans = [[0] * n for _ in range(m)]
+        for i in range(m):
+            for j in range(n):
+                for k in range(len(mat2)):
+                    ans[i][j] += mat1[i][k] * mat2[k][j]
+        return ans
+
+# 解法 2 · 预处理
+# 方法一仍会把零与任意数相乘。将两矩阵压成每行非零 $(\text{列},\text{值})$ 列表后，只对非零对累加 $ans[i][j]\mathrel{+}=x· y$。零元不再进入内层，常数显著下降，最坏仍为 $O(mnk)$。 我们可以预处理出两个矩阵的稀疏表示，即 $g1[i]$ 表示矩阵 $mat1$ 第 $i$ 行中所有非零元素的列下标和值，而 $g2[i]$ 表示矩阵 $mat2$ 第 $i$ 行中所有非零元素的列下标和值。 接下来，我们遍历每一行 $i$，遍历 $g1[i]$ 中的每一个元素 $(k, x)$，遍历 $g2[k]$ 中的每一个元素 $(j, y)$，那么最终 $mat1[i][k] × mat2[k][j]$ 就会对应到结果矩阵中的 $ans[i][j]$，我们将所有的结果累加即可。
+# 时间复杂度 O(mnk)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵 mat1 的行数和矩阵 mat2 的列数，而 k 是矩阵 mat1 的列数或矩阵 mat2 的行数。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0311.Sparse%20Matrix%20Multiplication/README.md
+class SolutionV2:
+    def multiply(self, mat1: list[list[int]], mat2: list[list[int]]) -> list[list[int]]:
+        def f(mat: list[list[int]]) -> list[list[int]]:
+            g = [[] for _ in range(len(mat))]
+            for i, row in enumerate(mat):
+                for j, x in enumerate(row):
+                    if x:
+                        g[i].append((j, x))
+            return g
+
+        g1 = f(mat1)
+        g2 = f(mat2)
+        m, n = len(mat1), len(mat2[0])
+        ans = [[0] * n for _ in range(m)]
+        for i in range(m):
+            for k, x in g1[i]:
+                for j, y in g2[k]:
+                    ans[i][j] += x * y
+        return ans
+
+# 解法 3 · 枚举所有候选
+# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+# 时间 O(mnl)，空间 O(nl)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/311.%20Sparse%20Matrix%20Multiplication
+class SolutionV3:
+  def multiply(self, mat1: list[list[int]],
+               mat2: list[list[int]]) -> list[list[int]]:
+    m = len(mat1)
+    n = len(mat2)
+    l = len(mat2[0])
+    ans = [[0] * l for _ in range(m)]
+    nonZeroColIndicesInMat2 = [
+        [j for j, a in enumerate(row) if a]
+        for row in mat2
+    ]
+
+    for i in range(m):
+      for j, a in enumerate(mat1[i]):
+        if a == 0:
+          continue
+        # mat1s j-th column matches mat2's j-th row
+        for colIndex in nonZeroColIndicesInMat2[j]:
+          ans[i][colIndex] += a * mat2[j][colIndex]
+
+    return ans
+
+Solution = SolutionV1

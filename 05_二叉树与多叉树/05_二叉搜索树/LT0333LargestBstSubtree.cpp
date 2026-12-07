@@ -1,0 +1,201 @@
+// LeetCode 333 · 最大二叉搜索子树 / Largest BST Subtree · Medium
+// 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1756
+// https://leetcode.cn/problems/largest-bst-subtree/
+// 题解实现、Pre-Order Traversal、Pre-Order Traversal Optimized
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0333.Largest%20BST%20Subtree/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-bst-subtree.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 后序汇总最大 BST 信息
+// 求最大二叉搜索子树的结点数。对每个结点单独验证 BST 会重复遍历。子树是否为 BST 取决于左右极值与自身大小关系。 后序返回 $(\text{最小值},\text{最大值},\text{规模})$。若左最大 $<$ 根 $<$ 右最小，则合并规模并更新答案；否则返回哨兵 $(-\infty,\infty,0)$ 使祖先无法再并入。空树返回 $(\infty,-\infty,0)$ 以便叶子成立。
+// n 个节点各处理常数次。时间 O(n)，显式路径或调用栈最坏 O(n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0333.Largest%20BST%20Subtree/README.md
+namespace method1 {
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    int ans;
+
+    int largestBSTSubtree(TreeNode* root) {
+        ans = 0;
+        dfs(root);
+        return ans;
+    }
+
+    vector<int> dfs(TreeNode* root) {
+        if (!root) return {INT_MAX, INT_MIN, 0};
+        auto left = dfs(root->left);
+        auto right = dfs(root->right);
+        if (left[1] < root->val && root->val < right[0]) {
+            ans = max(ans, left[2] + right[2] + 1);
+            return {min(root->val, left[0]), max(root->val, right[1]), left[2] + right[2] + 1};
+        }
+        return {INT_MIN, INT_MAX, 0};
+    }
+};
+}
+
+// 解法 2 · Pre-Order Traversal
+// The most direct approach is to check every subtree: if a subtree is a valid BST, count its nodes. To verify the BST property, we need to ensure that every node in the left subtree is smaller than the current node, and every node in the right subtree is larger. We do this by finding the maximum value in the left subtree and the minimum value in the right subtree, then comparing them against the current node.
+// 时间: O(N^3) 空间: O(N)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-bst-subtree.md
+namespace method2 {
+class Solution {
+public:
+    // Function to check if given tree is a valid Binary Search Tree or not.
+    bool isValidBST(TreeNode* root) {
+        // An empty tree is a valid Binary Search Tree.
+        if (!root) {
+            return true;
+        }
+
+        // Find the max node in the left subtree of current node.
+        int leftMax = findMax(root->left);
+
+        // If the left subtree has a node greater than or equal to the current node,
+        // then it is not a valid Binary Search Tree.
+        if (leftMax >= root->val) {
+            return false;
+        }
+
+        // Find the min node in the right subtree of current node.
+        int rightMin = findMin(root->right);
+
+        // If the right subtree has a value less than or equal to the current node,
+        // then it is not a valid Binary Search Tree.
+        if (rightMin <= root->val) {
+            return false;
+        }
+
+        // If the left and right subtrees of current tree are also valid BST.
+        // then the whole tree is a BST.
+        if (isValidBST(root->left) && isValidBST(root->right)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    int findMax(TreeNode* root) {
+        // Max node in a empty tree should be smaller than parent.
+        if (!root) {
+            return INT_MIN;
+        }
+
+        // Check the maximum node from the current node, left and right subtree of the current tree
+        return max({ root->val, findMax(root->left), findMax(root->right) });
+    }
+
+    int findMin(TreeNode* root) {
+        // Min node in a empty tree should be larger than parent.
+        if (!root) {
+            return INT_MAX;
+        }
+
+        // Check the minimum node from the current node, left and right subtree of the current tree
+        return min({ root->val, findMin(root->left), findMin(root->right) });
+    }
+
+    int countNodes(TreeNode* root) {
+        // Empty tree has 0 nodes.
+        if (!root) {
+            return 0;
+        }
+
+        // Add nodes in left and right subtree.
+        // Add 1 and return total size.
+        return 1 + countNodes(root->left) + countNodes(root->right);
+    }
+
+    int largestBSTSubtree(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+
+        // If current subtree is a validBST, its children will have smaller size BST.
+        if (isValidBST(root)) {
+            return countNodes(root);
+        }
+
+        // Find BST in left and right subtrees of current nodes.
+        return max(largestBSTSubtree(root->right), largestBSTSubtree(root->left));
+    }
+};
+}
+
+// 解法 3 · Pre-Order Traversal Optimized
+// Instead of finding the min/max of entire subtrees, we can validate the BST using in-order traversal. In a valid BST, an in-order traversal visits nodes in strictly increasing order. By tracking the previously visited node during the traversal, we can verify the BST property in a single pass through each subtree, which reduces redundant work.
+// 时间: O(N^2) 空间: O(N)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-bst-subtree.md
+namespace method3 {
+class Solution {
+public:
+    // Track previous node while doing inorder traversal.
+    TreeNode* previous = NULL;
+
+    // Function to check if given tree is a valid Binary Search Tree or not.
+    bool isValidBST(TreeNode* root) {
+        // An empty tree is a valid Binary Search Tree.
+        if (!root) {
+            return true;
+        }
+
+        // If left subtree is not a valid BST return false.
+        if(!isValidBST(root->left)) {
+            return false;
+        }
+
+        // If current node's value is not greater than the previous
+        // node's value in the in-order traversal return false.
+        if (previous && previous->val >= root->val) {
+            return false;
+        }
+
+        // Update previous node to current node.
+        previous = root;
+
+        // If right subtree is not a valid BST return false.
+        return isValidBST(root->right);
+    }
+
+    int countNodes(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+
+        // Add nodes in left and right subtree.
+        // Add 1 and return total size.
+        return 1 + countNodes(root->left) + countNodes(root->right);
+    }
+
+    int largestBSTSubtree(TreeNode* root) {
+        if (!root) {
+            return 0;
+        }
+
+        // Set previous node to NULL initially.
+        previous = NULL;
+
+        // If current subtree is a validBST, its children will have smaller size BST.
+        if (isValidBST(root)) {
+            return countNodes(root);
+        }
+
+        // Find BST in left and right subtrees of current nodes.
+        return max(largestBSTSubtree(root->left), largestBSTSubtree(root->right));
+    }
+};
+}
+
+using Solution = method1::Solution;

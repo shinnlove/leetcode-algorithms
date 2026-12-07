@@ -1,0 +1,47 @@
+// LeetCode 2119 · 反转两次的数字 / A Number After a Double Reversal · Easy
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #1097
+// https://leetcode.cn/problems/a-number-after-a-double-reversal/
+// 数学
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2119.A%20Number%20After%20a%20Double%20Reversal/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 数学
+// 反转整数会丢掉前导零，因而第二次反转能否回到原数，取决于第一次是否丢掉了末尾零。对 $num$ 做两次真实反转即可验证，但数字范围虽不大，仍可直接看数位性质。 若 $num=0$，两次反转仍为 $0$。否则，第一次反转丢掉末尾零当且仅当 $num$ 含因子 $10$，即个位为 $0$。 因此当且仅当 $num=0$ 或 $num\bmod 10\neq 0$ 时答案为真。
+// 时间复杂度 O(1)，空间复杂度 O(1)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2119.A%20Number%20After%20a%20Double%20Reversal/README.md
+namespace method1 {
+class Solution {
+public:
+    bool isSameAfterReversals(int num) {
+        return num == 0 || num % 10 != 0;
+    }
+};
+}
+
+// 解法 2 · Heuristic
+// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return reversed` 给出了这一版最终取值的位置。
+// 时间 O(1)，空间 O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2119.%20A%20Number%20After%20a%20Double%20Reversal
+namespace method2 {
+class Solution {
+ public:
+  bool isSameAfterReversals(int num) {
+    const int reversed1 = getReversed(num);
+    const int reversed2 = getReversed(reversed1);
+    return reversed2 == num;
+  }
+
+ private:
+  int getReversed(int num) {
+    int reversed = 0;
+    while (num > 0) {
+      reversed = reversed * 10 + num % 10;
+      num /= 10;
+    }
+    return reversed;
+  }
+};
+}
+
+using Solution = method1::Solution;

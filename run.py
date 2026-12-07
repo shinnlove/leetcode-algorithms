@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""按题号或全局排名运行 Java、Python、C++ 样例，或导出单个判题入口。"""
+import argparse
+import concurrent.futures
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import textwrap
+
+ROOT = Path(__file__).resolve().parent
+BUILD = ROOT / '.build'
+LANG_KEYS = {'java': 'java', 'python': 'py', 'cpp': 'cpp'}
+
+def compile_java(manifest):
+    java = shutil.which('java')
+    if not java:
+        raise SystemExit('需要完整 JDK 21，请设置 JAVA_HOME 和 PATH。')
+    classes = BUILD / 'java'
+    classes.mkdir(parents=True, exist_ok=True)
+    sources = sorted([ROOT / problem['java'] for problem in manifest]
+                     + list((ROOT / 'support/java').rglob('*.java')))
+    digest = hashlib.sha256()
+    for src in sources:
+        digest.update(str(src.relative_to(ROOT)).encode())
+        digest.update(src.read_bytes())
+    stamp = classes / 'source.sha256'
+    if not stamp.exists() or stamp.read_text() != digest.hexdigest():
+        source_list = classes / 'sources.txt'
+        source_list.write_text('\n'.join('"'+str(s.relative_to(ROOT))+'"' for s in sources), encoding='utf-8')
+        command = [java, '-Xmx1800m', '-m', 'jdk.compiler/com.sun.tools.javac.Main',
+                   '-encoding', 'UTF-8', '-d', str(classes), '@'+str(source_list)]
+        subprocess.run(command, cwd=ROOT, check=True)
+        stamp.write_text(digest.hexdigest())
+    return java, classes
+
+def export(m, k, index):
+    src = (ROOT / m[k]).read_text(encoding='utf-8')
+    names = m[{'java':'javatypes','py':'pytypes','cpp':'cpptypes'}[k]]
+    if not 1 <= index <= len(names):
+        raise SystemExit('该语言收录 '+str(len(names))+' 个实现。')
+    target = names[index-1]
+    if k == 'java':
+        mark = re.search(r'(?m)^    public static class Method'+str(index)+r' \{\n', src)
+        end = re.search(r'(?m)^    \}', src[mark.end():])
+        body = textwrap.dedent(src[mark.end():mark.end()+end.start()])
+        body = re.sub(r'(?m)^public static (class|interface|record|enum|final class|abstract class)',r'\1',body)
+        imports = [s for s in src.splitlines() if s.startswith('import java.') or s.startswith('import javax.')]
+        return '\n'.join(imports)+'\n\n'+body.rstrip()+'\n'
+    if k == 'cpp':
+        marks=list(re.finditer(r'(?m)^namespace method(\d+) \{\n',src))
+        last=re.search(r'(?m)^using\s+\w+\s*=\s*method1::',src)
+        a=marks[index-1].end(); b=marks[index].start() if index<len(marks) else last.start()
+        body=src[a:b].rsplit('\n}',1)[0]
+        includes=[s for s in src.splitlines() if s.startswith('#include')]
+        return '\n'.join(dict.fromkeys(includes))+'\nusing namespace std;\n\n'+body.strip()+'\n'
+    marks=list(re.finditer(r'(?m)^# (?:语言补充)?解法\s*(\d+)\s*·',src))
+    body=src[marks[index-1].start():marks[index].start() if index<len(marks) else len(src)]
+    public=names[0].removesuffix('V1')
+    body=re.sub(r'(?m)^\w+\s*=\s*'+re.escape(names[0])+r'\s*$','',body)
+    header=src[:marks[0].start()]
+    imports=[s for s in src.splitlines() if s.startswith('from sortedcontainers import ')]
+    return header.rstrip()+'\n'+'\n'.join(dict.fromkeys(imports))+'\n\n'+body.rstrip()+'\n\n'+public+' = '+target+'\n'
+
+def run_java(rows, method, jobs, manifest):
+    exe, classes = compile_java(manifest)
+    def check(m):
+        prop=['-Dlc.method='+str(method)] if method else []
+        p=subprocess.run([exe,'-Xmx300m','-Xss8m',*prop,'-cp',str(classes),m['pkg']+'.'+m['cls']],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=120)
+        if len(rows)==1 or p.returncode:print(p.stdout.strip() or p.stderr.strip())
+        return p.returncode==0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
+        return sum(pool.map(check,rows))
+
+def run_other(rows, lang, selected_all, args):
+    BUILD.mkdir(exist_ok=True)
+    log=BUILD/(lang+'-last.json')
+    if log.exists():log.unlink()
+    script=ROOT/'tests'/('python_run.py' if lang=='python' else 'cpp_run.py')
+    cmd=[sys.executable,str(script),'--result',str(log)]
+    if not selected_all:cmd+=['--id',*[str(m['id']) for m in rows]]
+    if lang=='cpp':
+        cmd+=['--jobs',str(args.jobs)]
+        if args.compiler:cmd+=['--compiler',args.compiler]
+    subprocess.run(cmd,cwd=ROOT,check=True)
+    results=json.loads(log.read_text())
+    return sum(bool(ds) and all(not v['error'] and v['passed']==m['cases'] for v in ds)
+               for m in rows for ds in [results.get(str(m['id']),[])])
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    pick=p.add_mutually_exclusive_group(required=True)
+    pick.add_argument('--id',type=int,help='LeetCode 题号')
+    pick.add_argument('--through',type=int,help='运行全局排名 1…N 的题目')
+    pick.add_argument('--all',action='store_true',help='运行全部 2000 题')
+    p.add_argument('--lang',choices=LANG_KEYS,default='java')
+    p.add_argument('--method',type=int,help='导出时选择方法，或指定 Java 的单个本地方法')
+    p.add_argument('--export',action='store_true',help='将单个方法的平台代码输出到标准输出')
+    p.add_argument('--jobs',type=int,default=4)
+    p.add_argument('--compiler',help='C++ 编译器路径，例如 clang++-19')
+    args=p.parse_args()
+    if args.jobs<1:p.error('--jobs 需要正整数')
+    if args.through is not None and not 1<=args.through<=2000:p.error('--through 范围为 1…2000')
+    ms=json.loads((ROOT/'manifest.json').read_text(encoding='utf-8'))
+    rows=[m for m in ms if args.all or (args.id is not None and m['id']==args.id) or (args.through and m['rank']<=args.through)]
+    if not rows:p.error('这个题号未入选本版')
+    if args.export:
+        if args.id is None:p.error('--export 需要一个 --id')
+        sys.stdout.write(export(rows[0],LANG_KEYS[args.lang],args.method or 1))
+        return
+    if args.method is not None:
+        if args.id is None or args.lang!='java':p.error('运行单个方法需 --lang java --id；Python/C++ 一次验证该题的全部方法')
+        if not 1<=args.method<=len(rows[0]['javatypes']):p.error('方法编号越界')
+    ok=run_java(rows,args.method,args.jobs,ms) if args.lang=='java' else run_other(rows,args.lang,args.all,args)
+    print(args.lang, '通过',ok,'/',len(rows),'题')
+    raise SystemExit(0 if ok==len(rows) else 1)
+if __name__=='__main__':
+    main()

@@ -1,0 +1,22 @@
+// LeetCode 551 · 学生出勤记录 I / Student Attendance Record I · Easy
+// 17_字符串专项 / 02_字符扫描与构造 · 全局 #1372
+// https://leetcode.cn/problems/student-attendance-record-i/
+// 字符串遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0551.Student%20Attendance%20Record%20I/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 字符串遍历
+// 合法记录至多一个 `'A'`，且不能有连续三个 `'L'`。扫描一遍计数即可，无需正则。 统计 `'A'` 的个数，并检查是否出现子串 `LLL`。两者同时满足则返回真。字符串长度不超过 $1000$，线性扫描足够。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0551.Student%20Attendance%20Record%20I/README.md
+namespace method1 {
+class Solution {
+public:
+    bool checkRecord(string s) {
+        return count(s.begin(), s.end(), 'A') < 2 && s.find("LLL") == string::npos;
+    }
+};
+}
+
+using Solution = method1::Solution;

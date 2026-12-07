@@ -1,0 +1,100 @@
+// LeetCode 678 · 有效的括号字符串 / Valid Parenthesis String · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #183
+// https://leetcode.cn/problems/valid-parenthesis-string/
+// 动态规划、贪心 + 两遍扫描、递归
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0678.Valid%20Parenthesis%20String/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/valid-parenthesis-string.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 动态规划
+// `*` 可当左、右或空，判断整串是否合法。回溯三种选择在长度 $100$ 时偏慢。 区间 DP： $dp[i][j]$ 表示 $s[i..j]$ 是否合法。长度为 $1$ 仅 `*` 为真；更长则「两端能配对且内部合法」或在某处拆成两段合法串。 定义 $dp[i][j]$ 表示字符串 $s$ 中下标范围 $[i..j]$ 内的子串是否为有效括号字符串。答案为 $dp[0][n - 1]$。 子串长度为 $1$ 时，如果字符 $s[i]$ 为 `*`，则 $dp[i][i]$ 为 `true`，否则为 `false`。
+// 时间复杂度 O(n^3)，空间复杂度 O(n^2)。其中 n 为字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0678.Valid%20Parenthesis%20String/README.md
+namespace method1 {
+class Solution {
+public:
+    bool checkValidString(string s) {
+        int n = s.size();
+        vector<vector<bool>> dp(n, vector<bool>(n));
+        for (int i = 0; i < n; ++i) {
+            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            dp[i][i] = s[i] == '*';
+        }
+        for (int i = n - 2; i >= 0; --i) {
+            for (int j = i + 1; j < n; ++j) {
+                char a = s[i], b = s[j];
+                dp[i][j] = (a == '(' || a == '*') && (b == '*' || b == ')') && (i + 1 == j || dp[i + 1][j - 1]);
+                for (int k = i; k < j && !dp[i][j]; ++k) {
+                    dp[i][j] = dp[i][k] && dp[k + 1][j];
+                }
+            }
+        }
+        return dp[0][n - 1];
+    }
+};
+}
+
+// 解法 2 · 贪心 + 两遍扫描
+// 区间 DP 是立方。从左把 `(` 与 `*` 都当可匹配存量，遇 `)` 必须能减；再从右对 `)` 与 `*` 同样扫一遍。两遍都过则左右都能配平。 两遍扫描，第一遍从左往右，确定每一个右括号都可以成功配对，第二遍从右往左，确定每一个左括号都可以成功配对。 相似题目： - 2116. 判断一个括号字符串是否有效
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0678.Valid%20Parenthesis%20String/README.md
+namespace method2 {
+class Solution {
+public:
+    bool checkValidString(string s) {
+        int x = 0, n = s.size();
+        for (int i = 0; i < n; ++i) {
+            if (s[i] != ')') {
+                ++x;
+            } else if (x) {
+                --x;
+            } else {
+                return false;
+            }
+        }
+        x = 0;
+        for (int i = n - 1; i >= 0; --i) {
+            if (s[i] != '(') {
+                ++x;
+            } else if (x) {
+                --x;
+            } else {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+}
+
+// 解法 3 · 递归
+// This problem asks whether a string containing `'('`, `')'`, and `'*'` can be interpreted as a valid parentheses string. The tricky part is `'*'`, because it can represent: - `'('` - `')'` - an empty string `''` Using recursion, we try all valid interpretations of the string while keeping track of how many opening parentheses are currently unmatched. The recursive function answers: "Is it possible to make the substring start…
+// 时间: O(3 ^ n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/valid-parenthesis-string.md
+namespace method3 {
+class Solution {
+public:
+    bool checkValidString(string s) {
+        return dfs(0, 0, s);
+    }
+
+private:
+    bool dfs(int i, int open, const string& s) {
+        if (open < 0) return false;
+        if (i == s.size()) return open == 0;
+
+        if (s[i] == '(') {
+            return dfs(i + 1, open + 1, s);
+        } else if (s[i] == ')') {
+            return dfs(i + 1, open - 1, s);
+        } else {
+            return dfs(i + 1, open, s) ||
+                   dfs(i + 1, open + 1, s) ||
+                   dfs(i + 1, open - 1, s);
+        }
+    }
+};
+}
+
+using Solution = method1::Solution;

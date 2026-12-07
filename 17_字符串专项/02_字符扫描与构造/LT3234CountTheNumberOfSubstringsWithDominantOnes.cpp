@@ -1,0 +1,84 @@
+// LeetCode 3234 · 统计 1 显著的字符串的数量 / Count the Number of Substrings With Dominant Ones · Medium
+// 17_字符串专项 / 02_字符扫描与构造 · 全局 #832
+// https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/
+// 预处理 + 枚举、双指针
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3234.Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3234.%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 预处理 + 枚举
+// 子串需满足 $c_1≥ c_0^2$。 $n≤ 4× 10^4$，枚举两端再计数为平方。由不等式知 $c_0≤\sqrt{n}$，固定左端后只需跳着枚举接下来的若干个 $0$。 预处理 $nxt[i]$ 为 $i$ 起第一个 $0$ 的位置。对每个左端 $i$，沿 $0$ 的位置跳转并更新 $c_0$，在 $c_1$ 足够时把右端可滑动的长度计入。每起点至多 $O(\sqrt{n})$ 次跳跃。 根据题目描述，显著字符串满足 $cnt_1 ≥ cnt_0^2$，那么 $cnt_0$ 的最大值不超过 $\sqrt{n}$，其中 $n$ 是字符串的长度。因此我们可以枚举 $cnt_0$ 的值，然后计算满足条件的子字符串数量。 我们首先预处理字符串中每个位置开始的第一个 $0$ 的位置，存储在数组 $nxt$ 中，其中 $nxt[i]$ 表示从位置 $i$ 开始的第一个 $0$ 的位置，如果不存在则为 $n$。
+// 时间复杂度 O(n √{n})，空间复杂度 O(n)。其中 n 是字符串的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3234.Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones/README.md
+namespace method1 {
+class Solution {
+public:
+    int numberOfSubstrings(string s) {
+        int n = s.size();
+        vector<int> nxt(n + 1);
+        nxt[n] = n;
+        for (int i = n - 1; i >= 0; --i) {
+            nxt[i] = nxt[i + 1];
+            if (s[i] == '0') {
+                nxt[i] = i;
+            }
+        }
+        int ans = 0;
+        for (int i = 0; i < n; ++i) {
+            int cnt0 = s[i] == '0' ? 1 : 0;
+            int j = i;
+            while (j < n && 1LL * cnt0 * cnt0 <= n) {
+                int cnt1 = nxt[j + 1] - i - cnt0;
+                if (cnt1 >= cnt0 * cnt0) {
+                    ans += min(nxt[j + 1] - j, cnt1 - cnt0 * cnt0 + 1);
+                }
+                j = nxt[j + 1];
+                ++cnt0;
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 双指针
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O(n√{n})，空间 O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3234.%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones
+namespace method2 {
+class Solution {
+ public:
+  int numberOfSubstrings(string s) {
+    int ans = 0;
+
+    // Iterate through all possible number of 0s.
+    for (int zero = 0; zero + zero * zero <= s.length(); ++zero) {
+      int lastInvalidPos = -1;
+      vector<int> count(2);
+      for (int l = 0, r = 0; r < s.length(); ++r) {
+        ++count[s[r] - '0'];
+        // Try to shrink the window to maintain the "minimum" length of the
+        // valid substring.
+        for (; l < r; ++l)
+          if (s[l] == '0' && count[0] > zero) {
+            --count[0];  // Remove an extra '0'.
+            lastInvalidPos = l;
+          } else if (s[l] == '1' && count[1] - 1 >= zero * zero) {
+            --count[1];  // Remove an extra '1'.
+          } else {
+            break;  // Cannot remove more characters.
+          }
+        if (count[0] == zero && count[1] >= zero * zero)
+          // Add valid substrings ending in s[r] to the answer. They are
+          // s[lastInvalidPos + 1..r], s[lastInvalidPos + 2..r], ..., s[l..r].
+          ans += l - lastInvalidPos;
+      }
+    }
+
+    return ans;
+  }
+};
+}
+
+using Solution = method1::Solution;

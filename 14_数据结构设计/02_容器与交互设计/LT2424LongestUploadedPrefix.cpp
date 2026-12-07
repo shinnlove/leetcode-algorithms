@@ -1,0 +1,43 @@
+// LeetCode 2424 · 最长上传前缀 / Longest Uploaded Prefix · Medium
+// 14_数据结构设计 / 02_容器与交互设计 · 全局 #1688
+// https://leetcode.cn/problems/longest-uploaded-prefix/
+// 模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2424.Longest%20Uploaded%20Prefix/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 上传与查询各至多 $2× 10^5$ 次，每次不能扫描 $[1,n]$。最长前缀是从 $1$ 起连续已上传的最大 $r$，新视频只有接到 $r+1$ 时才会推动 $r$。 用集合记录已上传编号，变量 $r$ 为当前前缀。上传后若 $r+1$ 已在集合中则循环递增。每个编号使 $r$ 前进至多一次，均摊 $O(1)$。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为视频总数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2424.Longest%20Uploaded%20Prefix/README.md
+namespace method1 {
+class LUPrefix {
+public:
+    LUPrefix(int n) {
+    }
+
+    void upload(int video) {
+        s.insert(video);
+        while (s.count(r + 1)) {
+            ++r;
+        }
+    }
+
+    int longest() {
+        return r;
+    }
+
+private:
+    int r = 0;
+    unordered_set<int> s;
+};
+
+/**
+ * Your LUPrefix object will be instantiated and called as such:
+ * LUPrefix* obj = new LUPrefix(n);
+ * obj->upload(video);
+ * int param_2 = obj->longest();
+ */
+}
+
+using LUPrefix = method1::LUPrefix;

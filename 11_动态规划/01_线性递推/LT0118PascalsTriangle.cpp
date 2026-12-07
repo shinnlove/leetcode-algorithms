@@ -1,0 +1,33 @@
+// LeetCode 118 · 杨辉三角 / Pascal's Triangle · Easy
+// 11_动态规划 / 01_线性递推 · 全局 #132
+// https://leetcode.cn/problems/pascals-triangle/
+// 模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0118.Pascal%27s%20Triangle/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 第 $i$ 行由上一行相邻两项相加得到，两端为 $1$。 $numRows≤ 30$，按行模拟即可。每一行只依赖上一行，依次生成并保存。 我们先创建一个答案数组 $f$，然后将 $f$ 的第一行元素设为 $[1]$。接下来，我们从第二行开始，每一行的开头和结尾元素都是 $1$，其它 $f[i][j] = f[i - 1][j - 1] + f[i - 1][j]$。
+// 时间复杂度 O(n^2)，空间复杂度 O(1)。其中 n 为给定的行数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0118.Pascal%27s%20Triangle/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> generate(int numRows) {
+        vector<vector<int>> f;
+        f.push_back(vector<int>(1, 1));
+        for (int i = 0; i < numRows - 1; ++i) {
+            vector<int> g;
+            g.push_back(1);
+            for (int j = 1; j < f[i].size(); ++j) {
+                g.push_back(f[i][j - 1] + f[i][j]);
+            }
+            g.push_back(1);
+            f.push_back(g);
+        }
+        return f;
+    }
+};
+}
+
+using Solution = method1::Solution;

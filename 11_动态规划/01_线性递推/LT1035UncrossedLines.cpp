@@ -1,0 +1,93 @@
+// LeetCode 1035 · 不相交的线 / Uncrossed Lines · Medium
+// 11_动态规划 / 01_线性递推 · 全局 #1460
+// https://leetcode.cn/problems/uncrossed-lines/
+// 动态规划、递归、动态规划 (自顶向下)
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1035.Uncrossed%20Lines/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/uncrossed-lines.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 动态规划
+// 连线不能交叉，等价于在两序列中取一组下标严格递增的相等对，即最长公共子序列。 $m,n≤ 500$，适合 $O(mn)$ 的二维 DP。 令 $f[i][j]$ 为两序列前缀的最大连线数：末元素相等则来自 $f[i-1][j-1]+1$，否则取少用一侧的较优值。 填完表格后 $f[m][n]$ 即为答案。
+// 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是 nums1 和 nums2 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1035.Uncrossed%20Lines/README.md
+namespace method1 {
+class Solution {
+public:
+    int maxUncrossedLines(vector<int>& nums1, vector<int>& nums2) {
+        int m = nums1.size(), n = nums2.size();
+        int f[m + 1][n + 1];
+        memset(f, 0, sizeof(f));
+        for (int i = 1; i <= m; ++i) {
+            for (int j = 1; j <= n; ++j) {
+                if (nums1[i - 1] == nums2[j - 1]) {
+                    f[i][j] = f[i - 1][j - 1] + 1;
+                } else {
+                    f[i][j] = max(f[i - 1][j], f[i][j - 1]);
+                }
+            }
+        }
+        return f[m][n];
+    }
+};
+}
+
+// 解法 2 · 递归
+// This problem is essentially finding the longest common subsequence (LCS) between two arrays. We can draw a line between `nums1[i]` and `nums2[j]` only if they have the same value. Lines cannot cross, which means if we connect `nums1[i]` to `nums2[j]`, we can only connect elements after index `i` in `nums1` to elements after index `j` in `nums2`. At each position, we have two choices: if the current elements match, we draw a…
+// 时间: O(2 ^ {n + m}) 空间: O(n + m) for recursion stack.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/uncrossed-lines.md
+namespace method2 {
+class Solution {
+public:
+    int dfs(vector<int>& nums1, vector<int>& nums2, int i, int j) {
+        if (i == nums1.size() || j == nums2.size()) return 0;
+
+        if (nums1[i] == nums2[j]) {
+            return 1 + dfs(nums1, nums2, i + 1, j + 1);
+        }
+        return max(dfs(nums1, nums2, i, j + 1), dfs(nums1, nums2, i + 1, j));
+    }
+
+    int maxUncrossedLines(vector<int>& nums1, vector<int>& nums2) {
+        return dfs(nums1, nums2, 0, 0);
+    }
+};
+}
+
+// 解法 3 · 动态规划 (自顶向下)
+// The recursive solution recomputes many subproblems. For example, `dfs(2, 3)` might be called multiple times through different paths. We can use memoization to store results of subproblems and avoid redundant calculations.
+// 时间: O(n * m) 空间: O(n * m)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/uncrossed-lines.md
+namespace method3 {
+class Solution {
+public:
+    int maxUncrossedLines(vector<int>& nums1, vector<int>& nums2) {
+        int n = nums1.size(), m = nums2.size();
+        vector<vector<int>> dp(n, vector<int>(m, -1));
+
+        return dfs(0, 0, nums1, nums2, dp);
+    }
+
+private:
+    int dfs(int i, int j, vector<int>& nums1, vector<int>& nums2, vector<vector<int>>& dp) {
+        if (i == nums1.size() || j == nums2.size()) {
+            return 0;
+        }
+
+        if (dp[i][j] != -1) {
+            return dp[i][j];
+        }
+
+        if (nums1[i] == nums2[j]) {
+            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            dp[i][j] = 1 + dfs(i + 1, j + 1, nums1, nums2, dp);
+        } else {
+            dp[i][j] = max(dfs(i, j + 1, nums1, nums2, dp), dfs(i + 1, j, nums1, nums2, dp));
+        }
+
+        return dp[i][j];
+    }
+};
+}
+
+using Solution = method1::Solution;

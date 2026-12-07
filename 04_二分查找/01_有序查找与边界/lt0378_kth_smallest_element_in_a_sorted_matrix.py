@@ -1,0 +1,91 @@
+# LeetCode 378 · 有序矩阵中第 K 小的元素 / Kth Smallest Element in a Sorted Matrix · Medium
+# 04_二分查找 / 01_有序查找与边界 · 全局 #302
+# https://leetcode.cn/problems/kth-smallest-element-in-a-sorted-matrix/
+# 题解实现、堆、二分查找
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0378.Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix/README.md
+# https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 按值二分并统计矩阵秩
+# 每行每列递增，求第 $k$ 小。展开排序为 $O(n^2 log n)$。第 $k$ 小必在 $[matrix[0][0], matrix[n-1][n-1]]$，可对值二分。 `check(mid)` 从左下（或右上）统计 $≤ mid$ 的个数，利用单调性 $O(n)$。个数 $≥ k$ 则收缩右界。答案为最小可行 $mid$。
+# 若矩阵边长为 n，值域跨度为 R，阶梯计数一次 O(n)，总时间 O(n log(R+1))，辅助 O(1)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0378.Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix/README.md
+class SolutionV1:
+    def kthSmallest(self, matrix: list[list[int]], k: int) -> int:
+        def check(matrix, mid, k, n):
+            count = 0
+            i, j = n - 1, 0
+            while i >= 0 and j < n:
+                if matrix[i][j] <= mid:
+                    count += i + 1
+                    j += 1
+                else:
+                    i -= 1
+            return count >= k
+
+        n = len(matrix)
+        left, right = matrix[0][0], matrix[n - 1][n - 1]
+        while left < right:
+            mid = (left + right) >> 1
+            if check(matrix, mid, k, n):
+                right = mid
+            else:
+                left = mid + 1
+        return left
+
+# 解法 2 · 堆
+# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
+# 时间 O(x + klog x), 其中 x = min(n, k)，空间 O(x), 其中 x = min(n, k)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix
+class SolutionV2:
+  def kthSmallest(self, matrix: list[list[int]], k: int) -> int:
+    def numsNoGreaterThan(m: int) -> int:
+      count = 0
+      j = len(matrix[0]) - 1
+      # For each row, find the first index j s.t. row[j] <= m s.t. the number of
+      # numbers <= m for this row will be j + 1.
+      for row in matrix:
+        while j >= 0 and row[j] > m:
+          j -= 1
+        count += j + 1
+      return count
+
+    l = matrix[0][0]
+    r = matrix[-1][-1]
+    # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+    return bisect.bisect_left(range(l, r), k, key=numsNoGreaterThan) + l
+
+# 解法 3 · 二分查找
+# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
+# 时间 O(nlog(max - min))，空间 O(1)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix
+class SolutionV3:
+  def kthSmallest(self, matrix: list[list[int]], k: int) -> int:
+    minHeap = []  # (matrix[i][j], i, j)
+
+    i = 0
+    while i < k and i < len(matrix):
+      heapq.heappush(minHeap, (matrix[i][0], i, 0))
+      i += 1
+
+    while k > 1:
+      k -= 1
+      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
+      _, i, j = heapq.heappop(minHeap)
+      if j + 1 < len(matrix[0]):
+        heapq.heappush(minHeap, (matrix[i][j + 1], i, j + 1))
+
+    return minHeap[0][0]
+
+Solution = SolutionV1

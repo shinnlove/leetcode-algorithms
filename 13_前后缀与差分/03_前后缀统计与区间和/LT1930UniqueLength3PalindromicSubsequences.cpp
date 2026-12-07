@@ -1,0 +1,101 @@
+// LeetCode 1930 · 长度为 3 的不同回文子序列 / Unique Length-3 Palindromic Subsequences · Medium
+// 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #608
+// https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/
+// 枚举两端字符 + 哈希表、Sequential Matching for Each Palindrome、Iterate On Middle Characters
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1930.Unique%20Length-3%20Palindromic%20Subsequences/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/unique-length-3-palindromic-subsequences.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 枚举两端字符 + 哈希表
+// 长度为 $3$ 的回文子序列形如 $c\_c$，中间字符任意。 $n≤ 10^5$，枚举全部三元组不可行。 字母仅 $26$ 种，两端字符可枚举。对固定 $c$，取其首次与末次出现之间的不同字符个数，即为以 $c$ 为两端的不同回文个数。 $find/rfind$ 定位两端，中间用集合去重，总时间 $O(n|\Sigma|)$。 由于字符串中只包含小写字母，因此我们可以直接枚举所有的两端字符。对于每一对两端字符 $c$，我们找出它们在字符串中第一次和最后一次出现的位置 $l$ 和 $r$，如果 $r - l > 1$，说明找到了满足条件的回文序列，我们将 $[l+1,..r-1]$ 之间的字符去重后统计个数，即为以 $c$ 为两端字符的回文序列个数，加入答案中。 枚举结束后，即可得到答案。
+// 时间复杂度 O(n／\Sigma／)，空间复杂度 O(／\Sigma／) 或 O(1)。其中 n 为字符串长度，而 \Sigma 为字符集大小，本题中 ／\Sigma／ = 26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1930.Unique%20Length-3%20Palindromic%20Subsequences/README.md
+namespace method1 {
+class Solution {
+public:
+    int countPalindromicSubsequence(string s) {
+        int ans = 0;
+        for (char c = 'a'; c <= 'z'; ++c) {
+            int l = s.find_first_of(c), r = s.find_last_of(c);
+            int mask = 0;
+            for (int i = l + 1; i < r; ++i) {
+                int j = s[i] - 'a';
+                if (mask >> j & 1 ^ 1) {
+                    mask |= 1 << j;
+                    ++ans;
+                }
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · Sequential Matching for Each Palindrome
+// Since we only have 26 lowercase letters, there are at most 26 \* 26 = 676 possible palindromes of length 3 (26 choices for the end characters, 26 for the middle). We can check each potential palindrome by scanning the string once to see if it exists as a subsequence.
+// 时间: O(n * m) 空间: O(1)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/unique-length-3-palindromic-subsequences.md
+namespace method2 {
+class Solution {
+public:
+    int countPalindromicSubsequence(string s) {
+        int res = 0;
+        for (char ends = 'a'; ends <= 'z'; ends++) {
+            for (char mid = 'a'; mid <= 'z'; mid++) {
+                string seq = string() + ends + mid + ends;
+                int idx = 0, found = 0;
+                for (char& c : s) {
+                    if (seq[idx] == c) {
+                        idx++;
+                        if (idx == 3) {
+                            found = 1;
+                            break;
+                        }
+                    }
+                }
+                res += found;
+            }
+        }
+        return res;
+    }
+};
+}
+
+// 解法 3 · Iterate On Middle Characters
+// Instead of checking all possible palindromes, we can iterate through the string and treat each position as a potential middle character. For each middle position, we need to know which characters appear both before and after it. A palindrome exists if the same character appears on both sides.
+// 时间: O(26 * n) 空间: O(m)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/unique-length-3-palindromic-subsequences.md
+namespace method3 {
+class Solution {
+public:
+    int countPalindromicSubsequence(string s) {
+        unordered_set<string> res;
+        unordered_set<char> left;
+        vector<int> right(26, 0);
+
+        for (char c : s) {
+            right[c - 'a']++;
+        }
+
+        for (int i = 0; i < s.length(); i++) {
+            right[s[i] - 'a']--;
+            if (right[s[i] - 'a'] == 0) {
+                right[s[i] - 'a'] = -1;
+            }
+
+            for (int j = 0; j < 26; j++) {
+                char c = 'a' + j;
+                if (left.count(c) && right[j] > 0) {
+                    res.insert(string() + s[i] + c);
+                }
+            }
+            left.insert(s[i]);
+        }
+
+        return res.size();
+    }
+};
+}
+
+using Solution = method1::Solution;

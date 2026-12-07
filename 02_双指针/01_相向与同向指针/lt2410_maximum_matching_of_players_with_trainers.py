@@ -1,0 +1,52 @@
+# LeetCode 2410 · 运动员和训练师的最大匹配数 / Maximum Matching of Players With Trainers · Medium
+# 02_双指针 / 01_相向与同向指针 · 全局 #847
+# https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/
+# 贪心 + 双指针、贪心 + 双指针（遍历训练师）
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2410.Maximum%20Matching%20of%20Players%20With%20Trainers/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 贪心 + 双指针
+# $n,m ≤ 10^5$，两两尝试配对会超时。训练师若能匹配更弱的运动员，也就能匹配更强的运动员，所以应把刚好够用的训练师分给当前最弱的运动员。 两边按能力升序排列后，从弱到强处理运动员，训练师指针只向前走：能力不足的跳过，遇到第一个够用的就配上一对。总时间由排序决定。 把运动员和训练师都按能力从小到大排序。指针 $i$ 和 $j$ 分别指向当前考虑到的运动员和训练师。 从最弱的运动员开始匹配。训练师能力低于这名运动员时，将 $j$ 右移，直到能力足够，或训练师已经用完。训练师用完后，后面的运动员只会更强，匹配结束，答案就是已经配上的人数 $i$。否则当前这一对可以匹配，两个指针各前进一步。所有运动员都匹配成功时，返回运动员人数。
+# 时间复杂度 O(m log m + n log n)，空间复杂度 O(max(log m, log n))。其中 m 和 n 分别为运动员和训练师的数量。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2410.Maximum%20Matching%20of%20Players%20With%20Trainers/README.md
+class SolutionV1:
+    def matchPlayersAndTrainers(self, players: list[int], trainers: list[int]) -> int:
+        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        players.sort()
+        trainers.sort()
+        j, n = 0, len(trainers)
+        for i, p in enumerate(players):
+            while j < n and trainers[j] < p:
+                j += 1
+            if j == n:
+                return i
+            j += 1
+        return len(players)
+
+# 解法 2 · 贪心 + 双指针（遍历训练师）
+# 方法一在处理每名运动员时，还要用内层循环跳过能力不足的训练师，训练师用完则提前返回。改成遍历训练师之后，这两步都可以省去。 两边按能力升序排列，从弱到强查看训练师，指针停在最弱的未匹配运动员上。训练师能力不足时，剩余运动员只会更强，直接跳过。能力足够就完成匹配，指针前进一步。指针最终的位置就是匹配数，复杂度与方法一相同。 同样先把运动员和训练师按能力从小到大排序。指针 $j$ 指向尚未匹配的最弱运动员，初始为 $0$。 从弱到强查看每名训练师。若仍有运动员未匹配，且该运动员的能力不超过这名训练师，就配成一对，并将 $j$ 加一。否则这名训练师无法匹配剩下的任何运动员，直接跳过。遍历结束后， $j$ 就是最大匹配数。
+# 时间复杂度 O(m log m + n log n)，空间复杂度 O(max(log m, log n))。其中 m 和 n 分别为运动员和训练师的数量。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2410.Maximum%20Matching%20of%20Players%20With%20Trainers/README.md
+class SolutionV2:
+    def matchPlayersAndTrainers(self, players: list[int], trainers: list[int]) -> int:
+        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        players.sort()
+        trainers.sort()
+        j = 0
+        for t in trainers:
+            if j < len(players) and players[j] <= t:
+                j += 1
+        return j
+
+Solution = SolutionV1

@@ -1,0 +1,110 @@
+// LeetCode 316 · 去除重复字母 / Remove Duplicate Letters · Medium
+// 06_栈与队列 / 02_单调栈与队列 · 全局 #246
+// https://leetcode.cn/problems/remove-duplicate-letters/
+// 栈、哈希计数
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0316.Remove%20Duplicate%20Letters/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/316.%20Remove%20Duplicate%20Letters
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 栈
+// 求最小字典序的去重子序列，且须用尽每种出现过的字符各一次。若在全部子序列中选最小者，状态过多。 记录每字符最后出现位置。从左扫描，已在栈中则跳过；否则在栈顶更大且后面还会出现时弹出，再压入当前字符。单调栈保证局部最小，最后出现位置保证弹出仍可补回。 我们用一个数组 `last` 记录每个字符最后一次出现的位置，用栈来保存结果字符串，用一个数组 `vis` 或者一个整型变量 `mask` 记录当前字符是否在栈中。 遍历字符串 $s$，对于每个字符 $c$，如果 $c$ 不在栈中，我们就需要判断栈顶元素是否大于 $c$，如果大于 $c$，且栈顶元素在后面还会出现，我们就将栈顶元素弹出，将 $c$ 压入栈中。 最后将栈中元素拼接成字符串作为结果返回。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为字符串 s 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0316.Remove%20Duplicate%20Letters/README.md
+namespace method1 {
+class Solution {
+public:
+    string removeDuplicateLetters(string s) {
+        int n = s.size();
+        int last[26] = {0};
+        for (int i = 0; i < n; ++i) {
+            last[s[i] - 'a'] = i;
+        }
+        string ans;
+        int mask = 0;
+        for (int i = 0; i < n; ++i) {
+            char c = s[i];
+            if ((mask >> (c - 'a')) & 1) {
+                continue;
+            }
+            while (!ans.empty() && ans.back() > c && last[ans.back() - 'a'] > i) {
+                mask ^= 1 << (ans.back() - 'a');
+                ans.pop_back();
+            }
+            ans.push_back(c);
+            mask |= 1 << (c - 'a');
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 哈希计数
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/316.%20Remove%20Duplicate%20Letters
+namespace method2 {
+class Solution {
+ public:
+  string removeDuplicateLetters(string s) {
+    string ans;
+    vector<int> count(128);
+    vector<bool> used(128);
+
+    for (const char c : s)
+      ++count[c];
+
+    for (const char c : s) {
+      --count[c];
+      if (used[c])
+        continue;
+      while (!ans.empty() && ans.back() > c && count[ans.back()] > 0) {
+        used[ans.back()] = false;
+        ans.pop_back();
+      }
+      used[c] = true;
+      ans.push_back(c);
+    }
+
+    return ans;
+  }
+};
+}
+
+// 解法 3 · 哈希计数、哈希集合、栈
+// 完整实现位于本题的 C++ 文件。返回处 `return stk` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(k), k is size of the alphabet
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-duplicate-letters.cpp
+namespace method3 {
+// Time:  O(n)
+// Space: O(k), k is size of the alphabet
+
+// vector solution, need to know size of the alphabet in advance (4ms)
+class Solution {
+public:
+    string removeDuplicateLetters(string s) {
+        const int k = 26;
+        vector<int> remaining(k);
+        for (const auto& c : s) {
+            ++remaining[c - 'a'];
+        }
+
+        vector<bool> in_stack(k);
+        string stk;
+        for (const auto& c : s) {
+            if (!in_stack[c - 'a']) {
+                while (!stk.empty() && stk.back() > c && remaining[stk.back() - 'a']) {
+                    in_stack[stk.back() - 'a'] = false;
+                    stk.pop_back();
+                }
+                stk.push_back(c);
+                in_stack[c - 'a'] = true;
+            }
+            --remaining[c - 'a'];
+        }
+        return stk; 
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,27 @@
+// LeetCode 495 · 提莫攻击 / Teemo Attacking · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1499
+// https://leetcode.cn/problems/teemo-attacking/
+// 一次遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0495.Teemo%20Attacking/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 一次遍历
+// 每次攻击刷新中毒，持续时间 $duration$，重叠只算一次。模拟每个时刻过慢。 最后一次攻击一定贡献完整 $duration$。相邻两次间隔若小于 $duration$，前一次只贡献间隔，否则贡献完整时长。 按相邻差取 $min(duration,b-a)$，一次遍历覆盖所有重叠。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为数组 timeSeries 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0495.Teemo%20Attacking/README.md
+namespace method1 {
+class Solution {
+public:
+    int findPoisonedDuration(vector<int>& timeSeries, int duration) {
+        int ans = duration;
+        int n = timeSeries.size();
+        for (int i = 1; i < n; ++i) {
+            ans += min(duration, timeSeries[i] - timeSeries[i - 1]);
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

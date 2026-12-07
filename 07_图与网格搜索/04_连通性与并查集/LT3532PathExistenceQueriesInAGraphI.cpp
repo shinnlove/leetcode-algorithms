@@ -1,0 +1,119 @@
+// LeetCode 3532 · 针对图的路径存在性查询 I / Path Existence Queries in a Graph I · Medium
+// 07_图与网格搜索 / 04_连通性与并查集 · 全局 #632
+// https://leetcode.cn/problems/path-existence-queries-in-a-graph-i/
+// 分组、并查集
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3532.Path%20Existence%20Queries%20in%20a%20Graph%20I/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3532.%20Path%20Existence%20Queries%20in%20a%20Graph%20I
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 分组
+// $nums$ 已非降，边只连接差值不超过 $maxDiff$ 的点，故连通块是下标连续的若干段。 从左扫描，相邻差超过阈值则新开一组编号。查询 $(u,v)$ 只需比较两组号是否相同。 根据题目描述，同一个连通分量的节点编号，一定是连续的。因此，我们可以用一个数组 $g$ 来记录每个节点所在的连通分量编号，用一个变量 $cnt$ 来记录当前连通分量的编号。遍历 $nums$ 数组，如果当前节点和前一个节点的差值大于 $maxDiff$，则说明当前节点和前一个节点不在同一个连通分量中，我们就将 $cnt$ 加 1。然后，我们将当前节点的连通分量编号赋值为 $cnt$。 最后，对于每个查询 $(u, v)$，我们只需要判断 $g[u]$ 和 $g[v]$ 是否相等即可，如果相等，则说明 $u$ 和 $v$ 在同一个连通分量中，那么第 $i$ 个查询的答案就是 $true$，否则就是 $false$。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是 nums 数组的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3532.Path%20Existence%20Queries%20in%20a%20Graph%20I/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<bool> pathExistenceQueries(int n, vector<int>& nums, int maxDiff, vector<vector<int>>& queries) {
+        vector<int> g(n);
+        int cnt = 0;
+        for (int i = 1; i < n; ++i) {
+            if (nums[i] - nums[i - 1] > maxDiff) {
+                ++cnt;
+            }
+            g[i] = cnt;
+        }
+
+        vector<bool> ans;
+        for (const auto& q : queries) {
+            int u = q[0], v = q[1];
+            ans.push_back(g[u] == g[v]);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 并查集
+// 先把关系映射到代表元，再对代表元做合并或比较。
+// 时间 O(nlog^* n + q)，空间 O(n + q)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3532.%20Path%20Existence%20Queries%20in%20a%20Graph%20I
+namespace method2 {
+class UnionFind {
+ public:
+  UnionFind(int n) : id(n), rank(n) {
+    iota(id.begin(), id.end(), 0);
+  }
+
+  void unionByRank(int u, int v) {
+    const int i = find(u);
+    const int j = find(v);
+    if (i == j)
+      return;
+    if (rank[i] < rank[j]) {
+      id[i] = j;
+    } else if (rank[i] > rank[j]) {
+      id[j] = i;
+    } else {
+      id[i] = j;
+      ++rank[j];
+    }
+  }
+
+  int find(int u) {
+    return id[u] == u ? u : id[u] = find(id[u]);
+  }
+
+ private:
+  vector<int> id;
+  vector<int> rank;
+};
+
+class Solution {
+ public:
+  vector<bool> pathExistenceQueries(int n, vector<int>& nums, int maxDiff,
+                                    vector<vector<int>>& queries) {
+    vector<bool> ans;
+    UnionFind uf(n);
+
+    for (int i = 1; i < n; ++i)
+      if (abs(nums[i] - nums[i - 1]) <= maxDiff)
+        uf.unionByRank(i, i - 1);
+
+    for (const vector<int>& query : queries) {
+      const int u = query[0];
+      const int v = query[1];
+      ans.push_back(uf.find(u) == uf.find(v));
+    }
+
+    return ans;
+  }
+};
+}
+
+// 解法 3 · 前缀和
+// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
+// 时间 O(n + q)，空间 O(n)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/path-existence-queries-in-a-graph-i.cpp
+namespace method3 {
+// Time:  O(n + q)
+// Space: O(n)
+
+// prefix sum
+class Solution {
+public:
+    vector<bool> pathExistenceQueries(int n, vector<int>& nums, int maxDiff, vector<vector<int>>& queries) {
+        vector<int> prefix(n);
+        for (int i = 0; i < n - 1; ++i) {
+            prefix[i + 1] = prefix[i] + (nums[i + 1] - nums[i] <= maxDiff ? 0 : 1);
+        }
+        vector<bool> result(size(queries));
+        for (int i = 0; i < size(queries); ++i) {
+            result[i] = prefix[queries[i][0]] == prefix[queries[i][1]];
+        }
+        return result;
+    }
+};
+}
+
+using Solution = method1::Solution;

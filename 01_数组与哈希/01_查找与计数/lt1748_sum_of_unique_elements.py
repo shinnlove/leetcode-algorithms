@@ -1,0 +1,28 @@
+# LeetCode 1748 · 唯一元素的和 / Sum of Unique Elements · Easy
+# 01_数组与哈希 / 01_查找与计数 · 全局 #840
+# https://leetcode.cn/problems/sum-of-unique-elements/
+# 计数
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1748.Sum%20of%20Unique%20Elements/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 计数
+# 只把恰好出现一次的元素求和。值域与长度均不超过 $100$，计数后筛频次为 $1$ 的键即可。
+# 时间复杂度 O(n)，空间复杂度 O(M)。其中 n 和 m 分别是数组 nums 的长度和 nums 中的最大值。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1748.Sum%20of%20Unique%20Elements/README.md
+class SolutionV1:
+    def sumOfUnique(self, nums: list[int]) -> int:
+        cnt = Counter(nums)
+        return sum(x for x, v in cnt.items() if v == 1)
+
+Solution = SolutionV1

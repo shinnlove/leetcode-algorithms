@@ -1,0 +1,78 @@
+# LeetCode 220 · 存在重复元素 III / Contains Duplicate III · Hard
+# 03_滑动窗口 / 01_变长窗口 · 全局 #1022
+# https://leetcode.cn/problems/contains-duplicate-iii/
+# 滑动窗口 + 有序集合
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0220.Contains%20Duplicate%20III/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+from sortedcontainers import SortedList, SortedDict, SortedSet
+
+# 解法 1 · 滑动窗口 + 有序集合
+# 除下标差不超过 $indexDiff$ 外，还要求值差不超过 $valueDiff$。哈希只能判相等，无法在窗口内找“最接近”的数。 维护长度为 $indexDiff$ 的有序集合：对 $v$ 查找不小于 $v-valueDiff$ 的最小元，若它也不超过 $v+valueDiff$ 则成功。随后插入 $v$，并删去滑出窗口的元素。 我们维护一个大小为 $k$ 的滑动窗口，窗口中的元素保持有序。 遍历数组 $nums$，对于每个元素 $nums[i]$，我们在有序集合中查找第一个大于等于 $nums[i] - t$ 的元素，如果元素存在，并且该元素小于等于 $nums[i] + t$，说明找到了一对符合条件的元素，返回 `true`。否则，我们将 $nums[i]$ 插入到有序集合中，并且如果有序集合的大小超过了 $k$，我们需要将最早加入有序集合的元素删除。
+# 时间复杂度 O(n log k)。其中 n 是数组 nums 的长度。对于每个元素，我们需要 O(log k) 的时间来查找有序集合中的元素，一共有 n 个元素，因此总时间复杂度是 O(n log k)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0220.Contains%20Duplicate%20III/README.md
+class SolutionV1:
+    def containsNearbyAlmostDuplicate(
+        self, nums: list[int], indexDiff: int, valueDiff: int
+    ) -> bool:
+        s = SortedSet()
+        for i, v in enumerate(nums):
+            # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            j = s.bisect_left(v - valueDiff)
+            if j < len(s) and s[j] <= v + valueDiff:
+                return True
+            s.add(v)
+            if i >= indexDiff:
+                s.remove(nums[i - indexDiff])
+        return False
+
+Solution = SolutionV1
+
+
+
+# 解法 2 · 有序集合
+# 完整实现位于本题的 Python 文件。返回处 `return False` 给出了这一版最终取值的位置。
+# 时间 O(nlog k)，空间 O(k)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/220.%20Contains%20Duplicate%20III
+class SolutionV2:
+  def containsNearbyAlmostDuplicate(
+      self,
+      nums: list[int],
+      indexDiff: int,
+      valueDiff: int,
+  ) -> bool:
+    if not nums or indexDiff <= 0 or valueDiff < 0:
+      return False
+
+    mn = min(nums)
+    diff = valueDiff + 1  # In case that `valueDiff` equals 0.
+    bucket = {}
+
+    def getKey(num: int) -> int:
+      return (num - mn) // diff
+
+    for i, num in enumerate(nums):
+      key = getKey(num)
+      if key in bucket:  # the current bucket
+        return True
+      # the left adjacent bucket
+      if key - 1 in bucket and num - bucket[key - 1] < diff:
+        return True
+      # the right adjacent bucket
+      if key + 1 in bucket and bucket[key + 1] - num < diff:
+        return True
+      bucket[key] = num
+      if i >= indexDiff:
+        del bucket[getKey(nums[i - indexDiff])]
+
+    return False

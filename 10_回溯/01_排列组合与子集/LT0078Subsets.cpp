@@ -1,0 +1,84 @@
+// LeetCode 78 · 子集 / Subsets · Medium
+// 10_回溯 / 01_排列组合与子集 · 全局 #85
+// https://leetcode.cn/problems/subsets/
+// DFS(回溯)、二进制枚举、Iteration
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0078.Subsets/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/subsets.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · DFS(回溯)
+// 每个元素只有选与不选两种可能，子集共 $2^n$ 个。 $n ≤ 10$，全部列出即可。 递归可以按元素下标展开这棵决策树：从下标 $i$ 出发，先不选 $nums[i]$，再选中并回溯弹出。当 $i = n$ 时将当前路径拷入答案。题目保证元素互不相同，因此不会产生重复子集。 我们设计一个函数 $dfs(i)$，表示从数组的第 $i$ 个元素开始搜索所有子集。函数 $dfs(i)$ 的执行逻辑如下： - 如果 $i=n$，表示当前已经搜索结束，将当前得到的子集 $t$ 加入答案数组 $ans$ 中，然后返回； - 否则，我们可以选择不选择当前元素，直接执行 $dfs(i+1)$；也可以选择当前元素，即把当前元素 $nums[i]$ 加入子集 $t$，然后执行 $dfs(i+1)$，注意要在执行 $dfs(i+1)$ 以后再将 $nums[i]$ 从子集 $t$ 中移除（回溯）。
+// 时间复杂度 O(n 2^n)，空间复杂度 O(n)。其中 n 为数组的长度。一共有 2^n 个子集，每个子集需要 O(n) 的时间来构造。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0078.Subsets/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> ans;
+        vector<int> t;
+        function<void(int)> dfs = [&](int i) -> void {
+            if (i == nums.size()) {
+                ans.push_back(t);
+                return;
+            }
+            dfs(i + 1);
+            t.push_back(nums[i]);
+            dfs(i + 1);
+            t.pop_back();
+        };
+        dfs(0);
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 二进制枚举
+// 方法一依靠递归栈把「选 / 不选」展开，调用开销与递归深度均为 $O(n)$。 $n$ 很小，也可以把每个子集对应成 $[0, 2^n)$ 中的一个掩码：第 $i$ 位为 $1$ 则收入 $nums[i]$。少一层函数调用，时间复杂度同为 $O(n 2^n)$。 我们也可以使用二进制枚举的方法得到所有的子集。 我们可以使用 $2^n$ 个二进制数来表示 $n$ 个元素的所有子集，对于当前二进制数 $mask$，如果第 $i$ 位为 $1$，表示选择了第 $i$ 个元素，否则表示不选择第 $i$ 个元素。
+// 时间复杂度 O(n 2^n)，空间复杂度 O(n)。其中 n 为数组的长度。一共有 2^n 个子集，每个子集需要 O(n) 的时间来构造。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0078.Subsets/README.md
+namespace method2 {
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        int n = nums.size();
+        vector<vector<int>> ans;
+        for (int mask = 0; mask < 1 << n; ++mask) {
+            vector<int> t;
+            for (int i = 0; i < n; ++i) {
+                if (mask >> i & 1) {
+                    t.emplace_back(nums[i]);
+                }
+            }
+            ans.emplace_back(t);
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 位运算
+// Start with just one subset: the empty set `[]`. For every number in the array, we take all the subsets we have so far and create new subsets by adding the current number to each of them. Example: - Start: `[[]]` - Add `1` → `[[], [1]]` - Add `2` → `[[], [1], [2], [1,2]]` - Add `3` → `[[], [1], [2], [1,2], [3], [1,3], [2,3], [1,2,3]]` Each step doubles the number of subsets.
+// 时间: O(n * 2 ^ n) 空间:
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/subsets.md
+namespace method3 {
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        vector<vector<int>> res = {{}};
+
+        for (int num : nums) {
+            int size = res.size();
+            for (int i = 0; i < size; i++) {
+                vector<int> subset = res[i];
+                subset.push_back(num);
+                res.push_back(subset);
+            }
+        }
+
+        return res;
+    }
+};
+}
+
+using Solution = method1::Solution;

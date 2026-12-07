@@ -1,0 +1,102 @@
+// LeetCode 233 · 数字 1 的个数 / Number of Digit One · Hard
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #525
+// https://leetcode.cn/problems/number-of-digit-one/
+// 数位 DP、逐项迭代
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0233.Number%20of%20Digit%20One/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/233.%20Number%20of%20Digit%20One
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 数位 DP
+// 逐个检查 $[1,n]$ 中的每一位，在 $n$ 很大时不可行。 $1$ 的出现次数只与数位及上界有关，适合数位 DP。 将 $n$ 视为数字串，记忆化搜索 $dfs(i,cnt,limit)$：从高位填到第 $i$ 位、已出现 $cnt$ 个 $1$，并记录是否贴着上界。枚举当前位数字后累加方案。 对于区间 $[l,..r]$ 问题，我们一般会将其转化为 $[1,..r]$ 然后再减去 $[1,..l - 1]$ 的问题，即： $$ ans = \sum_{i=1}^{r} ans_i - \sum_{i=1}^{l-1} ans_i $$ 不过对于本题而言，我们只需要求出区间 $[1,..r]$ 的值即可。 这里我们用记忆化搜索来实现数位 DP。从起点向下搜索，到最底层得到方案数，一层层向上返回答案并累加，最后从搜索起点得到最终的答案。 基本步骤如下： 我们首先将数字 $n$ 转化为字符串 $s$。
+// 时间复杂度 O(m^2D)，空间复杂度 O(m^2)。其中 m 为数字 n 的长度，而 D = 10。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0233.Number%20of%20Digit%20One/README.md
+namespace method1 {
+class Solution {
+public:
+    int countDigitOne(int n) {
+        string s = to_string(n);
+        int m = s.size();
+        int f[m][m];
+        memset(f, -1, sizeof(f));
+        auto dfs = [&](this auto&& dfs, int i, int cnt, bool limit) -> int {
+            if (i >= m) {
+                return cnt;
+            }
+            if (!limit && f[i][cnt] != -1) {
+                return f[i][cnt];
+            }
+            int up = limit ? s[i] - '0' : 9;
+            int ans = 0;
+            for (int j = 0; j <= up; ++j) {
+                ans += dfs(i + 1, cnt + (j == 1), limit && j == up);
+            }
+            if (!limit) {
+                f[i][cnt] = ans;
+            }
+            return ans;
+        };
+        return dfs(0, 0, true);
+    }
+};
+}
+
+// 解法 2 · 状态递推
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O(log n)，空间 O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/233.%20Number%20of%20Digit%20One
+namespace method2 {
+class Solution {
+ public:
+  int countDigitOne(int n) {
+    int ans = 0;
+
+    for (long pow10 = 1; pow10 <= n; pow10 *= 10) {
+      const long divisor = pow10 * 10;
+      const int quotient = n / divisor;
+      const int remainder = n % divisor;
+      if (quotient > 0)
+        ans += quotient * pow10;
+      if (remainder >= pow10)
+        ans += min(remainder - pow10 + 1, pow10);
+    }
+
+    return ans;
+  }
+};
+}
+
+// 解法 3 · 贡献法 + 数学公式
+// - 时间复杂度：$O(Dm)$，其中 $m=O(log n)$，$D=10$。由于每个状态只会计算一次，动态规划的时间复杂度 $=$ 状态个数 $×$ 单个状态的计算时间。本题状态个数等于 $O(m)$，单个状态的计算时间为 $O(D)$，所以总的时间复杂度为 $O(Dm)$。 - 空间复杂度：$O(m)$。即状态个数。 如果暴力枚举 $[1,n]$ 中的整数 $x$，计算 $x$ 中的 $1$ 的个数，就太慢了。 横看成岭侧成峰，对于 $[1,n]$ 中的整数： - 在个位中，一共出现了多少个 $1$？（个位数字为 $1$ 的整数有多少个？） - 在十位中，一共出现了多少个 $1$？（十位数字为 $1$ 的整数有多少个？） - 在百位中，一共出现了多少个 $1$？（百位数字为 $1$ 的整数有多少个？） - …… 把整数 $x$ 拆分成三段： $$ prefix\ | \ m\ |\ suffix $$ 设 $n$ 的十进制长度为 $k$。
+// 时间复杂度：O(log n)。 空间复杂度：O(1)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/233.md
+namespace method3 {
+class Solution {
+public:
+    int countDigitOne(int n) {
+        int ans = 0;
+        for (long long pow10 = 1; pow10 <= n; pow10 *= 10) {
+            int max_prefix = n / (pow10 * 10);
+            int M = n / pow10 % 10;
+
+            // 1. prefix < max_prefix 时，低位不受约束
+            // m 填 1，suffix 随便填
+            ans += max_prefix * pow10;
+
+            if (M > 1) {
+                // 2. prefix = max_prefix 且 M > 1
+                // m 填 1，suffix 随便填
+                ans += pow10;
+            } else if (M == 1) {
+                // 3. prefix = max_prefix 且 M = 1
+                // m 填 1，suffix 可以填 [0, max_suffix] 中的任意整数
+                int max_suffix = n % pow10;
+                ans += max_suffix + 1;
+            }
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

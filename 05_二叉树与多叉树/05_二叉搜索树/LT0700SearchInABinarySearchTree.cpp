@@ -1,0 +1,36 @@
+// LeetCode 700 · 二叉搜索树中的搜索 / Search in a Binary Search Tree · Easy
+// 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #210
+// https://leetcode.cn/problems/search-in-a-binary-search-tree/
+// 递归
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0700.Search%20in%20a%20Binary%20Search%20Tree/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 递归
+// 题目要求返回值为 $val$ 的节点及其整棵子树。节点数不超过 $5000$，整树扫描在时间上可以接受，但会丢掉二叉搜索树「左小右大」这一结构。 若当前节点值已经等于目标，答案就是它本身；若更大，目标只可能在左子树，反之只可能在右子树。因此每次比较后只需进入一侧，不必同时展开两棵子树。 递归自然对应这一过程：空节点或命中则返回当前节点，否则按大小关系进入左或右。最坏仍可能走到一条链，时间与栈空间均为 $O(n)$。 我们判断当前节点是否为空或者当前节点的值是否等于目标值，如果是则返回当前节点。 否则，如果当前节点的值大于目标值，则递归搜索左子树，否则递归搜索右子树。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0700.Search%20in%20a%20Binary%20Search%20Tree/README.md
+namespace method1 {
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    TreeNode* searchBST(TreeNode* root, int val) {
+        if (!root || root->val == val) {
+            return root;
+        }
+        return root->val > val ? searchBST(root->left, val) : searchBST(root->right, val);
+    }
+};
+}
+
+using Solution = method1::Solution;

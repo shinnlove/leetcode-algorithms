@@ -1,0 +1,79 @@
+# LeetCode 128 · 最长连续序列 / Longest Consecutive Sequence · Medium
+# 01_数组与哈希 / 01_查找与计数 · 全局 #16
+# https://leetcode.cn/problems/longest-consecutive-sequence/
+# 哈希表、哈希表（优化）、排序
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0128.Longest%20Consecutive%20Sequence/README.md
+# https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/longest-consecutive-sequence.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 哈希表
+# 排序后扫连续段是 $O(n log n)$，题目要求 $O(n)$。 $n ≤ 10^5$。放入哈希集合后，从每个尚未删除的 $x$ 向右延伸，直到断掉，并把这段长度记在起点上，供更早的起点拼接。每个数进出集合一次。 我们可以用一个哈希表 $s$ 存储数组中所有的元素，用一个变量 $ans$ 记录最长连续序列的长度，用一个哈希表 $d$ 记录每个元素 $x$ 所在的连续序列的长度。 接下来，我们遍历数组中每个元素 $x$，用一个临时变量 $y$ 记录当前连续序列的最大值，初始时 $y = x$。然后，我们不断尝试匹配 $y+1, y+2, y+3, \dots$，直到匹配不到为止，过程中将匹配到的元素从哈希表 $s$ 中移除。那么，当前元素 $x$ 所在的连续序列的长度即为 $d[x] = d[y] + y - x$，然后更新答案 $ans = max(ans, d[x])$。 遍历结束后，返回答案 $ans$ 即可。
+# 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0128.Longest%20Consecutive%20Sequence/README.md
+class SolutionV1:
+    def longestConsecutive(self, nums: list[int]) -> int:
+        s = set(nums)
+        ans = 0
+        d = defaultdict(int)
+        for x in nums:
+            y = x
+            while y in s:
+                s.remove(y)
+                y += 1
+            d[x] = d[y] + y - x
+            ans = max(ans, d[x])
+        return ans
+
+# 解法 2 · 哈希表（优化）
+# 方法一额外用哈希表记下每段长度以便拼接。若只从「 $x-1$ 不在集合中」的位置开始向右数，则 $x$ 一定是某段起点，不必再保存 $d$。实现更短，仍保证每个数被访问常数次。 与方法一类似，我们用一个哈希表 $s$ 存储数组中所有的元素，用一个变量 $ans$ 记录最长连续序列的长度。但是，我们不再使用哈希表 $d$ 记录每个元素 $x$ 所在的连续序列的长度，在遍历的过程中，跳过那些 $x-1$ 也在哈希表 $s$ 中的元素，如果 $x-1$ 在哈希表 $s$ 中，那么 $x$ 一定不是连续序列的起点，因此我们可以直接跳过 $x$。
+# 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0128.Longest%20Consecutive%20Sequence/README.md
+class SolutionV2:
+    def longestConsecutive(self, nums: list[int]) -> int:
+        s = set(nums)
+        ans = 0
+        for x in s:
+            if x - 1 not in s:
+                y = x + 1
+                while y in s:
+                    y += 1
+                ans = max(ans, y - x)
+        return ans
+
+# 解法 3 · 排序
+# If we sort the numbers first, then all consecutive values will appear next to each other. This makes it easy to walk through the sorted list and count how long each consecutive sequence is. We simply move forward while the current number matches the expected next value in the sequence. Duplicates don’t affect the result—they are just skipped—while gaps reset the streak count. This approach is simpler and more organized than…
+# 时间: O(n log n) 空间: O(1) or O(n) depending on the sorting algorithm.
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/longest-consecutive-sequence.md
+class SolutionV3:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        res = 0
+        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        nums.sort()
+
+        curr, streak = nums[0], 0
+        i = 0
+        while i < len(nums):
+            if curr != nums[i]:
+                curr = nums[i]
+                streak = 0
+            while i < len(nums) and nums[i] == curr:
+                i += 1
+            streak += 1
+            curr += 1
+            res = max(res, streak)
+        return res
+
+Solution = SolutionV1

@@ -1,0 +1,68 @@
+// LeetCode 2131 · 连接两字母单词得到的最长回文串 / Longest Palindrome by Concatenating Two Letter Words · Medium
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1068
+// https://leetcode.cn/problems/longest-palindrome-by-concatenating-two-letter-words/
+// 贪心 + 哈希表、逐项迭代
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2131.Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2131.%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心 + 哈希表
+// 回文由若干单词及其反串对称拼接，中心至多放一个形如 `aa` 的单词。若搜索拼接顺序，状态过多。每种单词只关心出现次数与其反串是否可配对。 哈希表统计频次后，`ab` 与 `ba` 可配 $min$ 次，各贡献 $4$ 个字符；`aa` 类可先按对用掉偶数个，余下一个奇数留给中心。 遍历计数表累加配对长度，若存在未用的对称单词再加 $2$。为避免 `ab`/`ba` 被计两次，对异色单词每次仍按 $min$ 累加（两侧各走一次，恰好得到 $2min× 2$）。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为单词的数量。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2131.Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words/README.md
+namespace method1 {
+class Solution {
+public:
+    int longestPalindrome(vector<string>& words) {
+        unordered_map<string, int> cnt;
+        for (auto& w : words) cnt[w]++;
+        int ans = 0, x = 0;
+        for (auto& [k, v] : cnt) {
+            string rk = k;
+            reverse(rk.begin(), rk.end());
+            if (k[0] == k[1]) {
+                x += v & 1;
+                ans += v / 2 * 2 * 2;
+            } else if (cnt.count(rk)) {
+                ans += min(v, cnt[rk]) * 2;
+            }
+        }
+        ans += x ? 2 : 0;
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 位运算
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(26^2) = O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2131.%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words
+namespace method2 {
+class Solution {
+ public:
+  int longestPalindrome(vector<string>& words) {
+    int ans = 0;
+    vector<vector<int>> count(26, vector<int>(26));
+
+    for (const string& word : words) {
+      const int i = word[0] - 'a';
+      const int j = word[1] - 'a';
+      if (count[j][i]) {
+        ans += 4;
+        --count[j][i];
+      } else {
+        ++count[i][j];
+      }
+    }
+
+    for (int i = 0; i < 26; ++i)
+      if (count[i][i])
+        return ans + 2;
+
+    return ans;
+  }
+};
+}
+
+using Solution = method1::Solution;

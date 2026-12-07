@@ -1,0 +1,70 @@
+// LeetCode 169 · 多数元素 / Majority Element · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #78
+// https://leetcode.cn/problems/majority-element/
+// 摩尔投票法、哈希表、排序
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0169.Majority%20Element/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/majority-element.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 摩尔投票法
+// 多数元素出现次数超过 $⌊ n/2⌋$，题目保证存在。哈希计数或排序都能做，进阶要 $O(n)$ 时间、 $O(1)$ 空间。 $n≤ 5× 10^4$。 摩尔投票把不同元素两两抵消：计数器归零就换候选人。多数元素无法被完全抵消，一趟结束后的候选人即答案，无需第二趟确认。 摩尔投票法的基本步骤如下： 初始化元素 $m$，并初始化计数器 $cnt=0$。接下来，对于输入列表中每一个元素 $x$： 1. 如果 $cnt=0$，那么 $m=x$ 并且 $cnt=1$； 1. 否则，如果 $m=x$，那么 $cnt = cnt + 1$，否则 $cnt = cnt - 1$。 一般而言，摩尔投票法需要对输入的列表进行两次遍历。在第一次遍历中，我们生成候选值 $m$，如果存在多数，那么该候选值就是多数值。在第二次遍历中，只需要简单地计算候选值的频率，以确认是否是多数值。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0169.Majority%20Element/README.md
+namespace method1 {
+class Solution {
+public:
+    int majorityElement(vector<int>& nums) {
+        int cnt = 0, m = 0;
+        for (int& x : nums) {
+            if (cnt == 0) {
+                m = x;
+                cnt = 1;
+            } else {
+                cnt += m == x ? 1 : -1;
+            }
+        }
+        return m;
+    }
+};
+}
+
+// 解法 2 · 哈希表
+// We can avoid repeated counting by using a hash map to store the frequency of each element as we iterate through the array. We track the element with the maximum count seen so far. Once any element's count exceeds `n/2`, it must be the majority element.
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/majority-element.md
+namespace method2 {
+class Solution {
+public:
+    int majorityElement(vector<int>& nums) {
+        unordered_map<int, int> count;
+        int res = 0, maxCount = 0;
+
+        for (int num : nums) {
+            count[num]++;
+            if (count[num] > maxCount) {
+                res = num;
+                maxCount = count[num];
+            }
+        }
+        return res;
+    }
+};
+}
+
+// 解法 3 · 排序
+// If we sort the array, the majority element must occupy the middle position. Since it appears more than `n/2` times, no matter where the majority element's block starts, it will always include the index `n/2`. This gives us a simple one-liner solution after sorting.
+// 时间: O(n log n) 空间: O(1) or O(n) depending on the sorting algorithm.
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/majority-element.md
+namespace method3 {
+class Solution {
+public:
+    int majorityElement(vector<int>& nums) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(nums.begin(), nums.end());
+        return nums[nums.size() / 2];
+    }
+};
+}
+
+using Solution = method1::Solution;

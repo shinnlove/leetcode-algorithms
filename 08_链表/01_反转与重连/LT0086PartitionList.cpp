@@ -1,0 +1,135 @@
+// LeetCode 86 · 分隔链表 / Partition List · Medium
+// 08_链表 / 01_反转与重连 · 全局 #177
+// https://leetcode.cn/problems/partition-list/
+// 模拟、双指针、枚举所有候选
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0086.Partition%20List/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/partition-list.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 若先收集所有小于 $x$ 的节点，再收集其余节点并重建链表，结果正确， $n ≤ 200$ 时间上也没有压力。然而这样要么拷贝节点，要么二次遍历，还容易打乱分区内部的相对次序。 题目要求的是稳定划分：小于 $x$ 的相对顺序、以及大于等于 $x$ 的相对顺序都不变。因此只需一遍扫描，把节点按取值分流到两条链上，最后把较小一侧的尾接到较大一侧的头。 指针接到原节点即可，不必另开值拷贝；较大一侧的尾要置空，以免与原后继成环。 我们创建两个链表 $l$ 和 $r$，一个用来存储小于 $x$ 的节点，另一个用来存储大于等于 $x$ 的节点。然后我们将它们拼接起来。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是原链表的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0086.Partition%20List/README.md
+namespace method1 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* partition(ListNode* head, int x) {
+        ListNode* l = new ListNode();
+        ListNode* r = new ListNode();
+        ListNode* tl = l;
+        ListNode* tr = r;
+        for (; head; head = head->next) {
+            if (head->val < x) {
+                tl->next = head;
+                tl = tl->next;
+            } else {
+                tr->next = head;
+                tr = tr->next;
+            }
+        }
+        tr->next = nullptr;
+        tl->next = r->next;
+        return l->next;
+    }
+};
+}
+
+// 解法 2 · 双指针
+// Instead of storing values in arrays, we can build two separate linked lists as we traverse: one for nodes less than `x`, one for nodes greater than or equal to `x`. Using dummy head nodes simplifies edge case handling. At the end, we connect the tail of the "less" list to the head of the "greater" list, and terminate the "greater" list to avoid cycles. This achieves O(1) extra space by reusing the original nodes.
+// 时间: O(n) 空间: O(1)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/partition-list.md
+namespace method2 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* partition(ListNode* head, int x) {
+        ListNode leftDummy(0), rightDummy(0);
+        ListNode *ltail = &leftDummy, *rtail = &rightDummy;
+
+        while (head) {
+            if (head->val < x) {
+                ltail->next = head;
+                ltail = ltail->next;
+            } else {
+                rtail->next = head;
+                rtail = rtail->next;
+            }
+            head = head->next;
+        }
+
+        ltail->next = rightDummy.next;
+        rtail->next = nullptr;
+        return leftDummy.next;
+    }
+};
+}
+
+// 解法 3 · 枚举所有候选
+// We need to partition the linked list so that all nodes with values less than `x` come before nodes with values greater than or equal to `x`, while preserving the original relative order within each group. The brute force approach extracts all values into two separate lists based on the partition condition, then writes them back to the original nodes. This simplifies the logic but requires extra space proportional to the lis…
+// 时间: O(n) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/partition-list.md
+namespace method3 {
+/**
+ * Definition for singly-linked list.
+ * struct ListNode {
+ *     int val;
+ *     ListNode *next;
+ *     ListNode() : val(0), next(nullptr) {}
+ *     ListNode(int x) : val(x), next(nullptr) {}
+ *     ListNode(int x, ListNode *next) : val(x), next(next) {}
+ * };
+ */
+class Solution {
+public:
+    ListNode* partition(ListNode* head, int x) {
+        if (!head) return nullptr;
+
+        vector<int> less, greater;
+        ListNode* cur = head;
+
+        while (cur) {
+            if (cur->val < x) {
+                less.push_back(cur->val);
+            } else {
+                greater.push_back(cur->val);
+            }
+            cur = cur->next;
+        }
+
+        cur = head;
+        for (int val : less) {
+            cur->val = val;
+            cur = cur->next;
+        }
+
+        for (int val : greater) {
+            cur->val = val;
+            cur = cur->next;
+        }
+
+        return head;
+    }
+};
+}
+
+using Solution = method1::Solution;

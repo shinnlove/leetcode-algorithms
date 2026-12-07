@@ -1,0 +1,64 @@
+# LeetCode 70 · 爬楼梯 / Climbing Stairs · Easy
+# 11_动态规划 / 01_线性递推 · 全局 #36
+# https://leetcode.cn/problems/climbing-stairs/
+# 递推、矩阵快速幂加速递推、递归
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0070.Climbing%20Stairs/README.md
+# https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/climbing-stairs.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 递推
+# 到达第 $n$ 阶的最后一步只能是爬 $1$ 阶或 $2$ 阶，因此方案数满足 $f(n) = f(n-1) + f(n-2)$。若直接按此递归， $n ≤ 45$ 时同一子问题会被反复展开，时间无法接受。 这与斐波那契数列相同，自底向上递推即可避免重复计算。 $f[i]$ 只依赖于前两项，用两个变量滚动维护，即可在 $O(n)$ 时间、 $O(1)$ 额外空间内得到答案。 我们定义 $f[i]$ 表示爬到第 $i$ 阶楼梯的方法数，那么 $f[i]$ 可以由 $f[i - 1]$ 和 $f[i - 2]$ 转移而来，即： $$ f[i] = f[i - 1] + f[i - 2] $$ 初始条件为 $f[0] = 1$， $f[1] = 1$，即爬到第 0 阶楼梯的方法数为 1，爬到第 1 阶楼梯的方法数也为 1。 答案即为 $f[n]$。
+# 由于 f[i] 只与 f[i - 1] 和 f[i - 2] 有关，因此我们可以只用两个变量 a 和 b 来维护当前的方法数，空间复杂度降低为 O(1)。 时间复杂度 O(n)，空间复杂度 O(1)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0070.Climbing%20Stairs/README.md
+class SolutionV1:
+    def climbStairs(self, n: int) -> int:
+        a, b = 0, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return b
+
+# 解法 2 · 矩阵快速幂加速递推
+# 方法一已经是 $O(n)$，对本题 $n ≤ 45$ 足够，但线性递推在 $n$ 更大时仍偏慢。 线性齐次递推可以写成矩阵乘法： $F_n$ 由 $F_{n-1}$ 乘上固定的 $2 × 2$ 转移矩阵得到。矩阵快速幂把 $n$ 次转移压到 $O(log n)$，常数略大，适合需要加速同一递推的场景。 我们设 $Fib(n)$ 表示一个 $1 × 2$ 的矩阵 $\begin{bmatrix} F_n & F_{n - 1} \end{bmatrix}$，其中 $F_n$ 和 $F_{n - 1}$ 分别是第 $n$ 个和第 $n - 1$ 个斐波那契数。 我们希望根据 $Fib(n-1) = \begin{bmatrix} F_{n - 1} & F_{n - 2} \end{bmatrix}$ 推出 $Fib(n)$。
+# 时间复杂度 O(log n)，空间复杂度 O(1)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0070.Climbing%20Stairs/README.md
+import numpy as np
+
+
+class SolutionV2:
+    def climbStairs(self, n: int) -> int:
+        res = np.asmatrix([(1, 1)], np.dtype("O"))
+        factor = np.asmatrix([(1, 1), (1, 0)], np.dtype("O"))
+        n -= 1
+        while n:
+            if n & 1:
+                res *= factor
+            factor *= factor
+            n >>= 1
+        return res[0, 0]
+
+# 解法 3 · 递归
+# At every step, you have two choices: - climb 1 step - climb 2 steps So from any step `i`, the number of ways to reach the top is: - ways from `i + 1` - plus ways from `i + 2` This naturally forms a binary recursion tree where we try all possible paths. - If we land exactly on step `n`, that path counts as 1 valid way - If we cross `n`, it’s an invalid path This is a classic example of exploring all possibilities using recur…
+# 时间: O(2 ^ n) 空间: O(n)
+# 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/climbing-stairs.md
+class SolutionV3:
+    def climbStairs(self, n: int) -> int:
+
+        def dfs(i):
+            if i >= n:
+                return i == n
+            return dfs(i + 1) + dfs(i + 2)
+
+        return dfs(0)
+
+Solution = SolutionV1

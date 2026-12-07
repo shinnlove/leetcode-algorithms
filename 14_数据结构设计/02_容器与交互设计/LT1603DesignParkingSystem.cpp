@@ -1,0 +1,39 @@
+// LeetCode 1603 · 设计停车系统 / Design Parking System · Easy
+// 14_数据结构设计 / 02_容器与交互设计 · 全局 #666
+// https://leetcode.cn/problems/design-parking-system/
+// 模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1603.Design%20Parking%20System/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 车型只有大、中、小三类，且 $addCar$ 至多调用 $1000$ 次，用三个计数器记录剩余车位即可在常数时间内判定。 每次到来一辆车，只需查看对应车型是否还有空位：若无则拒绝，否则减一并接受。 用长度为 $4$ 的数组 $cnt$ 按下标 $1,2,3$ 存放三类余量，避免分支上的重复逻辑。
+// 时间复杂度 O(1)，空间复杂度 O(1)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1603.Design%20Parking%20System/README.md
+namespace method1 {
+class ParkingSystem {
+public:
+    ParkingSystem(int big, int medium, int small) {
+        cnt = {0, big, medium, small};
+    }
+
+    bool addCar(int carType) {
+        if (cnt[carType] == 0) {
+            return false;
+        }
+        --cnt[carType];
+        return true;
+    }
+
+private:
+    vector<int> cnt;
+};
+
+/**
+ * Your ParkingSystem object will be instantiated and called as such:
+ * ParkingSystem* obj = new ParkingSystem(big, medium, small);
+ * bool param_1 = obj->addCar(carType);
+ */
+}
+
+using ParkingSystem = method1::ParkingSystem;

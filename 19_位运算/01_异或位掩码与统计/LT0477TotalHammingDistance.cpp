@@ -1,0 +1,31 @@
+// LeetCode 477 · 汉明距离总和 / Total Hamming Distance · Medium
+// 19_位运算 / 01_异或位掩码与统计 · 全局 #1972
+// https://leetcode.cn/problems/total-hamming-distance/
+// 位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0477.Total%20Hamming%20Distance/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 位运算
+// 所有数对的汉明距离之和。两两异或再计数是 $O(n^2)$。某一位上的贡献互相独立。 对第 $i$ 位，统计 $1$ 的个数 $a$，则 $0$ 的个数为 $n-a$，该位贡献 $a(n-a)$。累加 $32$ 位。 按位拆开后，每对数在该位上是否不同被计数一次，不必枚举数对。
+// 时间复杂度 O(n log M)，空间复杂度 O(1)。其中 n 和 M 分别是数组的长度和数组中的元素的最大值。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0477.Total%20Hamming%20Distance/README.md
+namespace method1 {
+class Solution {
+public:
+    int totalHammingDistance(vector<int>& nums) {
+        int ans = 0, n = nums.size();
+        for (int i = 0; i < 32; ++i) {
+            int a = 0;
+            for (int x : nums) {
+                a += x >> i & 1;
+            }
+            int b = n - a;
+            ans += a * b;
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

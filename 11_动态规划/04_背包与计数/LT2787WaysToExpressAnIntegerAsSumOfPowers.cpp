@@ -1,0 +1,66 @@
+// LeetCode 2787 · 将一个数字表示成幂的和的方案数 / Ways to Express an Integer as Sum of Powers · Medium
+// 11_动态规划 / 04_背包与计数 · 全局 #955
+// https://leetcode.cn/problems/ways-to-express-an-integer-as-sum-of-powers/
+// 动态规划
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2787.Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 动态规划
+// 把 $n$ 写成若干互不相同正整数的 $x$ 次幂之和，求方案数。幂次增长很快，可用的底数不超过 $n$，但选或不选仍是子集问题。 这是以 $i^x$ 为物品、容量为 $n$ 的 $0$-$1$ 背包。 $f[i][j]$ 表示考虑前 $i$ 个底数、和为 $j$ 的方案，转移为不选或选 $i^x$。答案为 $f[n][n]$，对 $10^9+7$ 取模。 我们定义 $f[i][j]$ 表示在前 $i$ 个正整数中选取一些数的 $x$ 次幂之和等于 $j$ 的方案数，初始时 $f[0][0] = 1$，其余均为 $0$。答案为 $f[n][n]$。 对于每个正整数 $i$，我们可以选择不选它或者选它： - 不选它：此时方案数为 $f[i-1][j]$； - 选它：此时方案数为 $f[i-1][j-i^x]$（前提是 $j ≥ i^x$）。
+// 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 是题目中给定的整数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2787.Ways%20to%20Express%20an%20Integer%20as%20Sum%20of%20Powers/README.md
+namespace method1 {
+class Solution {
+public:
+    int numberOfWays(int n, int x) {
+        const int mod = 1e9 + 7;
+        int f[n + 1][n + 1];
+        memset(f, 0, sizeof(f));
+        f[0][0] = 1;
+        for (int i = 1; i <= n; ++i) {
+            long long k = (long long) pow(i, x);
+            for (int j = 0; j <= n; ++j) {
+                f[i][j] = f[i - 1][j];
+                if (k <= j) {
+                    f[i][j] = (f[i][j] + f[i - 1][j - k]) % mod;
+                }
+            }
+        }
+        return f[n][n];
+    }
+};
+}
+
+// 解法 2 · knapsack 动态规划
+// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()` 给出了这一版最终取值的位置。
+// 时间 O(nlogn)，空间 O(n)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/ways-to-express-an-integer-as-sum-of-powers.cpp
+namespace method2 {
+// Time:  O(nlogn)
+// Space: O(n)
+
+// knapsack dp
+class Solution {
+public:
+    int numberOfWays(int n, int x) {
+        static const int MOD = 1e9 + 7;
+
+        vector<int> dp(n + 1);
+        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        dp[0] = 1;
+        for (int i = 1; i <= n; ++i) {
+            const int i_pow_x = pow(i, x);
+            if (i_pow_x > n) {
+                break;
+            }
+            for (int j = n; j >= i_pow_x; --j) {
+                dp[j] = (dp[j] + dp[j - i_pow_x]) % MOD;
+            }
+        }
+        return dp.back();
+    }
+};
+}
+
+using Solution = method1::Solution;

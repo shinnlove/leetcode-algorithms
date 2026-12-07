@@ -1,0 +1,26 @@
+// LeetCode 3330 · 找到初始输入字符串 I / Find the Original Typed String I · Easy
+// 17_字符串专项 / 02_字符扫描与构造 · 全局 #1043
+// https://leetcode.cn/problems/find-the-original-typed-string-i/
+// 直接遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3330.Find%20the%20Original%20Typed%20String%20I/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 直接遍历
+// Alice 至多有一处「长按」，因此可能的原串要么是 $word$ 本身，要么是某段连续相同字符少按一次。 $n ≤ 100$，扫描相邻相等位置即可。每一对相邻相同字符对应一次可缩短的长按。 故答案为相邻相等对数加 $1$（全部不缩短的那一种）。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为字符串的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3330.Find%20the%20Original%20Typed%20String%20I/README.md
+namespace method1 {
+class Solution {
+public:
+    int possibleStringCount(string word) {
+        int f = 1;
+        for (int i = 1; i < word.size(); ++i) {
+            f += word[i] == word[i - 1];
+        }
+        return f;
+    }
+};
+}
+
+using Solution = method1::Solution;

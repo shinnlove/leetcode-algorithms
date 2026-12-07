@@ -1,0 +1,104 @@
+// LeetCode 733 · 图像渲染 / Flood Fill · Easy
+// 07_图与网格搜索 / 01_DFS与BFS · 全局 #339
+// https://leetcode.cn/problems/flood-fill/
+// DFS、BFS
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0733.Flood%20Fill/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · DFS
+// 从起点把四连通的同色像素改成目标色。网格规模有限，一次遍历即可。起点颜色已是目标色时不应再走，否则会无限重入。 连通块是图上的四邻域，深度优先把每个仍为原色 $oc$ 的邻居改掉即可，改色本身兼作访问标记。 先记下 $oc$，仅当它与 $color$ 不同时从 $(sr,sc)$ 递归。时间与连通块大小成正比。 我们记初始像素的颜色为 $oc$，如果 $oc$ 不等于目标颜色 $color$，我们就从 $(sr, sc)$ 开始深度优先搜索，将所有符合条件的像素点的颜色都更改成目标颜色。
+// 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为二维数组 image 的行数和列数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0733.Flood%20Fill/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
+        int m = image.size(), n = image[0].size();
+        int oc = image[sr][sc];
+        if (oc == color) {
+            return image;
+        }
+        const int dirs[5] = {-1, 0, 1, 0, -1};
+        auto dfs = [&](this auto&& dfs, int i, int j) -> void {
+            image[i][j] = color;
+            for (int k = 0; k < 4; ++k) {
+                int x = i + dirs[k], y = j + dirs[k + 1];
+                if (x >= 0 && x < m && y >= 0 && y < n && image[x][y] == oc) {
+                    dfs(x, y);
+                }
+            }
+        };
+        dfs(sr, sc);
+        return image;
+    }
+};
+}
+
+// 解法 2 · BFS
+// 方法一用递归，连通块很大时栈深与网格同阶。同一连通只需改层序扩展。 队列从起点出发，弹出后把仍为 $oc$ 的四邻改色入队。渐近复杂度相同，避免递归栈。 我们首先判断初始像素的颜色是否等于目标颜色，如果等于，直接返回原图像。否则，我们可以使用广度优先搜索的方法，从 $(sr, sc)$ 开始，将所有符合条件的像素点的颜色都更改成目标颜色。 具体地，我们定义一个队列 $q$，将初始像素 $(sr, sc)$ 加入队列。然后我们不断从队列中取出像素点 $(i, j)$，将其颜色更改成目标颜色，并将其上下左右四个方向上与初始像素的原始颜色相同的像素点加入队列。直到队列为空，我们就完成了图像的渲染。
+// 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为二维数组 image 的行数和列数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0733.Flood%20Fill/README.md
+namespace method2 {
+class Solution {
+public:
+    vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc, int color) {
+        if (image[sr][sc] == color) return image;
+        int oc = image[sr][sc];
+        image[sr][sc] = color;
+        queue<pair<int, int>> q;
+        q.push({sr, sc});
+        int dirs[5] = {-1, 0, 1, 0, -1};
+        while (!q.empty()) {
+            // 从队首取出待扩展状态；新发现的状态从队尾加入。
+            auto [a, b] = q.front();
+            q.pop();
+            for (int k = 0; k < 4; ++k) {
+                int x = a + dirs[k];
+                int y = b + dirs[k + 1];
+                if (x >= 0 && x < image.size() && y >= 0 && y < image[0].size() && image[x][y] == oc) {
+                    q.push({x, y});
+                    image[x][y] = color;
+                }
+            }
+        }
+        return image;
+    }
+};
+}
+
+// 解法 3 · 深度优先搜索、哈希集合
+// 代码使用递归调用。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 时间 O(n^2)，空间 O(n^2)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/733.%20Flood%20Fill
+namespace method3 {
+class Solution {
+ public:
+  vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc,
+                                int newColor) {
+    dfs(image, sr, sc,
+        vector<vector<bool>>(image.size(), vector<bool>(image[0].size())),
+        image[sr][sc], newColor);
+    return image;
+  }
+
+ private:
+  void dfs(vector<vector<int>>& image, int i, int j,
+           vector<vector<bool>>&& seen, int startColor, int newColor) {
+    if (i < 0 || i == image.size() || j < 0 || j == image[0].size())
+      return;
+    if (image[i][j] != startColor || seen[i][j])
+      return;
+
+    image[i][j] = newColor;
+    seen[i][j] = true;
+
+    dfs(image, i + 1, j, std::move(seen), startColor, newColor);
+    dfs(image, i - 1, j, std::move(seen), startColor, newColor);
+    dfs(image, i, j + 1, std::move(seen), startColor, newColor);
+    dfs(image, i, j - 1, std::move(seen), startColor, newColor);
+  }
+};
+}
+
+using Solution = method1::Solution;

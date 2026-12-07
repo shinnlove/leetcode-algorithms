@@ -1,0 +1,100 @@
+// LeetCode 3664 · 两个字母卡牌游戏 / Two-Letter Card Game · Medium
+// 17_字符串专项 / 02_字符扫描与构造 · 全局 #1866
+// https://leetcode.cn/problems/two-letter-card-game/
+// 按匹配位置分组计数、优化前
+// https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/two-letter-card-game.cpp
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/164/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 按匹配位置分组计数
+// x 在首位和末位的牌分开组对。每组最多配 min(总数/2, 总数−最高频) 对；xx 先匹配余牌，再用两张 xx 拆开一个已有牌对。
+// 时间 O(n + 26)，空间 O(26)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/two-letter-card-game.cpp
+namespace method1 {
+// Time:  O(n + 26)
+// Space: O(26)
+
+// freq table, math
+class Solution {
+public:
+    int score(vector<string>& cards, char x) {
+        vector<int> cnt1(10), cnt2(10);
+        int cnt3 = 0;
+        for (const auto& s : cards) {
+            if (s.find(x) == string::npos) {
+                continue;
+            }
+            if (s[0] == x && s[1] == x) {
+                ++cnt3;
+            } else if (s[0] == x) {
+                ++cnt1[s[1] - 'a'];
+            } else if (s[1] == x) {
+                ++cnt2[s[0] - 'a'];
+            }
+        }
+        const int total1 = accumulate(cbegin(cnt1), cend(cnt1), 0);
+        const int total2 = accumulate(cbegin(cnt2), cend(cnt2), 0);
+        const int mx1 = ranges::max(cnt1);
+        const int mx2 = ranges::max(cnt2);
+        const int pair1 = min(total1 - mx1, total1 / 2);
+        const int pair2 = min(total2 - mx2, total2 / 2);
+        const int pair3 = min((total1 - 2 * pair1) + (total2 - 2 * pair2), cnt3);
+        return (pair1 + pair2) + pair3 + min(pair1 + pair2, (cnt3 - pair3) / 2);
+    }
+};
+}
+
+// 解法 2 · 优化前
+// 注意字符串长度只有 $2$。 题目要求所选字符串必须包含 $x$，所以我们能选的字符串有两组： - 第一组：字符串的第一个字母是 $x$，即 $xa,xb,xc,\ldots$ - 第二组：字符串的第二个字母是 $x$，即 $ax,bx,cx,\ldots$ 比如从第一组中选一个 $xa$ 和 $xb$，这两个字符串恰好有一个下标上的字母不同，根据题意，它们是兼容的，可以消除，得分加一。 比如从第一组中选一个 $xa$，从第二组中选一个 $bx$，这两个字符串有两个下标上的字母不同，不符合要求，所以不能这么选。 看上去，第一组和第二组互相独立？然而字符串 $xx$ 在两组中都有。 从特殊到一般。首先思考，在没有 $xx$ 字符串的情况下，要怎么做。 在这种情况下，第一组和第二组是互相独立的，可以分别计算。 对于每一组，问题相当于： - 给定数组 $a$，每次操作，删除 $a$ 中的两个不同元素（配对）。
+// 时间复杂度：O(n + ／\Sigma／)，其中 n 是 cards 的长度，／\Sigma／=10 是字符集合的大小。 空间复杂度：O(／\Sigma／)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/164/b/README.md
+namespace method2 {
+class Solution {
+    // 计算除了 x 以外的出现次数之和 sum，出现次数最大值 mx
+    pair<int, int> get_sum_and_max(const array<int, 10>& cnt, char x) {
+        int sum = 0, mx = 0;
+        for (int i = 0; i < cnt.size(); i++) {
+            if (i != x - 'a') {
+                sum += cnt[i];
+                mx = max(mx, cnt[i]);
+            }
+        }
+        return {sum, mx};
+    }
+
+    // 计算这一组在得到 k 个 xx 后的得分
+    int calc_score(int sum, int mx, int k) {
+        sum += k;
+        mx = max(mx, k);
+        return min(sum / 2, sum - mx);
+    }
+
+public:
+    int score(vector<string>& cards, char x) {
+        array<int, 10> cnt1{}, cnt2{}; // 题目保证只有前 10 个小写字母
+        for (auto& s : cards) {
+            if (s[0] == x) {
+                cnt1[s[1] - 'a']++; // 统计形如 x? 的每个 ? 的出现次数
+            } else if (s[1] == x) {
+                cnt2[s[0] - 'a']++; // 统计形如 ?x 的每个 ? 的出现次数（不含 xx）
+            }
+        }
+
+        auto [sum1, max1] = get_sum_and_max(cnt1, x);
+        auto [sum2, max2] = get_sum_and_max(cnt2, x);
+
+        int cnt_xx = cnt1[x - 'a'];
+        int ans = 0;
+        // 枚举分配 k 个 xx 给第一组，其余的 xx 给第二组
+        for (int k = 0; k <= cnt_xx; k++) {
+            int score1 = calc_score(sum1, max1, k);
+            int score2 = calc_score(sum2, max2, cnt_xx - k);
+            ans = max(ans, score1 + score2);
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

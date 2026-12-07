@@ -1,0 +1,106 @@
+// LeetCode 1100 · 长度为 K 的无重复字符子串 / Find K-Length Substrings With No Repeated Characters · Medium
+// 03_滑动窗口 / 02_定长窗口 · 全局 #1710
+// https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/
+// 滑动窗口 + 哈希表、枚举所有候选
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1100.Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-k-length-substrings-with-no-repeated-characters.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 滑动窗口 + 哈希表
+// 若枚举每个长度为 $k$ 的子串再扫描一遍判断字符是否互异，时间约为 $O(nk)$。在 $n,k≤ 10^4$ 时尚可接受，但相邻子串仅相差一头一尾两个字符，重复扫描没有必要。 为此维护长度为 $k$ 的窗口，并用哈希表记录窗内各字符频次：右端字符入窗、左端字符出窗，频次降为零则删键。表中键的个数恰为 $k$，当且仅当窗口内每个字符出现一次，据此累加答案。
+// 时间复杂度 O(n)，空间复杂度 O(min(k, ／\Sigma／))。其中 n 为字符串 s 的长度；而 \Sigma 为字符集，本题中字符集为小写英文字母，所以 ／\Sigma／ = 26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1100.Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters/README.md
+namespace method1 {
+class Solution {
+public:
+    int numKLenSubstrNoRepeats(string s, int k) {
+        int n = s.size();
+        if (n < k) {
+            return 0;
+        }
+        unordered_map<char, int> cnt;
+        for (int i = 0; i < k; ++i) {
+            ++cnt[s[i]];
+        }
+        int ans = cnt.size() == k;
+        for (int i = k; i < n; ++i) {
+            ++cnt[s[i]];
+            if (--cnt[s[i - k]] == 0) {
+                cnt.erase(s[i - k]);
+            }
+            ans += cnt.size() == k;
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 枚举所有候选
+// The most direct approach is to examine every substring of length `k` and check if it contains all unique characters. For each starting position, we scan `k` characters and track their frequencies. If any character appears more than once, we stop early and move to the next substring.
+// 时间: O(n · min(m, k)) 空间: O(m)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-k-length-substrings-with-no-repeated-characters.md
+namespace method2 {
+class Solution {
+public:
+    int numKLenSubstrNoRepeats(string s, int k) {
+        if (k > 26) return 0;
+
+        int answer = 0;
+        int n = s.size();
+
+        for (int i = 0; i <= n - k; i++) {
+            // Initializing an empty frequency array
+            int freq[26] = {0};
+            bool isUnique = true;
+
+            for (int j = i; j < i + k; j++) {
+                // Incrementing the frequency of current character
+                freq[s[j] - 'a']++;
+
+                // If a repeated character is found, we stop the loop
+                if (freq[s[j] - 'a'] > 1) {
+                    isUnique = false;
+                    break;
+                }
+            }
+
+            // If the substring does not have any repeated characters,
+            // we increment the answer
+            if (isUnique) {
+                answer++;
+            }
+        }
+
+        return answer;
+    }
+};
+}
+
+// 解法 3 · 哈希集合
+// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 时间 O(n)，空间 O(k)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-k-length-substrings-with-no-repeated-characters.cpp
+namespace method3 {
+// Time:  O(n)
+// Space: O(k)
+
+class Solution {
+public:
+    int numKLenSubstrNoRepeats(string S, int K) {
+        int result = 0, i = 0;
+        unordered_set<int> lookup;
+        for (int j = 0; j < S.length(); ++j) {
+            while (lookup.count(S[j])) {
+                lookup.erase(S[i]);
+                ++i;
+            }
+            lookup.emplace(S[j]);
+            result += int(j - i + 1 >= K);
+        }
+        return result;
+    }
+};
+}
+
+using Solution = method1::Solution;

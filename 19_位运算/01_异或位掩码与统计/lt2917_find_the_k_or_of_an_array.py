@@ -1,0 +1,45 @@
+# LeetCode 2917 · 找出数组中的 K-or 值 / Find the K-or of an Array · Easy
+# 19_位运算 / 01_异或位掩码与统计 · 全局 #1905
+# https://leetcode.cn/problems/find-the-k-or-of-an-array/
+# 枚举
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2917.Find%20the%20K-or%20of%20an%20Array/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 枚举
+# K-or 在第 $i$ 位为 $1$ 当且仅当至少 $k$ 个数该位为 $1$，各位独立。 $nums[i] < 2^{31}$，枚举 $32$ 位即可。 对每一位统计 $1$ 的个数，达到 $k$ 则把该位置入答案。 $n ≤ 50$，无需位运算加速以外的结构。
+# 时间复杂度 O(n log M)，空间复杂度 O(1)。其中 n 和 M 分别是数组 nums 的长度以及 nums 的最大值。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2917.Find%20the%20K-or%20of%20an%20Array/README.md
+class SolutionV1:
+    def findKOr(self, nums: list[int], k: int) -> int:
+        ans = 0
+        for i in range(32):
+            cnt = sum(x >> i & 1 for x in nums)
+            if cnt >= k:
+                ans |= 1 << i
+        return ans
+
+Solution = SolutionV1
+
+
+
+# 解法 2 · 位运算
+# 完整实现位于本题的 Python 文件。返回处 `return sum(2i` 给出了这一版最终取值的位置。
+# 时间 O(30n) = O(n)，空间 O(n)
+# 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2917.%20Find%20the%20K-or%20of%20an%20Array
+class SolutionV2:
+  def findKOr(self, nums: list[int], k: int) -> int:
+    MAX_BIT = 30
+    return sum(2**i
+               for i in range(MAX_BIT + 1)
+               if sum(num >> i & 1 for num in nums) >= k)

@@ -1,0 +1,31 @@
+// LeetCode 2855 · 使数组成为递增数组的最少右移次数 / Minimum Right Shifts to Sort the Array · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1964
+// https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/
+// 直接遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2855.Minimum%20Right%20Shifts%20to%20Sort%20the%20Array/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 直接遍历
+// 右移若干次后应成为严格递增。至多一处下降，且后半段须小于首元素。找到第一处下降后再扫描后半段，若能走到末尾，右移次数为 $n-i$。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2855.Minimum%20Right%20Shifts%20to%20Sort%20the%20Array/README.md
+namespace method1 {
+class Solution {
+public:
+    int minimumRightShifts(vector<int>& nums) {
+        int n = nums.size();
+        int i = 1;
+        while (i < n && nums[i - 1] < nums[i]) {
+            ++i;
+        }
+        int k = i + 1;
+        while (k < n && nums[k - 1] < nums[k] && nums[k] < nums[0]) {
+            ++k;
+        }
+        return k < n ? -1 : n - i;
+    }
+};
+}
+
+using Solution = method1::Solution;

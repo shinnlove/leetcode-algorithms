@@ -1,0 +1,77 @@
+// LeetCode 3289 · 数字小镇中的捣蛋鬼 / The Two Sneaky Numbers of Digitville · Easy
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #1070
+// https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/
+// 计数、位运算、状态遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3289.The%20Two%20Sneaky%20Numbers%20of%20Digitville/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/415/a/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 计数
+// 数组含 $0\ldots n-1$ 各一次，另有两个数各多一次。 $n≤ 100$，计数后收集频数为 $2$ 的值即可。 哈希或长为 $n$ 的数组统计出现次数，等于 $2$ 的两个数就是答案。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3289.The%20Two%20Sneaky%20Numbers%20of%20Digitville/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<int> getSneakyNumbers(vector<int>& nums) {
+        vector<int> ans;
+        int cnt[100]{};
+        for (int x : nums) {
+            if (++cnt[x] == 2) {
+                ans.push_back(x);
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 位运算
+// 方法一用了线性额外空间。两个重复数的异或等于「数组全部异或再异或 $0\ldots n-1$」。取该异或值的最高不同位，按这一位把数分成两组分别异或，即可在 $O(1)$ 额外空间分离两个答案。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3289.The%20Two%20Sneaky%20Numbers%20of%20Digitville/README.md
+namespace method2 {
+class Solution {
+public:
+    vector<int> getSneakyNumbers(vector<int>& nums) {
+        int n = nums.size() - 2;
+        int xx = nums[n] ^ nums[n + 1];
+        for (int i = 0; i < n; ++i) {
+            xx ^= i ^ nums[i];
+        }
+        int k = __builtin_ctz(xx);
+        vector<int> ans(2);
+        for (int x : nums) {
+            ans[(x >> k) & 1] ^= x;
+        }
+        for (int i = 0; i < n; ++i) {
+            ans[(i >> k) & 1] ^= i;
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 逐项维护状态
+// - 时间复杂度：$O(n)$，其中 $n$ 是 $nums$ 的长度。 - 空间复杂度：$O(1)$。 设多出的两个数分别为 $x$ 和 $y$。 也就是说，$nums = [0,1,2,…,n-1,x,y]$。 设 $nums$ 的元素和为 $s$，$nums$ 的元素平方之和为 $s_2$，那么有 $$ \begin{aligned} &x+y = s - (0 + 1 + 2 + … + n-1) = a \\ &x^2+y^2 = s_2 - (0^2 + 1^2 + 2^2 + … + (n-1)^2) = b \\ \end{aligned} $$ 解得 $$ \begin{cases} x = \dfrac{a-\sqrt{2b-a^2}}{2} \\ y = \dfrac{a+\sqrt{2b-a^2}}{2} \\ \end{cases} $$ 也可以先算出 $x$，然后算出 $y=a-x$。
+// 逐项更新有限状态、频率或当前位置。按 n 个输入和 q 次单点更新计，期望 O(n+q) 时间，O(n+q) 辅助上界。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/415/a/README.md
+namespace method3 {
+class Solution {
+public:
+    vector<int> getSneakyNumbers(vector<int>& nums) {
+        int n = nums.size() - 2;
+        int a = -n * (n - 1) / 2;
+        int b = -n * (n - 1) * (n * 2 - 1) / 6;
+        for (int x : nums) {
+            a += x;
+            b += x * x;
+        }
+        int x = (a - (int) sqrt(b * 2 - a * a)) / 2;
+        return {x, a - x};
+    }
+};
+}
+
+using Solution = method1::Solution;

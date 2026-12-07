@@ -1,0 +1,99 @@
+// LeetCode 841 · 钥匙和房间 / Keys and Rooms · Medium
+// 07_图与网格搜索 / 01_DFS与BFS · 全局 #200
+// https://leetcode.cn/problems/keys-and-rooms/
+// DFS、BFS、显式栈
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0841.Keys%20and%20Rooms/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · DFS
+// 房间构成有向图，钥匙即出边，问从 $0$ 出发能否到达全部房间。 $n≤ 1000$，一次图遍历即可。 DFS 从 $0$ 沿钥匙深入，访问集合大小等于房间数则成功。 我们可以使用深度优先搜索的方法遍历整张图，统计可以到达的节点个数，并利用数组 `vis` 标记当前节点是否访问过，以防止重复访问。 最后统计访问过的节点个数，若与节点总数相同则说明可以访问所有节点，否则说明存在无法到达的节点。
+// 时间复杂度 O(n + m)，空间复杂度 O(n)。其中 n 为节点个数，而 m 为边的个数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0841.Keys%20and%20Rooms/README.md
+namespace method1 {
+class Solution {
+public:
+    bool canVisitAllRooms(vector<vector<int>>& rooms) {
+        int n = rooms.size();
+        int cnt = 0;
+        bool vis[n];
+        memset(vis, false, sizeof(vis));
+        function<void(int)> dfs = [&](int i) {
+            if (vis[i]) {
+                return;
+            }
+            vis[i] = true;
+            ++cnt;
+            for (int j : rooms[i]) {
+                dfs(j);
+            }
+        };
+        dfs(0);
+        return cnt == n;
+    }
+};
+}
+
+// 解法 2 · BFS
+// 方法一沿钥匙递归扩展。房间连成一条链时，调用深度等于房间数。同一可达性也可以用队列：从 $0$ 开始，取出一把钥匙后把尚未访问的房间入队。访问标记同样去掉重复钥匙，最后比较访问数与 $n$。 我们也可以使用广度优先搜索的方法遍历整张图，用一个哈希表或者数组 `vis` 标记当前节点是否访问过，以防止重复访问。 具体地，我们定义一个队列 $q$，初始时将节点 $0$ 放入队列中，然后不断遍历队列。每次取出队首节点 $i$，如果 $i$ 被访问过则直接跳过，否则我们将其标记为已访问，然后将 $i$ 可以到达的节点加入队列中。 最后统计访问过的节点个数，若与节点总数相同则说明可以访问所有节点，否则说明存在无法到达的节点。
+// 时间复杂度 O(n + m)，空间复杂度 O(n)。其中 n 为节点个数，而 m 为边的个数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0841.Keys%20and%20Rooms/README.md
+namespace method2 {
+class Solution {
+public:
+    bool canVisitAllRooms(vector<vector<int>>& rooms) {
+        int n = rooms.size();
+        vector<bool> vis(n);
+        queue<int> q{{0}};
+        int cnt = 0;
+        while (q.size()) {
+            // 从队首取出待扩展状态；新发现的状态从队尾加入。
+            int i = q.front();
+            q.pop();
+            if (vis[i]) {
+                continue;
+            }
+            vis[i] = true;
+            ++cnt;
+            for (int j : rooms[i]) {
+                q.push(j);
+            }
+        }
+        return cnt == n;
+    }
+};
+}
+
+// 解法 3 · 显式栈
+// 房间构成有向图，每把钥匙是一条出边，问从 $0$ 出发能否到达全部房间。 $n ≤ 1000$，一次遍历就够。沿一条钥匙链递归时，调用深度等于房间数，链长达到 $1000$ 就会超出 Python 的递归上限。因此用栈保存待开的房间：弹出后若尚未访问就标记，再把该房间里的钥匙压入。同一房间可能被多把钥匙重复压入，标记保证只展开一次。访问过的房间数等于 $n$ 时就能打开全部门。 从房间 $0$ 开始，用显式栈遍历能到达的房间。栈里初始只有 $0$。弹出房间 $i$ 时，如果它已经访问过就跳过；否则标记为已访问，并把 $i$ 中的每把钥匙对应的房间压入栈。重复的钥匙只会让同一房间再次入栈，弹出时会被跳过。 最后检查是否每个房间都被访问过。全部访问过就返回 true，否则存在无法到达的房间。
+// 时间复杂度 O(n + m)，空间复杂度 O(n)。其中 n 为节点个数，而 m 为边的个数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0841.Keys%20and%20Rooms/README.md
+namespace method3 {
+class Solution {
+public:
+    bool canVisitAllRooms(vector<vector<int>>& rooms) {
+        int n = rooms.size();
+        vector<char> vis(n);
+        vector<int> stk = {0};
+        while (!stk.empty()) {
+            int i = stk.back();
+            stk.pop_back();
+            if (vis[i]) {
+                continue;
+            }
+            vis[i] = 1;
+            for (int j : rooms[i]) {
+                stk.push_back(j);
+            }
+        }
+        for (char v : vis) {
+            if (!v) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+}
+
+using Solution = method1::Solution;

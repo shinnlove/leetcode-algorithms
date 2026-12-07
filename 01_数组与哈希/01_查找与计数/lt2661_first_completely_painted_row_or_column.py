@@ -1,0 +1,39 @@
+# LeetCode 2661 · 找出叠涂元素 / First Completely Painted Row or Column · Medium
+# 01_数组与哈希 / 01_查找与计数 · 全局 #1378
+# https://leetcode.cn/problems/first-completely-painted-row-or-column/
+# 哈希表 + 数组计数
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2661.First%20Completely%20Painted%20Row%20or%20Column/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 哈希表 + 数组计数
+# 按 $arr$ 顺序涂色，问何时首次出现整行或整列涂满。每次检查整行整列， $mn ≤ 10^5$ 时会重复扫描。 先把每个值映射到坐标，再用行、列计数：涂到 $(i,j)$ 则对应计数加一，达到列数或行数即完成。第一次满足时的下标即答案。
+# 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵 mat 的行数和列数。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2661.First%20Completely%20Painted%20Row%20or%20Column/README.md
+class SolutionV1:
+    def firstCompleteIndex(self, arr: list[int], mat: list[list[int]]) -> int:
+        m, n = len(mat), len(mat[0])
+        idx = {}
+        for i in range(m):
+            for j in range(n):
+                idx[mat[i][j]] = (i, j)
+        row = [0] * m
+        col = [0] * n
+        for k in range(len(arr)):
+            i, j = idx[arr[k]]
+            row[i] += 1
+            col[j] += 1
+            if row[i] == n or col[j] == m:
+                return k
+
+Solution = SolutionV1

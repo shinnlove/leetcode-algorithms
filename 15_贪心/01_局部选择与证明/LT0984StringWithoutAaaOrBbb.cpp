@@ -1,0 +1,40 @@
+// LeetCode 984 · 不含 AAA 或 BBB 的字符串 / String Without AAA or BBB · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #1702
+// https://leetcode.cn/problems/string-without-aaa-or-bbb/
+// 贪心 + 构造
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0984.String%20Without%20AAA%20or%20BBB/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心 + 构造
+// 用 $a$ 个 `'a'` 与 $b$ 个 `'b'` 构造不含 `aaa`/`bbb` 的串。较多的字母应优先成对输出并夹一个较少的，以免局部堆积。 $a>b$ 时放 `aab`， $b>a$ 时放 `bba`，相等放 `ab`，最后把剩余单字母接上。
+// 时间复杂度 O(a+b)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0984.String%20Without%20AAA%20or%20BBB/README.md
+namespace method1 {
+class Solution {
+public:
+    string strWithout3a3b(int a, int b) {
+        string ans;
+        while (a && b) {
+            if (a > b) {
+                ans += "aab";
+                a -= 2;
+                b -= 1;
+            } else if (a < b) {
+                ans += "bba";
+                a -= 1;
+                b -= 2;
+            } else {
+                ans += "ab";
+                --a;
+                --b;
+            }
+        }
+        if (a) ans += string(a, 'a');
+        if (b) ans += string(b, 'b');
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,41 @@
+// LeetCode 393 · UTF-8 编码验证 / UTF-8 Validation · Medium
+// 19_位运算 / 01_异或位掩码与统计 · 全局 #1278
+// https://leetcode.cn/problems/utf-8-validation/
+// 一次遍历
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0393.UTF-8%20Validation/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 一次遍历
+// 校验整数数组是否为合法 UTF-8 字节流。需按首字节的前缀确定后续 $10$ 开头的个数。一次扫描即可。 $cnt$ 为仍待匹配的续字节。续字节须 `10xxxxxx`；否则按前缀判 $1$– $4$ 字节首部并设置 $cnt$。结束时 $cnt$ 须为 $0$，中途不符则失败。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为数组 data 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0393.UTF-8%20Validation/README.md
+namespace method1 {
+class Solution {
+public:
+    bool validUtf8(vector<int>& data) {
+        int cnt = 0;
+        for (int& v : data) {
+            if (cnt > 0) {
+                if (v >> 6 != 0b10) {
+                    return false;
+                }
+                --cnt;
+            } else if (v >> 7 == 0) {
+                cnt = 0;
+            } else if (v >> 5 == 0b110) {
+                cnt = 1;
+            } else if (v >> 4 == 0b1110) {
+                cnt = 2;
+            } else if (v >> 3 == 0b11110) {
+                cnt = 3;
+            } else {
+                return false;
+            }
+        }
+        return cnt == 0;
+    }
+};
+}
+
+using Solution = method1::Solution;

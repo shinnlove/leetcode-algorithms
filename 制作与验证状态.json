@@ -1,0 +1,49 @@
+{
+  "problems": 2000,
+  "candidates": 2648,
+  "folders": 22,
+  "subfolders": 72,
+  "methods": {
+    "Java": 4629,
+    "Python": 4520,
+    "C++": 4560
+  },
+  "min_methods_per_language": {
+    "3": 770,
+    "2": 660,
+    "1": 570
+  },
+  "cases": 6832,
+  "executions": {
+    "java": 16565,
+    "python": 16234,
+    "cpp": 16474
+  },
+  "stage_limits": [
+    40,
+    50,
+    100,
+    150,
+    200,
+    300,
+    400,
+    500,
+    600,
+    750,
+    1000,
+    1250,
+    1500,
+    1750,
+    2000
+  ],
+  "native_method_records": 13709,
+  "official": {
+    "中文官方正文": 1660,
+    "官方正文未核实": 305,
+    "英文官方正文": 35
+  },
+  "operation_bound_records": 532,
+  "first_100_three": true,
+  "first_40_three": true,
+  "relation_edges": 9818
+}

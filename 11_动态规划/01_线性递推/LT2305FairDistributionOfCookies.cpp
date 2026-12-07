@@ -1,0 +1,103 @@
+// LeetCode 2305 · 公平分发饼干 / Fair Distribution of Cookies · Medium
+// 11_动态规划 / 01_线性递推 · 全局 #1629
+// https://leetcode.cn/problems/fair-distribution-of-cookies/
+// 回溯 + 剪枝、位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2305.Fair%20Distribution%20of%20Cookies/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/297/c/c.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 回溯 + 剪枝
+// 要把 $n ≤ 8$ 包饼干分给 $k ≤ 8$ 个孩子并最小化最大份量。若无约束地枚举分配，状态数为 $k^n$，在上限附近过于庞大。 同一分配的不公平度与包的先后无关，但大包先放更容易触发剪枝。将包降序排列后回溯：若某孩子加上当前包已不小于已知答案则跳过；相邻孩子份量相同则视为对称，只尝试一种。全部包分完后用当前最大值更新答案。
+// n 袋、k 个孩子。分配回溯最多 kⁿ 个叶子，保守 O(k^(n+1)) 时间、O(n+k) 递归空间；子集 DP 枚举子掩码 O(k·3ⁿ)，表 O(k·2ⁿ)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2305.Fair%20Distribution%20of%20Cookies/README.md
+namespace method1 {
+class Solution {
+public:
+    int distributeCookies(vector<int>& cookies, int k) {
+        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        sort(cookies.rbegin(), cookies.rend());
+        int cnt[k];
+        memset(cnt, 0, sizeof cnt);
+        int n = cookies.size();
+        int ans = 1 << 30;
+        function<void(int)> dfs = [&](int i) {
+            if (i >= n) {
+                ans = *max_element(cnt, cnt + k);
+                return;
+            }
+            for (int j = 0; j < k; ++j) {
+                if (cnt[j] + cookies[i] >= ans || (j && cnt[j] == cnt[j - 1])) {
+                    continue;
+                }
+                cnt[j] += cookies[i];
+                dfs(i + 1);
+                cnt[j] -= cookies[i];
+            }
+        };
+        dfs(0);
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 位运算
+// --- 阅读提示：请注意「前 $i$ 个」和「第 $i$ 个」的区别，前者用来表示状态，后者用于参与状态转移。 定义 $f[i][j]$ 表示前 $i$ 个孩子分配的饼干集合为 $j$ 时，前 $i$ 个孩子的不公平程度的最小值。 下文中 $j \setminus s$ 表示从集合 $j$ 中去掉集合 $s$ 的元素后，剩余元素组成的集合。 考虑给第 $i$ 个孩子分配的饼干集合为 $s$，设集合 $s$ 的元素和为 $sum[s]$，分类讨论： - 如果 $sum[s] > f[i-1][j \setminus s]$，说明给第 $i$ 个孩子分配的饼干比前面的孩子多，不公平程度变为 $sum[s]$； - 如果 $sum[s] ≤ f[i-1][j \setminus s]$，说明给第 $i$ 个孩子分配的饼干没有比前面的孩子多，不公平程度不变，仍为 $f[i-1][j \setminus s]$。
+// n 袋、k 个孩子。分配回溯最多 kⁿ 个叶子，保守 O(k^(n+1)) 时间、O(n+k) 递归空间；子集 DP 枚举子掩码 O(k·3ⁿ)，表 O(k·2ⁿ)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/297/c/c.md
+namespace method2 {
+class Solution {
+public:
+    int distributeCookies(vector<int>& cookies, int k) {
+        int n = cookies.size();
+        vector<int> sum(1 << n);
+        for (int i = 0; i < n; i++) {
+            for (int j = 0, bit = 1 << i; j < bit; j++) {
+                sum[bit | j] = sum[j] + cookies[i];
+            }
+        }
+
+        vector<int> f(sum);
+        for (int i = 1; i < k; i++) {
+            for (int j = (1 << n) - 1; j; j--) {
+                for (int s = j; s; s = (s - 1) & j) {
+                    f[j] = min(f[j], max(f[j ^ s], sum[s]));
+                }
+            }
+        }
+        return f.back();
+    }
+};
+}
+
+// 解法 3 · 深度优先搜索
+// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 时间 O(k^n)，空间 O(k + n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2305.%20Fair%20Distribution%20of%20Cookies
+namespace method3 {
+class Solution {
+ public:
+  int distributeCookies(vector<int>& cookies, int k) {
+    int ans = INT_MAX;
+    dfs(cookies, 0, k, vector<int>(k), ans);
+    return ans;
+  }
+
+ private:
+  void dfs(const vector<int>& cookies, int s, int k, vector<int>&& children,
+           int& ans) {
+    if (s == cookies.size()) {
+      ans = min(ans, ranges::max(children));
+      return;
+    }
+
+    for (int i = 0; i < k; ++i) {
+      children[i] += cookies[s];
+      dfs(cookies, s + 1, k, std::move(children), ans);
+      children[i] -= cookies[s];
+    }
+  }
+};
+}
+
+using Solution = method1::Solution;

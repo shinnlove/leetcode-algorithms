@@ -1,0 +1,86 @@
+// LeetCode 1646 · 获取生成数组中的最大值 / Get Maximum in Generated Array · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1828
+// https://leetcode.cn/problems/get-maximum-in-generated-array/
+// 模拟、逐项迭代
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1646.Get%20Maximum%20in%20Generated%20Array/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1646.%20Get%20Maximum%20in%20Generated%20Array
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 模拟
+// 数组由下标奇偶的递推定义， $n$ 不超过百级，按定义填表后取最大值即可。 $n<2$ 时答案就是 $n$；否则令 $nums[0]=0,nums[1]=1$，偶数下标抄一半处，奇数下标取相邻两项之和。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为给定的整数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1646.Get%20Maximum%20in%20Generated%20Array/README.md
+namespace method1 {
+class Solution {
+public:
+    int getMaximumGenerated(int n) {
+        if (n < 2) {
+            return n;
+        }
+        int nums[n + 1];
+        nums[0] = 0;
+        nums[1] = 1;
+        for (int i = 2; i <= n; ++i) {
+            nums[i] = i % 2 == 0 ? nums[i >> 1] : nums[i >> 1] + nums[(i >> 1) + 1];
+        }
+        return *max_element(nums, nums + n + 1);
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(nums)` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1646.%20Get%20Maximum%20in%20Generated%20Array
+namespace method2 {
+class Solution {
+ public:
+  int getMaximumGenerated(int n) {
+    if (n == 0)
+      return 0;
+    if (n == 1)
+      return 1;
+
+    vector<int> nums(n + 1);
+    nums[1] = 1;
+
+    for (int i = 1; (2 * i + 1) <= n; ++i) {
+      nums[2 * i] = nums[i];
+      nums[2 * i + 1] = nums[i] + nums[i + 1];
+    }
+
+    return ranges::max(nums);
+  }
+};
+}
+
+// 解法 3 · 动态规划
+// 完整实现位于本题的 C++ 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
+// 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/get-maximum-in-generated-array.cpp
+namespace method3 {
+// Time:  O(n)
+// Space: O(n)
+
+vector<int> nums = {0, 1};
+vector<int> dp = {0, 1};
+class Solution {
+public:
+    int getMaximumGenerated(int n) {
+        if (n + 1 > size(dp)) {
+            for (int i = size(nums); i <= n; ++i) {
+                if (i % 2 == 0) {
+                    nums.emplace_back(nums[i / 2]);
+                } else {
+                    nums.emplace_back(nums[i / 2] + nums[i / 2 + 1]);
+                }
+                dp.emplace_back(max(dp.back(), nums.back()));
+            }
+        }
+        return dp[n];
+    }
+};
+}
+
+using Solution = method1::Solution;

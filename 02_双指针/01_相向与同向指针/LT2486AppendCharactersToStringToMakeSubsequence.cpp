@@ -1,0 +1,60 @@
+// LeetCode 2486 · 追加字符以获得子序列 / Append Characters to String to Make Subsequence · Medium
+// 02_双指针 / 01_相向与同向指针 · 全局 #1274
+// https://leetcode.cn/problems/append-characters-to-string-to-make-subsequence/
+// 双指针、Index Jumping
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2486.Append%20Characters%20to%20String%20to%20Make%20Subsequence/README.md
+// https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/append-characters-to-string-to-make-subsequence.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 双指针
+// 只能在 $s$ 末尾追加，使 $t$ 成为子序列，追加量即 $t$ 未能被 $s$ 匹配的后缀长度。 $n ≤ 10^5$，双指针在 $s$ 上贪心匹配 $t$ 的前缀，返回 $n-j$。
+// 时间复杂度 O(m + n)，空间复杂度 O(1)。其中 m 和 n 分别是字符串 s 和 t 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2486.Append%20Characters%20to%20String%20to%20Make%20Subsequence/README.md
+namespace method1 {
+class Solution {
+public:
+    int appendCharacters(string s, string t) {
+        int n = t.length(), j = 0;
+        for (int i = 0; i < s.size() && j < n; ++i) {
+            if (s[i] == t[j]) {
+                ++j;
+            }
+        }
+        return n - j;
+    }
+};
+}
+
+// 解法 2 · Index Jumping
+// The two-pointer approach scans `s` character by character, which can be slow if `s` is long and the characters we need are sparse. We can speed this up by precomputing where each character appears in `s`. For any position, we can instantly jump to the next occurrence of the character we need. We build a table where `store[i][c]` tells us the nearest index at or after position `i` where character `c` appears. This lets us sk…
+// 时间: O(n + m) 空间: O(n)
+// 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/append-characters-to-string-to-make-subsequence.md
+namespace method2 {
+class Solution {
+public:
+    int appendCharacters(string s, string t) {
+        int n = s.length(), m = t.length();
+        vector<vector<int>> store(n, vector<int>(26, n + 1));
+        store[n - 1][s[n - 1] - 'a'] = n - 1;
+
+        for (int i = n - 2; i >= 0; i--) {
+            store[i] = store[i + 1];
+            store[i][s[i] - 'a'] = i;
+        }
+
+        int i = 0, j = 0;
+        while (i < n && j < m) {
+            if (store[i][t[j] - 'a'] == n + 1) {
+                break;
+            }
+            i = store[i][t[j] - 'a'] + 1;
+            j++;
+        }
+
+        return m - j;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,174 @@
+// LeetCode 301 · 删除无效的括号 / Remove Invalid Parentheses · Hard
+// 10_回溯 / 02_约束搜索与剪枝 · 全局 #368
+// https://leetcode.cn/problems/remove-invalid-parentheses/
+// DFS + 剪枝、BFS
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0301.Remove%20Invalid%20Parentheses/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/301.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · DFS + 剪枝
+// 合法串须删除最少括号且枚举全部最优结果。若对每个括号独立选择删或不删，长度为 $n$ 时分支过多，且多数路径删除次数并不最小。 先扫描得到必须删除的左、右括号下界 $l$、 $r$。搜索时维护剩余删除额度与当前左右括号计数：剩余字符不足以删完、或右括号已多于左括号，则剪枝。每个位置优先尝试删除（额度允许时），再选择保留，并用集合去重。因此只展开删除次数恰好为最小的路径。 我们首先处理得到字符串 $s$ 待删除的左、右括号的最小数量，分别记为 $l$ 和 $r$。 然后我们设计一个递归函数 `dfs(i, l, r, lcnt, rcnt, t)`，其中： - `i` 表示当前处理到字符串 $s$ 的第 $i$ 个字符； - `l` 和 `r` 分别表示剩余待删除的左、右括号的数量； - `t` 表示当前得到的字符串； - `lcnt` 和 `rcnt` 分别表示当前得到的字符串中左、右括号的数量。 递归函数的逻辑如下：
+// 时间复杂度 O(n 2^n)，空间复杂度 O(n)。长度为 n 的字符串有 2^n 种可能的删除方式，每种删除方式需要 O(n) 的时间复制字符串。因此总时间复杂度为 O(n 2^n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0301.Remove%20Invalid%20Parentheses/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<string> removeInvalidParentheses(string s) {
+        unordered_set<string> ans;
+        int l = 0, r = 0, n = s.size();
+        for (char& c : s) {
+            if (c == '(') {
+                ++l;
+            } else if (c == ')') {
+                if (l) {
+                    --l;
+                } else {
+                    ++r;
+                }
+            }
+        }
+        function<void(int, int, int, int, int, string)> dfs;
+        dfs = [&](int i, int l, int r, int lcnt, int rcnt, string t) {
+            if (i == n) {
+                if (l == 0 && r == 0) {
+                    ans.insert(t);
+                }
+                return;
+            }
+            if (n - i < l + r || lcnt < rcnt) {
+                return;
+            }
+            if (s[i] == '(' && l) {
+                dfs(i + 1, l - 1, r, lcnt, rcnt, t);
+            }
+            if (s[i] == ')' && r) {
+                dfs(i + 1, l, r - 1, lcnt, rcnt, t);
+            }
+            int x = s[i] == '(' ? 1 : 0;
+            int y = s[i] == ')' ? 1 : 0;
+            dfs(i + 1, l, r, lcnt + x, rcnt + y, t + s[i]);
+        };
+
+        dfs(0, l, r, 0, 0, "");
+        return vector<string>(ans.begin(), ans.end());
+    }
+};
+}
+
+// 解法 2 · BFS
+// 对于字符串 $x$，设删除 $x$ 的一个括号后的字符串为 $y$，连一条从 $x$ 到 $y$ 的有向边，我们可以得到一张有向图。 问题等价于： - 在有向图中找到距离起点 $s$ 最近的所有有效括号字符串。 这可以用 BFS 解决。下面代码用双集合实现 BFS，原理请看【基础算法精讲 13】。 本题每走一步，字符串的长度就减少一（越来越短），所以有向图无环，无需 $vis$ 标记。
+// 长度 n 时最多 2ⁿ 个删除子集。对子串生成、哈希和校验计入 O(n) 成本，时间保守上界 O(n²·2ⁿ)，存储 O(n·2ⁿ)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/301.md
+namespace method2 {
+class Solution {
+    bool is_valid(const string& s) {
+        int left = 0; // 未配对的左括号的个数
+        for (char ch : s) {
+            if (ch == '(') {
+                left++;
+            } else if (ch == ')') {
+                if (left == 0) { // 右括号太多了
+                    return false;
+                }
+                left--; // 左右括号配对
+            }
+        }
+        return left == 0; // 所有左括号都要有对应的右括号
+    }
+
+public:
+    vector<string> removeInvalidParentheses(string s) {
+        vector<string> ans;
+        unordered_set<string> cur = {s}; // 起点
+        while (true) {
+            for (auto& t : cur) {
+                if (is_valid(t)) {
+                    ans.push_back(t);
+                }
+            }
+            if (!ans.empty()) { // cur 中存在有效括号字符串
+                return ans;
+            }
+
+            unordered_set<string> nxt;
+            for (auto& t : cur) {
+                // 枚举删除 t[i]
+                for (int i = 0; i < t.size(); i++) {
+                    if (t[i] == '(' || t[i] == ')') {
+                        nxt.insert(t.substr(0, i) + t.substr(i + 1));
+                    }
+                }
+            }
+            cur = move(nxt);
+        }
+    }
+};
+}
+
+// 解法 3 · 深度优先搜索
+// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 时间 O(2^n)，空间 O(n + ／ans／)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/301.%20Remove%20Invalid%20Parentheses
+namespace method3 {
+class Solution {
+ public:
+  vector<string> removeInvalidParentheses(string s) {
+    vector<string> ans;
+    const auto [l, r] = getLeftAndRightCounts(s);
+    dfs(s, 0, l, r, ans);
+    return ans;
+  }
+
+ private:
+  // Similar to 921. Minimum Add to Make Parentheses Valid
+  // Returns how many '(' and ')' need to be deleted.
+  pair<int, int> getLeftAndRightCounts(const string& s) {
+    int l = 0;
+    int r = 0;
+
+    for (const char c : s)
+      if (c == '(')
+        ++l;
+      else if (c == ')') {
+        if (l == 0)
+          ++r;
+        else
+          --l;
+      }
+
+    return {l, r};
+  }
+
+  void dfs(const string& s, int start, int l, int r, vector<string>& ans) {
+    if (l == 0 && r == 0 && isValid(s)) {
+      ans.push_back(s);
+      return;
+    }
+
+    for (int i = start; i < s.length(); ++i) {
+      if (i > start && s[i] == s[i - 1])
+        continue;
+      if (l > 0 && s[i] == '(')  // Delete s[i].
+        dfs(s.substr(0, i) + s.substr(i + 1), i, l - 1, r, ans);
+      if (r > 0 && s[i] == ')')  // Delete s[i].
+        dfs(s.substr(0, i) + s.substr(i + 1), i, l, r - 1, ans);
+    }
+  }
+
+  bool isValid(const string& s) {
+    int opened = 0;  // the number of '(' - # of ')'
+    for (const char c : s) {
+      if (c == '(')
+        ++opened;
+      else if (c == ')')
+        --opened;
+      if (opened < 0)
+        return false;
+    }
+    return true;  // opened == 0
+  }
+};
+}
+
+using Solution = method1::Solution;

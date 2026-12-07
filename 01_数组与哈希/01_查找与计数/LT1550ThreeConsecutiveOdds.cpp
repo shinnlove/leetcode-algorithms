@@ -1,0 +1,50 @@
+// LeetCode 1550 · 存在连续三个奇数的数组 / Three Consecutive Odds · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1046
+// https://leetcode.cn/problems/three-consecutive-odds/
+// 遍历 + 计数、遍历 + 位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1550.Three%20Consecutive%20Odds/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 遍历 + 计数
+// 判断是否存在连续三个奇数。 $n$ 不大，一次扫描即可，无需额外下标结构。 用计数器累加当前奇数游程：遇到奇数加一，到 $3$ 便成功；遇到偶数清零。这样只依赖相邻关系，额外空间为常数。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 arr 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1550.Three%20Consecutive%20Odds/README.md
+namespace method1 {
+class Solution {
+public:
+    bool threeConsecutiveOdds(vector<int>& arr) {
+        int cnt = 0;
+        for (int x : arr) {
+            if (x & 1) {
+                if (++cnt == 3) {
+                    return true;
+                }
+            } else {
+                cnt = 0;
+            }
+        }
+        return false;
+    }
+};
+}
+
+// 解法 2 · 遍历 + 位运算
+// 方法一单独判断每个数的奇偶，实现清晰但分支稍多。三个数均为奇数，当且仅当它们按位与的最低位为 $1$。对每个三元组做一次与运算即可，省去显式计数。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 arr 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1550.Three%20Consecutive%20Odds/README.md
+namespace method2 {
+class Solution {
+public:
+    bool threeConsecutiveOdds(vector<int>& arr) {
+        for (int i = 2, n = arr.size(); i < n; ++i) {
+            if (arr[i - 2] & arr[i - 1] & arr[i] & 1) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+}
+
+using Solution = method1::Solution;

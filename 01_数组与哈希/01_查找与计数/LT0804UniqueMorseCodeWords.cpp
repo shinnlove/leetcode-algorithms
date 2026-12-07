@@ -1,0 +1,57 @@
+// LeetCode 804 · 唯一摩尔斯密码词 / Unique Morse Code Words · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1647
+// https://leetcode.cn/problems/unique-morse-code-words/
+// 哈希表、哈希集合
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0804.Unique%20Morse%20Code%20Words/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/804.%20Unique%20Morse%20Code%20Words
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 哈希表
+// 每个单词按字母表映射成摩尔斯串后，需要统计有多少种不同编码。 $words$ 至多 $100$ 个、长度不超过 $12$，直接变换即可。 用集合存放变换结果，最后取集合大小。无需比较原词，编码相同即视为同一种变换。
+// 时间复杂度 O(n)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0804.Unique%20Morse%20Code%20Words/README.md
+namespace method1 {
+class Solution {
+public:
+    int uniqueMorseRepresentations(vector<string>& words) {
+        vector<string> codes = {".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.",
+            "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."};
+        unordered_set<string> s;
+        for (auto& word : words) {
+            string t;
+            for (char& c : word) t += codes[c - 'a'];
+            s.insert(t);
+        }
+        return s.size();
+    }
+};
+}
+
+// 解法 2 · 哈希集合
+// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 时间 O(\Sigma ／words[i]／)，空间 O(／words／)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/804.%20Unique%20Morse%20Code%20Words
+namespace method2 {
+class Solution {
+ public:
+  int uniqueMorseRepresentations(vector<string>& words) {
+    const vector<string> morse{
+        ".-",   "-...", "-.-.", "-..",  ".",   "..-.", "--.",  "....", "..",
+        ".---", "-.-",  ".-..", "--",   "-.",  "---",  ".--.", "--.-", ".-.",
+        "...",  "-",    "..-",  "...-", ".--", "-..-", "-.--", "--.."};
+    unordered_set<string> transformations;
+
+    for (const string& word : words) {
+      string transformation;
+      for (const char c : word)
+        transformation += morse[c - 'a'];
+      transformations.insert(transformation);
+    }
+
+    return transformations.size();
+  }
+};
+}
+
+using Solution = method1::Solution;

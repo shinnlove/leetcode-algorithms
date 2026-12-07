@@ -1,0 +1,64 @@
+// LeetCode 2154 · 将找到的值乘以 2 / Keep Multiplying Found Values by Two · Easy
+// 01_数组与哈希 / 01_查找与计数 · 全局 #1541
+// https://leetcode.cn/problems/keep-multiplying-found-values-by-two/
+// 哈希表、逐项迭代、哈希集合
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2154.Keep%20Multiplying%20Found%20Values%20by%20Two/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 哈希表
+// 只要 $original$ 仍在数组中就乘 $2$。数组长度与值域有限，乘二很快超出集合。线性查找每次 $O(n)$，最坏乘若干次仍可接受，但哈希可把存在性降到均摊 $O(1)$。 把 $nums$ 放入集合，循环左移 $original$ 直到不在集合中。 答案即最终的 $original$。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为数组 nums 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2154.Keep%20Multiplying%20Found%20Values%20by%20Two/README.md
+namespace method1 {
+class Solution {
+public:
+    int findFinalValue(vector<int>& nums, int original) {
+        unordered_set<int> s(nums.begin(), nums.end());
+        while (s.contains(original)) {
+            original <<= 1;
+        }
+        return original;
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return original` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
+namespace method2 {
+class Solution {
+ public:
+  int findFinalValue(vector<int>& nums, int original) {
+    vector<bool> seen(1001);
+
+    for (const int num : nums)
+      seen[num] = true;
+
+    while (original < 1001 && seen[original])
+      original *= 2;
+
+    return original;
+  }
+};
+}
+
+// 解法 3 · 哈希集合
+// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 建哈希集合 O(n)，每次将值倍增，至多 O(log(M+1)) 轮，期望总 O(n+log(M+1))，空间 O(n)。
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
+namespace method3 {
+class Solution {
+ public:
+  int findFinalValue(vector<int>& nums, int original) {
+    unordered_set<int> numsSet{nums.begin(), nums.end()};
+    while (numsSet.contains(original))
+      original *= 2;
+    return original;
+  }
+};
+}
+
+using Solution = method1::Solution;

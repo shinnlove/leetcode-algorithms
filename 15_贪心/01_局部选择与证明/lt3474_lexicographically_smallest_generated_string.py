@@ -1,0 +1,174 @@
+# LeetCode 3474 · 字典序最小的生成字符串 / Lexicographically Smallest Generated String · Hard
+# 15_贪心 / 01_局部选择与证明 · 全局 #1666
+# https://leetcode.cn/problems/lexicographically-smallest-generated-string/
+# 贪心、暴力修改
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3474.Lexicographically%20Smallest%20Generated%20String/README.md
+# https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/439/d/README.md
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 贪心
+# $s[i]=T$ 强制 $ans[i..i+m)$ 等于 $t$； $F$ 则禁止相等。答案长 $n+m-1$，希望字典序最小，故先全部填 $a$。 T 约束可能互相冲突，必须先落盘并标记 $fixed$。F 约束若此时仍等于 $t$，只能改一个未固定位置。 从右往左把未固定格改成 $b$，尽量不动更靠左的 $a$。找不到可改位置则无解。
+# 时间复杂度 O(nm)，空间复杂度 O(n + m)。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3474.Lexicographically%20Smallest%20Generated%20String/README.md
+class SolutionV1:
+    def generateString(self, s: str, t: str) -> str:
+        n, m = len(s), len(t)
+        ans = ["a"] * (n + m - 1)
+        fixed = [False] * (n + m - 1)
+
+        for i, b in enumerate(s):
+            if b != "T":
+                continue
+            for j, c in enumerate(t):
+                k = i + j
+                if fixed[k] and ans[k] != c:
+                    return ""
+                ans[k] = c
+                fixed[k] = True
+
+        for i, b in enumerate(s):
+            if b != "F":
+                continue
+            if "".join(ans[i : i + m]) != t:
+                continue
+            for j in range(i + m - 1, i - 1, -1):
+                if not fixed[j]:
+                    ans[j] = "b"
+                    break
+            else:
+                return ""
+
+        return "".join(ans)
+
+# 解法 2 · 暴力修改
+# 首先说做法。下文把 $str_1$ 简记为 $s$，把 $str_2$ 简记为 $t$。 先模拟：处理 $s$ 中的 $T$，把字符串 $t$ 填入答案的对应位置，如果发现矛盾，就返回空串。没填的位置（待定位置）初始化为 $a$。 再贪心：从左到右检查 $F$ 对应的答案子串，如果发现子串和 $t$ 相同，那么把子串的最后一个待定位置改成 $b$。 本题的贪心策略是简单的，难点在正确性上。 按照上述贪心策略，是否存在一种情况，当我们把待定位置改成 $b$ 后，前面的某个 $F$ 对应子串反而变成和 $t$ 相同了？ 如下图，这只会发生在 $t = A + a + B + b + C$ 的情况。下图的 $?$ 原来是 $a$，为了让从 $i$ 开始的子串不等于 $t$，我们把 $a$ 改成 $b$，但这可能会导致之前的某个子串变成 $t$。
+# 时间复杂度：O(nm)，其中 n 是 s 的长度，m 是 t 的长度。 空间复杂度：O(n+m)。如果不考虑切片和返回值的话是 O(1)。
+# 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/439/d/README.md
+class SolutionV2:
+    def generateString(self, s: str, t: str) -> str:
+        n, m = len(s), len(t)
+        ans = ['?'] * (n + m - 1)  # ? 表示待定位置
+
+        # 处理 T
+        for i, b in enumerate(s):
+            if b != 'T':
+                continue
+            # 子串必须等于 t
+            for j, c in enumerate(t):
+                v = ans[i + j]
+                if v != '?' and v != c:
+                    return ""
+                ans[i + j] = c
+
+        old_ans = ans
+        ans = ['a' if c == '?' else c for c in ans]  # 待定位置的初始值为 a
+
+        # 处理 F
+        for i, b in enumerate(s):
+            if b != 'F':
+                continue
+            # 子串必须不等于 t
+            if ''.join(ans[i: i + m]) != t:
+                continue
+            # 找最后一个待定位置
+            for j in range(i + m - 1, i - 1, -1):
+                if old_ans[j] == '?':  # 之前填 a，现在改成 b
+                    ans[j] = 'b'
+                    break
+            else:
+                return ""
+
+        return ''.join(ans)
+
+Solution = SolutionV1
+
+
+
+# 解法 3 · kmp, 双指针, 滑动窗口, deque, 贪心
+# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
+# 时间 O(n + m)，空间 O(n + m)
+# 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-generated-string.cpp
+# Time:  O(n + m)
+# Space: O(n + m)
+
+import collections
+
+
+# kmp, two pointers, sliding window, deque, greedy
+class SolutionV3(object):
+    def generateString(self, str1, str2):
+        """
+        :type str1: str
+        :type str2: str
+        :rtype: str
+        """
+        def getPrefix(pattern):
+            prefix = [-1]*len(pattern)
+            j = -1
+            for i in range(1, len(pattern)):
+                while j+1 > 0 and pattern[j+1] != pattern[i]:
+                    j = prefix[j]
+                if pattern[j+1] == pattern[i]:
+                    j += 1
+                prefix[i] = j
+            return prefix
+
+        n, m = len(str1), len(str2)
+        candidate = ['*']*(n+m-1)
+        prefix = getPrefix(str2)
+        prev = -m
+        for i, x in enumerate(str1):
+            if x != 'T':
+                continue
+            diff = i-prev
+            if diff < m:
+                if prefix[m-1]+1 == m-diff:
+                    candidate[prev+m:i+m] = str2[m-diff:]
+                else:
+                    return ""
+            else:
+                candidate[i:i+m] = str2
+            prev = i
+        result = list(str2)+['#']+candidate
+        idxs = []
+        for i in range(m+1, len(result)):
+            if result[i] == '*':
+                result[i] = 'a'
+                idxs.append(i)
+        prefix = getPrefix(result)
+        dq = collections.deque()
+        i, j = m+1, 0
+        while i-(m+1) < n:
+            while dq and dq[0] < i:
+                # 从队首取出待扩展状态；新发现的状态从队尾加入。
+                dq.popleft()
+            while j < len(idxs) and idxs[j] <= i+(m-1):
+                dq.append(idxs[j])
+                j += 1
+            if str1[i-(m+1)] == 'F' and prefix[i+(m-1)]+1 == m:
+                if not dq:
+                    return ""
+                result[dq[-1]] = 'b'
+                i += m
+            else:
+                i += 1
+        return "".join(result[m+1:])
+
+
+# Time:  O(n + m)
+# Space: O(n + m)
+import collections
+
+
+# z-function, two pointers, sliding window, deque, greedy

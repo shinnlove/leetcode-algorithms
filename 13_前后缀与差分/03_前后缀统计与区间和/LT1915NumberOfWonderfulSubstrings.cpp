@@ -1,0 +1,62 @@
+// LeetCode 1915 · 最美子字符串的数目 / Number of Wonderful Substrings · Medium
+// 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1686
+// https://leetcode.cn/problems/number-of-wonderful-substrings/
+// 前缀异或 + 计数、前缀和、位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1915.Number%20of%20Wonderful%20Substrings/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1915.%20Number%20of%20Wonderful%20Substrings
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 前缀异或 + 计数
+// 「至多一个字母出现奇数次」若对每个子串统计频次，时间为 $O(n^2\Sigma)$， $n≤ 10^5$ 不可行。 字母仅 $10$ 个，奇偶可用 $10$ 位掩码表示。前缀异或相等则区间全部为偶；相差恰好一位则恰有一个字母为奇。 扫到位置 $i$ 时，答案累加历史中与当前掩码相同或只差一位的前缀个数，再把当前掩码计入哈希。
+// 时间复杂度 O(n\Sigma)，空间复杂度 O(2^{\Sigma})。其中 \Sigma = 10，而 n 为字符串的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1915.Number%20of%20Wonderful%20Substrings/README.md
+namespace method1 {
+class Solution {
+public:
+    long long wonderfulSubstrings(string word) {
+        int cnt[1024] = {1};
+        long long ans = 0;
+        int st = 0;
+        for (char c : word) {
+            st ^= 1 << (c - 'a');
+            ans += cnt[st];
+            for (int i = 0; i < 10; ++i) {
+                ans += cnt[st ^ (1 << i)];
+            }
+            ++cnt[st];
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 前缀和、位运算
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间 O(10n) = O(n)，空间 O(1024) = O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1915.%20Number%20of%20Wonderful%20Substrings
+namespace method2 {
+class Solution {
+ public:
+  long long wonderfulSubstrings(string word) {
+    long ans = 0;
+    int prefix = 0;           // the binary prefix
+    vector<int> count(1024);  // the binary prefix count
+    count[0] = 1;             // the empty string ""
+
+    for (const char c : word) {
+      prefix ^= 1 << c - 'a';
+      // All the letters occur even number of times.
+      ans += count[prefix];
+      // ('a' + i) occurs odd number of times.
+      for (int i = 0; i < 10; ++i)
+        ans += count[prefix ^ 1 << i];
+      ++count[prefix];
+    }
+
+    return ans;
+  }
+};
+}
+
+using Solution = method1::Solution;

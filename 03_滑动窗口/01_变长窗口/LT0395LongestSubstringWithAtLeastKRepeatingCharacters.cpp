@@ -1,0 +1,101 @@
+// LeetCode 395 · 至少有 K 个重复字符的最长子串 / Longest Substring with At Least K Repeating Characters · Medium
+// 03_滑动窗口 / 01_变长窗口 · 全局 #317
+// https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/
+// 分治、哈希计数
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0395.Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/395.%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 分治
+// 最长子串使得其中每个出现过的字符次数都 $≥ k$。滑动窗口的种类约束不直接对应「每个都够 $k$ 次」。若某字符全局不足 $k$，则含它的串一律非法，可作分割点。 统计区间内频次，找出一个不足 $k$ 的字符，按它切开递归；若没有这样的字符则整段合法。最深 $26$ 层。 对于字符串 $s$，如果存在某个字符 $c$，其出现次数小于 $k$，则任何包含 $c$ 的子串都不可能满足题目要求。因此我们可以将 $s$ 按照每个不满足条件的字符 $c$ 进行分割，分割得到的每个子串都是原字符串的一个「子问题」，我们可以递归地求解每个子问题，最终的答案即为所有子问题的最大值。
+// 时间复杂度 O(n × C)，空间复杂度 O(C^2)。其中 n 为字符串 s 的长度，而 C 为字符集的大小。本题中 C ≤ 26。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0395.Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters/README.md
+namespace method1 {
+class Solution {
+public:
+    int longestSubstring(string s, int k) {
+        function<int(int, int)> dfs = [&](int l, int r) -> int {
+            int cnt[26] = {0};
+            for (int i = l; i <= r; ++i) {
+                cnt[s[i] - 'a']++;
+            }
+            char split = 0;
+            for (int i = 0; i < 26; ++i) {
+                if (cnt[i] > 0 && cnt[i] < k) {
+                    split = 'a' + i;
+                    break;
+                }
+            }
+            if (split == 0) {
+                return r - l + 1;
+            }
+            int i = l;
+            int ans = 0;
+            while (i <= r) {
+                while (i <= r && s[i] == split) {
+                    ++i;
+                }
+                if (i >= r) {
+                    break;
+                }
+                int j = i;
+                while (j <= r && s[j] != split) {
+                    ++j;
+                }
+                int t = dfs(i, j - 1);
+                ans = max(ans, t);
+                i = j;
+            }
+            return ans;
+        };
+        return dfs(0, s.size() - 1);
+    }
+};
+}
+
+// 解法 2 · 哈希计数
+// 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
+// 时间 O(26n) = O(n)，空间 O(26) = O(1)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/395.%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters
+namespace method2 {
+class Solution {
+ public:
+  int longestSubstring(string s, int k) {
+    int ans = 0;
+    for (int n = 1; n <= 26; ++n)
+      ans = max(ans, longestSubstringWithNUniqueLetters(s, k, n));
+    return ans;
+  }
+
+ private:
+  int longestSubstringWithNUniqueLetters(const string& s, int k, int n) {
+    int res = 0;
+    int uniqueLetters = 0;       // the number of unique letters
+    int lettersHavingKFreq = 0;  // the number of letters having frequency >= k
+    vector<int> count(26);
+
+    for (int l = 0, r = 0; r < s.length(); ++r) {
+      if (++count[s[r] - 'a'] == 1)
+        ++uniqueLetters;
+      if (count[s[r] - 'a'] == k)
+        ++lettersHavingKFreq;
+      while (uniqueLetters > n) {
+        if (count[s[l] - 'a'] == k)
+          --lettersHavingKFreq;
+        if (--count[s[l] - 'a'] == 0)
+          --uniqueLetters;
+        ++l;
+      }
+      // Since both the number of unique letters and the number of letters
+      // having frequency >= k are equal to n, this is a valid window.
+      if (lettersHavingKFreq == n)  // Implicit: uniqueLetters == n
+        res = max(res, r - l + 1);
+    }
+
+    return res;
+  }
+};
+}
+
+using Solution = method1::Solution;

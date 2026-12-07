@@ -1,0 +1,94 @@
+// LeetCode 3211 · 生成不含相邻零的二进制字符串 / Generate Binary Strings Without Adjacent Zeros · Medium
+// 10_回溯 / 03_构造枚举与剪枝 · 全局 #1421
+// https://leetcode.cn/problems/generate-binary-strings-without-adjacent-zeros/
+// DFS、位运算
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3211.Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/405/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · DFS
+// $n≤ 18$，长度为 $n$ 的二进制串共 $2^n$ 个，先生成再过滤相邻 $00$ 可以接受，但大量非法前缀不必展开。 按位 DFS：在位置 $i$ 尝试填 $0$ 或 $1$，仅当填 $0$ 时要求 $i=0$ 或前一位为 $1$。走到长度 $n$ 即收入答案。剪枝后搜索树恰好对应全体合法串。
+// 时间复杂度 O(n 2^n)，空间复杂度 O(n)。其中 n 为字符串长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3211.Generate%20Binary%20Strings%20Without%20Adjacent%20Zeros/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<string> validStrings(int n) {
+        vector<string> ans;
+        string t;
+        auto dfs = [&](this auto&& dfs, int i) {
+            if (i >= n) {
+                ans.emplace_back(t);
+                return;
+            }
+            for (int j = 0; j < 2; ++j) {
+                if ((j == 0 && (i == 0 || t[i - 1] == '1')) || j == 1) {
+                    t.push_back('0' + j);
+                    dfs(i + 1);
+                    t.pop_back();
+                }
+            }
+        };
+        dfs(0);
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 位运算
+// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
+// 时间复杂度：O(2^n)。由方法一可知，生成所有字符串的时间复杂度，比枚举 i 的时间复杂度更低。所以瓶颈在枚举上，时间复杂度为 O(2^n)， 空间复杂度：O(1)。返回值不计入。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/405/b/README.md
+namespace method2 {
+class Solution {
+public:
+    vector<string> validStrings(int n) {
+        vector<string> ans;
+        int mask = (1 << n) - 1;
+        for (int x = 0; x < (1 << n); x++) {
+            if (((x >> 1) & x) == 0) {
+                ans.push_back(bitset<18>(x ^ mask).to_string().substr(18 - n));
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 3 · 回溯
+// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
+// 时间 O(n * 2^n)，空间 O(n)
+// 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/generate-binary-strings-without-adjacent-zeros.cpp
+namespace method3 {
+// Time:  O(n * 2^n)
+// Space: O(n)
+
+// backtracking
+class Solution {
+public:
+    vector<string> validStrings(int n) {
+        vector<string> result;
+        string curr;
+        const function<void (int)> backtracking = [&](int i) {
+            if (i == n) {
+                result.push_back(curr);
+                return;
+            }
+            if (empty(curr) || curr.back() == '1') {
+                curr.push_back('0');
+                backtracking(i + 1);
+                curr.pop_back();
+            }
+            curr.push_back('1');
+            backtracking(i + 1);
+            curr.pop_back();
+        };
+
+        backtracking(0);
+        return result;
+    }
+};
+}
+
+using Solution = method1::Solution;

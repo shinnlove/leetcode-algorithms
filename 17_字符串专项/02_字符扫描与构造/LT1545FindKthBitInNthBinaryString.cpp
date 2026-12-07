@@ -1,0 +1,79 @@
+// LeetCode 1545 · 找出第 N 个二进制字符串中的第 K 位 / Find Kth Bit in Nth Binary String · Medium
+// 17_字符串专项 / 02_字符扫描与构造 · 全局 #753
+// https://leetcode.cn/problems/find-kth-bit-in-nth-binary-string/
+// 分类讨论 + 递归、逐项迭代、递归写法
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1545.Find%20Kth%20Bit%20in%20Nth%20Binary%20String/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1545.%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/201/b/1545.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 分类讨论 + 递归
+// $S_n$ 由 $S_{n-1}+$「 $1$」 $+$反转取反的 $S_{n-1}$ 构成，长度 $2^n-1$。 $n≤ 20$，整串长达百万，不必真正构造。 第 $k$ 位若为 $1$ 则必是中点（ $k$ 为 $2$ 的幂）；若在左半，等于 $S_{n-1}$ 的第 $k$ 位；若在右半，等于左半对称位取反。按这三种情况递归，深度为 $n$。 我们可以发现，对于 $S_n$，其前半部分和 $S_{n-1}$ 是一样的，而后半部分是 $S_{n-1}$ 的反转取反。因此我们可以设计一个函数 $dfs(n, k)$，表示第 $n$ 个字符串的第 $k$ 位字符。答案即为 $dfs(n, k)$。
+// 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为题目给定的 n。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1545.Find%20Kth%20Bit%20in%20Nth%20Binary%20String/README.md
+namespace method1 {
+class Solution {
+public:
+    char findKthBit(int n, int k) {
+        function<int(int, int)> dfs = [&](int n, int k) {
+            if (k == 1) {
+                return 0;
+            }
+            if ((k & (k - 1)) == 0) {
+                return 1;
+            }
+            int m = 1 << n;
+            if (k * 2 < m - 1) {
+                return dfs(n - 1, k);
+            }
+            return dfs(n - 1, m - k) ^ 1;
+        };
+        return '0' + dfs(n, k);
+    }
+};
+}
+
+// 解法 2 · 逐项维护状态
+// 完整实现位于本题的 C++ 文件。返回处 `return findKthBit(n - 1, midIndex * 2 - k) == '0' ? '1' : '0'` 给出了这一版最终取值的位置。
+// 时间 O(n^2)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1545.%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String
+namespace method2 {
+class Solution {
+ public:
+  char findKthBit(int n, int k) {
+    if (n == 1)
+      return '0';
+    const int midIndex = pow(2, n - 1);  // 1-indexed
+    if (k == midIndex)
+      return '1';
+    if (k < midIndex)
+      return findKthBit(n - 1, k);
+    return findKthBit(n - 1, midIndex * 2 - k) == '0' ? '1' : '0';
+  }
+};
+}
+
+// 解法 3 · 递归写法
+// 我们需要确定第 $k$ 个字符位于 $S_n$ 的左半、正中间还是右半。为此，首先要知道 $S_n$ 的长度。 用 $|s|$ 表示字符串 $s$ 的长度。根据题意，$|S_1| = 1$，$|S_n| = 2|S_{n-1}| + 1$，所以有 $$ |S_n| + 1 = 2(|S_{n-1}| + 1) $$ 所以 $\{|S_n| + 1\}$ 是个首项为 $2$，公比为 $2$ 的等比数列，得 $$ |S_n| = 2^n - 1 $$ 所以 $|S_{n-1}| = 2^{n-1} - 1$，这说明 $S_n$ 的左半是第 $1$ 个字符到第 $2^{n-1}-1$ 个字符，正中间是第 $2^{n-1}$ 个字符，右半是第 $2^{n-1} + 1$ 个字符到第 $2^n-1$ 个字符。 分类讨论： - 如果 $k < 2^{n-1}$，那么第 $k$ 个字符位于 $S_n$ 的左半，问题变成 $S_{n-1}$ 的第 $k$ 个字符。
+// 每次把问题缩为上一层，最多 n 层，时间 O(n)，递归栈 O(n)。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/201/b/1545.md
+namespace method3 {
+class Solution {
+public:
+    char findKthBit(int n, int k) {
+        if (n == 1) {
+            return '0';
+        }
+        if (k == 1 << (n - 1)) {
+            return '1';
+        }
+        if (k < 1 << (n - 1)) {
+            return findKthBit(n - 1, k);
+        }
+        return findKthBit(n - 1, (1 << n) - k) ^ 1;
+    }
+};
+}
+
+using Solution = method1::Solution;

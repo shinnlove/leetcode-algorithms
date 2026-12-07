@@ -1,0 +1,72 @@
+// LeetCode 797 · 所有可能的路径 / All Paths From Source to Target · Medium
+// 07_图与网格搜索 / 01_DFS与BFS · 全局 #635
+// https://leetcode.cn/problems/all-paths-from-source-to-target/
+// BFS、DFS
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0797.All%20Paths%20From%20Source%20to%20Target/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/797.%20All%20Paths%20From%20Source%20to%20Target
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · BFS
+// 有向无环图上枚举 $0$ 到 $n-1$ 的全部路径。 $n≤ 15$，路径数可到指数级，但必须全部输出，广搜或深搜都可以。 队列保存整条路径，弹出后若终点则收入答案，否则把每个后继接在后面再入队。
+// DAG 中 P 条路径、路径最长 n。显式复制路径的时间及含结果的空间可用 O(n²·2ⁿ) 作保守上界；输出本身占所有返回路径的总长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0797.All%20Paths%20From%20Source%20to%20Target/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> graph;
+    vector<vector<int>> ans;
+
+    vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
+        this->graph = graph;
+        vector<int> path;
+        path.push_back(0);
+        dfs(0, path);
+        return ans;
+    }
+
+    void dfs(int i, vector<int> path) {
+        if (i == graph.size() - 1) {
+            ans.push_back(path);
+            return;
+        }
+        for (int j : graph[i]) {
+            path.push_back(j);
+            dfs(j, path);
+            path.pop_back();
+        }
+    }
+};
+}
+
+// 解法 2 · DFS
+// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 时间 O(n · 2^n)，空间 O(n · 2^n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/797.%20All%20Paths%20From%20Source%20to%20Target
+namespace method2 {
+class Solution {
+ public:
+  vector<vector<int>> allPathsSourceTarget(vector<vector<int>>& graph) {
+    vector<vector<int>> ans;
+    dfs(graph, 0, {0}, ans);
+    return ans;
+  }
+
+ private:
+  void dfs(const vector<vector<int>>& graph, int u, vector<int>&& path,
+           vector<vector<int>>& ans) {
+    if (u == graph.size() - 1) {
+      ans.push_back(path);
+      return;
+    }
+
+    for (const int v : graph[u]) {
+      path.push_back(v);
+      dfs(graph, v, std::move(path), ans);
+      path.pop_back();
+    }
+  }
+};
+}
+
+using Solution = method1::Solution;

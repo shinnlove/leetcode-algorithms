@@ -1,0 +1,51 @@
+// LeetCode 1666 · 改变二叉树的根节点 / Change the Root of a Binary Tree · Medium
+// 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1796
+// https://leetcode.cn/problems/change-the-root-of-a-binary-tree/
+// 自底向上模拟
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1666.Change%20the%20Root%20of%20a%20Binary%20Tree/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 自底向上模拟
+// 要把叶结点提成新根，沿叶到旧根的父链翻转边：孩子变父，父变左子，原左子若存在则改挂到右。 自底向上走这条链，维护当前结点、父与祖父，切断旧边并改指针，最后把新根的 $parent$ 置空。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 为二叉树节点个数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1666.Change%20the%20Root%20of%20a%20Binary%20Tree/README.md
+namespace method1 {
+/*
+// Definition for a Node->
+class Node {
+public:
+    int val;
+    Node* left;
+    Node* right;
+    Node* parent;
+};
+*/
+
+class Solution {
+public:
+    Node* flipBinaryTree(Node* root, Node* leaf) {
+        Node* cur = leaf;
+        Node* p = cur->parent;
+        while (cur != root) {
+            Node* gp = p->parent;
+            if (cur->left) {
+                cur->right = cur->left;
+            }
+            cur->left = p;
+            p->parent = cur;
+            if (p->left == cur) {
+                p->left = nullptr;
+            } else if (p->right == cur) {
+                p->right = nullptr;
+            }
+            cur = p;
+            p = gp;
+        }
+        leaf->parent = nullptr;
+        return leaf;
+    }
+};
+}
+
+using Solution = method1::Solution;

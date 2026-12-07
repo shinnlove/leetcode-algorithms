@@ -1,0 +1,89 @@
+# LeetCode 33 · 搜索旋转排序数组 / Search in Rotated Sorted Array · Medium
+# 04_二分查找 / 01_有序查找与边界 · 全局 #13
+# https://leetcode.cn/problems/search-in-rotated-sorted-array/
+# 二分查找、两次二分、线性扫描作为对拍基线
+# https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0033.Search%20in%20Rotated%20Sorted%20Array/README.md
+# https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/33.md
+# 本版依据题面条件独立编写
+from __future__ import annotations
+import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
+from random import choice, randint, randrange, shuffle, sample, uniform, getrandbits
+from typing import *
+from bisect import bisect_left, bisect_right, insort, insort_left, insort_right
+from collections import Counter, defaultdict, deque, OrderedDict
+from functools import cache, lru_cache, reduce, cmp_to_key
+from heapq import heappush, heappop, heapify, heappushpop, heapreplace, nlargest, nsmallest, merge
+from itertools import accumulate, chain, combinations, permutations, product, pairwise, groupby, zip_longest, repeat, count, combinations_with_replacement, islice
+from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, factorial, comb, prod, atan2, pi, hypot, dist
+from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
+from operator import itemgetter, add, mul, xor, and_, or_
+
+# 解法 1 · 二分查找
+# 线性扫描的时间复杂度为 $O(n)$。题目要求 $O(log n)$，因此不能逐个比较。 数组被旋转后整体不再有序，普通二分无法直接判断 $target$ 落在哪一半。 注意到，任取中点将区间一分为二，其中至少有一半保持单调。比较 $nums[0]$ 与 $nums[mid]$ 即可判断左半是否有序；若 $target$ 落在该有序区间内，则丢弃另一半，否则在无序半段中继续查找。因此仍可二分：有序半段用来判定去留，无序半段留给下一轮继续分割。 我们使用二分，将数组分割成 $[left,.. mid]$, $[mid + 1,.. right]$ 两部分，这时候可以发现，其中有一部分一定是有序的。
+# 时间复杂度 O(log n)，空间复杂度 O(1)。其中 n 是数组 nums 的长度。
+# 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0033.Search%20in%20Rotated%20Sorted%20Array/README.md
+class SolutionV1:
+    def search(self, nums: list[int], target: int) -> int:
+        n = len(nums)
+        left, right = 0, n - 1
+        while left < right:
+            mid = (left + right) >> 1
+            if nums[0] <= nums[mid]:
+                if nums[0] <= target <= nums[mid]:
+                    right = mid
+                else:
+                    left = mid + 1
+            else:
+                if nums[mid] < target <= nums[n - 1]:
+                    left = mid + 1
+                else:
+                    right = mid
+        return left if nums[left] == target else -1
+
+# 解法 2 · 两次二分
+# 首先 153. 寻找旋转排序数组中的最小值，找到 $nums$ 的最小值的下标 $i$。 根据旋转排序数组的定义，下标在 $[0,i-1]$ 中的元素都比下标在 $[i,n-1]$ 中的元素大（注意题目保证 $nums$ 没有重复元素）。特别地，如果 $i=0$，那么 $nums$ 是严格递增数组，没有发生旋转。 根据这一性质，分类讨论： - 如果 $target > nums[n-1]$，那么 $target$ 只可能在子数组 $[0,i-1]$ 中。由于子数组 $[0,i-1]$ 是递增的，我们可以在 $[0,i-1]$ 中二分查找 $target$。 - 如果 $target ≤ nums[n-1]$，那么 $target$ 只可能在子数组 $[i,n-1]$ 中。由于子数组 $[i,n-1]$ 是递增的，我们可以在 $[i,n-1]$ 中二分查找 $target$。
+# 时间复杂度：O(log n)，其中 n 为 nums 的长度。 空间复杂度：O(1)。
+# 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/33.md
+class SolutionV2:
+    # 153. 寻找旋转排序数组中的最小值（返回的是下标）
+    def findMin(self, nums: List[int]) -> int:
+        left, right = -1, len(nums) - 1  # 开区间 (-1, n-1)
+        while left + 1 < right:  # 开区间不为空
+            mid = (left + right) // 2
+            if nums[mid] < nums[-1]:
+                right = mid
+            else:
+                left = mid
+        return right
+
+    # 有序数组中找 target 的下标
+    def lower_bound(self, nums: List[int], left: int, right: int, target: int) -> int:
+        while left + 1 < right:  # 开区间不为空
+            mid = (left + right) // 2
+            # 循环不变量：
+            # nums[right] >= target
+            # nums[left] < target
+            if nums[mid] >= target:
+                right = mid  # 范围缩小到 (left, mid)
+            else:
+                left = mid  # 范围缩小到 (mid, right)
+        return right if nums[right] == target else -1
+
+    def search(self, nums: List[int], target: int) -> int:
+        i = self.findMin(nums)
+        if target > nums[-1]:  # target 只可能在第一段
+            # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            return self.lower_bound(nums, -1, i, target)  # 开区间 (-1, i)
+        # target 只可能在第二段
+        # 由于此时 target <= nums[-1]，所以 lower_bound 中的循环结束后，right < n 一定成立，无需判断 right == n
+        return self.lower_bound(nums, i - 1, len(nums), target)  # 开区间 (i-1, n)
+
+# 解法 3 · 线性扫描作为对拍基线
+# 扫描旋转后的原数组，并返回原下标。此方法只用于校验二分边界。原题要求对数时间，正式提交选前两法。
+# 时间 O(n)，辅助 O(1)。
+# 本版依据题面条件独立编写
+class SolutionV3:
+    def search(self, nums, target):
+        return next((i for i, value in enumerate(nums) if value == target), -1)
+
+Solution = SolutionV1

@@ -1,0 +1,54 @@
+// LeetCode 1492 · n 的第 k 个因子 / The kth Factor of n · Medium
+// 20_数学与数论 / 01_整数数论与组合 · 全局 #527
+// https://leetcode.cn/problems/the-kth-factor-of-n/
+// 暴力枚举、枚举优化
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1492.The%20kth%20Factor%20of%20n/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 暴力枚举
+// $n≤ 1000$，从 $1$ 扫到 $n$，每遇到因子把 $k$ 减一，减到 $0$ 即第 $k$ 小因子；扫完则不存在。 “因子”是指能整除某个数的数。因此，我们只需要从小到大枚举 $[1,2,..n]$，找到所有能整除 $n$ 的数，然后返回第 $k$ 个即可。
+// 时间复杂度 O(n)，空间复杂度 O(1)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1492.The%20kth%20Factor%20of%20n/README.md
+namespace method1 {
+class Solution {
+public:
+    int kthFactor(int n, int k) {
+        for (int i = 1; i <= n; ++i) {
+            if (n % i == 0 && (--k == 0)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+};
+}
+
+// 解法 2 · 枚举优化
+// 方法一是 $O(n)$。因子成对出现，先枚举到 $⌊\sqrt{n}⌋$ 收集较小因子；若还不够，再倒序用 $n/i$ 取较大因子，降为 $O(\sqrt{n})$。 我们可以发现，如果 $n$ 有一个因子 $x$，那么 $n$ 一定也有一个因子 $n/x$。 因此，我们先需要枚举 $[1,2,...≤ft ⌊ \sqrt{n} \right ⌋]$，找到所有能整除 $n$ 的数，如果找到第 $k$ 个因子，那么直接返回即可。如果没有找到第 $k$ 个因子，那么我们再倒序枚举 $[≤ft ⌊ \sqrt{n} \right ⌋ ,..1]$，找到第 $k$ 个因子即可。
+// 时间复杂度 O(√{n})，空间复杂度 O(1)。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1492.The%20kth%20Factor%20of%20n/README.md
+namespace method2 {
+class Solution {
+public:
+    int kthFactor(int n, int k) {
+        int i = 1;
+        for (; i < n / i; ++i) {
+            if (n % i == 0 && (--k == 0)) {
+                return i;
+            }
+        }
+        if (i * i != n) {
+            --i;
+        }
+        for (; i > 0; --i) {
+            if (n % (n / i) == 0 && (--k == 0)) {
+                return n / i;
+            }
+        }
+        return -1;
+    }
+};
+}
+
+using Solution = method1::Solution;

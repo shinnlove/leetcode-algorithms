@@ -1,0 +1,31 @@
+// LeetCode 3723 · 数位平方和的最大值 / Maximize Sum of Squares of Digits · Medium
+// 15_贪心 / 01_局部选择与证明 · 全局 #1511
+// https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/
+// 贪心
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3723.Maximize%20Sum%20of%20Squares%20of%20Digits/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 贪心
+// 直接枚举所有恰好 $num$ 位、数位和为 $sum$ 的整数并比较分数，在 $num$ 达到 $2× 10^5$ 时无法完成。候选规模随位数指数增长，而平方和仍与数字的分布有关，比较本身成为瓶颈。由于平方在非负整数上是凸函数，总和固定时数字越集中平方和越大，最优的数字多重集只能是尽可能多的 $9$ 再加上至多一个余数。我们把这些较大的数字从高位写起：平方和不变，同时在所有同分整数中取到数值最大者，因此答案可以按这一顺序直接拼成字符串。
+// 时间复杂度 O(num)，空间复杂度 O(num)。其中 num 是好整数的位数。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3723.Maximize%20Sum%20of%20Squares%20of%20Digits/README.md
+namespace method1 {
+class Solution {
+public:
+    string maxSumOfSquares(int num, int sum) {
+        if (num * 9 < sum) {
+            return "";
+        }
+        int k = sum / 9, s = sum % 9;
+        string ans(k, '9');
+        if (s > 0) {
+            ans += char('0' + s);
+        }
+        ans += string(num - ans.size(), '0');
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,33 @@
+// LeetCode 1027 · 最长等差数列 / Longest Arithmetic Subsequence · Medium
+// 11_动态规划 / 01_线性递推 · 全局 #1098
+// https://leetcode.cn/problems/longest-arithmetic-subsequence/
+// 动态规划
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1027.Longest%20Arithmetic%20Subsequence/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 动态规划
+// 枚举公差再对每个公差求最长子序列， $n≤ 1000$ 且值域在 $[0,500]$，公差种类约 $10^3$，双重枚举下标即可在时限内完成。子序列不必连续，状态应落在「以某下标结尾、某公差」。 定义 $f[i][j]$ 为以 $i$ 结尾、公差为 $j$ 的最长长度。因公差可负，将 $j$ 平移 $500$ 后落在 $[0,1000]$。转移枚举 $k<i$，用 $f[k][j]+1$ 更新。 每个下标对更新一次，答案取所有 $f[i][j]$ 的最大者。
+// 时间复杂度 O(n(d + n))，空间复杂度 O(nd)。其中 n 和 d 分别是数组 nums 的长度以及数组 nums 中元素的最大值与最小值的差值。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1027.Longest%20Arithmetic%20Subsequence/README.md
+namespace method1 {
+class Solution {
+public:
+    int longestArithSeqLength(vector<int>& nums) {
+        int n = nums.size();
+        int f[n][1001];
+        memset(f, 0, sizeof(f));
+        int ans = 0;
+        for (int i = 1; i < n; ++i) {
+            for (int k = 0; k < i; ++k) {
+                int j = nums[i] - nums[k] + 500;
+                f[i][j] = max(f[i][j], f[k][j] + 1);
+                ans = max(ans, f[i][j]);
+            }
+        }
+        return ans + 1;
+    }
+};
+}
+
+using Solution = method1::Solution;

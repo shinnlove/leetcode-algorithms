@@ -1,0 +1,49 @@
+// LeetCode 2536 · 子矩阵元素加 1 / Increment Submatrices by One · Medium
+// 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1471
+// https://leetcode.cn/problems/increment-submatrices-by-one/
+// 二维差分
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2536.Increment%20Submatrices%20by%20One/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 二维差分
+// 要对若干子矩阵统一加一。若对每个查询遍历矩形内部， $q$ 与 $n$ 达 $500$ 时偏慢。 二维差分把一次矩形加一变成四个角上的 $O(1)$ 修改：左上 $+1$，右下外侧对角 $+1$，另外两角 $-1$。全部查询处理完后再做二维前缀和还原矩阵。
+// 时间复杂度 O(m + n^2)，空间复杂度 O(1)。其中 m 和 n 分别是 queries 的长度和给定的 n。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2536.Increment%20Submatrices%20by%20One/README.md
+namespace method1 {
+class Solution {
+public:
+    vector<vector<int>> rangeAddQueries(int n, vector<vector<int>>& queries) {
+        vector<vector<int>> mat(n, vector<int>(n));
+        for (auto& q : queries) {
+            int x1 = q[0], y1 = q[1], x2 = q[2], y2 = q[3];
+            mat[x1][y1]++;
+            if (x2 + 1 < n) {
+                mat[x2 + 1][y1]--;
+            }
+            if (y2 + 1 < n) {
+                mat[x1][y2 + 1]--;
+            }
+            if (x2 + 1 < n && y2 + 1 < n) {
+                mat[x2 + 1][y2 + 1]++;
+            }
+        }
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (i > 0) {
+                    mat[i][j] += mat[i - 1][j];
+                }
+                if (j > 0) {
+                    mat[i][j] += mat[i][j - 1];
+                }
+                if (i > 0 && j > 0) {
+                    mat[i][j] -= mat[i - 1][j - 1];
+                }
+            }
+        }
+        return mat;
+    }
+};
+}
+
+using Solution = method1::Solution;

@@ -1,0 +1,75 @@
+// LeetCode 1458 · 两个子序列的最大点积 / Max Dot Product of Two Subsequences · Hard
+// 11_动态规划 / 03_子序列与字符串 · 全局 #791
+// https://leetcode.cn/problems/max-dot-product-of-two-subsequences/
+// 动态规划、三、递归搜索 + 保存递归返回值 = 记忆化搜索
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1458.Max%20Dot%20Product%20of%20Two%20Subsequences/README.md
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/190/d/1458.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 动态规划
+// 子序列须非空，元素可正可负， $m,n≤ 500$。若按 LCS 只取正贡献会漏掉「只能选一对负数乘积」的情形。 $f[i][j]$ 表示两数组前缀的最大点积：可丢掉 $nums1[i-1]$ 或 $nums2[j-1]$，也可强制配对，并允许丢弃此前的负前缀（ $max(0,f[i-1][j-1])+x· y$）。初值 $-\infty$ 保证至少选一对。 我们定义 $f[i][j]$ 表示 $nums1$ 的前 $i$ 个元素和 $nums2$ 的前 $j$ 个元素构成的两个子序列的最大点积。初始时 $f[i][j] = -\infty$。
+// 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是数组 nums1 和 nums2 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1458.Max%20Dot%20Product%20of%20Two%20Subsequences/README.md
+namespace method1 {
+class Solution {
+public:
+    int maxDotProduct(vector<int>& nums1, vector<int>& nums2) {
+        int m = nums1.size(), n = nums2.size();
+        int f[m + 1][n + 1];
+        memset(f, 0xc0, sizeof f);
+        for (int i = 1; i <= m; ++i) {
+            for (int j = 1; j <= n; ++j) {
+                int v = nums1[i - 1] * nums2[j - 1];
+                f[i][j] = max(f[i - 1][j], f[i][j - 1]);
+                f[i][j] = max(f[i][j], max(0, f[i - 1][j - 1]) + v);
+            }
+        }
+        return f[m][n];
+    }
+};
+}
+
+// 解法 2 · 三、递归搜索 + 保存递归返回值 = 记忆化搜索
+// 为方便描述，下文把 $nums_1$ 和 $nums_2$ 简称为 $a$ 和 $b$。 在示例 1 中，我们要解决的问题（原问题）是： - 从 $a=[2,1,-2,5]$ 和 $b=[3,0,-6]$ 中选两个长度相等的非空子序列 $c$ 和 $d$，计算 $c$ 和 $d$ 的点积的最大值。 ⚠注意：选出的子序列必须是非空的。 考虑从右往左选数字，用「选或不选」分类讨论： - 选 $a[3]$ 和 $b[2]$，需要解决的子问题为：从 $a=[2,1,-2]$ 和 $b=[3,0]$ 中选两个长度相等的子序列，计算两个子序列点积的最大值。由于我们选了元素，所以子序列可以为空。但这样思考的话，子问题就和原问题不相似了。为了保证子问题和原问题相似，我们可以再细分为两种情况： - 选 $a[3]$ 和 $b[2]$，且前面不再选数字。这意味着点积就是 $a[3]· b[2]$。 - 选 $a[3]$ 和 $b[2]$，且前面还要选数字。
+// 二维状态表各格只处理常数个转移。状态空间 n×m 时，时间与辅助空间 O(nm)，正方形状态表取 m=n。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/190/d/1458.md
+namespace method2 {
+class Solution {
+public:
+    int maxDotProduct(vector<int>& nums1, vector<int>& nums2) {
+        int n = nums1.size();
+        int m = nums2.size();
+        vector memo(n, vector<int>(m, INT_MAX));
+
+        // 从 nums1[0,i] 和 nums2[0,j] 中选两个长度相同的【非空】子序列的最大点积
+        auto dfs = [&](this auto&& dfs, int i, int j) -> int {
+            if (i < 0 || j < 0) {
+                // 其中一个数组没有元素，无法选出非空子序列
+                return INT_MIN; // 下面计算 max 不会取到无解情况
+            }
+
+            int& res = memo[i][j]; // 注意这里是引用
+            if (res != INT_MAX) { // 之前计算过
+                return res;
+            }
+
+            // 选 nums1[i] 和 nums2[j]
+            // 和前面的子序列拼起来，或者不拼（作为子序列的第一个数）
+            res = max(dfs(i - 1, j - 1), 0) + nums1[i] * nums2[j];
+
+            // 不选 nums1[i]
+            res = max(res, dfs(i - 1, j));
+
+            // 不选 nums2[j]
+            res = max(res, dfs(i, j - 1));
+
+            return res;
+        };
+
+        return dfs(n - 1, m - 1);
+    }
+};
+}
+
+using Solution = method1::Solution;

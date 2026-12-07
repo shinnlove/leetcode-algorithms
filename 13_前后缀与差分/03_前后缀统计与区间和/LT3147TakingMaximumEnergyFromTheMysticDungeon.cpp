@@ -1,0 +1,70 @@
+// LeetCode 3147 · 从魔法师身上吸取的最大能量 / Taking Maximum Energy From the Mystic Dungeon · Medium
+// 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1316
+// https://leetcode.cn/problems/taking-maximum-energy-from-the-mystic-dungeon/
+// 枚举 + 逆序遍历、动态规划、前缀和
+// https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3147.Taking%20Maximum%20Energy%20From%20the%20Mystic%20Dungeon/README.md
+// https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3147.%20Taking%20Maximum%20Energy%20From%20the%20Mystic%20Dungeon
+// https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/397/b/README.md
+#include <bits/stdc++.h>
+using namespace std;
+
+// 解法 1 · 枚举 + 逆序遍历
+// 从某下标出发每次跳 $k$ 步，能量可正可负，求最大路径和。枚举起点再向前累加是 $O(n)$，但若从左往右需要先知道后面的最优后缀。 同一余系互不交叉。从每个余系的末端向前走，前缀和（逆序）的最大值即该起点的最优。 因此在 $[n-k,n)$ 枚举终点，沿 $j-=k$ 累加并更新全局最大。每个下标恰访问一次。
+// 时间复杂度 O(n)，空间复杂度 O(1)。其中 n 是数组 energy 的长度。
+// 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3147.Taking%20Maximum%20Energy%20From%20the%20Mystic%20Dungeon/README.md
+namespace method1 {
+class Solution {
+public:
+    int maximumEnergy(vector<int>& energy, int k) {
+        int ans = -(1 << 30);
+        int n = energy.size();
+        for (int i = n - k; i < n; ++i) {
+            for (int j = i, s = 0; j >= 0; j -= k) {
+                s += energy[j];
+                ans = max(ans, s);
+            }
+        }
+        return ans;
+    }
+};
+}
+
+// 解法 2 · 动态规划
+// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp)` 给出了这一版最终取值的位置。
+// 时间 O(n)，空间 O(n)
+// 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3147.%20Taking%20Maximum%20Energy%20From%20the%20Mystic%20Dungeon
+namespace method2 {
+class Solution {
+ public:
+  int maximumEnergy(vector<int>& energy, int k) {
+    vector<int> dp(energy);
+    for (int i = energy.size() - 1 - k; i >= 0; --i)
+      dp[i] += dp[i + k];
+    return ranges::max(dp);
+  }
+};
+}
+
+// 解法 3 · 前缀和
+// 从特殊到一般，先想一想，$k=1$ 怎么做？ 此时只能一步一步地向右走。无论起点在哪，终点都是 $n-1$。 如果选择 $i$ 为起点，我们计算的是子数组 $[i,n-1]$ 的元素和，即后缀和。 后缀和怎么算？我们可以倒着遍历 $energy$，同时累加元素和，即为后缀和。 答案等于所有后缀和的最大值。 再想一想，$k=2$ 怎么做？ 此时我们有两个终点：$n-2$ 和 $n-1$。 对于终点 $n-1$： - 如果选择 $n-3$ 为起点，那么我们累加的是下标为 $n-3,n-1$ 的元素和。 - 如果选择 $n-5$ 为起点，那么我们累加的是下标为 $n-5,n-3,n-1$ 的元素和。 - 如果选择 $n-7$ 为起点，那么我们累加的是下标为 $n-7,n-5,n-3,n-1$ 的元素和。 - 一般地，从 $n-1$ 开始倒着遍历，步长为 $-k=-2$，累加元素和，计算元素和的最大值。
+// 前缀或分组累计使每个元素只处理常数次。总时间 O(n)，数组型预处理 O(n) 空间，若滚动保存可更低。
+// 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/397/b/README.md
+namespace method3 {
+class Solution {
+public:
+    int maximumEnergy(vector<int>& energy, int k) {
+        int n = energy.size();
+        int ans = INT_MIN;
+        for (int i = n - k; i < n; i++) { // 枚举终点 i
+            int suf_sum = 0;
+            for (int j = i; j >= 0; j -= k) {
+                suf_sum += energy[j]; // 计算后缀和
+                ans = max(ans, suf_sum);
+            }
+        }
+        return ans;
+    }
+};
+}
+
+using Solution = method1::Solution;
