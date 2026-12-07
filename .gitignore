@@ -22,3 +22,40 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Local builds and compiler outputs
+.build/
+build/
+out/
+target/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+a.out
+*.dSYM/
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors, local exports and operating-system metadata
+.idea/
+*.iml
+.vscode/
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+/LeetCode_复习进度.csv
