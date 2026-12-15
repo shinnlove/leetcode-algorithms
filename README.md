@@ -92,11 +92,19 @@ python3 run.py --id 1 --lang cpp --compiler clang++-19
 # 按综合排名验证前 50 题
 python3 run.py --through 50 --lang python
 
-# 导出第 1 题的第 2 种 Java 实现，得到可粘贴到判题平台的入口
+# 只验证第 1 题的第 2 种 Java 实现（排序 + 双指针）
+python3 run.py --id 1 --lang java --method 2
+
+# 导出同一实现，得到可粘贴到判题平台的入口
 python3 run.py --id 1 --lang java --method 2 --export > Solution.java
 ```
 
-`--id` 指 LeetCode 题号，`--through` 指综合排名。Java 首次运行会编译全库，后续复用 `.build/`。平台提供的树节点、链表节点和交互接口在本地由 [support](<support/>) 配合[测试用例](<tests/cases.json>)提供。[完整使用说明](<使用指南.md>)
+`--id` 指 LeetCode 题号，`--through` 指综合排名。使用 [run.py](run.py) 时，`--method` 的作用取决于是否导出代码。
+
+- **本地验证**时，只有 Java 单题可以用 `--method` 指定一种解法。以两数之和为例，选第 2 种解法会跑 5 个样例，省略 `--method` 则三种解法各跑一次这 5 个样例，共 15 次检查。Python 和 C++ 会验证所选题目的全部实现。
+- **导出代码**时，三种语言都支持 `--id` 搭配 `--export`，省略 `--method` 时默认导出第 1 种解法。导出只输出代码，不运行样例。
+
+Java 首次验证会编译全库，源码未变时复用 `.build/java/` 中的编译结果。平台提供的树节点、链表节点和交互接口在本地由 [support](<support/>) 配合[测试用例](<tests/cases.json>)提供。[完整使用说明](<使用指南.md>)
 
 ## 验证与来源
 
