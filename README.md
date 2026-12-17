@@ -2,7 +2,7 @@
 
 这个仓库用于准备算法面试和复盘自己的解题思路。题目按 22 个专题、72 个二级分类组织。打开一篇笔记，可以对照 Java、Python、C++ 的实现，也可以沿着关联题继续练习，比较输入条件改变后算法应当怎样调整。
 
-[三道入门练习](#三道入门练习) · [复习题单](#复习题单) · [专题目录](#专题目录) · [选题依据](#选题依据) · [三种语言怎么用](#三种语言怎么用) · [运行与导出](#运行与导出) · [验证与来源](#验证与来源)
+[三道入门练习](#三道入门练习) · [面试场景题](#面试场景题) · [复习题单](#复习题单) · [专题目录](#专题目录) · [选题依据](#选题依据) · [三种语言怎么用](#三种语言怎么用) · [运行与导出](#运行与导出) · [验证与来源](#验证与来源)
 
 | 想做什么 | 从哪里开始 |
 |---|---|
@@ -30,6 +30,39 @@
 - **第 10–15 节** 用反例找漏洞，比较不同写法的代价，试着用英文回答追问。最后挑一道关联题，不看提示再做一遍。
 
 从源码返回笔记时，文件头的 `../LT_…md` 指向上一级目录。在 GitHub 文件页按 **t**，粘贴文件名即可找到笔记。完整步骤见[使用指南](<使用指南.md>)。
+
+## 面试场景题
+
+这 12 个场景包括 9 道独立练习和 3 道已有题的应用。按主算法放在原专题中，使用单独的[面试场景题索引](<索引/面试场景题.csv>)，不参与 LeetCode 2000 的排名。BK 和 Nomura 是根据个人复盘重新表述的练习。TR 系列是为 Traveloka 面试准备的模拟题。
+
+| 编号 | 练习与笔记 | 实现 | 练习重点 |
+|---|---|---|---|
+| BK001 | [酒店活跃预订异常检测](<13_前后缀与差分/04_差分与事件累加/LT_BK001_前后缀与差分_酒店活跃预订异常检测.md>) | [Java](<13_前后缀与差分/04_差分与事件累加/java/LTBK001ReservationAnomaly.java>) · [Python](<13_前后缀与差分/04_差分与事件累加/python/lt_bk001_reservation_anomaly.py>) · [C++](<13_前后缀与差分/04_差分与事件累加/cpp/LTBK001ReservationAnomaly.cpp>) | 先把订单区间还原为每日预订量，再判断当天是否低于此前 7 天平均值的 80%。 |
+| TR01 | [最早可入住日期](<13_前后缀与差分/04_差分与事件累加/LT_TR01_前后缀与差分_最早可入住日期.md>) | [Java](<13_前后缀与差分/04_差分与事件累加/java/LTTR01EarliestCheckIn.java>) · [Python](<13_前后缀与差分/04_差分与事件累加/python/lt_tr01_earliest_check_in.py>) · [C++](<13_前后缀与差分/04_差分与事件累加/cpp/LTTR01EarliestCheckIn.cpp>) | 每晚余量足够才延长连续计数，一旦中断就从头开始。 |
+| TR02 | [酒店最少需要多少间房（复用 253）](<12_区间与扫描线/02_调度与资源占用/LT_0253_区间与扫描线_会议室_II.md>) | [Java](<12_区间与扫描线/02_调度与资源占用/java/LT0253MeetingRoomsII.java>) · [Python](<12_区间与扫描线/02_调度与资源占用/python/lt0253_meeting_rooms_ii.py>) · [C++](<12_区间与扫描线/02_调度与资源占用/cpp/LT0253MeetingRoomsII.cpp>) | 复用 253。用第 2 解的稀疏差分处理大日期，同日退房可再入住。按订单房数加权时分别加减 rooms。 |
+| TR03 | [连续入住的最低价格](<03_滑动窗口/02_定长窗口/LT_TR03_滑动窗口_连续入住的最低价格.md>) | [Java](<03_滑动窗口/02_定长窗口/java/LTTR03CheapestStay.java>) · [Python](<03_滑动窗口/02_定长窗口/python/lt_tr03_cheapest_stay.py>) · [C++](<03_滑动窗口/02_定长窗口/cpp/LTTR03CheapestStay.cpp>) | 643 求最大均值。这里用 64 位累计最低总价，并保留同价时最早的入住日。 |
+| TR04 | [酒店预订冲突检测（复用 252）](<12_区间与扫描线/02_调度与资源占用/LT_0252_区间与扫描线_会议室.md>) | [Java](<12_区间与扫描线/02_调度与资源占用/java/LT0252MeetingRooms.java>) · [Python](<12_区间与扫描线/02_调度与资源占用/python/lt0252_meeting_rooms.py>) · [C++](<12_区间与扫描线/02_调度与资源占用/cpp/LT0252MeetingRooms.cpp>) | 复用 252。只看同一间房，把 canAttendMeetings 的结果取反。首尾相接可以入住。 |
+| TR05 | [实时预订与取消订单](<12_区间与扫描线/03_日程与动态区间/LT_TR05_区间与扫描线_实时预订与取消订单.md>) | [Java](<12_区间与扫描线/03_日程与动态区间/java/LTTR05DynamicRoomBooking.java>) · [Python](<12_区间与扫描线/03_日程与动态区间/python/lt_tr05_dynamic_room_booking.py>) · [C++](<12_区间与扫描线/03_日程与动态区间/cpp/LTTR05DynamicRoomBooking.cpp>) | 先把订单写到两个日期端点，容量不足就回滚。只能撤销仍然有效的订单。 |
+| TR06 | [热门酒店排行榜（复用 692）](<09_堆与TopK/01_TopK与选择/LT_0692_堆与TopK_前K个高频单词.md>) | [Java](<09_堆与TopK/01_TopK与选择/java/LT0692TopKFrequentWords.java>) · [Python](<09_堆与TopK/01_TopK与选择/python/lt0692_top_k_frequent_words.py>) · [C++](<09_堆与TopK/01_TopK与选择/cpp/LT0692TopKFrequentWords.cpp>) | 复用 692。先按次数降序，同频按名称升序。若允许越界，先处理空输入和 k ≤ 0，再把 k 限制到去重后的数量。 |
+| TR07 | [酒店价格异常检测](<03_滑动窗口/02_定长窗口/LT_TR07_滑动窗口_酒店价格异常检测.md>) | [Java](<03_滑动窗口/02_定长窗口/java/LTTR07PriceAnomalies.java>) · [Python](<03_滑动窗口/02_定长窗口/python/lt_tr07_price_anomalies.py>) · [C++](<03_滑动窗口/02_定长窗口/cpp/LTTR07PriceAnomalies.cpp>) | 用过去 k 天的价格计算上下限。现在的价格恰好偏离 20% 时不报警。 |
+| TR08 | [为所有订单分配具体房间号](<09_堆与TopK/02_多路归并与调度/LT_TR08_堆与TopK_为所有订单分配具体房间号.md>) | [Java](<09_堆与TopK/02_多路归并与调度/java/LTTR08AssignHotelRooms.java>) · [Python](<09_堆与TopK/02_多路归并与调度/python/lt_tr08_assign_hotel_rooms.py>) · [C++](<09_堆与TopK/02_多路归并与调度/cpp/LTTR08AssignHotelRooms.cpp>) | 1942 只问一个人的座位。这里要处理同日到店，分配最小空房号，按输入顺序返回全部结果。 |
+| Nomura001 | [修补道路的最少次数](<15_贪心/01_局部选择与证明/LT_Nomura001_贪心_修补道路的最少次数.md>) | [Java](<15_贪心/01_局部选择与证明/java/LTNomura001RepairRoad.java>) · [Python](<15_贪心/01_局部选择与证明/python/lt_nomura001_repair_road.py>) · [C++](<15_贪心/01_局部选择与证明/cpp/LTNomura001RepairRoad.cpp>) | 遇到最左边的坑就覆盖三格。思路与 LeetCode 2027 相同，路尾要把补丁左移。 |
+| Nomura002 | [篮球移入连续箱位的最少次数](<03_滑动窗口/01_变长窗口/LT_Nomura002_滑动窗口_篮球移入连续箱位的最少次数.md>) | [Java](<03_滑动窗口/01_变长窗口/java/LTNomura002Warehouse.java>) · [Python](<03_滑动窗口/01_变长窗口/python/lt_nomura002_warehouse.py>) · [C++](<03_滑动窗口/01_变长窗口/cpp/LTNomura002Warehouse.cpp>) | 计数是 2009 的互异元素特例。比较原稿、跨度二分和滑动窗口，再输出每次搬球的起点和终点。 |
+| Nomura003 | [平衡双色棋盘的最少替换次数](<15_贪心/01_局部选择与证明/LT_Nomura003_贪心_平衡双色棋盘的最少替换次数.md>) | [Java](<15_贪心/01_局部选择与证明/java/LTNomura003BalanceBoard.java>) · [Python](<15_贪心/01_局部选择与证明/python/lt_nomura003_balance_board.py>) · [C++](<15_贪心/01_局部选择与证明/cpp/LTNomura003BalanceBoard.cpp>) | 逐列完成必填格，再算第一行还差几格。允许保留成对的问号。 |
+
+日期区间采用 `[入住日, 退房日)`。建议从 TR02 的峰值占用开始，给定容量后练 TR01，再看 TR08 如何给每位客人分配具体房号。做 BK001 时，先试着解释为什么两个预订量相同的日期可能只有一天异常。
+
+```sh
+# 按练习编号运行。复用题直接验证对应的 LeetCode 原题
+python3 run.py --practice BK001 --lang java
+python3 run.py --practice TR08 --lang python
+python3 run.py --practice Nomura002 --lang cpp
+
+# 运行 9 道独立场景题的 Java 自测，可换成 python 或 cpp
+python3 run.py --practice all --lang java
+```
+
+`--all`、`--through`、`--id` 保留原题库用法。场景题按文件自测，`--practice` 不提供按方法导出。每份新笔记的第 09 节可展开 Java 实现。
 
 ## 复习题单
 

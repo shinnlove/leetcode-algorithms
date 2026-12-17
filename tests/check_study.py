@@ -38,7 +38,8 @@ def check_question(problem, files):
     assert 'TODO' in chapters['08'] and '<details>' in chapters['08'], number
     assert '```java' in chapters['09'] and '<details>' in chapters['09'], number
     assert re.search(r'\b[a-zA-Z]{4,}\b', chapters['14']), number
-    assert note.name.startswith(f'LT_{number:04d}_'), note
+    code = f'{number:04d}' if isinstance(number, int) else number
+    assert note.name.startswith(f'LT_{code}_'), note
     assert note.parts[0].split('_', 1)[1] in note.name, note
     links = re.findall(r'\]\(<([^>]+)>\)', body)
     for href in links:
@@ -52,7 +53,8 @@ def check_question(problem, files):
         assert '../' + note.name in source, path
         if key == 'java':
             assert f"package {problem['pkg']};" in source, path
-        assert len(problem[key + 'types']) == len(problem['lang_methods'][key]), path
+        if isinstance(number, int):
+            assert len(problem[key + 'types']) == len(problem['lang_methods'][key]), path
     return len(links)
 
 
@@ -101,6 +103,35 @@ def check_indexes(items, files):
     return len(implementations)
 
 
+def practice_files(items):
+    """单独核对面试题索引、HTML 入口、专题与复用路径，保持排名题库不变。"""
+    entries = list(rows('索引/面试场景题.csv'))
+    data = re.search(r'<script id="practiceData" type="application/json">(.*?)</script>',
+                     read('题库检索.html'), re.S)
+    originals = {m['id']: m for m in items}
+    packages = {Path(m['note']).parent: m['pkg'] for m in items}
+    result = []
+    codes = set()
+    for row, record in zip(entries, json.loads(data[1]), strict=True):
+        code = row['练习编号']
+        assert code.lower() not in codes and re.fullmatch(r'[A-Za-z]+[0-9]+', code), code
+        codes.add(code.lower())
+        paths = [row[k + '路径'] for k in ('笔记', 'Java', 'Python', 'C++')]
+        folder = Path(paths[0]).parent
+        assert record == [code, row['题目'], row['来源'], row['复用题号'],
+                          *paths, folder.as_posix(), row['训练重点']], code
+        assert packages[folder] == row['Java包'], code
+        if row['复用题号']:
+            original = originals[int(row['复用题号'])]
+            assert paths == [original[k] for k in ('note', *LANGUAGES)], code
+        else:
+            problem = dict(zip(('note', *LANGUAGES), paths, strict=True))
+            problem.update(id=code, pkg=row['Java包'])
+            result.append(problem)
+    assert len(entries) == 12 and len(result) == 9
+    return result
+
+
 def main():
     if not __debug__:
         raise SystemExit('请去掉 Python 的 -O 选项后再检查。')
@@ -111,6 +142,10 @@ def main():
     assert [m['rank'] for m in items] == list(range(1, len(items) + 1))
     folders = collections.Counter(Path(m['note']).parent for m in items)
     assert len(folders) == 72 and len({f.parent for f in folders}) == 22
+    practice = practice_files(items)
+    extra = {m[k] for m in practice for k in ('note', *LANGUAGES)}
+    assert len(extra) == 4 * len(practice) and files.isdisjoint(extra)
+    folders.update(Path(m['note']).parent for m in practice)
     for folder, count in folders.items():
         path = ROOT / folder
         assert len(list(path.glob('LT_*.md'))) == count
@@ -119,6 +154,9 @@ def main():
             assert len(list((path / language).glob('*.' + ext))) == count
     links = sum(check_question(item, files) for item in items)
     methods = check_indexes(items, files)
+    practice_links = sum(check_question(item, files | extra) for item in practice)
+    print(f'场景题通过检查，共 {len(practice)} 篇新增笔记，{len(extra)} 个题目文件，'
+          f'{practice_links} 条笔记内相对链接。')
     print(f'通过检查，共 {len(items)} 篇笔记，{links} 条笔记内相对链接，'
           f'{len(files)} 个题目文件，{methods} 个实现。')
 

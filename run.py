@@ -2,6 +2,7 @@
 """按题号或全局排名运行 Java、Python、C++ 样例，或导出单个判题入口。"""
 import argparse
 import concurrent.futures
+import csv
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import textwrap
+import tempfile
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / '.build'
@@ -91,10 +93,51 @@ def run_other(rows, lang, selected_all, args):
     return sum(bool(ds) and all(not v['error'] and v['passed']==m['cases'] for v in ds)
                for m in rows for ds in [results.get(str(m['id']),[])])
 
+def run_practice(args, parser):
+    """场景题按整份文件运行。复用题交给原有的 LeetCode 验证流程。"""
+    if args.method is not None or args.export:
+        parser.error('--practice 运行整题自测，不能搭配 --method 或 --export')
+    with (ROOT / '索引/面试场景题.csv').open(encoding='utf-8-sig', newline='') as src:
+        rows = {r['练习编号'].lower(): r for r in csv.DictReader(src)}
+    key = args.practice.lower()
+    if key == 'all':
+        selected = [r for r in rows.values() if not r['复用题号']]
+    elif key not in rows:
+        parser.error('未知练习编号，请查看 索引/面试场景题.csv')
+    elif rows[key]['复用题号']:
+        args.id = int(rows[key]['复用题号'])
+        print(f"{rows[key]['练习编号']} 复用 LeetCode {args.id}，运行原题样例", flush=True)
+        return False
+    else:
+        selected = [rows[key]]
+
+    field = {'java': 'Java路径', 'python': 'Python路径', 'cpp': 'C++路径'}[args.lang]
+    with tempfile.TemporaryDirectory() as tmp:
+        for row in selected:
+            src = ROOT / row[field]
+            print(row['练习编号'], row['题目'], flush=True)
+            if args.lang == 'java':
+                cmd = ['java', '-ea', '-Dfile.encoding=UTF-8', str(src)]
+            elif args.lang == 'python':
+                cmd = [sys.executable, '-B', str(src)]
+            else:
+                compiler = args.compiler or shutil.which('g++') or shutil.which('clang++')
+                if not compiler:
+                    parser.error('未找到 C++17 编译器，请通过 --compiler 指定')
+                out = Path(tmp) / src.stem
+                subprocess.run([compiler, '-std=c++17', '-O1', str(src), '-o', str(out)],
+                               check=True, timeout=120)
+                cmd = [str(out)]
+            subprocess.run(cmd, cwd=ROOT, check=True, timeout=120)
+    print(f'{args.lang} 通过 {len(selected)} 道场景题自测')
+    return True
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     pick=p.add_mutually_exclusive_group(required=True)
     pick.add_argument('--id',type=int,help='LeetCode 题号')
+    pick.add_argument('--practice',help='练习编号，例如 BK001、TR05、Nomura002，或 all 运行独立场景题')
     pick.add_argument('--through',type=int,help='运行全局排名 1…N 的题目')
     pick.add_argument('--all',action='store_true',help='运行全部 2000 题')
     p.add_argument('--lang',choices=LANG_KEYS,default='java')
@@ -105,6 +148,8 @@ def main():
     args=p.parse_args()
     if args.jobs<1:p.error('--jobs 需要正整数')
     if args.through is not None and not 1<=args.through<=2000:p.error('--through 范围为 1…2000')
+    if args.practice is not None and run_practice(args, p):
+        return
     ms=json.loads((ROOT/'manifest.json').read_text(encoding='utf-8'))
     rows=[m for m in ms if args.all or (args.id is not None and m['id']==args.id) or (args.through and m['rank']<=args.through)]
     if not rows:p.error('这个题号未入选本版')
