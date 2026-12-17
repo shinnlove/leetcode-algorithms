@@ -1,4 +1,7 @@
 # LeetCode 1557 · 可以到达所有点的最少点数目 / Minimum Number of Vertices to Reach All Nodes · Medium
+# 配套笔记  ../LT_1557_图与网格搜索_可以到达所有点的最少点数目.md
+# 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[0,2],[2,5],[3,4],[4,2]]] → [0,3]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1279
 # https://leetcode.cn/problems/minimum-number-of-vertices-to-reach-all-nodes/
 # 统计入度为 0 的点、深度优先搜索、迭代 DFS
@@ -27,6 +30,7 @@ class SolutionV1:
         return [i for i in range(n) if cnt[i] == 0]
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We want to find the smallest set of vertices from which all other vertices are reachable. A vertex must be in this set if no other vertex can reach it, meaning it has no incoming edges. Using `dfs`, we traverse from each unvisited `node` and mark all reachable nodes. Any `node` that gets reached from another `node` can be removed from our candidate set. The nodes that remain are those with no incoming edges.
 # 时间: O(V + E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-number-of-vertices-to-reach-all-nodes.md
@@ -40,6 +44,7 @@ class SolutionV2:
         visited = [False] * n
 
         def dfs(node):
+            # 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
             visited[node] = True
             for nei in adj[node]:
                 if not visited[nei]:
@@ -72,6 +77,7 @@ class SolutionV3:
                     node = stack.pop()
                     if visited[node]:
                         continue
+                    # 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
                     visited[node] = True
                     for nei in adj[node]:
                         if not visited[nei]:

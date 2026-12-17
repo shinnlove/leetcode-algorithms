@@ -1,4 +1,7 @@
 // LeetCode 299 · 猜数字游戏 / Bulls and Cows · Medium
+// 配套笔记  ../LT_0299_数组与哈希_猜数字游戏.md
+// 手算样例 1（参数列表 → 参考结果）  ["1807","7810"] → "1A3B"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #592
 // https://leetcode.cn/problems/bulls-and-cows/
 // 计数、哈希集合
@@ -23,6 +26,7 @@ public:
             if (a == b) {
                 ++x;
             } else {
+                // cnt1 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt1[a];
                 ++cnt2[b];
             }
@@ -36,7 +40,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 完整实现位于本题的 C++ 文件。返回处 `return to_string(A) + "A" + to_string(B) + "B"` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(10)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/299.%20Bulls%20and%20Cows
 namespace method2 {
@@ -52,6 +55,7 @@ class Solution {
       if (secret[i] == guess[i])
         ++A;
       else {
+        // count1 以 secret[i] - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count1[secret[i] - '0'];
         ++count2[guess[i] - '0'];
       }
@@ -65,7 +69,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(10) = O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/bulls-and-cows.cpp
 namespace method3 {

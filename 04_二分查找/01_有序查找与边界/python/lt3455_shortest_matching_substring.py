@@ -1,4 +1,7 @@
 # LeetCode 3455 · 最短匹配子字符串 / Shortest Matching Substring · Hard
+# 配套笔记  ../LT_3455_二分查找_最短匹配子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["abaacbaecebce","ba*c*ce"] → 8
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1880
 # https://leetcode.cn/problems/shortest-matching-substring/
 # 题解实现、前缀和
@@ -27,6 +30,7 @@ class SolutionV1:
             if not pat:
                 return list(range(len(s) + 1))
             m = len(pat)
+            # 1. 样例 1 中的一步  m=2 → lps=[0,0]。
             lps = [0] * m
             length = 0
             i = 1
@@ -69,11 +73,11 @@ class SolutionV1:
                 k += 1
             if k == len(C):
                 break
+            # 2. ans 是滚动维护的历史最小值。新候选 C[k] + lc - i 不能改进时保留原值。
             ans = min(ans, C[k] + lc - i)
         return -1 if ans > len(s) else ans
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return lps` 给出了这一版最终取值的位置。
 # 时间 O(／s／ + ／p／)，空间 O(／s／ + ／p／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3455.%20Shortest%20Matching%20Substring
 class SolutionV2:
@@ -97,6 +101,7 @@ class SolutionV2:
         k += 1
       if k == n:
         break
+      # ans 是滚动维护的历史最小值。新候选 k - i + len(a) 不能改进时保留原值。
       ans = min(ans, k - i + len(a))
       i += 1
 

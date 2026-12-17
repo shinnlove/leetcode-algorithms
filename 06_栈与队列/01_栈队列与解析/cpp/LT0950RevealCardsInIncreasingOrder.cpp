@@ -1,4 +1,7 @@
 // LeetCode 950 · 按递增顺序显示卡牌 / Reveal Cards In Increasing Order · Medium
+// 配套笔记  ../LT_0950_栈与队列_按递增顺序显示卡牌.md
+// 手算样例 1（参数列表 → 参考结果）  [[17,13,11,2,3,5,7]] → [2,13,3,11,5,17,7]
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1260
 // https://leetcode.cn/problems/reveal-cards-in-increasing-order/
 // 队列模拟、模拟 Using 双指针
@@ -15,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     vector<int> deckRevealedIncreasing(vector<int>& deck) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(deck.rbegin(), deck.rend());
         deque<int> q;
         for (int v : deck) {
@@ -43,7 +45,7 @@ public:
         bool skip = false;
         int deckIndex = 0, i = 0;
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 deck 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(deck.begin(), deck.end());
 
         while (deckIndex < n) {
@@ -69,7 +71,7 @@ namespace method3 {
 class Solution {
 public:
     vector<int> deckRevealedIncreasing(vector<int>& deck) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 deck 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(deck.begin(), deck.end());
         int n = deck.size();
         vector<int> res(n);
@@ -80,7 +82,6 @@ public:
         }
 
         for (int num : deck) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             res[i] = num;

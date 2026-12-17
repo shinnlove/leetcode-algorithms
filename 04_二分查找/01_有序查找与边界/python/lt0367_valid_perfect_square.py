@@ -1,4 +1,8 @@
 # LeetCode 367 · 有效的完全平方数 / Valid Perfect Square · Easy
+# 配套笔记  ../LT_0367_二分查找_有效的完全平方数.md
+# 平方根判定改为要求完全相等。
+# 手算样例 1（参数列表 → 参考结果）  [16] → true
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #395
 # https://leetcode.cn/problems/valid-perfect-square/
 # 二分查找、数学、位运算
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def isPerfectSquare(self, num: int) -> bool:
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+        # 样例 1 中的一步  num=16 → l=4。
         l = bisect_left(range(1, num + 1), num, key=lambda x: x * x) + 1
         return l * l == num
 
@@ -34,6 +39,7 @@ class SolutionV1:
 class SolutionV2:
     def isPerfectSquare(self, num: int) -> bool:
         i = 1
+        # 边界自测  令 num 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while num > 0:
             num -= i
             i += 2
@@ -47,6 +53,7 @@ class SolutionV3:
     def isPerfectSquare(self, num: int) -> bool:
         r, mask = 0, 1 << 15
 
+        # 边界自测  令 mask 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while mask > 0:
             r |= mask
             if r > (num // r):

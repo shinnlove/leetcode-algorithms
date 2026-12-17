@@ -1,4 +1,7 @@
 # LeetCode 2594 · 修车的最少时间 / Minimum Time to Repair Cars · Medium
+# 配套笔记  ../LT_2594_二分查找_修车的最少时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,3,1],10] → 16
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #688
 # https://leetcode.cn/problems/minimum-time-to-repair-cars/
 # 二分查找
@@ -33,7 +36,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(mx * log(mn * c^2)) = O(mx * (logc + log(mn))), c = cars, mx = max(ranks), mn = min(ranks)，空间 O(mx)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-time-to-repair-cars.cpp
 # Time:  O(mx * log(mn * c^2)) = O(mx * (logc + log(mn))), c = cars, mx = max(ranks), mn = min(ranks)
@@ -56,10 +58,12 @@ class SolutionV2(object):
         cnt = collections.Counter(ranks)
         left, right = 1, min(cnt.keys())*cars**2
         while left <= right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = left+(right-left)//2
             if check(mid):
                 right = mid-1
             else:
+                # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid+1
         return left
 
@@ -75,7 +79,6 @@ import heapq
 
 
 # 解法 3 · 频数表, 堆, 模拟
-# 代码使用优先队列、散列表。与首解相比，省去二分定位。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(c * log(mx)), c = cars, mx = max(ranks)，空间 O(mx)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-time-to-repair-cars.cpp
 import collections
@@ -89,8 +92,8 @@ class SolutionV3(object):
         cnt = collections.Counter(ranks)
         min_heap = [(r*1**2, 1) for r in cnt.keys()]
         heapq.heapify(min_heap)
+        # 边界自测  令 cars 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while cars > 0:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             t, k = heapq.heappop(min_heap)
             r = t//k**2
             cars -= cnt[r]

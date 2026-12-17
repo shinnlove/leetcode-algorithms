@@ -1,4 +1,7 @@
 // LeetCode 1085 · 最小元素各数位之和 / Sum of Digits in the Minimum Number · Easy
+// 配套笔记  ../LT_1085_数学与数论_最小元素各数位之和.md
+// 手算样例 1（参数列表 → 参考结果）  [[34,23,1,24,75,33,54,8]] → 0
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1950
 // https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/
 // 模拟

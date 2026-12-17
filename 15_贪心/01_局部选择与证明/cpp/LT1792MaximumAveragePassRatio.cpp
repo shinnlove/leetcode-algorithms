@@ -1,4 +1,7 @@
 // LeetCode 1792 · 最大平均通过率 / Maximum Average Pass Ratio · Medium
+// 配套笔记  ../LT_1792_贪心_最大平均通过率.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,5],[2,2]],2] → 0.78333
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #595
 // https://leetcode.cn/problems/maximum-average-pass-ratio/
 // 优先队列（增量大根堆）
@@ -21,7 +24,6 @@ public:
             pq.push({x, a, b});
         }
         while (extraStudents--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [_, a, b] = pq.top();
             pq.pop();
             a++;
@@ -41,7 +43,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return total + float(get<1>(x)) / get<2>(x)` 给出了这一版最终取值的位置。
 // 时间 O(n + mlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-average-pass-ratio.cpp
 namespace method2 {
@@ -75,7 +76,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 C++/Java: O(／classes／ + ／extraStudents／ log ／classes／), Python: O((／classes／ + ／extraStudents／) log ／classes／)，空间 O(／classes／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1792.%20Maximum%20Average%20Pass%20Ratio
 namespace method3 {
@@ -92,7 +92,6 @@ class Solution {
     }
 
     for (int i = 0; i < extraStudents; ++i) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [_, pass, total] = maxHeap.top();
       maxHeap.pop();
       maxHeap.emplace(extraPassRatio(pass + 1, total + 1), pass + 1, total + 1);

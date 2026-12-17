@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1737 · 满足三条件之一需改变的最少字符数 / Change Minimum Characters to Satisfy One of Three Conditions · Medium
+ * 配套笔记  ../LT_1737_前后缀与差分_满足三条件之一需改变的最少字符数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aba","caa"] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1797
  * https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/
  * 计数 + 枚举
@@ -38,13 +41,16 @@ public class LT1737ChangeMinimumCharactersToSatisfyOneOfThreeConditions {
                 int[] cnt1 = new int[26];
                 int[] cnt2 = new int[26];
                 for (int i = 0; i < m; ++i) {
+                    // 1. cnt1 以 a.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[a.charAt(i) - 'a'];
                 }
                 for (int i = 0; i < n; ++i) {
+                    // 2. cnt2 以 b.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt2[b.charAt(i) - 'a'];
                 }
                 ans = m + n;
                 for (int i = 0; i < 26; ++i) {
+                    // 3. ans 是滚动维护的历史最小值。新候选 m + n - cnt1[i] - cnt2[i] 不能改进时保留原值。
                     ans = Math.min(ans, m + n - cnt1[i] - cnt2[i]);
                 }
                 f(cnt1, cnt2);
@@ -70,7 +76,6 @@ public class LT1737ChangeMinimumCharactersToSatisfyOneOfThreeConditions {
 
     /**
      * 解法 2 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return Math.min(min, l1 + l2 - max)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1737_change_minimum_characters_to_satisfy_one_of_three_conditions/Solution.java
      */
@@ -82,16 +87,20 @@ public class LT1737ChangeMinimumCharactersToSatisfyOneOfThreeConditions {
                 int l1 = s1.length();
                 int l2 = s2.length();
                 for (char i : s1.toCharArray()) {
+                    // 1. a 以 i - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     a[i - 'a']++;
                 }
                 for (char i : s2.toCharArray()) {
+                    // 2. b 以 i - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     b[i - 'a']++;
                 }
+                // 3. 给 min 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int min = Integer.MAX_VALUE;
                 int t1 = 0;
                 int t2 = 0;
                 int max = -1;
                 for (int i = 0; i < 25; i++) {
+                    // 4. 样例 1 中，观察本行执行后 t1 的变化（节选）  2 → 3 → 3 → 3。
                     t1 += a[i];
                     t2 += b[i];
                     min = Math.min(min, Math.min(t1 + l2 - t2, t2 + l1 - t1));

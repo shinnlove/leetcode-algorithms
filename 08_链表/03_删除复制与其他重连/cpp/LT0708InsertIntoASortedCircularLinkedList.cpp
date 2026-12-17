@@ -1,4 +1,8 @@
 // LeetCode 708 · 循环有序列表的插入 / Insert into a Sorted Circular Linked List · Medium
+// 配套笔记  ../LT_0708_链表_循环有序列表的插入.md
+// 循环链表插入边界：普通升序边可插入夹在两端的值；从最大到最小的断点可插入新最大或新最小。整圈未匹配时所有值可能相等，任选边插入即可。
+// 手算样例 1（参数列表 → 参考结果）  [[3,4,1],2] → [3,4,1,2]
+// 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 // 08_链表 / 03_删除复制与其他重连 · 全局 #669
 // https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/
 // 题解实现
@@ -37,6 +41,7 @@ public:
     Node* insert(Node* head, int insertVal) {
         Node* node = new Node(insertVal);
         if (!head) {
+            // 1. 把 node 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             node->next = node;
             return node;
         }
@@ -46,6 +51,7 @@ public:
             prev = curr;
             curr = curr->next;
         }
+        // 2. 把 prev 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         prev->next = node;
         node->next = curr;
         return head;

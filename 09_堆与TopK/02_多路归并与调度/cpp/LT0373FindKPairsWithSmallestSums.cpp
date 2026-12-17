@@ -1,4 +1,8 @@
 // LeetCode 373 · 查找和最小的 K 对数字 / Find K Pairs with Smallest Sums · Medium
+// 配套笔记  ../LT_0373_堆与TopK_查找和最小的_K_对数字.md
+// 两个有序数组的笛卡尔积，用堆懒扩展候选。
+// 手算样例 1（参数列表 → 参考结果）  [[1,7,11],[2,4,6],3] → [[1,2],[1,4],[1,6]]
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #198
 // https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/
 // 题解实现
@@ -25,7 +29,6 @@ public:
         for (int i = 0; i < min(k, m); i++)
             pq.emplace(i, 0);
         while (k-- && !pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [x, y] = pq.top();
             pq.pop();
             ans.emplace_back(initializer_list<int>{nums1[x], nums2[y]});

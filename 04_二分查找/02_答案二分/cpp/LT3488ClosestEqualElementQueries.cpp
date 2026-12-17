@@ -1,4 +1,7 @@
 // LeetCode 3488 · 距离最小相等元素查询 / Closest Equal Element Queries · Medium
+// 配套笔记  ../LT_3488_二分查找_距离最小相等元素查询.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,1,4,1,3,2],[0,3,5]] → [2,-1,3]
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1381
 // https://leetcode.cn/problems/closest-equal-element-queries/
 // 环形数组 + 哈希表、逐项迭代、二分查找
@@ -52,7 +55,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3488.%20Closest%20Equal%20Element%20Queries
 namespace method2 {

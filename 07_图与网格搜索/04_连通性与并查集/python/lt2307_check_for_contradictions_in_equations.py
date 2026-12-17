@@ -1,4 +1,7 @@
 # LeetCode 2307 · 检查方程中的矛盾之处 / Check for Contradictions in Equations · Hard
+# 配套笔记  ../LT_2307_图与网格搜索_检查方程中的矛盾之处.md
+# 手算样例 1（参数列表 → 参考结果）  [[["a","b"],["b","c"],["a","c"]],[3,0.5,1.5]] → false
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1904
 # https://leetcode.cn/problems/check-for-contradictions-in-equations/
 # 带权并查集
@@ -37,6 +40,7 @@ class SolutionV1:
             for s in e:
                 if s not in d:
                     d[s] = n
+                    # 样例 1 中的一步  n=0 → n=1。
                     n += 1
         p = list(range(n))
         w = [1.0] * n
@@ -56,7 +60,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(v, val / w) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n^3)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2307.%20Check%20for%20Contradictions%20in%20Equations
 class SolutionV2:
@@ -95,7 +99,6 @@ class SolutionV2:
     return False
 
 # 解法 3 · 并查集
-# 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(e + q)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-for-contradictions-in-equations.cpp
 # Time:  O(e + q)

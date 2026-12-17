@@ -1,4 +1,8 @@
 # LeetCode 216 · 组合总和 III / Combination Sum III · Medium
+# 配套笔记  ../LT_0216_回溯_组合总和_III.md
+# 限定 1..9 且恰好 K 个数。
+# 手算样例 1（参数列表 → 参考结果）  [3,7] → [[1,2,4]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #362
 # https://leetcode.cn/problems/combination-sum-iii/
 # 剪枝 + 回溯（两种方式）、二进制枚举
@@ -25,12 +29,15 @@ class SolutionV1:
         def dfs(i: int, s: int):
             if s == 0:
                 if len(t) == k:
+                    # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.append(t[:])
                 return
             if i > 9 or i > s or len(t) >= k:
                 return
+            # 2. 样例 1 中的一步  i=1, t=[] → t=[1]。
             t.append(i)
             dfs(i + 1, s - i)
+            # 3. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop()
             dfs(i + 1, s)
 
@@ -58,7 +65,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return` 给出了这一版最终取值的位置。
 # 时间 O(k * C(n, k))，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/combination-sum-iii.cpp
 # Time:  O(k * C(n, k))

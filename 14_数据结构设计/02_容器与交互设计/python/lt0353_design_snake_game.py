@@ -1,4 +1,6 @@
 # LeetCode 353 · 贪吃蛇 / Design Snake Game · Medium
+# 配套笔记  ../LT_0353_数据结构设计_贪吃蛇.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #970
 # https://leetcode.cn/problems/design-snake-game/
 # 双端队列模拟
@@ -69,7 +71,6 @@ SnakeGame = SnakeGameV1
 
 
 # 解法 2 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/353.%20Design%20Snake%20Game
 class SnakeGameV2:
@@ -103,6 +104,7 @@ class SnakeGameV2:
     # Update the head's position and check if it's out-of-bounds.
     if direction == "U":
       i -= 1
+      # 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if i < 0:
         return -1
     if direction == "L":

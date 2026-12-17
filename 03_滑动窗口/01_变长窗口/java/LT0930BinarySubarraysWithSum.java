@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 930 · 和相同的二元子数组 / Binary Subarrays With Sum · Medium
+ * 配套笔记  ../LT_0930_滑动窗口_和相同的二元子数组.md
+ * 二元数组可用窗口计数，也可前缀频次。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,1,0,1],2] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #394
  * https://leetcode.cn/problems/binary-subarrays-with-sum/
  * 数组或哈希表 + 前缀和、双指针、前缀和 + 哈希表
@@ -46,10 +50,13 @@ public class LT0930BinarySubarraysWithSum {
                 cnt[0] = 1;
                 int ans = 0, s = 0;
                 for (int v : nums) {
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                     if (s - goal >= 0) {
+                        // 2. 本轮对 ans 的贡献是 cnt[s - goal]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt[s - goal];
                     }
+                    // 3. cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s];
                 }
                 return ans;
@@ -70,6 +77,7 @@ public class LT0930BinarySubarraysWithSum {
                 int i1 = 0, i2 = 0, s1 = 0, s2 = 0, j = 0, ans = 0;
                 int n = nums.length;
                 while (j < n) {
+                    // 1. 样例 1 中，观察本行执行后 s1 的变化（节选）  1 → 1 → 2 → 2。
                     s1 += nums[j];
                     s2 += nums[j];
                     while (i1 <= j && s1 > goal) {
@@ -78,6 +86,7 @@ public class LT0930BinarySubarraysWithSum {
                     while (i2 <= j && s2 >= goal) {
                         s2 -= nums[i2++];
                     }
+                    // 2. 本轮对 ans 的贡献是 i2 - i1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += i2 - i1;
                     ++j;
                 }
@@ -101,6 +110,7 @@ public class LT0930BinarySubarraysWithSum {
 
                 for (int num : nums) {
                     prefixSum += num;
+                    // 查 count 时，键 prefixSum - goal 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     res += count.getOrDefault(prefixSum - goal, 0);
                     count.put(prefixSum, count.getOrDefault(prefixSum, 0) + 1);
                 }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1120 · 子树的最大平均值 / Maximum Average Subtree · Medium
+ * 配套笔记  ../LT_1120_二叉树与多叉树_子树的最大平均值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,6,1]] → 6.0
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1711
  * https://leetcode.cn/problems/maximum-average-subtree/
  * 递归、Postorder Traversal
@@ -51,13 +54,17 @@ public class LT1120MaximumAverageSubtree {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[2];
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 var l = dfs(root.left);
                 var r = dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 s 的变化（节选）  6 → 1 → 12。
                 int s = root.val + l[0] + r[0];
                 int n = 1 + l[1] + r[1];
+                // 4. ans 是滚动维护的历史最大值。新候选 s * 1.0 / n 不能改进时保留原值。
                 ans = Math.max(ans, s * 1.0 / n);
                 return new int[] {s, n};
             }
@@ -95,6 +102,7 @@ public class LT1120MaximumAverageSubtree {
             }
 
             State maxAverage(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new State(0, 0, 0);
                 }
@@ -105,6 +113,7 @@ public class LT1120MaximumAverageSubtree {
 
                 // now find nodeCount, valueSum and maxAverage for current node `root`
                 int nodeCount = left.nodeCount + right.nodeCount + 1;
+                // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  6 → 1 → 12。
                 int sum = left.valueSum + right.valueSum + root.val;
                 double maxAverage = Math.max(
                         (1.0 * (sum)) / nodeCount, // average for current node

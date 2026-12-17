@@ -1,4 +1,7 @@
 // LeetCode 632 · 最小区间 / Smallest Range Covering Elements from K Lists · Hard
+// 配套笔记  ../LT_0632_堆与TopK_最小区间.md
+// 手算样例 1（参数列表 → 参考结果）  [[[4,10,15,24,26],[0,9,12,20],[5,18,22,30]]] → [20,24]
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #581
 // https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/
 // 排序 + 滑动窗口、堆
@@ -24,7 +27,7 @@ public:
                 t[j++] = {v, i};
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(t.begin(), t.end());
         int j = 0;
         unordered_map<int, int> cnt;
@@ -32,6 +35,7 @@ public:
         for (int i = 0; i < n; ++i) {
             int b = t[i].first;
             int v = t[i].second;
+            // 2. cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[v];
             while (cnt.size() == k) {
                 int a = t[j].first;
@@ -53,7 +57,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n^2log k), 其中 n = ／nums／，空间 O(k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/632.%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists
 namespace method2 {
@@ -68,12 +71,14 @@ class Solution {
   vector<int> smallestRange(vector<vector<int>>& nums) {
     auto compare = [&](const T& a, const T& b) { return a.num > b.num; };
     priority_queue<T, vector<T>, decltype(compare)> minHeap(compare);
+    // 1. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int mn = INT_MAX;
     int mx = INT_MIN;
 
     for (int i = 0; i < nums.size(); ++i) {
       const int num = nums[i][0];
       minHeap.emplace(i, 0, num);
+      // 2. mn 是滚动维护的历史最小值。新候选 num 不能改进时保留原值。
       mn = min(mn, num);
       mx = max(mx, num);
     }
@@ -82,11 +87,11 @@ class Solution {
     int maxRange = mx;
 
     while (minHeap.size() == nums.size()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [i, j, _] = minHeap.top();
       minHeap.pop();
       if (j + 1 < nums[i].size()) {
         minHeap.emplace(i, j + 1, nums[i][j + 1]);
+        // 3. mx 是滚动维护的历史最大值。新候选 nums[i][j + 1] 不能改进时保留原值。
         mx = max(mx, nums[i][j + 1]);
         mn = minHeap.top().num;
         if (mx - mn < maxRange - minRange) {

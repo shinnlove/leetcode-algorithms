@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1928 · 规定时间内到达终点的最小花费 / Minimum Cost to Reach Destination in Time · Hard
+ * 配套笔记  ../LT_1928_图与网格搜索_规定时间内到达终点的最小花费.md
+ * 手算样例 1（参数列表 → 参考结果）  [30,[[0,1,10],[1,2,10],[2,5,10],[0,3,1],[3,4,10],[4,5,15]],[5,1,2,20,20,3]] → 11
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #891
  * https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/
  * 动态规划、堆
@@ -50,19 +53,21 @@ public class LT1928MinimumCostToReachDestinationInTime {
                 for (int[] g : f) {
                     Arrays.fill(g, inf);
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 f[0][0] = passingFees[0];
                 for (int i = 1; i <= m; ++i) {
                     for (int[] e : edges) {
                         int x = e[0], y = e[1], t = e[2];
                         if (t <= i) {
+                            // 1. 写入 f[i][x] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][x] = Math.min(f[i][x], f[i - t][y] + passingFees[x]);
                             f[i][y] = Math.min(f[i][y], f[i - t][x] + passingFees[y]);
                         }
                     }
                 }
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = inf;
                 for (int i = 0; i <= m; ++i) {
+                    // 3. ans 是滚动维护的历史最小值。新候选 f[i][n - 1] 不能改进时保留原值。
                     ans = Math.min(ans, f[i][n - 1]);
                 }
                 return ans == inf ? -1 : ans;
@@ -72,7 +77,6 @@ public class LT1928MinimumCostToReachDestinationInTime {
 
     /**
      * 解法 2 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1928.%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time
      */
@@ -110,7 +114,6 @@ public class LT1928MinimumCostToReachDestinationInTime {
             while (!minHeap.isEmpty()) {
               final int currCost = minHeap.peek()[0];
               final int d = minHeap.peek()[1];
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int u = minHeap.poll()[2];
               if (u == dst)
                 return cost[dst];
@@ -141,7 +144,6 @@ public class LT1928MinimumCostToReachDestinationInTime {
 
     /**
      * 解法 3 · 优先队列、哈希表、队列
-     * 代码使用优先队列、散列表、递归调用。与首解相比，省去二维状态表、位集合。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1901_2000/s1928_minimum_cost_to_reach_destination_in_time/Solution.java
      */
@@ -159,7 +161,6 @@ public class LT1928MinimumCostToReachDestinationInTime {
                 }
                 pq.offer(new Tuple(0, passingFees[0], 0));
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     final Tuple curr = pq.poll();
                     if (curr.time <= maxTime && curr.time < minTime[curr.node]) {
                         minTime[curr.node] = curr.time;
@@ -182,6 +183,7 @@ public class LT1928MinimumCostToReachDestinationInTime {
                 private final Map<Integer, List<Edge>> edges = new HashMap<>();
 
                 private void addEdge(final int src, final int dst, final int weight) {
+                    // 只有第一次遇到键 src 才创建并写入 edges，后续操作都复用同一份值。
                     this.edges.computeIfAbsent(src, k -> new ArrayList<>()).add(new Edge(dst, weight));
                     this.edges.computeIfAbsent(dst, k -> new ArrayList<>()).add(new Edge(src, weight));
                 }

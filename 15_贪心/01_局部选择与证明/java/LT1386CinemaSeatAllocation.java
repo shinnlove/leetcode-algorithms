@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1386 · 安排电影院座位 / Cinema Seat Allocation · Medium
+ * 配套笔记  ../LT_1386_贪心_安排电影院座位.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]]] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #705
  * https://leetcode.cn/problems/cinema-seat-allocation/
  * 哈希表 + 状态压缩
@@ -60,7 +63,6 @@ public class LT1386CinemaSeatAllocation {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1386_cinema_seat_allocation/Solution.java
      */
@@ -69,6 +71,7 @@ public class LT1386CinemaSeatAllocation {
             public int maxNumberOfFamilies(int n, int[][] reservedSeats) {
                 Map<Integer, int[]> occupiedFamilySeats = new HashMap<>();
                 for (int[] reservedSeat : reservedSeats) {
+                    // 样例 1 中，观察本行执行后 row 的变化（节选）  1 → 1 → 1 → 2。
                     int row = reservedSeat[0];
                     int col = reservedSeat[1];
                     if (col == 1 || col == 10) {
@@ -122,7 +125,6 @@ public class LT1386CinemaSeatAllocation {
 
     /**
      * 解法 3 · 哈希表、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1386.java
      */
@@ -132,6 +134,7 @@ public class LT1386CinemaSeatAllocation {
             Map<Integer, Set<Integer>> map = new HashMap<>();
             for (int[] seat : reservedSeats) {
                 if (!map.containsKey(seat[0])) {
+                    // 1. 样例 1 中，观察本行执行后 map 的变化（节选）  {1:[]} → {1:[2,3,8],2:[]} → {1:[2,3,8],2:[6],3:[]}。
                     map.put(seat[0], new HashSet<>());
                 }
                 map.get(seat[0]).add(seat[1]);
@@ -150,6 +153,7 @@ public class LT1386CinemaSeatAllocation {
                         && !reservedOnes.contains(7)
                         && !reservedOnes.contains(8)
                         && !reservedOnes.contains(9)) {
+                    // 2. 本轮对 count 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 2;
                 } else if (!reservedOnes.contains(4)
                         && !reservedOnes.contains(5)

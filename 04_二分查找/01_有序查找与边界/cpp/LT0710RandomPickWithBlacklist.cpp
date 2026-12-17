@@ -1,4 +1,6 @@
 // LeetCode 710 · 黑名单中的随机数 / Random Pick with Blacklist · Hard
+// 配套笔记  ../LT_0710_二分查找_黑名单中的随机数.md
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1975
 // https://leetcode.cn/problems/random-pick-with-blacklist/
 // 哈希表、逐项迭代
@@ -22,6 +24,7 @@ public:
         int i = k;
         unordered_set<int> black(blacklist.begin(), blacklist.end());
         for (int& b : blacklist) {
+            // 边界自测  令 b 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (b < k) {
                 while (black.count(i)) ++i;
                 d[b] = i++;
@@ -43,7 +46,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 Constructor pick(): O(／blacklist／)，空间 O(／blacklist／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/710.%20Random%20Pick%20with%20Blacklist
 namespace method2 {
@@ -56,6 +58,7 @@ class Solution {
     int maxAvailable = n - 1;
 
     for (const int b : blacklist)
+      // 边界自测  令 b 恰好等于 validRange，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (b < validRange) {
         // Find the slot that haven't been used.
         while (map.contains(maxAvailable))
@@ -77,7 +80,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 ctor: O(blogb)，空间 O(b)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/random-pick-with-blacklist.cpp
 namespace method3 {
@@ -87,14 +89,16 @@ public:
         n_(N - blacklist.size()),
         blacklist_(blacklist) {
 		
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 blacklist_ 有序，后面的二分才能根据中点判断整侧元素。
         sort(blacklist_.begin(), blacklist_.end());
     }
 
     int pick() {
         int index = rand() % n_;
+        // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int left = 0, right = blacklist_.size() - 1;
         while (left <= right) {
+            // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             auto mid = left + (right - left) / 2;
             if (index + mid < blacklist_[mid]) {
                 right = mid - 1;

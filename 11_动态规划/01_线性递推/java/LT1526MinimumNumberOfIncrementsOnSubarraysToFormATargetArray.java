@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1526 · 形成目标数组的子数组最少增加次数 / Minimum Number of Increments on Subarrays to Form a Target Array · Hard
+ * 配套笔记  ../LT_1526_动态规划_形成目标数组的子数组最少增加次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,1]] → 3
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1010
  * https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/
  * 动态规划、线段树
@@ -41,6 +44,7 @@ public class LT1526MinimumNumberOfIncrementsOnSubarraysToFormATargetArray {
                 int f = target[0];
                 for (int i = 1; i < target.length; ++i) {
                     if (target[i] > target[i - 1]) {
+                        // 样例 1 中，观察本行执行后 f 的变化（节选）  2 → 3。
                         f += target[i] - target[i - 1];
                     }
                 }
@@ -60,6 +64,7 @@ public class LT1526MinimumNumberOfIncrementsOnSubarraysToFormATargetArray {
             int[] A;
             int[] tree;
             int n;
+            // 1. 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             final int INF = Integer.MAX_VALUE;
 
             SegmentTree(int[] arr) {
@@ -93,6 +98,7 @@ public class LT1526MinimumNumberOfIncrementsOnSubarraysToFormATargetArray {
             int _query(int node, int l, int h, int ql, int qh) {
                 if (ql > h || qh < l) return -1;
                 if (ql <= l && h <= qh) return tree[node];
+                // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 5 → 4 → 3。
                 int mid = (l + h) >> 1;
                 int left = _query(node << 1, l, mid, ql, qh);
                 int right = _query((node << 1) | 1, mid + 1, h, ql, qh);
@@ -135,6 +141,7 @@ public class LT1526MinimumNumberOfIncrementsOnSubarraysToFormATargetArray {
             private int rec(int[] target, int l, int r, int h) {
                 if (l > r) return 0;
 
+                // 样例 1 中，观察本行执行后 minIdx 的变化（节选）  0 → 1 → 1 → 2。
                 int minIdx = l;
                 for (int i = l + 1; i <= r; i++) {
                     if (target[i] < target[minIdx]) {

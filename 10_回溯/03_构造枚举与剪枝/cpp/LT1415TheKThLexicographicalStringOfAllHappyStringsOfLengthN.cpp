@@ -1,4 +1,7 @@
 // LeetCode 1415 · 长度为 n 的开心字符串中字典序第 k 小的字符串 / The k-th Lexicographical String of All Happy Strings of Length n · Medium
+// 配套笔记  ../LT_1415_回溯_长度为_n_的开心字符串中字典序第_k_小的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  [1,3] → "c"
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #731
 // https://leetcode.cn/problems/the-k-th-lexicographical-string-of-all-happy-strings-of-length-n/
 // DFS、数学、BFS
@@ -22,6 +25,7 @@ public:
                 ans.emplace_back(s);
                 return;
             }
+            // 边界自测  令 ans.size() 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (ans.size() >= k) {
                 return;
             }
@@ -58,6 +62,7 @@ public:
                 if (!ans.empty() && ans.back() == c) {
                     continue;
                 }
+                // 边界自测  令 k 恰好等于 remain，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (k <= remain) {
                     ans.push_back(c);
                     break;
@@ -71,7 +76,6 @@ public:
 }
 
 // 解法 3 · BFS
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(3^n)，空间 O(3^n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1415.%20The%20k-th%20Lexicographical%20String%20of%20All%20Happy%20Strings%20of%20Length%20n
 namespace method3 {
@@ -82,7 +86,6 @@ class Solution {
         {'a', "bc"}, {'b', "ac"}, {'c', "ab"}};
     queue<string> q{{{"a", "b", "c"}}};
 
-    // 从队首取出待扩展状态；新发现的状态从队尾加入。
     while (q.front().length() != n) {
       const string u = q.front();
       q.pop();
@@ -90,6 +93,7 @@ class Solution {
         q.push(u + nextLetter);
     }
 
+    // 边界自测  令 q.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (q.size() < k)
       return "";
 

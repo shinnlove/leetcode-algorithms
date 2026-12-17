@@ -1,4 +1,7 @@
 // LeetCode 1559 · 二维网格图中探测环 / Detect Cycles in 2D Grid · Medium
+// 配套笔记  ../LT_1559_图与网格搜索_二维网格图中探测环.md
+// 手算样例 1（参数列表 → 参考结果）  [[["a","a","a","a"],["a","b","b","a"],["a","b","b","a"],["a","a","a","a"]]] → true
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #884
 // https://leetcode.cn/problems/detect-cycles-in-2d-grid/
 // BFS、DFS、并查集
@@ -17,6 +20,7 @@ public:
     bool containsCycle(vector<vector<char>>& grid) {
         int m = grid.size(), n = grid[0].size();
         vector<vector<bool>> vis(m, vector<bool>(n));
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const vector<int> dirs = {-1, 0, 1, 0, -1};
 
         for (int i = 0; i < m; ++i) {
@@ -24,10 +28,10 @@ public:
                 if (!vis[i][j]) {
                     queue<array<int, 4>> q;
                     q.push({i, j, -1, -1});
+                    // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = true;
 
                     while (!q.empty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         auto p = q.front();
                         q.pop();
                         int x = p[0], y = p[1], px = p[2], py = p[3];
@@ -42,6 +46,7 @@ public:
                                     return true;
                                 }
                                 q.push({nx, ny, x, y});
+                                // 3. 记录已访问的位置 nx, ny。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[nx][ny] = true;
                             }
                         }
@@ -64,8 +69,10 @@ public:
     bool containsCycle(vector<vector<char>>& grid) {
         int m = grid.size(), n = grid[0].size();
         vector<vector<bool>> vis(m, vector<bool>(n));
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const vector<int> dirs = {-1, 0, 1, 0, -1};
         auto dfs = [&](this auto&& dfs, int x, int y, int px, int py) -> bool {
+            // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
             vis[x][y] = true;
             for (int k = 0; k < 4; ++k) {
                 int nx = x + dirs[k], ny = y + dirs[k + 1];
@@ -93,7 +100,6 @@ public:
 }
 
 // 解法 3 · 并查集
-// 先把关系映射到代表元，再对代表元做合并或比较。
 // 时间 O(m * n * α(n)) ~= O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/detect-cycles-in-2d-grid.cpp
 namespace method3 {

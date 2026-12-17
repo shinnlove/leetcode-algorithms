@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 148 · 排序链表 / Sort List · Medium
+ * 配套笔记  ../LT_0148_链表_排序链表.md
+ * 链表归并排序，重点是切断与合并。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,1,3]] → [1,2,3,4]
+ * 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
  * 08_链表 / 02_合并与排序 · 全局 #68
  * https://leetcode.cn/problems/sort-list/
  * 自底向上按步长归并、自顶向下切半归并、转存数组排序后回写链表
@@ -36,6 +40,7 @@ public class LT0148SortList {
          */
         public static class Solution {
             public ListNode sortList(ListNode head) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null || head.next == null) {
                     return head;
                 }
@@ -43,10 +48,12 @@ public class LT0148SortList {
                 int length = 0;
                 ListNode cur = head;
                 while (cur != null) {
+                    // 2. 样例 1 中，观察本行执行后 length 的变化（节选）  1 → 2 → 3 → 4。
                     length++;
                     cur = cur.next;
                 }
 
+                // 3. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy = new ListNode(0);
                 dummy.next = head;
                 int step = 1;
@@ -58,6 +65,7 @@ public class LT0148SortList {
                         ListNode right = split(left, step);
                         curr = split(right, step);
                         ListNode merged = merge(left, right);
+                        // 4. 把 prev 的后继改为 merged。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         prev.next = merged;
                         while (prev.next != null) {
                             prev = prev.next;
@@ -119,13 +127,16 @@ public class LT0148SortList {
          */
         public static class Solution {
             public ListNode sortList(ListNode head) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null || head.next == null) {
                     return head;
                 }
 
+                // 2. 样例 1 中，观察本行执行后 left 的变化（节选）  链节点(4) → 链节点(4) → 链节点(1)。
                 ListNode left = head;
                 ListNode right = getMid(head);
                 ListNode temp = right.next;
+                // 3. 把 right 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 right.next = null;
                 right = temp;
 
@@ -138,6 +149,7 @@ public class LT0148SortList {
                 ListNode slow = head, fast = head.next;
                 while (fast != null && fast.next != null) {
                     slow = slow.next;
+                    // 4. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
                     fast = fast.next.next;
                 }
                 return slow;
@@ -189,17 +201,18 @@ public class LT0148SortList {
          */
         public static class Solution {
             public ListNode sortList(ListNode head) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null) return null;
 
                 List<Integer> arr = new ArrayList<>();
                 ListNode cur = head;
 
                 while (cur != null) {
+                    // 2. 样例 1 中，观察本行执行后 arr 的变化（节选）  [4] → [4,2] → [4,2,1] → [4,2,1,3]。
                     arr.add(cur.val);
                     cur = cur.next;
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(arr);
                 cur = head;
                 for (int val : arr) {

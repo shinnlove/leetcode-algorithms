@@ -1,4 +1,7 @@
 # LeetCode 663 · 均匀树划分 / Equal Tree Partition · Medium
+# 配套笔记  ../LT_0663_二叉树与多叉树_均匀树划分.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,10,10,null,null,2,3]] → true
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1708
 # https://leetcode.cn/problems/equal-tree-partition/
 # 题解实现、DFS、哈希集合
@@ -30,9 +33,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def checkEqualTree(self, root: TreeNode) -> bool:
         def sum(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
             l, r = sum(root.left), sum(root.right)
+            # 2. 样例 1 中的一步  l=0, r=0, root.val=2 → seen=[10,2]。
             seen.append(l + r + root.val)
             return seen[-1]
 
@@ -44,7 +49,7 @@ class SolutionV1:
         return s // 2 in seen
 
 # 解法 2 · DFS、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(root: TreeNode | None) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/663.%20Equal%20Tree%20Partition
 class SolutionV2:
@@ -58,6 +63,7 @@ class SolutionV2:
       if not root:
         return 0
 
+      # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
       summ = root.val + dfs(root.left) + dfs(root.right)
       seen.add(summ)
       return summ
@@ -70,7 +76,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数
-# 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，辅助 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/equal-tree-partition.cpp
 # Time:  O(n)

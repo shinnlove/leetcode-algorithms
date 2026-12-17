@@ -1,4 +1,7 @@
 // LeetCode 1080 · 根到叶路径上的不足节点 / Insufficient Nodes in Root to Leaf Paths · Medium
+// 配套笔记  ../LT_1080_二叉树与多叉树_根到叶路径上的不足节点.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,-99,-99,7,8,9,-99,-99,12,13,-99,14],1] → [1,2,3,4,null,null,7,8,9,null,14]
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1273
 // https://leetcode.cn/problems/insufficient-nodes-in-root-to-leaf-paths/
 // 递归

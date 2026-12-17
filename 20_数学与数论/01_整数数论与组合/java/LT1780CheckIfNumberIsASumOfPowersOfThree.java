@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1780 · 判断一个数字是否可以表示成三的幂的和 / Check if Number is a Sum of Powers of Three · Medium
+ * 配套笔记  ../LT_1780_数学与数论_判断一个数字是否可以表示成三的幂的和.md
+ * 手算样例 1（参数列表 → 参考结果）  [12] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1331
  * https://leetcode.cn/problems/check-if-number-is-a-sum-of-powers-of-three/
  * 数学分析
@@ -32,6 +35,7 @@ public class LT1780CheckIfNumberIsASumOfPowersOfThree {
     public static class Method1 {
         public static class Solution {
             public boolean checkPowersOfThree(int n) {
+                // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     if (n % 3 > 1) {
                         return false;

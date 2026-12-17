@@ -1,4 +1,7 @@
 # LeetCode 3134 · 找出唯一性数组的中位数 / Find the Median of the Uniqueness Array · Hard
+# 配套笔记  ../LT_3134_二分查找_找出唯一性数组的中位数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 1
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1908
 # https://leetcode.cn/problems/find-the-median-of-the-uniqueness-array/
 # 二分查找 + 双指针、提示 1：二分答案
@@ -40,6 +43,7 @@ class SolutionV1:
             return False
 
         n = len(nums)
+        # 样例 1 中的一步  n=3 → m=6。
         m = (1 + n) * n // 2
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         return bisect_left(range(n), True, key=check)
@@ -65,6 +69,7 @@ class SolutionV2:
                         del freq[out]
                     l += 1
                 cnt += r - l + 1  # 右端点固定为 r 时，有 r-l+1 个合法左端点
+                # 边界自测  令 cnt 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if cnt >= k:
                     return True
             return False
@@ -77,7 +82,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找, 双指针, 滑动窗口
-# 代码使用哈希集合、递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-median-of-the-uniqueness-array.cpp
 # Time:  O(nlogn)
@@ -95,10 +99,12 @@ class SolutionV3(object):
         """
         def binary_search(left, right, check):
             while left <= right:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = left + (right-left)//2
                 if check(mid):
                     right = mid-1
                 else:
+                    # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid+1
             return left
 

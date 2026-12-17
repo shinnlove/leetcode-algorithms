@@ -1,4 +1,7 @@
 # LeetCode 3090 · 每个字符最多出现两次的最长子字符串 / Maximum Length Substring With Two Occurrences · Easy
+# 配套笔记  ../LT_3090_滑动窗口_每个字符最多出现两次的最长子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["bcbbbcba"] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #577
 # https://leetcode.cn/problems/maximum-length-substring-with-two-occurrences/
 # 双指针、哈希计数
@@ -26,15 +29,17 @@ class SolutionV1:
         ans = l = 0
         cnt = defaultdict(int)
         for r, c in enumerate(s):
+            # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c] += 1
             while cnt[c] > 2:
+                # 2. cnt 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[l]] -= 1
                 l += 1
+            # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans = max(ans, r - l + 1)
         return ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3090.%20Maximum%20Length%20Substring%20With%20Two%20Occurrences
 class SolutionV2:
@@ -44,10 +49,13 @@ class SolutionV2:
 
     l = 0
     for r, c in enumerate(s):
+      # 1. count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       count[c] += 1
       while count[c] > 2:
+        # 2. count 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         count[s[l]] -= 1
         l += 1
+      # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1)
 
     return ans
@@ -57,7 +65,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 频数表, 滑动窗口, 双指针
-# 代码使用字符编码表。与首解相比，省去散列表。 完整实现位于本题的 Python 文件。返回处 `return right-left+1` 给出了这一版最终取值的位置。
 # 时间 O(n + 26)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-length-substring-with-two-occurrences.cpp
 # Time:  O(n + 26)
@@ -77,12 +84,15 @@ class SolutionV3(object):
         for right, x in enumerate(s):
             if cnt[ord(x)-ord('a')] == COUNT:
                 invalid_cnt += 1
+            # 1. cnt 以 ord(x)-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(x)-ord('a')] += 1
             if invalid_cnt:
+                # 2. cnt 以 ord(s[left])-ord('a') 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[ord(s[left])-ord('a')] -= 1
                 if cnt[ord(s[left])-ord('a')] == COUNT:
                     invalid_cnt -= 1
                 left += 1
+        # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         return right-left+1
 
 

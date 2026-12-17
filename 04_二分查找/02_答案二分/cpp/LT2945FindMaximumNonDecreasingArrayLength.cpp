@@ -1,4 +1,7 @@
 // LeetCode 2945 · 找到最大非递减数组的长度 / Find Maximum Non-decreasing Array Length · Hard
+// 配套笔记  ../LT_2945_二分查找_找到最大非递减数组的长度.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,2]] → 1
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1126
 // https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/
 // 题解实现
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 动态规划, 贪心, 前缀和, 单调栈, 双指针
-// 完整实现位于本题的 C++ 文件。返回处 `return dp` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-maximum-non-decreasing-array-length.cpp
 namespace method2 {
@@ -59,6 +61,7 @@ public:
                 stk.pop_back();
             }
             stk.push_back({last + prefix, prefix, dp});
+            // left 是滚动维护的历史最小值。新候选 static_cast<int>(size(stk) - 1) 不能改进时保留原值。
             left = min(left, static_cast<int>(size(stk) - 1));
         }
         return dp;
@@ -67,7 +70,6 @@ public:
 }
 
 // 解法 3 · 动态规划, 贪心, 前缀和, 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-maximum-non-decreasing-array-length.cpp
 namespace method3 {
@@ -79,10 +81,10 @@ public:
             prefix[i + 1] = prefix[i] + nums[i];
         }
         vector<int64_t> dp(size(nums) + 1, numeric_limits<int>::max());
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 0;
         vector<int> prev(size(nums) + 1, -1);
         for (int right = 0, left = -1; right < size(nums); ++right) {
+            // left 是滚动维护的历史最大值。新候选 prev[right] 不能改进时保留原值。
             left = max(left, prev[right]);
             dp[right + 1] = dp[left + 1] + 1;
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。

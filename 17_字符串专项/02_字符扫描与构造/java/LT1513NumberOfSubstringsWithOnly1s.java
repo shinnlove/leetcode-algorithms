@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1513 · 仅含 1 的子串数 / Number of Substrings With Only 1s · Medium
+ * 配套笔记  ../LT_1513_字符串专项_仅含_1_的子串数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["0110111"] → 9
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1592
  * https://leetcode.cn/problems/number-of-substrings-with-only-1s/
  * 遍历计数
@@ -38,6 +41,7 @@ public class LT1513NumberOfSubstringsWithOnly1s {
                     if (s.charAt(i) == '0') {
                         cur = 0;
                     } else {
+                        // 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 2 → 1 → 2。
                         cur++;
                         ans = (ans + cur) % mod;
                     }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 489 · 扫地机器人 / Robot Room Cleaner · Hard
+ * 配套笔记  ../LT_0489_回溯_扫地机器人.md
+ * 地图不可见，DFS 返回时要恢复机器人位置与朝向。
+ * 手算样例 2（参数列表 → 参考结果）  [[[1]],0,0] → {"unparsed":"Robot cleaned all rooms."}
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #486
  * https://leetcode.cn/problems/robot-room-cleaner/
  * DFS
@@ -45,6 +49,7 @@ public class LT0489RobotRoomCleaner {
          */
 
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private int[] dirs = {-1, 0, 1, 0, -1};
             private Set<List<Integer>> vis = new HashSet<>();
             private Robot robot;
@@ -59,6 +64,7 @@ public class LT0489RobotRoomCleaner {
                 robot.clean();
                 vis.add(Arrays.asList(i, j));
                 for (int k = 0; k < 4; ++k) {
+                    // 2. 样例 1 中，观察本行执行后 nd 的变化（节选）  0 → 0 → 1 → 1。
                     int nd = (d + k) % 4;
                     int x = i + dirs[nd], y = j + dirs[nd + 1];
                     if (!vis.contains(Arrays.asList(x, y)) && robot.move()) {

@@ -1,4 +1,8 @@
 // LeetCode 159 · 至多包含两个不同字符的最长子串 / Longest Substring with At Most Two Distinct Characters · Medium
+// 配套笔记  ../LT_0159_滑动窗口_至多包含两个不同字符的最长子串.md
+// 把水果改成字符，仍是至多两种。
+// 手算样例 1（参数列表 → 参考结果）  ["eceba"] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #450
 // https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/
 // 哈希表 + 滑动窗口、枚举所有候选、逐项迭代
@@ -20,14 +24,17 @@ public:
         int n = s.size();
         int ans = 0;
         for (int i = 0, j = 0; i < n; ++i) {
+            // 1. cnt 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s[i]]++;
             while (cnt.size() > 2) {
+                // 2. cnt 以 s[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[j]]--;
                 if (cnt[s[j]] == 0) {
                     cnt.erase(s[j]);
                 }
                 ++j;
             }
+            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1);
         }
         return ans;
@@ -55,6 +62,7 @@ public:
                 }
                 curLen++;
             }
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, curLen);
         }
         return res;
@@ -63,7 +71,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(128) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/159.%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters
 namespace method3 {
@@ -80,6 +87,7 @@ class Solution {
       while (distinct == 3)
         if (--count[s[l++]] == 0)
           --distinct;
+      // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1);
     }
 

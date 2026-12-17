@@ -1,4 +1,7 @@
 # LeetCode 501 · 二叉搜索树中的众数 / Find Mode in Binary Search Tree · Easy
+# 配套笔记  ../LT_0501_二叉树与多叉树_二叉搜索树中的众数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,2,2]] → [2]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #582
 # https://leetcode.cn/problems/find-mode-in-binary-search-tree/
 # 题解实现、显式栈中序遍历、逐项迭代
@@ -30,17 +33,21 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMode(self, root: TreeNode) -> list[int]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             nonlocal mx, prev, ans, cnt
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             cnt = cnt + 1 if prev == root.val else 1
             if cnt > mx:
+                # 3. 样例 1 中的一步  root.val=1, root=节点(1) → ans=[1]。
                 ans = [root.val]
                 mx = cnt
             elif cnt == mx:
                 ans.append(root.val)
             prev = root.val
+            # 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
 
         prev = None
@@ -67,6 +74,7 @@ class SolutionV2:
         stk = [(root, 0)]
         while stk:
             node, state = stk.pop()
+            # 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:
@@ -84,7 +92,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return self.ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(log n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/501.%20Find%20Mode%20in%20Binary%20Search%20Tree
 class SolutionV3:

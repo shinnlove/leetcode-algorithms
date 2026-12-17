@@ -1,4 +1,7 @@
 // LeetCode 2206 · 将数组划分成相等数对 / Divide Array Into Equal Pairs · Easy
+// 配套笔记  ../LT_2206_数组与哈希_将数组划分成相等数对.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,3,2,2,2]] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1637
 // https://leetcode.cn/problems/divide-array-into-equal-pairs/
 // 计数、排序、哈希表
@@ -17,6 +20,7 @@ public:
     bool divideArray(vector<int>& nums) {
         int cnt[510]{};
         for (int x : nums) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         for (int i = 1; i <= 500; ++i) {
@@ -38,7 +42,7 @@ class Solution {
 public:
     bool divideArray(vector<int>& nums) {
         int N = nums.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
 
         int i = 0;
@@ -70,6 +74,7 @@ public:
     bool divideArray(vector<int>& nums) {
         unordered_map<int, int> count;
         for (int num : nums) {
+            // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 

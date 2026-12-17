@@ -1,4 +1,7 @@
 # LeetCode 560 · 和为 K 的子数组 / Subarray Sum Equals K · Medium
+# 配套笔记  ../LT_0560_前后缀与差分_和为_K_的子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,1],2] → 2
+# 自测  子数组非空且可含负数。前缀和若多次出现，每个出现位置都可能提供一个有效起点。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #46
 # https://leetcode.cn/problems/subarray-sum-equals-k/
 # 哈希表 + 前缀和、哈希表、枚举所有候选
@@ -26,8 +29,10 @@ class SolutionV1:
         cnt = Counter({0: 1})
         ans = s = 0
         for x in nums:
+            # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             ans += cnt[s - k]
+            # 2. cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s] += 1
         return ans
 
@@ -59,8 +64,10 @@ class SolutionV3:
         for i in range(len(nums)):
             sum = 0
             for j in range(i, len(nums)):
+                # 1. 本轮对 sum 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += nums[j]
                 if sum == k:
+                    # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
         return res
 

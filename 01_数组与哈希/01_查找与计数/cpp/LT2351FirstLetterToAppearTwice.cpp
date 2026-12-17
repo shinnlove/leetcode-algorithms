@@ -1,4 +1,7 @@
 // LeetCode 2351 · 第一个出现两次的字母 / First Letter to Appear Twice · Easy
+// 配套笔记  ../LT_2351_数组与哈希_第一个出现两次的字母.md
+// 手算样例 1（参数列表 → 参考结果）  ["abccbaacz"] → "c"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1818
 // https://leetcode.cn/problems/first-letter-to-appear-twice/
 // 数组或哈希表、位运算、逐项迭代
@@ -45,7 +48,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return c` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2351.%20First%20Letter%20to%20Appear%20Twice
 namespace method3 {

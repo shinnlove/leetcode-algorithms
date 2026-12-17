@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3032 · 统计各位数字都不同的数字个数 II / Count Numbers With Unique Digits II · Easy
+ * 配套笔记  ../LT_3032_动态规划_统计各位数字都不同的数字个数_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,20] → 19
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #1596
  * https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/
  * 状态压缩 + 数位 DP、枚举
@@ -55,14 +58,17 @@ public class LT3032CountNumbersWithUniqueDigitsIi {
                     return mask > 0 ? 1 : 0;
                 }
                 if (!limit && f[pos][mask] != null) {
+                    // 1. 需要交出的状态是 f[pos][mask]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[pos][mask];
                 }
+                // 2. 样例 1 中，观察本行执行后 up 的变化（节选）  0 → 2 → 9 → 9。
                 int up = limit ? num.charAt(pos) - '0' : 9;
                 int ans = 0;
                 for (int i = 0; i <= up; ++i) {
                     if ((mask >> i & 1) == 1) {
                         continue;
                     }
+                    // 3. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     int nxt = mask == 0 && i == 0 ? 0 : mask | 1 << i;
                     ans += dfs(pos + 1, nxt, limit && i == up);
                 }
@@ -94,6 +100,7 @@ public class LT3032CountNumbersWithUniqueDigitsIi {
             private boolean isValid(int n) {
                 boolean[] present = new boolean[10];
                 Arrays.fill(present, false);
+                // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     int dig = n % 10;
                     if (present[dig]) {
@@ -110,7 +117,6 @@ public class LT3032CountNumbersWithUniqueDigitsIi {
 
     /**
      * 解法 3 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3032.java
      */
@@ -120,6 +126,7 @@ public class LT3032CountNumbersWithUniqueDigitsIi {
             int ans = 0;
             for (int num = a; num <= b; num++) {
                 if (isUniqeDigits(num)) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 4。
                     ans++;
                 }
             }

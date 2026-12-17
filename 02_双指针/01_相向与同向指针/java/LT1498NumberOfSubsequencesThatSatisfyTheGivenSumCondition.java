@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1498 · 满足条件的子序列数目 / Number of Subsequences That Satisfy the Given Sum Condition · Medium
+ * 配套笔记  ../LT_1498_双指针_满足条件的子序列数目.md
+ * 排序后固定最小值，右边可选元素数形成二的幂。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,6,7],9] → 4
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #442
  * https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/
  * 排序 + 二分查找、双指针、双指针 (优化)
@@ -42,8 +46,7 @@ public class LT1498NumberOfSubsequencesThatSatisfyTheGivenSumCondition {
         public static class Solution {
             public int numSubseq(int[] nums, int target) {
                 // 子序列只关心最小与最大，排序不改变可组成的最值对。 n\le 10^5，枚举最小值 nums[i]，二分最大合法 nums[j]，中间元素可任意选，方案为 2^{j-i}。 预处理二的幂以免重复计算。若 2\cdot nums[i]>target，更大的最小值已不可能。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 final int mod = (int) 1e9 + 7;
                 int n = nums.length;
@@ -63,6 +66,7 @@ public class LT1498NumberOfSubsequencesThatSatisfyTheGivenSumCondition {
             private int search(int[] nums, int x, int left) {
                 int right = nums.length;
                 while (left < right) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 3。
                     int mid = (left + right) >> 1;
                     if (nums[mid] > x) {
                         right = mid;
@@ -84,13 +88,15 @@ public class LT1498NumberOfSubsequencesThatSatisfyTheGivenSumCondition {
     public static class Method2 {
         public static class Solution {
             public int numSubseq(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int res = 0, mod = 1000000007;
+                // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int r = nums.length - 1;
 
                 for (int i = 0; i < nums.length; i++) {
                     while (i <= r && nums[i] + nums[r] > target) {
+                        // 3. 样例 1 中，观察本行执行后 r 的变化（节选）  2 → 1 → 0。
                         r--;
                     }
                     if (i <= r) {
@@ -121,9 +127,10 @@ public class LT1498NumberOfSubsequencesThatSatisfyTheGivenSumCondition {
     public static class Method3 {
         public static class Solution {
             public int numSubseq(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int MOD = 1000000007;
+                // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int res = 0, l = 0, r = nums.length - 1;
                 int[] power = new int[nums.length];
                 power[0] = 1;
@@ -137,6 +144,7 @@ public class LT1498NumberOfSubsequencesThatSatisfyTheGivenSumCondition {
                         res = (res + power[r - l]) % MOD;
                         l++;
                     } else {
+                        // 3. 样例 1 中，观察本行执行后 r 的变化（节选）  2 → 1 → 0。
                         r--;
                     }
                 }

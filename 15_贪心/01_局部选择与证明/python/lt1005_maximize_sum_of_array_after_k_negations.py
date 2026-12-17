@@ -1,4 +1,7 @@
 # LeetCode 1005 · K 次取反后最大化的数组和 / Maximize Sum Of Array After K Negations · Easy
+# 配套笔记  ../LT_1005_贪心_K_次取反后最大化的数组和.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,3],1] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1825
 # https://leetcode.cn/problems/maximize-sum-of-array-after-k-negations/
 # 贪心 + 计数、排序
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1005.Maximize%20Sum%20Of%20Array%20After%20K%20Negations/README.md
 class SolutionV1:
     def largestSumAfterKNegations(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[4,2,3] → cnt={4:1,2:1,3:1}。
         cnt = Counter(nums)
         for x in range(-100, 0):
             if cnt[x]:
@@ -35,18 +39,18 @@ class SolutionV1:
         if k & 1 and cnt[0] == 0:
             for x in range(1, 101):
                 if cnt[x]:
+                    # 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[x] -= 1
                     cnt[-x] += 1
                     break
         return sum(x * v for x, v in cnt.items())
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1005.%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations
 class SolutionV2:
   def largestSumAfterKNegations(self, nums: list[int], k: int) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     nums.sort()
 
     for i, num in enumerate(nums):
@@ -74,8 +78,8 @@ class SolutionV3(object):
         """
         _sum = sum(A)
         heapq.heapify(A)
+        # 边界自测  令 K 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while K > 0:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             curmin = heapq.heappop(A)
             heapq.heappush(A, -curmin)
             K -= 1

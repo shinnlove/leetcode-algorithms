@@ -1,4 +1,7 @@
 // LeetCode 897 · 递增顺序搜索树 / Increasing Order Search Tree · Easy
+// 配套笔记  ../LT_0897_二叉树与多叉树_递增顺序搜索树.md
+// 手算样例 2（参数列表 → 参考结果）  [[5,1,7]] → [1,null,5,null,7]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1322
 // https://leetcode.cn/problems/increasing-order-search-tree/
 // DFS 中序遍历、逐项迭代
@@ -32,10 +35,12 @@ public:
             if (!root) {
                 return;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             prev->right = root;
             root->left = nullptr;
             prev = root;
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
         };
         dfs(root);
@@ -45,13 +50,13 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/897.%20Increasing%20Order%20Search%20Tree
 namespace method2 {
 class Solution {
  public:
   TreeNode* increasingBST(TreeNode* root, TreeNode* tail = nullptr) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return tail;
 

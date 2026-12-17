@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 835 · 图像重叠 / Image Overlap · Medium
+ * 配套笔记  ../LT_0835_矩阵与模拟_图像重叠.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,0],[0,1,0]],[[0,0,0],[0,1,1],[0,0,1]]] → 3
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #610
  * https://leetcode.cn/problems/image-overlap/
  * 枚举、暴力枚举
@@ -48,6 +51,7 @@ public class LT0835ImageOverlap {
                                 for (int k = 0; k < n; ++k) {
                                     if (img2[h][k] == 1) {
                                         List<Integer> t = Arrays.asList(i - h, j - k);
+                                        // cnt 用 t 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                                         ans = Math.max(ans, cnt.merge(t, 1, Integer::sum));
                                     }
                                 }
@@ -80,6 +84,7 @@ public class LT0835ImageOverlap {
                                 cnt1 += img1[i][j] * img2[i + dx][j + dy];
                             }
                         }
+                        // ans 是滚动维护的历史最大值。新候选 cnt1 不能改进时保留原值。
                         ans = Math.max(ans, cnt1);
                     }
                 }
@@ -91,7 +96,6 @@ public class LT0835ImageOverlap {
 
     /**
      * 解法 3 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return bits` 给出了这一版最终取值的位置。
      * 枚举位移并对照重叠格子，n×n 图像时间 O(n⁴)，额外空间 O(1)，若存点坐标则占 O(n²)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0835_image_overlap/Solution.java
      */
@@ -127,6 +131,7 @@ public class LT0835ImageOverlap {
                                 }
                             }
                         }
+                        // 1. res 是滚动维护的历史最大值。新候选 curOverLapping 不能改进时保留原值。
                         res = Math.max(res, curOverLapping);
                     }
                 }
@@ -138,6 +143,7 @@ public class LT0835ImageOverlap {
                 for (int i = 0; i < img.length; i++) {
                     int cur = 0;
                     for (int j = 0; j < img[0].length; j++) {
+                        // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 3 → 6 → 0。
                         cur = cur * 2 + img[i][j];
                     }
                     bits[i] = cur;

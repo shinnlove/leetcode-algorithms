@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2566 · 替换一个数字后的最大差值 / Maximum Difference by Remapping a Digit · Easy
+ * 配套笔记  ../LT_2566_贪心_替换一个数字后的最大差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [11891] → 99009
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #941
  * https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/
  * 贪心
@@ -49,7 +52,6 @@ public class LT2566MaximumDifferenceByRemappingADigit {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return Integer.parseInt(sb.toString())` 给出了这一版最终取值的位置。
      * 时间 O(1)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2566.%20Maximum%20Difference%20by%20Remapping%20a%20Digit
      */
@@ -88,7 +90,6 @@ public class LT2566MaximumDifferenceByRemappingADigit {
 
     /**
      * 解法 3 · 乘除取位实现
-     * 代码使用乘除取位。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return max - min` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2566.java
      */
@@ -97,9 +98,11 @@ public class LT2566MaximumDifferenceByRemappingADigit {
         public int minMaxDifference(int num) {
             List<Integer> digits = new ArrayList<>();
             while (num != 0) {
+                // 1. 样例 1 中，观察本行执行后 digits 的变化（节选）  [1] → [1,9] → [1,9,8] → [1,9,8,1]。
                 digits.add(num % 10);
                 num /= 10;
             }
+            // 2. 给 toReplace 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int toReplace = Integer.MAX_VALUE;
             List<Integer> maxDigits = new ArrayList<>();
             for (int i = digits.size() - 1; i >= 0; i--) {

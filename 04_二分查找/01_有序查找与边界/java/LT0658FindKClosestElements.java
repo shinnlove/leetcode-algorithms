@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 658 · 找到 K 个最接近的元素 / Find K Closest Elements · Medium
+ * 配套笔记  ../LT_0658_二分查找_找到_K_个最接近的元素.md
+ * 寻找最优长度 K 的连续区间。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],4,3] → [1,2,3,4]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #255
  * https://leetcode.cn/problems/find-k-closest-elements/
  * 排序、双指针、二分查找
@@ -43,7 +47,6 @@ public class LT0658FindKClosestElements {
                 // 有序数组中找与 x 最接近的 k 个数，结果仍要有序。按距离排序再取前 k 个即可，代价是 O(n \log n)。 以 |v-x| 为键排序，截取前 k 个后再按值排序。
                 List<Integer> ans = Arrays.stream(arr)
                                         .boxed()
-                                        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                                         .sorted((a, b) -> {
                                             int v = Math.abs(a - x) - Math.abs(b - x);
                                             return v == 0 ? a - b : v;
@@ -76,6 +79,7 @@ public class LT0658FindKClosestElements {
                 }
                 List<Integer> ans = new ArrayList<>();
                 for (int i = l; i < r; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                     ans.add(arr[i]);
                 }
                 return ans;
@@ -96,15 +100,19 @@ public class LT0658FindKClosestElements {
                 int left = 0;
                 int right = arr.length - k;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (x - arr[mid] <= arr[mid + k] - x) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
                 List<Integer> ans = new ArrayList<>();
                 for (int i = left; i < left + k; ++i) {
+                    // 4. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                     ans.add(arr[i]);
                 }
                 return ans;

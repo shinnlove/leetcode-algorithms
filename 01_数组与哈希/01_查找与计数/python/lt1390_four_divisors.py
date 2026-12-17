@@ -1,4 +1,7 @@
 # LeetCode 1390 · 四因数 / Four Divisors · Medium
+# 配套笔记  ../LT_1390_数组与哈希_四因数.md
+# 手算样例 1（参数列表 → 参考结果）  [[21,4,7]] → 32
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1144
 # https://leetcode.cn/problems/four-divisors/
 # 因数分解
@@ -27,11 +30,13 @@ class SolutionV1:
             cnt, s = 2, x + 1
             while i <= x // i:
                 if x % i == 0:
+                    # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     s += i
                     if i * i != x:
                         cnt += 1
                         s += x // i
+                # 2. 样例 1 中的一步  i=2 → i=3。
                 i += 1
             return s if cnt == 4 else 0
 

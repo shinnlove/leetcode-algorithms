@@ -1,4 +1,7 @@
 // LeetCode 2497 · 图中最大星和 / Maximum Star Sum of a Graph · Medium
+// 配套笔记  ../LT_2497_图与网格搜索_图中最大星和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,10,-10,-20],[[0,1],[1,2],[1,3],[3,4],[3,5],[3,6]],2] → 16
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1242
 // https://leetcode.cn/problems/maximum-star-sum-of-a-graph/
 // 排序 + 模拟、堆
@@ -22,12 +25,13 @@ public:
             if (vals[b] > 0) g[a].emplace_back(vals[b]);
             if (vals[a] > 0) g[b].emplace_back(vals[a]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for (auto& e : g) sort(e.rbegin(), e.rend());
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MIN;
         for (int i = 0; i < n; ++i) {
             int v = vals[i];
             for (int j = 0; j < min((int) g[i].size(), k); ++j) v += g[i][j];
+            // 2. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
             ans = max(ans, v);
         }
         return ans;
@@ -36,7 +40,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／E／ + n· (alog a + k)), 其中 a is # of all the adjacent nodes of each node，空间 O(／V／ + ／E／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2497.%20Maximum%20Star%20Sum%20of%20a%20Graph
 namespace method2 {
@@ -44,6 +47,7 @@ class Solution {
  public:
   int maxStarSum(vector<int>& vals, vector<vector<int>>& edges, int k) {
     const int n = vals.size();
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MIN;
     vector<vector<pair<int, int>>> graph(n);
 
@@ -55,6 +59,7 @@ class Solution {
     }
 
     for (int i = 0; i < n; ++i) {
+      // 2. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
       priority_queue<int> maxHeap;
       for (const auto& [_, val] : graph[i])
         if (val > 0)
@@ -62,6 +67,7 @@ class Solution {
       int starSum = vals[i];
       for (int j = 0; j < k && !maxHeap.empty(); ++j)
         starSum += maxHeap.top(), maxHeap.pop();
+      // 3. ans 是滚动维护的历史最大值。新候选 starSum 不能改进时保留原值。
       ans = max(ans, starSum);
     }
 
@@ -71,7 +77,6 @@ class Solution {
 }
 
 // 解法 3 · 快速选择
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-star-sum-of-a-graph.cpp
 namespace method3 {

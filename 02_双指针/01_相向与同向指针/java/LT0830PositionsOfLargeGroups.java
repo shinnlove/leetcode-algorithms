@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 830 · 较大分组的位置 / Positions of Large Groups · Easy
+ * 配套笔记  ../LT_0830_双指针_较大分组的位置.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abbxxxxzzy"] → [[3,6]]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1978
  * https://leetcode.cn/problems/positions-of-large-groups/
  * 双指针、逐项迭代
@@ -40,6 +43,7 @@ public class LT0830PositionsOfLargeGroups {
                 int n = s.length();
                 int i = 0;
                 List<List<Integer>> ans = new ArrayList<>();
+                // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < n) {
                     int j = i;
                     while (j < n && s.charAt(j) == s.charAt(i)) {
@@ -57,7 +61,6 @@ public class LT0830PositionsOfLargeGroups {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/830.%20Positions%20of%20Large%20Groups
      */

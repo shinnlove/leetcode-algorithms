@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1095 · 山脉数组中查找目标值 / Find in Mountain Array · Hard
+ * 配套笔记  ../LT_1095_二分查找_山脉数组中查找目标值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,3,1],3] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #776
  * https://leetcode.cn/problems/find-in-mountain-array/
  * 二分查找、枚举所有候选
@@ -45,10 +48,13 @@ public class LT1095FindInMountainArray {
                 int n = mountainArr.length();
                 int l = 0, r = n - 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >>> 1;
                     if (mountainArr.get(mid) > mountainArr.get(mid + 1)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -60,6 +66,7 @@ public class LT1095FindInMountainArray {
 
             private int search(int l, int r, int k) {
                 while (l < r) {
+                    // 4. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1。
                     int mid = (l + r) >>> 1;
                     if (k * mountainArr.get(mid) >= k * target) {
                         r = mid;
@@ -125,6 +132,7 @@ public class LT1095FindInMountainArray {
 
             private int get(int index, MountainArray mountainArr) {
                 if (!cache.containsKey(index)) {
+                    // 1. 样例 1 中，观察本行执行后 cache 的变化（节选）  {2:3} → {2:3,3:4} → {2:3,3:4,4:5} → {2:3,3:4,4:5,5:3}。
                     cache.put(index, mountainArr.get(index));
                 }
                 return cache.get(index);
@@ -138,6 +146,7 @@ public class LT1095FindInMountainArray {
                         return m;
                     }
                     if (ascending == (val < target)) {
+                        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = m + 1;
                     } else {
                         r = m - 1;

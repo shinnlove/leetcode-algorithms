@@ -1,4 +1,8 @@
 # LeetCode 973 · 最接近原点的 K 个点 / K Closest Points to Origin · Medium
+# 配套笔记  ../LT_0973_堆与TopK_最接近原点的_K_个点.md
+# 按平方距离选 K 个点，不必开根号。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3],[-2,2]],1] → [[-2,2]]
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #363
 # https://leetcode.cn/problems/k-closest-points-to-origin/
 # 自定义排序、优先队列（大根堆）、二分查找
@@ -22,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0973.K%20Closest%20Points%20to%20Origin/README.md
 class SolutionV1:
     def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  points=[[1,3],[-2,2]] → points=[[-2,2],[1,3]]。
         points.sort(key=lambda p: hypot(p[0], p[1]))
         return points[:k]
 
@@ -37,7 +41,6 @@ class SolutionV2:
             dist = math.hypot(x, y)
             heappush(max_q, (-dist, i))
             if len(max_q) > k:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappop(max_q)
         return [points[i] for _, i in max_q]
 
@@ -49,6 +52,7 @@ class SolutionV3:
     def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:
         dist = [x * x + y * y for x, y in points]
         l, r = 0, max(dist)
+        # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while l < r:
             mid = (l + r) >> 1
             cnt = sum(d <= mid for d in dist)

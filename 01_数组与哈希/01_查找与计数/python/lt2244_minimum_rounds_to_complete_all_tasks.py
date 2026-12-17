@@ -1,4 +1,7 @@
 # LeetCode 2244 · 完成所有任务需要的最少轮数 / Minimum Rounds to Complete All Tasks · Medium
+# 配套笔记  ../LT_2244_数组与哈希_完成所有任务需要的最少轮数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,3,2,4,4,4,4,4]] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1581
 # https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/
 # 哈希表
@@ -27,6 +30,7 @@ class SolutionV1:
         for v in cnt.values():
             if v == 1:
                 return -1
+            # 样例 1 中的一步  ans=0, v=3 → ans=1。
             ans += v // 3 + (v % 3 != 0)
         return ans
 

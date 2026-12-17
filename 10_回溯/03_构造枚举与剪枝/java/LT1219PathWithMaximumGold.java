@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1219 · 黄金矿工 / Path with Maximum Gold · Medium
+ * 配套笔记  ../LT_1219_回溯_黄金矿工.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,6,0],[5,8,7],[0,9,0]]] → 24
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1384
  * https://leetcode.cn/problems/path-with-maximum-gold/
  * DFS、回溯 (BFS)
@@ -36,6 +39,7 @@ public class LT1219PathWithMaximumGold {
      */
     public static class Method1 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
             private int[][] grid;
             private int m;
@@ -48,6 +52,7 @@ public class LT1219PathWithMaximumGold {
                 int ans = 0;
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                         ans = Math.max(ans, dfs(i, j));
                     }
                 }
@@ -62,6 +67,7 @@ public class LT1219PathWithMaximumGold {
                 grid[i][j] = 0;
                 int ans = 0;
                 for (int k = 0; k < 4; ++k) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  6 → 6 → 8 → 7。
                     ans = Math.max(ans, v + dfs(i + dirs[k], j + dirs[k + 1]));
                 }
                 grid[i][j] = v;
@@ -82,6 +88,7 @@ public class LT1219PathWithMaximumGold {
                 int ROWS = grid.length, COLS = grid[0].length;
                 int[][] index = new int[ROWS][COLS];
                 int idx = 0;
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] directions = {1, 0, -1, 0, 1};
 
                 for (int r = 0; r < ROWS; r++) {
@@ -100,12 +107,13 @@ public class LT1219PathWithMaximumGold {
                             q.offer(new int[]{r, c, grid[r][c], 1 << index[r][c]});
 
                             while (!q.isEmpty()) {
-                                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                                 int[] cur = q.poll();
                                 int row = cur[0], col = cur[1], gold = cur[2], mask = cur[3];
+                                // 2. res 是滚动维护的历史最大值。新候选 gold 不能改进时保留原值。
                                 res = Math.max(res, gold);
 
                                 for (int i = 0; i < 4; i++) {
+                                    // 3. 样例 1 中，观察本行执行后 nr 的变化（节选）  1 → 0 → -1 → 0。
                                     int nr = row + directions[i], nc = col + directions[i + 1];
                                     if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && grid[nr][nc] > 0) {
                                         int newIdx = index[nr][nc];
@@ -126,7 +134,6 @@ public class LT1219PathWithMaximumGold {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return maxGold` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1201_1300/s1219_path_with_maximum_gold/Solution.java
      */
@@ -138,6 +145,7 @@ public class LT1219PathWithMaximumGold {
                 for (int i = 0; i < grid.length; i++) {
                     for (int j = 0; j < grid[0].length; j++) {
                         if (grid[i][j] != 0) {
+                            // 1. 样例 1 中，观察本行执行后 g 的变化（节选）  6 → 5 → 8 → 7。
                             int g = grid[i][j];
                             grid[i][j] = 0;
                             gold(grid, i, j, g);
@@ -149,6 +157,7 @@ public class LT1219PathWithMaximumGold {
             }
 
             private void gold(int[][] grid, int row, int col, int gold) {
+                // 2. 边界自测  令 gold 恰好等于 maxGold，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (gold > maxGold) {
                     maxGold = gold;
                 }

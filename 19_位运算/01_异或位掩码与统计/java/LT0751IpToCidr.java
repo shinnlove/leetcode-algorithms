@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 751 · IP 到 CIDR / IP to CIDR · Medium
+ * 配套笔记  ../LT_0751_位运算_IP_到_CIDR.md
+ * 手算样例 1（参数列表 → 参考结果）  ["255.0.0.7",10] → ["255.0.0.7/32","255.0.0.8/29","255.0.0.16/32"]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1875
  * https://leetcode.cn/problems/ip-to-cidr/
  * 前缀和、位运算
@@ -40,6 +43,7 @@ public class LT0751IpToCidr {
             while (n > 0) {
               final long lowbit = num & -num;
               final long count = lowbit == 0 ? maxLow(n) : firstFit(lowbit, n);
+              // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  ["255.0.0.7/32"] → ["255.0.0.7/32","255.0.0.8/29"]。
               ans.add(getCIDR(num, getPrefix(count)));
               n -= (int) count;
               num += count;
@@ -58,6 +62,7 @@ public class LT0751IpToCidr {
           // Returns the maximum i s.t. 2^i < n.
           private int maxLow(int n) {
             for (int i = 0; i < 32; ++i)
+              // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
               if (1 << i + 1 > n)
                 return 1 << i;
             throw new IllegalArgumentException();
@@ -104,7 +109,6 @@ public class LT0751IpToCidr {
 
     /**
      * 解法 2 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return ((x >> 24) & 255) + "."` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_751.java
      */
@@ -115,6 +119,7 @@ public class LT0751IpToCidr {
             //convert this dotted IP to long to avoid integer overflow
             long x = ipToLong(ip);
 
+            // 1. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
             while (n > 0) {
                 //find the largest power-of-2 block aligned with x
                 //if x == 0, any power of 2 up to 2^32 is aligned
@@ -134,6 +139,7 @@ public class LT0751IpToCidr {
 
                 //compute prefix length and format as CIDR
                 int prefixLength = 32 - Long.numberOfTrailingZeros(blockSize);
+                // 2. 样例 1 中，观察本行执行后 result 的变化（节选）  ["255.0.0.7/32"] → ["255.0.0.7/32","255.0.0.8/29"]。
                 result.add(longToIp(x) + "/" + prefixLength);
 
                 //advance current IP and decrement remaining count
@@ -170,7 +176,6 @@ public class LT0751IpToCidr {
 
     /**
      * 解法 3 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/java/751_IP_to_CIDR.java
      */
@@ -179,6 +184,7 @@ public class LT0751IpToCidr {
             public List<String> ipToCIDR(String ip, int n) {
                 long start = ipToLong(ip);
                 List<String> ans = new ArrayList();
+                // 1. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     int mask = Math.max(33 - bitLength(Long.lowestOneBit(start)),
                                         33 - bitLength(n));
@@ -191,6 +197,7 @@ public class LT0751IpToCidr {
             private long ipToLong(String ip) {
                 long ans = 0;
                 for (String x: ip.split("\\.")) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  255 → 65280 → 16711680 → 4278190087。
                     ans = 256 * ans + Integer.valueOf(x);
                 }
                 return ans;

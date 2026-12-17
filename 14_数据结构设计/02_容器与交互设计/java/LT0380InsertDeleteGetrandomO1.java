@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 380 · O(1) 时间插入、删除和获取随机元素 / Insert Delete GetRandom O(1) · Medium
+ * 配套笔记  ../LT_0380_数据结构设计_O(1)_时间插入、删除和获取随机元素.md
+ * 数组支持随机下标，哈希支持定位，删除与末尾交换。
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #69
  * https://leetcode.cn/problems/insert-delete-getrandom-o1/
  * 稠密数组与位置哈希，交换末项删除、留下空槽，拒绝采样并按占用率压紧、哈希集合上的水塘采样

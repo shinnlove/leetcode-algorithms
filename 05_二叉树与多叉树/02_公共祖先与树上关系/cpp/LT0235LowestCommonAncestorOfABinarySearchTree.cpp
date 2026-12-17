@@ -1,4 +1,8 @@
 // LeetCode 235 · 二叉搜索树的最近公共祖先 / Lowest Common Ancestor of a Binary Search Tree · Medium
+// 配套笔记  ../LT_0235_二叉树与多叉树_二叉搜索树的最近公共祖先.md
+// BST 可借助值域判断分叉点。
+// 手算样例 1（参数列表 → 参考结果）  [[6,2,8,0,4,7,9,null,null,3,5],2,8] → 6
+// 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 // 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #342
 // https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/
 // 迭代、递归

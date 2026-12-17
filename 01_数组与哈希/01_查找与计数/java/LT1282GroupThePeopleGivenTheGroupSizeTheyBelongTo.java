@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1282 · 用户分组 / Group the People Given the Group Size They Belong To · Medium
+ * 配套笔记  ../LT_1282_数组与哈希_用户分组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,3,3,3,3,1,3]] → [[5],[0,1,2],[3,4,6]]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1561
  * https://leetcode.cn/problems/group-the-people-given-the-group-size-they-belong-to/
  * 哈希表或数组
@@ -47,6 +50,7 @@ public class LT1282GroupThePeopleGivenTheGroupSizeTheyBelongTo {
                 for (int i = 0; i < g.length; ++i) {
                     List<Integer> v = g[i];
                     for (int j = 0; j < v.size(); j += i) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [[5]] → [[5],[0,1,2]] → [[5],[0,1,2],[3,4,6]]。
                         ans.add(v.subList(j, j + i));
                     }
                 }
@@ -57,7 +61,6 @@ public class LT1282GroupThePeopleGivenTheGroupSizeTheyBelongTo {
 
     /**
      * 解法 2 · 哈希计数
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1282.%20Group%20the%20People%20Given%20the%20Group%20Size%20They%20Belong%20To
      */
@@ -78,6 +81,7 @@ public class LT1282GroupThePeopleGivenTheGroupSizeTheyBelongTo {
               List<Integer> indices = entry.getValue();
               List<Integer> groupIndices = new ArrayList<>();
               for (final int index : indices) {
+                // 样例 1 中，观察本行执行后 groupIndices 的变化（节选）  [5] → [0] → [0,1] → [0,1,2]。
                 groupIndices.add(index);
                 if (groupIndices.size() == groupSize) {
                   ans.add(new ArrayList<>(groupIndices));

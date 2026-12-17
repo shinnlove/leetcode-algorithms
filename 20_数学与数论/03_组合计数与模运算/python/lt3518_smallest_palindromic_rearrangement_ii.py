@@ -1,4 +1,7 @@
 # LeetCode 3518 · 最小回文排列 II / Smallest Palindromic Rearrangement II · Hard
+# 配套笔记  ../LT_3518_数学与数论_最小回文排列_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["abba",2] → "baab"
+# 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 # 20_数学与数论 / 03_组合计数与模运算 · 全局 #1659
 # https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/
 # 题解实现
@@ -32,6 +35,7 @@ class SolutionV1:
             if v & 1:
                 odd += 1
                 mid = i
+        # 1. 边界自测  令 odd 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
         if odd > 1:
             return ""
         half = [v // 2 for v in freq]
@@ -53,6 +57,7 @@ class SolutionV1:
                 perms *= combos
                 if perms >= limit:
                     return limit
+                # 2. 样例 1 中的一步  remaining=2, count=1 → remaining=1。
                 remaining -= count
             return perms
 
@@ -85,7 +90,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数、回溯
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3518.%20Smallest%20Palindromic%20Rearrangement%20II
 class SolutionV2:
@@ -99,6 +103,7 @@ class SolutionV2:
 
     halfCount, midLetter = self._getHalfCountAndMidLetter(count)
     totalPerm = self._calculateTotalPermutations(halfCount)
+    # 边界自测  令 k 恰好等于 totalPerm，不会进入这一分支。若改变比较符号，最小反例是什么？
     if k > totalPerm:
       return ''
     leftHalf = self._generateLeftHalf(halfCount, k)
@@ -161,7 +166,6 @@ class SolutionV2:
 
 
 # 解法 3 · 频数表, 计数排序, 贪心, 组合计数
-# 代码使用反转顺序。与首解相比，省去前缀或后缀表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return "".join(result)` 给出了这一版最终取值的位置。
 # 时间 O(26 * n)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-palindromic-rearrangement-ii.cpp
 # Time:  O(26 * n)
@@ -181,6 +185,7 @@ class SolutionV3(object):
         total, count, remain = 0, 1, 0
         for i in reversed(range(len(cnt))):
             for c in range(1, cnt[i]+1):
+                # 本轮对 total 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += 1
                 count = count*total//c
                 if count >= k:

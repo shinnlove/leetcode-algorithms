@@ -1,4 +1,7 @@
 # LeetCode 2141 · 同时运行 N 台电脑的最长时间 / Maximum Running Time of N Computers · Hard
+# 配套笔记  ../LT_2141_二分查找_同时运行_N_台电脑的最长时间.md
+# 手算样例 1（参数列表 → 参考结果）  [2,[3,3,3]] → 4
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1053
 # https://leetcode.cn/problems/maximum-running-time-of-n-computers/
 # 二分查找、排序
@@ -25,22 +28,23 @@ class SolutionV1:
     def maxRunTime(self, n: int, batteries: list[int]) -> int:
         l, r = 0, sum(batteries)
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r + 1) >> 1
             if sum(min(x, mid) for x in batteries) >= n * mid:
                 l = mid
             else:
+                # 2. 样例 1 中的一步  mid=5 → r=4。
                 r = mid - 1
         return l
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2141.%20Maximum%20Running%20Time%20of%20N%20Computers
 class SolutionV2:
   def maxRunTime(self, n: int, batteries: list[int]) -> int:
     summ = sum(batteries)
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 先使 batteries 有序，后面的二分才能根据中点判断整侧元素。
     batteries.sort()
 
     # The maximum battery is greater than the average, so it can last forever.
@@ -58,7 +62,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 贪心
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(nlogm)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-running-time-of-n-computers.cpp
 # Time:  O(nlogm)
@@ -81,7 +84,6 @@ class SolutionV3(object):
         heapq.heapify(batteries)
         while -batteries[0] > total//n:
             n -= 1
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             total -= -heapq.heappop(batteries)
         return total//n
 

@@ -1,4 +1,7 @@
 // LeetCode 2081 · k 镜像数字的和 / Sum of k-Mirror Numbers · Hard
+// 配套笔记  ../LT_2081_数学与数论_k_镜像数字的和.md
+// 手算样例 1（参数列表 → 参考结果）  [2,5] → 25
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1598
 // https://leetcode.cn/problems/sum-of-k-mirror-numbers/
 // 折半枚举 + 数学、前缀和
@@ -23,10 +26,12 @@ public:
                 long long v = i;
                 int j = (l % 2 == 0) ? i : i / 10;
                 while (j > 0) {
+                    // 1. v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     v = v * 10 + j % 10;
                     j /= 10;
                 }
                 if (check(v, k)) {
+                    // 2. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += v;
                     if (--n == 0) {
                         return ans;
@@ -101,6 +106,7 @@ auto init = []() {
         for (int i = base; i < base * 10; i++) {
             long long x = i;
             for (int t = i / 10; t > 0; t /= 10) {
+                // x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 x = x * 10 + t % 10;
             }
             if (do_palindrome(x)) {
@@ -129,7 +135,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(10^6), the most times of finding x is 665502 (k = 7, n = 30)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-k-mirror-numbers.cpp
 namespace method3 {

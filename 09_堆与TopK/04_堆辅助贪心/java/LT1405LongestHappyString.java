@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1405 · 最长快乐字符串 / Longest Happy String · Medium
+ * 配套笔记  ../LT_1405_堆与TopK_最长快乐字符串.md
+ * 贪心 + 优先队列：每次优先取剩余最多的字符；若它会导致三个连续相同字符，改取次多者并把首选放回。没有其他字符时必须结束，不能非法续接。
+ * 手算样例 1（参数列表 → 参考结果）  [1,1,7] → "ccaccbcc"
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #1039
  * https://leetcode.cn/problems/longest-happy-string/
  * 贪心 + 优先队列、贪心 (递归)
@@ -51,24 +55,25 @@ public class LT1405LongestHappyString {
 
                 StringBuilder sb = new StringBuilder();
                 while (pq.size() > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] cur = pq.poll();
                     int n = sb.length();
                     if (n >= 2 && sb.codePointAt(n - 1) == cur[0] && sb.codePointAt(n - 2) == cur[0]) {
                         if (pq.size() == 0) {
                             break;
                         }
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] next = pq.poll();
                         sb.append((char) next[0]);
                         if (next[1] > 1) {
+                            // 1. next 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                             next[1]--;
                             pq.offer(next);
                         }
+                        // 2. 样例 1 中，观察本行执行后 pq 的变化（节选）  [[99,5],[98,1]] → [[99,3]]。
                         pq.offer(cur);
                     } else {
                         sb.append((char) cur[0]);
                         if (cur[1] > 1) {
+                            // 3. cur 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                             cur[1]--;
                             pq.offer(cur);
                         }
@@ -93,6 +98,7 @@ public class LT1405LongestHappyString {
             }
 
             private List<String> rec(int max1, int max2, int max3, char char1, char char2, char char3) {
+                // 1. 边界自测  令 max1 恰好等于 max2，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (max1 < max2) {
                     return rec(max2, max1, max3, char2, char1, char3);
                 }
@@ -112,6 +118,7 @@ public class LT1405LongestHappyString {
 
                 List<String> res = new ArrayList<>();
                 for (int i = 0; i < use1; i++) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  ["c"] → ["c","c"] → ["c"] → ["c","c"]。
                     res.add(String.valueOf(char1));
                 }
                 for (int i = 0; i < use2; i++) {
@@ -144,6 +151,7 @@ public class LT1405LongestHappyString {
                         break;
                     }
                     res.append((char) (maxChar + 'a'));
+                    // 1. count 以 maxChar 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     count[maxChar]--;
 
                     if (res.length() > 1 && res.charAt(res.length() - 1) == res.charAt(res.length() - 2)) {
@@ -163,6 +171,7 @@ public class LT1405LongestHappyString {
                         continue;
                     }
                     if (maxCnt < count[i]) {
+                        // 2. 样例 1 中，观察本行执行后 maxCnt 的变化（节选）  1 → 7 → 1 → 6。
                         maxCnt = count[i];
                         idx = i;
                     }

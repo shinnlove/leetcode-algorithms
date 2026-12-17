@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1710 · 卡车上的最大单元数 / Maximum Units on a Truck · Easy
+ * 配套笔记  ../LT_1710_贪心_卡车上的最大单元数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,2],[3,1]],4] → 8
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #565
  * https://leetcode.cn/problems/maximum-units-on-a-truck/
  * 贪心 + 排序、计数排序
@@ -36,13 +39,14 @@ public class LT1710MaximumUnitsOnATruck {
     public static class Method1 {
         public static class Solution {
             public int maximumUnits(int[][] boxTypes, int truckSize) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(boxTypes, (a, b) -> b[1] - a[1]);
                 int ans = 0;
                 for (int[] e : boxTypes) {
                     int a = e[0], b = e[1];
+                    // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  3 → 7 → 8。
                     ans += b * Math.min(truckSize, a);
                     truckSize -= a;
+                    // 2. 边界自测  令 truckSize 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (truckSize <= 0) {
                         break;
                     }
@@ -69,8 +73,10 @@ public class LT1710MaximumUnitsOnATruck {
                 int ans = 0;
                 for (int b = 1000; b > 0 && truckSize > 0; --b) {
                     int a = cnt[b];
+                    // 1. 边界自测  令 a 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > 0) {
                         ans += b * Math.min(truckSize, a);
+                        // 2. 样例 1 中，观察本行执行后 truckSize 的变化（节选）  3 → 1 → -2。
                         truckSize -= a;
                     }
                 }

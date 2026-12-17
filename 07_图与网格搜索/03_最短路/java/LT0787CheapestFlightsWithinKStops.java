@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 787 · K 站中转内最便宜的航班 / Cheapest Flights Within K Stops · Medium
+ * 配套笔记  ../LT_0787_图与网格搜索_K_站中转内最便宜的航班.md
+ * 最多 K 次中转使步数成为状态，不能只保存一个距离。
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],0,3,1] → 700
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #208
  * https://leetcode.cn/problems/cheapest-flights-within-k-stops/
  * Bellman Ford 算法、DFS + 记忆化搜索、Dijkstra's Algorithm
@@ -51,6 +55,7 @@ public class LT0787CheapestFlightsWithinKStops {
                 for (int i = 0; i < k + 1; ++i) {
                     System.arraycopy(dist, 0, backup, 0, n);
                     for (int[] e : flights) {
+                        // 样例 1 中，观察本行执行后 f 的变化（节选）  0 → 1 → 2 → 1。
                         int f = e[0], t = e[1], p = e[2];
                         dist[t] = Math.min(dist[t], backup[f] + p);
                     }
@@ -62,6 +67,7 @@ public class LT0787CheapestFlightsWithinKStops {
 
     /**
      * 解法 2 · DFS + 记忆化搜索
+     * 以 dfs(src, k + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * Bellman-Ford 枚举全部边。从 $src$ 出发、还剩 $k$ 条边时的最小花费也可记忆化搜索：到达 $dst$ 为 $0$，边用尽为无穷。 $dfs(u,k)$ 枚举出边。边数仍是 $k+1$（含出发）。状态 $O(nk)$。 dfs(u,remaining) 表示从 u 出发、最多再走 remaining 条航线的最低成本。记忆化键必须同时含城市与剩余步数；走到终点返回零，额度耗尽且未到终点返回不可达。
      * 时间 O((k+1)n²)，空间 O(n²)，邻接矩阵与记忆化数组均为平方规模。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0787.Cheapest%20Flights%20Within%20K%20Stops/README.md
@@ -102,6 +108,7 @@ public class LT0787CheapestFlightsWithinKStops {
                 int ans = INF;
                 for (int v = 0; v < g[u].length; ++v) {
                     if (g[u][v] > 0) {
+                        // ans 是滚动维护的历史最小值。新候选 dfs(v, k - 1) + g[u][v] 不能改进时保留原值。
                         ans = Math.min(ans, dfs(v, k - 1) + g[u][v]);
                     }
                 }
@@ -120,6 +127,7 @@ public class LT0787CheapestFlightsWithinKStops {
     public static class Method3 {
         public static class Solution {
             public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+                // 1. 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int INF = Integer.MAX_VALUE;
                 List<int[]>[] adj = new ArrayList[n];
                 int[][] dist = new int[n][k + 5];
@@ -137,8 +145,8 @@ public class LT0787CheapestFlightsWithinKStops {
                 minHeap.offer(new int[]{0, src, -1});
 
                 while (!minHeap.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] top = minHeap.poll();
+                    // 2. 样例 1 中，观察本行执行后 cst 的变化（节选）  0 → 100 → 200 → 700。
                     int cst = top[0], node = top[1], stops = top[2];
                     if (node == dst) return cst;
                     if (stops == k || dist[node][stops + 1] < cst) continue;

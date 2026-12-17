@@ -1,4 +1,7 @@
 # LeetCode 3394 · 判断网格图能否被切割成块 / Check if Grid can be Cut into Sections · Medium
+# 配套笔记  ../LT_3394_排序与分治_判断网格图能否被切割成块.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,5,2],[0,2,2,4],[3,2,5,3],[0,4,4,5]]] → true
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1348
 # https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/
 # 题解实现
@@ -40,6 +43,7 @@ class SolutionV1:
         x_coordinates = []
 
         for rect in rectangles:
+            # 样例 1 中的一步  rect=[1,0,5,2] → x1=1, y1=0, x2=5, y2=2。
             x1, y1, x2, y2 = rect
             y_coordinates.append((y1, 1))  # start
             y_coordinates.append((y2, 0))  # end
@@ -48,7 +52,6 @@ class SolutionV1:
             x_coordinates.append((x2, 0))  # end
 
         # Sort by coordinate value, and for tie, put end (0) before start (1)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         y_coordinates.sort(key=lambda x: (x[0], x[1]))
         x_coordinates.sort(key=lambda x: (x[0], x[1]))
 

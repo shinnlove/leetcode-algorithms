@@ -1,4 +1,7 @@
 # LeetCode 2603 · 收集树中金币 / Collect Coins in a Tree · Hard
+# 配套笔记  ../LT_2603_图与网格搜索_收集树中金币.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,0,0,0,1],[[0,1],[1,2],[2,3],[3,4],[4,5]]] → 2
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1137
 # https://leetcode.cn/problems/collect-coins-in-a-tree/
 # 拓扑排序、BFS、哈希集合、状态遍历
@@ -26,12 +29,12 @@ class SolutionV1:
     def collectTheCoins(self, coins: list[int], edges: list[list[int]]) -> int:
         g = defaultdict(set)
         for a, b in edges:
+            # 样例 1 中的一步  b=1, g={}, a=0 → g[0]={1}。
             g[a].add(b)
             g[b].add(a)
         n = len(coins)
         q = deque(i for i in range(n) if len(g[i]) == 1 and coins[i] == 0)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             for j in g[i]:
                 g[j].remove(i)
@@ -47,7 +50,6 @@ class SolutionV1:
         return sum(len(g[a]) > 0 and len(g[b]) > 0 for a, b in edges) * 2
 
 # 解法 2 · BFS、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2603.%20Collect%20Coins%20in%20a%20Tree
 class SolutionV2:
@@ -75,7 +77,6 @@ class SolutionV2:
     # the ones that must be visited.
     for _ in range(2):
       for _ in range(len(leavesToBeRemoved)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         u = leavesToBeRemoved.popleft()
         if tree[u]:
           v = tree[u].pop()

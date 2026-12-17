@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3875 · 构造奇偶一致的数组 I / Construct Uniform Parity Array I · Easy
+ * 配套笔记  ../LT_3875_数学与数论_构造奇偶一致的数组_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3]] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #849
  * https://leetcode.cn/problems/construct-uniform-parity-array-i/
  * 脑筋急转弯

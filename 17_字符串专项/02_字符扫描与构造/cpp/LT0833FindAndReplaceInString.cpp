@@ -1,4 +1,7 @@
 // LeetCode 833 · 字符串中的查找与替换 / Find And Replace in String · Medium
+// 配套笔记  ../LT_0833_字符串专项_字符串中的查找与替换.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcd",[0,2],["a","cd"],["eee","ffff"]] → "eeebffff"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1768
 // https://leetcode.cn/problems/find-and-replace-in-string/
 // 模拟、排序
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlog n + n／s／), 其中 n = ／indices／，空间 O(n + ／s／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/833.%20Find%20And%20Replace%20in%20String
 namespace method2 {
@@ -51,7 +53,6 @@ class Solution {
     for (int i = 0; i < indices.size(); ++i)
       operations.emplace_back(indices[i], sources[i], targets[i]);
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(operations, greater<>());
 
     for (const auto& [index, source, target] : operations)

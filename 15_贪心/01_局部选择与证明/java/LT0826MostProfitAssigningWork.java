@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 826 · 安排工作以达到最大收益 / Most Profit Assigning Work · Medium
+ * 配套笔记  ../LT_0826_贪心_安排工作以达到最大收益.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,6,8,10],[10,20,30,40,50],[4,5,6,7]] → 100
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #699
  * https://leetcode.cn/problems/most-profit-assigning-work/
  * 排序 + 双指针、动态规划
@@ -40,21 +43,21 @@ public class LT0826MostProfitAssigningWork {
         public static class Solution {
             public int maxProfitAssignment(int[] difficulty, int[] profit, int[] worker) {
                 // 每个工人只能做难度不超过其能力的工作，并取其中利润最大者。 n,m\le 10^4，对每个工人扫描全部工作偏慢。 将工人与工作分别按能力、难度排序后双指针推进：能力单调不减，可维护当前可达的最大利润。每个工人 O(1) 取该最大值。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 worker 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(worker);
                 int n = profit.length;
                 int[][] jobs = new int[n][0];
                 for (int i = 0; i < n; ++i) {
                     jobs[i] = new int[] {difficulty[i], profit[i]};
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
                 Arrays.sort(jobs, (a, b) -> a[0] - b[0]);
                 int ans = 0, mx = 0, i = 0;
                 for (int w : worker) {
                     while (i < n && jobs[i][0] <= w) {
+                        // 2. mx 是滚动维护的历史最大值。新候选 jobs[i++][1] 不能改进时保留原值。
                         mx = Math.max(mx, jobs[i++][1]);
                     }
+                    // 3. 本轮对 ans 的贡献是 mx。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += mx;
                 }
                 return ans;
@@ -77,13 +80,16 @@ public class LT0826MostProfitAssigningWork {
                 int n = profit.length;
                 for (int i = 0; i < n; ++i) {
                     int d = difficulty[i];
+                    // 1. 写入 f[d] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[d] = Math.max(f[d], profit[i]);
                 }
                 for (int i = 1; i <= m; ++i) {
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.max(f[i], f[i - 1]);
                 }
                 int ans = 0;
                 for (int w : worker) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  20 → 40 → 70 → 100。
                     ans += f[Math.min(w, m)];
                 }
                 return ans;
@@ -94,7 +100,6 @@ public class LT0826MostProfitAssigningWork {
 
     /**
      * 解法 3 · 二分查找、排序
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_826.java
      */
@@ -106,7 +111,6 @@ public class LT0826MostProfitAssigningWork {
                 jobs.add(new int[] {difficulty[i], profit[i]});
             }
             // sort by difficulty level
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(jobs, (a, b) -> a[0] - b[0]);
 
             // update the profit values: because a later (with more difficult) job must be able to
@@ -125,10 +129,12 @@ public class LT0826MostProfitAssigningWork {
 
         private int binarySearch(int ability, List<int[]> jobs) {
             int left = 0;
+            // 1. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = jobs.size() - 1;
             int maxProfit = 0;
             // it's important to use <= here so we don't miss a possible element
             while (left <= right) {
+                // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 0 → 1 → 2。
                 int mid = left + (right - left) / 2;
                 if (ability >= jobs.get(mid)[0]) {
                     maxProfit = Math.max(jobs.get(mid)[1], maxProfit);

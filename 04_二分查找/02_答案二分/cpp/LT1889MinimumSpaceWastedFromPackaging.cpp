@@ -1,4 +1,7 @@
 // LeetCode 1889 · 装包裹的最小浪费空间 / Minimum Space Wasted From Packaging · Hard
+// 配套笔记  ../LT_1889_二分查找_装包裹的最小浪费空间.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,5],[[4,8],[2,8]]] → 6
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1961
 // https://leetcode.cn/problems/minimum-space-wasted-from-packaging/
 // 排序 + 二分查找
@@ -15,12 +18,14 @@ class Solution {
 public:
     int minWastedSpace(vector<int>& packages, vector<vector<int>>& boxes) {
         int n = packages.size(), m = boxes.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 packages 有序，后面的二分才能根据中点判断整侧元素。
         sort(packages.begin(), packages.end());
         const int mod = 1e9 + 7;
         const long long inf = 1LL << 62;
+        // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long ans = inf;
         for (auto& box : boxes) {
+            // 3. 先使 box 有序，后面的二分才能根据中点判断整侧元素。
             sort(box.begin(), box.end());
             if (packages.back() > box.back()) {
                 continue;
@@ -41,7 +46,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 代码使用递归调用。与首解相比，省去位集合、字符排序键。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort(n) + sort(m) + mlog n), 其中 n = ／packages／ and m = ／boxes／，空间 O(sort(n) + sort(m))
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1889.%20Minimum%20Space%20Wasted%20From%20Packaging
 namespace method2 {
@@ -53,10 +57,11 @@ class Solution {
     const long packagesSum = accumulate(packages.begin(), packages.end(), 0L);
     long minBoxesSum = kInf;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 packages 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(packages);
 
     for (vector<int>& box : boxes) {
+      // 2. 先使 box 有序，后面的二分才能根据中点判断整侧元素。
       ranges::sort(box);
       if (box.back() < packages.back())
         continue;
@@ -67,6 +72,7 @@ class Solution {
         accu += b * (j - i);
         i = j;
       }
+      // 3. minBoxesSum 是滚动维护的历史最小值。新候选 accu 不能改进时保留原值。
       minBoxesSum = min(minBoxesSum, accu);
     }
 
@@ -95,7 +101,6 @@ public:
         static const int MOD = 1e9 + 7;
         static const int64_t INF = numeric_limits<int64_t>::max();
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(packages), end(packages));
         int64_t result = INF;
         for (auto& box : boxes) {
@@ -111,6 +116,7 @@ public:
                 curr += b * (right - left);
                 left = right;
             }
+            // result 是滚动维护的历史最小值。新候选 curr 不能改进时保留原值。
             result = min(result, curr);
         }
         int64_t total = accumulate(cbegin(packages), cend(packages), 0LL);

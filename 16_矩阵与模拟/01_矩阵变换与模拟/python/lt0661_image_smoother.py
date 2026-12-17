@@ -1,4 +1,7 @@
 # LeetCode 661 · 图片平滑器 / Image Smoother · Easy
+# 配套笔记  ../LT_0661_矩阵与模拟_图片平滑器.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,0,1],[1,1,1]]] → [[0,0,0],[0,0,0],[0,0,0]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #897
 # https://leetcode.cn/problems/image-smoother/
 # 直接遍历、Bit Mask
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def imageSmoother(self, img: list[list[int]]) -> list[list[int]]:
         m, n = len(img), len(img[0])
+        # 1. 样例 1 中的一步  n=3, m=3 → ans=[[0,0,0],[0,0,0],[0,0,0]]。
         ans = [[0] * n for _ in range(m)]
         for i in range(m):
             for j in range(n):
@@ -31,6 +35,7 @@ class SolutionV1:
                 for x in range(i - 1, i + 2):
                     for y in range(j - 1, j + 2):
                         if 0 <= x < m and 0 <= y < n:
+                            # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             cnt += 1
                             s += img[x][y]
                 ans[i][j] = s // cnt
@@ -52,6 +57,7 @@ class SolutionV2:
                         if i < 0 or i == ROWS or j < 0 or j == COLS:
                             continue
                         total += img[i][j] % 256
+                        # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += 1
                 img[r][c] ^= ((total // cnt) << 8)
 
@@ -65,7 +71,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(m * n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/image-smoother.cpp
 # Time:  O(m * n)
@@ -83,6 +88,7 @@ class SolutionV3(object):
                 for c in range(-1, 2):
                     ii, jj = i + r, j + c
                     if 0 <= ii < len(M) and 0 <= jj < len(M[0]):
+                        # 本轮对 total 的贡献是 M[ii][jj]。手推时保留累加前后的两个值，检查是否多算了一次。
                         total += M[ii][jj]
                         count += 1.0
             return int(total / count)

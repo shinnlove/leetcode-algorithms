@@ -1,4 +1,7 @@
 // LeetCode 1582 · 二进制矩阵中的特殊位置 / Special Positions in a Binary Matrix · Easy
+// 配套笔记  ../LT_1582_矩阵与模拟_二进制矩阵中的特殊位置.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[0,0,1],[1,0,0]]] → 1
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1299
 // https://leetcode.cn/problems/special-positions-in-a-binary-matrix/
 // 计数

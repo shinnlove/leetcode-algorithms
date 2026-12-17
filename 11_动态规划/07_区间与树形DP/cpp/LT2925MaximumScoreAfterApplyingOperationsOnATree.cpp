@@ -1,4 +1,7 @@
 // LeetCode 2925 · 在树上执行操作以后得到的最大分数 / Maximum Score After Applying Operations on a Tree · Medium
+// 配套笔记  ../LT_2925_动态规划_在树上执行操作以后得到的最大分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[0,3],[2,4],[4,5]],[5,2,5,2,1,1]] → 11
+// 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 // 11_动态规划 / 07_区间与树形DP · 全局 #1802
 // https://leetcode.cn/problems/maximum-score-after-applying-operations-on-a-tree/
 // 树形 DP、树形 DP + 显式栈
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 树形 DP
+// 以 dfs(j, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 树上每条根到叶的路径必须留下至少一个未选节点，其余节点值可计入得分。若直接枚举每个点选或不选，需保证所有路径约束，状态过多。树形 DP 把约束收束到子树：要么不选根，则子树可全选；要么选根，则每个子树内部仍须各自留下一个未选点。 $dfs$ 返回子树总和以及「满足路径约束的最大选取」。叶子只能不选自身才能留下未选点，故第二维为 $0$。非叶取 $max(values[i]+b, a)$，其中 $a$ 为子树全和、 $b$ 为子树均已合法。答案是根的第二维。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2925.Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree/README.md
@@ -95,7 +99,7 @@ public:
 }
 
 // 解法 3 · 深度优先搜索
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(tree, v, u, values) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2925.%20Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree
 namespace method3 {
@@ -121,6 +125,7 @@ class Solution {
   long dfs(const vector<vector<int>>& tree, int u, int prev,
            const vector<int>& values) {
     if (u > 0 && tree[u].size() == 1)
+      // 需要交出的状态是 values[u]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return values[u];
     long childrenSum = 0;
     for (const int v : tree[u])

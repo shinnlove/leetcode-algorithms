@@ -1,4 +1,7 @@
 // LeetCode 3007 · 价值和小于等于 K 的最大数字 / Maximum Number That Sum of the Prices Is Less Than or Equal to K · Medium
+// 配套笔记  ../LT_3007_动态规划_价值和小于等于_K_的最大数字.md
+// 手算样例 1（参数列表 → 参考结果）  [9,1] → 6
+// 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 // 11_动态规划 / 11_数位约束 · 全局 #1689
 // https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/
 // 二分查找 + 数位 DP、二分查找、位运算、试填法（逐位构造）
@@ -9,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 二分查找 + 数位 DP
+// 以 dfs(pos, 0, true) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 价值随 $num$ 单调不减，而 $k$ 可达 $10^{15}$，不能逐个累加。 判定「 $1$ 到 $mid$ 的价值是否 $≤ k$」是一个典型的数位计数问题：每一位是否计分只取决于其下标是否为 $x$ 的倍数。 因此对 $num$ 二分，并用记忆化按二进制位统计：在受限/非受限下累计已经置位的有价位个数。
 // 时间复杂度 O(log^2 k)，空间复杂度 O(log k)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3007.Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K/README.md
@@ -25,6 +29,7 @@ public:
                 return cnt;
             }
             if (!limit && f[pos][cnt] != -1) {
+                // 需要交出的状态是 f[pos][cnt]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[pos][cnt];
             }
             int up = limit ? num >> (pos - 1) & 1 : 1;
@@ -54,7 +59,6 @@ public:
 }
 
 // 解法 2 · 二分查找、位运算
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(log 10^5)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3007.%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K
 namespace method2 {
@@ -84,6 +88,7 @@ class Solution {
     for (int i = std::bit_width(static_cast<unsigned long>(num)); i > 0; --i)
       // If the current column is valid, count the number of 1s in this column.
       if (i % x == 0) {
+        // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
         const long groupSize = 1L << i;
         const long halfGroupSize = 1L << i - 1;
         sumPrices += num / groupSize * halfGroupSize;
@@ -105,6 +110,7 @@ public:
         long long num = 0, pre1 = 0;
         for (long long i = __lg((k + 1) << x); i >= 0; i--) {
             long long cnt = (pre1 << i) + (i / x << i >> 1);
+            // 边界自测  令 cnt 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt <= k) {
                 k -= cnt;
                 num |= 1LL << i;

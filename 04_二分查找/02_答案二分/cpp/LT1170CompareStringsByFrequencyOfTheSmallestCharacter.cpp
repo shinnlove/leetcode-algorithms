@@ -1,4 +1,7 @@
 // LeetCode 1170 · 比较字符串最小字母出现频次 / Compare Strings by Frequency of the Smallest Character · Medium
+// 配套笔记  ../LT_1170_二分查找_比较字符串最小字母出现频次.md
+// 手算样例 1（参数列表 → 参考结果）  [["cbd"],["zaaaz"]] → [1]
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1788
 // https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/
 // 排序 + 二分查找、排序
@@ -32,7 +35,7 @@ public:
         for (int i = 0; i < n; i++) {
             nums[i] = f(words[i]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums, nums + n);
         vector<int> ans;
         for (auto& q : queries) {
@@ -46,7 +49,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1170.%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character
 namespace method2 {
@@ -59,7 +61,7 @@ class Solution {
 
     for (const string& word : words)
       wordsFreq.push_back(f(word));
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 先使 wordsFreq 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(wordsFreq);
 
     for (const string& query : queries) {
@@ -108,6 +110,7 @@ public:
         for (int q : qs) {
             int count = 0;
             for (int w : ws) {
+                // 边界自测  令 w 恰好等于 q，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (w > q)
                     count++;
             }

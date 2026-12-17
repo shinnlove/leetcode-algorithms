@@ -1,4 +1,7 @@
 # LeetCode 2492 · 两个城市间路径的最小分数 / Minimum Score of a Path Between Two Cities · Medium
+# 配套笔记  ../LT_2492_图与网格搜索_两个城市间路径的最小分数.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[1,2,9],[2,3,6],[2,4,5],[1,4,7]]] → 5
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1255
 # https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/
 # DFS、BFS、显式栈
@@ -23,15 +26,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minScore(self, n: int, roads: list[list[int]]) -> int:
         def dfs(a: int):
+            # 1. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
             vis[a] = True
             nonlocal ans
             for b, w in g[a]:
+                # 2. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                 ans = min(ans, w)
                 if not vis[b]:
                     dfs(b)
 
         g = [[] for _ in range(n + 1)]
         for a, b, w in roads:
+            # 3. 样例 1 中的一步  b=2, w=9, g[1]=[] → g[1]=[(2,9)]。
             g[a].append((b, w))
             g[b].append((a, w))
         ans = inf
@@ -50,14 +56,16 @@ class SolutionV2:
             g[a].append((b, w))
             g[b].append((a, w))
         vis = [False] * (n + 1)
+        # 1. 记录已访问的位置 1。若其他路径也能到达这里，需要判断标记的有效期。
         vis[1] = True
         ans = inf
         q = deque([1])
         while q:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 a = q.popleft()
                 for b, w in g[a]:
+                    # 3. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                     ans = min(ans, w)
                     if not vis[b]:
                         vis[b] = True
@@ -81,8 +89,10 @@ class SolutionV3:
             a = stk.pop()
             if vis[a]:
                 continue
+            # 1. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
             vis[a] = True
             for b, w in g[a]:
+                # 2. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                 ans = min(ans, w)
                 if not vis[b]:
                     stk.append(b)

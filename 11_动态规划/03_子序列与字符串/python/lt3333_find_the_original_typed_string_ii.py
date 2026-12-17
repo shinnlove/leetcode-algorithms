@@ -1,4 +1,7 @@
 # LeetCode 3333 · 找到初始输入字符串 II / Find the Original Typed String II · Hard
+# 配套笔记  ../LT_3333_动态规划_找到初始输入字符串_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["aabbccdd",7] → 5
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1300
 # https://leetcode.cn/problems/find-the-original-typed-string-ii/
 # 动态规划 + 前缀和、动态规划
@@ -28,6 +31,7 @@ class SolutionV1:
         ans = 1
         cur = 0
         for i, c in enumerate(word):
+            # 1. 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cur += 1
             if i == len(word) - 1 or c != word[i + 1]:
                 if cur > 1:
@@ -35,6 +39,7 @@ class SolutionV1:
                         nums.append(cur - 1)
                     ans = ans * cur % mod
                 cur = 0
+                # 2. 样例 1 中的一步  k=7 → k=6。
                 k -= 1
         if k < 1:
             return ans
@@ -44,11 +49,11 @@ class SolutionV1:
         for i, x in enumerate(nums, 1):
             s = list(accumulate(f[i - 1], initial=0))
             for j in range(k):
+                # 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = (s[j + 1] - s[j - min(x, j)] + mod) % mod
         return (ans - sum(f[m][j] for j in range(k))) % mod
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return groups` 给出了这一版最终取值的位置。
 # 时间 O(n + k^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3333.%20Find%20the%20Original%20Typed%20String%20II
 class SolutionV2:
@@ -62,7 +67,6 @@ class SolutionV2:
 
     # dp[j] := the number of ways to form strings of length j using groups[0..i]
     dp = [0] * k
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 1  # Base case: empty string
 
     for i, group in enumerate(groups):
@@ -71,6 +75,7 @@ class SolutionV2:
       for j in range(i, k):
         newDp[j] = (newDp[j] + windowSum) % MOD
         windowSum = (windowSum + dp[j]) % MOD
+        # 边界自测  令 j 恰好等于 group，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if j >= group:
           windowSum = (windowSum - dp[j - group] + MOD) % MOD
       dp = newDp

@@ -1,4 +1,8 @@
 // LeetCode 287 · 寻找重复数 / Find the Duplicate Number · Medium
+// 配套笔记  ../LT_0287_双指针_寻找重复数.md
+// 数组值映射成下一下标，迁移环入口算法。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,2]] → 2
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #109
 // https://leetcode.cn/problems/find-the-duplicate-number/
 // 二分查找、排序、哈希集合
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int findDuplicate(vector<int>& nums) {
+        // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = 0, r = nums.size() - 1;
         while (l < r) {
             int mid = (l + r) >> 1;
@@ -41,7 +46,7 @@ namespace method2 {
 class Solution {
 public:
     int findDuplicate(std::vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         for (int i = 0; i < nums.size() - 1; i++) {
             if (nums[i] == nums[i + 1]) {

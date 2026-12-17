@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1823 · 找出游戏的获胜者 / Find the Winner of the Circular Game · Medium
+ * 配套笔记  ../LT_1823_栈与队列_找出游戏的获胜者.md
+ * 约瑟夫环递推：从n-1人的幸存者编号反推n人的编号，把删除一人后的起点偏移k补回并取模。当前实现使用1基编号，要处理余数0对应n。
+ * 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #883
  * https://leetcode.cn/problems/find-the-winner-of-the-circular-game/
  * 题解实现
@@ -39,6 +43,7 @@ public class LT1823FindTheWinnerOfTheCircularGame {
                 if (n == 1) {
                     return 1;
                 }
+                // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 0 → 1 → 3。
                 int ans = (findTheWinner(n - 1, k) + k) % n;
                 return ans == 0 ? n : ans;
             }
@@ -48,7 +53,6 @@ public class LT1823FindTheWinnerOfTheCircularGame {
 
     /**
      * 解法 2 · 双端队列实现
-     * 代码使用双端队列。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return doublyLinkedList.getLast()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1823.java
      */

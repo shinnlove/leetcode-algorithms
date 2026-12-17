@@ -1,4 +1,7 @@
 // LeetCode 3343 · 统计平衡排列的数目 / Count Number of Balanced Permutations · Hard
+// 配套笔记  ../LT_3343_动态规划_统计平衡排列的数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["123"] → 2
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1747
 // https://leetcode.cn/problems/count-number-of-balanced-permutations/
 // 记忆化搜索 + 组合数学、记忆化、动态规划、排序、DFS、记忆化、前缀和
@@ -43,6 +46,7 @@ public:
         }
         int n = num.size();
         int m = n / 2 + 1;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[10][s / 2 + 1][m][m + 1];
         memset(f, -1, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i, int j, int a, int b) -> int {
@@ -53,6 +57,7 @@ public:
                 return 0;
             }
             if (f[i][j][a][b] != -1) {
+                // 2. 需要交出的状态是 f[i][j][a][b]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][a][b];
             }
             int ans = 0;
@@ -71,7 +76,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划、排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n^3)，空间 O(n^3)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3343.%20Count%20Number%20of%20Balanced%20Permutations
 namespace method2 {
@@ -83,7 +87,6 @@ class Solution {
     if (sum % 2 == 1)
       return 0;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(nums, greater<>());
 
     const int even = (nums.size() + 1) / 2;
@@ -106,6 +109,7 @@ class Solution {
   long countBalancedPermutations(const vector<int>& nums, int even, int odd,
                                  int evenBalance,
                                  vector<vector<vector<long>>>& mem) {
+    // 边界自测  令 evenBalance 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (evenBalance < 0)
       return 0;
     if (even == 0)
@@ -172,7 +176,7 @@ class Solution {
 }
 
 // 解法 3 · DFS、记忆化、前缀和
-// 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(9, n1, total / 2) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间复杂度：O(n^2S)，其中 n 为 num 的长度，S 为 num 的数字和的一半，这不超过 9n/2。注意本题要把状态 i 和枚举 k 结合起来看，这二者一起是 O(n) 的。 空间复杂度：O(DnS)，其中 D=10。保存多少状态，就需要多少空间。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/422/d/README.md
 namespace method3 {

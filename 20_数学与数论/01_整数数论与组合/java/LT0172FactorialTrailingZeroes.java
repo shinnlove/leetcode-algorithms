@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 172 · 阶乘后的零 / Factorial Trailing Zeroes · Medium
+ * 配套笔记  ../LT_0172_数学与数论_阶乘后的零.md
+ * 阶乘零数由因子五的数量决定。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → 0
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #252
  * https://leetcode.cn/problems/factorial-trailing-zeroes/
  * 数学
@@ -36,6 +40,7 @@ public class LT0172FactorialTrailingZeroes {
                 int ans = 0;
                 while (n > 0) {
                     n /= 5;
+                    // 本轮对 ans 的贡献是 n。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += n;
                 }
                 return ans;
@@ -46,7 +51,6 @@ public class LT0172FactorialTrailingZeroes {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return n == 0 ? 0 : n / 5 + trailingZeroes(n / 5)` 给出了这一版最终取值的位置。
      * 时间 O(log_5 n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/172.%20Factorial%20Trailing%20Zeroes
      */

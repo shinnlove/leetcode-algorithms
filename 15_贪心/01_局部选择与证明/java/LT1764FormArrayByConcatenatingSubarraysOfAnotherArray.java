@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1764 · 通过连接另一个数组的子数组得到一个数组 / Form Array by Concatenating Subarrays of Another Array · Medium
+ * 配套笔记  ../LT_1764_贪心_通过连接另一个数组的子数组得到一个数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,-1,-1],[3,-2,0]],[1,-1,0,1,-1,-1,3,-2,0]] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1667
  * https://leetcode.cn/problems/form-array-by-concatenating-subarrays-of-another-array/
  * 贪心枚举

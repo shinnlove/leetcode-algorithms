@@ -1,4 +1,7 @@
 # LeetCode 1281 · 整数的各位积和之差 / Subtract the Product and Sum of Digits of an Integer · Easy
+# 配套笔记  ../LT_1281_数学与数论_整数的各位积和之差.md
+# 手算样例 1（参数列表 → 参考结果）  [234] → 15
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #969
 # https://leetcode.cn/problems/subtract-the-product-and-sum-of-digits-of-an-integer/
 # 模拟
@@ -24,6 +27,7 @@ class SolutionV1:
     def subtractProductAndSum(self, n: int) -> int:
         x, y = 1, 0
         while n:
+            # 样例 1 中的一步  n=234 → n=23, v=4。
             n, v = divmod(n, 10)
             x *= v
             y += v

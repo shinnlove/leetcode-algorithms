@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2438 · 二的幂数组中查询范围内的乘积 / Range Product Queries of Powers · Medium
+ * 配套笔记  ../LT_2438_前后缀与差分_二的幂数组中查询范围内的乘积.md
+ * 手算样例 1（参数列表 → 参考结果）  [15,[[0,1],[2,2],[0,3]]] → [2,4,64]
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1359
  * https://leetcode.cn/problems/range-product-queries-of-powers/
  * 位运算 + 模拟、暴力
@@ -47,6 +50,7 @@ public class LT2438RangeProductQueriesOfPowers {
                 int[] ans = new int[m];
                 final int mod = (int) 1e9 + 7;
                 for (int i = 0; i < m; ++i) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 2 → 0。
                     int l = queries[i][0], r = queries[i][1];
                     long x = 1;
                     for (int j = l; j <= r; ++j) {
@@ -73,8 +77,10 @@ public class LT2438RangeProductQueriesOfPowers {
                 // 第一轮循环 lowbit(1100) = 100，然后 1100 ^ 100 = 1000
                 // 第二轮循环 lowbit(1000) = 1000，然后 1000 ^ 1000 = 0，循环结束
                 List<Integer> powers = new ArrayList<>();
+                // 1. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     int lowbit = n & -n;
+                    // 2. 样例 1 中，观察本行执行后 powers 的变化（节选）  [1] → [1,2] → [1,2,4] → [1,2,4,8]。
                     powers.add(lowbit);
                     n ^= lowbit;
                 }
@@ -116,6 +122,7 @@ public class LT2438RangeProductQueriesOfPowers {
             public int[] productQueries(int n, int[][] queries) {
                 List<Integer> s = new ArrayList<>();
                 s.add(0);
+                // 1. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 for (; n > 0; n &= n - 1) { // n &= n-1 去掉 n 的最低比特 1
                     int e = Integer.numberOfTrailingZeros(n);
                     // 直接计算 e 的前缀和
@@ -125,6 +132,7 @@ public class LT2438RangeProductQueriesOfPowers {
                 int[] ans = new int[queries.length];
                 for (int i = 0; i < queries.length; i++) {
                     int[] q = queries[i];
+                    // 2. 样例 1 中，观察本行执行后 sumE 的变化（节选）  1 → 2 → 6。
                     int sumE = s.get(q[1] + 1) - s.get(q[0]);
                     ans[i] = pow2[sumE];
                 }

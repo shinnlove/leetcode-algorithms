@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2054 · 两个最好的不重叠活动 / Two Best Non-Overlapping Events · Medium
+ * 配套笔记  ../LT_2054_动态规划_两个最好的不重叠活动.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3,2],[4,5,2],[2,4,3]]] → 4
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #728
  * https://leetcode.cn/problems/two-best-non-overlapping-events/
  * 排序 + 二分查找
@@ -33,12 +36,11 @@ public class LT2054TwoBestNonOverlappingEvents {
         public static class Solution {
             public int maxTwoEvents(int[][] events) {
                 // 至多选两个不相交活动，价值最大。 n \le 10^5，枚举对会平方。按开始时间排序后，某个活动之后能接的活动构成后缀，其最大价值可预处理。 f[i] 为从 i 起选一个活动的最大价值。枚举第一个活动，二分第一个开始时间大于其结束时间的下标，加上 f[idx]（也可只选一个）。 排序加二分， O(n \log n)。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(events, (a, b) -> a[0] - b[0]);
                 int n = events.length;
                 int[] f = new int[n + 1];
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.max(f[i + 1], events[i][2]);
                 }
                 int ans = 0;
@@ -46,6 +48,7 @@ public class LT2054TwoBestNonOverlappingEvents {
                     int v = e[2];
                     int left = 0, right = n;
                     while (left < right) {
+                        // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 2 → 1 → 2。
                         int mid = (left + right) >> 1;
                         if (events[mid][0] > e[1]) {
                             right = mid;
@@ -56,6 +59,7 @@ public class LT2054TwoBestNonOverlappingEvents {
                     if (left < n) {
                         v += f[left];
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, v);
                 }
                 return ans;
@@ -66,7 +70,6 @@ public class LT2054TwoBestNonOverlappingEvents {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2054.%20Two%20Best%20Non-Overlapping%20Events
      */
@@ -86,13 +89,15 @@ public class LT2054TwoBestNonOverlappingEvents {
               evts[i * 2 + 1] = new Event(end + 1, value, 0);
             }
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 evts 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(evts, Comparator.comparingInt(Event::time).thenComparingInt(Event::isStart));
 
             for (Event evt : evts)
               if (evt.isStart == 1)
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, evt.value + maxValue);
               else
+                // 3. maxValue 是滚动维护的历史最大值。新候选 evt.value 不能改进时保留原值。
                 maxValue = Math.max(maxValue, evt.value);
 
             return ans;
@@ -111,7 +116,6 @@ public class LT2054TwoBestNonOverlappingEvents {
         public static class Solution {
             public int maxTwoEvents(int[][] events) {
                 // 按照结束时间排序
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(events, (a, b) -> a[1] - b[1]);
 
                 // 从栈底到栈顶，结束时间递增，价值递增
@@ -122,6 +126,7 @@ public class LT2054TwoBestNonOverlappingEvents {
                 for (int[] e : events) {
                     int i = search(st, e[0]);
                     int value = e[2];
+                    // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, st.get(i)[1] + value);
                     // 遇到比栈顶更大的价值，入栈
                     if (value > st.getLast()[1]) {
@@ -137,6 +142,7 @@ public class LT2054TwoBestNonOverlappingEvents {
                 while (left + 1 < right) { // 开区间二分
                     int mid = left + (right - left) / 2;
                     if (st.get(mid)[0] < target) {
+                        // 2. 样例 1 中，观察本行执行后 left 的变化（节选）  0 → 0 → 1。
                         left = mid;
                     } else {
                         right = mid;

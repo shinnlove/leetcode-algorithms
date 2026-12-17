@@ -1,4 +1,7 @@
 // LeetCode 1810 · 隐藏网格下的最小消耗路径 / Minimum Path Cost in a Hidden Grid · Medium
+// 配套笔记  ../LT_1810_图与网格搜索_隐藏网格下的最小消耗路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,3],[1,1]],0,1,1,0] → 2
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1072
 // https://leetcode.cn/problems/minimum-path-cost-in-a-hidden-grid/
 // DFS 建图 + 堆优化版 Dijkstra 算法
@@ -28,6 +31,7 @@ public:
         const int m = 200, n = 200;
         const int sx = 100, sy = 100;
         const int INF = INT_MAX / 2;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         char s[4] = {'U', 'R', 'D', 'L'};
 
@@ -60,11 +64,11 @@ public:
         dist[sx][sy] = 0;
 
         using Node = tuple<int, int, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<Node, vector<Node>, greater<Node>> pq;
         pq.emplace(0, sx, sy);
 
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [w, x, y] = pq.top();
             pq.pop();
             if (x == target.first && y == target.second) {
@@ -92,7 +96,6 @@ public:
 }
 
 // 解法 2 · 堆、深度优先搜索、哈希计数
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * n * log(m * n))，辅助 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-path-cost-in-a-hidden-grid.cpp
 namespace method2 {
@@ -132,10 +135,10 @@ private:
                  const pair<int, int>& start,
                  const pair<int, int>& target) {
         unordered_map<int, int> dist = {{index(start), 0}};
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
         min_heap.emplace(0, index(start));
         while (!empty(min_heap)) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [curr, u] = min_heap.top(); min_heap.pop();
             if (dist[u] < curr) {
                 continue;

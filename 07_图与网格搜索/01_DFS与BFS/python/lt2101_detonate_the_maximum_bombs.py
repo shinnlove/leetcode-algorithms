@@ -1,4 +1,7 @@
 # LeetCode 2101 · 引爆最多的炸弹 / Detonate the Maximum Bombs · Medium
+# 配套笔记  ../LT_2101_图与网格搜索_引爆最多的炸弹.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,1,3],[6,1,4]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1050
 # https://leetcode.cn/problems/detonate-the-maximum-bombs/
 # BFS、深度优先搜索、迭代 DFS
@@ -24,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maximumDetonation(self, bombs: list[list[int]]) -> int:
         n = len(bombs)
+        # 1. 样例 1 中的一步  n=2 → g=[[],[]]。
         g = [[] for _ in range(n)]
         for i in range(n - 1):
             x1, y1, r1 = bombs[i]
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2, r2 = bombs[j]
                 dist = hypot(x1 - x2, y1 - y2)
@@ -45,6 +50,7 @@ class SolutionV1:
                         q.append(j)
             if len(vis) == n:
                 return n
+            # 3. ans 是滚动维护的历史最大值。新候选 len(vis) 不能改进时保留原值。
             ans = max(ans, len(vis))
         return ans
 
@@ -58,6 +64,7 @@ class SolutionV2:
 
         for i in range(len(bombs)):
             x1, y1, r1 = bombs[i]
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(bombs)):
                 x2, y2, r2 = bombs[j]
                 d = (x1 - x2) ** 2 + (y1 - y2) ** 2
@@ -77,6 +84,7 @@ class SolutionV2:
 
         res = 0
         for i in range(len(bombs)):
+            # 2. res 是滚动维护的历史最大值。新候选 dfs(i, set()) 不能改进时保留原值。
             res = max(res, dfs(i, set()))
         return res
 
@@ -91,6 +99,7 @@ class SolutionV3:
 
         for i in range(n):
             x1, y1, r1 = bombs[i]
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2, r2 = bombs[j]
                 d = (x1 - x2) ** 2 + (y1 - y2) ** 2
@@ -112,8 +121,10 @@ class SolutionV3:
                 for nei in adj[node]:
                     if not visit[nei]:
                         visit[nei] = True
+                        # 2. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         count += 1
                         stack.append(nei)
+            # 3. res 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
             res = max(res, count)
         return res
 

@@ -1,4 +1,7 @@
 // LeetCode 2918 · 数组的最小相等和 / Minimum Equal Sum of Two Arrays After Replacing Zeros · Medium
+// 配套笔记  ../LT_2918_贪心_数组的最小相等和.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,0,1,0],[6,5,0]] → 12
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1409
 // https://leetcode.cn/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/
 // 分情况讨论
@@ -23,6 +26,7 @@ public:
         for (int x : nums2) {
             s2 += max(x, 1);
         }
+        // 边界自测  令 s1 恰好等于 s2，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (s1 > s2) {
             return minSum(nums2, nums1);
         }
@@ -35,7 +39,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return max(sum1 + zero1, sum2 + zero2)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2918.%20Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros
 namespace method2 {

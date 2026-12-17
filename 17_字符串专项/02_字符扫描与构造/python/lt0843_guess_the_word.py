@@ -1,4 +1,8 @@
 # LeetCode 843 · 猜猜这个单词 / Guess the Word · Hard
+# 配套笔记  ../LT_0843_字符串专项_猜猜这个单词.md
+# 启发式极小化极大：候选集合按一次猜测反馈的匹配字符数分组，选择最大分组最小的猜词，尽量减少最坏情况下的剩余候选。
+# 手算样例 2（参数列表 → 参考结果）  ["hamada",["hamada","khaled"],10] → {"unparsed":"You guessed the secret word correctly."}
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #695
 # https://leetcode.cn/problems/guess-the-word/
 # 逐项迭代
@@ -25,6 +29,7 @@ class SolutionV1:
   def findSecretWord(self, words: list[str], master: 'Master') -> None:
     for _ in range(10):
       guessedWord = words[random.randint(0, len(words) - 1)]
+      # 样例 1 中的一步  guessedWord="abcczz" → matches=4。
       matches = master.guess(guessedWord)
       if matches == 6:
         break
@@ -37,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return best_guess` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/guess-the-word.cpp
 import collections
@@ -66,6 +70,7 @@ class SolutionV2(object):
                   for i in range(len(wordlist))]
         possible = list(range(len(wordlist)))
         n = 0
+        # 边界自测  令 n 恰好等于 6，不会进入循环体。若改变比较符号，最小反例是什么？
         while n < 6:
             guess = solve(H, possible)
             n = master.guess(wordlist[guess])
@@ -76,7 +81,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 哈希计数
-# 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/guess-the-word.cpp
 # Time:  O(n)
@@ -95,6 +99,7 @@ class SolutionV3(object):
         """
         possible = list(range(len(wordlist)))
         n = 0
+        # 边界自测  令 n 恰好等于 6，不会进入循环体。若改变比较符号，最小反例是什么？
         while n < 6:
             count = [collections.Counter(w[i] for w in wordlist) for i in range(6)]
             guess = max(possible, key=lambda x: sum(count[i][c] for i, c in enumerate(wordlist[x])))

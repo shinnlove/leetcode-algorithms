@@ -1,4 +1,7 @@
 // LeetCode 2221 · 数组的三角和 / Find Triangular Sum of an Array · Medium
+// 配套笔记  ../LT_2221_数学与数论_数组的三角和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 8
+// 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 // 20_数学与数论 / 03_组合计数与模运算 · 全局 #1312
 // https://leetcode.cn/problems/find-triangular-sum-of-an-array/
 // 模拟、组合数学
@@ -26,7 +29,6 @@ public:
 }
 
 // 解法 2 · 组合数学
-// 完整实现位于本题的 C++ 文件。返回处 `return ans % MOD` 给出了这一版最终取值的位置。
 // 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/75/b/2221.md
 namespace method2 {
@@ -42,6 +44,7 @@ int p5[MX + 1]; // n! 中的 5 的幂次
 
 int qpow(int x, int n) {
     int res = 1;
+    // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
     while (n > 0) {
         if (n % 2 > 0) {
             res = res * x % MOD;
@@ -97,7 +100,6 @@ public:
 }
 
 // 解法 3 · 组合计数, 数论
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-triangular-sum-of-an-array.cpp
 namespace method3 {
@@ -129,6 +131,7 @@ public:
             }
             while (x % p == 0) {
                 x /= p;
+                // 本轮对 cnt 的贡献是 diff。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += diff;
             }
             return make_pair(x, cnt);

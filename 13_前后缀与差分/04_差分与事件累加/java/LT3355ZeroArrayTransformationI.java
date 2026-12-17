@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3355 · 零数组变换 I / Zero Array Transformation I · Medium
+ * 配套笔记  ../LT_3355_前后缀与差分_零数组变换_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,1],[[0,2]]] → true
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1011
  * https://leetcode.cn/problems/zero-array-transformation-i/
  * 差分数组、前缀和
@@ -42,10 +45,12 @@ public class LT3355ZeroArrayTransformationI {
                 int[] d = new int[n + 1];
                 for (int[] q : queries) {
                     int l = q[0], r = q[1];
+                    // 1. d 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++d[l];
                     --d[r + 1];
                 }
                 for (int i = 0, s = 0; i < n; ++i) {
+                    // 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += d[i];
                     if (nums[i] > s) {
                         return false;
@@ -68,6 +73,7 @@ public class LT3355ZeroArrayTransformationI {
                 int n = nums.length;
                 int[] diff = new int[n + 1];
                 for (int[] q : queries) {
+                    // diff 以 q[0] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     diff[q[0]]++;
                     diff[q[1] + 1]--;
                 }

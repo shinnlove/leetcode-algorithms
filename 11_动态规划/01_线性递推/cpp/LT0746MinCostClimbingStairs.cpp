@@ -1,4 +1,8 @@
 // LeetCode 746 · 使用最小花费爬楼梯 / Min Cost Climbing Stairs · Easy
+// 配套笔记  ../LT_0746_动态规划_使用最小花费爬楼梯.md
+// 到达当前位置的最小成本，可从前一或前二位置转移。
+// 手算样例 1（参数列表 → 参考结果）  [[10,15,20]] → 15
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #168
 // https://leetcode.cn/problems/min-cost-climbing-stairs/
 // 记忆化搜索、动态规划、动态规划（空间优化）
@@ -15,6 +19,7 @@ class Solution {
 public:
     int minCostClimbingStairs(vector<int>& cost) {
         int n = cost.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n];
         memset(f, -1, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i) -> int {
@@ -22,8 +27,10 @@ public:
                 return 0;
             }
             if (f[i] < 0) {
+                // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = cost[i] + min(dfs(i + 1), dfs(i + 2));
             }
+            // 3. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return f[i];
         };
         return min(dfs(0), dfs(1));
@@ -40,10 +47,13 @@ class Solution {
 public:
     int minCostClimbingStairs(vector<int>& cost) {
         int n = cost.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1);
         for (int i = 2; i <= n; ++i) {
+            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = min(f[i - 2] + cost[i - 2], f[i - 1] + cost[i - 1]);
         }
+        // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1882 · 使用服务器处理任务 / Process Tasks Using Servers · Medium
+ * 配套笔记  ../LT_1882_堆与TopK_使用服务器处理任务.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,3,2],[1,2,3,2,1,2]] → [2,2,0,2,1,2]
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1656
  * https://leetcode.cn/problems/process-tasks-using-servers/
  * 优先队列（小根堆）、枚举所有候选 (模拟)
@@ -61,12 +64,10 @@ public class LT1882ProcessTasksUsingServers {
                 for (int j = 0; j < m; ++j) {
                     int t = tasks[j];
                     while (!busy.isEmpty() && busy.peek()[0] <= j) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         long[] p = busy.poll();
                         idle.offer(new int[] {(int) p[1], (int) p[2]});
                     }
                     if (!idle.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int i = idle.poll()[1];
                         ans[j] = i;
                         busy.offer(new long[] {(long) j + t, servers[i], i});
@@ -99,6 +100,7 @@ public class LT1882ProcessTasksUsingServers {
                 int time = 0;
 
                 for (int t = 0; t < m; t++) {
+                    // 1. time 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                     time = Math.max(time, t);
                     for (int i = 0; i < n; i++) {
                         if (finishTime[i] <= time) {
@@ -119,6 +121,7 @@ public class LT1882ProcessTasksUsingServers {
                     for (int i = 0; i < n; i++) {
                         if (available[i] && (minIdx == -1 || servers[i] < servers[minIdx] ||
                             (servers[i] == servers[minIdx] && i < minIdx))) {
+                            // 2. 样例 1 中，观察本行执行后 minIdx 的变化（节选）  0 → 2 → 0 → 2。
                             minIdx = i;
                         }
                     }
@@ -142,7 +145,6 @@ public class LT1882ProcessTasksUsingServers {
 
     /**
      * 解法 3 · 堆
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O((n + m)log n)，空间 O(n + m)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1882.%20Process%20Tasks%20Using%20Servers
      */
@@ -178,13 +180,11 @@ public class LT1882ProcessTasksUsingServers {
               while (!used.isEmpty() && used.peek().freeTime <= i)
                 free.offer(used.poll());
               if (free.isEmpty()) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 T server = used.poll();
                 ans[i] = server.index;
                 server.freeTime += executionTime;
                 used.offer(server);
               } else {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 T server = free.poll();
                 ans[i] = server.index;
                 server.freeTime = i + executionTime;

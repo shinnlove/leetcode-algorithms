@@ -1,4 +1,7 @@
 # LeetCode 1135 · 最低成本连通所有城市 / Connecting Cities With Minimum Cost · Medium
+# 配套笔记  ../LT_1135_图与网格搜索_最低成本连通所有城市.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,2,5],[1,3,6],[2,3,1]]] → 6
+# 自测  有多条等权边时，换用其中另一条边后，先检查是否仍然连通，再比较总权重。
 # 07_图与网格搜索 / 05_生成树与关键边 · 全局 #1712
 # https://leetcode.cn/problems/connecting-cities-with-minimum-cost/
 # Kruskal 算法
@@ -24,10 +27,10 @@ class SolutionV1:
     def minimumCost(self, n: int, connections: list[list[int]]) -> int:
         def find(x):
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         connections.sort(key=lambda x: x[2])
         p = list(range(n))
         ans = 0
@@ -36,6 +39,7 @@ class SolutionV1:
             if find(x) == find(y):
                 continue
             p[find(x)] = find(y)
+            # 2. 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cost
             n -= 1
             if n == 1:
@@ -47,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 并查集、排序
-# 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlog^* n)，空间 (n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1135.%20Connecting%20Cities%20With%20Minimum%20Cost
 class UnionFindV2:
@@ -80,13 +83,13 @@ class SolutionV2:
     uf = UnionFindV2(n + 1)
 
     # Sort by cost.
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     connections.sort(key=lambda x: x[2])
 
     for u, v, cost in connections:
       if uf.find(u) == uf.find(v):
         continue
       uf.unionByRank(u, v)
+      # 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += cost
 
     root = uf.find(1)

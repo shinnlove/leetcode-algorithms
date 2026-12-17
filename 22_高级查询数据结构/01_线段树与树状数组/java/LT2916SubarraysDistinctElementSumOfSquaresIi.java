@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2916 · 子数组不同元素数目的平方和 II / Subarrays Distinct Element Sum of Squares II · Hard
+ * 配套笔记  ../LT_2916_高级查询数据结构_子数组不同元素数目的平方和_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 15
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1390
  * https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/
  * 线段树 + 哈希表
@@ -56,6 +59,7 @@ public class LT2916SubarraysDistinctElementSumOfSquaresIi {
                     if (l == r) {
                         return;
                     }
+                    // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 0。
                     int mid = (l + r) >> 1;
                     build(u << 1, l, mid);
                     build(u << 1 | 1, mid + 1, r);
@@ -105,6 +109,7 @@ public class LT2916SubarraysDistinctElementSumOfSquaresIi {
                 Map<Integer, Integer> last = new HashMap<>();
                 long ans = 0;
                 for (int i = 0; i < n; i++) {
+                    // 2. 查 last 时，键 nums[i] 不存在就按 -1 处理。仅读取默认值不会向表里插入新键。
                     int p = last.getOrDefault(nums[i], -1);
                     st.modify(1, p + 1, i, 1);
                     last.put(nums[i], i);
@@ -136,6 +141,7 @@ public class LT2916SubarraysDistinctElementSumOfSquaresIi {
                 int max = 0;
                 for (int x : nums) {
                     if (x > max) {
+                        // 1. 样例 1 中，观察本行执行后 max 的变化（节选）  1 → 2。
                         max = x;
                     }
                 }
@@ -146,6 +152,7 @@ public class LT2916SubarraysDistinctElementSumOfSquaresIi {
                     int x = nums[i - 1];
                     int j = last[x];
                     cur += 2 * (query(i) - query(j)) + (i - j);
+                    // 2. 本轮对 ans 的贡献是 cur。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cur;
                     update(j + 1, 1);
                     update(i + 1, -1);

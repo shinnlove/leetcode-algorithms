@@ -1,4 +1,7 @@
 # LeetCode 3794 · 反转字符串前缀 / Reverse String Prefix · Easy
+# 配套笔记  ../LT_3794_双指针_反转字符串前缀.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd",2] → "bacd"
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1450
 # https://leetcode.cn/problems/reverse-string-prefix/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · string
-# 代码使用递归调用。 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/reverse-string-prefix.cpp
 # Time:  O(n)
@@ -44,6 +46,7 @@ class SolutionV2(object):
         :rtype: str
         """
         def reverse(arr, left, right):
+            # 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while left < right:
                 arr[left], arr[right] = arr[right], arr[left]
                 left += 1

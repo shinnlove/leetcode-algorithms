@@ -1,4 +1,7 @@
 # LeetCode 405 · 数字转换为十六进制数 / Convert a Number to Hexadecimal · Easy
+# 配套笔记  ../LT_0405_位运算_数字转换为十六进制数.md
+# 手算样例 1（参数列表 → 参考结果）  [26] → "1a"
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #993
 # https://leetcode.cn/problems/convert-a-number-to-hexadecimal/
 # 题解实现
@@ -29,6 +32,7 @@ class SolutionV1:
         for i in range(7, -1, -1):
             x = (num >> (4 * i)) & 0xF
             if s or x != 0:
+                # 样例 1 中的一步  chars[1]="1", x=1, s=[] → s=["1"]。
                 s.append(chars[x])
         return ''.join(s)
 
@@ -49,6 +53,7 @@ class SolutionV2(object):
         if num == 0:
             return "0"
         res = ""
+        # 边界自测  令 num 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if num < 0:
             num += 1 << 32
         while num != 0:

@@ -1,4 +1,7 @@
 // LeetCode 1424 · 对角线遍历 II / Diagonal Traverse II · Medium
+// 配套笔记  ../LT_1424_堆与TopK_对角线遍历_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,4,2,7,5,3,8,6,9]
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #764
 // https://leetcode.cn/problems/diagonal-traverse-ii/
 // 排序
@@ -20,7 +23,7 @@ public:
                 arr.push_back({i + j, j, nums[i][j]});
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         vector<int> ans;
         for (auto& e : arr) {
@@ -32,7 +35,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/diagonal-traverse-ii.cpp
 namespace method2 {
@@ -50,6 +52,7 @@ public:
         deque<pair<int, int>> dq;
         for (int r = 0; r < nums.size() + n - 1; ++r) {
             deque<pair<int, int>> new_dq;
+            // 边界自测  令 r 恰好等于 nums.size()，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (r < nums.size()) {
                 dq.emplace_front(r, 0);
             }
@@ -67,7 +70,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/diagonal-traverse-ii.cpp
 namespace method3 {

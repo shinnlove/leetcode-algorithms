@@ -1,4 +1,7 @@
 # LeetCode 818 · 赛车 / Race Car · Hard
+# 配套笔记  ../LT_0818_动态规划_赛车.md
+# 手算样例 1（参数列表 → 参考结果）  [3] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1525
 # https://leetcode.cn/problems/race-car/
 # 动态规划
@@ -22,15 +25,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0818.Race%20Car/README.md
 class SolutionV1:
     def racecar(self, target: int) -> int:
+        # 1. 样例 1 中的一步  target=3 → dp=[0,0,0,0]。
         dp = [0] * (target + 1)
         for i in range(1, target + 1):
             k = i.bit_length()
             if i == 2**k - 1:
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = k
                 continue
             dp[i] = dp[2**k - 1 - i] + k + 1
             for j in range(k - 1):
+                # 2. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i] = min(dp[i], dp[i - (2 ** (k - 1) - 2**j)] + k - 1 + j + 2)
         return dp[target]
 

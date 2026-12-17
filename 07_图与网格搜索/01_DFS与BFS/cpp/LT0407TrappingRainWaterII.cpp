@@ -1,4 +1,8 @@
 // LeetCode 407 · 接雨水 II / Trapping Rain Water II · Hard
+// 配套笔记  ../LT_0407_图与网格搜索_接雨水_II.md
+// 二维无法独立预处理两侧，最小堆维护外边界。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]] → 4
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #506
 // https://leetcode.cn/problems/trapping-rain-water-ii/
 // 优先队列（小根堆）
@@ -15,6 +19,7 @@ class Solution {
 public:
     int trapRainWater(vector<vector<int>>& heightMap) {
         using tii = tuple<int, int, int>;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<tii, vector<tii>, greater<tii>> pq;
         int m = heightMap.size(), n = heightMap[0].size();
         bool vis[m][n];
@@ -23,14 +28,15 @@ public:
             for (int j = 0; j < n; ++j) {
                 if (i == 0 || i == m - 1 || j == 0 || j == n - 1) {
                     pq.emplace(heightMap[i][j], i, j);
+                    // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = true;
                 }
             }
         }
         int ans = 0;
+        // 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [h, i, j] = pq.top();
             pq.pop();
             for (int k = 0; k < 4; ++k) {
@@ -48,7 +54,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * n * log(m + n)) ~ O(m * n * log(m * n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/trapping-rain-water-ii.cpp
 namespace method2 {
@@ -85,11 +90,11 @@ public:
             heap_.emplace(Cell{m_ - 1, j, heightMap[m_ - 1][j]});
             is_visited_[m_ - 1][j] = true;
         }
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const vector<pair<int, int>> directions{{0, -1}, {0, 1},
                                                 {-1, 0}, {1, 0}};
         // BFS with priority queue (min heap)
         while (!heap_.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             Cell c = heap_.top();
             heap_.pop();
             for (const auto& d : directions) {

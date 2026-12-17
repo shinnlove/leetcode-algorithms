@@ -1,4 +1,7 @@
 # LeetCode 2154 · 将找到的值乘以 2 / Keep Multiplying Found Values by Two · Easy
+# 配套笔记  ../LT_2154_数组与哈希_将找到的值乘以_2.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,3,6,1,12],3] → 24
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1541
 # https://leetcode.cn/problems/keep-multiplying-found-values-by-two/
 # 哈希表、逐项迭代、哈希集合
@@ -23,13 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2154.Keep%20Multiplying%20Found%20Values%20by%20Two/README.md
 class SolutionV1:
     def findFinalValue(self, nums: list[int], original: int) -> int:
+        # 样例 1 中的一步  nums=[5,3,6,1,12] → s={1,3,5,6,12}。
         s = set(nums)
         while original in s:
             original <<= 1
         return original
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return original` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
 class SolutionV2:
@@ -45,7 +48,6 @@ class SolutionV2:
     return original
 
 # 解法 3 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 建哈希集合 O(n)，每次将值倍增，至多 O(log(M+1)) 轮，期望总 O(n+log(M+1))，空间 O(n)。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
 class SolutionV3:

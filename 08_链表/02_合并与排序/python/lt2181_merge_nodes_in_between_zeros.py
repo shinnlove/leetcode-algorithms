@@ -1,4 +1,7 @@
 # LeetCode 2181 · 合并零之间的节点 / Merge Nodes in Between Zeros · Medium
+# 配套笔记  ../LT_2181_链表_合并零之间的节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,3,1,0,4,5,2,0]] → [4,11]
+# 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
 # 08_链表 / 02_合并与排序 · 全局 #1933
 # https://leetcode.cn/problems/merge-nodes-in-between-zeros/
 # 模拟
@@ -27,13 +30,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def mergeNodes(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = tail = ListNode()
         s = 0
         cur = head.next
         while cur:
             if cur.val:
+                # 2. 本轮对 s 的贡献是 cur.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += cur.val
             else:
+                # 3. 样例 1 中的一步  s=4 → tail.next=4。
                 tail.next = ListNode(s)
                 tail = tail.next
                 s = 0
@@ -45,7 +51,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 迭代
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return next` 给出了这一版最终取值的位置。
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2181.%20Merge%20Nodes%20in%20Between%20Zeros
 class SolutionV2:

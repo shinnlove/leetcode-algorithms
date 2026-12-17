@@ -1,4 +1,7 @@
 # LeetCode 15 · 三数之和 / 3Sum · Medium
+# 配套笔记  ../LT_0015_双指针_三数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[-1,0,1,2,-1,-4]] → [[-1,-1,2],[-1,0,1]]
+# 自测  用 [-1,-1,0,1,2] 自测。允许两个不同位置都取 −1，但同一个三元组只输出一次。
 # 02_双指针 / 01_相向与同向指针 · 全局 #14
 # https://leetcode.cn/problems/3sum/
 # 排序 + 双指针、哈希表、枚举所有候选
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0015.3Sum/README.md
 class SolutionV1:
     def threeSum(self, nums: list[int]) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 排序后相等的数聚在一起，剩余两数之和也随左右指针单调变化。
         nums.sort()
         n = len(nums)
         ans = []
@@ -42,6 +45,7 @@ class SolutionV1:
                 else:
                     ans.append([nums[i], nums[j], nums[k]])
                     j, k = j + 1, k - 1
+                    # 2. 这个三元组已经写入，越过相等的端点才能避免重复输出。
                     while j < k and nums[j] == nums[j - 1]:
                         j += 1
                     while j < k and nums[k] == nums[k + 1]:
@@ -54,14 +58,16 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/three-integer-sum.md
 class SolutionV2:
     def threeSum(self, nums: List[int]) -> List[List[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         count = defaultdict(int)
         for num in nums:
+            # 2. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num] += 1
 
         res = []
         for i in range(len(nums)):
+            # 3. count 以 nums[i] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[nums[i]] -= 1
             if i and nums[i] == nums[i - 1]:
                 continue
@@ -85,9 +91,10 @@ class SolutionV2:
 class SolutionV3:
     def threeSum(self, nums: List[int]) -> List[List[int]]:
         res = set()
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         for i in range(len(nums)):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 for k in range(j + 1, len(nums)):
                     if nums[i] + nums[j] + nums[k] == 0:

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 57 · 插入区间 / Insert Interval · Medium
+ * 配套笔记  ../LT_0057_区间与扫描线_插入区间.md
+ * 输入已排序且不重叠，只需处理插入区间相交段。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[6,9]],[2,5]] → [[1,5],[6,9]]
+ * 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
  * 12_区间与扫描线 / 01_合并插入与交集 · 全局 #142
  * https://leetcode.cn/problems/insert-interval/
  * 排序 + 区间合并、一次遍历
@@ -46,12 +50,11 @@ public class LT0057InsertInterval {
             }
 
             private int[][] merge(int[][] intervals) {
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
                 List<int[]> ans = new ArrayList<>();
                 ans.add(intervals[0]);
                 for (int i = 1; i < intervals.length; ++i) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  2 → 6。
                     int s = intervals[i][0], e = intervals[i][1];
                     if (ans.get(ans.size() - 1)[1] < s) {
                         ans.add(intervals[i]);
@@ -78,6 +81,7 @@ public class LT0057InsertInterval {
                 int st = newInterval[0], ed = newInterval[1];
                 boolean insert = false;
                 for (int[] interval : intervals) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 6。
                     int s = interval[0], e = interval[1];
                     if (ed < s) {
                         if (!insert) {
@@ -88,6 +92,7 @@ public class LT0057InsertInterval {
                     } else if (e < st) {
                         ans.add(interval);
                     } else {
+                        // 2. st 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                         st = Math.min(st, s);
                         ed = Math.max(ed, e);
                     }

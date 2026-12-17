@@ -1,4 +1,7 @@
 # LeetCode 1868 · 两个行程编码数组的积 / Product of Two Run-Length Encoded Arrays · Medium
+# 配套笔记  ../LT_1868_双指针_两个行程编码数组的积.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,3]],[[6,3],[3,3]]] → [[6,6]]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1823
 # https://leetcode.cn/problems/product-of-two-run-length-encoded-arrays/
 # 双指针、逐项迭代
@@ -29,6 +32,7 @@ class SolutionV1:
         j = 0
         for vi, fi in encoded1:
             while fi:
+                # 样例 1 中的一步  fi=3, encoded2[0][1]=3, j=0 → f=3。
                 f = min(fi, encoded2[j][1])
                 v = vi * encoded2[j][0]
                 if ans and ans[-1][0] == v:
@@ -42,7 +46,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(／encoded1／ + ／encoded2／)，空间 O(／encoded1／ + ／encoded2／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1868.%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays
 class SolutionV2:

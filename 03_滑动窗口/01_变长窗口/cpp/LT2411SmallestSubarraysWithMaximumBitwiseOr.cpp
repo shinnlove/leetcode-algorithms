@@ -1,4 +1,7 @@
 // LeetCode 2411 · 按位或最大的最小子数组长度 / Smallest Subarrays With Maximum Bitwise OR · Medium
+// 配套笔记  ../LT_2411_滑动窗口_按位或最大的最小子数组长度.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,2,1,3]] → [3,3,2,2,1]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #814
 // https://leetcode.cn/problems/smallest-subarrays-with-maximum-bitwise-or/
 // 逆序遍历、LogTrick
@@ -24,6 +27,7 @@ public:
                 if ((nums[i] >> j) & 1) {
                     f[j] = i;
                 } else if (f[j] != -1) {
+                    // t 是滚动维护的历史最大值。新候选 f[j] - i + 1 不能改进时保留原值。
                     t = max(t, f[j] - i + 1);
                 }
             }
@@ -59,7 +63,6 @@ public:
 }
 
 // 解法 3 · 状态压缩, 哈希表
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-subarrays-with-maximum-bitwise-or.cpp
 namespace method3 {

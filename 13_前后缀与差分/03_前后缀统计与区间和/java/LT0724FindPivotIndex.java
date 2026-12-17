@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 724 · 寻找数组的中心下标 / Find Pivot Index · Easy
+ * 配套笔记  ../LT_0724_前后缀与差分_寻找数组的中心下标.md
+ * 左和等于总和减前缀与当前值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,7,3,6,5,6]] → 3
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #159
  * https://leetcode.cn/problems/find-pivot-index/
  * 前缀和、枚举所有候选
@@ -39,6 +43,7 @@ public class LT0724FindPivotIndex {
             public int pivotIndex(int[] nums) {
                 int left = 0, right = Arrays.stream(nums).sum();
                 for (int i = 0; i < nums.length; ++i) {
+                    // 样例 1 中，观察本行执行后 right 的变化（节选）  27 → 20 → 17 → 11。
                     right -= nums[i];
                     if (left == right) {
                         return i;
@@ -66,6 +71,7 @@ public class LT0724FindPivotIndex {
                         leftSum += nums[l];
                     }
                     for (int r = i + 1; r < n; r++) {
+                        // 样例 1 中，观察本行执行后 rightSum 的变化（节选）  7 → 10 → 16 → 21。
                         rightSum += nums[r];
                     }
                     if (leftSum == rightSum) {

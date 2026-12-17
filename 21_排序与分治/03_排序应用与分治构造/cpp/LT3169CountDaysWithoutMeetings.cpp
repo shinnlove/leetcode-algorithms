@@ -1,4 +1,7 @@
 // LeetCode 3169 · 无需开会的工作日 / Count Days Without Meetings · Medium
+// 配套笔记  ../LT_3169_排序与分治_无需开会的工作日.md
+// 手算样例 1（参数列表 → 参考结果）  [10,[[5,7],[1,3],[9,10]]] → 2
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1370
 // https://leetcode.cn/problems/count-days-without-meetings/
 // 排序
@@ -14,14 +17,16 @@ namespace method1 {
 class Solution {
 public:
     int countDays(int days, vector<vector<int>>& meetings) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 meetings 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(meetings.begin(), meetings.end());
         int ans = 0, last = 0;
         for (auto& e : meetings) {
             int st = e[0], ed = e[1];
             if (last < st) {
+                // 2. 本轮对 ans 的贡献是 st - last - 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += st - last - 1;
             }
+            // 3. last 是滚动维护的历史最大值。新候选 ed 不能改进时保留原值。
             last = max(last, ed);
         }
         ans += days - last;

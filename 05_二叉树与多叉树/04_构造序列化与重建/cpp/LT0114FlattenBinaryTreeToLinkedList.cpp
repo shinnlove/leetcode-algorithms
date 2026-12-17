@@ -1,4 +1,8 @@
 // LeetCode 114 · 二叉树展开为链表 / Flatten Binary Tree to Linked List · Medium
+// 配套笔记  ../LT_0114_二叉树与多叉树_二叉树展开为链表.md
+// 前序次序重连为右链，原 left 要清空。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,5,3,4,null,6]] → [1,null,2,null,3,null,4,null,5,null,6]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #143
 // https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/
 // 寻找前驱节点、递归
@@ -43,13 +47,13 @@ public:
 }
 
 // 解法 2 · 递归
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/114.%20Flatten%20Binary%20Tree%20to%20Linked%20List
 namespace method2 {
 class Solution {
  public:
   void flatten(TreeNode* root) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return;
 
@@ -70,13 +74,13 @@ class Solution {
 }
 
 // 解法 3 · Morris-like
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/114.%20Flatten%20Binary%20Tree%20to%20Linked%20List
 namespace method3 {
 class Solution {
  public:
   void flatten(TreeNode* root) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return;
 

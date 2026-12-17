@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1788 · 最大化花园的美观度 / Maximize the Beauty of the Garden · Hard
+ * 配套笔记  ../LT_1788_前后缀与差分_最大化花园的美观度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,2]] → 8
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1960
  * https://leetcode.cn/problems/maximize-the-beauty-of-the-garden/
  * 哈希表 + 前缀和、哈希计数、前缀和
@@ -40,12 +43,15 @@ public class LT1788MaximizeTheBeautyOfTheGarden {
                 int n = flowers.length;
                 int[] s = new int[n + 1];
                 Map<Integer, Integer> d = new HashMap<>();
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 for (int i = 0; i < n; ++i) {
                     int v = flowers[i];
                     if (d.containsKey(v)) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s[i] - s[d.get(v) + 1] + v * 2);
                     } else {
+                        // 3. 样例 1 中，观察本行执行后 d 的变化（节选）  {1:0} → {1:0,2:1} → {1:0,2:1,3:2}。
                         d.put(v, i);
                     }
                     s[i + 1] = s[i] + Math.max(v, 0);
@@ -57,19 +63,20 @@ public class LT1788MaximizeTheBeautyOfTheGarden {
 
     /**
      * 解法 2 · 哈希计数、前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1788.%20Maximize%20the%20Beauty%20of%20the%20Garden
      */
     public static class Method2 {
         public static class Solution {
           public int maximumBeauty(int[] flowers) {
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MIN_VALUE;
             int prefix = 0;
             Map<Integer, Integer> flowerToPrefix = new HashMap<>();
 
             for (final int flower : flowers) {
               if (flowerToPrefix.containsKey(flower))
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, prefix - flowerToPrefix.get(flower) + flower * 2);
               prefix += Math.max(0, flower);
               flowerToPrefix.putIfAbsent(flower, prefix);

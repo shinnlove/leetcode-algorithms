@@ -1,4 +1,7 @@
 // LeetCode 2302 · 统计得分小于 K 的子数组数目 / Count Subarrays With Score Less Than K · Hard
+// 配套笔记  ../LT_2302_滑动窗口_统计得分小于_K_的子数组数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3,5],10] → 6
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #902
 // https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/
 // 前缀和 + 二分查找、双指针、逐项迭代
@@ -32,6 +35,7 @@ public:
                     r = mid - 1;
                 }
             }
+            // 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += l;
         }
         return ans;
@@ -49,10 +53,12 @@ public:
     long long countSubarrays(vector<int>& nums, long long k) {
         long long ans = 0, s = 0;
         for (int i = 0, j = 0; i < nums.size(); ++i) {
+            // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
             while (s * (i - j + 1) >= k) {
                 s -= nums[j++];
             }
+            // 2. 本轮对 ans 的贡献是 i - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i - j + 1;
         }
         return ans;
@@ -61,7 +67,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2302.%20Count%20Subarrays%20With%20Score%20Less%20Than%20K
 namespace method3 {
@@ -72,9 +77,11 @@ class Solution {
     long sum = 0;
 
     for (int l = 0, r = 0; r < nums.size(); ++r) {
+      // 1. 本轮对 sum 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += nums[r];
       while (sum * (r - l + 1) >= k)
         sum -= nums[l++];
+      // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans += r - l + 1;
     }
 

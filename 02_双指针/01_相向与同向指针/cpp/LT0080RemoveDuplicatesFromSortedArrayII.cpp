@@ -1,4 +1,8 @@
 // LeetCode 80 · 删除有序数组中的重复项 II / Remove Duplicates from Sorted Array II · Medium
+// 配套笔记  ../LT_0080_双指针_删除有序数组中的重复项_II.md
+// 把保留上限改为两次，用写指针前两位判断。
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,3]] → 5
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #117
 // https://leetcode.cn/problems/remove-duplicates-from-sorted-array-ii/
 // 一次遍历、哈希表、双指针
@@ -37,6 +41,7 @@ public:
         unordered_map<int, int> count;
         vector<int> arr;
         for (int& num : nums) {
+            // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
             if (count[num] == 1) {
                 arr.push_back(num);
@@ -68,6 +73,7 @@ public:
     int removeDuplicates(vector<int>& nums) {
         int l = 0, r = 0;
 
+        // 边界自测  令 r 恰好等于 nums.size()，不会进入循环体。若改变比较符号，最小反例是什么？
         while (r < nums.size()) {
             int count = 1;
             while (r + 1 < nums.size() && nums[r] == nums[r + 1]) {

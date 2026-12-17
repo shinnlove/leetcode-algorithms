@@ -1,4 +1,7 @@
 // LeetCode 1525 · 字符串的好分割数目 / Number of Good Ways to Split a String · Medium
+// 配套笔记  ../LT_1525_前后缀与差分_字符串的好分割数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["aacaba"] → 2
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1222
 // https://leetcode.cn/problems/number-of-good-ways-to-split-a-string/
 // 哈希表、哈希集合、前缀和
@@ -17,6 +20,7 @@ public:
     int numSplits(string s) {
         unordered_map<char, int> cnt;
         for (char& c : s) {
+            // cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c];
         }
         unordered_set<char> vis;
@@ -34,7 +38,6 @@ public:
 }
 
 // 解法 2 · 哈希集合、前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1525.%20Number%20of%20Good%20Ways%20to%20Split%20a%20String
 namespace method2 {
@@ -71,7 +74,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-good-ways-to-split-a-string.cpp
 namespace method3 {

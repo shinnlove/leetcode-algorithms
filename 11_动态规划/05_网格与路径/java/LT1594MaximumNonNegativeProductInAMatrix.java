@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1594 · 矩阵的最大非负积 / Maximum Non Negative Product in a Matrix · Medium
+ * 配套笔记  ../LT_1594_动态规划_矩阵的最大非负积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[-1,-2,-3],[-2,-3,-3],[-3,-3,-2]]] → -1
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #894
  * https://leetcode.cn/problems/maximum-non-negative-product-in-a-matrix/
  * 动态规划、DFS、记忆化
@@ -55,6 +58,7 @@ public class LT1594MaximumNonNegativeProductInAMatrix {
 
                         if (i > 0) {
                             long a = f[i - 1][j][0], b = f[i - 1][j][1];
+                            // 1. mn 是滚动维护的历史最小值。新候选 Math.min(a * x, b * x) 不能改进时保留原值。
                             mn = Math.min(mn, Math.min(a * x, b * x));
                             mx = Math.max(mx, Math.max(a * x, b * x));
                         }
@@ -62,6 +66,7 @@ public class LT1594MaximumNonNegativeProductInAMatrix {
                         if (j > 0) {
                             long a = f[i][j - 1][0], b = f[i][j - 1][1];
                             mn = Math.min(mn, Math.min(a * x, b * x));
+                            // 2. mx 是滚动维护的历史最大值。新候选 Math.max(a * x, b * x) 不能改进时保留原值。
                             mx = Math.max(mx, Math.max(a * x, b * x));
                         }
 
@@ -113,6 +118,7 @@ public class LT1594MaximumNonNegativeProductInAMatrix {
                 long resMax = Long.MIN_VALUE;
                 if (i > 0) {
                     long[] res = dfs(i - 1, j, grid, memo);
+                    // 1. 样例 1 中，观察本行执行后 mn 的变化（节选）  -6 → 2 → -1 → 18。
                     long mn = res[0], mx = res[1];
                     resMin = Math.min(mn * x, mx * x);
                     resMax = Math.max(mn * x, mx * x);
@@ -120,6 +126,7 @@ public class LT1594MaximumNonNegativeProductInAMatrix {
                 if (j > 0) {
                     long[] res = dfs(i, j - 1, grid, memo);
                     long mn = res[0], mx = res[1];
+                    // 2. resMin 是滚动维护的历史最小值。新候选 Math.min(mn * x, mx * x) 不能改进时保留原值。
                     resMin = Math.min(resMin, Math.min(mn * x, mx * x));
                     resMax = Math.max(resMax, Math.max(mn * x, mx * x));
                 }

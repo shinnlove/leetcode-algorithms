@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 879 · 盈利计划 / Profitable Schemes · Hard
+ * 配套笔记  ../LT_0879_动态规划_盈利计划.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,3,[2,2],[2,3]] → 2
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1503
  * https://leetcode.cn/problems/profitable-schemes/
  * 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -63,8 +66,10 @@ public class LT0879ProfitableSchemes {
                     return k == minProfit ? 1 : 0;
                 }
                 if (f[i][j][k] != null) {
+                    // 1. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 1 → 0。
                 int ans = dfs(i + 1, j, k);
                 if (j + group[i] <= n) {
                     ans += dfs(i + 1, j + group[i], Math.min(k + profit[i], minProfit));
@@ -77,6 +82,7 @@ public class LT0879ProfitableSchemes {
 
     /**
      * 解法 2 · 动态规划
+     * 推演 f[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 同一三维状态可按物品下标递推，避免递归。 $f[i][j][k]$ 表示前 $i$ 项、人数 $j$、利润至少 $k$ 的方案数。 不选抄上一件，选则从 $f[i-1][j-x][max(0,k-p)]$ 转移。空方案在利润 $0$ 处为 $1$。答案为 $f[m][n][minProfit]$。
      * 时间复杂度 O(mn minProfit)，空间复杂度 O(mn minProfit)。其中 m 和 n 分别为工作的数量和员工的数量，而 minProfit 为至少产生的利润。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0879.Profitable%20Schemes/README.md
@@ -103,6 +109,7 @@ public class LT0879ProfitableSchemes {
                         }
                     }
                 }
+                // 需要交出的状态是 f[m][n][minProfit]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m][n][minProfit];
             }
         }
@@ -134,16 +141,17 @@ public class LT0879ProfitableSchemes {
                     return p >= minProfit ? 1 : 0;
                 }
                 if (dp[i][n][p] != -1) {
+                    // 1. 需要交出的状态是 dp[i][n][p]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i][n][p];
                 }
 
+                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 0。
                 int res = dfs(i + 1, n, p, group, profit, minProfit);
                 if (n - group[i] >= 0) {
                     int nxtP = Math.min(p + profit[i], minProfit);
                     res = (res + dfs(i + 1, n - group[i], nxtP, group, profit, minProfit)) % MOD;
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][n][p] = res;
                 return res;
             }

@@ -1,4 +1,7 @@
 // LeetCode 3737 · 统计主要元素子数组数目 I / Count Subarrays With Majority Element I · Medium
+// 配套笔记  ../LT_3737_高级查询数据结构_统计主要元素子数组数目_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3],2] → 5
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #869
 // https://leetcode.cn/problems/count-subarrays-with-majority-element-i/
 // 枚举、优化前
@@ -32,7 +35,6 @@ public:
 }
 
 // 解法 2 · 前缀和, 频数表
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-subarrays-with-majority-element-i.cpp
 namespace method2 {

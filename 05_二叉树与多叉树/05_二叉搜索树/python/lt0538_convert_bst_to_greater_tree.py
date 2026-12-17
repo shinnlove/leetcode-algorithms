@@ -1,4 +1,7 @@
 # LeetCode 538 · 把二叉搜索树转换为累加树 / Convert BST to Greater Tree · Medium
+# 配套笔记  ../LT_0538_二叉树与多叉树_把二叉搜索树转换为累加树.md
+# 手算样例 2（参数列表 → 参考结果）  [[0,null,1]] → [1,null,1]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #693
 # https://leetcode.cn/problems/convert-bst-to-greater-tree/
 # 递归、Morris 遍历、显式栈
@@ -30,11 +33,14 @@ class SolutionV1:
     def convertBST(self, root: TreeNode) -> TreeNode:
         def dfs(root):
             nonlocal s
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
             s += root.val
             root.val = s
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
 
         s = 0
@@ -57,6 +63,7 @@ class SolutionV2:
         node = root
         while root:
             if root.right is None:
+                # 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += root.val
                 root.val = s
                 root = root.left
@@ -90,12 +97,14 @@ class SolutionV3:
         stk = [(root, 0)]
         while stk:
             node, state = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:
                 stk.append((node, 1))
                 stk.append((node.right, 0))
                 continue
+            # 2. 本轮对 s 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
             s += node.val
             node.val = s
             stk.append((node.left, 0))

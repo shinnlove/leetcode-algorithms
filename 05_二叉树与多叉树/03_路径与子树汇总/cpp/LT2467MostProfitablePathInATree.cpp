@@ -1,4 +1,7 @@
 // LeetCode 2467 · 树上最大得分和路径 / Most Profitable Path in a Tree · Medium
+// 配套笔记  ../LT_2467_二叉树与多叉树_树上最大得分和路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,2],[1,3],[3,4]],3,[-2,4,2,-4,6]] → 6
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1170
 // https://leetcode.cn/problems/most-profitable-path-in-a-tree/
 // 两次 DFS、两次显式栈
@@ -37,6 +40,7 @@ public:
         };
         dfs1(bob, -1, 0);
         ts[bob] = 0;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MIN;
         function<void(int i, int fa, int t, int v)> dfs2 = [&](int i, int fa, int t, int v) {
             if (t == ts[i])
@@ -44,6 +48,7 @@ public:
             else if (t < ts[i])
                 v += amount[i];
             if (g[i].size() == 1 && g[i][0] == fa) {
+                // 2. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                 ans = max(ans, v);
                 return;
             }
@@ -73,6 +78,7 @@ public:
         }
         vector<int> parent(n, -1);
         vector<char> seen(n);
+        // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
         seen[0] = 1;
         vector<int> stk{0};
         while (!stk.empty()) {
@@ -80,6 +86,7 @@ public:
             stk.pop_back();
             for (int j : g[i]) {
                 if (!seen[j]) {
+                    // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     seen[j] = 1;
                     parent[j] = i;
                     stk.push_back(j);
@@ -90,6 +97,7 @@ public:
         for (int x = bob, t = 0; x != -1; x = parent[x], ++t) {
             ts[x] = t;
         }
+        // 3. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MIN;
         vector<array<int, 4>> walk{{0, -1, 0, 0}};
         while (!walk.empty()) {
@@ -116,7 +124,6 @@ public:
 }
 
 // 解法 3 · 深度优先搜索
-// 先把关系映射到代表元，再对代表元做合并或比较。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2467.%20Most%20Profitable%20Path%20in%20a%20Tree
 namespace method3 {
@@ -169,9 +176,11 @@ class Solution {
     if (tree[u].size() == 1 && tree[u][0] == prev)
       return amount[u];
 
+    // 1. 给 maxPath 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int maxPath = INT_MIN;
     for (const int v : tree[u])
       if (v != prev)
+        // 2. maxPath 是滚动维护的历史最大值。新候选 getMoney(tree, v, u, amount) 不能改进时保留原值。
         maxPath = max(maxPath, getMoney(tree, v, u, amount));
 
     return amount[u] + maxPath;

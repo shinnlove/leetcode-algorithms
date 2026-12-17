@@ -1,4 +1,7 @@
 // LeetCode 2463 · 最小移动总距离 / Minimum Total Distance Traveled · Hard
+// 配套笔记  ../LT_2463_动态规划_最小移动总距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,4,6],[[2,2],[6,2]]] → 4
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1895
 // https://leetcode.cn/problems/minimum-total-distance-traveled/
 // 记忆化搜索、记忆化、动态规划、排序、递推
@@ -16,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     long long minimumTotalDistance(vector<int>& robot, vector<vector<int>>& factory) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 robot 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(robot);
         ranges::sort(factory);
         using ll = long long;
@@ -30,6 +33,7 @@ public:
                 return 1e15;
             }
             if (f[i][j] != -1) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
             ll ans = dfs(i, j + 1);
@@ -39,6 +43,7 @@ public:
                     break;
                 }
                 t += abs(robot[i + k] - factory[j][0]);
+                // 3. ans 是滚动维护的历史最小值。新候选 t + dfs(i + k + 1, j + 1) 不能改进时保留原值。
                 ans = min(ans, t + dfs(i + k + 1, j + 1));
             }
             f[i][j] = ans;
@@ -50,7 +55,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划、排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(／robot／^2／factory／)，空间 O(／robot／^2／factory／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2463.%20Minimum%20Total%20Distance%20Traveled
 namespace method2 {
@@ -58,7 +62,7 @@ class Solution {
  public:
   long long minimumTotalDistance(vector<int>& robot,
                                  vector<vector<int>>& factory) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 直接重排 robot 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(robot);
     ranges::sort(factory);
     vector<vector<vector<long>>> mem(
@@ -78,6 +82,7 @@ class Solution {
     if (j == factory.size())
       return LONG_MAX;
     if (mem[i][j][k] > 0)
+      // 2. 需要交出的状态是 mem[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[i][j][k];
     const long skipFactory =
         minimumTotalDistance(robot, factory, i, j + 1, 0, mem);
@@ -100,11 +105,12 @@ namespace method3 {
 class Solution {
 public:
     long long minimumTotalDistance(vector<int>& robot, vector<vector<int>>& factory) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 factory 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(factory, {}, [](auto& a) { return a[0]; });
         ranges::sort(robot);
         int m = robot.size();
 
+        // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<long long> f(m + 1, LLONG_MAX / 2);
         f[0] = 0;
         for (auto& fa: factory) {
@@ -112,6 +118,7 @@ public:
                 long long cost = 0;
                 for (int k = 1; k <= min(j, fa[1]); ++k) {
                     cost += abs(robot[j - k] - fa[0]);
+                    // 3. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[j] = min(f[j], f[j - k] + cost);
                 }
             }

@@ -1,4 +1,7 @@
 # LeetCode 659 · 分割数组为连续子序列 / Split Array into Consecutive Subsequences · Medium
+# 配套笔记  ../LT_0659_堆与TopK_分割数组为连续子序列.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,4,5]] → true
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1254
 # https://leetcode.cn/problems/split-array-into-consecutive-subsequences/
 # 哈希表 + 优先队列（小根堆）
@@ -25,9 +28,9 @@ class SolutionV1:
         d = defaultdict(list)
         for v in nums:
             if h := d[v - 1]:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappush(d[v], heappop(h) + 1)
             else:
+                # 样例 1 中的一步  d={0:[]}, v=1 → d[1]=[1]。
                 heappush(d[v], 1)
         return all(not v or v and v[0] > 2 for v in d.values())
 
@@ -36,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return cnt1 == 0 and cnt2 == 0` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/split-array-into-consecutive-subsequences.cpp
 # Time:  O(n)
@@ -55,6 +57,7 @@ class SolutionV2(object):
             cnt = 0
             cur = nums[i]
             while i < len(nums) and cur == nums[i]:
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 i += 1
 

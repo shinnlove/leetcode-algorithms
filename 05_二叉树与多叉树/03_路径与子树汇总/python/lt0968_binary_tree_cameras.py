@@ -1,4 +1,8 @@
 # LeetCode 968 · 监控二叉树 / Binary Tree Cameras · Hard
+# 配套笔记  ../LT_0968_二叉树与多叉树_监控二叉树.md
+# 摄像头覆盖用后序状态区分未覆盖、有摄像头、已覆盖。
+# 手算样例 1（参数列表 → 参考结果）  [[0,0,null,0,0]] → 1
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #396
 # https://leetcode.cn/problems/binary-tree-cameras/
 # 动态规划（树形 DP）、显式栈上的树形 DP
@@ -29,10 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minCameraCover(self, root: Optional[TreeNode]) -> int:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return inf, 0, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             la, lb, lc = dfs(root.left)
             ra, rb, rc = dfs(root.right)
+            # 3. 样例 1 中的一步  la=inf, lb=0, lc=0 → a=1。
             a = min(la, lb, lc) + min(ra, rb, rc) + 1
             b = min(la + rb, lb + ra, la + ra)
             c = lb + rb
@@ -53,12 +60,14 @@ class SolutionV1:
 #         self.right = right
 class SolutionV2:
     def minCameraCover(self, root: Optional[TreeNode]) -> int:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         stk = [(root, 0)]
         sub = {}
         while stk:
             node, state = stk.pop()
+            # 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:

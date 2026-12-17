@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3578 · 统计极差最大为 K 的分割方式数 / Count Partitions With Max-Min Difference at Most K · Medium
+ * 配套笔记  ../LT_3578_动态规划_统计极差最大为_K_的分割方式数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,4,1,3,7],4] → 6
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #756
  * https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/
  * 动态规划 + 双指针 + 有序集合、单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
@@ -48,9 +51,11 @@ public class LT3578CountPartitionsWithMaxMinDifferenceAtMostK {
                 int l = 1;
                 for (int r = 1; r <= n; r++) {
                     int x = nums[r - 1];
+                    // 1. sl 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     sl.merge(x, 1, Integer::sum);
                     while (sl.lastKey() - sl.firstKey() > k) {
                         if (sl.merge(nums[l - 1], -1, Integer::sum) == 0) {
+                            // 2. 样例 1 中，观察本行执行后 sl 的变化（节选）  {4:1} → {1:1,3:1,7:1} → {3:1,7:1}。
                             sl.remove(nums[l - 1]);
                         }
                         ++l;
@@ -58,6 +63,7 @@ public class LT3578CountPartitionsWithMaxMinDifferenceAtMostK {
                     f[r] = (g[r - 1] - (l >= 2 ? g[l - 2] : 0) + mod) % mod;
                     g[r] = (g[r - 1] + f[r]) % mod;
                 }
+                // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n];
             }
         }
@@ -65,7 +71,6 @@ public class LT3578CountPartitionsWithMaxMinDifferenceAtMostK {
 
     /**
      * 解法 2 · 单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3578_count_partitions_with_max_min_difference_at_most_k/Solution.java
      */
@@ -76,7 +81,6 @@ public class LT3578CountPartitionsWithMaxMinDifferenceAtMostK {
             public int countPartitions(int[] nums, int k) {
                 int n = nums.length;
                 int[] dp = new int[n + 1];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = 1;
                 int[] prefix = new int[n + 1];
                 prefix[0] = 1;
@@ -105,13 +109,16 @@ public class LT3578CountPartitionsWithMaxMinDifferenceAtMostK {
                         }
                         start++;
                     }
+                    // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  1 → 1 → 2 → 4。
                     int sum = prefix[end] - (start > 0 ? prefix[start - 1] : 0);
                     if (sum < 0) {
+                        // 2. 本轮对 sum 的贡献是 MOD。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += MOD;
                     }
                     dp[end + 1] = sum % MOD;
                     prefix[end + 1] = (prefix[end] + dp[end + 1]) % MOD;
                 }
+                // 3. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[n];
             }
         }

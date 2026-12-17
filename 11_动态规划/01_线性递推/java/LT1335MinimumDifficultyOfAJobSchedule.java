@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1335 · 工作计划的最低难度 / Minimum Difficulty of a Job Schedule · Hard
+ * 配套笔记  ../LT_1335_动态规划_工作计划的最低难度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,5,4,3,2,1],2] → 7
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1495
  * https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/
  * 动态规划、动态规划 (自顶向下)、动态规划 (自顶向下 Optimized)
@@ -34,6 +37,7 @@ public class LT1335MinimumDifficultyOfAJobSchedule {
 
     /**
      * 解法 1 · 动态规划
+     * 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 把工作序列切成 $d$ 段，每段难度为段内最大值，总和尽量小。工作不可重排， $n ≤ 300$、 $d ≤ 10$，枚举切分点仍过多。前 $i$ 份工作用 $j$ 天的最优只依赖「最后一天做完 $[k..i]$」。 令 $f[i][j]$ 为该最优。倒序枚举 $k$ 时可同步维护段内最大值，转移到 $f[k-1][j-1]$。工作数不足天数则无解。
      * 时间复杂度 O(n^2d)，空间复杂度 O(nd)。其中 n 和 d 分别为工作数量和需要计划的天数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1335.Minimum%20Difficulty%20of%20a%20Job%20Schedule/README.md
@@ -52,6 +56,7 @@ public class LT1335MinimumDifficultyOfAJobSchedule {
                     for (int j = 1; j <= Math.min(d, i); ++j) {
                         int mx = 0;
                         for (int k = i; k > 0; --k) {
+                            // mx 是滚动维护的历史最大值。新候选 jobDifficulty[k - 1] 不能改进时保留原值。
                             mx = Math.max(mx, jobDifficulty[k - 1]);
                             f[i][j] = Math.min(f[i][j], f[k - 1][j - 1] + mx);
                         }
@@ -77,6 +82,7 @@ public class LT1335MinimumDifficultyOfAJobSchedule {
                 if (n < d) return -1;
                 int m = 0;
                 for (int i = 0; i < n; i++) {
+                    // 1. m 是滚动维护的历史最大值。新候选 jobDifficulty[i] 不能改进时保留原值。
                     m = Math.max(m, jobDifficulty[i]);
                 }
 
@@ -95,13 +101,13 @@ public class LT1335MinimumDifficultyOfAJobSchedule {
                 if (d == 0) return Integer.MAX_VALUE / 2;
                 if (dp[i][d][curMax + 1] != -1) return dp[i][d][curMax + 1];
 
+                // 2. 样例 1 中，观察本行执行后 maxSoFar 的变化（节选）  6 → 6 → 6 → 6。
                 int maxSoFar = Math.max(curMax, jobDifficulty[i]);
                 int res = Math.min(
                     dfs(i + 1, d, maxSoFar, jobDifficulty),
                     maxSoFar + dfs(i + 1, d - 1, -1, jobDifficulty)
                 );
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][d][curMax + 1] = res;
                 return res;
             }
@@ -132,17 +138,19 @@ public class LT1335MinimumDifficultyOfAJobSchedule {
                 if (dp[i][d] != -1) return dp[i][d];
 
                 int n = jobDifficulty.length;
+                // 1. 样例 1 中，观察本行执行后 maxi 的变化（节选）  6 → 5 → 4 → 3。
                 int maxi = jobDifficulty[i];
                 if (d == 1) {
                     for (int j = i; j < n; j++) {
+                        // 2. maxi 是滚动维护的历史最大值。新候选 jobDifficulty[j] 不能改进时保留原值。
                         maxi = Math.max(maxi, jobDifficulty[j]);
                     }
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][d] = maxi;
                     return maxi;
                 }
 
                 int res = Integer.MAX_VALUE / 2;
+                // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < n; j++) {
                     res = Math.min(res, maxi + dfs(j, d - 1, jobDifficulty));
                     maxi = Math.max(maxi, jobDifficulty[j]);

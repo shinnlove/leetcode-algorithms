@@ -1,4 +1,7 @@
 # LeetCode 3634 · 使数组平衡的最少移除数目 / Minimum Removals to Balance Array · Medium
+# 配套笔记  ../LT_3634_滑动窗口_使数组平衡的最少移除数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,5],2] → 1
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #804
 # https://leetcode.cn/problems/minimum-removals-to-balance-array/
 # 排序 + 二分查找、排序 + 双指针
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3600-3699/3634.Minimum%20Removals%20to%20Balance%20Array/README.md
 class SolutionV1:
     def minRemoval(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         cnt = 0
         for i, x in enumerate(nums):
             # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             j = bisect_right(nums, k * x)
+            # 2. cnt 是滚动维护的历史最大值。新候选 j - i 不能改进时保留原值。
             cnt = max(cnt, j - i)
         return len(nums) - cnt
 
@@ -37,13 +41,14 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3600-3699/3634.Minimum%20Removals%20to%20Balance%20Array/README.md
 class SolutionV2:
     def minRemoval(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans = n = len(nums)
         r = 0
         for l in range(n):
             while r < n and nums[r] <= nums[l] * k:
                 r += 1
+            # 2. ans 是滚动维护的历史最小值。新候选 n - (r - l) 不能改进时保留原值。
             ans = min(ans, n - (r - l))
         return ans
 

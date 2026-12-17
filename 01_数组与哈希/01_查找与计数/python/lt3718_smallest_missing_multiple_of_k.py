@@ -1,4 +1,7 @@
 # LeetCode 3718 · 缺失的最小倍数 / Smallest Missing Multiple of K · Easy
+# 配套笔记  ../LT_3718_数组与哈希_缺失的最小倍数.md
+# 手算样例 1（参数列表 → 参考结果）  [[8,2,3,4,6],2] → 10
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1583
 # https://leetcode.cn/problems/smallest-missing-multiple-of-k/
 # 哈希表 + 枚举
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3718.Smallest%20Missing%20Multiple%20of%20K/README.md
 class SolutionV1:
     def missingMultiple(self, nums: list[int], k: int) -> int:
+        # 样例 1 中的一步  nums=[8,2,3,4,6] → s={2,3,4,6,8}。
         s = set(nums)
         for i in count(1):
             x = k * i

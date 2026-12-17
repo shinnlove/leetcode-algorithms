@@ -1,4 +1,8 @@
 # LeetCode 496 · 下一个更大元素 I / Next Greater Element I · Easy
+# 配套笔记  ../LT_0496_栈与队列_下一个更大元素_I.md
+# 预处理每个元素右侧第一个更大值。
+# 手算样例 1（参数列表 → 参考结果）  [[4,1,2],[1,3,4,2]] → [-1,3,-1]
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #199
 # https://leetcode.cn/problems/next-greater-element-i/
 # 单调栈、哈希表、枚举所有候选
@@ -26,10 +30,12 @@ class SolutionV1:
         stk = []
         d = {}
         for x in nums2[::-1]:
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and stk[-1] < x:
                 stk.pop()
             if stk:
                 d[x] = stk[-1]
+            # 2. 样例 1 中的一步  x=2, stk=[] → stk=[2]。
             stk.append(x)
         return [d.get(x, -1) for x in nums1]
 
@@ -45,6 +51,7 @@ class SolutionV2:
         for i in range(len(nums2)):
             if nums2[i] not in nums1Idx:
                 continue
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums2)):
                 if nums2[j] > nums2[i]:
                     idx = nums1Idx[nums2[i]]
@@ -63,6 +70,7 @@ class SolutionV3:
         for num in nums1:
             nextGreater = -1
             for i in range(n - 1, -1, -1):
+                # 边界自测  令 nums2[i] 恰好等于 num，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if nums2[i] > num:
                     nextGreater = nums2[i]
                 elif nums2[i] == num:

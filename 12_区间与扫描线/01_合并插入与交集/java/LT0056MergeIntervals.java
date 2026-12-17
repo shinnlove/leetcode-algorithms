@@ -12,6 +12,7 @@ import java.util.regex.*;
 import java.util.stream.*;
 
 /**
+ * 学习笔记：../LT_0056_区间与扫描线_合并区间.md
  * LeetCode 56 · 合并区间 / Merge Intervals · Medium
  * 12_区间与扫描线 / 01_合并插入与交集 · 全局 #3
  * https://leetcode.cn/problems/merge-intervals/
@@ -34,27 +35,33 @@ public class LT0056MergeIntervals {
 
     /**
      * 解法 1 · 排序 + 一次遍历
-     * 重叠关系在无序时难以定位。若反复任取区间与其余区间两两合并，最坏时间 $O(n^2)$，且合并顺序杂乱。 $n ≤ 10^4$ 偏紧。 按左端点排序后，一个区间只会与「当前尚未闭合的那段」重叠：后续区间的起点更大，不可能跳过中间再叠回来。 因此排序后扫一遍，用一对端点维护正在合并的区间，一旦与下一个断开就写入答案。
-     * 时间复杂度 O(n log n)，空间复杂度 O(log n)。其中 n 为区间个数。
+     * 按起点升序处理，只让最后一段继续生长。看到空隙时，后续区间的起点只会更大，当前段可以安全写出。
+     * 时间 O(n log n)，辅助空间 O(n)，另计输出 O(n)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0056.Merge%20Intervals/README.md
      */
     public static class Method1 {
         public static class Solution {
             public int[][] merge(int[][] intervals) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 起点从小到大排列，输入顺序随之改变。
                 Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
+                // 2. st 和 ed 是暂未写入答案的左右端点。题目保证至少一个区间。
                 int st = intervals[0][0], ed = intervals[0][1];
                 List<int[]> ans = new ArrayList<>();
+                // 3. 第一段已用于初始化，从第二段起判断能否接上。
                 for (int i = 1; i < intervals.length; ++i) {
                     int s = intervals[i][0], e = intervals[i][1];
+                    // 4. 严格小于才有空隙，右端点恰等于下一个左端点也要合并。
                     if (ed < s) {
                         ans.add(new int[] {st, ed});
+                        // 接下来要保留眼前这一段。若再向后跳一格，会漏掉它，还可能越界。
                         st = s;
                         ed = e;
                     } else {
+                        // 5. [1,8] 包含 [2,6]，直接赋值会把终点从 8 错缩到 6。
                         ed = Math.max(ed, e);
                     }
                 }
+                // 6. 最后一段等不到新的空隙，必须在循环结束后手动写出。
                 ans.add(new int[] {st, ed});
                 return ans.toArray(new int[ans.size()][]);
             }
@@ -63,13 +70,14 @@ public class LT0056MergeIntervals {
 
     /**
      * 解法 2 · 起点与终点事件扫描
-     * This approach treats each interval as a pair of events on a number line: - an interval starts at `start` - an interval ends at `end` Instead of merging intervals directly, we track how many intervals are currently active as we move from left to right along the number line. The key idea: - when the number of active intervals goes from `0 → positive`, a merged interval starts - when it goes from `positive → 0`, a merged inter…
-     * 时间: O(n log n) 空间: O(n)
+     * 把每个区间拆成起点 +1、终点 −1。同坐标的起止量一起处理，可让 [1,4] 与 [4,5] 接成一段。
+     * 时间 O(n log n)，空间 O(n)。
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/merge-intervals.md
      */
     public static class Method2 {
         public static class Solution {
             public int[][] merge(int[][] intervals) {
+                // 1. 收集端点变化量。即使两项相消为 0，也要保留该坐标以处理 [x,x]。
                 TreeMap<Integer, Integer> map = new TreeMap<>();
 
                 for (int[] interval : intervals) {
@@ -81,9 +89,11 @@ public class LT0056MergeIntervals {
                 int have = 0;
                 int[] interval = new int[2];
 
+                // 2. 按端点升序走。进入某点前若没有尚未闭合的区间，该点就是新起点。
                 for (int point : map.keySet()) {
                     if (have == 0) interval[0] = point;
                     have += map.get(point);
+                    // 3. 累加后已经没有延伸到右侧的区间，这里可以结束当前段。
                     if (have == 0) {
                         interval[1] = point;
                         res.add(new int[] {interval[0], interval[1]});
@@ -97,13 +107,14 @@ public class LT0056MergeIntervals {
 
     /**
      * 解法 3 · 以左端点为下标记录最远右端
-     * We want to merge all overlapping intervals so the result contains only non-overlapping ranges. This solution uses a greedy idea with an auxiliary array: - For every possible start point `start`, we record the farthest end of any interval that begins at `start` - Then we scan from left to right, maintaining the farthest point we must still cover (`have`) While scanning:
-     * 时间: O(n + m) 空间: O(n)
+     * 坐标范围较小时可以省去比较排序。每个左端点只保留最长区间，边扫描边维护必须覆盖到的最右位置。
+     * 时间 O(n + m)，辅助空间 O(m)，m 为最大左端点加一，另计输出 O(n)。
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/merge-intervals.md
      */
     public static class Method3 {
         public static class Solution {
             public int[][] merge(int[][] intervals) {
+                // 1. 数组只按起点寻址，因此上限由最大左端点决定。
                 int max = 0;
                 for (int i = 0; i < intervals.length; i++) {
                     max = Math.max(intervals[i][0], max);
@@ -113,6 +124,7 @@ public class LT0056MergeIntervals {
                 for (int i = 0; i < intervals.length; i++) {
                     int start = intervals[i][0];
                     int end = intervals[i][1];
+                    // 2. 右端点加一后再保存，桶值 0 专指没有区间从此处起步。
                     mp[start] = Math.max(end + 1, mp[start]);
                 }
 
@@ -120,10 +132,12 @@ public class LT0056MergeIntervals {
                 int have = -1;
                 int intervalStart = -1;
                 for (int i = 0; i < mp.length; i++) {
+                    // 3. 先吸收当前位置开始的新区间，再决定是否结束，避免把相接的区间拆开。
                     if (mp[i] != 0) {
                         if (intervalStart == -1) intervalStart = i;
                         have = Math.max(mp[i] - 1, have);
                     }
+                    // have 是已遇区间能到达的最远位置。扫到它时，后面已不可能再与本段相接。
                     if (have == i) {
                         intervals[r++] = new int[] { intervalStart, have };
                         have = -1;
@@ -131,6 +145,7 @@ public class LT0056MergeIntervals {
                     }
                 }
 
+                // 4. 若真实终点大于最大左端点，数组会先扫完。补上仍然敞开的最后一段。
                 if (intervalStart != -1) {
                     intervals[r++] = new int[] { intervalStart, have };
                 }

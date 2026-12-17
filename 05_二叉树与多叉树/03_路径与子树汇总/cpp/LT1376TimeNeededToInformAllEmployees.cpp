@@ -1,4 +1,8 @@
 // LeetCode 1376 · 通知所有员工所需的时间 / Time Needed to Inform All Employees · Medium
+// 配套笔记  ../LT_1376_二叉树与多叉树_通知所有员工所需的时间.md
+// DFS：树形汇报关系下，从负责人把消息传到全员的时间，边权为该员工的通知耗时。 n \le 10^5，不能对每个叶子单独累加路径。
+// 手算样例 1（参数列表 → 参考结果）  [1,0,[-1],[0]] → 0
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1057
 // https://leetcode.cn/problems/time-needed-to-inform-all-employees/
 // DFS、显式栈、广度优先搜索
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 树形汇报关系下，从负责人把消息传到全员的时间，边权为该员工的通知耗时。 $n ≤ 10^5$，不能对每个叶子单独累加路径。建出下属邻接表后， $dfs(i)$ 为 $i$ 通知完其整棵下属树的时间，等于 $informTime[i]$ 加上各直接下属 $dfs(j)$ 的最大者。答案为 $dfs(headID)$。 我们先根据 $manager$ 数组构建邻接表 $g$，其中 $g[i]$ 表示员工 $i$ 的所有直接下属。 接下来，我们设计一个函数 $dfs(i)$，表示从员工 $i$ 开始，将消息通知给他的所有下属（包括直接下属、间接下属）所需要的时间，那么答案就是 $dfs(headID)$。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为员工数量。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1376.Time%20Needed%20to%20Inform%20All%20Employees/README.md
@@ -24,6 +29,7 @@ public:
         function<int(int)> dfs = [&](int i) -> int {
             int ans = 0;
             for (int j : g[i]) {
+                // ans 是滚动维护的历史最大值。新候选 dfs(j) + informTime[i] 不能改进时保留原值。
                 ans = max(ans, dfs(j) + informTime[i]);
             }
             return ans;
@@ -60,6 +66,7 @@ public:
             } else {
                 int ans = 0;
                 for (int j : g[i]) {
+                    // ans 是滚动维护的历史最大值。新候选 time[j] + informTime[i] 不能改进时保留原值。
                     ans = max(ans, time[j] + informTime[i]);
                 }
                 time[i] = ans;
@@ -88,9 +95,9 @@ public:
         int res = 0;
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [id, time] = q.front();
             q.pop();
+            // res 是滚动维护的历史最大值。新候选 time 不能改进时保留原值。
             res = max(res, time);
             for (int emp : adj[id]) {
                 q.push({emp, time + informTime[id]});

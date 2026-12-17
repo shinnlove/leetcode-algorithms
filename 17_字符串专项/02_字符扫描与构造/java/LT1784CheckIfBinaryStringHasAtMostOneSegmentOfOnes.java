@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1784 · 检查二进制字符串字段 / Check if Binary String Has at Most One Segment of Ones · Easy
+ * 配套笔记  ../LT_1784_字符串专项_检查二进制字符串字段.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1001"] → false
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1653
  * https://leetcode.cn/problems/check-if-binary-string-has-at-most-one-segment-of-ones/
  * 脑筋急转弯

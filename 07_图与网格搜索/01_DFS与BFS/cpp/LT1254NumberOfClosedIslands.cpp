@@ -1,4 +1,7 @@
 // LeetCode 1254 · 统计封闭岛屿的数目 / Number of Closed Islands · Medium
+// 配套笔记  ../LT_1254_图与网格搜索_统计封闭岛屿的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1,1,1,1,0],[1,0,0,0,0,1,1,0],[1,0,1,0,1,1,1,0],[1,0,0,0,0,1,0,1],[1,1,1,1,1,1,1,0]]] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #794
 // https://leetcode.cn/problems/number-of-closed-islands/
 // DFS、并查集、广度优先搜索
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 封闭岛是不碰边界的陆地连通块。 $m,n ≤ 100$，洪水填充即可。从每块未访陆地 DFS，途中把格子改成水以免重复；若整块都在内部则计数加一。 返回值用与运算汇合「当前格不在边界」与所有邻居的结果。现场修改兼作访问标记。 遍历矩阵，对于每个陆地，我们进行深度优先搜索，找到与其相连的所有陆地，然后判断是否存在边界上的陆地，如果存在，则不是封闭岛屿，否则是封闭岛屿，答案加一。 最后返回答案即可。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1254.Number%20of%20Closed%20Islands/README.md
@@ -17,6 +21,7 @@ public:
     int closedIsland(vector<vector<int>>& grid) {
         int m = grid.size(), n = grid[0].size();
         int ans = 0;
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         function<int(int, int)> dfs = [&](int i, int j) -> int {
             int res = i > 0 && i < m - 1 && j > 0 && j < n - 1 ? 1 : 0;
@@ -67,6 +72,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -84,7 +90,6 @@ public:
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
                 if (i == 0 || i == m - 1 || j == 0 || j == n - 1) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.unite(i * n + j, m * n);
                 }
                 if (grid[i][j] == 0) {
@@ -114,6 +119,7 @@ public:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-closed-islands.md
 namespace method3 {
 class Solution {
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     int directions[4][2] = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
     int ROWS, COLS;
     vector<vector<bool>> visit;
@@ -143,7 +149,6 @@ private:
         bool isClosed = true;
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [x, y] = q.front();q.pop();
             for (auto& d : directions) {
                 int nx = x + d[0], ny = y + d[1];

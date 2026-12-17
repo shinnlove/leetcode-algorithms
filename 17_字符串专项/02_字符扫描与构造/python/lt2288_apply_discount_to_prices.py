@@ -1,4 +1,7 @@
 # LeetCode 2288 · 价格减免 / Apply Discount to Prices · Medium
+# 配套笔记  ../LT_2288_字符串专项_价格减免.md
+# 手算样例 2（参数列表 → 参考结果）  ["1 2 $3 4 $5 $6 7 8$ $9 $10$",100] → "1 2 $0.00 4 $0.00 $0.00 7 8$ $0.00 $10$"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1707
 # https://leetcode.cn/problems/apply-discount-to-prices/
 # 模拟
@@ -26,6 +29,7 @@ class SolutionV1:
         for w in sentence.split():
             if w[0] == '$' and w[1:].isdigit():
                 w = f'${int(w[1:]) * (1 - discount / 100):.2f}'
+            # 样例 1 中的一步  w="there", ans=[] → ans=["there"]。
             ans.append(w)
         return ' '.join(ans)
 
@@ -34,7 +38,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · string
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return " ".join(format(discount, x) for x in sentence.split())` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/apply-discount-to-prices.cpp
 

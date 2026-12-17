@@ -1,4 +1,7 @@
 # LeetCode 789 · 逃脱阻碍者 / Escape The Ghosts · Medium
+# 配套笔记  ../LT_0789_数学与数论_逃脱阻碍者.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,3]],[0,1]] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #2000
 # https://leetcode.cn/problems/escape-the-ghosts/
 # 曼哈顿距离
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0789.Escape%20The%20Ghosts/README.md
 class SolutionV1:
     def escapeGhosts(self, ghosts: list[list[int]], target: list[int]) -> bool:
+        # 样例 1 中的一步  target=[0,1] → tx=0, ty=1。
         tx, ty = target
         return all(abs(tx - x) + abs(ty - y) > abs(tx) + abs(ty) for x, y in ghosts)
 

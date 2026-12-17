@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2336 · 无限集中的最小数字 / Smallest Number in Infinite Set · Medium
+ * 配套笔记  ../LT_2336_堆与TopK_无限集中的最小数字.md
+ * 递增游标加回收小根堆与去重集合。
+ * 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
  * 09_堆与TopK / 05_优先队列模拟 · 全局 #292
  * https://leetcode.cn/problems/smallest-number-in-infinite-set/
  * 有序集合 + 模拟
@@ -31,6 +34,7 @@ public class LT2336SmallestNumberInInfiniteSet {
 
             public SmallestInfiniteSet() {
                 for (int i = 1; i <= 1000; ++i) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                     s.add(i);
                 }
             }

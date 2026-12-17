@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 854 · 相似度为 K 的字符串 / K-Similar Strings · Hard
+ * 配套笔记  ../LT_0854_图与网格搜索_相似度为_K_的字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ab","ba"] → 1
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1403
  * https://leetcode.cn/problems/k-similar-strings/
  * BFS、A\* 算法（进阶）
@@ -42,6 +45,7 @@ public class LT0854KSimilarStrings {
                 vis.add(s1);
                 int ans = 0;
                 while (true) {
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int i = q.size(); i > 0; --i) {
                         String s = q.pollFirst();
                         if (s.equals(s2)) {
@@ -65,6 +69,7 @@ public class LT0854KSimilarStrings {
                 }
 
                 List<String> res = new ArrayList<>();
+                // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < n; ++j) {
                     if (cs[j] == s2.charAt(i) && cs[j] != s2.charAt(j)) {
                         swap(cs, i, j);
@@ -98,7 +103,6 @@ public class LT0854KSimilarStrings {
                 Map<String, Integer> dist = new HashMap<>();
                 dist.put(s1, 0);
                 while (true) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     String s = q.poll().getValue();
                     if (s.equals(s2)) {
                         return dist.get(s);
@@ -129,6 +133,7 @@ public class LT0854KSimilarStrings {
                 }
 
                 List<String> res = new ArrayList<>();
+                // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < n; ++j) {
                     if (cs[j] == s2.charAt(i) && cs[j] != s2.charAt(j)) {
                         swap(cs, i, j);
@@ -150,7 +155,6 @@ public class LT0854KSimilarStrings {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 有 n 个字符，最多 n! 种排列。BFS/A* 每状态尝试 O(n²) 次交换；计入复制与优先队列的保守上界 O(n!·n³·log(n!+1))，存储 O(n!·n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0854_k_similar_strings/Solution.java
      */
@@ -171,6 +175,7 @@ public class LT0854KSimilarStrings {
             }
 
             private int checkAllOptions(char[] achars, char[] bchars, int i, String b) {
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MAX_VALUE;
                 for (int j = i + 1; j < achars.length; j++) {
                     if (achars[j] == bchars[i] && achars[j] != bchars[j]) {
@@ -188,6 +193,7 @@ public class LT0854KSimilarStrings {
                     if (achars[i] == bchars[i]) {
                         continue;
                     }
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < achars.length; j++) {
                         if (achars[j] == bchars[i] && bchars[j] == achars[i]) {
                             swap(achars, i, j);

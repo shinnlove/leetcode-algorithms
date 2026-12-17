@@ -1,4 +1,7 @@
 // LeetCode 3534 · 针对图的路径存在性查询 II / Path Existence Queries in a Graph II · Hard
+// 配套笔记  ../LT_3534_二分查找_针对图的路径存在性查询_II.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[1,8,3,4,2],3,[[0,3],[2,4]]] → [1,1]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1111
 // https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/
 // 排序 + 二分倍增
@@ -18,7 +21,7 @@ public:
         for (int i = 0; i < n; i++) {
             pairs.emplace_back(nums[i], i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 pairs 有序，后面的二分才能根据中点判断整侧元素。
         sort(pairs.begin(), pairs.end());
 
         int m = 20;
@@ -68,7 +71,6 @@ public:
 }
 
 // 解法 2 · 排序、位运算
-// 代码使用递归调用。与首解相比，省去字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(qlog n)，空间 O(nlog n + q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3534.%20Path%20Existence%20Queries%20in%20a%20Graph%20II
 namespace method2 {
@@ -84,7 +86,7 @@ class Solution {
     for (int i = 0; i < n; ++i)
       sortedNumAndIndexes.emplace_back(nums[i], i);
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 先使 sortedNumAndIndexes 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(sortedNumAndIndexes);
 
     for (int i = 0; i < n; ++i) {
@@ -144,7 +146,6 @@ class Solution {
 }
 
 // 解法 3 · 前缀和, 贪心, binary lifting
-// 代码使用前缀或后缀表。与首解相比，省去字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O((n + q) * logn)，空间 O(nlogn)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/path-existence-queries-in-a-graph-ii.cpp
 namespace method3 {
@@ -165,7 +166,6 @@ public:
 
         vector<int> sorted_i(n);
         iota(begin(sorted_i), end(sorted_i), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_i), end(sorted_i), [&](int i, int j) {
             return nums[i] < nums[j];
         });

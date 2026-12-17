@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 54 · 螺旋矩阵 / Spiral Matrix · Medium
+ * 配套笔记  ../LT_0054_矩阵与模拟_螺旋矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,2,3,6,9,8,7,4,5]
+ * 自测  先试一行和一列的矩阵。若在拐角记录两次，输出长度就会超过行数与列数的乘积。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #9
  * https://leetcode.cn/problems/spiral-matrix/
  * 模拟、模拟（空间优化）、递归
@@ -43,6 +46,7 @@ public class LT0054SpiralMatrix {
             public List<Integer> spiralOrder(int[][] matrix) {
                 // 矩阵规模至多 10 \times 10，按层剥皮、每层四向走一圈再收缩边界可以通过，但剩下一行或一列时边界很容易写错。 螺旋的本质是沿当前方向前进，下一步越界或已访问则右转。四种方向可用数组循环切换，访问过的格子用 vis 标记。 从左上角出发走满 m \times n 步，即可得到遍历序列。
                 int m = matrix.length, n = matrix[0].length;
+                // 1. 方向顺序为向右、向下、向左、向上。每次转弯只需换下一对偏移。
                 int[] dirs = {0, 1, 0, -1, 0};
                 int i = 0, j = 0, k = 0;
                 List<Integer> ans = new ArrayList<>();
@@ -52,6 +56,7 @@ public class LT0054SpiralMatrix {
                     vis[i][j] = true;
                     int x = i + dirs[k], y = j + dirs[k + 1];
                     if (x < 0 || x >= m || y < 0 || y >= n || vis[x][y]) {
+                        // 2. 撞墙或即将回到已访问位置时右转，第四次转向之后回到原方向。
                         k = (k + 1) % 4;
                     }
                     i += dirs[k];
@@ -72,10 +77,12 @@ public class LT0054SpiralMatrix {
         public static class Solution {
             public List<Integer> spiralOrder(int[][] matrix) {
                 int m = matrix.length, n = matrix[0].length;
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {0, 1, 0, -1, 0};
                 int i = 0, j = 0, k = 0;
                 List<Integer> ans = new ArrayList<>();
                 for (int h = m * n; h > 0; --h) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,6]。
                     ans.add(matrix[i][j]);
                     matrix[i][j] += 300;
                     int x = i + dirs[k], y = j + dirs[k + 1];
@@ -117,6 +124,7 @@ public class LT0054SpiralMatrix {
                 if (row == 0 || col == 0) return;
 
                 for (int i = 0; i < col; i++) {
+                    // 样例 1 中，观察本行执行后 r 的变化（节选）  0 → 0 → 0 → 1。
                     r += dr;
                     c += dc;
                     res.add(matrix[r][c]);

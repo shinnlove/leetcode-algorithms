@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1504 · 统计全 1 子矩形 / Count Submatrices With All Ones · Medium
+ * 配套笔记  ../LT_1504_动态规划_统计全_1_子矩形.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[1,1,0],[1,1,0]]] → 13
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #758
  * https://leetcode.cn/problems/count-submatrices-with-all-ones/
  * 枚举 + 前缀和、单调栈
@@ -51,6 +54,7 @@ public class LT1504CountSubmatricesWithAllOnes {
                     for (int j = 0; j < n; ++j) {
                         int col = 1 << 30;
                         for (int k = i; k >= 0 && col > 0; --k) {
+                            // col 是滚动维护的历史最小值。新候选 g[k][j] 不能改进时保留原值。
                             col = Math.min(col, g[k][j]);
                             ans += col;
                         }
@@ -84,6 +88,7 @@ public class LT1504CountSubmatricesWithAllOnes {
                 for (int j = 0; j < n; ++j) {
                     List<int[]> stk = new ArrayList<>();
                     for (int i = 0; i < m; ++i) {
+                        // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 1 → 1 → 0。
                         int cur = g[i][j];
                         while (!stk.isEmpty() && stk.get(stk.size() - 1)[0] >= cur) {
                             stk.remove(stk.size() - 1);
@@ -93,6 +98,7 @@ public class LT1504CountSubmatricesWithAllOnes {
                             int[] t = stk.get(stk.size() - 1);
                             cnt = t[2] + cur * (i - t[1]);
                         }
+                        // 2. 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt;
                         stk.add(new int[] {cur, i, cnt});
                     }
@@ -105,7 +111,6 @@ public class LT1504CountSubmatricesWithAllOnes {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1504_count_submatrices_with_all_ones/Solution.java
      */
@@ -121,15 +126,16 @@ public class LT1504CountSubmatricesWithAllOnes {
                         } else {
                             c = 0;
                         }
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][j] = c;
                     }
                 }
                 int ans = 0;
                 for (int i = 0; i < mat.length; i++) {
                     for (int j = 0; j < mat[0].length; j++) {
+                        // 1. 给 x 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                         int x = Integer.MAX_VALUE;
                         for (int k = i; k < mat.length; k++) {
+                            // 2. x 是滚动维护的历史最小值。新候选 dp[k][j] 不能改进时保留原值。
                             x = Math.min(x, dp[k][j]);
                             ans += x;
                         }

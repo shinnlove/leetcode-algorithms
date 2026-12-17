@@ -1,4 +1,8 @@
 // LeetCode 1752 · 检查数组是否经排序和轮转得到 / Check if Array Is Sorted and Rotated · Easy
+// 配套笔记  ../LT_1752_数组与哈希_检查数组是否经排序和轮转得到.md
+// 环形数组最多允许一次下降。
+// 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2]] → true
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #313
 // https://leetcode.cn/problems/check-if-array-is-sorted-and-rotated/
 // 一次遍历、枚举所有候选
@@ -34,7 +38,7 @@ public:
     bool check(vector<int>& nums) {
         int n = nums.size();
         vector<int> sortedNums = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 sortedNums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(sortedNums.begin(), sortedNums.end());
 
         for (int i = 0; i < n; i++) {

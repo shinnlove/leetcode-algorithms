@@ -1,4 +1,7 @@
 # LeetCode 980 · 不同路径 III / Unique Paths III · Hard
+# 配套笔记  ../LT_0980_回溯_不同路径_III.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0],[0,0,0,0],[0,0,2,-1]]] → 2
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #671
 # https://leetcode.cn/problems/unique-paths-iii/
 # 回溯
@@ -36,8 +39,10 @@ class SolutionV1:
 
         m, n = len(grid), len(grid[0])
         start = next((i, j) for i in range(m) for j in range(n) if grid[i][j] == 1)
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         cnt = sum(row.count(0) for row in grid)
+        # 2. 样例 1 中的一步  start=(0,0) → vis={(0,0)}。
         vis = {start}
         return dfs(*start, 0)
 
@@ -46,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、位运算
-# 完整实现位于本题的 Python 文件。返回处 `return dp(grid, src, dst, todo, {})` 给出了这一版最终取值的位置。
 # 时间 O(m * n * 2^(m * n))，空间 O(m * n * 2^(m * n))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/unique-paths-iii.cpp
 # Time:  O(m * n * 2^(m * n))
@@ -58,6 +62,7 @@ class SolutionV2(object):
         :type grid: List[List[int]]
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
         
         def index(grid, r, c):

@@ -1,4 +1,7 @@
 // LeetCode 2392 · 给定条件下构造矩阵 / Build a Matrix With Conditions · Hard
+// 配套笔记  ../LT_2392_图与网格搜索_给定条件下构造矩阵.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[3,2]],[[2,1],[3,2]]] → [[3,0,0],[0,0,1],[0,2,0]]
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1869
 // https://leetcode.cn/problems/build-a-matrix-with-conditions/
 // 拓扑排序、Topological Sort (DFS)
@@ -49,11 +52,11 @@ public:
         vector<int> res;
         while (!q.empty()) {
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 res.push_back(i);
                 q.pop();
                 for (int j : g[i]) {
+                    // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (--indeg[j] == 0) {
                         q.push(j);
                     }
@@ -66,6 +69,7 @@ public:
 }
 
 // 解法 2 · Topological Sort (DFS)
+// 以 dfs(i, adj) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // The problem asks us to place numbers `1` to `k` in a `k x k` matrix such that certain numbers appear above others (row conditions) and certain numbers appear to the left of others (column conditions). This is essentially two independent ordering problems: one for rows and one for columns. Each set of conditions forms a directed graph where an edge from A to B means A must come before B. Finding a valid ordering that satisfi…
 // 时间: O(k ^ 2 + n + m) 空间:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/build-a-matrix-with-conditions.md

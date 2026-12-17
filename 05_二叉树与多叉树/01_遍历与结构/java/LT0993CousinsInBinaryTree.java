@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 993 · 二叉树的堂兄弟节点 / Cousins in Binary Tree · Easy
+ * 配套笔记  ../LT_0993_二叉树与多叉树_二叉树的堂兄弟节点.md
+ * BFS：堂兄弟深度相同且父结点不同。层序时一并带上父结点，遇到 x,y 记下父与层，整层扫完后比较即可。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],4,3] → false
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #663
  * https://leetcode.cn/problems/cousins-in-binary-tree/
  * BFS、DFS
@@ -33,9 +37,10 @@ public class LT0993CousinsInBinaryTree {
                 int d1 = 0, d2 = 0;
                 TreeNode p1 = null, p2 = null;
                 for (int depth = 0; !q.isEmpty(); ++depth) {
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode[] t = q.poll();
+                        // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3) → 树节点(4)。
                         TreeNode node = t[0], parent = t[1];
                         if (node.val == x) {
                             d1 = depth;
@@ -77,6 +82,7 @@ public class LT0993CousinsInBinaryTree {
             }
 
             private void dfs(TreeNode root, TreeNode parent, int depth) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -87,6 +93,7 @@ public class LT0993CousinsInBinaryTree {
                     d2 = depth;
                     p2 = parent;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, root, depth + 1);
                 dfs(root.right, root, depth + 1);
             }
@@ -96,7 +103,6 @@ public class LT0993CousinsInBinaryTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return root.left.val == x && root.right.val == y` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0993_cousins_in_binary_tree/Solution.java
      */
@@ -126,12 +132,14 @@ public class LT0993CousinsInBinaryTree {
             }
 
             private int findLevel(TreeNode root, int x, int level) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return -1;
                 }
                 if (root.val == x) {
                     return level;
                 }
+                // 2. 样例 1 中，观察本行执行后 leftLevel 的变化（节选）  2 → 2 → -1 → -1。
                 int leftLevel = findLevel(root.left, x, level + 1);
                 if (leftLevel == -1) {
                     return findLevel(root.right, x, level + 1);

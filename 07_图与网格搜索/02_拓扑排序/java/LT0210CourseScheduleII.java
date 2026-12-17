@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 210 · 课程表 II / Course Schedule II · Medium
+ * 配套笔记  ../LT_0210_图与网格搜索_课程表_II.md
+ * 在无环判断基础上输出一种拓扑序。
+ * 手算样例 1（参数列表 → 参考结果）  [2,[[1,0]]] → [0,1]
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #81
  * https://leetcode.cn/problems/course-schedule-ii/
  * 拓扑排序、Cycle Detection (DFS)、Topological Sort (DFS)
@@ -59,10 +63,10 @@ public class LT0210CourseScheduleII {
                 int[] ans = new int[numCourses];
                 int cnt = 0;
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     ans[cnt++] = i;
                     for (int j : g[i]) {
+                        // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         if (--indeg[j] == 0) {
                             q.offer(j);
                         }
@@ -116,6 +120,7 @@ public class LT0210CourseScheduleII {
                     return true;
                 }
 
+                // 样例 1 中，观察本行执行后 cycle 的变化（节选）  [0] → [1]。
                 cycle.add(course);
                 for (int pre : prereq.getOrDefault(course, Collections.emptyList())) {
                     if (!dfs(pre, prereq, visit, cycle, output)) {
@@ -144,6 +149,7 @@ public class LT0210CourseScheduleII {
 
             private void dfs(int node) {
                 output.add(node);
+                // 1. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indegree[node]--;
                 for (int nei : adj.get(node)) {
                     indegree[nei]--;
@@ -156,6 +162,7 @@ public class LT0210CourseScheduleII {
             public int[] findOrder(int numCourses, int[][] prerequisites) {
                 adj = new ArrayList<>();
                 for (int i = 0; i < numCourses; i++) {
+                    // 2. 样例 1 中，观察本行执行后 adj 的变化（节选）  [[]] → [[],[]]。
                     adj.add(new ArrayList<>());
                 }
                 indegree = new int[numCourses];

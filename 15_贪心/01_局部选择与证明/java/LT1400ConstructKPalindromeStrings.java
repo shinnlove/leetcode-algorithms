@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1400 · 构造 K 个回文字符串 / Construct K Palindrome Strings · Medium
+ * 配套笔记  ../LT_1400_贪心_构造_K_个回文字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["annabelle",2] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1417
  * https://leetcode.cn/problems/construct-k-palindrome-strings/
  * 计数
@@ -40,6 +43,7 @@ public class LT1400ConstructKPalindromeStrings {
                 }
                 int[] cnt = new int[26];
                 for (int i = 0; i < n; ++i) {
+                    // cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                 }
                 int x = 0;
@@ -54,7 +58,6 @@ public class LT1400ConstructKPalindromeStrings {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1400.java
      */
@@ -66,6 +69,7 @@ public class LT1400ConstructKPalindromeStrings {
             }
             Map<Character, Integer> map = new HashMap<>();
             for (char c : s.toCharArray()) {
+                // 查 map 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(c, map.getOrDefault(c, 0) + 1);
             }
             int count = 0;

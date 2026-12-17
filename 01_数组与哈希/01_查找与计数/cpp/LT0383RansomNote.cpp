@@ -1,4 +1,8 @@
 // LeetCode 383 · 赎金信 / Ransom Note · Easy
+// 配套笔记  ../LT_0383_数组与哈希_赎金信.md
+// 目标计数不能超过来源计数。
+// 手算样例 1（参数列表 → 参考结果）  ["a","b"] → false
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #153
 // https://leetcode.cn/problems/ransom-note/
 // 哈希表或数组、Count Frequency (优化)、枚举所有候选
@@ -17,6 +21,7 @@ public:
     bool canConstruct(string ransomNote, string magazine) {
         int cnt[26]{};
         for (char& c : magazine) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         for (char& c : ransomNote) {
@@ -39,6 +44,7 @@ public:
     bool canConstruct(string ransomNote, string magazine) {
         int count[26] = {};
         for (char c : magazine) {
+            // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[c - 'a']++;
         }
         for (char c : ransomNote) {

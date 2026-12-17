@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 911 · 在线选举 / Online Election · Medium
+ * 配套笔记  ../LT_0911_数据结构设计_在线选举.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1610
  * https://leetcode.cn/problems/online-election/
  * 二分查找
@@ -37,6 +39,7 @@ public class LT0911OnlineElection {
                 int[] cnt = new int[n];
                 int cur = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  0 → 1 → 1 → 0。
                     int p = persons[i];
                     ++cnt[p];
                     if (cnt[cur] <= cnt[p]) {
@@ -63,7 +66,6 @@ public class LT0911OnlineElection {
 
     /**
      * 解法 2 · 二分查找、哈希计数
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 Constructor: O(n) q(t: int): O(log n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/911.%20Online%20Election
      */
@@ -75,8 +77,10 @@ public class LT0911OnlineElection {
             Map<Integer, Integer> count = new HashMap<>(); // {person: voted}
 
             for (int i = 0; i < persons.length; ++i) {
+              // 1. 查 count 时，键 lead 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               if (count.merge(persons[i], 1, Integer::sum) >= count.getOrDefault(lead, 0))
                 lead = persons[i];
+              // 2. 样例 1 中，观察本行执行后 timeToLead 的变化（节选）  {0:0} → {0:0,5:1} → {0:0,5:1,10:1} → {0:0,5:1,10:1,15:0}。
               timeToLead.put(times[i], lead);
             }
           }

@@ -1,4 +1,7 @@
 # LeetCode 576 · 出界的路径数 / Out of Boundary Paths · Medium
+# 配套笔记  ../LT_0576_动态规划_出界的路径数.md
+# 手算样例 1（参数列表 → 参考结果）  [2,2,2,0,0] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1898
 # https://leetcode.cn/problems/out-of-boundary-paths/
 # 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -25,7 +28,7 @@ class SolutionV1:
     def findPaths(
         self, m: int, n: int, maxMove: int, startRow: int, startColumn: int
     ) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> int:
             if not 0 <= i < m or not 0 <= j < n:
@@ -35,6 +38,7 @@ class SolutionV1:
             ans = 0
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
+                # 2. 样例 1 中的一步  ans=5, x=0, y=-1 → ans=6。
                 ans = (ans + dfs(x, y, k - 1)) % mod
             return ans
 
@@ -43,6 +47,7 @@ class SolutionV1:
         return dfs(startRow, startColumn, maxMove)
 
 # 解法 2 · 动态规划 (自顶向下)
+# 以 dfs(r, c, moves) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The recursive solution has many overlapping subproblems since the same (row, col, moves) state can be reached through different paths. We can use memoization to cache results and avoid redundant computation. Each state is defined by three parameters: current position (r, c) and remaining moves. Since there are m _ n _ maxMove possible states, memoization reduces the time complexity dramatically.
 # 时间: O(m * n * N) 空间: O(m * n * N)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/out-of-boundary-paths.md
@@ -58,6 +63,7 @@ class SolutionV2:
             if moves == 0:
                 return 0
             if (r, c, moves) in cache:
+                # 需要交出的状态是 cache[(r, c, moves)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[(r, c, moves)]
 
             cache[(r, c, moves)] = (
@@ -82,7 +88,6 @@ class SolutionV3:
         for moves in range(1, maxMove + 1):
             for r in range(m):
                 for c in range(n):
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[r][c][moves] = (
                         (dp[r - 1][c][moves - 1] if r > 0 else 1) +
                         (dp[r + 1][c][moves - 1] if r < m - 1 else 1) +

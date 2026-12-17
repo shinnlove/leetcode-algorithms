@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1893 · 检查是否区域内所有整数都被覆盖 / Check if All the Integers in a Range Are Covered · Easy
+ * 配套笔记  ../LT_1893_前后缀与差分_检查是否区域内所有整数都被覆盖.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4],[5,6]],2,5] → true
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1997
  * https://leetcode.cn/problems/check-if-all-the-integers-in-a-range-are-covered/
  * 差分数组
@@ -36,11 +39,13 @@ public class LT1893CheckIfAllTheIntegersInARangeAreCovered {
                 int[] diff = new int[52];
                 for (int[] range : ranges) {
                     int l = range[0], r = range[1];
+                    // 1. diff 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++diff[l];
                     --diff[r + 1];
                 }
                 int s = 0;
                 for (int i = 0; i < diff.length; ++i) {
+                    // 2. 本轮对 s 的贡献是 diff[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += diff[i];
                     if (s <= 0 && left <= i && i <= right) {
                         return false;
@@ -54,18 +59,17 @@ public class LT1893CheckIfAllTheIntegersInARangeAreCovered {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1893.java
      */
     public static class Method2 {
         public static class Solution {
         public boolean isCovered(int[][] ranges, int left, int right) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(ranges, (a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);
             int checked = left;
             for (int[] range : ranges) {
                 while (checked >= range[0] && checked <= range[1]) {
+                    // 样例 1 中，观察本行执行后 checked 的变化（节选）  3 → 4 → 5 → 6。
                     checked++;
                 }
             }

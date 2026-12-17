@@ -1,4 +1,7 @@
 // LeetCode 2054 · 两个最好的不重叠活动 / Two Best Non-Overlapping Events · Medium
+// 配套笔记  ../LT_2054_动态规划_两个最好的不重叠活动.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3,2],[4,5,2],[2,4,3]]] → 4
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #728
 // https://leetcode.cn/problems/two-best-non-overlapping-events/
 // 排序 + 二分查找
@@ -14,11 +17,13 @@ namespace method1 {
 class Solution {
 public:
     int maxTwoEvents(vector<vector<int>>& events) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 events 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(events);
         int n = events.size();
+        // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1);
         for (int i = n - 1; ~i; --i) {
+            // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i + 1], events[i][2]);
         }
         int ans = 0;
@@ -44,7 +49,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2054.%20Two%20Best%20Non-Overlapping%20Events
 namespace method2 {
@@ -69,15 +73,17 @@ class Solution {
       evts.emplace_back(end + 1, value, false);
     }
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 直接重排 evts 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(evts, ranges::less{}, [](const Event& evt) {
       return pair<int, bool>{evt.time, evt.isStart};
     });
 
     for (const auto& [_, value, isStart] : evts)
       if (isStart)
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, value + maxValue);
       else
+        // 3. maxValue 是滚动维护的历史最大值。新候选 value 不能改进时保留原值。
         maxValue = max(maxValue, value);
 
     return ans;
@@ -86,7 +92,6 @@ class Solution {
 }
 
 // 解法 3 · 堆、排序
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/two-best-non-overlapping-events.cpp
 namespace method3 {
@@ -96,16 +101,16 @@ namespace method3 {
 class Solution {
 public:
     int maxTwoEvents(vector<vector<int>>& events) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(events), end(events));
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
         int result = 0, best = 0;
         for (int i = 0; i < size(events); ++i) {
             min_heap.emplace(events[i][1], events[i][2]);
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!empty(min_heap) && min_heap.top().first < events[i][0]) {
                 best = max(best, min_heap.top().second); min_heap.pop();
             }
+            // 2. result 是滚动维护的历史最大值。新候选 best + events[i][2] 不能改进时保留原值。
             result = max(result, best + events[i][2]);
         }
         return result;

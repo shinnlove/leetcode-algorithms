@@ -1,4 +1,7 @@
 // LeetCode 846 · 一手顺子 / Hand of Straights · Medium
+// 配套笔记  ../LT_0846_贪心_一手顺子.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6,2,3,4,7,8],3] → true
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #520
 // https://leetcode.cn/problems/hand-of-straights/
 // 哈希表 + 排序、有序集合、堆
@@ -18,10 +21,11 @@ public:
         if (hand.size() % groupSize) {
             return false;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 hand 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(hand);
         unordered_map<int, int> cnt;
         for (int x : hand) {
+            // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         for (int x : hand) {
@@ -54,6 +58,7 @@ public:
         }
         map<int, int> mp;
         for (int x : hand) {
+            // mp 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++mp[x];
         }
         while (!mp.empty()) {
@@ -87,16 +92,17 @@ public:
         for (int n : hand)
             count[n] = 1 + count[n];
 
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> minH;
         for (auto& pair : count)
             minH.push(pair.first);
 
         while (!minH.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int first = minH.top();
             for (int i = first; i < first + groupSize; i++) {
                 if (count.find(i) == count.end())
                     return false;
+                // 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[i] -= 1;
                 if (count[i] == 0) {
                     if (i != minH.top())

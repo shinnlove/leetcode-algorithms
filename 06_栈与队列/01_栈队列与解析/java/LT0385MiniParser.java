@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 385 · 迷你语法分析器 / Mini Parser · Medium
+ * 配套笔记  ../LT_0385_栈与队列_迷你语法分析器.md
+ * 手算样例 1（参数列表 → 参考结果）  ["324"] → 324
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1294
  * https://leetcode.cn/problems/mini-parser/
  * 递归、栈
@@ -128,6 +131,7 @@ public class LT0385MiniParser {
                     if (c == '-') {
                         neg = true;
                     } else if (Character.isDigit(c)) {
+                        // x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         x = x * 10 + c - '0';
                     } else if (c == '[') {
                         stk.push(new NestedInteger());
@@ -154,7 +158,6 @@ public class LT0385MiniParser {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用显式栈。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_385.java
      */
@@ -184,6 +187,7 @@ public class LT0385MiniParser {
             // integer
             if (s.charAt(i) != '[') {
                 sb.setLength(0);
+                // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while (i < s.length()
                         && ((Character.getNumericValue(s.charAt(i)) < 10
                                         && Character.getNumericValue(s.charAt(i)) >= 0)

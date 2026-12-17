@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 526 · 优美的排列 / Beautiful Arrangement · Medium
+ * 配套笔记  ../LT_0526_回溯_优美的排列.md
+ * 手算样例 1（参数列表 → 参考结果）  [2] → 2
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1048
  * https://leetcode.cn/problems/beautiful-arrangement/
  * 回溯
@@ -45,6 +48,7 @@ public class LT0526BeautifulArrangement {
                 for (int i = 1; i <= n; ++i) {
                     for (int j = 1; j <= n; ++j) {
                         if (i % j == 0 || j % i == 0) {
+                            // 1. 只有第一次遇到键 i 才创建并写入 match，后续操作都复用同一份值。
                             match.computeIfAbsent(i, k -> new ArrayList<>()).add(j);
                         }
                     }
@@ -63,6 +67,7 @@ public class LT0526BeautifulArrangement {
                 }
                 for (int j : match.get(i)) {
                     if (!vis[j]) {
+                        // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         dfs(i + 1);
                         vis[j] = false;
@@ -88,6 +93,7 @@ public class LT0526BeautifulArrangement {
                 for (int i = 0; i < maxn; ++i) {
                     int s = 1;
                     for (int j = 0; j < N; ++j) {
+                        // 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 1 → 2 → 2。
                         s += (i >> j) & 1;
                     }
                     for (int j = 1; j <= N; ++j) {
@@ -103,7 +109,6 @@ public class LT0526BeautifulArrangement {
 
     /**
      * 解法 3 · 位掩码、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0526_beautiful_arrangement/Solution.java
      */
@@ -123,6 +128,7 @@ public class LT0526BeautifulArrangement {
                 }
                 for (int i = n; i > 0; i--) {
                     if ((cacheindex & (1 << i)) == 0 && (i % (index) == 0 || (index) % i == 0)) {
+                        // 样例 1 中，观察本行执行后 result 的变化（节选）  1 → 1 → 1 → 2。
                         result += backtrack(n, index - 1, cache, cacheindex | 1 << i);
                     }
                 }

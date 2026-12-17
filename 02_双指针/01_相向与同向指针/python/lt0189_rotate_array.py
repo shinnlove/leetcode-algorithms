@@ -1,4 +1,7 @@
 # LeetCode 189 · 轮转数组 / Rotate Array · Medium
+# 配套笔记  ../LT_0189_双指针_轮转数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7],3] → [5,6,7,1,2,3,4]
+# 自测  向右移动 k 步等价于移动 k 对 n 取余后的步数。先用 k=n 验证原序列不变。
 # 02_双指针 / 01_相向与同向指针 · 全局 #34
 # https://leetcode.cn/problems/rotate-array/
 # 三次翻转、按置换环搬移、辅助数组按目标下标放置
@@ -24,11 +27,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rotate(self, nums: list[int], k: int) -> None:
         def reverse(i: int, j: int):
+            # 1. 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while i < j:
                 nums[i], nums[j] = nums[j], nums[i]
                 i, j = i + 1, j - 1
 
         n = len(nums)
+        # 2. 样例 1 中的一步  k=3, n=7 → k=3。
         k %= n
         reverse(0, n - 1)
         reverse(0, k - 1)
@@ -54,6 +59,7 @@ class SolutionV2:
                 next_idx = (current + k) % n
                 nums[next_idx], prev = prev, nums[next_idx]
                 current = next_idx
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
 
                 if start == current:

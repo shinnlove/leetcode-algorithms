@@ -1,4 +1,8 @@
 # LeetCode 269 · 火星词典 / Alien Dictionary · Hard
+# 配套笔记  ../LT_0269_图与网格搜索_火星词典.md
+# 从相邻单词首个不同字符建边，还要检查非法前缀。
+# 手算样例 1（参数列表 → 参考结果）  [["wrt","wrf","er","ett","rftt"]] → "wertf"
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #228
 # https://leetcode.cn/problems/alien-dictionary/
 # 拓扑排序 + BFS、哈希集合
@@ -33,6 +37,7 @@ class SolutionV1:
                     break
                 o = ord(c) - ord('a')
                 if not s[o]:
+                    # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     s[o] = True
             m = len(words[i])
@@ -59,6 +64,7 @@ class SolutionV1:
         for i in range(26):
             for j in range(26):
                 if i != j and s[i] and s[j] and g[i][j]:
+                    # 2. 样例 1 中的一步  indegree[17]=0, j=17 → indegree[17]=1。
                     indegree[j] += 1
         q = deque()
         ans = []
@@ -66,18 +72,17 @@ class SolutionV1:
             if s[i] and indegree[i] == 0:
                 q.append(i)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             t = q.popleft()
             ans.append(chr(t + ord('a')))
             for i in range(26):
                 if s[i] and i != t and g[t][i]:
+                    # 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     indegree[i] -= 1
                     if indegree[i] == 0:
                         q.append(i)
         return '' if len(ans) < cnt else ''.join(ans)
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # ；时间 O(26 + n)，空间 O(26 + n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/alien-dictionary.cpp
 import collections
@@ -136,7 +141,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(／V／+／E／) = O(26 + 26^2) = O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/alien-dictionary.cpp
 # Time:  O(n)
@@ -170,7 +174,6 @@ class SolutionV3(object):
                 zero_in_degree_queue.append(node)
 
         while zero_in_degree_queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             precedence = zero_in_degree_queue.popleft()
             result.append(precedence)
 

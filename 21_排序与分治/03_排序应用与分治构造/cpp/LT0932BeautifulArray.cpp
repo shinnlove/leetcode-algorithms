@@ -1,4 +1,7 @@
 // LeetCode 932 · 漂亮数组 / Beautiful Array · Medium
+// 配套笔记  ../LT_0932_排序与分治_漂亮数组.md
+// 手算样例 1（参数列表 → 参考结果）  [4] → [2,1,4,3]
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #896
 // https://leetcode.cn/problems/beautiful-array/
 // 分治
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return nextSwapped - 1` 给出了这一版最终取值的位置。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/932.%20Beautiful%20Array
 namespace method2 {
@@ -42,6 +44,7 @@ class Solution {
 
  private:
   void divide(vector<int>& arr, int l, int r, int mask) {
+    // 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
     if (l >= r)
       return;
     const int m = partition(arr, l, r, mask);

@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1509 · 三次操作后最大值与最小值的最小差 / Minimum Difference Between Largest and Smallest Value in Three Moves · Medium
+ * 配套笔记  ../LT_1509_贪心_三次操作后最大值与最小值的最小差.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,3,2,4]] → 0
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1408
  * https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/
  * 排序 + 贪心
@@ -37,11 +40,12 @@ public class LT1509MinimumDifferenceBetweenLargestAndSmallestValueInThreeMoves {
                 if (n < 5) {
                     return 0;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 long ans = 1L << 60;
                 for (int l = 0; l <= 3; ++l) {
                     int r = 3 - l;
+                    // 2. ans 是滚动维护的历史最小值。新候选 (long) nums[n - 1 - r] - nums[l] 不能改进时保留原值。
                     ans = Math.min(ans, (long) nums[n - 1 - r] - nums[l]);
                 }
                 return (int) ans;
@@ -59,13 +63,15 @@ public class LT1509MinimumDifferenceBetweenLargestAndSmallestValueInThreeMoves {
     public static class Method2 {
         public static class Solution {
             public int minDifference(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int n = nums.length;
+                // 2. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 if (n < 4) {
                     return 0;
                 }
+                // 3. res 是滚动维护的历史最小值。新候选 nums[n - 4] - nums[0] 不能改进时保留原值。
                 res = Math.min(res, nums[n - 4] - nums[0]);
                 res = Math.min(res, nums[n - 3] - nums[1]);
                 res = Math.min(res, nums[n - 2] - nums[2]);

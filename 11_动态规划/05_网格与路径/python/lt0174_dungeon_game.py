@@ -1,4 +1,8 @@
 # LeetCode 174 · 地下城游戏 / Dungeon Game · Hard
+# 配套笔记  ../LT_0174_动态规划_地下城游戏.md
+# 从终点反推所需最低生命，不能正向只取局部最低损耗。
+# 手算样例 1（参数列表 → 参考结果）  [[[-2,-3,3],[-5,-10,1],[10,30,-5]]] → 7
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #447
 # https://leetcode.cn/problems/dungeon-game/
 # 动态规划
@@ -24,10 +28,11 @@ class SolutionV1:
     def calculateMinimumHP(self, dungeon: list[list[int]]) -> int:
         m, n = len(dungeon), len(dungeon[0])
         dp = [[inf] * (n + 1) for _ in range(m + 1)]
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        # 1. 样例 1 中的一步  n=3 → dp[3][2]=1, dp[2][3]=1。
         dp[m][n - 1] = dp[m - 1][n] = 1
         for i in range(m - 1, -1, -1):
             for j in range(n - 1, -1, -1):
+                # 2. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j])
         return dp[0][0]
 
@@ -36,7 +41,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序实现
-# 代码使用反转顺序。与首解相比，省去二维状态表。 完整实现位于本题的 Python 文件。返回处 `return dp[0]` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn) \to O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/174.%20Dungeon%20Game
 class SolutionV2:
@@ -44,12 +48,13 @@ class SolutionV2:
     m = len(dungeon)
     n = len(dungeon[0])
     dp = [math.inf] * (n + 1)
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[n - 1] = 1
 
     for i in reversed(range(m)):
       for j in reversed(range(n)):
+        # 1. 写入 dp[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[j] = min(dp[j], dp[j + 1]) - dungeon[i][j]
         dp[j] = max(dp[j], 1)
 
+    # 2. 需要交出的状态是 dp[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0]

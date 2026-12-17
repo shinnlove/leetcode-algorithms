@@ -1,4 +1,7 @@
 // LeetCode 914 · 卡牌分组 / X of a Kind in a Deck of Cards · Easy
+// 配套笔记  ../LT_0914_数组与哈希_卡牌分组.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,4,3,2,1]] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1353
 // https://leetcode.cn/problems/x-of-a-kind-in-a-deck-of-cards/
 // 最大公约数
@@ -16,6 +19,7 @@ public:
     bool hasGroupsSizeX(vector<int>& deck) {
         unordered_map<int, int> cnt;
         for (int x : deck) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int g = cnt[deck[0]];
@@ -28,7 +32,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * (logn)^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/x-of-a-kind-in-a-deck-of-cards.cpp
 namespace method2 {
@@ -40,6 +43,7 @@ public:
     bool hasGroupsSizeX(vector<int>& deck) {
         unordered_map<int, int> count;
         for (const auto& i : deck) {
+            // count 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++count[i];
         }
         int result = 0;

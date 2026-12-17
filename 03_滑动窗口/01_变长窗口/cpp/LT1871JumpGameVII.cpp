@@ -1,4 +1,7 @@
 // LeetCode 1871 · 跳跃游戏 VII / Jump Game VII · Medium
+// 配套笔记  ../LT_1871_滑动窗口_跳跃游戏_VII.md
+// 手算样例 1（参数列表 → 参考结果）  ["011010",2,3] → true
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #627
 // https://leetcode.cn/problems/jump-game-vii/
 // 前缀和 + 动态规划、广度优先搜索、动态规划 (滑动窗口)
@@ -47,7 +50,6 @@ public:
         int n = s.size();
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             int start = max(i + minJump, farthest + 1);
@@ -82,7 +84,6 @@ public:
         }
 
         vector<bool> dp(n, false);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = true;
         int cnt = 0;
 

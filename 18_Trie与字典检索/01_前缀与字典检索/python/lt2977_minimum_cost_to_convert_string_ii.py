@@ -1,4 +1,7 @@
 # LeetCode 2977 · 转换字符串的最小成本 II / Minimum Cost to Convert String II · Hard
+# 配套笔记  ../LT_2977_Trie与字典检索_转换字符串的最小成本_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd","acbe",["a","b","c","c","e","d"],["b","c","b","e","b","e"],[2,5,5,1,2,20]] → 28
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1832
 # https://leetcode.cn/problems/minimum-cost-to-convert-string-ii/
 # 字典树 + Floyd 算法 + 记忆化搜索、字典树 + Floyd 算法 + 动态规划、动态规划、哈希集合
@@ -41,6 +44,7 @@ class SolutionV1:
         m = len(cost)
         g = [[inf] * (m << 1) for _ in range(m << 1)]
         for i in range(m << 1):
+            # 1. 样例 1 中的一步  i=1 → g[1][1]=0。
             g[i][i] = 0
         root = NodeV1()
         idx = 0
@@ -58,7 +62,7 @@ class SolutionV1:
                 idx += 1
             return node.v
 
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 2. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int) -> int:
             if i >= len(source):
@@ -72,6 +76,7 @@ class SolutionV1:
                     break
                 if p.v < 0 or q.v < 0:
                     continue
+                # 3. res 是滚动维护的历史最小值。新候选 dfs(j + 1) + g[p.v][q.v] 不能改进时保留原值。
                 res = min(res, dfs(j + 1) + g[p.v][q.v])
             return res
 
@@ -157,12 +162,12 @@ class SolutionV2:
                     break
                 if p.v < 0 or q.v < 0:
                     continue
+                # res 是滚动维护的历史最小值。新候选 f[j + 1] + g[p.v][q.v] 不能改进时保留原值。
                 res = min(res, f[j + 1] + g[p.v][q.v])
             f[i] = res
         return -1 if f[0] >= inf else f[0]
 
 # 解法 3 · 动态规划、哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／original／^3 + ／source／／original／)，空间 O(／original／^2 + ／source／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2977.%20Minimum%20Cost%20to%20Convert%20String%20II
 class SolutionV3:
@@ -196,13 +201,13 @@ class SolutionV3:
             if dist[k][j] < math.inf:
               dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
 
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 0
 
     for i, (s, t) in enumerate(zip(source, target)):
       if dp[i] == math.inf:
         continue
       if s == t:
+        # 1. 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[i + 1] = min(dp[i + 1], dp[i])
       for subLength in subLengths:
         if i + subLength > len(source):
@@ -214,6 +219,7 @@ class SolutionV3:
         u = subToId[subSource]
         v = subToId[subTarget]
         if dist[u][v] != math.inf:
+          # 2. 写入 dp[i + subLength] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
           dp[i + subLength] = min(dp[i + subLength], dp[i] + dist[u][v])
 
     return -1 if dp[len(source)] == math.inf else dp[len(source)]

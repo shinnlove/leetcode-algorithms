@@ -1,4 +1,7 @@
 # LeetCode 2287 · 重排字符形成目标字符串 / Rearrange Characters to Make Target String · Easy
+# 配套笔记  ../LT_2287_字符串专项_重排字符形成目标字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["ilovecodingonleetcode","code"] → 2
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1963
 # https://leetcode.cn/problems/rearrange-characters-to-make-target-string/
 # 计数
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rearrangeCharacters(self, s: str, target: str) -> int:
         cnt1 = Counter(s)
+        # 样例 1 中的一步  target="code" → cnt2={"c":1,"o":1,"d":1,"e":1}。
         cnt2 = Counter(target)
         return min(cnt1[c] // v for c, v in cnt2.items())
 

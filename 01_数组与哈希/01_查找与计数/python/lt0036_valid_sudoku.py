@@ -1,4 +1,7 @@
 # LeetCode 36 · 有效的数独 / Valid Sudoku · Medium
+# 配套笔记  ../LT_0036_数组与哈希_有效的数独.md
+# 只验证当前盘面是否合法，不需要搜索。
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #150
 # https://leetcode.cn/problems/valid-sudoku/
 # 一次遍历、哈希集合 (单次扫描)、Bitmask
@@ -28,6 +31,7 @@ class SolutionV1:
         sub = [[False] * 9 for _ in range(9)]
         for i in range(9):
             for j in range(9):
+                # 样例 1 中的一步  board[0][0]="5", i=0, j=0 → c="5"。
                 c = board[i][j]
                 if c == '.':
                     continue

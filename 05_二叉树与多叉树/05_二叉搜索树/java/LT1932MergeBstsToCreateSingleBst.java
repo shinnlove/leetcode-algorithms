@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1932 · 合并多棵二叉搜索树 / Merge BSTs to Create Single BST · Hard
+ * 配套笔记  ../LT_1932_二叉树与多叉树_合并多棵二叉搜索树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,1],[3,2,5],[5,4]]] → [3,2,5,1,null,4]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1636
  * https://leetcode.cn/problems/merge-bsts-to-create-single-bst/
  * 哈希计数
@@ -26,7 +29,6 @@ import java.util.stream.*;
 public class LT1932MergeBstsToCreateSingleBst {
     /**
      * 解法 1 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1932.%20Merge%20BSTs%20to%20Create%20Single%20BST
      */
@@ -38,10 +40,13 @@ public class LT1932MergeBstsToCreateSingleBst {
 
             for (TreeNode tree : trees) {
               valToNode.put(tree.val, tree);
+              // 1. count 用 tree.val 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(tree.val, 1, Integer::sum);
               if (tree.left != null)
+                // 2. count 用 tree.left.val 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 count.merge(tree.left.val, 1, Integer::sum);
               if (tree.right != null)
+                // 3. count 用 tree.right.val 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 count.merge(tree.right.val, 1, Integer::sum);
             }
 
@@ -67,6 +72,7 @@ public class LT1932MergeBstsToCreateSingleBst {
               final int val = tree.val;
               tree.left = valToNode.get(val).left;
               tree.right = valToNode.get(val).right;
+              // 4. 样例 1 中，观察本行执行后 valToNode 的变化（节选）  {3:树节点(3),5:树节点(5)} → {3:树节点(3)}。
               valToNode.remove(val);
             }
 
@@ -80,7 +86,6 @@ public class LT1932MergeBstsToCreateSingleBst {
 
     /**
      * 解法 2 · 哈希表、层次、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1901_2000/s1932_merge_bsts_to_create_single_bst/Solution.java
      */
@@ -90,11 +95,13 @@ public class LT1932MergeBstsToCreateSingleBst {
 
             public TreeNode canMerge(List<TreeNode> trees) {
                 TreeNode root = findRoot(trees);
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
 
                 for (TreeNode t : trees) {
+                    // 2. 样例 1 中，观察本行执行后 ROOT_VALS 的变化（节选）  {2:树节点(2)} → {2:树节点(2),3:树节点(3)} → {2:树节点(2),3:树节点(3),5:树节点(5)}。
                     ROOT_VALS.put(t.val, t);
                 }
 
@@ -111,8 +118,10 @@ public class LT1932MergeBstsToCreateSingleBst {
                 TreeNode root = null;
                 Map<Integer, Integer> valCnts = new HashMap<>();
                 for (TreeNode t : trees) {
+                    // 3. 查 valCnts 时，键 t.val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     valCnts.put(t.val, valCnts.getOrDefault(t.val, 0) + 1);
                     if (t.left != null) {
+                        // 4. 查 valCnts 时，键 t.left.val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         valCnts.put(t.left.val, valCnts.getOrDefault(t.left.val, 0) + 1);
                     }
                     if (t.right != null) {
@@ -140,7 +149,6 @@ public class LT1932MergeBstsToCreateSingleBst {
                 while (!q.isEmpty()) {
                     int size = q.size();
                     for (int i = 0; i < size; i++) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode parent = q.poll();
                         if (parent.left != null && ROOT_VALS.containsKey(parent.left.val)) {
                             TreeNode toConnect = ROOT_VALS.get(parent.left.val);

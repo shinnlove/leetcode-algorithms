@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3625 · 统计梯形的数目 II / Count Number of Trapezoids II · Hard
+ * 配套笔记  ../LT_3625_数组与哈希_统计梯形的数目_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[-3,2],[3,0],[2,3],[3,2],[2,-3]]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1243
  * https://leetcode.cn/problems/count-number-of-trapezoids-ii/
  * 哈希表 + 枚举
@@ -39,6 +42,7 @@ public class LT3625CountNumberOfTrapezoidsIi {
                 Map<Integer, Map<Double, Integer>> cnt2 = new HashMap<>(n * n);
 
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 x1 的变化（节选）  -3 → 3 → 2 → 3。
                     int x1 = points[i][0], y1 = points[i][1];
                     for (int j = 0; j < i; ++j) {
                         int x2 = points[j][0], y2 = points[j][1];
@@ -51,8 +55,10 @@ public class LT3625CountNumberOfTrapezoidsIi {
                         if (b == -0.0) {
                             b = 0.0;
                         }
+                        // 2. 只有第一次遇到键 k 才创建并写入 cnt1，后续操作都复用同一份值。
                         cnt1.computeIfAbsent(k, unusedKey -> new HashMap<>()).merge(b, 1, Integer::sum);
                         int p = (x1 + x2 + 2000) * 4001 + (y1 + y2 + 2000);
+                        // 3. 只有第一次遇到键 p 才创建并写入 cnt2，后续操作都复用同一份值。
                         cnt2.computeIfAbsent(p, unusedKey -> new HashMap<>()).merge(k, 1, Integer::sum);
                     }
                 }
@@ -62,6 +68,7 @@ public class LT3625CountNumberOfTrapezoidsIi {
                     int s = 0;
                     for (int t : e.values()) {
                         ans += s * t;
+                        // 4. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += t;
                     }
                 }
@@ -80,7 +87,6 @@ public class LT3625CountNumberOfTrapezoidsIi {
 
     /**
      * 解法 2 · 位异或、哈希表
-     * 代码使用数位或集合异或、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3625_count_number_of_trapezoids_ii/Solution.java
      */
@@ -145,8 +151,10 @@ public class LT3625CountNumberOfTrapezoidsIi {
                 Map<Slope, Map<Long, Integer>> slopeLines = new HashMap<>();
                 Map<Pair, Map<Slope, Integer>> midpointSlopes = new HashMap<>();
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 x1 的变化（节选）  -3 → 3 → 2 → 3。
                     int x1 = points[i][0];
                     int y1 = points[i][1];
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         int x2 = points[j][0];
                         int y2 = points[j][1];
@@ -182,6 +190,7 @@ public class LT3625CountNumberOfTrapezoidsIi {
                     long s = 0;
                     long s2 = 0;
                     for (Integer line : lines.values()) {
+                        // 3. 本轮对 s 的贡献是 line。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += line;
                         s2 += (long) line * line;
                     }
@@ -195,6 +204,7 @@ public class LT3625CountNumberOfTrapezoidsIi {
                     long s = 0;
                     long s2 = 0;
                     for (Integer num : mp.values()) {
+                        // 4. 本轮对 s 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += num;
                         s2 += (long) num * num;
                     }

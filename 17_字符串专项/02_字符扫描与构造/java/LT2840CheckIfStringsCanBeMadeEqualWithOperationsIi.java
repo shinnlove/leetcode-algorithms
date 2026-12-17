@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2840 · 判断通过操作能否让字符串相等 II / Check if Strings Can be Made Equal With Operations II · Medium
+ * 配套笔记  ../LT_2840_字符串专项_判断通过操作能否让字符串相等_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcdba","cabdab"] → true
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1864
  * https://leetcode.cn/problems/check-if-strings-can-be-made-equal-with-operations-ii/
  * 计数
@@ -50,7 +53,6 @@ public class LT2840CheckIfStringsCanBeMadeEqualWithOperationsIi {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2801_2900/s2840_check_if_strings_can_be_made_equal_with_operations_ii/Solution.java
      */
@@ -64,6 +66,7 @@ public class LT2840CheckIfStringsCanBeMadeEqualWithOperationsIi {
                 int step = 2;
                 int[] buf = new int[26];
                 for (int i = start; i < s1.length(); i += step) {
+                    // buf 以 s1.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     buf[s1.charAt(i) - 'a']++;
                     buf[s2.charAt(i) - 'a']--;
                 }

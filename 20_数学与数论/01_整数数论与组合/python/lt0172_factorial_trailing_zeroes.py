@@ -1,4 +1,8 @@
 # LeetCode 172 · 阶乘后的零 / Factorial Trailing Zeroes · Medium
+# 配套笔记  ../LT_0172_数学与数论_阶乘后的零.md
+# 阶乘零数由因子五的数量决定。
+# 手算样例 1（参数列表 → 参考结果）  [3] → 0
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #252
 # https://leetcode.cn/problems/factorial-trailing-zeroes/
 # 数学
@@ -25,6 +29,7 @@ class SolutionV1:
         ans = 0
         while n:
             n //= 5
+            # 本轮对 ans 的贡献是 n。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += n
         return ans
 

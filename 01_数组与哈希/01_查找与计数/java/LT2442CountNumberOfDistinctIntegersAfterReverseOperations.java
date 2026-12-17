@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2442 · 反转之后不同整数的数目 / Count Number of Distinct Integers After Reverse Operations · Medium
+ * 配套笔记  ../LT_2442_数组与哈希_反转之后不同整数的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,13,10,12,31]] → 6
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1481
  * https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/
  * 哈希表
@@ -34,10 +37,12 @@ public class LT2442CountNumberOfDistinctIntegersAfterReverseOperations {
             public int countDistinctIntegers(int[] nums) {
                 Set<Integer> s = new HashSet<>();
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,13] → [1,10,13] → [1,10,12,13]。
                     s.add(x);
                 }
                 for (int x : nums) {
                     int y = 0;
+                    // 2. 边界自测  令 x 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (x > 0) {
                         y = y * 10 + x % 10;
                         x /= 10;

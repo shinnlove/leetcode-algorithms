@@ -1,4 +1,8 @@
 # LeetCode 314 · 二叉树的垂直遍历 / Binary Tree Vertical Order Traversal · Medium
+# 配套笔记  ../LT_0314_二叉树与多叉树_二叉树的垂直遍历.md
+# 同列按层序访问顺序输出。
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[9],[3,15],[20],[7]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #493
 # https://leetcode.cn/problems/binary-tree-vertical-order-traversal/
 # DFS、BFS
@@ -29,18 +33,20 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def verticalOrder(self, root: Optional[TreeNode]) -> list[list[int]]:
         def dfs(root, depth, offset):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             d[offset].append((depth, root.val))
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, depth + 1, offset - 1)
             dfs(root.right, depth + 1, offset + 1)
 
         d = defaultdict(list)
         dfs(root, 0, 0)
         ans = []
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for _, v in sorted(d.items()):
             v.sort(key=lambda x: x[0])
+            # 3. 样例 1 中的一步  v=[(1,9)], ans=[] → ans=[[9]]。
             ans.append([x[1] for x in v])
         return ans
 
@@ -56,20 +62,20 @@ class SolutionV1:
 #         self.right = right
 class SolutionV2:
     def verticalOrder(self, root: Optional[TreeNode]) -> list[list[int]]:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return []
         q = deque([(root, 0)])
         d = defaultdict(list)
         while q:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root, offset = q.popleft()
                 d[offset].append(root.val)
                 if root.left:
                     q.append((root.left, offset - 1))
                 if root.right:
                     q.append((root.right, offset + 1))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return [v for _, v in sorted(d.items())]
 
 Solution = SolutionV1
@@ -77,7 +83,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，辅助 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-tree-vertical-order-traversal.cpp
 # Time:  O(n)

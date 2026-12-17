@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1765 · 地图中的最高点 / Map of Highest Peak · Medium
+ * 配套笔记  ../LT_1765_图与网格搜索_地图中的最高点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,0]]] → [[1,0],[2,1]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #980
  * https://leetcode.cn/problems/map-of-highest-peak/
  * BFS、题解实现
@@ -48,9 +51,9 @@ public class LT1765MapOfHighestPeak {
                         }
                     }
                 }
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -86,10 +89,10 @@ public class LT1765MapOfHighestPeak {
                         }
                     }
                 }
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
                     for (int t = q.size(); t > 0; --t) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var p = q.poll();
                         int i = p[0], j = p[1];
                         for (int k = 0; k < 4; ++k) {

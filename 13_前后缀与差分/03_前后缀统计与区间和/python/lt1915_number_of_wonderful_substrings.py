@@ -1,4 +1,7 @@
 # LeetCode 1915 · 最美子字符串的数目 / Number of Wonderful Substrings · Medium
+# 配套笔记  ../LT_1915_前后缀与差分_最美子字符串的数目.md
+# 手算样例 1（参数列表 → 参考结果）  ["aba"] → 4
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1686
 # https://leetcode.cn/problems/number-of-wonderful-substrings/
 # 前缀异或 + 计数、前缀和、位运算
@@ -28,13 +31,14 @@ class SolutionV1:
         ans = st = 0
         for c in word:
             st ^= 1 << (ord(c) - ord("a"))
+            # 1. 本轮对 ans 的贡献是 cnt[st]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[st]
             ans += sum(cnt[st ^ (1 << i)] for i in range(10))
+            # 2. cnt 以 st 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[st] += 1
         return ans
 
 # 解法 2 · 前缀和、位运算
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(10n) = O(n)，空间 O(1024) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1915.%20Number%20of%20Wonderful%20Substrings
 class SolutionV2:
@@ -50,6 +54,7 @@ class SolutionV2:
       ans += count[prefix]
       # `c` occurs odd number of times.
       ans += sum(count[prefix ^ 1 << i] for i in range(10))
+      # count 以 prefix 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       count[prefix] += 1
 
     return ans

@@ -1,4 +1,7 @@
 // LeetCode 2962 · 统计最大元素出现至少 K 次的子数组 / Count Subarrays Where Max Element Appears at Least K Times · Medium
+// 配套笔记  ../LT_2962_滑动窗口_统计最大元素出现至少_K_次的子数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,3,3],2] → 6
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #892
 // https://leetcode.cn/problems/count-subarrays-where-max-element-appears-at-least-k-times/
 // 双指针、Variable Size 滑动窗口、Variable Size 滑动窗口 (优化)
@@ -26,6 +29,7 @@ public:
             if (cnt < k) {
                 break;
             }
+            // 本轮对 ans 的贡献是 n - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += n - j + 1;
             cnt -= x == mx;
         }
@@ -51,6 +55,7 @@ public:
                 maxCnt++;
             }
 
+            // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (maxCnt > k || (l <= r && maxCnt == k && nums[l] != maxN)) {
                 if (nums[l] == maxN) {
                     maxCnt--;
@@ -59,6 +64,7 @@ public:
             }
 
             if (maxCnt == k) {
+                // 2. 本轮对 res 的贡献是 l + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += l + 1;
             }
         }
@@ -84,12 +90,14 @@ public:
             if (nums[r] == max_n) {
                 max_cnt++;
             }
+            // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (max_cnt == k) {
                 if (nums[l] == max_n) {
                     max_cnt--;
                 }
                 l++;
             }
+            // 2. 本轮对 res 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             res += l;
         }
 

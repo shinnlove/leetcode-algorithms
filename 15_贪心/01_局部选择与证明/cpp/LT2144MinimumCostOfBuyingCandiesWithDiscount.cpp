@@ -1,4 +1,7 @@
 // LeetCode 2144 · 打折购买糖果的最小开销 / Minimum Cost of Buying Candies With Discount · Easy
+// 配套笔记  ../LT_2144_贪心_打折购买糖果的最小开销.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1246
 // https://leetcode.cn/problems/minimum-cost-of-buying-candies-with-discount/
 // 贪心
@@ -14,12 +17,13 @@ namespace method1 {
 class Solution {
 public:
     int minimumCost(vector<int>& cost) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(cost.rbegin(), cost.rend());
         int ans = 0;
         for (int i = 0; i < cost.size(); i += 3) {
+            // 1. 本轮对 ans 的贡献是 cost[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cost[i];
             if (i < cost.size() - 1) {
+                // 2. 本轮对 ans 的贡献是 cost[i + 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cost[i + 1];
             }
         }

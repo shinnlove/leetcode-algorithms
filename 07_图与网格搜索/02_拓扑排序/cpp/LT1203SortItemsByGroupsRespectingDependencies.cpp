@@ -1,4 +1,7 @@
 // LeetCode 1203 · 项目管理 / Sort Items by Groups Respecting Dependencies · Hard
+// 配套笔记  ../LT_1203_图与网格搜索_项目管理.md
+// 手算样例 1（参数列表 → 参考结果）  [8,2,[-1,-1,1,0,0,1,0,-1],[[],[6],[5],[6],[3,6],[],[],[]]] → [6,3,4,1,5,2,0,7]
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1247
 // https://leetcode.cn/problems/sort-items-by-groups-respecting-dependencies/
 // 拓扑排序、Topological Sort (DFS)
@@ -49,7 +52,6 @@ public:
             }
             vector<int> ans;
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 ans.push_back(i);
@@ -80,6 +82,7 @@ public:
 }
 
 // 解法 2 · Topological Sort (DFS)
+// 以 dfs(neighbor) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // This problem requires ordering items while respecting two types of constraints: dependencies between items and group membership. Items in the same group must appear consecutively. The key insight is to perform two separate topological sorts: one for items within their groups, and one for the groups themselves. If item A depends on item B from a different group, then B's group must come before A's group.
 // 时间: O(V + E) 空间: O(V + E)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/sort-items-by-groups-respecting-dependencies.md
@@ -127,6 +130,7 @@ private:
         function<bool(int)> dfs = [&](int node) {
             if (visited[node] == 1) return true;
             if (visited[node] == 2) return false;
+            // 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
             visited[node] = 1;
             for (int neighbor : adj[node]) {
                 if (dfs(neighbor)) return true;
@@ -149,7 +153,6 @@ private:
 }
 
 // 解法 3 · 广度优先搜索、排序、哈希计数
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n + e)，空间 O(n + e)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-items-by-groups-respecting-dependencies.cpp
 namespace method3 {
@@ -182,7 +185,6 @@ public:
             }
         }
         vector<int> result;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         const auto& global_order = global_group.sort();
         if (!global_order) {
             return {};
@@ -221,7 +223,6 @@ private:
                 }
             }
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto node = q.front(); q.pop();
                 result->emplace_back(node);
                 for (const auto& nei : out_degree_[node]) {

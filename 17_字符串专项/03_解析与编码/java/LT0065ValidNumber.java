@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 65 · 有效数字 / Valid Number · Hard
+ * 配套笔记  ../LT_0065_字符串专项_有效数字.md
+ * 是否合法与转成数值不同，要识别符号小数点指数位置。
+ * 手算样例 1（参数列表 → 参考结果）  ["0"] → true
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #473
  * https://leetcode.cn/problems/valid-number/
  * 分情况讨论

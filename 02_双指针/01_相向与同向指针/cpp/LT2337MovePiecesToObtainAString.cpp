@@ -1,4 +1,7 @@
 // LeetCode 2337 · 移动片段得到字符串 / Move Pieces to Obtain a String · Medium
+// 配套笔记  ../LT_2337_双指针_移动片段得到字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["_L__R__R_","L______RR"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #513
 // https://leetcode.cn/problems/move-pieces-to-obtain-a-string/
 // 双指针、题解实现、Queue
@@ -67,7 +70,6 @@ public:
 }
 
 // 解法 3 · Queue
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/move-pieces-to-obtain-a-string.md
 namespace method3 {
@@ -90,7 +92,6 @@ public:
         }
 
         while (!startQ.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = startQ.front();
             int j = targetQ.front();
             startQ.pop();

@@ -1,4 +1,8 @@
 # LeetCode 695 · 岛屿的最大面积 / Max Area of Island · Medium
+# 配套笔记  ../LT_0695_图与网格搜索_岛屿的最大面积.md
+# 每个连通块还要累计面积。
+# 手算样例 2（参数列表 → 参考结果）  [[[0,0,0,0,0,0,0,0]]] → 0
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #235
 # https://leetcode.cn/problems/max-area-of-island/
 # DFS、广度优先搜索、并查集
@@ -28,10 +32,12 @@ class SolutionV1:
                 return 0
             ans = 1
             grid[i][j] = 0
+            # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             dirs = (-1, 0, 1, 0, -1)
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
                 if 0 <= x < m and 0 <= y < n:
+                    # 2. 样例 1 中的一步  ans=1, x=1, y=7 → ans=4。
                     ans += dfs(x, y)
             return ans
 
@@ -44,6 +50,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/max-area-of-island.md
 class SolutionV2:
     def maxAreaOfIsland(self, grid: List[List[int]]) -> int:
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [[1, 0], [-1, 0], [0, 1], [0, -1]]
         ROWS, COLS = len(grid), len(grid[0])
         area = 0
@@ -55,7 +62,6 @@ class SolutionV2:
             res = 1
 
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 row, col = q.popleft()
                 for dr, dc in directions:
                     nr, nc = dr + row, dc + col
@@ -65,12 +71,14 @@ class SolutionV2:
                         continue
                     q.append((nr, nc))
                     grid[nr][nc] = 0
+                    # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
             return res
 
         for r in range(ROWS):
             for c in range(COLS):
                 if grid[r][c] == 1:
+                    # 3. area 是滚动维护的历史最大值。新候选 bfs(r, c) 不能改进时保留原值。
                     area = max(area, bfs(r, c))
 
         return area
@@ -114,6 +122,7 @@ class SolutionV3:
         def index(r, c):
             return r * COLS + c
 
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
         area = 0
 
@@ -127,9 +136,9 @@ class SolutionV3:
                         ):
                             continue
 
-                        # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         dsu.union(index(r, c), index(nr, nc))
 
+                    # 2. area 是滚动维护的历史最大值。新候选 dsu.getSize(index(r, c)) 不能改进时保留原值。
                     area = max(area, dsu.getSize(index(r, c)))
 
         return area

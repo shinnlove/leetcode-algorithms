@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 412 · Fizz Buzz / Fizz Buzz · Easy
+ * 配套笔记  ../LT_0412_数学与数论_Fizz_Buzz.md
+ * 先检查同时整除三与五的情况。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → ["1","2","Fizz"]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #326
  * https://leetcode.cn/problems/fizz-buzz/
  * 模拟
@@ -42,8 +46,10 @@ public class LT0412FizzBuzz {
                         s += "Buzz";
                     }
                     if (s.length() == 0) {
+                        // 1. 本轮对 s 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += i;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  ["1"] → ["1","2"] → ["1","2","Fizz"]。
                     ans.add(s);
                 }
                 return ans;

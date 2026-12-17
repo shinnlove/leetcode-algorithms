@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1716 · 计算力扣银行的钱 / Calculate Money in Leetcode Bank · Easy
+ * 配套笔记  ../LT_1716_数学与数论_计算力扣银行的钱.md
+ * 手算样例 1（参数列表 → 参考结果）  [4] → 10
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1080
  * https://leetcode.cn/problems/calculate-money-in-leetcode-bank/
  * 数学

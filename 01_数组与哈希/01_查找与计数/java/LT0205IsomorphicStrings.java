@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 205 · 同构字符串 / Isomorphic Strings · Easy
+ * 配套笔记  ../LT_0205_数组与哈希_同构字符串.md
+ * 字符之间要求双向一一映射。
+ * 手算样例 1（参数列表 → 参考结果）  ["egg","add"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #144
  * https://leetcode.cn/problems/isomorphic-strings/
  * 哈希表或数组
@@ -47,6 +51,7 @@ public class LT0205IsomorphicStrings {
                     if (d2.containsKey(b) && d2.get(b) != a) {
                         return false;
                     }
+                    // 样例 1 中，观察本行执行后 d1 的变化（节选）  {e:a} → {e:a,g:d} → {e:a,g:d}。
                     d1.put(a, b);
                     d2.put(b, a);
                 }
@@ -83,7 +88,6 @@ public class LT0205IsomorphicStrings {
 
     /**
      * 解法 3 · 哈希表、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/17-Hash-Table/2-Advance/0205-isomorphic-strings/src/Solution4.java
      */
@@ -100,6 +104,7 @@ public class LT0205IsomorphicStrings {
                 Character curS;
                 Character curT;
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 curS 的变化（节选）  e → g → g。
                     curS = s.charAt(i);
                     curT = t.charAt(i);
 

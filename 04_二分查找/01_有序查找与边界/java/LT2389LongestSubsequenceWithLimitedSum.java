@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2389 · 和有限的最长子序列 / Longest Subsequence With Limited Sum · Easy
+ * 配套笔记  ../LT_2389_二分查找_和有限的最长子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,5,2,1],[3,10,21]] → [2,3,4]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1127
  * https://leetcode.cn/problems/longest-subsequence-with-limited-sum/
  * 排序 + 前缀和 + 二分查找、排序 + 离线查询 + 双指针
@@ -38,7 +41,7 @@ public class LT2389LongestSubsequenceWithLimitedSum {
     public static class Method1 {
         public static class Solution {
             public int[] answerQueries(int[] nums, int[] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 for (int i = 1; i < nums.length; ++i) {
                     nums[i] += nums[i - 1];
@@ -63,7 +66,7 @@ public class LT2389LongestSubsequenceWithLimitedSum {
     public static class Method2 {
         public static class Solution {
             public int[] answerQueries(int[] nums, int[] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int m = queries.length;
                 Integer[] idx = new Integer[m];
@@ -75,6 +78,7 @@ public class LT2389LongestSubsequenceWithLimitedSum {
                 int s = 0, j = 0;
                 for (int i : idx) {
                     while (j < nums.length && s + nums[j] <= queries[i]) {
+                        // 2. 本轮对 s 的贡献是 nums[j++]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += nums[j++];
                     }
                     ans[i] = j;
@@ -87,7 +91,6 @@ public class LT2389LongestSubsequenceWithLimitedSum {
 
     /**
      * 解法 3 · 哈希表
-     * 完整实现位于本题的 Java 文件。返回处 `return answer` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2389.java
      */
@@ -100,6 +103,7 @@ public class LT2389LongestSubsequenceWithLimitedSum {
             TreeMap<Integer, Integer> map = new TreeMap<>();
             int total = 0;
             for (int num : nums) {
+                // 1. 查 map 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(num, map.getOrDefault(num, 0) + 1);
                 total += num;
             }
@@ -112,6 +116,7 @@ public class LT2389LongestSubsequenceWithLimitedSum {
                     answer[i] = len;
                 } else {
                     do {
+                        // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  7 → 3 → 7。
                         sum -= copy.lastKey();
                         len--;
                         if (sum <= queries[i]) {

@@ -1,4 +1,7 @@
 // LeetCode 1947 · 最大兼容性评分和 / Maximum Compatibility Score Sum · Medium
+// 配套笔记  ../LT_1947_动态规划_最大兼容性评分和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[1,0,1],[0,0,1]],[[1,0,0],[0,0,1],[1,1,0]]] → 8
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1661
 // https://leetcode.cn/problems/maximum-compatibility-score-sum/
 // 预处理 + 回溯
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 预处理 + 回溯
+// 以 dfs(i + 1, s + g[i][j]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 学生与导师一一匹配，最大化答案之和。 $m≤ 8$，全排列 $8!$ 可接受，不必费用流。 先算每对学生与导师的相同题数 $g[i][j]$，再回溯分配未使用的导师，记录最大和。 $vis$ 避免重复占用，搜完 $m$ 个学生即更新答案。
 // 时间复杂度 O(m!)，空间复杂度 O(m^2)。其中 m 为学生和导师的数量。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1947.Maximum%20Compatibility%20Score%20Sum/README.md
@@ -28,6 +32,7 @@ public:
         int ans = 0;
         auto dfs = [&](this auto&& dfs, int i, int s) {
             if (i >= m) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s);
                 return;
             }
@@ -46,7 +51,6 @@ public:
 }
 
 // 解法 2 · weighted bipartite matching solution
-// 完整实现位于本题的 C++ 文件。返回处 `return {-v[0], ans}; // min cost` 给出了这一版最终取值的位置。
 // 时间 O(m^2 * (n + m))，空间 O(m^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-compatibility-score-sum.cpp
 namespace method2 {
@@ -114,7 +118,6 @@ private:
 }
 
 // 解法 3 · 动态规划 solution
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(m * (n + 2^m))，空间 O(2^m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-compatibility-score-sum.cpp
 namespace method3 {
@@ -127,7 +130,7 @@ public:
         for (int mask = 0; mask < size(dp); ++mask) {
             for (int i = 0, bit = 1; i < size(nums2); ++i, bit <<= 1) {
                 if ((mask & bit) == 0) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    // 写入 dp[mask | bit] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[mask | bit] = max(dp[mask | bit],
                                          {dp[mask].first + (size(students[0]) - __builtin_popcount(nums1[dp[mask].second] ^ nums2[i])),
                                           dp[mask].second + 1});

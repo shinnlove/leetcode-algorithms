@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1973 · 值等于子节点值之和的节点数量 / Count Nodes Equal to Sum of Descendants · Medium
+ * 配套笔记  ../LT_1973_二叉树与多叉树_值等于子节点值之和的节点数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,3,4,2,1]] → 2
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1662
  * https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/
  * 递归、显式栈
@@ -50,9 +53,11 @@ public class LT1973CountNodesEqualToSumOfDescendants {
             }
 
             private int dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int l = dfs(root.left);
                 int r = dfs(root.right);
                 if (l + r == root.val) {
@@ -105,6 +110,7 @@ public class LT1973CountNodesEqualToSumOfDescendants {
                 }
                 while (!stk.isEmpty()) {
                     Frame cur = stk.pop();
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(10) → 树节点(3) → 树节点(2) → 树节点(2)。
                     TreeNode node = cur.node;
                     if (cur.state == 0) {
                         stk.push(new Frame(node, 1));

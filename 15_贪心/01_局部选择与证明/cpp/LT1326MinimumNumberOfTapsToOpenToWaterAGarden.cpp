@@ -1,4 +1,7 @@
 // LeetCode 1326 · 灌溉花园的最少水龙头数目 / Minimum Number of Taps to Open to Water a Garden · Hard
+// 配套笔记  ../LT_1326_贪心_灌溉花园的最少水龙头数目.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[3,4,1,1,0,0]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #719
 // https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/
 // 贪心
@@ -21,6 +24,7 @@ public:
         }
         int ans = 0, mx = 0, pre = 0;
         for (int i = 0; i < n; ++i) {
+            // mx 是滚动维护的历史最大值。新候选 last[i] 不能改进时保留原值。
             mx = max(mx, last[i]);
             if (mx <= i) {
                 return -1;
@@ -36,7 +40,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return jump_count` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-taps-to-open-to-water-a-garden.cpp
 namespace method2 {
@@ -65,6 +68,7 @@ private:
                 curr_reachable = reachable;
                 ++jump_count;
             }
+            // reachable 是滚动维护的历史最大值。新候选 i + A[i] 不能改进时保留原值。
             reachable = max(reachable, i + A[i]);
         }
         return jump_count;

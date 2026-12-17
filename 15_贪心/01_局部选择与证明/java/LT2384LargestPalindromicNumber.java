@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2384 · 最大回文数字 / Largest Palindromic Number · Medium
+ * 配套笔记  ../LT_2384_贪心_最大回文数字.md
+ * 手算样例 1（参数列表 → 参考结果）  ["444947137"] → "7449447"
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1846
  * https://leetcode.cn/problems/largest-palindromic-number/
  * 统计 + 贪心
@@ -34,12 +37,14 @@ public class LT2384LargestPalindromicNumber {
             public String largestPalindromic(String num) {
                 int[] cnt = new int[10];
                 for (char c : num.toCharArray()) {
+                    // 1. cnt 以 c - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[c - '0'];
                 }
                 String mid = "";
                 for (int i = 9; i >= 0; --i) {
                     if (cnt[i] % 2 == 1) {
                         mid += i;
+                        // 2. cnt 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --cnt[i];
                         break;
                     }
@@ -64,7 +69,6 @@ public class LT2384LargestPalindromicNumber {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2384.%20Largest%20Palindromic%20Number
      */
@@ -74,6 +78,7 @@ public class LT2384LargestPalindromicNumber {
             Map<Character, Integer> count = new HashMap<>();
 
             for (final char c : num.toCharArray())
+              // 1. count 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(c, 1, Integer::sum);
 
             final String firstHalf = getFirstHalf(count);
@@ -85,6 +90,7 @@ public class LT2384LargestPalindromicNumber {
           private String getFirstHalf(Map<Character, Integer> count) {
             StringBuilder sb = new StringBuilder();
             for (char c = '9'; c >= '0'; --c) {
+              // 2. 查 count 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               final int freq = count.getOrDefault(c, 0);
               sb.append(String.valueOf(c).repeat(freq / 2));
             }

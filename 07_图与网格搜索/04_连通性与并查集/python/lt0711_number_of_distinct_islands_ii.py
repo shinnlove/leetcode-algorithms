@@ -1,4 +1,7 @@
 # LeetCode 711 · 不同岛屿的数量 II / Number of Distinct Islands II · Hard
+# 配套笔记  ../LT_0711_图与网格搜索_不同岛屿的数量_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,0,0,0],[1,0,0,0,0],[0,0,0,0,1],[0,0,0,1,1]]] → 1
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1358
 # https://leetcode.cn/problems/number-of-distinct-islands-ii/
 # 题解实现
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numDistinctIslands2(self, grid: list[list[int]]) -> int:
         def dfs(i, j, shape):
+            # 1. 样例 1 中的一步  i=0, j=0, shape=[] → shape=[[0,0]]。
             shape.append([i, j])
             grid[i][j] = 0
             for a, b in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
@@ -42,11 +46,12 @@ class SolutionV1:
                 shapes[6].append([-j, i])
                 shapes[7].append([-j, -i])
             for e in shapes:
-                # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                # 2. 直接重排 e 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 e.sort()
                 for i in range(len(e) - 1, -1, -1):
                     e[i][0] -= e[0][0]
                     e[i][1] -= e[0][1]
+            # 3. 直接重排 shapes 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             shapes.sort()
             return tuple(tuple(e) for e in shapes[0])
 

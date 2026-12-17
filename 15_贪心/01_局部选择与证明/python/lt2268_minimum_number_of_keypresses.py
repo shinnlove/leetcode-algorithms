@@ -1,4 +1,7 @@
 # LeetCode 2268 · 最少按键次数 / Minimum Number of Keypresses · Medium
+# 配套笔记  ../LT_2268_贪心_最少按键次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["apple"] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1719
 # https://leetcode.cn/problems/minimum-number-of-keypresses/
 # 计数 + 贪心
@@ -22,9 +25,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2268.Minimum%20Number%20of%20Keypresses/README.md
 class SolutionV1:
     def minimumKeypresses(self, s: str) -> int:
+        # 样例 1 中的一步  s="apple" → cnt={"a":1,"p":2,"l":1,"e":1}。
         cnt = Counter(s)
         ans, k = 0, 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for i, x in enumerate(sorted(cnt.values(), reverse=True), 1):
             ans += k * x
             if i % 9 == 0:
@@ -36,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 贪心, 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-keypresses.cpp
 # Time:  O(n)
@@ -52,5 +54,4 @@ class SolutionV2(object):
         :type s: str
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sum(cnt*(i//9+1) for i, cnt in enumerate(sorted(collections.Counter(s).values(), reverse=True)))

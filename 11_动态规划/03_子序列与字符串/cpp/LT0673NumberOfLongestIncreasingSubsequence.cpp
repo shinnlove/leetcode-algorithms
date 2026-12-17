@@ -1,4 +1,8 @@
 // LeetCode 673 · 最长递增子序列的个数 / Number of Longest Increasing Subsequence · Medium
+// 配套笔记  ../LT_0673_动态规划_最长递增子序列的个数.md
+// 还要计数，不能直接使用只保留最小末尾的 tails。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,7]] → 2
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #401
 // https://leetcode.cn/problems/number-of-longest-increasing-subsequence/
 // 动态规划、树状数组、递归
@@ -17,6 +21,7 @@ public:
     int findNumberOfLIS(vector<int>& nums) {
         int n = nums.size();
         int mx = 0, ans = 0;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, 1);
         vector<int> cnt(n, 1);
         for (int i = 0; i < n; ++i) {
@@ -34,6 +39,7 @@ public:
                 mx = f[i];
                 ans = cnt[i];
             } else if (mx == f[i]) {
+                // 2. 本轮对 ans 的贡献是 cnt[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[i];
             }
         }
@@ -78,6 +84,7 @@ public:
                 v = c[x];
                 cnt = d[x];
             } else if (c[x] == v) {
+                // 1. 本轮对 cnt 的贡献是 d[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += d[x];
             }
             x -= x & -x;
@@ -90,7 +97,7 @@ class Solution {
 public:
     int findNumberOfLIS(vector<int>& nums) {
         vector<int> arr = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         arr.erase(unique(arr.begin(), arr.end()), arr.end());
         int m = arr.size();
@@ -108,6 +115,7 @@ public:
 }
 
 // 解法 3 · 递归
+// 以 dfs(nums, j, length + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // The brute force approach explores every possible increasing subsequence by trying each element as a potential starting point. From each position, we recursively extend the subsequence by considering all future elements that are strictly greater than the current one. As we explore, we track the longest length found so far and count how many subsequences achieve that length. If we find a longer subsequence, we reset the count…
 // 时间: O(n ^ n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-longest-increasing-subsequence.md
@@ -124,6 +132,7 @@ class Solution {
             res++;
         }
 
+        // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
         for (int j = i + 1; j < nums.size(); j++) {
             if (nums[j] <= nums[i]) {
                 continue;

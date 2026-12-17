@@ -1,4 +1,8 @@
 # LeetCode 1584 · 连接所有点的最小费用 / Min Cost to Connect All Points · Medium
+# 配套笔记  ../LT_1584_图与网格搜索_连接所有点的最小费用.md
+# 求所有点连通的最小总边权，是 MST 而非单源最短路。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,2],[3,10],[5,2],[7,0]]] → 20
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #365
 # https://leetcode.cn/problems/min-cost-to-connect-all-points/
 # 朴素 Prim 算法、Kruskal 算法
@@ -27,9 +31,11 @@ class SolutionV1:
         dist = [inf] * n
         vis = [False] * n
         for i, (x1, y1) in enumerate(points):
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2 = points[j]
                 t = abs(x1 - x2) + abs(y1 - y2)
+                # 2. 样例 1 中的一步  j=4, i=1, t=7 → g[1][4]=7, g[4][1]=7。
                 g[i][j] = g[j][i] = t
         dist[0] = 0
         ans = 0
@@ -38,6 +44,7 @@ class SolutionV1:
             for j in range(n):
                 if not vis[j] and (i == -1 or dist[j] < dist[i]):
                     i = j
+            # 3. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             ans += dist[i]
             for j in range(n):
@@ -53,24 +60,26 @@ class SolutionV2:
     def minCostConnectPoints(self, points: list[list[int]]) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         n = len(points)
         g = []
         for i, (x1, y1) in enumerate(points):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2 = points[j]
                 t = abs(x1 - x2) + abs(y1 - y2)
                 g.append((t, i, j))
         p = list(range(n))
         ans = 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for cost, i, j in sorted(g):
             pa, pb = find(i), find(j)
             if pa == pb:
                 continue
             p[pa] = pb
+            # 3. 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cost
             n -= 1
             if n == 1:
@@ -82,7 +91,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 并查集、哈希集合、栈
-# 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/min-cost-to-connect-all-points.cpp
 # Time:  O(n^2)

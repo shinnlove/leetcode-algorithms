@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1387 · 将整数按权重排序 / Sort Integers by The Power Value · Medium
+ * 配套笔记  ../LT_1387_动态规划_将整数按权重排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [12,15,2] → 13
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1947
  * https://leetcode.cn/problems/sort-integers-by-the-power-value/
  * 自定义排序、动态规划、排序
@@ -45,14 +48,16 @@ public class LT1387SortIntegersByThePowerValue {
                 for (int i = lo; i <= hi; ++i) {
                     nums[i - lo] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(nums, (a, b) -> {
+                    // 1. 样例 1 中，观察本行执行后 fa 的变化（节选）  9 → 17 → 17。
                     int fa = f(a), fb = f(b);
                     return fa == fb ? a - b : fa - fb;
                 });
+                // 2. 需要交出的状态是 nums[k - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return nums[k - 1];
             }
 
+            // 3. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
             private int f(int x) {
                 int ans = 0;
                 for (; x != 1; ++ans) {
@@ -69,7 +74,6 @@ public class LT1387SortIntegersByThePowerValue {
 
     /**
      * 解法 2 · 动态规划、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlogn)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1387_sort_integers_by_the_power_value/Solution.java
      */
@@ -85,8 +89,8 @@ public class LT1387SortIntegersByThePowerValue {
                     arr[i][0] = lo + i;
                     arr[i][1] = getStepCount(lo + i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, Comparator.comparing(a -> a[1]));
+                // 1. 需要交出的状态是 arr[k - 1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return arr[k - 1][0];
             }
 
@@ -101,6 +105,7 @@ public class LT1387SortIntegersByThePowerValue {
                 } else {
                     step = 1 + getStepCount(3 * val + 1);
                 }
+                // 2. 样例 1 中，观察本行执行后 cacheMap 的变化（节选）  {1:0,2:1} → {1:0,2:1,4:2} → {1:0,2:1,4:2,8:3}。
                 cacheMap.put(val, step);
                 return step;
             }

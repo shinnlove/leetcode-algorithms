@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3069 · 将元素分配到两个数组中 I / Distribute Elements Into Two Arrays I · Easy
+ * 配套笔记  ../LT_3069_双指针_将元素分配到两个数组中_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,3,1]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1008
  * https://leetcode.cn/problems/distribute-elements-into-two-arrays-i/
  * 模拟

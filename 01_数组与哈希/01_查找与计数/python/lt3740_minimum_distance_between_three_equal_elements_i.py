@@ -1,4 +1,7 @@
 # LeetCode 3740 · 三个相等元素之间的最小距离 I / Minimum Distance Between Three Equal Elements I · Easy
+# 配套笔记  ../LT_3740_数组与哈希_三个相等元素之间的最小距离_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1,1,3]] → 6
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1835
 # https://leetcode.cn/problems/minimum-distance-between-three-equal-elements-i/
 # 哈希表
@@ -24,11 +27,13 @@ class SolutionV1:
     def minimumDistance(self, nums: list[int]) -> int:
         g = defaultdict(list)
         for i, x in enumerate(nums):
+            # 1. 样例 1 中的一步  i=0, g={}, x=1 → g[1]=[0]。
             g[x].append(i)
         ans = inf
         for ls in g.values():
             for h in range(len(ls) - 2):
                 i, k = ls[h], ls[h + 2]
+                # 2. ans 是滚动维护的历史最小值。新候选 (k - i) * 2 不能改进时保留原值。
                 ans = min(ans, (k - i) * 2)
         return -1 if ans == inf else ans
 

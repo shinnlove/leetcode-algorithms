@@ -1,4 +1,7 @@
 # LeetCode 3635 · 最早完成陆地和水上游乐设施的时间 II / Earliest Finish Time for Land and Water Rides II · Medium
+# 配套笔记  ../LT_3635_二分查找_最早完成陆地和水上游乐设施的时间_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,8],[4,1],[6],[3]] → 9
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1005
 # https://leetcode.cn/problems/earliest-finish-time-for-land-and-water-rides-ii/
 # 枚举 + 贪心
@@ -32,6 +35,7 @@ class SolutionV1:
             min_end = min(a + t for a, t in zip(a1, t1))
             return min(max(a, min_end) + t for a, t in zip(a2, t2))
 
+        # 样例 1 中的一步  landStartTime=[2,8], landDuration=[4,1] → x=9。
         x = calc(landStartTime, landDuration, waterStartTime, waterDuration)
         y = calc(waterStartTime, waterDuration, landStartTime, landDuration)
         return min(x, y)

@@ -1,4 +1,7 @@
 # LeetCode 994 · 腐烂的橘子 / Rotting Oranges · Medium
+# 配套笔记  ../LT_0994_图与网格搜索_腐烂的橘子.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,1,1],[1,1,0],[0,1,1]]] → 4
+# 自测  所有初始烂橘子在第 0 分钟同时传播。隔着空格无法感染的鲜橘子会令答案为 −1。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #20
 # https://leetcode.cn/problems/rotting-oranges/
 # 多源 BFS 按层传播、按分钟重新扫描网格、从每个新鲜橘子反向寻找最近腐烂源
@@ -36,12 +39,13 @@ class SolutionV1:
         dirs = (-1, 0, 1, 0, -1)
         while q and cnt:
             ans += 1
+            # 1. 锁定本分钟可传播的橘子数量，新感染的要到下一分钟才能向外传播。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in pairwise(dirs):
                     x, y = i + a, j + b
                     if 0 <= x < m and 0 <= y < n and grid[x][y] == 1:
+                        # 2. 入队时立即染色，避免两个邻居同时发现它而重复减少鲜橘子数。
                         grid[x][y] = 2
                         q.append((x, y))
                         cnt -= 1
@@ -64,6 +68,7 @@ class SolutionV2:
                 if grid[r][c] == 1:
                     fresh += 1
 
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [[0, 1], [0, -1], [1, 0], [-1, 0]]
 
         while fresh > 0:
@@ -103,7 +108,6 @@ class SolutionV3:
             queue = deque([(i, j, 0)])
             seen = {(i, j)}
             while queue:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 y, x, dist = queue.popleft()
                 if grid[y][x] == 2: return dist
                 for a, b in ((y-1,x),(y+1,x),(y,x-1),(y,x+1)):
@@ -116,6 +120,7 @@ class SolutionV3:
                 if grid[i][j] == 1:
                     time = nearest(i,j)
                     if time < 0: return -1
+                    # longest 是滚动维护的历史最大值。新候选 time 不能改进时保留原值。
                     longest = max(longest,time)
         return longest
 

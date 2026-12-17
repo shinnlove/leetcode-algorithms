@@ -1,4 +1,6 @@
 // LeetCode 2192 · 有向无环图中一个节点的所有祖先 / All Ancestors of a Node in a Directed Acyclic Graph · Medium
+// 配套笔记  ../LT_2192_图与网格搜索_有向无环图中一个节点的所有祖先.md
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #809
 // https://leetcode.cn/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/
 // BFS、BFS、排序、哈希集合、DFS、哈希集合
@@ -25,13 +27,14 @@ public:
             q.push(s);
             bool vis[n];
             memset(vis, 0, sizeof(vis));
+            // 1. 记录已访问的位置 s。若其他路径也能到达这里，需要判断标记的有效期。
             vis[s] = true;
             while (q.size()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 for (int j : g[i]) {
                     if (!vis[j]) {
+                        // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         ans[j].push_back(s);
                         q.push(j);
@@ -48,7 +51,6 @@ public:
 }
 
 // 解法 2 · BFS、排序、哈希集合
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／edges／)，空间 O(／edges／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2192.%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph
 namespace method2 {
@@ -75,8 +77,8 @@ class Solution {
         q.push(i);
 
     while (!q.empty())
+      // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
       for (int sz = q.size(); sz > 0; --sz) {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         const int u = q.front();
         q.pop();
         for (const int v : graph[u]) {
@@ -97,7 +99,6 @@ class Solution {
 }
 
 // 解法 3 · DFS、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 对每个顶点搜索可达祖先，时间保守上界 O(V(V+E)+V² log V)，保存可达关系与结果 O(V²+E)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2192.%20All%20Ancestors%20of%20a%20Node%20in%20a%20Directed%20Acyclic%20Graph
 namespace method3 {
@@ -122,6 +123,7 @@ class Solution {
  private:
   void dfs(const vector<vector<int>>& graph, int u, int ancestor,
            vector<bool>&& seen, vector<vector<int>>& ans) {
+    // 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
     seen[u] = true;
     for (const int v : graph[u]) {
       if (seen[v])

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1036 · 逃离大迷宫 / Escape a Large Maze · Hard
+ * 配套笔记  ../LT_1036_图与网格搜索_逃离大迷宫.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]],[0,0],[0,2]] → false
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1734
  * https://leetcode.cn/problems/escape-a-large-maze/
  * DFS
@@ -34,10 +37,12 @@ public class LT1036EscapeALargeMaze {
             private final int n = (int) 1e6;
             private int m;
             private Set<Long> s = new HashSet<>();
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
 
             public boolean isEscapePossible(int[][] blocked, int[] source, int[] target) {
                 for (var b : blocked) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,1000000]。
                     s.add(f(b[0], b[1]));
                 }
                 m = blocked.length * blocked.length / 2;

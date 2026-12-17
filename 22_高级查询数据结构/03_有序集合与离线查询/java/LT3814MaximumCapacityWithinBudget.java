@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3814 · 预算下的最大总容量 / Maximum Capacity Within Budget · Medium
+ * 配套笔记  ../LT_3814_高级查询数据结构_预算下的最大总容量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,8,5,3],[1,5,2,7],8] → 8
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1608
  * https://leetcode.cn/problems/maximum-capacity-within-budget/
  * 排序 + 有序集合、优化前：二分查找
@@ -47,7 +50,6 @@ public class LT3814MaximumCapacityWithinBudget {
                 if (arr.isEmpty()) {
                     return 0;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 arr.sort(Comparator.comparingInt(o -> o[0]));
                 TreeSet<int[]> remain = new TreeSet<>((x, y) -> {
                     if (x[0] != y[0]) {
@@ -58,6 +60,7 @@ public class LT3814MaximumCapacityWithinBudget {
                 for (int i = 0; i < arr.size(); i++) {
                     remain.add(new int[] {arr.get(i)[1], i});
                 }
+                // 1. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = 0, j = arr.size() - 1;
                 int ans = remain.last()[0];
                 while (i < j) {
@@ -67,6 +70,7 @@ public class LT3814MaximumCapacityWithinBudget {
                         j--;
                     }
                     if (!remain.isEmpty()) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 arr.get(i)[1] + remain.last()[0] 不能改进时保留原值。
                         ans = Math.max(ans, arr.get(i)[1] + remain.last()[0]);
                     }
                     i++;
@@ -90,7 +94,6 @@ public class LT3814MaximumCapacityWithinBudget {
                 for (int i = 0; i < n; i++) {
                     idx[i] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> costs[i] - costs[j]); // 按照价格从小到大排序
 
                 int[] preMax = new int[n + 1];
@@ -125,7 +128,6 @@ public class LT3814MaximumCapacityWithinBudget {
 
     /**
      * 解法 3 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return maxCap` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3801_3900/s3814_maximum_capacity_within_budget/Solution.java
      */
@@ -135,13 +137,16 @@ public class LT3814MaximumCapacityWithinBudget {
                 int[] mxCap = new int[budget];
                 int maxCap = 0;
                 for (int i = 0; i < costs.length; i++) {
+                    // 1. 样例 1 中，观察本行执行后 cost 的变化（节选）  4 → 8 → 5 → 3。
                     int cost = costs[i];
                     int cap = capacity[i];
                     if (cost >= budget) {
                         continue;
                     }
+                    // 2. maxCap 是滚动维护的历史最大值。新候选 cap 不能改进时保留原值。
                     maxCap = Math.max(maxCap, cap);
                     if (cost * 2 < budget) {
+                        // 3. maxCap 是滚动维护的历史最大值。新候选 mxCap[cost] + cap 不能改进时保留原值。
                         maxCap = Math.max(maxCap, mxCap[cost] + cap);
                     }
                     if (cap > mxCap[cost]) {
@@ -151,6 +156,7 @@ public class LT3814MaximumCapacityWithinBudget {
                 int[] preSum = new int[budget];
                 for (int i = 1; i < budget; i++) {
                     int rem = Math.min(budget - i - 1, i - 1);
+                    // 4. maxCap 是滚动维护的历史最大值。新候选 mxCap[i] + preSum[rem] 不能改进时保留原值。
                     maxCap = Math.max(maxCap, mxCap[i] + preSum[rem]);
                     preSum[i] = Math.max(preSum[i - 1], mxCap[i]);
                 }

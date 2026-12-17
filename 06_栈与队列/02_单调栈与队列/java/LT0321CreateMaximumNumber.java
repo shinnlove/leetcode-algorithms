@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 321 · 拼接最大数 / Create Maximum Number · Hard
+ * 配套笔记  ../LT_0321_栈与队列_拼接最大数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,6,5],[9,1,2,5,8,3],5] → [9,8,6,5,3]
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1298
  * https://leetcode.cn/problems/create-maximum-number/
  * 枚举 + 单调栈、逐项迭代
@@ -55,8 +58,10 @@ public class LT0321CreateMaximumNumber {
                 int n = nums.length;
                 int[] stk = new int[k];
                 int top = -1;
+                // 1. 样例 1 中，观察本行执行后 remain 的变化（节选）  4 → 1 → 3 → 2。
                 int remain = n - k;
                 for (int x : nums) {
+                    // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (top >= 0 && stk[top] < x && remain > 0) {
                         --top;
                         --remain;
@@ -104,7 +109,6 @@ public class LT0321CreateMaximumNumber {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return j == nums2.length || (i < nums1.length && nums1[i] > nums2[j])` 给出了这一版最终取值的位置。
      * 时间 O(k(m + n)^2)，空间 O(m + n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/321.%20Create%20Maximum%20Number
      */
@@ -126,6 +130,7 @@ public class LT0321CreateMaximumNumber {
 
           private int[] maxArray(int[] nums, int k) {
             List<Integer> res = new ArrayList<>();
+            // 样例 1 中，观察本行执行后 toPop 的变化（节选）  4 → 1 → 3 → 2。
             int toPop = nums.length - k;
             for (final int num : nums) {
               while (!res.isEmpty() && res.get(res.size() - 1) < num && toPop > 0) {

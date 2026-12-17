@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 673 · 最长递增子序列的个数 / Number of Longest Increasing Subsequence · Medium
+ * 配套笔记  ../LT_0673_动态规划_最长递增子序列的个数.md
+ * 还要计数，不能直接使用只保留最小末尾的 tails。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,7]] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #401
  * https://leetcode.cn/problems/number-of-longest-increasing-subsequence/
  * 动态规划、树状数组、递归
@@ -47,7 +51,6 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
                 int[] cnt = new int[n];
                 int mx = 0, ans = 0;
                 for (int i = 0; i < n; ++i) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     f[i] = 1;
                     cnt[i] = 1;
                     for (int j = 0; j < i; ++j) {
@@ -61,9 +64,11 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
                         }
                     }
                     if (mx < f[i]) {
+                        // 1. 样例 1 中，观察本行执行后 mx 的变化（节选）  1 → 2 → 3 → 4。
                         mx = f[i];
                         ans = cnt[i];
                     } else if (mx == f[i]) {
+                        // 2. 本轮对 ans 的贡献是 cnt[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt[i];
                     }
                 }
@@ -110,6 +115,7 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
                         v = c[x];
                         cnt = d[x];
                     } else if (c[x] == v) {
+                        // 1. 本轮对 cnt 的贡献是 d[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += d[x];
                     }
                     x -= x & -x;
@@ -120,7 +126,6 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
 
         public static class Solution {
             public int findNumberOfLIS(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 int[] arr = Arrays.stream(nums).distinct().sorted().toArray();
                 int m = arr.length;
                 BinaryIndexedTree tree = new BinaryIndexedTree(m);
@@ -128,6 +133,7 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
                     int i = Arrays.binarySearch(arr, x) + 1;
                     int[] t = tree.query(i - 1);
                     int v = t[0];
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 1 → 1 → 1。
                     int cnt = t[1];
                     tree.update(i, v + 1, Math.max(cnt, 1));
                 }
@@ -156,12 +162,14 @@ public class LT0673NumberOfLongestIncreasingSubsequence {
 
             private void dfs(int[] nums, int i, int length) {
                 if (LIS < length) {
+                    // 1. 样例 1 中，观察本行执行后 LIS 的变化（节选）  1 → 2 → 3 → 4。
                     LIS = length;
                     res = 1;
                 } else if (LIS == length) {
                     res++;
                 }
 
+                // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < nums.length; j++) {
                     if (nums[j] <= nums[i]) {
                         continue;

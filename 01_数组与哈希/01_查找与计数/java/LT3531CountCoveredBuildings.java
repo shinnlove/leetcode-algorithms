@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3531 · 统计被覆盖的建筑 / Count Covered Buildings · Medium
+ * 配套笔记  ../LT_3531_数组与哈希_统计被覆盖的建筑.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[2,2],[3,2],[2,1],[2,3]]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1293
  * https://leetcode.cn/problems/count-covered-buildings/
  * 哈希表 + 排序、逐项迭代
@@ -42,12 +45,12 @@ public class LT3531CountCoveredBuildings {
 
                 for (int[] building : buildings) {
                     int x = building[0], y = building[1];
+                    // 只有第一次遇到键 x 才创建并写入 g1，后续操作都复用同一份值。
                     g1.computeIfAbsent(x, k -> new ArrayList<>()).add(y);
                     g2.computeIfAbsent(y, k -> new ArrayList<>()).add(x);
                 }
 
                 for (var e : g1.entrySet()) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(e.getValue());
                 }
                 for (var e : g2.entrySet()) {
@@ -74,7 +77,6 @@ public class LT3531CountCoveredBuildings {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(／buildings／)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3531.%20Count%20Covered%20Buildings
      */

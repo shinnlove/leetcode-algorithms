@@ -1,4 +1,8 @@
 // LeetCode 493 · 翻转对 / Reverse Pairs · Hard
+// 配套笔记  ../LT_0493_排序与分治_翻转对.md
+// 归并时统计跨半区的翻转对，比较用 long。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,3,1]] → 2
+// 自测  先画出左右两段，拆开计算段内与跨段贡献，避免在归并后又统计一遍段内贡献。
 // 21_排序与分治 / 02_归并与分治计数 · 全局 #220
 // https://leetcode.cn/problems/reverse-pairs/
 // 归并排序、树状数组、线段树
@@ -27,6 +31,7 @@ public:
                 if (nums[i] <= nums[j] * 2LL) {
                     ++i;
                 } else {
+                    // 本轮对 ans 的贡献是 mid - i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += mid - i + 1;
                     ++j;
                 }
@@ -80,6 +85,7 @@ public:
     int query(int x) {
         int s = 0;
         while (x > 0) {
+            // 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c[x];
             x -= lowbit(x);
         }
@@ -150,6 +156,7 @@ public:
             return;
         }
         int mid = (tr[u]->l + tr[u]->r) >> 1;
+        // 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (x <= mid)
             modify(u << 1, x, v);
         else

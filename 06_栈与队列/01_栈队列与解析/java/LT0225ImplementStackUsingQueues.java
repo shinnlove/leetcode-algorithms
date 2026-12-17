@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 225 · 用队列实现栈 / Implement Stack using Queues · Easy
+ * 配套笔记  ../LT_0225_栈与队列_用队列实现栈.md
+ * 队列轮转把新元素放到可先出的位置。
+ * 手算样例 1（参数列表 → 参考结果）  [["MyStack","push","push","top","pop","empty"],[[],[1],[2],[],[],[]]] → [null,null,null,2,2,false]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #364
  * https://leetcode.cn/problems/implement-stack-using-queues/
  * 两个队列
@@ -34,9 +38,9 @@ public class LT0225ImplementStackUsingQueues {
             }
 
             public void push(int x) {
+                // 样例 1 中，观察本行执行后 q2 的变化（节选）  [1] → [2]。
                 q2.offer(x);
                 while (!q1.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     q2.offer(q1.poll());
                 }
                 Deque<Integer> q = q1;

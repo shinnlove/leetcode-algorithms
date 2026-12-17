@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2457 · 美丽整数的最小增量 / Minimum Addition to Make Integer Beautiful · Medium
+ * 配套笔记  ../LT_2457_贪心_美丽整数的最小增量.md
+ * 手算样例 1（参数列表 → 参考结果）  [16,6] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1850
  * https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/
  * 贪心
@@ -47,6 +50,7 @@ public class LT2457MinimumAdditionToMakeIntegerBeautiful {
 
             private int f(long x) {
                 int y = 0;
+                // 边界自测  令 x 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (x > 0) {
                     y += x % 10;
                     x /= 10;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3371 · 识别数组中的最大异常值 / Identify the Largest Outlier in an Array · Medium
+ * 配套笔记  ../LT_3371_数组与哈希_识别数组中的最大异常值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,10]] → 10
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #591
  * https://leetcode.cn/problems/identify-the-largest-outlier-in-an-array/
  * 哈希表 + 枚举
@@ -36,9 +39,11 @@ public class LT3371IdentifyTheLargestOutlierInAnArray {
                 int s = 0;
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     cnt.merge(x, 1, Integer::sum);
                 }
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 for (Map.Entry<Integer,Integer> e : cnt.entrySet()) {
                     int x = e.getKey(), v = e.getValue();
@@ -47,6 +52,7 @@ public class LT3371IdentifyTheLargestOutlierInAnArray {
                         continue;
                     }
                     if (x != t / 2 || v > 1) {
+                        // 3. ans 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                         ans = Math.max(ans, x);
                     }
                 }
@@ -58,7 +64,6 @@ public class LT3371IdentifyTheLargestOutlierInAnArray {
 
     /**
      * 解法 2 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return 0` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3301_3400/s3371_identify_the_largest_outlier_in_an_array/Solution.java
      */
@@ -68,6 +73,7 @@ public class LT3371IdentifyTheLargestOutlierInAnArray {
                 int[] cnt = new int[2001];
                 int sum = 0;
                 for (int i : nums) {
+                    // 1. 本轮对 sum 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += i;
                     cnt[i + 1000]++;
                 }
@@ -78,10 +84,12 @@ public class LT3371IdentifyTheLargestOutlierInAnArray {
                     }
                     sum -= j;
                     int csum = (sum >> 1) + 1000;
+                    // 2. cnt 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[i]--;
                     if (sum % 2 == 0 && csum >= 0 && csum < cnt.length && cnt[csum] > 0) {
                         return j;
                     }
+                    // 3. 本轮对 sum 的贡献是 j。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += j;
                     cnt[i]++;
                 }

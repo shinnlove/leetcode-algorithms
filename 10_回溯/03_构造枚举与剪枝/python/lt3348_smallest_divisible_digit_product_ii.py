@@ -1,4 +1,7 @@
 # LeetCode 3348 · 最小可整除数位乘积 II / Smallest Divisible Digit Product II · Hard
+# 配套笔记  ../LT_3348_回溯_最小可整除数位乘积_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["1234",256] → "1488"
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1090
 # https://leetcode.cn/problems/smallest-divisible-digit-product-ii/
 # 题解实现、哈希计数、前缀和
@@ -41,6 +44,7 @@ class SolutionV1:
             for i, p in enumerate((2, 3, 5, 7)):
                 while target % p == 0:
                     target //= p
+                    # 1. 样例 1 中的一步  counts[0]=0, i=0 → counts[0]=1。
                     counts[i] += 1
             return counts, target == 1
 
@@ -101,6 +105,7 @@ class SolutionV1:
             d = ord(num[i]) - 48
             prefix = subtract(prefix, digit_primes[d])
             space = n - 1 - i
+            # 2. 边界自测  令 i 恰好等于 first_zero，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i > first_zero:
                 continue
             for bigger in range(d + 1, 10):
@@ -118,7 +123,6 @@ class SolutionV1:
         return "1" * (n + 1 - sum(ext)) + construct(ext)
 
 # 解法 2 · 哈希计数、前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(num + log t)，空间 O(num)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3348.%20Smallest%20Divisible%20Digit%20Product%20II
 FACTOR_COUNTSV2 = {
@@ -156,6 +160,7 @@ class SolutionV2:
       # Remove the current digit's factors from primeCountPrefix.
       primeCountPrefix -= FACTOR_COUNTSV2[d]
       spaceAfterThisDigit = len(num) - 1 - i
+      # 边界自测  令 i 恰好等于 firstZeroIndex，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if i <= firstZeroIndex:
         for biggerDigit in range(d + 1, 10):
           # Compute the required factors after replacing with a larger digit.
@@ -214,7 +219,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 频数表, 贪心, 前缀和, 数论
-# 完整实现位于本题的 Python 文件。返回处 `return format(min_factors(diff(expect, total)), len(nums)+1)` 给出了这一版最终取值的位置。
 # 时间 O(n + logt)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-divisible-digit-product-ii.cpp
 # Time:  O(n + logt)

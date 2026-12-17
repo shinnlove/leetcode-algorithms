@@ -1,4 +1,7 @@
 // LeetCode 2917 · 找出数组中的 K-or 值 / Find the K-or of an Array · Easy
+// 配套笔记  ../LT_2917_位运算_找出数组中的_K-or_值.md
+// 手算样例 1（参数列表 → 参考结果）  [[7,12,9,8,9,15],4] → 9
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1905
 // https://leetcode.cn/problems/find-the-k-or-of-an-array/
 // 枚举
@@ -18,9 +21,11 @@ public:
         for (int i = 0; i < 32; ++i) {
             int cnt = 0;
             for (int x : nums) {
+                // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                 cnt += (x >> i & 1);
             }
             if (cnt >= k) {
+                // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 ans |= 1 << i;
             }
         }
@@ -43,6 +48,7 @@ public:
             while (value) {
                 int bit=std::countr_zero(value);
                 if (++count[bit]==k) answer |= 1 << bit;
+                // 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 value &= value-1;
             }
         }

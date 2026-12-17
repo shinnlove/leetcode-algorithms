@@ -1,4 +1,7 @@
 # LeetCode 2481 · 分割圆的最少切割次数 / Minimum Cuts to Divide a Circle · Easy
+# 配套笔记  ../LT_2481_数学与数论_分割圆的最少切割次数.md
+# 手算样例 1（参数列表 → 参考结果）  [4] → 2
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1501
 # https://leetcode.cn/problems/minimum-cuts-to-divide-a-circle/
 # 分类讨论、逐项迭代
@@ -26,7 +29,6 @@ class SolutionV1:
         return n if (n > 1 and n & 1) else n >> 1
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return n // 2 if n % 2 == 0 else n` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2481.%20Minimum%20Cuts%20to%20Divide%20a%20Circle
 class SolutionV2:

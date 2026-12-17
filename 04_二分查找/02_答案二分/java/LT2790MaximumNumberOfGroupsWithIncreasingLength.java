@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2790 · 长度递增组的最大数目 / Maximum Number of Groups With Increasing Length · Hard
+ * 配套笔记  ../LT_2790_二分查找_长度递增组的最大数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,5]] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1769
  * https://leetcode.cn/problems/maximum-number-of-groups-with-increasing-length/
  * 贪心
@@ -34,14 +37,15 @@ public class LT2790MaximumNumberOfGroupsWithIncreasingLength {
     public static class Method1 {
         public static class Solution {
             public int maxIncreasingGroups(List<Integer> usageLimits) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(usageLimits);
                 int k = 0;
                 long s = 0;
                 for (int x : usageLimits) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     if (s > k) {
                         ++k;
+                        // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  0 → 0 → 2。
                         s -= k;
                     }
                 }
@@ -53,7 +57,6 @@ public class LT2790MaximumNumberOfGroupsWithIncreasingLength {
 
     /**
      * 解法 2 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) k` 给出了这一版最终取值的位置。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2701_2800/s2790_maximum_number_of_groups_with_increasing_length/Solution.java
      */
@@ -66,11 +69,13 @@ public class LT2790MaximumNumberOfGroupsWithIncreasingLength {
                 int[] count = new int[n + 1];
                 Arrays.fill(count, 0);
                 for (int a : usageLimits) {
+                    // 1. 样例 1 中，观察本行执行后 localA 的变化（节选）  1 → 2 → 3。
                     int localA = (int) Math.min(a, (double) n);
                     count[localA]++;
                 }
                 for (int i = 0; i <= n; i++) {
                     for (int j = 0; j < count[i]; j++) {
+                        // 2. 本轮对 total 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                         total += i;
                         if (total >= (k + 1) * (k + 2) / 2) {
                             k++;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 438 · 找到字符串中所有字母异位词 / Find All Anagrams in a String · Medium
+ * 配套笔记  ../LT_0438_滑动窗口_找到字符串中所有字母异位词.md
+ * 固定长度比较字符需求。
+ * 手算样例 1（参数列表 → 参考结果）  ["cbaebabacd","abc"] → [0,6]
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #112
  * https://leetcode.cn/problems/find-all-anagrams-in-a-string/
  * 滑动窗口、双指针（滑动窗口优化）、Prefix Count + 滑动窗口
@@ -49,15 +53,18 @@ public class LT0438FindAllAnagramsInAString {
                 }
                 int[] cnt1 = new int[26];
                 for (int i = 0; i < n; ++i) {
+                    // 1. cnt1 以 p.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[p.charAt(i) - 'a'];
                 }
                 int[] cnt2 = new int[26];
                 for (int i = 0; i < n - 1; ++i) {
+                    // 2. cnt2 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt2[s.charAt(i) - 'a'];
                 }
                 for (int i = n - 1; i < m; ++i) {
                     ++cnt2[s.charAt(i) - 'a'];
                     if (Arrays.equals(cnt1, cnt2)) {
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [0] → [0,6]。
                         ans.add(i - n + 1);
                     }
                     --cnt2[s.charAt(i - n + 1) - 'a'];
@@ -84,16 +91,20 @@ public class LT0438FindAllAnagramsInAString {
                 }
                 int[] cnt1 = new int[26];
                 for (int i = 0; i < n; ++i) {
+                    // 1. cnt1 以 p.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[p.charAt(i) - 'a'];
                 }
                 int[] cnt2 = new int[26];
                 for (int i = 0, j = 0; i < m; ++i) {
                     int k = s.charAt(i) - 'a';
+                    // 2. cnt2 以 k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt2[k];
                     while (cnt2[k] > cnt1[k]) {
+                        // 3. cnt2 以 s.charAt(j++) - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --cnt2[s.charAt(j++) - 'a'];
                     }
                     if (i - j + 1 == n) {
+                        // 4. 样例 1 中，观察本行执行后 ans 的变化（节选）  [0] → [0,6]。
                         ans.add(j);
                     }
                 }
@@ -116,17 +127,20 @@ public class LT0438FindAllAnagramsInAString {
 
                 int[] pCount = new int[26];
                 for (char c : p.toCharArray()) {
+                    // 1. pCount 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     pCount[c - 'a']++;
                 }
 
                 int[][] prefix = new int[n + 1][26];
                 for (int i = 1; i <= n; i++) {
                     System.arraycopy(prefix[i - 1], 0, prefix[i], 0, 26);
+                    // 2. prefix 以 i][s.charAt(i - 1) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     prefix[i][s.charAt(i - 1) - 'a']++;
                 }
 
                 List<Integer> res = new ArrayList<>();
                 int i = 0, j = m - 1;
+                // 3. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while (j < n) {
                     boolean isValid = true;
                     for (int c = 0; c < 26; c++) {

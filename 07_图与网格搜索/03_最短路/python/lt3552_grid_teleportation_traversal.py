@@ -1,4 +1,7 @@
 # LeetCode 3552 · 网格传送门旅游 / Grid Teleportation Traversal · Medium
+# 配套笔记  ../LT_3552_图与网格搜索_网格传送门旅游.md
+# 手算样例 1（参数列表 → 参考结果）  [["A..",".A.","..."]] → 2
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1416
 # https://leetcode.cn/problems/grid-teleportation-traversal/
 # 0-1 BFS、堆、哈希集合
@@ -29,12 +32,12 @@ class SolutionV1:
             for j, c in enumerate(row):
                 if c.isalpha():
                     g[c].append((i, j))
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         dist = [[inf] * n for _ in range(m)]
         dist[0][0] = 0
         q = deque([(0, 0)])
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             d = dist[i][j]
             if i == m - 1 and j == n - 1:
@@ -44,6 +47,7 @@ class SolutionV1:
                 for x, y in g[c]:
                     if d < dist[x][y]:
                         dist[x][y] = d
+                        # 2. 样例 1 中的一步  x=1, y=1, q=[] → q=[(1,1)]。
                         q.appendleft((x, y))
                 del g[c]
             for a, b in pairwise(dirs):
@@ -59,7 +63,6 @@ class SolutionV1:
         return -1
 
 # 解法 2 · 堆、哈希集合
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3552.%20Grid%20Teleportation%20Traversal
 class SolutionV2:
@@ -95,7 +98,6 @@ class SolutionV2:
     minHeap = [(dist[0][0], src)]  # (d, u)
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, u = heapq.heappop(minHeap)
       if u == dst:
         return d
@@ -154,7 +156,6 @@ class SolutionV3(object):
         lookup2 = [[False]*len(matrix[0]) for _ in range(m)]
         dq = collections.deque([(0, 0, 0)])
         while dq:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             step, i, j = dq.popleft()
             if lookup2[i][j]:
                 continue

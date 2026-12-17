@@ -1,4 +1,7 @@
 # LeetCode 391 · 完美矩形 / Perfect Rectangle · Hard
+# 配套笔记  ../LT_0391_数学与数论_完美矩形.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,3,3],[3,1,4,2],[3,2,4,4],[1,3,2,4],[2,3,3,4]]] → true
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1518
 # https://leetcode.cn/problems/perfect-rectangle/
 # 题解实现、哈希集合
@@ -31,8 +34,10 @@ class SolutionV1:
         for r in rectangles:
             area += (r[2] - r[0]) * (r[3] - r[1])
 
+            # 1. minX 是滚动维护的历史最小值。新候选 r[0] 不能改进时保留原值。
             minX = min(minX, r[0])
             minY = min(minY, r[1])
+            # 2. maxX 是滚动维护的历史最大值。新候选 r[2] 不能改进时保留原值。
             maxX = max(maxX, r[2])
             maxY = max(maxY, r[3])
 
@@ -55,7 +60,6 @@ class SolutionV1:
         return all(c == 2 or c == 4 for c in cnt.values())
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/391.%20Perfect%20Rectangle
 class SolutionV2:
@@ -69,8 +73,10 @@ class SolutionV2:
 
     for x, y, a, b in rectangles:
       area += (a - x) * (b - y)
+      # 1. x1 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
       x1 = min(x1, x)
       y1 = min(y1, y)
+      # 2. x2 是滚动维护的历史最大值。新候选 a 不能改进时保留原值。
       x2 = max(x2, a)
       y2 = max(y2, b)
 

@@ -1,4 +1,7 @@
 // LeetCode 1002 · 查找共用字符 / Find Common Characters · Easy
+// 配套笔记  ../LT_1002_数组与哈希_查找共用字符.md
+// 手算样例 1（参数列表 → 参考结果）  [["bella","label","roller"]] → ["e","l","l"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #606
 // https://leetcode.cn/problems/find-common-characters/
 // 计数、逐项迭代
@@ -19,6 +22,7 @@ public:
         for (const auto& w : words) {
             vector<int> t(26, 0);
             for (char c : w) {
+                // t 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++t[c - 'a'];
             }
             for (int i = 0; i < 26; ++i) {
@@ -37,7 +41,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(\Sigma ／words[i]／)，空间 O(max(／words[i]／))
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1002.%20Find%20Common%20Characters
 namespace method2 {
@@ -50,6 +53,7 @@ class Solution {
     for (const string& word : words) {
       vector<int> count(26);
       for (const char c : word)
+        // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count[c - 'a'];
       for (int i = 0; i < 26; ++i)
         commonCount[i] = min(commonCount[i], count[i]);

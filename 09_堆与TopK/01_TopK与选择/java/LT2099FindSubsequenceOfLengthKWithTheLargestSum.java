@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2099 · 找到和最大的长度为 K 的子序列 / Find Subsequence of Length K With the Largest Sum · Easy
+ * 配套笔记  ../LT_2099_堆与TopK_找到和最大的长度为_K_的子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3,3],2] → [3,3]
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #717
  * https://leetcode.cn/problems/find-subsequence-of-length-k-with-the-largest-sum/
  * 排序
@@ -38,8 +41,8 @@ public class LT2099FindSubsequenceOfLengthKWithTheLargestSum {
                 int n = nums.length;
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> nums[i] - nums[j]);
+                // 直接重排 idx 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(idx, n - k, n);
                 int[] ans = new int[k];
                 for (int i = n - k; i < n; ++i) {
@@ -53,7 +56,6 @@ public class LT2099FindSubsequenceOfLengthKWithTheLargestSum {
 
     /**
      * 解法 2 · 优先队列、哈希集合、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2001_2100/s2099_find_subsequence_of_length_k_with_the_largest_sum/Solution.java
      */
@@ -70,8 +72,8 @@ public class LT2099FindSubsequenceOfLengthKWithTheLargestSum {
                 // Add element with index to priority queue
                 for (int i = 0; i < nums.length; i++) {
                     q.offer(new int[] {nums[i], i});
+                    // 1. 边界自测  令 q.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (q.size() > k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         q.poll();
                     }
                 }
@@ -79,8 +81,8 @@ public class LT2099FindSubsequenceOfLengthKWithTheLargestSum {
                 Set<Integer> index = new HashSet<>();
                 // At the index in the set since index are unique
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] top = q.poll();
+                    // 2. 样例 1 中，观察本行执行后 index 的变化（节选）  [3] → [2,3]。
                     index.add(top[1]);
                 }
                 // Final result add here

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 179 · 最大数 / Largest Number · Medium
+ * 配套笔记  ../LT_0179_排序与分治_最大数.md
+ * 字符串拼接比较 ab 和 ba，而非数值直接比较。
+ * 手算样例 1（参数列表 → 参考结果）  [[10,2]] → "210"
+ * 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
  * 21_排序与分治 / 01_排序实现与比较器 · 全局 #223
  * https://leetcode.cn/problems/largest-number/
  * 自定义排序、枚举所有候选
@@ -40,9 +44,9 @@ public class LT0179LargestNumber {
                 // 拼接出一个最大整数。按数值或普通字典序排序都不对： 9 应排在 98 前面，因为 998>989。 n\le 100。比较 a+b 与 b+a 即可决定两串的先后，整体按这个比较排序再拼接；若最高位是 0，说明全是 0，返回 \texttt{"0"}。
                 List<String> vs = new ArrayList<>();
                 for (int v : nums) {
+                    // 样例 1 中，观察本行执行后 vs 的变化（节选）  ["10"] → ["10","2"]。
                     vs.add(v + "");
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 vs.sort((a, b) -> (b + a).compareTo(a + b));
                 if ("0".equals(vs.get(0))) {
                     return "0";
@@ -63,6 +67,7 @@ public class LT0179LargestNumber {
             public String largestNumber(int[] nums) {
                 List<String> arr = new ArrayList<>();
                 for (int num : nums) {
+                    // 样例 1 中，观察本行执行后 arr 的变化（节选）  ["10"] → ["10","2"]。
                     arr.add(String.valueOf(num));
                 }
 
@@ -87,7 +92,6 @@ public class LT0179LargestNumber {
 
     /**
      * 解法 3 · 排序
-     * 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * n 个数字、每个至多 L 位。拼接比较 O(L)，排序 O(n log n·L)，字符串与输出占 O(nL)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_179.java
      */
@@ -104,7 +108,7 @@ public class LT0179LargestNumber {
             for (int i = 0; i < num.length; i++) {
                 str[i] = Integer.toString(num[i]);
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 str 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(str, new StringComparator());
             StringBuilder sb = new StringBuilder("");
             for (int i = num.length - 1; i >= 0; i--) {

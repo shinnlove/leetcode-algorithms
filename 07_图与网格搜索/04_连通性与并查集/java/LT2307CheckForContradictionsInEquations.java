@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2307 · 检查方程中的矛盾之处 / Check for Contradictions in Equations · Hard
+ * 配套笔记  ../LT_2307_图与网格搜索_检查方程中的矛盾之处.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["a","b"],["b","c"],["a","c"]],[3,0.5,1.5]] → false
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1904
  * https://leetcode.cn/problems/check-for-contradictions-in-equations/
  * 带权并查集
@@ -40,6 +43,7 @@ public class LT2307CheckForContradictionsInEquations {
                 for (var e : equations) {
                     for (var s : e) {
                         if (!d.containsKey(s)) {
+                            // 样例 1 中，观察本行执行后 d 的变化（节选）  {"a":0} → {"a":0,"b":1} → {"a":0,"b":1,"c":2}。
                             d.put(s, n++);
                         }
                     }

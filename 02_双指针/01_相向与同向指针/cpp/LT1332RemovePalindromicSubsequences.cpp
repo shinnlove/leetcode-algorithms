@@ -1,4 +1,7 @@
 // LeetCode 1332 · 删除回文子序列 / Remove Palindromic Subsequences · Easy
+// 配套笔记  ../LT_1332_双指针_删除回文子序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["ababa"] → 1
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1398
 // https://leetcode.cn/problems/remove-palindromic-subsequences/
 // 脑筋急转弯
@@ -25,7 +28,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return true` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-palindromic-subsequences.cpp
 namespace method2 {

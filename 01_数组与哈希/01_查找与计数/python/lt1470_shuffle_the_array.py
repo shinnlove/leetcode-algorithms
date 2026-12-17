@@ -1,4 +1,7 @@
 # LeetCode 1470 · 重新排列数组 / Shuffle the Array · Easy
+# 配套笔记  ../LT_1470_数组与哈希_重新排列数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,1,3,4,7],3] → [2,3,5,4,1,7]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #475
 # https://leetcode.cn/problems/shuffle-the-array/
 # 模拟、位运算
@@ -49,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return nums` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shuffle-the-array.cpp
 # Time:  O(n)

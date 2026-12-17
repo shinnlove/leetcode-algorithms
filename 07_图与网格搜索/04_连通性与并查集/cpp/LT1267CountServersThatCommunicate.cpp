@@ -1,4 +1,7 @@
 // LeetCode 1267 · 统计参与通信的服务器 / Count Servers that Communicate · Medium
+// 配套笔记  ../LT_1267_图与网格搜索_统计参与通信的服务器.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,1]]] → 0
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #741
 // https://leetcode.cn/problems/count-servers-that-communicate/
 // 计数、Iteration (空间压缩)、枚举所有候选
@@ -49,6 +52,7 @@ public:
         for (int r = 0; r < ROWS; r++) {
             int rowSum = accumulate(grid[r].begin(), grid[r].end(), 0);
             if (rowSum <= 1) continue;
+            // 本轮对 res 的贡献是 rowSum。手推时保留累加前后的两个值，检查是否多算了一次。
             res += rowSum;
             for (int c = 0; c < COLS; c++) {
                 if (grid[r][c] == 1) grid[r][c] = -1; // Mark

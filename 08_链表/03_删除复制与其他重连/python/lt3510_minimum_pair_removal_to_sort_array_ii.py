@@ -1,4 +1,7 @@
 # LeetCode 3510 · 移除最小数对使数组有序 II / Minimum Pair Removal to Sort Array II · Hard
+# 配套笔记  ../LT_3510_链表_移除最小数对使数组有序_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → 2
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #1537
 # https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/
 # 有序集合
@@ -25,6 +28,7 @@ class SolutionV1:
     def minimumPairRemoval(self, nums: list[int]) -> int:
         n = len(nums)
         sl = SortedList()
+        # 1. 样例 1 中的一步  n=4 → idx=[0,1,2,3]。
         idx = SortedList(range(n))
         inv = 0
         for i in range(n - 1):
@@ -33,6 +37,7 @@ class SolutionV1:
                 inv += 1
         ans = 0
         while inv:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             s, i = sl.pop(0)
             pos = idx.index(i)
@@ -65,7 +70,6 @@ Solution = SolutionV1
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 2 · 模拟, doubly 链表, bst
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-pair-removal-to-sort-array-ii.cpp
 # Time:  O(nlogn)

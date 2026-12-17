@@ -1,4 +1,7 @@
 // LeetCode 1009 · 十进制整数的反码 / Complement of Base 10 Integer · Easy
+// 配套笔记  ../LT_1009_位运算_十进制整数的反码.md
+// 手算样例 1（参数列表 → 参考结果）  [5] → 2
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #687
 // https://leetcode.cn/problems/complement-of-base-10-integer/
 // 位运算
@@ -28,7 +31,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return mask - N` 给出了这一版最终取值的位置。
 // 时间 O(logn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/complement-of-base-10-integer.cpp
 namespace method2 {
@@ -39,6 +41,7 @@ class Solution {
 public:
     int bitwiseComplement(int N) {
         int mask = 1;
+        // 边界自测  令 N 恰好等于 mask，不会进入循环体。若改变比较符号，最小反例是什么？
         while (N > mask) {
             mask = mask * 2 + 1;
         }

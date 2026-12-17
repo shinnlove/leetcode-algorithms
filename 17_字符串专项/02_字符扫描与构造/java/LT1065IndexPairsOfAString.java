@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1065 · 字符串的索引对 / Index Pairs of a String · Easy
+ * 配套笔记  ../LT_1065_字符串专项_字符串的索引对.md
+ * 手算样例 1（参数列表 → 参考结果）  ["thestoryofleetcodeandme",["story","fleet","leetcode"]] → [[3,7],[9,13],[10,17]]
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1949
  * https://leetcode.cn/problems/index-pairs-of-a-string/
  * 暴力枚举、前缀树、哈希集合
@@ -108,7 +111,6 @@ public class LT1065IndexPairsOfAString {
 
     /**
      * 解法 3 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间: O(m * k + n ^ 3) 空间: O(m * k)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/index-pairs-of-a-string.md
      */

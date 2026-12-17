@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 726 · 原子的数量 / Number of Atoms · Hard
+ * 配套笔记  ../LT_0726_栈与队列_原子的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  ["H2O"] → "H2O"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1119
  * https://leetcode.cn/problems/number-of-atoms/
  * 题解实现
@@ -47,9 +50,11 @@ public class LT0726NumberOfAtoms {
                         int end = i--;
                         while (i >= 0 && c[i] >= 'a' && c[i] <= 'z') i--;
                         String key = new String(c, i, end - i + 1);
+                        // 1. 查 map 时，键 key 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         map.put(key, map.getOrDefault(key, 0) + Math.max(freq, 1) * multiplier);
                         freq = 0;
                     } else if (c[i] >= 'A' && c[i] <= 'Z') {
+                        // 2. 样例 1 中，观察本行执行后 key 的变化（节选）  "O" → "H"。
                         String key = new String(c, i, 1);
                         map.put(key, map.getOrDefault(key, 0) + Math.max(freq, 1) * multiplier);
                         freq = 0;
@@ -69,7 +74,6 @@ public class LT0726NumberOfAtoms {
                     }
                 }
                 List<String> keys = new ArrayList<>(map.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(keys);
                 StringBuilder sb = new StringBuilder();
                 for (String key : keys) {
@@ -85,7 +89,6 @@ public class LT0726NumberOfAtoms {
 
     /**
      * 解法 2 · 排序、哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return numString.isEmpty() ? 1 : Integer.parseInt(numString)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/726.%20Number%20of%20Atoms
      */
@@ -106,6 +109,7 @@ public class LT0726NumberOfAtoms {
           private Map<String, Integer> parse(String s) {
             Map<String, Integer> count = new TreeMap<>();
 
+            // 1. 边界自测  令 i 恰好等于 s.length()，不会进入循环体。若改变比较符号，最小反例是什么？
             while (i < s.length())
               if (s.charAt(i) == '(') {
                 ++i; // Skip '('
@@ -125,6 +129,7 @@ public class LT0726NumberOfAtoms {
               } else {
                 final String elem = getElem(s);
                 final int num = getNum(s);
+                // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  {"H":2} → {"H":2,"O":1}。
                 count.merge(elem, num, Integer::sum);
               }
 
@@ -151,7 +156,6 @@ public class LT0726NumberOfAtoms {
 
     /**
      * 解法 3 · 单调栈、哈希表、排序
-     * 代码使用递归调用。与首解相比，省去字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0726_number_of_atoms/Solution.java
      */
@@ -171,6 +175,7 @@ public class LT0726NumberOfAtoms {
                 Stack<Integer> mlrStack = new Stack<>();
                 Map<String, Integer> count = new HashMap<>();
                 int i = formula.length() - 1;
+                // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while (i >= 0) {
                     char c = formula.charAt(i);
                     if (c == '(') {
@@ -188,6 +193,7 @@ public class LT0726NumberOfAtoms {
                     if (mlr == 0) {
                         ++mlr;
                     }
+                    // 2. 样例 1 中，观察本行执行后 mlrStack 的变化（节选）  [1] → [2]。
                     mlrStack.push(mlr);
                     product *= mlr;
                     if (c == ')') {
@@ -201,12 +207,12 @@ public class LT0726NumberOfAtoms {
                     }
                     atom.insert(0, c);
                     String name = atom.toString();
+                    // 3. 查 count 时，键 name 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(name, count.getOrDefault(name, 0) + product);
                     product /= mlrStack.pop();
                     i--;
                 }
                 List<String> atomList = new ArrayList<>(count.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 atomList.sort(Comparator.naturalOrder());
                 StringBuilder res = new StringBuilder();
                 for (String atom : atomList) {

@@ -1,4 +1,7 @@
 # LeetCode 39 · 组合总和 / Combination Sum · Medium
+# 配套笔记  ../LT_0039_回溯_组合总和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,6,7],7] → [[2,2,3],[7]]
+# 自测  候选数可以重复选择，排列顺序却不产生新答案。固定选择次序可以避免 [2,3] 和 [3,2] 重复。
 # 10_回溯 / 01_排列组合与子集 · 全局 #48
 # https://leetcode.cn/problems/combination-sum/
 # 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）
@@ -24,16 +27,19 @@ class SolutionV1:
     def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
         def dfs(i: int, s: int):
             if s == 0:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if s < candidates[i]:
                 return
             for j in range(i, len(candidates)):
+                # 2. 样例 1 中的一步  candidates[0]=2, j=0, t=[] → t=[2]。
                 t.append(candidates[j])
                 dfs(j, s - candidates[j])
+                # 3. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 t.pop()
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 4. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         candidates.sort()
         t = []
         ans = []
@@ -48,6 +54,7 @@ class SolutionV2:
     def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
         def dfs(i: int, s: int):
             if s == 0:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if i >= len(candidates) or s < candidates[i]:
@@ -55,9 +62,10 @@ class SolutionV2:
             dfs(i + 1, s)
             t.append(candidates[i])
             dfs(i, s - candidates[i])
+            # 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop()
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         candidates.sort()
         t = []
         ans = []
@@ -78,6 +86,7 @@ class SolutionV3:
 
         def dfs(i, cur, total):
             if total == target:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 res.append(cur.copy())
                 return
             if i >= len(nums) or total > target:
@@ -85,6 +94,7 @@ class SolutionV3:
 
             cur.append(nums[i])
             dfs(i, cur, total + nums[i])
+            # 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             cur.pop()
             dfs(i + 1, cur, total)
 

@@ -1,4 +1,7 @@
 # LeetCode 2294 · 划分数组使最大差为 K / Partition Array Such That Maximum Difference Is K · Medium
+# 配套笔记  ../LT_2294_贪心_划分数组使最大差为_K.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,6,1,2,5],2] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1295
 # https://leetcode.cn/problems/partition-array-such-that-maximum-difference-is-k/
 # 贪心 + 排序
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2294.Partition%20Array%20Such%20That%20Maximum%20Difference%20Is%20K/README.md
 class SolutionV1:
     def partitionArray(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         nums.sort()
         ans, a = 1, nums[0]
         for b in nums:
             if b - a > k:
                 a = b
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 

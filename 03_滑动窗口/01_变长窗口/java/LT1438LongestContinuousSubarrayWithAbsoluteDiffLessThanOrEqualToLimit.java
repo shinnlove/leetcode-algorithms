@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1438 · 绝对差不超过限制的最长连续子数组 / Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit · Medium
+ * 配套笔记  ../LT_1438_滑动窗口_绝对差不超过限制的最长连续子数组.md
+ * 双单调队列维护窗口最大最小值。
+ * 手算样例 1（参数列表 → 参考结果）  [[8,2,4,7],4] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #496
  * https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
  * 有序集合 + 滑动窗口、二分查找 + 滑动窗口、滑动窗口 + 双向队列
@@ -44,12 +48,15 @@ public class LT1438LongestContinuousSubarrayWithAbsoluteDiffLessThanOrEqualToLim
                 TreeMap<Integer, Integer> tm = new TreeMap<>();
                 int ans = 0;
                 for (int i = 0, j = 0; i < nums.length; ++i) {
+                    // 1. tm 用 nums[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     tm.merge(nums[i], 1, Integer::sum);
                     for (; tm.lastKey() - tm.firstKey() > limit; ++j) {
                         if (tm.merge(nums[j], -1, Integer::sum) == 0) {
+                            // 2. 样例 1 中，观察本行执行后 tm 的变化（节选）  {2:1} → {4:1,7:1}。
                             tm.remove(nums[j]);
                         }
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j + 1);
                 }
                 return ans;
@@ -73,6 +80,7 @@ public class LT1438LongestContinuousSubarrayWithAbsoluteDiffLessThanOrEqualToLim
                 this.nums = nums;
                 this.limit = limit;
                 int l = 1, r = nums.length;
+                // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while (l < r) {
                     int mid = (l + r + 1) >> 1;
                     if (check(mid)) {
@@ -100,6 +108,7 @@ public class LT1438LongestContinuousSubarrayWithAbsoluteDiffLessThanOrEqualToLim
                     while (!maxQ.isEmpty() && nums[maxQ.peekLast()] <= nums[i]) {
                         maxQ.pollLast();
                     }
+                    // 2. 样例 1 中，观察本行执行后 minQ 的变化（节选）  [0] → [1] → [1,2] → [1,2,3]。
                     minQ.offer(i);
                     maxQ.offer(i);
                     if (i >= k - 1 && nums[maxQ.peekFirst()] - nums[minQ.peekFirst()] <= limit) {
@@ -126,6 +135,7 @@ public class LT1438LongestContinuousSubarrayWithAbsoluteDiffLessThanOrEqualToLim
                 int n = nums.length;
                 int l = 0;
                 for (int r = 0; r < n; ++r) {
+                    // 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (!maxQ.isEmpty() && nums[maxQ.peekLast()] < nums[r]) {
                         maxQ.pollLast();
                     }

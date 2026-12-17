@@ -1,4 +1,7 @@
 // LeetCode 2268 · 最少按键次数 / Minimum Number of Keypresses · Medium
+// 配套笔记  ../LT_2268_贪心_最少按键次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["apple"] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1719
 // https://leetcode.cn/problems/minimum-number-of-keypresses/
 // 计数 + 贪心
@@ -16,9 +19,9 @@ public:
     int minimumKeypresses(string s) {
         int cnt[26]{};
         for (char& c : s) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(cnt), end(cnt), greater<int>());
         int ans = 0, k = 1;
         for (int i = 1; i <= 26; ++i) {

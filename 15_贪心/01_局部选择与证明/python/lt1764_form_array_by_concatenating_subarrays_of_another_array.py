@@ -1,4 +1,7 @@
 # LeetCode 1764 · 通过连接另一个数组的子数组得到一个数组 / Form Array by Concatenating Subarrays of Another Array · Medium
+# 配套笔记  ../LT_1764_贪心_通过连接另一个数组的子数组得到一个数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,-1,-1],[3,-2,0]],[1,-1,0,1,-1,-1,3,-2,0]] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1667
 # https://leetcode.cn/problems/form-array-by-concatenating-subarrays-of-another-array/
 # 贪心枚举
@@ -25,6 +28,7 @@ class SolutionV1:
         n, m = len(groups), len(nums)
         i = j = 0
         while i < n and j < m:
+            # 样例 1 中的一步  groups[0]=[1,-1,-1], i=0 → g=[1,-1,-1]。
             g = groups[i]
             if g == nums[j : j + len(g)]:
                 j += len(g)
@@ -38,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return True` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/form-array-by-concatenating-subarrays-of-another-array.cpp
 # Time:  O(n)

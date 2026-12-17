@@ -1,4 +1,7 @@
 // LeetCode 751 · IP 到 CIDR / IP to CIDR · Medium
+// 配套笔记  ../LT_0751_位运算_IP_到_CIDR.md
+// 手算样例 1（参数列表 → 参考结果）  ["255.0.0.7",10] → ["255.0.0.7/32","255.0.0.8/29","255.0.0.16/32"]
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1875
 // https://leetcode.cn/problems/ip-to-cidr/
 // 前缀和、位运算
@@ -40,6 +43,7 @@ class Solution {
   // Returns the maximum i s.t. 2^i < n.
   int maxLow(int n) {
     for (int i = 0; i < 32; ++i)
+      // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
       if (1 << i + 1 > n)
         return 1 << i;
     throw;
@@ -75,7 +79,6 @@ class Solution {
 }
 
 // 解法 2 · 位运算
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/ip-to-cidr.cpp
 namespace method2 {
@@ -87,6 +90,7 @@ public:
     vector<string> ipToCIDR(string ip, int range) {
         auto start = ipToInt(ip);
         vector<string> result;
+        // 边界自测  令 range 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while (range > 0) {
             auto mask = max(33 - bitLength(start & ~(start - 1)),
                             33 - bitLength(range));

@@ -1,4 +1,7 @@
 // LeetCode 2024 · 考试的最大困扰度 / Maximize the Confusion of an Exam · Medium
+// 配套笔记  ../LT_2024_滑动窗口_考试的最大困扰度.md
+// 手算样例 1（参数列表 → 参考结果）  ["TTFF",2] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #916
 // https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/
 // 滑动窗口、哈希计数
@@ -20,6 +23,7 @@ public:
             int l = 0, cnt = 0;
             for (char& ch : answerKey) {
                 cnt += ch == c;
+                // 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (cnt > k) {
                     cnt -= answerKey[l++] == c;
                 }
@@ -32,7 +36,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(2) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2024.%20Maximize%20the%20Confusion%20of%20an%20Exam
 namespace method2 {
@@ -44,8 +47,10 @@ class Solution {
     vector<int> count(2);
 
     for (int l = 0, r = 0; r < answerKey.length(); ++r) {
+      // 1. maxCount 是滚动维护的历史最大值。新候选 ++count[answerKey[r] == 'T'] 不能改进时保留原值。
       maxCount = max(maxCount, ++count[answerKey[r] == 'T']);
       while (maxCount + k < r - l + 1)
+        // 2. count 以 answerKey[l++] == 'T' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         --count[answerKey[l++] == 'T'];
       ans = max(ans, r - l + 1);
     }

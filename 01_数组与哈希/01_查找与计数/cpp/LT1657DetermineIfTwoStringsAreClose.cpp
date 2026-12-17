@@ -1,4 +1,8 @@
 // LeetCode 1657 · 确定两个字符串是否接近 / Determine if Two Strings Are Close · Medium
+// 配套笔记  ../LT_1657_数组与哈希_确定两个字符串是否接近.md
+// 字符集合必须相同，频数多重集相同。
+// 手算样例 1（参数列表 → 参考结果）  ["abc","bca"] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #449
 // https://leetcode.cn/problems/determine-if-two-strings-are-close/
 // 计数 + 排序
@@ -17,9 +21,11 @@ public:
         int cnt1[26]{};
         int cnt2[26]{};
         for (char& c : word1) {
+            // 1. cnt1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[c - 'a'];
         }
         for (char& c : word2) {
+            // 2. cnt2 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[c - 'a'];
         }
         for (int i = 0; i < 26; ++i) {
@@ -27,7 +33,7 @@ public:
                 return false;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 3. 直接重排 cnt1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(cnt1, cnt1 + 26);
         sort(cnt2, cnt2 + 26);
         return equal(cnt1, cnt1 + 26, cnt2);
@@ -36,7 +42,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/determine-if-two-strings-are-close.cpp
 namespace method2 {
@@ -51,9 +56,11 @@ public:
         }
         vector<int> cnt1(26), cnt2(26);
         for (const auto& c : word1) {
+            // 1. cnt1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[c - 'a'];
         }
         for (const auto& c : word2) {
+            // 2. cnt2 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[c - 'a'];
         }
         unordered_map<int, int> diff;
@@ -64,6 +71,7 @@ public:
             if (!cnt1[i] || !cnt2[i]) {
                 return false;
             }
+            // 3. diff 以 cnt1[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++diff[cnt1[i]];
             --diff[cnt2[i]];
         }
@@ -76,7 +84,6 @@ public:
 }
 
 // 解法 3 · 排序、哈希计数
-// 代码使用散列表。与首解相比，省去字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1657.%20Determine%20if%20Two%20Strings%20Are%20Close
 namespace method3 {
@@ -94,9 +101,11 @@ class Solution {
     vector<int> freqs2;  // Freqs of unique chars in word2
 
     for (const char c : word1)
+      // 1. count1 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count1[c];
 
     for (const char c : word2)
+      // 2. count2 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count2[c];
 
     for (const auto& [c, freq] : count1) {
@@ -109,7 +118,7 @@ class Solution {
       freqs2.push_back(freq);
     }
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 3. 直接重排 s1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(s1);
     ranges::sort(s2);
 

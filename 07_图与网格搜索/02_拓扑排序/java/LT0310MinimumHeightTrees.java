@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 310 · 最小高度树 / Minimum Height Trees · Medium
+ * 配套笔记  ../LT_0310_图与网格搜索_最小高度树.md
+ * 无向树从叶子逐层剥离寻找中心。
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[1,0],[1,2],[1,3]]] → [1]
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #463
  * https://leetcode.cn/problems/minimum-height-trees/
  * 拓扑排序、动态规划 On Trees (Rerooting)、Find Centroids of the Tree (DFS)
@@ -58,6 +62,7 @@ public class LT0310MinimumHeightTrees {
                 Deque<Integer> q = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
                     if (degree[i] == 1) {
+                        // 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,2] → [0,2,3]。
                         q.offer(i);
                     }
                 }
@@ -66,7 +71,6 @@ public class LT0310MinimumHeightTrees {
                     ans.clear();
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int a = q.poll();
                         ans.add(a);
                         for (int b : g[a]) {
@@ -95,6 +99,7 @@ public class LT0310MinimumHeightTrees {
             public List<Integer> findMinHeightTrees(int n, int[][] edges) {
                 adj = new ArrayList<>();
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 adj 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     adj.add(new ArrayList<>());
                 }
                 for (int[] edge : edges) {
@@ -109,6 +114,7 @@ public class LT0310MinimumHeightTrees {
                 int minHgt = n;
                 List<Integer> res = new ArrayList<>();
                 for (int i = 0; i < n; i++) {
+                    // 2. minHgt 是滚动维护的历史最小值。新候选 dp[i][0] 不能改进时保留原值。
                     minHgt = Math.min(minHgt, dp[i][0]);
                 }
                 for (int i = 0; i < n; i++) {
@@ -125,7 +131,6 @@ public class LT0310MinimumHeightTrees {
                     dfs(nei, node);
                     int curHgt = 1 + dp[nei][0];
                     if (curHgt > dp[node][0]) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[node][1] = dp[node][0];
                         dp[node][0] = curHgt;
                     } else if (curHgt > dp[node][1]) {
@@ -153,6 +158,7 @@ public class LT0310MinimumHeightTrees {
 
     /**
      * 解法 3 · Find Centroids of the Tree (DFS)
+     * 以 dfs(0, -1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * The minimum height trees are rooted at the centroid(s) of the tree. These centroids lie at the middle of the longest path (diameter) in the tree. If the diameter has odd length, there are two centroids; if even, there's exactly one. We find the diameter using two `bfs`/`dfs` passes: first find the farthest node from any starting point, then find the farthest node from that. The path between these two endpoints is the diamet…
      * 时间: O(V + E) 空间: O(V)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-height-trees.md
@@ -190,6 +196,7 @@ public class LT0310MinimumHeightTrees {
             }
 
             private int[] dfs(int node, int parent) {
+                // 样例 1 中，观察本行执行后 farthestNode 的变化（节选）  0 → 1 → 2 → 3。
                 int farthestNode = node, maxDistance = 0;
                 for (int neighbor : adj[node]) {
                     if (neighbor != parent) {

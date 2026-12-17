@@ -1,4 +1,7 @@
 // LeetCode 2551 · 将珠子放入背包中 / Put Marbles in Bags · Hard
+// 配套笔记  ../LT_2551_堆与TopK_将珠子放入背包中.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,1],2] → 4
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #611
 // https://leetcode.cn/problems/put-marbles-in-bags/
 // 问题转化 + 排序、动态规划 (自顶向下)、堆
@@ -20,11 +23,12 @@ public:
         for (int i = 0; i < n - 1; ++i) {
             arr[i] = weights[i] + weights[i + 1];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         long long ans = 0;
         for (int i = 0; i < k - 1; ++i) {
             ans -= arr[i];
+            // 2. 本轮对 ans 的贡献是 arr[n - 2 - i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += arr[n - 2 - i];
         }
         return ans;
@@ -33,6 +37,7 @@ public:
 }
 
 // 解法 2 · 动态规划 (自顶向下)
+// 以 dfs(0, k - 1, weights, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We need to partition marbles into k bags and find the difference between maximum and minimum possible scores. Each bag's cost is the sum of its first and last marble weights. Using memoization, we can explore all possible partition points. At each position, we decide whether to make a cut (starting a new bag) or continue the current bag, tracking both max and min scores simultaneously.
 // 时间: O(n * k) 空间: O(n * k)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/put-marbles-in-bags.md
@@ -80,6 +85,7 @@ public:
     long long putMarbles(vector<int>& weights, int k) {
         if (k == 1) return 0LL;
 
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> minHeap;
         priority_queue<int> maxHeap;
 
@@ -87,7 +93,6 @@ public:
             int split = weights[i] + weights[i + 1];
 
             if ((int)minHeap.size() < k - 1) minHeap.push(split);
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             else if (split > minHeap.top()) {
                 minHeap.pop();
                 minHeap.push(split);

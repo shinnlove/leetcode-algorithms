@@ -19,6 +19,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 218 · 天际线问题 / The Skyline Problem · Hard
+ * 配套笔记  ../LT_0218_高级查询数据结构_天际线问题.md
+ * 扫描横坐标事件，维护当前活动建筑最高高度。
+ * 手算样例 2（参数列表 → 参考结果）  [[[0,2,3],[2,5,3]]] → [[0,3],[5,0]]
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #446
  * https://leetcode.cn/problems/the-skyline-problem/
  * Merge 排序
@@ -31,7 +35,6 @@ public class LT0218TheSkylineProblem {
 
     /**
      * 解法 1 · Merge 排序
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/218.%20The%20Skyline%20Problem
      */
@@ -46,6 +49,7 @@ public class LT0218TheSkylineProblem {
               final int right = buildings[0][1];
               final int height = buildings[0][2];
               List<List<Integer>> ans = new ArrayList<>();
+              // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[2,10]] → [[3,15]] → [[5,12]] → [[15,10]]。
               ans.add(new ArrayList<>(List.of(left, height)));
               ans.add(new ArrayList<>(List.of(right, 0)));
               return ans;
@@ -73,6 +77,7 @@ public class LT0218TheSkylineProblem {
                 addPoint(ans, right.get(j).get(0), Math.max(right.get(j++).get(1), leftY));
               }
 
+            // 2. 边界自测  令 i 恰好等于 left.size()，不会进入循环体。若改变比较符号，最小反例是什么？
             while (i < left.size())
               addPoint(ans, left.get(i).get(0), left.get(i++).get(1));
 
@@ -97,7 +102,6 @@ public class LT0218TheSkylineProblem {
 
     /**
      * 解法 2 · 哈希表、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0201_0300/s0218_the_skyline_problem/Solution.java
      */
@@ -110,13 +114,13 @@ public class LT0218TheSkylineProblem {
                     lines.add(new int[] {building[0], building[2]});
                     lines.add(new int[] {building[1], -building[2]});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 lines.sort((a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 TreeMap<Integer, Integer> map = new TreeMap<>();
                 map.put(0, 1);
                 int prev = 0;
                 for (int[] line : lines) {
                     if (line[1] > 0) {
+                        // 1. 查 map 时，键 line[1] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         map.put(line[1], map.getOrDefault(line[1], 0) + 1);
                     } else {
                         int f = map.get(-line[1]);
@@ -126,6 +130,7 @@ public class LT0218TheSkylineProblem {
                             map.put(-line[1], f - 1);
                         }
                     }
+                    // 2. 样例 1 中，观察本行执行后 curr 的变化（节选）  10 → 15 → 15 → 12。
                     int curr = map.lastKey();
                     if (curr != prev) {
                         list.add(Arrays.asList(line[0], curr));
@@ -139,7 +144,6 @@ public class LT0218TheSkylineProblem {
 
     /**
      * 解法 3 · 优先队列、排序、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/09-Priority-Queue%28Heap%29/3-Advance/0218-the-skyline-problem/src/Solution.java
      */
@@ -156,7 +160,6 @@ public class LT0218TheSkylineProblem {
                 }
 
                 // 第 2 步：按照横坐标排序，横坐标相同的时候，高度高的在前面
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 buildingPoints.sort((a, b) -> {
                     if (a[0] != b[0]) {
                         return a[0] - b[0];
@@ -183,6 +186,7 @@ public class LT0218TheSkylineProblem {
                         maxHeap.remove(buildingPoint[1]);
                     }
 
+                    // 样例 1 中，观察本行执行后 curHeight 的变化（节选）  10 → 15 → 15 → 12。
                     int curHeight = maxHeap.peek();
                     // 有高度差，才有关键点出现
                     if (curHeight != lastHeight) {

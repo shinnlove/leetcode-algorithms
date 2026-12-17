@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2870 · 使数组为空的最少操作次数 / Minimum Number of Operations to Make Array Empty · Medium
+ * 配套笔记  ../LT_2870_数组与哈希_使数组为空的最少操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,3,2,2,4,2,3,4]] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1173
  * https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-empty/
  * 哈希表 + 贪心、递归、动态规划 (自顶向下)
@@ -44,6 +47,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
                     // count.put(num, count.getOrDefault(num, 0) + 1);
+                    // 1. 样例 1 中，观察本行执行后 count 的变化（节选）  {2:1} → {2:1,3:1} → {2:1,3:2} → {2:2,3:2}。
                     count.merge(num, 1, Integer::sum);
                 }
                 int ans = 0;
@@ -55,9 +59,11 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                     int d = c / 3;
                     switch (r) {
                         case (0) -> {
+                            // 2. 本轮对 ans 的贡献是 d。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += d;
                         }
                         default -> {
+                            // 3. 本轮对 ans 的贡献是 d + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += d + 1;
                         }
                     }
@@ -78,6 +84,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
             public int minOperations(int[] nums) {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
+                    // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
 
@@ -87,6 +94,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                     if (op == Integer.MAX_VALUE) {
                         return -1;
                     }
+                    // 2. 本轮对 res 的贡献是 op。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += op;
                 }
 
@@ -101,6 +109,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                     return 0;
                 }
 
+                // 3. 样例 1 中，观察本行执行后 ops 的变化（节选）  0 → 2147483647 → 1 → 2147483647。
                 int ops = Math.min(dfs(cur - 2), dfs(cur - 3));
                 return ops == Integer.MAX_VALUE ? ops : 1 + ops;
             }
@@ -120,6 +129,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
             public int minOperations(int[] nums) {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
+                    // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
 
@@ -130,6 +140,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                     if (op == Integer.MAX_VALUE) {
                         return -1;
                     }
+                    // 2. 本轮对 res 的贡献是 op。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += op;
                 }
 
@@ -147,6 +158,7 @@ public class LT2870MinimumNumberOfOperationsToMakeArrayEmpty {
                     return cache.get(cur);
                 }
 
+                // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  2147483647 → 1。
                 int res = Math.min(dfs(cur - 2), dfs(cur - 3));
                 cache.put(cur, res == Integer.MAX_VALUE ? res : res + 1);
                 return cache.get(cur);

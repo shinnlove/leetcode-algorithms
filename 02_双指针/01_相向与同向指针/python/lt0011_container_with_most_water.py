@@ -1,4 +1,7 @@
 # LeetCode 11 · 盛最多水的容器 / Container With Most Water · Medium
+# 配套笔记  ../LT_0011_双指针_盛最多水的容器.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,8,6,2,5,4,8,3,7]] → 49
+# 自测  固定较短边时，向内移动较长边只能减小宽度，水高也不可能超过原来的短边。
 # 02_双指针 / 01_相向与同向指针 · 全局 #18
 # https://leetcode.cn/problems/container-with-most-water/
 # 双指针、枚举所有候选、按高度降序激活两端
@@ -27,8 +30,10 @@ class SolutionV1:
         l, r = 0, len(height) - 1
         ans = 0
         while l < r:
+            # 1. 间距是下标差，不含额外的一格。可盛水高度只能取两端较低值。
             t = min(height[l], height[r]) * (r - l)
             ans = max(ans, t)
+            # 2. 淘汰短边，因为固定它并将另一端内移只会缩小宽度，水高还受它限制。
             if height[l] < height[r]:
                 l += 1
             else:
@@ -43,6 +48,7 @@ class SolutionV2:
     def maxArea(self, heights: List[int]) -> int:
         res = 0
         for i in range(len(heights)):
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(heights)):
                 res = max(res, min(heights[i], heights[j]) * (j - i))
         return res
@@ -53,12 +59,12 @@ class SolutionV2:
 # 本版依据题面条件独立编写
 class SolutionV3:
     def maxArea(self, height):
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         order = sorted(range(len(height)), key=height.__getitem__, reverse=True)
         lo = hi = order[0]
         best = 0
         for i in order:
             lo, hi = min(lo, i), max(hi, i)
+            # best 是滚动维护的历史最大值。新候选 height[i] * (hi - lo) 不能改进时保留原值。
             best = max(best, height[i] * (hi - lo))
         return best
 

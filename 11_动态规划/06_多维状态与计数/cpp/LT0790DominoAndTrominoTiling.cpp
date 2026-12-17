@@ -1,4 +1,8 @@
 // LeetCode 790 · 多米诺和托米诺平铺 / Domino and Tromino Tiling · Medium
+// 配套笔记  ../LT_0790_动态规划_多米诺和托米诺平铺.md
+// 铺砖需表示完整覆盖和缺角状态。
+// 手算样例 1（参数列表 → 参考结果）  [3] → 5
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #190
 // https://leetcode.cn/problems/domino-and-tromino-tiling/
 // 动态规划
@@ -15,6 +19,7 @@ class Solution {
 public:
     int numTilings(int n) {
         const int mod = 1e9 + 7;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         long long f[4] = {1, 0, 0, 0};
         for (int i = 1; i <= n; ++i) {
             long long g[4];
@@ -24,6 +29,7 @@ public:
             g[3] = f[0];
             memcpy(f, g, sizeof(g));
         }
+        // 2. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0];
     }
 };

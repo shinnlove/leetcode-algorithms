@@ -1,4 +1,8 @@
 # LeetCode 1462 · 课程表 IV / Course Schedule IV · Medium
+# 配套笔记  ../LT_1462_图与网格搜索_课程表_IV.md
+# 查询间接依赖，需要传递可达关系。
+# 手算样例 1（参数列表 → 参考结果）  [2,[[1,0]],[[0,1],[1,0]]] → [false,true]
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #464
 # https://leetcode.cn/problems/course-schedule-iv/
 # Floyd 算法、拓扑排序、深度优先搜索 (哈希集合)
@@ -25,6 +29,7 @@ class SolutionV1:
     def checkIfPrerequisite(
         self, n: int, prerequisites: list[list[int]], queries: list[list[int]]
     ) -> list[bool]:
+        # 样例 1 中的一步  n=2 → f=[[False,False],[False,False]]。
         f = [[False] * n for _ in range(n)]
         for a, b in prerequisites:
             f[a][b] = True
@@ -51,18 +56,19 @@ class SolutionV2:
             indeg[b] += 1
         q = deque(i for i, x in enumerate(indeg) if x == 0)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             for j in g[i]:
                 f[i][j] = True
                 for h in range(n):
                     f[h][j] = f[h][j] or f[h][i]
+                # 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     q.append(j)
         return [f[a][b] for a, b in queries]
 
 # 解法 3 · 深度优先搜索 (哈希集合)
+# 以 dfs(crs) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Instead of running DFS for every query, we can precompute all prerequisites for each course. For each course, we use DFS to find all courses that are prerequisites (directly or indirectly) and store them in a set. Then answering any query becomes a simple set lookup.
 # 时间: O(V * (V + E) + m) 空间: O(V ^ 2 + E + m)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/course-schedule-iv.md

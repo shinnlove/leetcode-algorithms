@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3572 · 选择不同 X 值三元组使 Y 值之和最大 / Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values · Medium
+ * 配套笔记  ../LT_3572_数组与哈希_选择不同_X_值三元组使_Y_值之和最大.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3,2],[5,3,4,6,2]] → 14
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1607
  * https://leetcode.cn/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/
  * 排序 + 贪心 + 哈希表、哈希表 + Min-堆、哈希计数
@@ -47,13 +50,13 @@ public class LT3572MaximizeYsumByPickingATripletOfDistinctXvalues {
                 for (int i = 0; i < n; i++) {
                     arr[i] = new int[] {x[i], y[i]};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> b[1] - a[1]);
                 int ans = 0;
                 Set<Integer> vis = new HashSet<>();
                 for (int i = 0; i < n; ++i) {
                     int a = arr[i][0], b = arr[i][1];
                     if (vis.add(a)) {
+                        // 本轮对 ans 的贡献是 b。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += b;
                         if (vis.size() == 3) {
                             return ans;
@@ -76,13 +79,14 @@ public class LT3572MaximizeYsumByPickingATripletOfDistinctXvalues {
             public int maxSumDistinctTriplet(int[] x, int[] y) {
                 Map<Integer,Integer> mp = new HashMap<>();
                 for (int i = 0; i < x.length; i++) {
+                    // 1. 查 mp 时，键 x[i] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     mp.put(x[i], Math.max(mp.getOrDefault(x[i], 0), y[i]));
                 }
                 PriorityQueue<Integer> pq = new PriorityQueue<>();
                 for (int val : mp.values()) {
+                    // 2. 样例 1 中，观察本行执行后 pq 的变化（节选）  [5] → [3,5] → [3,5,6]。
                     pq.offer(val);
                     if (pq.size() > 3) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         pq.poll();
                     }
                 }
@@ -92,7 +96,7 @@ public class LT3572MaximizeYsumByPickingATripletOfDistinctXvalues {
                 }
                 int sum = 0;
                 while (!pq.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
+                    // 3. 本轮对 sum 的贡献是 pq.poll()。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += pq.poll();
                 }
                 return sum;
@@ -111,13 +115,13 @@ public class LT3572MaximizeYsumByPickingATripletOfDistinctXvalues {
             public int maxSumDistinctTriplet(int[] x, int[] y) {
                 Map<Integer, Integer> mx = new HashMap<>();
                 for (int i = 0; i < x.length; i++) {
+                    // 样例 1 中，观察本行执行后 mx 的变化（节选）  {1:5} → {1:5,2:3} → {1:5,2:3} → {1:5,2:3,3:6}。
                     mx.merge(x[i], y[i], Math::max);
                 }
                 if (mx.size() < 3) {
                     return -1;
                 }
                 List<Integer> a = new ArrayList<>(mx.values());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 a.sort((p, q) -> q - p);
                 return a.get(0) + a.get(1) + a.get(2);
             }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3733 · 完成所有送货任务的最少时间 / Minimum Time to Complete All Deliveries · Medium
+ * 配套笔记  ../LT_3733_二分查找_完成所有送货任务的最少时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1],[2,3]] → 5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1360
  * https://leetcode.cn/problems/minimum-time-to-complete-all-deliveries/
  * 二分最短时间与最小公倍数
@@ -34,8 +37,10 @@ public class LT3733MinimumTimeToCompleteAllDeliveries {
             private long gcd(long a,long b) { while(b!=0){long v=a%b;a=b;b=v;} return a; }
             public long minimumTime(int[] d,int[] r){
                 long common=(long) r[0]/gcd(r[0],r[1])*r[1],lo=0,hi=2L*((long)d[0]+d[1]);
+                // 1. 当 lo 和 hi 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while(lo<hi){
                     long t=lo+(hi-lo)/2;
+                    // 2. 样例 1 中，观察本行执行后 enough 的变化（节选）  false → true → true。
                     boolean enough=t-t/r[0]>=d[0] && t-t/r[1]>=d[1] && t-t/common>=(long)d[0]+d[1];
                     if(enough) hi=t; else lo=t+1;
                 }
@@ -47,13 +52,13 @@ public class LT3733MinimumTimeToCompleteAllDeliveries {
 
     /**
      * 解法 2 · 二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3701_3800/s3733_minimum_time_to_complete_all_deliveries/Solution.java
      */
     public static class Method2 {
         public static class Solution {
             private boolean isPossible(long k, long n1, long n2, int p1, int p2, long lVal) {
+                // 1. 样例 1 中，观察本行执行后 kP1 的变化（节选）  4 → 2 → 2。
                 long kP1 = k / p1;
                 long kP2 = k / p2;
                 long kL = k / lVal;
@@ -87,11 +92,13 @@ public class LT3733MinimumTimeToCompleteAllDeliveries {
                 long hi = (n1 + n2) * Math.max(p1, p2);
                 long res = hi;
                 while (lo <= hi) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = lo + (hi - lo) / 2;
                     if (isPossible(mid, n1, n2, p1, p2, l)) {
                         res = mid;
                         hi = mid - 1;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         lo = mid + 1;
                     }
                 }

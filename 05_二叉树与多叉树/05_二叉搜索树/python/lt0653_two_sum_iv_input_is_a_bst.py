@@ -1,4 +1,8 @@
 # LeetCode 653 · 两数之和 IV - 输入二叉搜索树 / Two Sum IV - Input is a BST · Easy
+# 配套笔记  ../LT_0653_二叉树与多叉树_两数之和_IV_-_输入二叉搜索树.md
+# BST 中序有序后复用两数之和。
+# 手算样例 1（参数列表 → 参考结果）  [[5,3,6,2,4,null,7],9] → true
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #413
 # https://leetcode.cn/problems/two-sum-iv-input-is-a-bst/
 # 哈希表 + DFS、哈希表 + BFS、哈希表 + 显式栈
@@ -29,11 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findTarget(self, root: Optional[TreeNode], k: int) -> bool:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return False
             if k - root.val in vis:
                 return True
             vis.add(root.val)
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.left) or dfs(root.right)
 
         vis = set()
@@ -54,8 +60,8 @@ class SolutionV2:
         q = deque([root])
         vis = set()
         while q:
+            # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if k - node.val in vis:
                     return True

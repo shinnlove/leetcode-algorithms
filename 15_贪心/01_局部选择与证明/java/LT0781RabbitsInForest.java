@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 781 · 森林中的兔子 / Rabbits in Forest · Medium
+ * 配套笔记  ../LT_0781_贪心_森林中的兔子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → 5
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #734
  * https://leetcode.cn/problems/rabbits-in-forest/
  * 贪心 + 哈希表
@@ -35,10 +38,12 @@ public class LT0781RabbitsInForest {
                 // 回答 x 表示该颜色共有 x+1 只。不同回答不能同色；相同回答可以分到若干组，每组最多 x+1 只。 要人数最少，同答 x 的 v 只兔子应尽量填满大小为 x+1 的组，组数为 \lceil v/(x+1)\rceil。 计数后对每种 x 累加组数乘组大小。
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : answers) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 int ans = 0;
                 for (Map.Entry<Integer,Integer> e : cnt.entrySet()) {
+                    // 2. 样例 1 中，观察本行执行后 group 的变化（节选）  2 → 3。
                     int group = e.getKey() + 1;
                     ans += (e.getValue() + group - 1) / group * group;
                 }
@@ -50,7 +55,6 @@ public class LT0781RabbitsInForest {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1000) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/781.%20Rabbits%20in%20Forest
      */
@@ -62,6 +66,7 @@ public class LT0781RabbitsInForest {
 
             for (final int answer : answers) {
               if (count[answer] % (answer + 1) == 0)
+                // 本轮对 ans 的贡献是 answer + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += answer + 1;
               ++count[answer];
             }

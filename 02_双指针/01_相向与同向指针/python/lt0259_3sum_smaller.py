@@ -1,4 +1,7 @@
 # LeetCode 259 · 较小的三数之和 / 3Sum Smaller · Medium
+# 配套笔记  ../LT_0259_双指针_较小的三数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[-2,0,1,3],2] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1176
 # https://leetcode.cn/problems/3sum-smaller/
 # 排序 + 双指针 + 枚举
@@ -22,14 +25,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0259.3Sum%20Smaller/README.md
 class SolutionV1:
     def threeSumSmaller(self, nums: list[int], target: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans, n = 0, len(nums)
         for i in range(n - 2):
             j, k = i + 1, n - 1
             while j < k:
+                # 2. 样例 1 中的一步  nums[0]=-2, i=0, nums[1]=0 → x=1。
                 x = nums[i] + nums[j] + nums[k]
                 if x < target:
+                    # 3. 本轮对 ans 的贡献是 k - j。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += k - j
                     j += 1
                 else:

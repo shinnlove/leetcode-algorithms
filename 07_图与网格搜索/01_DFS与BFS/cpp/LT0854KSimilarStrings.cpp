@@ -1,4 +1,7 @@
 // LeetCode 854 · 相似度为 K 的字符串 / K-Similar Strings · Hard
+// 配套笔记  ../LT_0854_图与网格搜索_相似度为_K_的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["ab","ba"] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1403
 // https://leetcode.cn/problems/k-similar-strings/
 // BFS、A\* 算法（进阶）
@@ -18,8 +21,8 @@ public:
         unordered_set<string> vis{{s1}};
         int ans = 0;
         while (1) {
+            // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int i = q.size(); i; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto s = q.front();
                 q.pop();
                 if (s == s2) {
@@ -40,6 +43,7 @@ public:
         int i = 0, n = s.size();
         for (; s[i] == s2[i]; ++i) {}
         vector<string> res;
+        // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
         for (int j = i + 1; j < n; ++j) {
             if (s[j] == s2[i] && s[j] != s2[j]) {
                 swap(s[i], s[j]);
@@ -62,12 +66,12 @@ using pis = pair<int, string>;
 class Solution {
 public:
     int kSimilarity(string s1, string s2) {
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pis, vector<pis>, greater<pis>> q;
         q.push({f(s1, s2), s1});
         unordered_map<string, int> dist;
         dist[s1] = 0;
         while (1) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [_, s] = q.top();
             q.pop();
             if (s == s2) {
@@ -94,6 +98,7 @@ public:
         int i = 0, n = s.size();
         for (; s[i] == s2[i]; ++i) {}
         vector<string> res;
+        // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
         for (int j = i + 1; j < n; ++j) {
             if (s[j] == s2[i] && s[j] != s2[j]) {
                 swap(s[i], s[j]);

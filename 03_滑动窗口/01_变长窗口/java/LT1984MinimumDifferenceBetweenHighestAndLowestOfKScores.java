@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1984 · 学生分数的最小差值 / Minimum Difference Between Highest and Lowest of K Scores · Easy
+ * 配套笔记  ../LT_1984_滑动窗口_学生分数的最小差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[90],1] → 0
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1045
  * https://leetcode.cn/problems/minimum-difference-between-highest-and-lowest-of-k-scores/
  * 排序 + 滑动窗口
@@ -32,10 +35,11 @@ public class LT1984MinimumDifferenceBetweenHighestAndLowestOfKScores {
     public static class Method1 {
         public static class Solution {
             public int minimumDifference(int[] nums, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int ans = 100000;
                 for (int i = 0; i < nums.length - k + 1; ++i) {
+                    // 2. ans 是滚动维护的历史最小值。新候选 nums[i + k - 1] - nums[i] 不能改进时保留原值。
                     ans = Math.min(ans, nums[i + k - 1] - nums[i]);
                 }
                 return ans;

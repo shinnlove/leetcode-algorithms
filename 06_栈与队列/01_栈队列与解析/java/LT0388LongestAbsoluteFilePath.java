@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 388 · 文件的最长绝对路径 / Longest Absolute File Path · Medium
+ * 配套笔记  ../LT_0388_栈与队列_文件的最长绝对路径.md
+ * 手算样例 1（参数列表 → 参考结果）  ["dir＼n＼tsubdir1＼n＼tsubdir2＼n＼t＼tfile.ext"] → 20
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #639
  * https://leetcode.cn/problems/longest-absolute-file-path/
  * 题解实现
@@ -46,6 +49,7 @@ public class LT0388LongestAbsoluteFilePath {
                     int cur = 0;
                     boolean isFile = false;
                     for (; i < n && input.charAt(i) != '\n'; i++) {
+                        // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 2 → 3 → 1。
                         cur++;
                         if (input.charAt(i) == '.') {
                             isFile = true;
@@ -68,6 +72,7 @@ public class LT0388LongestAbsoluteFilePath {
                         continue;
                     }
 
+                    // 2. ans 是滚动维护的历史最大值。新候选 cur 不能改进时保留原值。
                     ans = Math.max(ans, cur);
                 }
                 return ans;
@@ -78,7 +83,6 @@ public class LT0388LongestAbsoluteFilePath {
 
     /**
      * 解法 2 · 栈
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return (int) token.chars().filter(c -> c == '\t').count()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/388.%20Longest%20Absolute%20File%20Path
      */
@@ -100,6 +104,7 @@ public class LT0388LongestAbsoluteFilePath {
 
             for (String token : input.split("\n")) {
               final int depth = getDepth(token);
+              // 样例 1 中，观察本行执行后 token 的变化（节选）  "dir" → "subdir1" → "subdir2" → "file.ext"。
               token = token.replace("\t", "");
               while (depth <= stack.peek().depth)
                 stack.pop();
@@ -137,6 +142,7 @@ public class LT0388LongestAbsoluteFilePath {
             boolean isFile = false;
             Character period = '.';
             Character space = ' ';
+            // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (i < input.length()) {
                 currLevel = nextLevel;
                 int currStrLen = 0;
@@ -148,9 +154,11 @@ public class LT0388LongestAbsoluteFilePath {
                         isFile = true;
                     }
                     i++;
+                    // 2. 样例 1 中，观察本行执行后 currStrLen 的变化（节选）  1 → 2 → 3 → 1。
                     currStrLen++;
                 }
                 if (isFile) {
+                    // 3. longestLen 是滚动维护的历史最大值。新候选 currDirLen + currStrLen 不能改进时保留原值。
                     longestLen = Math.max(longestLen, currDirLen + currStrLen);
                 } else {
                     currDirLen += currStrLen + 1;

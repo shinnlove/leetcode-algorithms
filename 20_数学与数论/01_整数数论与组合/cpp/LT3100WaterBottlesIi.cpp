@@ -1,4 +1,7 @@
 // LeetCode 3100 · 换水问题 II / Water Bottles II · Medium
+// 配套笔记  ../LT_3100_数学与数论_换水问题_II.md
+// 手算样例 1（参数列表 → 参考结果）  [13,6] → 15
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1335
 // https://leetcode.cn/problems/water-bottles-ii/
 // 模拟
@@ -15,6 +18,7 @@ class Solution {
 public:
     int maxBottlesDrunk(int numBottles, int numExchange) {
         int ans = numBottles;
+        // 边界自测  令 numBottles 恰好等于 numExchange，仍会进入循环体。若改变比较符号，最小反例是什么？
         while (numBottles >= numExchange) {
             numBottles -= numExchange;
             ++numExchange;

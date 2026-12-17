@@ -1,4 +1,7 @@
 // LeetCode 3312 · 查询排序后的最大公约数 / Sorted GCD Pair Queries · Hard
+// 配套笔记  ../LT_3312_二分查找_查询排序后的最大公约数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,4],[0,2,2]] → [1,2,2]
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1190
 // https://leetcode.cn/problems/sorted-gcd-pair-queries/
 // 预处理 + 前缀和 + 二分查找
@@ -42,7 +45,6 @@ public:
 }
 
 // 解法 2 · 二分查找、前缀和
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(n · √{max(nums)})，空间 O(max(nums))
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3312.%20Sorted%20GCD%20Pair%20Queries
 namespace method2 {
@@ -91,10 +93,12 @@ class Solution {
   // Returns the `query`-th gcd pair.
   int getNthGcdPair(long query, const vector<long>& prefixCountGcdPair) {
     int l = 1;
+    // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int r = prefixCountGcdPair.size() - 1;
     while (l < r) {
       const int m = (l + r) / 2;
       if (prefixCountGcdPair[m] < query + 1)
+        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
       else
         r = m;
@@ -105,7 +109,6 @@ class Solution {
 }
 
 // 解法 3 · 数论, 频数表, 前缀和, 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(rlogr + qlogr), r = max(nums)，空间 O(r)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sorted-gcd-pair-queries.cpp
 namespace method3 {

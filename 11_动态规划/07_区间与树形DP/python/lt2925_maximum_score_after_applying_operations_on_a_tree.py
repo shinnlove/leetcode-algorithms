@@ -1,4 +1,7 @@
 # LeetCode 2925 · 在树上执行操作以后得到的最大分数 / Maximum Score After Applying Operations on a Tree · Medium
+# 配套笔记  ../LT_2925_动态规划_在树上执行操作以后得到的最大分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[0,3],[2,4],[4,5]],[5,2,5,2,1,1]] → 11
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #1802
 # https://leetcode.cn/problems/maximum-score-after-applying-operations-on-a-tree/
 # 树形 DP、树形 DP + 显式栈
@@ -17,6 +20,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 树形 DP
+# 以 dfs(j, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 树上每条根到叶的路径必须留下至少一个未选节点，其余节点值可计入得分。若直接枚举每个点选或不选，需保证所有路径约束，状态过多。树形 DP 把约束收束到子树：要么不选根，则子树可全选；要么选根，则每个子树内部仍须各自留下一个未选点。 $dfs$ 返回子树总和以及「满足路径约束的最大选取」。叶子只能不选自身才能留下未选点，故第二维为 $0$。非叶取 $max(values[i]+b, a)$，其中 $a$ 为子树全和、 $b$ 为子树均已合法。答案是根的第二维。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2925.Maximum%20Score%20After%20Applying%20Operations%20on%20a%20Tree/README.md
@@ -39,6 +43,7 @@ class SolutionV1:
 
         g = [[] for _ in range(len(values))]
         for a, b in edges:
+            # 样例 1 中的一步  b=1, g[0]=[], a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
         return dfs(0)[1]
@@ -78,6 +83,7 @@ class SolutionV2:
                     sub[i] = (values[i], 0)
                 else:
                     sub[i] = (values[i] + a, max(values[i] + b, a))
+        # 需要交出的状态是 sub[0][1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return sub[0][1]
 
 Solution = SolutionV1
@@ -85,7 +91,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 显式栈深搜, 树 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return sum(values)-iter_dfs()` 给出了这一版最终取值的位置。
+# 推演 dp[u] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-score-after-applying-operations-on-a-tree.cpp
 # Time:  O(n)
@@ -106,7 +112,6 @@ class SolutionV3(object):
                 step, u, p = stk.pop() 
                 if step == 1:
                     if len(adj[u]) == (1 if u else 0):
-                        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[u] = values[u]
                         continue
                     stk.append((2, u, p))
@@ -114,6 +119,7 @@ class SolutionV3(object):
                         if v != p:
                             stk.append((1, v, u))
                 elif step == 2:
+                    # 写入 dp[u] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[u] = min(sum(dp[v] for v in adj[u] if v != p), values[u])  # min(pick u, not pick u)
             return dp[0]
 

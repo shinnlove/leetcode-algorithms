@@ -1,4 +1,8 @@
 # LeetCode 567 · 字符串的排列 / Permutation in String · Medium
+# 配套笔记  ../LT_0567_滑动窗口_字符串的排列.md
+# 从返回全部位置改为只判断存在。
+# 手算样例 1（参数列表 → 参考结果）  ["ab","eidbaooo"] → true
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #287
 # https://leetcode.cn/problems/permutation-in-string/
 # 滑动窗口、Hash Table、枚举所有候选
@@ -23,14 +27,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0567.Permutation%20in%20String/README.md
 class SolutionV1:
     def checkInclusion(self, s1: str, s2: str) -> bool:
+        # 1. 样例 1 中的一步  s1="ab" → cnt={"a":1,"b":1}。
         cnt = Counter(s1)
         need = len(cnt)
         m = len(s1)
         for i, c in enumerate(s2):
+            # 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             if cnt[c] == 0:
                 need -= 1
             if i >= m:
+                # 3. cnt 以 s2[i - m] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[s2[i - m]] += 1
                 if cnt[s2[i - m]] == 1:
                     need += 1
@@ -56,6 +63,7 @@ class SolutionV2:
                 if count1.get(s2[j], 0) < count2[s2[j]]:
                     break
                 if count1.get(s2[j], 0) == count2[s2[j]]:
+                    # 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cur += 1
                 if cur == need:
                     return True
@@ -67,7 +75,6 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/permutation-string.md
 class SolutionV3:
     def checkInclusion(self, s1: str, s2: str) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s1 = sorted(s1)
 
         for i in range(len(s2)):

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 728 · 自除数 / Self Dividing Numbers · Easy
+ * 配套笔记  ../LT_0728_数学与数论_自除数.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,22] → [1,2,3,4,5,6,7,8,9,11,12,15,22]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #951
  * https://leetcode.cn/problems/self-dividing-numbers/
  * 模拟
@@ -35,6 +38,7 @@ public class LT0728SelfDividingNumbers {
                 List<Integer> ans = new ArrayList<>();
                 for (int x = left; x <= right; ++x) {
                     if (check(x)) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                         ans.add(x);
                     }
                 }

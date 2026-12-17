@@ -1,4 +1,7 @@
 # LeetCode 760 · 找出变位映射 / Find Anagram Mappings · Easy
+# 配套笔记  ../LT_0760_数组与哈希_找出变位映射.md
+# 手算样例 1（参数列表 → 参考结果）  [[12,28,46,32,50],[50,12,32,46,28]] → [1,4,3,2,0]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1977
 # https://leetcode.cn/problems/find-anagram-mappings/
 # 哈希表、位运算 + 排序、枚举所有候选
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0760.Find%20Anagram%20Mappings/README.md
 class SolutionV1:
     def anagramMappings(self, nums1: list[int], nums2: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums2=[50,12,32,46,28] → d={50:0,12:1,32:2,46:3,28:4}。
         d = {x: i for i, x in enumerate(nums2)}
         return [d[x] for x in nums1]
 
@@ -41,7 +45,7 @@ class SolutionV2:
             nums2[i] = (nums2[i] << bitsToShift) + i
 
         # Sort both lists so that the original integers end up at the same index.
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums1.sort()
         nums2.sort()
 

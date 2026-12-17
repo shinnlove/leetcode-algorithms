@@ -1,4 +1,7 @@
 # LeetCode 2855 · 使数组成为递增数组的最少右移次数 / Minimum Right Shifts to Sort the Array · Easy
+# 配套笔记  ../LT_2855_数组与哈希_使数组成为递增数组的最少右移次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1964
 # https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/
 # 直接遍历
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2855.Minimum%20Right%20Shifts%20to%20Sort%20the%20Array/README.md
 class SolutionV1:
     def minimumRightShifts(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[3,4,5,1,2] → n=5。
         n = len(nums)
         i = 1
         while i < n and nums[i - 1] < nums[i]:

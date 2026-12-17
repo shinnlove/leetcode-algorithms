@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1591 · 奇怪的打印机 II / Strange Printer II · Hard
+ * 配套笔记  ../LT_1591_图与网格搜索_奇怪的打印机_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1],[1,2,2,1],[1,2,2,1],[1,1,1,1]]] → true
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1984
  * https://leetcode.cn/problems/strange-printer-ii/
  * 哈希集合
@@ -27,7 +30,6 @@ public class LT1591StrangePrinterIi {
 
     /**
      * 解法 1 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(60 · mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1591.%20Strange%20Printer%20II
      */
@@ -51,8 +53,10 @@ public class LT1591StrangePrinterIi {
               for (int i = 0; i < m; ++i)
                 for (int j = 0; j < n; ++j)
                   if (targetGrid[i][j] == color) {
+                    // 1. minI 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
                     minI = Math.min(minI, i);
                     minJ = Math.min(minJ, j);
+                    // 2. maxI 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
                     maxI = Math.max(maxI, i);
                     maxJ = Math.max(maxJ, j);
                   }
@@ -92,7 +96,6 @@ public class LT1591StrangePrinterIi {
 
     /**
      * 解法 2 · 哈希集合、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1591_strange_printer_ii/Solution.java
      */
@@ -119,6 +122,7 @@ public class LT1591StrangePrinterIi {
                         colorBound[targetGrid[i][j]][1] = Math.min(colorBound[targetGrid[i][j]][1], j);
                         colorBound[targetGrid[i][j]][2] = Math.max(colorBound[targetGrid[i][j]][2], i);
                         colorBound[targetGrid[i][j]][3] = Math.max(colorBound[targetGrid[i][j]][3], j);
+                        // 1. 样例 1 中，观察本行执行后 colors 的变化（节选）  [1] → [1] → [1] → [1]。
                         colors.add(targetGrid[i][j]);
                     }
                 }
@@ -161,6 +165,7 @@ public class LT1591StrangePrinterIi {
                                 return false;
                             }
                         }
+                        // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[i][j] = true;
                     }
                 }

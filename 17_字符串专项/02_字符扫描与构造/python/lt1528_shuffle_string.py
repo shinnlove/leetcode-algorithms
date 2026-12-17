@@ -1,4 +1,7 @@
 # LeetCode 1528 · 重新排列字符串 / Shuffle String · Easy
+# 配套笔记  ../LT_1528_字符串专项_重新排列字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["codeleet",[4,5,6,7,0,2,1,3]] → "leetcode"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1917
 # https://leetcode.cn/problems/shuffle-string/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1528.Shuffle%20String/README.md
 class SolutionV1:
     def restoreString(self, s: str, indices: list[int]) -> str:
+        # 样例 1 中的一步  s="codeleet" → ans=[None,None,None,None,None,None,None,None]。
         ans = [None] * len(s)
         for c, j in zip(s, indices):
             ans[j] = c

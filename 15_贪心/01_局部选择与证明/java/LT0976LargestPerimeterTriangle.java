@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 976 · 三角形的最大周长 / Largest Perimeter Triangle · Easy
+ * 配套笔记  ../LT_0976_贪心_三角形的最大周长.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,2]] → 5
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #745
  * https://leetcode.cn/problems/largest-perimeter-triangle/
  * 排序 + 贪心
@@ -32,7 +35,7 @@ public class LT0976LargestPerimeterTriangle {
     public static class Method1 {
         public static class Solution {
             public int largestPerimeter(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 for (int i = nums.length - 1; i >= 2; --i) {
                     int c = nums[i - 1] + nums[i - 2];

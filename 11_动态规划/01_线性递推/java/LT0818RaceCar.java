@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 818 · 赛车 / Race Car · Hard
+ * 配套笔记  ../LT_0818_动态规划_赛车.md
+ * 手算样例 1（参数列表 → 参考结果）  [3] → 2
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1525
  * https://leetcode.cn/problems/race-car/
  * 动态规划
@@ -39,8 +42,8 @@ public class LT0818RaceCar {
                 int[] dp = new int[target + 1];
                 for (int i = 1; i <= target; ++i) {
                     int k = 32 - Integer.numberOfLeadingZeros(i);
+                    // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     if (i == (1 << k) - 1) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i] = k;
                         continue;
                     }
@@ -49,6 +52,7 @@ public class LT0818RaceCar {
                         dp[i] = Math.min(dp[i], dp[i - (1 << (k - 1)) + (1 << j)] + k - 1 + j + 2);
                     }
                 }
+                // 2. 需要交出的状态是 dp[target]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[target];
             }
         }
@@ -57,7 +61,6 @@ public class LT0818RaceCar {
 
     /**
      * 解法 2 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0818_race_car/Solution.java
      */
@@ -67,9 +70,9 @@ public class LT0818RaceCar {
                 Queue<int[]> queue = new LinkedList<>();
                 queue.add(new int[] {0, 1, 0});
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] arr = queue.poll();
                     if (arr[0] == target) {
+                        // 需要交出的状态是 arr[2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                         return arr[2];
                     }
                     queue.add(new int[] {arr[0] + arr[1], 2 * arr[1], 1 + arr[2]});
@@ -87,7 +90,6 @@ public class LT0818RaceCar {
 
     /**
      * 解法 3 · 哈希集合、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/20-graph/Dijkstra%20%E7%AE%97%E6%B3%95/0818-race-car/src/Solution4.java
      */
@@ -106,9 +108,9 @@ public class LT0818RaceCar {
 
                 int count = 0;
                 while (!queue.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 2。
                     int size = queue.size();
                     for (int i = 0; i < size; i++) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         State state = queue.poll();
                         State[] nextStates = state.move();
                         if (nextStates[0].getPosition() == target) {
@@ -130,6 +132,7 @@ public class LT0818RaceCar {
                             visited.add(nextStates[1]);
                         }
                     }
+                    // 2. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 1;
                 }
                 return -1;

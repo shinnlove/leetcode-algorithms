@@ -1,4 +1,7 @@
 # LeetCode 406 · 根据身高重建队列 / Queue Reconstruction by Height · Medium
+# 配套笔记  ../LT_0406_贪心_根据身高重建队列.md
+# 手算样例 1（参数列表 → 参考结果）  [[[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]] → [[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #609
 # https://leetcode.cn/problems/queue-reconstruction-by-height/
 # 题解实现、二分查找 + 线段树、二分查找 + Binary Indexed Tree (Fenwick Tree)
@@ -23,10 +26,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0406.Queue%20Reconstruction%20by%20Height/README.md
 class SolutionV1:
     def reconstructQueue(self, people: list[list[int]]) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         people.sort(key=lambda x: (-x[0], x[1]))
         ans = []
         for p in people:
+            # 样例 1 中的一步  p[1]=0, ans=[] → ans=[[7,0]]。
             ans.insert(p[1], p)
         return ans
 
@@ -61,10 +64,12 @@ class SegmentTreeV2:
         r += self.n + 1
         while l < r:
             if l & 1:
+                # 1. 本轮对 res 的贡献是 self.tree[l]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += self.tree[l]
                 l += 1
             if r & 1:
                 r -= 1
+                # 2. 本轮对 res 的贡献是 self.tree[r]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += self.tree[r]
             l >>= 1
             r >>= 1
@@ -73,7 +78,6 @@ class SegmentTreeV2:
 class SolutionV2:
     def reconstructQueue(self, people: List[List[int]]) -> List[List[int]]:
         n = len(people)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         people.sort(key=lambda x: (x[0], -x[1]))
         res = [[] for _ in range(n)]
 
@@ -114,6 +118,7 @@ class BITV3:
 
     def prefix_sum(self, index):
         total_sum = 0
+        # 边界自测  令 index 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while index > 0:
             total_sum += self.tree[index]
             index -= index & -index
@@ -125,7 +130,6 @@ class BITV3:
 class SolutionV3:
     def reconstructQueue(self, people: List[List[int]]) -> List[List[int]]:
         n = len(people)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         people.sort(key=lambda x: (x[0], -x[1]))
         res = [[] for _ in range(n)]
 

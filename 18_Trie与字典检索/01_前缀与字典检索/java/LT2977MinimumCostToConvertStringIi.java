@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2977 · 转换字符串的最小成本 II / Minimum Cost to Convert String II · Hard
+ * 配套笔记  ../LT_2977_Trie与字典检索_转换字符串的最小成本_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd","acbe",["a","b","c","c","e","d"],["b","c","b","e","b","e"],[2,5,5,1,2,20]] → 28
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1832
  * https://leetcode.cn/problems/minimum-cost-to-convert-string-ii/
  * 字典树 + Floyd 算法 + 记忆化搜索、字典树 + Floyd 算法 + 动态规划、动态规划、哈希集合
@@ -35,6 +38,7 @@ public class LT2977MinimumCostToConvertStringIi {
 
     /**
      * 解法 1 · 字典树 + Floyd 算法 + 记忆化搜索
+     * 以 dfs(0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 改写对象变成整段子串，且 $source$、 $target$ 须同步替换。候选串不超过 $100$，先用字典树编号，再在编号点上 Floyd 得到任意替换代价。剩余问题是按位置切分：能匹配一对原串/目标串则付 $g[p][q]$，或单字符相等则免费前进。 $dfs(i)$ 记忆化从 $i$ 切到末尾的最小代价，两指针同步走字典树。串长 $1000$，状态线性，转移与匹配长度同阶。
      * 时间复杂度 O(m^3 + n^2 + mn)，空间复杂度 O(m^2 + mn + n)。其中 m 和 n 分别是数组 original 和 source 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2977.Minimum%20Cost%20to%20Convert%20String%20II/README.md
@@ -120,6 +124,7 @@ public class LT2977MinimumCostToConvertStringIi {
                     }
                     long t = g[p.v][q.v];
                     if (t < inf) {
+                        // res 是滚动维护的历史最小值。新候选 t + dfs(j + 1) 不能改进时保留原值。
                         res = Math.min(res, t + dfs(j + 1));
                     }
                 }
@@ -193,6 +198,7 @@ public class LT2977MinimumCostToConvertStringIi {
                         }
                         long w = g[p.v][q.v];
                         if (w < inf) {
+                            // res 是滚动维护的历史最小值。新候选 w + f[j + 1] 不能改进时保留原值。
                             res = Math.min(res, w + f[j + 1]);
                         }
                     }
@@ -220,7 +226,6 @@ public class LT2977MinimumCostToConvertStringIi {
 
     /**
      * 解法 3 · 动态规划、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／original／^3 + ／source／／original／)，空间 O(／original／^2 + ／source／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2977.%20Minimum%20Cost%20to%20Convert%20String%20II
      */
@@ -253,13 +258,13 @@ public class LT2977MinimumCostToConvertStringIi {
                     if (dist[k][j] < Long.MAX_VALUE)
                       dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
 
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = 0;
 
             for (int i = 0; i < source.length(); ++i) {
               if (dp[i] == Long.MAX_VALUE)
                 continue;
               if (target.charAt(i) == source.charAt(i))
+                // 1. 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i + 1] = Math.min(dp[i + 1], dp[i]);
               for (int subLength : subLengths) {
                 if (i + subLength > source.length())
@@ -271,6 +276,7 @@ public class LT2977MinimumCostToConvertStringIi {
                 final int u = subToId.get(subSource);
                 final int v = subToId.get(subTarget);
                 if (dist[u][v] < Long.MAX_VALUE)
+                  // 2. 写入 dp[i + subLength] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                   dp[i + subLength] = Math.min(dp[i + subLength], dp[i] + dist[u][v]);
               }
             }

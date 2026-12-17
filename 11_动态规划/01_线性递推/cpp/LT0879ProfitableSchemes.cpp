@@ -1,4 +1,7 @@
 // LeetCode 879 · 盈利计划 / Profitable Schemes · Hard
+// 配套笔记  ../LT_0879_动态规划_盈利计划.md
+// 手算样例 1（参数列表 → 参考结果）  [5,3,[2,2],[2,3]] → 2
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1503
 // https://leetcode.cn/problems/profitable-schemes/
 // 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -16,6 +19,7 @@ class Solution {
 public:
     int profitableSchemes(int n, int minProfit, vector<int>& group, vector<int>& profit) {
         int m = group.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][n + 1][minProfit + 1];
         memset(f, -1, sizeof(f));
         const int mod = 1e9 + 7;
@@ -24,6 +28,7 @@ public:
                 return k == minProfit ? 1 : 0;
             }
             if (f[i][j][k] != -1) {
+                // 2. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][k];
             }
             int ans = dfs(i + 1, j, k);
@@ -47,6 +52,7 @@ class Solution {
 public:
     int profitableSchemes(int n, int minProfit, vector<int>& group, vector<int>& profit) {
         int m = group.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m + 1][n + 1][minProfit + 1];
         memset(f, 0, sizeof(f));
         for (int j = 0; j <= n; ++j) {
@@ -58,17 +64,20 @@ public:
                 for (int k = 0; k <= minProfit; ++k) {
                     f[i][j][k] = f[i - 1][j][k];
                     if (j >= group[i - 1]) {
+                        // 2. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = (f[i][j][k] + f[i - 1][j - group[i - 1]][max(0, k - profit[i - 1])]) % mod;
                     }
                 }
             }
         }
+        // 3. 需要交出的状态是 f[m][n][minProfit]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n][minProfit];
     }
 };
 }
 
 // 解法 3 · 动态规划 (自顶向下)
+// 推演 dp[i][n][p] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // The recursive solution has overlapping subproblems because the same state (crime index, remaining members, current profit) can be reached through different paths. By memoizing results, we avoid redundant computation. We also cap profit at `minProfit` since any profit beyond the threshold is equivalent for counting purposes.
 // 时间: O(N * m * n) 空间: O(N * m * n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/profitable-schemes.md
@@ -90,6 +99,7 @@ private:
             return p >= minProfit ? 1 : 0;
         }
         if (dp[i][n][p] != -1) {
+            // 需要交出的状态是 dp[i][n][p]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[i][n][p];
         }
 
@@ -99,7 +109,6 @@ private:
             res = (res + dfs(i + 1, n - group[i], nxtP, group, profit, minProfit)) % MOD;
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[i][n][p] = res;
         return res;
     }

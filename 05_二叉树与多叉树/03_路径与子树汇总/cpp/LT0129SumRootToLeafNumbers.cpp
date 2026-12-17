@@ -1,4 +1,8 @@
 // LeetCode 129 · 求根节点到叶节点数字之和 / Sum Root to Leaf Numbers · Medium
+// 配套笔记  ../LT_0129_二叉树与多叉树_求根节点到叶节点数字之和.md
+// 传递十进制路径值，叶子结算。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 25
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #182
 // https://leetcode.cn/problems/sum-root-to-leaf-numbers/
 // DFS、广度优先搜索、Morris Traversal
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(root, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 每条根到叶子路径表示一个整数，求这些整数之和。深度不超过 $10$，路径不多，但不必先把数字转成字符串。向下走时用 $s × 10 + val$ 累加当前数，到叶子把该数加入答案，左右子树的和相加即可。 我们可以设计一个函数 $dfs(root, s)$，表示从当前节点 $root$ 出发，且当前路径数字为 $s$，返回从当前节点到叶子节点的所有路径数字之和。那么答案就是 $dfs(root, 0)$。 函数 $dfs(root, s)$ 的计算如下： - 如果当前节点 $root$ 为空，则返回 $0$。 - 否则，将当前节点的值加到 $s$ 中，即 $s = s × 10 + root.val$。 - 如果当前节点是叶子节点，则返回 $s$。 - 否则，返回 $dfs(root.left, s) + dfs(root.right, s)$。
 // 时间复杂度 O(n)，空间复杂度 O(log n)。其中 n 是二叉树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0129.Sum%20Root%20to%20Leaf%20Numbers/README.md
@@ -30,6 +35,7 @@ public:
             if (!root) return 0;
             s = s * 10 + root->val;
             if (!root->left && !root->right) return s;
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root->left, s) + dfs(root->right, s);
         };
         return dfs(root, 0);
@@ -60,10 +66,10 @@ public:
         queue<pair<TreeNode*, int>> q;
         q.push({root, 0});
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [cur, num] = q.front();q.pop();
             num = num * 10 + cur->val;
             if (!cur->left && !cur->right) {
+                // 本轮对 res 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += num;
                 continue;
             }

@@ -1,4 +1,8 @@
 // LeetCode 934 · 最短的桥 / Shortest Bridge · Medium
+// 配套笔记  ../LT_0934_图与网格搜索_最短的桥.md
+// 先找一座岛，再多源 BFS 找连接距离。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]]] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #319
 // https://leetcode.cn/problems/shortest-bridge/
 // DFS + BFS、并查集 + 广度优先搜索
@@ -8,12 +12,14 @@
 using namespace std;
 
 // 解法 1 · DFS + BFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 恰有两座岛，最少翻转次数等于两岛之间的最短距离。先 DFS 把其中一座岛全部入队并标成已访，再从这圈陆地向外 BFS 扩张水域；第一次碰到另一座岛时的层数即为答案。 题目求解的是最小翻转次数，使得两个岛屿相连，实际上等价于求解两个岛屿之间的最短距离。 因此，我们可以先通过 DFS 将其中一个岛屿的所有点找出来，放到一个队列 $q$ 中。然后通过 BFS 一层层向外扩展，直至碰到另一个岛屿，此时将当前扩展的层数作为答案返回即可。 在 DFS 和 BFS 搜索的过程中，我们直接将已经访问过的点标记为 $2$，这样就不会重复访问。
 // 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 为矩阵的行数或列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0934.Shortest%20Bridge/README.md
 namespace method1 {
 class Solution {
 public:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     const static inline vector<int> dirs = {-1, 0, 1, 0, -1};
 
     int shortestBridge(vector<vector<int>>& grid) {
@@ -41,7 +47,6 @@ public:
         int ans = 0;
         while (1) {
             for (int h = q.size(); h; --h) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int k = 0; k < 4; ++k) {
@@ -76,6 +81,7 @@ public:
 
     int find(int node) {
         if (parent[node] != node)
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             parent[node] = find(parent[node]);
         return parent[node];
     }
@@ -132,7 +138,6 @@ public:
         int res = 0;
         while (!q.empty()) {
             for (int i = q.size(); i > 0; i--) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [r, c] = q.front();q.pop();
                 for (auto& d : direct) {
                     int nr = r + d[0], nc = c + d[1];
@@ -176,7 +181,6 @@ public:
                     grid[r][c] = 2;
 
                     while (!q1.empty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         auto [x, y] = q1.front(); q1.pop();
                         q2.push({x, y});
 

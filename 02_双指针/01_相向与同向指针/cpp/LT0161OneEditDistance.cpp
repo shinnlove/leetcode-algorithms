@@ -1,4 +1,7 @@
 // LeetCode 161 · 相隔为 1 的编辑距离 / One Edit Distance · Medium
+// 配套笔记  ../LT_0161_双指针_相隔为_1_的编辑距离.md
+// 手算样例 1（参数列表 → 参考结果）  ["ab","acb"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1971
 // https://leetcode.cn/problems/one-edit-distance/
 // 分情况讨论

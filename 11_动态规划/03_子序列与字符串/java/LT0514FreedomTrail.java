@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 514 · 自由之路 / Freedom Trail · Hard
+ * 配套笔记  ../LT_0514_动态规划_自由之路.md
+ * 手算样例 1（参数列表 → 参考结果）  ["godding","gd"] → 4
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1909
  * https://leetcode.cn/problems/freedom-trail/
  * 动态规划、递归、动态规划 (自顶向下)
@@ -53,11 +56,13 @@ public class LT0514FreedomTrail {
                     Arrays.fill(g, 1 << 30);
                 }
                 for (int j : pos[key.charAt(0) - 'a']) {
+                    // 1. 写入 f[0][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[0][j] = Math.min(j, n - j) + 1;
                 }
                 for (int i = 1; i < m; ++i) {
                     for (int j : pos[key.charAt(i) - 'a']) {
                         for (int k : pos[key.charAt(i - 1) - 'a']) {
+                            // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.min(
                                 f[i][j], f[i - 1][k] + Math.min(Math.abs(j - k), n - Math.abs(j - k)) + 1);
                         }
@@ -65,6 +70,7 @@ public class LT0514FreedomTrail {
                 }
                 int ans = 1 << 30;
                 for (int j : pos[key.charAt(m - 1) - 'a']) {
+                    // 3. ans 是滚动维护的历史最小值。新候选 f[m - 1][j] 不能改进时保留原值。
                     ans = Math.min(ans, f[m - 1][j]);
                 }
                 return ans;
@@ -87,9 +93,11 @@ public class LT0514FreedomTrail {
             private int dfs(int r, int k, String ring, String key) {
                 if (k == key.length()) return 0;
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 for (int i = 0; i < ring.length(); i++) {
                     if (ring.charAt(i) == key.charAt(k)) {
+                        // 2. 样例 1 中，观察本行执行后 minDist 的变化（节选）  0 → 2 → 3 → 1。
                         int minDist = Math.min(Math.abs(r - i), ring.length() - Math.abs(r - i));
                         res = Math.min(res, minDist + 1 + dfs(i, k + 1, ring, key));
                     }
@@ -123,15 +131,16 @@ public class LT0514FreedomTrail {
                 if (k == key.length()) return 0;
                 if (dp[r][k] != -1) return dp[r][k];
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 for (int i = 0; i < ring.length(); i++) {
                     if (ring.charAt(i) == key.charAt(k)) {
+                        // 2. 样例 1 中，观察本行执行后 minDist 的变化（节选）  0 → 2 → 3 → 1。
                         int minDist = Math.min(Math.abs(r - i), ring.length() - Math.abs(r - i));
                         res = Math.min(res, minDist + 1 + dfs(i, k + 1, ring, key));
                     }
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[r][k] = res;
                 return res;
             }

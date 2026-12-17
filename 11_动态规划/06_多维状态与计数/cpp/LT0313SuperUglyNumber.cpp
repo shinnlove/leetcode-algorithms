@@ -1,4 +1,7 @@
 // LeetCode 313 · 超级丑数 / Super Ugly Number · Medium
+// 配套笔记  ../LT_0313_动态规划_超级丑数.md
+// 手算样例 1（参数列表 → 参考结果）  [12,[2,7,13,19]] → 32
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #956
 // https://leetcode.cn/problems/super-ugly-number/
 // 优先队列（小根堆）、堆
@@ -15,11 +18,11 @@ namespace method1 {
 class Solution {
 public:
     int nthSuperUglyNumber(int n, vector<int>& primes) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> q;
         q.push(1);
         int x = 0;
         while (n--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             x = q.top();
             q.pop();
             for (int& k : primes) {
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return uglyNums.back()` 给出了这一版最终取值的位置。
 // 时间 O(nlog k)，空间 O(k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/313.%20Super%20Ugly%20Number
 namespace method2 {
@@ -48,6 +50,7 @@ class Solution {
     vector<int> indices(k);
     vector<int> uglyNums{1};
 
+    // 边界自测  令 uglyNums.size() 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
     while (uglyNums.size() < n) {
       vector<int> nexts(k);
       for (int i = 0; i < k; ++i)

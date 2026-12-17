@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3661 · 可以被机器人摧毁的最大墙壁数目 / Maximum Walls Destroyed by Robots · Hard
+ * 配套笔记  ../LT_3661_二分查找_可以被机器人摧毁的最大墙壁数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4],[3],[1,10]] → 1
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1735
  * https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/
  * 记忆化搜索、动态规划
@@ -47,8 +50,8 @@ public class LT3661MaximumWallsDestroyedByRobots {
                     arr[i][0] = robots[i];
                     arr[i][1] = distance[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, Comparator.comparingInt(a -> a[0]));
+                // 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(walls);
                 this.walls = walls;
                 f = new Integer[n][2];
@@ -65,6 +68,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
 
                 int left = arr[i][0] - arr[i][1];
                 if (i > 0) {
+                    // 2. left 是滚动维护的历史最大值。新候选 arr[i - 1][0] + 1 不能改进时保留原值。
                     left = Math.max(left, arr[i - 1][0] + 1);
                 }
                 int l = lowerBound(walls, left);
@@ -74,6 +78,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
                 int right = arr[i][0] + arr[i][1];
                 if (i + 1 < n) {
                     if (j == 0) {
+                        // 3. right 是滚动维护的历史最小值。新候选 arr[i + 1][0] - arr[i + 1][1] - 1 不能改进时保留原值。
                         right = Math.min(right, arr[i + 1][0] - arr[i + 1][1] - 1);
                     } else {
                         right = Math.min(right, arr[i + 1][0] - 1);
@@ -86,6 +91,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
             }
 
             private int lowerBound(int[] arr, int target) {
+                // 4. 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → -2 → -2 → -2。
                 int idx = Arrays.binarySearch(arr, target);
                 if (idx < 0) {
                     return -idx - 1;
@@ -110,14 +116,15 @@ public class LT3661MaximumWallsDestroyedByRobots {
                     arr[i][0] = robots[i];
                     arr[i][1] = distance[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, Comparator.comparingInt(a -> a[0]));
+                // 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(walls);
                 int[][] f = new int[n][2];
                 for (int i = 0; i < n; ++i) {
                     for (int j = 0; j < 2; ++j) {
                         int left = arr[i][0] - arr[i][1];
                         if (i > 0) {
+                            // 2. left 是滚动维护的历史最大值。新候选 arr[i - 1][0] + 1 不能改进时保留原值。
                             left = Math.max(left, arr[i - 1][0] + 1);
                         }
                         int l = lowerBound(walls, left);
@@ -126,6 +133,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
                         int right = arr[i][0] + arr[i][1];
                         if (i + 1 < n) {
                             if (j == 0) {
+                                // 3. right 是滚动维护的历史最小值。新候选 arr[i + 1][0] - arr[i + 1][1] - 1 不能改进时保留原值。
                                 right = Math.min(right, arr[i + 1][0] - arr[i + 1][1] - 1);
                             } else {
                                 right = Math.min(right, arr[i + 1][0] - 1);
@@ -141,6 +149,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
             }
 
             private int lowerBound(int[] arr, int target) {
+                // 4. 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → -2 → -2 → -2。
                 int idx = Arrays.binarySearch(arr, target);
                 if (idx < 0) {
                     return -idx - 1;
@@ -166,8 +175,8 @@ public class LT3661MaximumWallsDestroyedByRobots {
                     a[i][0] = robots[i];
                     a[i][1] = distance[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(a, (p, q) -> p[0] - q[0]);
+                // 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(walls);
 
                 int[][] memo = new int[n][2];
@@ -208,6 +217,7 @@ public class LT3661MaximumWallsDestroyedByRobots {
                 cur = lowerBound(walls, x);
                 int resRight = dfs(i - 1, 1, a, walls, memo) + right - cur; // 下标在 [cur, right-1] 中的墙都能摧毁
 
+                // 2. 写入 memo[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 return memo[i][j] = Math.max(resLeft, resRight); // 记忆化
             }
 
@@ -216,8 +226,10 @@ public class LT3661MaximumWallsDestroyedByRobots {
                 int left = -1;
                 int right = nums.length;
                 while (left + 1 < right) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = left + (right - left) / 2;
                     if (nums[mid] >= target) {
+                        // 4. 样例 1 中，观察本行执行后 right 的变化（节选）  0 → 1 → 1 → 1。
                         right = mid;
                     } else {
                         left = mid;

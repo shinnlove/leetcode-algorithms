@@ -1,4 +1,7 @@
 // LeetCode 2673 · 使二叉树所有路径值相等的最小代价 / Make Costs of Paths Equal in a Binary Tree · Medium
+// 配套笔记  ../LT_2673_二叉树与多叉树_使二叉树所有路径值相等的最小代价.md
+// 手算样例 1（参数列表 → 参考结果）  [7,[1,5,2,2,3,3,1]] → 6
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1929
 // https://leetcode.cn/problems/make-costs-of-paths-equal-in-a-binary-tree/
 // 贪心、逐项迭代
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 状态递推
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2673.%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree
 namespace method2 {
@@ -39,6 +41,7 @@ class Solution {
     for (int i = n / 2 - 1; i >= 0; --i) {
       const int l = i * 2 + 1;
       const int r = i * 2 + 2;
+      // 本轮对 ans 的贡献是 abs(cost[l] - cost[r])。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += abs(cost[l] - cost[r]);
       // Record the information in the parent from the children. So, there's
       // need to actually update the values in the children.

@@ -1,4 +1,8 @@
 # LeetCode 90 · 子集 II / Subsets II · Medium
+# 配套笔记  ../LT_0090_回溯_子集_II.md
+# 子集含重复值，同层去重。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → [[],[1],[1,2],[1,2,2],[2],[2,2]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #288
 # https://leetcode.cn/problems/subsets-ii/
 # 排序 + DFS、排序 + 二进制枚举、枚举所有候选
@@ -25,8 +29,10 @@ class SolutionV1:
     def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:
         def dfs(i: int):
             if i == len(nums):
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
+            # 2. 样例 1 中的一步  nums[0]=1, i=0, t=[] → t=[1]。
             t.append(nums[i])
             dfs(i + 1)
             x = t.pop()
@@ -34,7 +40,7 @@ class SolutionV1:
                 i += 1
             dfs(i + 1)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         ans = []
         t = []
@@ -47,7 +53,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0090.Subsets%20II/README.md
 class SolutionV2:
     def subsetsWithDup(self, nums: list[int]) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         n = len(nums)
         ans = []
@@ -82,7 +88,7 @@ class SolutionV3:
             subset.pop()
             backtrack(i + 1, subset)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         backtrack(0, [])
         return [list(s) for s in res]

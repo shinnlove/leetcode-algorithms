@@ -1,4 +1,7 @@
 // LeetCode 1151 · 最少交换次数来组合所有的 1 / Minimum Swaps to Group All 1's Together · Medium
+// 配套笔记  ../LT_1151_滑动窗口_最少交换次数来组合所有的_1.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,1,0,1]] → 1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1682
 // https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together/
 // 滑动窗口
@@ -26,6 +29,7 @@ public:
         for (int i = k; i < data.size(); ++i) {
             t += data[i];
             t -= data[i - k];
+            // mx 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             mx = max(mx, t);
         }
         return k - mx;
@@ -34,7 +38,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return total_count - result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-swaps-to-group-all-1s-together.cpp
 namespace method2 {
@@ -47,11 +50,13 @@ public:
         const auto& total_count = accumulate(data.cbegin(), data.cend(), 0);
         int result = 0, count = 0, left = 0;
         for (int i = 0; i < data.size(); ++i) {
+            // 1. 本轮对 count 的贡献是 data[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             count += data[i];
             if (i - left + 1 > total_count) {
                 count -= data[left];
                 ++left;
             }
+            // 2. result 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
             result = max(result, count);
         }
         return total_count - result;

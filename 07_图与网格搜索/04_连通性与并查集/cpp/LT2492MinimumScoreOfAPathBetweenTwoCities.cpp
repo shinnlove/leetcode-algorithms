@@ -1,4 +1,7 @@
 // LeetCode 2492 · 两个城市间路径的最小分数 / Minimum Score of a Path Between Two Cities · Medium
+// 配套笔记  ../LT_2492_图与网格搜索_两个城市间路径的最小分数.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[1,2,9],[2,3,6],[2,4,5],[1,4,7]]] → 5
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1255
 // https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/
 // DFS、BFS、显式栈
@@ -22,11 +25,14 @@ public:
         }
 
         vector<bool> vis(n + 1, false);
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
 
         auto dfs = [&](this auto&& dfs, int a) -> void {
+            // 2. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
             vis[a] = true;
             for (auto& [b, w] : g[a]) {
+                // 3. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                 ans = min(ans, w);
                 if (!vis[b]) {
                     dfs(b);
@@ -56,13 +62,15 @@ public:
         }
 
         vector<bool> vis(n + 1, false);
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         queue<int> q{{1}};
+        // 2. 记录已访问的位置 1。若其他路径也能到达这里，需要判断标记的有效期。
         vis[1] = true;
 
         while (!q.empty()) {
+            // 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int a = q.front();
                 q.pop();
                 for (auto [b, w] : g[a]) {
@@ -94,6 +102,7 @@ public:
             g[b].push_back({a, w});
         }
         vector<char> vis(n + 1);
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         vector<int> stk{1};
         while (!stk.empty()) {
@@ -102,8 +111,10 @@ public:
             if (vis[a]) {
                 continue;
             }
+            // 2. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
             vis[a] = 1;
             for (auto& [b, w] : g[a]) {
+                // 3. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                 ans = min(ans, w);
                 if (!vis[b]) {
                     stk.push_back(b);

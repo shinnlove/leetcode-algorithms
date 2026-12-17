@@ -1,4 +1,7 @@
 # LeetCode 3536 · 两个数字的最大乘积 / Maximum Product of Two Digits · Easy
+# 配套笔记  ../LT_3536_数学与数论_两个数字的最大乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [31] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #972
 # https://leetcode.cn/problems/maximum-product-of-two-digits/
 # 找到最大和次大数字、排序
@@ -26,6 +29,7 @@ class SolutionV1:
         a = b = 0
         while n:
             n, x = divmod(n, 10)
+            # 边界自测  令 a 恰好等于 x，不会进入这一分支。若改变比较符号，最小反例是什么？
             if a < x:
                 a, b = x, a
             elif b < x:
@@ -33,12 +37,10 @@ class SolutionV1:
         return a * b
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3536.%20Maximum%20Product%20of%20Two%20Digits
 class SolutionV2:
   def maxProduct(self, n: int) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     s = sorted(str(n))
     return int(s[-1]) * int(s[-2])
 
@@ -47,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 频数表, 贪心
-# 代码使用反转顺序、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(d + 10)，空间 O(10)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-of-two-digits.cpp
 # Time:  O(d + 10)

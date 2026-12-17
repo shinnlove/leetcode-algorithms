@@ -1,4 +1,7 @@
 // LeetCode 2544 · 交替数字和 / Alternating Digit Sum · Easy
+// 配套笔记  ../LT_2544_数学与数论_交替数字和.md
+// 手算样例 1（参数列表 → 参考结果）  [521] → 4
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1531
 // https://leetcode.cn/problems/alternating-digit-sum/
 // 模拟

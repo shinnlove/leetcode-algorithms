@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3227 · 字符串元音游戏 / Vowels Game in a String · Medium
+ * 配套笔记  ../LT_3227_字符串专项_字符串元音游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  ["leetcoder"] → true
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1336
  * https://leetcode.cn/problems/vowels-game-in-a-string/
  * 脑筋急转弯、逐项迭代
@@ -49,7 +52,6 @@ public class LT3227VowelsGameInAString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return "aeiou".indexOf(Character.toLowerCase(c)) != -1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3227.%20Vowels%20Game%20in%20a%20String
      */

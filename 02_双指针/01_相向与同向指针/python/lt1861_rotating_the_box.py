@@ -1,4 +1,7 @@
 # LeetCode 1861 · 旋转盒子 / Rotating the Box · Medium
+# 配套笔记  ../LT_1861_双指针_旋转盒子.md
+# 手算样例 1（参数列表 → 参考结果）  [[["#",".","#"]]] → [["."],["#"],["#"]]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #721
 # https://leetcode.cn/problems/rotating-the-box/
 # 队列模拟、双指针 - I、双指针 - II
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rotateTheBox(self, boxGrid: list[list[str]]) -> list[list[str]]:
         m, n = len(boxGrid), len(boxGrid[0])
+        # 样例 1 中的一步  m=1, n=3 → ans=[[None],[None],[None]]。
         ans = [[None] * m for _ in range(n)]
         for i in range(m):
             for j in range(n):
@@ -36,7 +40,6 @@ class SolutionV1:
                 elif ans[i][j] == ".":
                     q.append(i)
                 elif q:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     ans[q.popleft()][j] = "#"
                     ans[i][j] = "."
                     q.append(i)

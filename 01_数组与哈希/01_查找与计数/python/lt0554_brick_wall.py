@@ -1,4 +1,7 @@
 # LeetCode 554 · 砖墙 / Brick Wall · Medium
+# 配套笔记  ../LT_0554_数组与哈希_砖墙.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,2,1],[3,1,2],[1,3,2],[2,4],[3,1,2],[1,3,1,1]]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #800
 # https://leetcode.cn/problems/brick-wall/
 # 哈希表 + 前缀和、枚举所有候选、哈希计数、前缀和
@@ -28,6 +31,7 @@ class SolutionV1:
         for row in wall:
             s = 0
             for x in row[:-1]:
+                # 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x
                 cnt[s] += 1
         return len(wall) - max(cnt.values(), default=0)
@@ -57,11 +61,11 @@ class SolutionV2:
                 if line not in gaps[i]:
                     cuts += 1
 
+            # res 是滚动维护的历史最小值。新候选 cuts 不能改进时保留原值。
             res = min(res, cuts)
         return res
 
 # 解法 3 · 哈希计数、前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n), 其中 n = ／\text{bricks}／，空间
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/554.%20Brick%20Wall
 class SolutionV3:
@@ -73,6 +77,7 @@ class SolutionV3:
       prefix = 0
       for i in range(len(row) - 1):
         prefix += row[i]
+        # count 以 prefix 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         count[prefix] += 1
         maxFreq = max(maxFreq, count[prefix])
 

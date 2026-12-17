@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 161 · 相隔为 1 的编辑距离 / One Edit Distance · Medium
+ * 配套笔记  ../LT_0161_双指针_相隔为_1_的编辑距离.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ab","acb"] → true
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1971
  * https://leetcode.cn/problems/one-edit-distance/
  * 分情况讨论
@@ -33,6 +36,7 @@ public class LT0161OneEditDistance {
         public static class Solution {
             public boolean isOneEditDistance(String s, String t) {
                 int m = s.length(), n = t.length();
+                // 边界自测  令 m 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (m < n) {
                     return isOneEditDistance(t, s);
                 }
@@ -55,7 +59,6 @@ public class LT0161OneEditDistance {
 
     /**
      * 解法 2 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_161.java
      */
@@ -90,6 +93,7 @@ public class LT0161OneEditDistance {
                     if (schar[i] != tchar[i]) {
                         diffCnt++;
                     }
+                    // 边界自测  令 diffCnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (diffCnt > 1) {
                         return false;
                     }

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 241 · 为运算表达式设计优先级 / Different Ways to Add Parentheses · Medium
+ * 配套笔记  ../LT_0241_动态规划_为运算表达式设计优先级.md
+ * 手算样例 1（参数列表 → 参考结果）  ["2-1-1"] → [0,2]
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1199
  * https://leetcode.cn/problems/different-ways-to-add-parentheses/
  * 记忆化搜索
@@ -27,6 +30,7 @@ public class LT0241DifferentWaysToAddParentheses {
 
     /**
      * 解法 1 · 记忆化搜索
+     * 以 dfs(expression) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 不同加括号方式对应以某个运算符为根的划分，枚举划分后左右各自求值再组合。子表达式会被重复计算。 对每个运算符切开，递归求左右所有可能值并按该运算符合并，用记忆化缓存同一子串的结果。
      * 设 k 为运算符数，返回项数由 Catalan(k) 控制；每个区间组合左右结果，含输出的保守上界 O(k²·Catalan(k)) 时间与缓存空间。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0241.Different%20Ways%20to%20Add%20Parentheses/README.md
@@ -45,6 +49,7 @@ public class LT0241DifferentWaysToAddParentheses {
                 }
                 List<Integer> ans = new ArrayList<>();
                 if (exp.length() < 3) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [2] → [1] → [1] → [2]。
                     ans.add(Integer.parseInt(exp));
                     return ans;
                 }
@@ -75,7 +80,6 @@ public class LT0241DifferentWaysToAddParentheses {
 
     /**
      * 解法 2 · 记忆化
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(2^n)，空间 O(n · 2^n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/241.%20Different%20Ways%20to%20Add%20Parentheses
      */
@@ -106,6 +110,7 @@ public class LT0241DifferentWaysToAddParentheses {
               mem.put(s, Arrays.asList(Integer.parseInt(s)));
               return mem.get(s);
             }
+            // 样例 1 中，观察本行执行后 mem 的变化（节选）  {"1":[1],"2":[2],"1-1":[0]} → {"1":[1],"2":[2],"1-1":[0],"2-1":[1]}。
             mem.put(s, ans);
             return ans;
           }
@@ -115,7 +120,6 @@ public class LT0241DifferentWaysToAddParentheses {
 
     /**
      * 解法 3 · 双端队列实现
-     * 代码使用双端队列。与首解相比，省去散列表、记忆化。 完整实现位于本题的 Java 文件。返回处 `return answer` 给出了这一版最终取值的位置。
      * 设 k 为运算符数，返回项数由 Catalan(k) 控制；每个区间组合左右结果，含输出的保守上界 O(k²·Catalan(k)) 时间与缓存空间。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_241.java
      */
@@ -132,6 +136,7 @@ public class LT0241DifferentWaysToAddParentheses {
          */
         public List<Integer> diffWaysToCompute(String input) {
             List<Integer> answer = new LinkedList<>();
+            // 样例 1 中，观察本行执行后 len 的变化（节选）  5 → 1 → 3 → 1。
             int len = input.length();
             for (int i = 0; i < len; i++) {
                 if (input.charAt(i) == '+' || input.charAt(i) == '-' || input.charAt(i) == '*') {

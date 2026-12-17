@@ -1,4 +1,7 @@
 // LeetCode 298 · 二叉树最长连续序列 / Binary Tree Longest Consecutive Sequence · Medium
+// 配套笔记  ../LT_0298_二叉树与多叉树_二叉树最长连续序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,null,null,5]] → 3
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #583
 // https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence/
 // DFS
@@ -30,6 +33,7 @@ public:
             if (!root) {
                 return 0;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             int l = dfs(root->left) + 1;
             int r = dfs(root->right) + 1;
             if (root->left && root->left->val - root->val != 1) {
@@ -39,6 +43,7 @@ public:
                 r = 1;
             }
             int t = max(l, r);
+            // 2. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             ans = max(ans, t);
             return t;
         };
@@ -49,7 +54,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return cur_len` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-tree-longest-consecutive-sequence.cpp
 namespace method2 {
@@ -83,9 +87,11 @@ public:
 
         int cur_len = 1;
         if (root->left && root->left->val == root->val + 1) {
+            // 1. cur_len 是滚动维护的历史最大值。新候选 left_len + 1 不能改进时保留原值。
             cur_len = max(cur_len, left_len + 1);
         }
         if (root->right && root->right->val == root->val + 1) {
+            // 2. cur_len 是滚动维护的历史最大值。新候选 right_len + 1 不能改进时保留原值。
             cur_len = max(cur_len, right_len + 1);
         }
         *max_len = max(*max_len, max(cur_len, max(left_len, right_len)));

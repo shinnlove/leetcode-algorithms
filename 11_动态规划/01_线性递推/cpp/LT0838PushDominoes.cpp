@@ -1,4 +1,7 @@
 // LeetCode 838 · 推多米诺 / Push Dominoes · Medium
+// 配套笔记  ../LT_0838_动态规划_推多米诺.md
+// 手算样例 1（参数列表 → 参考结果）  ["RR.L"] → "RR.L"
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #808
 // https://leetcode.cn/problems/push-dominoes/
 // 多源  BFS、Force From Left & Right、Iteration (贪心)
@@ -28,7 +31,6 @@ public:
 
         string ans(n, '.');
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             if (force[i].size() == 1) {
@@ -64,6 +66,7 @@ public:
         vector<int> right(n, INT_MAX);
         vector<char> res(dominoes.begin(), dominoes.end());
 
+        // 给 force 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int force = INT_MAX;
         for (int i = 0; i < n; i++) {
             if (dominoes[i] == 'R') {
@@ -131,6 +134,7 @@ public:
                 if (R) {
                     // Append the previous 'R'.
                     res += 'R';
+                    // 边界自测  令 dots 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (dots > 0) {
                         // Half the dots are affected by the previous 'R'.
                         res += string(dots / 2, 'R');

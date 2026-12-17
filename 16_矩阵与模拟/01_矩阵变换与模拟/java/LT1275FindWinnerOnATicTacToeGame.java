@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1275 · 找出井字棋的获胜者 / Find Winner on a Tic Tac Toe Game · Easy
+ * 配套笔记  ../LT_1275_矩阵与模拟_找出井字棋的获胜者.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,0],[1,1],[2,1],[2,2]]] → "A"
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #917
  * https://leetcode.cn/problems/find-winner-on-a-tic-tac-toe-game/
  * 判断最后一个落棋的人能否获胜
@@ -56,7 +59,6 @@ public class LT1275FindWinnerOnATicTacToeGame {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return "B"` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1201_1300/s1275_find_winner_on_a_tic_tac_toe_game/Solution.java
      */
@@ -82,6 +84,7 @@ public class LT1275FindWinnerOnATicTacToeGame {
                     if (board[i][0] == null) {
                         continue;
                     }
+                    // 样例 1 中，观察本行执行后 str 的变化（节选）  "X" → "O" → "X" → "O"。
                     String str = board[i][0];
                     if (str.equals(board[i][1]) && str.equals(board[i][2])) {
                         return getWinner(str);

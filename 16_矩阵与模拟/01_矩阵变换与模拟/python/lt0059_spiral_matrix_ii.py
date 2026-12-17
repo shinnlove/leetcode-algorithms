@@ -1,4 +1,8 @@
 # LeetCode 59 · 螺旋矩阵 II / Spiral Matrix II · Medium
+# 配套笔记  ../LT_0059_矩阵与模拟_螺旋矩阵_II.md
+# 同样路径，改为顺序填数。
+# 手算样例 1（参数列表 → 参考结果）  [3] → [[1,2,3],[8,9,4],[7,6,5]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #381
 # https://leetcode.cn/problems/spiral-matrix-ii/
 # 模拟
@@ -23,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def generateMatrix(self, n: int) -> list[list[int]]:
         ans = [[0] * n for _ in range(n)]
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (0, 1, 0, -1, 0)
         i = j = k = 0
         for v in range(1, n * n + 1):
+            # 2. 样例 1 中的一步  j=0, v=1 → ans[0][0]=1。
             ans[i][j] = v
             x, y = i + dirs[k], j + dirs[k + 1]
             if x < 0 or x >= n or y < 0 or y >= n or ans[x][y]:
@@ -82,7 +88,6 @@ class SolutionV2:
 
 
 # 解法 3 · 反转顺序实现
-# 代码使用反转顺序。与首解相比，省去二维状态表。 完整实现位于本题的 Python 文件。返回处 `return matrix` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/spiral-matrix-ii.cpp
 # Time:  O(n^2)
@@ -103,6 +108,7 @@ class SolutionV3(object):
                 matrix[i][right] = num
                 num += 1
             for j in reversed(range(left, right + 1)):
+                # 边界自测  令 top 恰好等于 bottom，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if top < bottom:
                     matrix[bottom][j] = num
                     num += 1

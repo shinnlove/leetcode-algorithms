@@ -1,4 +1,7 @@
 # LeetCode 2503 · 矩阵查询可获得的最大分数 / Maximum Number of Points From Grid Queries · Hard
+# 配套笔记  ../LT_2503_高级查询数据结构_矩阵查询可获得的最大分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[2,5,7],[3,5,1]],[5,6,2]] → [5,8,1]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1213
 # https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/
 # 离线查询 + BFS + 优先队列（小根堆）
@@ -23,7 +26,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxPoints(self, grid: list[list[int]], queries: list[int]) -> list[int]:
         m, n = len(grid), len(grid[0])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         qs = sorted((v, i) for i, v in enumerate(queries))
         ans = [0] * len(qs)
         q = [(grid[0][0], 0, 0)]
@@ -32,14 +34,15 @@ class SolutionV1:
         vis[0][0] = True
         for v, k in qs:
             while q and q[0][0] < v:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 _, i, j = heappop(q)
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 for a, b in pairwise((-1, 0, 1, 0, -1)):
                     x, y = i + a, j + b
                     if 0 <= x < m and 0 <= y < n and not vis[x][y]:
                         heappush(q, (grid[x][y], x, y))
                         vis[x][y] = True
+            # 2. 样例 1 中的一步  k=2, cnt=1 → ans[2]=1。
             ans[k] = cnt
         return ans
 
@@ -48,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、排序
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2503.%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries
 from dataclasses import dataclass
@@ -74,13 +76,12 @@ class SolutionV2:
     seen = {(0, 0)}
     accumulate = 0
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for queryIndex, query in sorted([IndexedQueryV2(i, query)
                                      for i, query in enumerate(queries)],
                                     key=lambda x: x.query):
       while minHeap:
-        # 取出当前优先级最高的候选，后续更新可能产生新的候选。
         val, i, j = heapq.heappop(minHeap)
+        # 边界自测  令 val 恰好等于 query，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if val >= query:
           # The smallest neighbor is still larger than `query`, so no need to
           # keep exploring. Re-push (i, j, grid[i][j]) back to the `minHeap`.
@@ -101,7 +102,6 @@ class SolutionV2:
     return ans
 
 # 解法 3 · 广度优先搜索, 堆, 前缀和, 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((m * n + q) * log(m * n))，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-points-from-grid-queries.cpp
 # Time:  O((m * n + q) * log(m * n))
@@ -125,8 +125,8 @@ class SolutionV3(object):
         mx = 0
         cnt = collections.Counter()
         while min_heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             curr, i, j = heapq.heappop(min_heap)
+            # mx 是滚动维护的历史最大值。新候选 curr 不能改进时保留原值。
             mx = max(mx, curr)
             cnt[mx] += 1
             for di, dj in directions:
@@ -137,7 +137,6 @@ class SolutionV3(object):
                     continue
                 lookup[ni][nj] = True
                 heapq.heappush(min_heap, (grid[ni][nj], ni, nj))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         vals = sorted(cnt.keys())
         prefix = [0]*(len(vals)+1)
         for i in range(len(vals)):

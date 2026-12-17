@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 853 · 车队 / Car Fleet · Medium
+ * 配套笔记  ../LT_0853_栈与队列_车队.md
+ * 先按位置排序，追上前车后合并为一个车队。
+ * 手算样例 1（参数列表 → 参考结果）  [12,[10,8,0,5,3],[2,4,1,1,3]] → 3
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #495
  * https://leetcode.cn/problems/car-fleet/
  * 排序
@@ -36,15 +40,15 @@ public class LT0853CarFleet {
                 int n = position.length;
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> position[j] - position[i]);
                 int ans = 0;
                 double pre = 0;
                 for (int i : idx) {
                     double t = 1.0 * (target - position[i]) / speed[i];
+                    // 1. 边界自测  令 t 恰好等于 pre，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (t > pre) {
                         ++ans;
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  1.0 → 7.0 → 12.0。
                         pre = t;
                     }
                 }
@@ -68,10 +72,10 @@ public class LT0853CarFleet {
                     pair[i][0] = position[i];
                     pair[i][1] = speed[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pair, (a, b) -> Integer.compare(b[0], a[0]));
                 Stack<Double> stack = new Stack<>();
                 for (int[] p : pair) {
+                    // 样例 1 中，观察本行执行后 stack 的变化（节选）  [1.0] → [1.0,1.0] → [1.0,7.0] → [1.0,7.0,3.0]。
                     stack.push((double) (target - p[0]) / p[1]);
                     if (stack.size() >= 2 &&
                         stack.peek() <= stack.get(stack.size() - 2))
@@ -98,7 +102,6 @@ public class LT0853CarFleet {
                 for (int i = 0; i < position.length; i++) {
                     a[i] = new int[]{position[i], speed[i]};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(a, (p, q) -> p[0] - q[0]);
 
                 ArrayDeque<Double> st = new ArrayDeque<>();
@@ -107,6 +110,7 @@ public class LT0853CarFleet {
                     while (!st.isEmpty() && st.peek() <= t) {
                         st.pop(); // 栈顶车追上当前车，与当前车合并（删除栈顶车）
                     }
+                    // 样例 1 中，观察本行执行后 st 的变化（节选）  [12.0] → [3.0,12.0] → [7.0,12.0] → [1.0,7.0,12.0]。
                     st.push(t);
                 }
                 return st.size();

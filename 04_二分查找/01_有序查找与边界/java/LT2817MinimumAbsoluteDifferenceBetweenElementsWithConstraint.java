@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2817 · 限制条件下元素之间的最小绝对差 / Minimum Absolute Difference Between Elements With Constraint · Medium
+ * 配套笔记  ../LT_2817_二分查找_限制条件下元素之间的最小绝对差.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,3,2,4],2] → 0
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #865
  * https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/
  * 有序集合
@@ -36,13 +39,17 @@ public class LT2817MinimumAbsoluteDifferenceBetweenElementsWithConstraint {
                 TreeMap<Integer, Integer> tm = new TreeMap<>();
                 int ans = 1 << 30;
                 for (int i = x; i < nums.size(); ++i) {
+                    // 1. tm 用 nums.get(i - x) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     tm.merge(nums.get(i - x), 1, Integer::sum);
                     Integer key = tm.ceilingKey(nums.get(i));
                     if (key != null) {
+                        // 2. ans 是滚动维护的历史最小值。新候选 key - nums.get(i) 不能改进时保留原值。
                         ans = Math.min(ans, key - nums.get(i));
                     }
+                    // 3. 样例 1 中，观察本行执行后 key 的变化（节选）  null → 4。
                     key = tm.floorKey(nums.get(i));
                     if (key != null) {
+                        // 4. ans 是滚动维护的历史最小值。新候选 nums.get(i) - key 不能改进时保留原值。
                         ans = Math.min(ans, nums.get(i) - key);
                     }
                 }
@@ -54,23 +61,26 @@ public class LT2817MinimumAbsoluteDifferenceBetweenElementsWithConstraint {
 
     /**
      * 解法 2 · 二分查找
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2817.%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint
      */
     public static class Method2 {
         public static class Solution {
           public int minAbsoluteDifference(List<Integer> nums, int x) {
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MAX_VALUE;
             TreeSet<Integer> seen = new TreeSet<>();
 
             for (int i = x; i < nums.size(); ++i) {
+              // 2. 样例 1 中，观察本行执行后 seen 的变化（节选）  [4] → [3,4]。
               seen.add(nums.get(i - x));
               Integer hi = seen.ceiling(nums.get(i));
               if (hi != null)
+                // 3. ans 是滚动维护的历史最小值。新候选 hi - nums.get(i) 不能改进时保留原值。
                 ans = Math.min(ans, hi - nums.get(i));
               Integer lo = seen.floor(nums.get(i));
               if (lo != null)
+                // 4. ans 是滚动维护的历史最小值。新候选 nums.get(i) - lo 不能改进时保留原值。
                 ans = Math.min(ans, nums.get(i) - lo);
             }
 

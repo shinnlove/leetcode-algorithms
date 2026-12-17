@@ -1,4 +1,7 @@
 // LeetCode 2035 · 将数组分成两个数组并最小化数组和的差 / Partition Array Into Two Arrays to Minimize Sum Difference · Hard
+// 配套笔记  ../LT_2035_动态规划_将数组分成两个数组并最小化数组和的差.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,7,3]] → 2
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #536
 // https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/
 // 题解实现、DFS、二分查找、排序
@@ -21,6 +24,7 @@ public:
             int s = 0, cnt = 0;
             int s1 = 0, cnt1 = 0;
             for (int j = 0; j < n; ++j) {
+                // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 if (i & (1 << j)) {
                     s += nums[j];
                     ++cnt;
@@ -35,10 +39,10 @@ public:
             g[cnt1].push_back(s1);
         }
         for (int i = 0; i <= n; ++i) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(f[i].begin(), f[i].end());
             sort(g[i].begin(), g[i].end());
         }
+        // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 0; i <= n; ++i) {
             for (int a : f[i]) {
@@ -51,6 +55,7 @@ public:
                     else
                         left = mid + 1;
                 }
+                // 3. ans 是滚动维护的历史最小值。新候选 abs(a + g[n - i][left]) 不能改进时保留原值。
                 ans = min(ans, abs(a + g[n - i][left]));
                 if (left > 0) ans = min(ans, abs(a + g[n - i][left - 1]));
             }
@@ -61,7 +66,6 @@ public:
 }
 
 // 解法 2 · DFS、二分查找、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(n · 2^{n/2})，空间 O(2^{n/2})
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2035.%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference
 namespace method2 {
@@ -73,6 +77,7 @@ class Solution {
     const int goal = sum / 2;
     const vector<int> lNums(nums.begin(), nums.begin() + n);
     const vector<int> rNums(nums.begin() + n, nums.end());
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MAX;
     vector<vector<int>> lSums(n + 1);
     vector<vector<int>> rSums(n + 1);
@@ -83,13 +88,14 @@ class Solution {
     for (int lCount = 0; lCount <= n; ++lCount) {
       auto& l = lSums[lCount];
       auto& r = rSums[n - lCount];
-      // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+      // 2. 先使 r 有序，后面的二分才能根据中点判断整侧元素。
       ranges::sort(r);
       for (const int lSum : l) {
         const int i = firstGreaterEqual(r, goal - lSum);
         if (i < r.size()) {
           const int sumPartOne = sum - lSum - r[i];
           const int sumPartTwo = sum - sumPartOne;
+          // 3. ans 是滚动维护的历史最小值。新候选 abs(sumPartOne - sumPartTwo) 不能改进时保留原值。
           ans = min(ans, abs(sumPartOne - sumPartTwo));
         }
         if (i > 0) {
@@ -122,7 +128,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、排序、回溯
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n * 2^n)，空间 O(2^n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/partition-array-into-two-arrays-to-minimize-sum-difference.cpp
 namespace method3 {
@@ -148,6 +153,7 @@ public:
             int total = 0, bit = 1;
             for (const auto& x : left) {
                 if (mask & bit) {
+                    // 1. 本轮对 total 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     total += x; 
                 }
                 bit <<= 1;
@@ -155,7 +161,6 @@ public:
             sums[__builtin_popcount(mask)].emplace_back(2 * total - total1); 
         }
         for (auto& [_, v] : sums) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(begin(v), end(v));
         }
         int result = numeric_limits<int>::max();
@@ -172,9 +177,11 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             const auto cit = lower_bound(cbegin(sums[k]), cend(sums[k]), -diff); 
             if (cit != cend(sums[k])) {
+                // 2. result 是滚动维护的历史最小值。新候选 abs(*cit + diff) 不能改进时保留原值。
                 result = min(result, abs(*cit + diff)); 
             }
             if (cit != cbegin(sums[k])) {
+                // 3. result 是滚动维护的历史最小值。新候选 abs(*prev(cit) + diff) 不能改进时保留原值。
                 result = min(result, abs(*prev(cit) + diff));    
             }
         }

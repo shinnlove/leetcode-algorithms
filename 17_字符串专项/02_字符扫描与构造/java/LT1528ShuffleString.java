@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1528 · 重新排列字符串 / Shuffle String · Easy
+ * 配套笔记  ../LT_1528_字符串专项_重新排列字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["codeleet",[4,5,6,7,0,2,1,3]] → "leetcode"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1917
  * https://leetcode.cn/problems/shuffle-string/
  * 模拟
@@ -45,7 +48,6 @@ public class LT1528ShuffleString {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return 0` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1528_shuffle_string/Solution.java
      */
@@ -54,6 +56,7 @@ public class LT1528ShuffleString {
             public String restoreString(String s, int[] indices) {
                 char[] c = new char[s.length()];
                 for (int i = 0; i < s.length(); i++) {
+                    // 样例 1 中，观察本行执行后 index 的变化（节选）  4 → 6 → 5 → 7。
                     int index = findIndex(indices, i);
                     c[i] = s.charAt(index);
                 }

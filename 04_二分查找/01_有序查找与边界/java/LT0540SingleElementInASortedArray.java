@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 540 · 有序数组中的单一元素 / Single Element in a Sorted Array · Medium
+ * 配套笔记  ../LT_0540_二分查找_有序数组中的单一元素.md
+ * 利用相邻配对下标奇偶性定位唯一值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,3,3,4,4,8,8]] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #193
  * https://leetcode.cn/problems/single-element-in-a-sorted-array/
  * 二分查找、枚举所有候选、枚举所有候选 (Bitwise Xor)
@@ -44,10 +48,13 @@ public class LT0540SingleElementInASortedArray {
                 // 有序数组中只有一个元素出现一次，其余成对相邻。要求 O(\log n)，不能整表扫描。 成对元素占据偶数-奇数下标。若 mid 与 mid \oplus 1 仍是一对，则单独元素在右半，否则在左半（含 mid）。二分缩小到单独元素。按位异或避免讨论 mid 奇偶分支。
                 int l = 0, r = nums.length - 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] != nums[mid ^ 1]) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -89,6 +96,7 @@ public class LT0540SingleElementInASortedArray {
             public int singleNonDuplicate(int[] nums) {
                 int xorr = 0;
                 for (int num : nums) {
+                    // 样例 1 中，观察本行执行后 xorr 的变化（节选）  1 → 0 → 2 → 1。
                     xorr ^= num;
                 }
                 return xorr;

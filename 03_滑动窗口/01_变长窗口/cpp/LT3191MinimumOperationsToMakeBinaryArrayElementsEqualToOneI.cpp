@@ -1,4 +1,7 @@
 // LeetCode 3191 · 使二进制数组全部等于 1 的最少操作次数 I / Minimum Operations to Make Binary Array Elements Equal to One I · Medium
+// 配套笔记  ../LT_3191_滑动窗口_使二进制数组全部等于_1_的最少操作次数_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,1,1,0,0]] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #919
 // https://leetcode.cn/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-i/
 // 顺序遍历 + 模拟

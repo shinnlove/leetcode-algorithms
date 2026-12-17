@@ -1,4 +1,6 @@
 // LeetCode 1172 · 餐盘栈 / Dinner Plate Stacks · Hard
+// 配套笔记  ../LT_1172_数据结构设计_餐盘栈.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1826
 // https://leetcode.cn/problems/dinner-plate-stacks/
 // 栈数组 + 有序集合、堆、栈
@@ -22,6 +24,7 @@ public:
         if (notFull.empty()) {
             stacks.emplace_back(stack<int>());
             stacks.back().push(val);
+            // 边界自测  令 capacity 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (capacity > 1) {
                 notFull.insert(stacks.size() - 1);
             }
@@ -71,7 +74,6 @@ private:
 }
 
 // 解法 2 · 堆、栈
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 Constructor: O(1) push(val: int): O(log n) pop(): O(log n) popAtStack(index: int): O(log n)，空间 O(／push()／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1172.%20Dinner%20Plate%20Stacks
 namespace method2 {
@@ -82,7 +84,6 @@ class DinnerPlates {
   }
 
   void push(int val) {
-    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
     const int index = minHeap.top();
     // Add a new stack on demand.
     if (index == stacks.size())

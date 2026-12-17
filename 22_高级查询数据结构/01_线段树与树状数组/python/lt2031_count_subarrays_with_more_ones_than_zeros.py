@@ -1,4 +1,7 @@
 # LeetCode 2031 · 1 比 0 多的子数组个数 / Count Subarrays With More Ones Than Zeros · Medium
+# 配套笔记  ../LT_2031_高级查询数据结构_1_比_0_多的子数组个数.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,1,0,1]] → 9
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1801
 # https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/
 # 前缀和 + 树状数组
@@ -30,11 +33,13 @@ class BinaryIndexedTreeV1:
     def update(self, x: int, v: int):
         while x <= self.n:
             self.c[x] += v
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x
 
     def query(self, x: int) -> int:
         s = 0
         while x:
+            # 2. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= x & -x
         return s
@@ -43,12 +48,14 @@ class BinaryIndexedTreeV1:
 class SolutionV1:
     def subarraysWithMoreZerosThanOnes(self, nums: list[int]) -> int:
         n = len(nums)
+        # 3. 样例 1 中的一步  n=5 → base=6。
         base = n + 1
         tree = BinaryIndexedTreeV1(n + base)
         tree.update(base, 1)
         mod = 10**9 + 7
         ans = s = 0
         for x in nums:
+            # 4. 本轮对 s 的贡献是 x or -1。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x or -1
             ans += tree.query(s - 1 + base)
             ans %= mod
@@ -69,6 +76,7 @@ class SolutionV2:
         mod = 10**9 + 7
         ans = s = 0
         for x in nums:
+            # 本轮对 s 的贡献是 x or -1。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x or -1
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             ans += sl.bisect_left(s)
@@ -77,7 +85,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2031.%20Count%20Subarrays%20With%20More%20Ones%20Than%20Zeros
 class FenwichTreeV3:
@@ -89,6 +96,7 @@ class FenwichTreeV3:
     i += self.n + 1  # re-mapping
     while i < len(self.sums):
       self.sums[i] += delta
+      # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
       i += i & -i
 
   def get(self, i: int) -> int:
@@ -110,6 +118,7 @@ class SolutionV3:
 
     for num in nums:
       prefix += -1 if num == 0 else 1
+      # 2. 本轮对 ans 的贡献是 tree.get(prefix - 1)。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += tree.get(prefix - 1)
       ans %= MOD
       tree.add(prefix, 1)

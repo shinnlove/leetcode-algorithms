@@ -1,4 +1,7 @@
 # LeetCode 2816 · 翻倍以链表形式表示的数字 / Double a Number Represented as a Linked List · Medium
+# 配套笔记  ../LT_2816_链表_翻倍以链表形式表示的数字.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,8,9]] → [3,7,8]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #1302
 # https://leetcode.cn/problems/double-a-number-represented-as-a-linked-list/
 # 翻转链表 + 模拟
@@ -28,9 +31,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def doubleIt(self, head: Optional[ListNode]) -> Optional[ListNode]:
         def reverse(head):
+            # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
             dummy = ListNode()
             cur = head
             while cur:
+                # 2. 样例 1 中的一步  cur.next=8→9, cur=1→8→9 → next=8→9。
                 next = cur.next
                 cur.next = dummy.next
                 dummy.next = cur
@@ -55,6 +60,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 链表
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # 与首解相比，省去反转顺序、递归调用。 完整实现位于本题的 Python 文件。返回处 `return head` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/double-a-number-represented-as-a-linked-list.cpp

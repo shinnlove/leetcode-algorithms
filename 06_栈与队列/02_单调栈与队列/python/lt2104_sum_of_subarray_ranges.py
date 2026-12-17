@@ -1,4 +1,7 @@
 # LeetCode 2104 · 子数组范围和 / Sum of Subarray Ranges · Medium
+# 配套笔记  ../LT_2104_栈与队列_子数组范围和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 4
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #567
 # https://leetcode.cn/problems/sum-of-subarray-ranges/
 # 暴力枚举、单调栈
@@ -25,8 +28,10 @@ class SolutionV1:
         ans, n = 0, len(nums)
         for i in range(n - 1):
             mi = mx = nums[i]
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 mi = min(mi, nums[j])
+                # 2. mx 是滚动维护的历史最大值。新候选 nums[j] 不能改进时保留原值。
                 mx = max(mx, nums[j])
                 ans += mx - mi
         return ans
@@ -43,6 +48,7 @@ class SolutionV2:
             left = [-1] * n
             right = [n] * n
             for i, v in enumerate(nums):
+                # 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while stk and nums[stk[-1]] <= v:
                     stk.pop()
                 if stk:
@@ -66,7 +72,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 栈
-# 代码使用显式栈。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-subarray-ranges.cpp
 # Time:  O(n)

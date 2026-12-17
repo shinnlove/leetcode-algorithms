@@ -1,4 +1,7 @@
 // LeetCode 1436 · 旅行终点站 / Destination City · Easy
+// 配套笔记  ../LT_1436_数组与哈希_旅行终点站.md
+// 手算样例 1（参数列表 → 参考结果）  [[["London","New York"],["New York","Lima"],["Lima","Sao Paulo"]]] → "Sao Paulo"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1343
 // https://leetcode.cn/problems/destination-city/
 // 哈希表、哈希集合、枚举所有候选
@@ -43,6 +46,7 @@ public:
         }
 
         for (auto& p : paths) {
+            // 在 s 中查找 p[1]。用 find 查询可以避免下标访问在缺失时插入新键。
             if (s.find(p[1]) == s.end()) {
                 return p[1];
             }

@@ -1,4 +1,7 @@
 // LeetCode 1547 · 切棍子的最小成本 / Minimum Cost to Cut a Stick · Hard
+// 配套笔记  ../LT_1547_动态规划_切棍子的最小成本.md
+// 手算样例 1（参数列表 → 参考结果）  [7,[1,3,4,5]] → 16
+// 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 // 11_动态规划 / 07_区间与树形DP · 全局 #733
 // https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/
 // 动态规划（区间 DP）、动态规划（另一种枚举方式）、递归
@@ -17,15 +20,17 @@ public:
     int minCost(int n, vector<int>& cuts) {
         cuts.push_back(0);
         cuts.push_back(n);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 cuts 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(cuts.begin(), cuts.end());
         int m = cuts.size();
+        // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[110][110]{};
         for (int l = 2; l < m; ++l) {
             for (int i = 0; i + l < m; ++i) {
                 int j = i + l;
                 f[i][j] = 1 << 30;
                 for (int k = i + 1; k < j; ++k) {
+                    // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i][j], f[i][k] + f[k][j] + cuts[j] - cuts[i]);
                 }
             }
@@ -45,14 +50,16 @@ public:
     int minCost(int n, vector<int>& cuts) {
         cuts.push_back(0);
         cuts.push_back(n);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 cuts 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(cuts.begin(), cuts.end());
         int m = cuts.size();
+        // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[110][110]{};
         for (int i = m - 1; ~i; --i) {
             for (int j = i + 2; j < m; ++j) {
                 f[i][j] = 1 << 30;
                 for (int k = i + 1; k < j; ++k) {
+                    // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i][j], f[i][k] + f[k][j] + cuts[j] - cuts[i]);
                 }
             }
@@ -63,6 +70,7 @@ public:
 }
 
 // 解法 3 · 递归
+// 以 dfs(0, n, cuts) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Each cut costs the length of the current stick segment. The order of cuts matters because earlier cuts determine the lengths of segments for later cuts. We need to try all possible orderings of cuts and find the one with minimum total cost. For a segment from position `l` to `r`, we try each valid cut point, pay the segment length, then recursively solve the resulting sub-segments.
 // 时间: O(m ^ N) 空间: O(N) for recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-cost-to-cut-a-stick.md
@@ -78,6 +86,7 @@ private:
         if (r - l == 1) {
             return 0;
         }
+        // 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (int c : cuts) {
             if (l < c && c < r) {

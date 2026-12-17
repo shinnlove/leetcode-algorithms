@@ -1,4 +1,8 @@
 // LeetCode 1044 · 最长重复子串 / Longest Duplicate Substring · Hard
+// 配套笔记  ../LT_1044_滑动窗口_最长重复子串.md
+// 答案长度二分，配合滚动哈希并处理碰撞。
+// 手算样例 1（参数列表 → 参考结果）  ["banana"] → "ana"
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #477
 // https://leetcode.cn/problems/longest-duplicate-substring/
 // 字符串哈希 + 二分查找、二分查找、哈希计数、双指针
@@ -27,6 +31,7 @@ public:
         }
         int left = 0, right = n;
         string ans = "";
+        // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (left < right) {
             int mid = (left + right + 1) >> 1;
             string t = check(s, mid);
@@ -55,7 +60,6 @@ public:
 }
 
 // 解法 2 · 二分查找、哈希计数、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1044.%20Longest%20Duplicate%20Substring
 namespace method2 {
@@ -71,6 +75,7 @@ class Solution {
     for (int i = 1; i < n; ++i)
       pows[i] = pows[i - 1] * kBase % kHash;
 
+    // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while (l < r) {
       const int m = (l + r) / 2;
       const int start = getStart(s, m, pows);
@@ -129,7 +134,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、哈希计数
-// 代码使用散列表。与首解相比，省去哈希集合、递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-duplicate-substring.cpp
 namespace method3 {
@@ -145,6 +149,7 @@ namespace method3 {
 class Solution {
 public:
     string longestDupSubstring(string S) {
+        // right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         auto left = 1ul, right = S.length() - 1;
         while (left <= right) {
             const auto mid = left + (right - left) / 2;

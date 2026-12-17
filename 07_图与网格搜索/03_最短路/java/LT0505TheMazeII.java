@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 505 · 迷宫 II / The Maze II · Medium
+ * 配套笔记  ../LT_0505_图与网格搜索_迷宫_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → 12
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #564
  * https://leetcode.cn/problems/the-maze-ii/
  * BFS、深度优先搜索、Dijkstra's Algorithm
@@ -53,9 +56,9 @@ public class LT0505TheMazeII {
                 dist[si][sj] = 0;
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {si, sj});
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int d = 0; d < 4; ++d) {
@@ -96,6 +99,7 @@ public class LT0505TheMazeII {
             }
 
             public void dfs(int[][] maze, int[] start, int[][] distance) {
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] dirs={{0,1}, {0,-1}, {-1,0}, {1,0}};
                 for (int[] dir: dirs) {
                     int x = start[0] + dir[0];
@@ -104,6 +108,7 @@ public class LT0505TheMazeII {
                     while (x >= 0 && y >= 0 && x < maze.length && y < maze[0].length && maze[x][y] == 0) {
                         x += dir[0];
                         y += dir[1];
+                        // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 1 → 1 → 1。
                         count++;
                     }
                     if (distance[start[0]][start[1]] + count < distance[x - dir[0]][y - dir[1]]) {
@@ -136,12 +141,14 @@ public class LT0505TheMazeII {
 
             public int[] minDistance(int[][] distance, boolean[][] visited) {
                 int[] min={-1,-1};
+                // 1. 给 min_val 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int min_val = Integer.MAX_VALUE;
 
                 for (int i = 0; i < distance.length; i++) {
                     for (int j = 0; j < distance[0].length; j++) {
                         if (!visited[i][j] && distance[i][j] < min_val) {
                             min = new int[] {i, j};
+                            // 2. 样例 1 中，观察本行执行后 min_val 的变化（节选）  0 → 1 → 2 → 5。
                             min_val = distance[i][j];
                         }
                     }
@@ -151,11 +158,13 @@ public class LT0505TheMazeII {
             }
 
             public void dijkstra(int[][] maze, int[][] distance, boolean[][] visited) {
+                // 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] dirs={{0,1},{0,-1},{-1,0},{1,0}};
                 while (true) {
                     int[] s = minDistance(distance, visited);
                     if (s[0] < 0)
                         break;
+                    // 4. 记录已访问的位置 s[0], s[1]。若其他路径也能到达这里，需要判断标记的有效期。
                     visited[s[0]][s[1]] = true;
                     for (int[] dir: dirs) {
                         int x = s[0] + dir[0];

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 938 · 二叉搜索树的范围和 / Range Sum of BST · Easy
+ * 配套笔记  ../LT_0938_二叉树与多叉树_二叉搜索树的范围和.md
+ * 范围外子树可剪枝。
+ * 手算样例 1（参数列表 → 参考结果）  [[10,5,15,3,7,null,18],7,15] → 32
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #462
  * https://leetcode.cn/problems/range-sum-of-bst/
  * DFS
@@ -32,15 +36,19 @@ public class LT0938RangeSumOfBST {
             }
 
             private int dfs(TreeNode root, int low, int high) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
                 int x = root.val;
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  10 → 0 → 7 → 15。
                 int ans = low <= x && x <= high ? x : 0;
                 if (x > low) {
+                    // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     ans += dfs(root.left, low, high);
                 }
                 if (x < high) {
+                    // 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     ans += dfs(root.right, low, high);
                 }
                 return ans;
@@ -73,6 +81,7 @@ public class LT0938RangeSumOfBST {
          */
         public static class Solution {
             public int rangeSumBST(TreeNode root, int low, int high) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return 0;
 
                 if (root.val > high) {
@@ -118,12 +127,15 @@ public class LT0938RangeSumOfBST {
 
                 while (!stack.isEmpty()) {
                     TreeNode node = stack.pop();
+                    // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (node == null) continue;
 
                     if (low <= node.val && node.val <= high) {
+                        // 2. 本轮对 res 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += node.val;
                     }
                     if (node.val > low) {
+                        // 3. 样例 1 中，观察本行执行后 stack 的变化（节选）  [树节点(5)] → [树节点(5),null]。
                         stack.push(node.left);
                     }
                     if (node.val < high) {

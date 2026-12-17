@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1697 · 检查边长度限制的路径是否存在 / Checking Existence of Edge Length Limited Paths · Hard
+ * 配套笔记  ../LT_1697_高级查询数据结构_检查边长度限制的路径是否存在.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1,2],[1,2,4],[2,0,8],[1,0,16]],[[0,1,2],[0,2,5]]] → [false,true]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1868
  * https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/
  * 离线查询 + 并查集
@@ -39,7 +42,6 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
                 for (int i = 0; i < n; ++i) {
                     p[i] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(edgeList, (a, b) -> a[2] - b[2]);
                 int m = queries.length;
                 boolean[] ans = new boolean[m];
@@ -63,6 +65,7 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -73,7 +76,6 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
 
     /**
      * 解法 2 · 并查集、排序
-     * 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 有 V 个点、E 条边、Q 个查询，排序和离线合并的时间上界 O((V+E+Q)log(V+E+Q+1))，存储 O(V+E+Q)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1697_checking_existence_of_edge_length_limited_paths/Solution.java
      */
@@ -91,12 +93,14 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
                     if (parent[num] == -1) {
                         return num;
                     }
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     parent[num] = find(parent[num]);
                     return parent[num];
                 }
 
                 public void union(int a, int b) {
                     int p1 = find(a);
+                    // 2. 样例 1 中，观察本行执行后 p2 的变化（节选）  1 → 2。
                     int p2 = find(b);
                     if (p1 != p2) {
                         parent[p2] = p1;
@@ -105,7 +109,6 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
             }
 
             public boolean[] distanceLimitedPathsExist(int n, int[][] edgeList, int[][] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(edgeList, (o1, o2) -> Integer.compare(o1[2], o2[2]));
                 int[][] data = new int[queries.length][4];
                 for (int i = 0; i < queries.length; i++) {
@@ -117,7 +120,6 @@ public class LT1697CheckingExistenceOfEdgeLengthLimitedPaths {
                 boolean[] ans = new boolean[queries.length];
                 for (int[] datum : data) {
                     while (j < edgeList.length && edgeList[j][2] < datum[2]) {
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         d.union(edgeList[j][0], edgeList[j][1]);
                         j++;
                     }

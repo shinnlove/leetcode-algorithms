@@ -1,4 +1,7 @@
 # LeetCode 2551 · 将珠子放入背包中 / Put Marbles in Bags · Hard
+# 配套笔记  ../LT_2551_堆与TopK_将珠子放入背包中.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,1],2] → 4
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #611
 # https://leetcode.cn/problems/put-marbles-in-bags/
 # 问题转化 + 排序、动态规划 (自顶向下)、堆
@@ -23,11 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2551.Put%20Marbles%20in%20Bags/README.md
 class SolutionV1:
     def putMarbles(self, weights: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(a + b for a, b in pairwise(weights))
         return sum(arr[len(arr) - k + 1 :]) - sum(arr[: k - 1])
 
 # 解法 2 · 动态规划 (自顶向下)
+# 以 dfs(i, k) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We need to partition marbles into k bags and find the difference between maximum and minimum possible scores. Each bag's cost is the sum of its first and last marble weights. Using memoization, we can explore all possible partition points. At each position, we decide whether to make a cut (starting a new bag) or continue the current bag, tracking both max and min scores simultaneously.
 # 时间: O(n * k) 空间: O(n * k)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/put-marbles-in-bags.md

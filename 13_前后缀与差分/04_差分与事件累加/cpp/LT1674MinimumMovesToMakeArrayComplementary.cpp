@@ -1,4 +1,7 @@
 // LeetCode 1674 · 使数组互补的最少操作次数 / Minimum Moves to Make Array Complementary · Medium
+// 配套笔记  ../LT_1674_前后缀与差分_使数组互补的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,4,3],4] → 1
+// 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 // 13_前后缀与差分 / 04_差分与事件累加 · 全局 #707
 // https://leetcode.cn/problems/minimum-moves-to-make-array-complementary/
 // 差分数组、逐项迭代
@@ -25,14 +28,17 @@ public:
             }
             d[2] += 2;
             d[x + 1] -= 2;
+            // 1. d 以 x + 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             d[x + 1] += 1;
             d[x + y] -= 1;
+            // 2. d 以 x + y + 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             d[x + y + 1] += 1;
             d[y + limit + 1] -= 1;
             d[y + limit + 1] += 2;
         }
         int ans = n;
         for (int i = 2, s = 0; i <= limit * 2; ++i) {
+            // 3. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += d[i];
             ans = min(ans, s);
         }
@@ -42,7 +48,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n + limit)，空间 O(limit)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1674.%20Minimum%20Moves%20to%20Make%20Array%20Complementary
 namespace method2 {
@@ -57,8 +62,10 @@ class Solution {
     for (int i = 0; i < n / 2; ++i) {
       const int a = nums[i];
       const int b = nums[n - 1 - i];
+      // 1. delta 以 min(a, b) + 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
       --delta[min(a, b) + 1];
       --delta[a + b];
+      // 2. delta 以 a + b + 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++delta[a + b + 1];
       ++delta[max(a, b) + limit + 1];
     }
@@ -66,6 +73,7 @@ class Solution {
     // Initially, we need `moves` when the target is 2.
     for (int i = 2, moves = n; i <= limit * 2; ++i) {
       moves += delta[i];
+      // 3. ans 是滚动维护的历史最小值。新候选 moves 不能改进时保留原值。
       ans = min(ans, moves);
     }
 

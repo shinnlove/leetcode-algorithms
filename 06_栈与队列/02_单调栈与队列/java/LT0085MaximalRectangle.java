@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 85 · 最大矩形 / Maximal Rectangle · Hard
+ * 配套笔记  ../LT_0085_栈与队列_最大矩形.md
+ * 把每一行累积高度转成柱状图问题。
+ * 手算样例 1（参数列表 → 参考结果）  [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] → 6
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #369
  * https://leetcode.cn/problems/maximal-rectangle/
  * 单调栈
@@ -44,6 +48,7 @@ public class LT0085MaximalRectangle {
                             heights[j] = 0;
                         }
                     }
+                    // 1. ans 是滚动维护的历史最大值。新候选 largestRectangleArea(heights) 不能改进时保留原值。
                     ans = Math.max(ans, largestRectangleArea(heights));
                 }
                 return ans;
@@ -56,10 +61,12 @@ public class LT0085MaximalRectangle {
                 int[] right = new int[n];
                 Arrays.fill(right, n);
                 for (int i = 0; i < n; ++i) {
+                    // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && heights[stk.peek()] >= heights[i]) {
                         right[stk.pop()] = i;
                     }
                     left[i] = stk.isEmpty() ? -1 : stk.peek();
+                    // 3. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1] → [2,1] → [3]。
                     stk.push(i);
                 }
                 for (int i = 0; i < n; ++i) {
@@ -102,6 +109,7 @@ public class LT0085MaximalRectangle {
                             heights[j] += 1;
                         }
                     }
+                    // 1. res 是滚动维护的历史最大值。新候选 largestRectangleArea(heights) 不能改进时保留原值。
                     res = Math.max(res, largestRectangleArea(heights));
                 }
 
@@ -135,6 +143,7 @@ public class LT0085MaximalRectangle {
                     nLeftGeq[i] = 1;
                     // notice that preIdx = i - 1 = peek()
                     while (preIdx >= 0 && heights[i] < heights[preIdx]) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 2 → 2。
                         res = Math.max(res, heights[preIdx] * (nLeftGeq[preIdx] + i - preIdx - 1));
                         // pop()
                         nLeftGeq[i] += nLeftGeq[preIdx];

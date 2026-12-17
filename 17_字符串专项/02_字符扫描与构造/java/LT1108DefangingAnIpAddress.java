@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1108 · IP 地址无效化 / Defanging an IP Address · Easy
+ * 配套笔记  ../LT_1108_字符串专项_IP_地址无效化.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1.1.1.1"] → "1[.]1[.]1[.]1"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #656
  * https://leetcode.cn/problems/defanging-an-ip-address/
  * 直接替换

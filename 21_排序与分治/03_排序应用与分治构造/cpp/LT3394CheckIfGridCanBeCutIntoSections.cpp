@@ -1,4 +1,7 @@
 // LeetCode 3394 · 判断网格图能否被切割成块 / Check if Grid can be Cut into Sections · Medium
+// 配套笔记  ../LT_3394_排序与分治_判断网格图能否被切割成块.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,5,2],[0,2,2,4],[3,2,5,3],[0,4,4,5]]] → true
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1348
 // https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/
 // 题解实现
@@ -37,7 +40,7 @@ public:
             x_cordinates.push_back(make_pair(rectangle[0], 1));
             x_cordinates.push_back(make_pair(rectangle[2], 0));
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 y_cordinates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(y_cordinates.begin(), y_cordinates.end());
         sort(x_cordinates.begin(), x_cordinates.end());
 
@@ -64,13 +67,13 @@ public:
             int curr = rectangles[0][idx + 2];
             for (const auto& x : rectangles) {
                 cnt += curr <= x[idx] ? 1 : 0;
+                // curr 是滚动维护的历史最大值。新候选 x[idx + 2] 不能改进时保留原值。
                 curr = max(curr, x[idx + 2]);
             }
             return cnt >= 2;
         };
 
         for (int idx = 0; idx < 2; ++idx) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(begin(rectangles), end(rectangles), [&](const auto& a, const auto& b) {
                 return a[idx] < b[idx];
             });

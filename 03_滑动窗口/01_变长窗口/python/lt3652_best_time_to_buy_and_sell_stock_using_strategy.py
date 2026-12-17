@@ -1,4 +1,7 @@
 # LeetCode 3652 · 按策略买卖股票的最佳时机 / Best Time to Buy and Sell Stock using Strategy · Medium
+# 配套笔记  ../LT_3652_滑动窗口_按策略买卖股票的最佳时机.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,8],[-1,0,1],2] → 10
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #954
 # https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-using-strategy/
 # 前缀和 + 枚举
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxProfit(self, prices: list[int], strategy: list[int], k: int) -> int:
         n = len(prices)
+        # 1. 样例 1 中的一步  n=3 → s=[0,0,0,0]。
         s = [0] * (n + 1)
         t = [0] * (n + 1)
         for i, (a, b) in enumerate(zip(prices, strategy), 1):
@@ -30,6 +34,7 @@ class SolutionV1:
             t[i] = t[i - 1] + a
         ans = s[n]
         for i in range(k, n + 1):
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, s[n] - (s[i] - s[i - k]) + t[i] - t[i - k // 2])
         return ans
 

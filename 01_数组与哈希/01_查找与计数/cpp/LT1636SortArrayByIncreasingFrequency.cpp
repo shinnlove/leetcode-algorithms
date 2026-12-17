@@ -1,4 +1,7 @@
 // LeetCode 1636 · 按照频率将数组升序排序 / Sort Array by Increasing Frequency · Easy
+// 配套笔记  ../LT_1636_数组与哈希_按照频率将数组升序排序.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,2,3]] → [3,1,1,2,2,2]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #735
 // https://leetcode.cn/problems/sort-array-by-increasing-frequency/
 // 数组或哈希表计数、堆、哈希计数
@@ -17,9 +20,9 @@ public:
     vector<int> frequencySort(vector<int>& nums) {
         vector<int> cnt(201);
         for (int v : nums) {
+            // cnt 以 v + 100 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[v + 100];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(nums.begin(), nums.end(), [&](const int a, const int b) {
             if (cnt[a + 100] == cnt[b + 100]) return a > b;
             return cnt[a + 100] < cnt[b + 100];
@@ -30,7 +33,6 @@ public:
 }
 
 // 解法 2 · 堆、哈希计数
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 统计 n 项频数再按频数和数值排序，O(n log n) 时间，辅助 O(n)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1636.%20Sort%20Array%20by%20Increasing%20Frequency
 namespace method2 {
@@ -50,13 +52,13 @@ class Solution {
     unordered_map<int, int> count;
 
     for (const int num : nums)
+      // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[num];
 
     for (const auto& [num, freq] : count)
       heap.emplace(num, freq);
 
     while (!heap.empty()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [num, freq] = heap.top();
       heap.pop();
       for (int i = 0; i < freq; ++i)
@@ -69,7 +71,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数
-// 代码使用散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-array-by-increasing-frequency.cpp
 namespace method3 {
@@ -81,9 +82,9 @@ public:
     vector<int> frequencySort(vector<int>& nums) {
         unordered_map<int, int> count;
         for (const auto& x : nums) {
+            // count 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++count[x];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(nums), end(nums),
              [&count](const auto& a, const auto& b) {
                  return count[a] == count[b] ? a > b : count[a] < count[b];

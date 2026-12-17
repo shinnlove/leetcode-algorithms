@@ -1,4 +1,7 @@
 # LeetCode 2697 · 字典序最小回文串 / Lexicographically Smallest Palindrome · Easy
+# 配套笔记  ../LT_2697_双指针_字典序最小回文串.md
+# 手算样例 1（参数列表 → 参考结果）  ["egcfe"] → "efcfe"
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1397
 # https://leetcode.cn/problems/lexicographically-smallest-palindrome/
 # 贪心 + 双指针、逐项迭代
@@ -23,15 +26,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2697.Lexicographically%20Smallest%20Palindrome/README.md
 class SolutionV1:
     def makeSmallestPalindrome(self, s: str) -> str:
+        # 1. 样例 1 中的一步  s="egcfe" → cs=["e","g","c","f","e"]。
         cs = list(s)
         i, j = 0, len(s) - 1
+        # 2. 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while i < j:
             cs[i] = cs[j] = min(cs[i], cs[j])
             i, j = i + 1, j - 1
         return "".join(cs)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(chars)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2697.%20Lexicographically%20Smallest%20Palindrome
 class SolutionV2:
@@ -40,6 +44,7 @@ class SolutionV2:
     i = 0
     j = len(s) - 1
 
+    # 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while i < j:
       minChar = min(chars[i], chars[j])
       chars[i] = minChar

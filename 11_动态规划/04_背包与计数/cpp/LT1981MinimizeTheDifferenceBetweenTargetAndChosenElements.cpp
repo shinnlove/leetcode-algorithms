@@ -1,4 +1,7 @@
 // LeetCode 1981 · 最小化目标值与所选元素的差 / Minimize the Difference Between Target and Chosen Elements · Medium
+// 配套笔记  ../LT_1981_动态规划_最小化目标值与所选元素的差.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],13] → 0
+// 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 // 11_动态规划 / 04_背包与计数 · 全局 #1547
 // https://leetcode.cn/problems/minimize-the-difference-between-target-and-chosen-elements/
 // 动态规划（分组背包）、记忆化、动态规划
@@ -29,6 +32,7 @@ public:
         int ans = 1 << 30;
         for (int j = 0; j < f.size(); ++j) {
             if (f[j]) {
+                // ans 是滚动维护的历史最小值。新候选 abs(j - target) 不能改进时保留原值。
                 ans = min(ans, abs(j - target));
             }
         }
@@ -38,7 +42,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `[](int acc, const vector<int>& row) { return acc + ranges::max(row); })` 给出了这一版最终取值的位置。
 // 时间 O(m · 70^2)，空间 O(m · 70^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1981.%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements
 namespace method2 {
@@ -60,6 +63,7 @@ class Solution {
     if (i == mat.size())
       return abs(sum - target);
     if (mem[i][sum] != -1)
+      // 需要交出的状态是 mem[i][sum]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[i][sum];
     int res = INT_MAX;
     for (const int num : mat[i])
@@ -82,7 +86,6 @@ class Solution {
 }
 
 // 解法 3 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(max_t * m * n), max_t is max_target，空间 O(max_t)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimize-the-difference-between-target-and-chosen-elements.cpp
 namespace method3 {
@@ -115,6 +118,7 @@ public:
             if (!bs[total]) {
                 continue;
             }
+            // result 是滚动维护的历史最小值。新候选 abs(target - total) 不能改进时保留原值。
             result = min(result, abs(target - total));
             if (total > target) {
                 break;

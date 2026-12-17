@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 642 · 设计搜索自动补全系统 / Design Search Autocomplete System · Hard
+ * 配套笔记  ../LT_0642_数据结构设计_设计搜索自动补全系统.md
+ * 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
  * 14_数据结构设计 / 04_索引与文件系统 · 全局 #533
  * https://leetcode.cn/problems/design-search-autocomplete-system/
  * Trie、Optimize with 堆
@@ -68,7 +70,6 @@ public class LT0642DesignSearchAutocompleteSystem {
 
                 currNode = currNode.children.get(c);
                 List<String> sentences = new ArrayList<>(currNode.sentences.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(sentences, (a, b) -> {
                     int hotA = currNode.sentences.get(a);
                     int hotB = currNode.sentences.get(b);
@@ -95,6 +96,7 @@ public class LT0642DesignSearchAutocompleteSystem {
                     }
 
                     node = node.children.get(c);
+                    // 查 sentences 时，键 sentence 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     node.sentences.put(sentence, node.sentences.getOrDefault(sentence, 0) + count);
                 }
             }
@@ -183,6 +185,7 @@ public class LT0642DesignSearchAutocompleteSystem {
                     }
 
                     node = node.children.get(c);
+                    // 查 sentences 时，键 sentence 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     node.sentences.put(sentence, node.sentences.getOrDefault(sentence, 0) + count);
                 }
             }
@@ -192,6 +195,7 @@ public class LT0642DesignSearchAutocompleteSystem {
 
     /**
      * 解法 3 · 前缀树 + 排序/优先队列
+     * 以 dfs(node, q) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 每次输入一个字符，要返回当前前缀下热度最高的三句。对全部句子做前缀扫描，句子数与长度都会让延迟变大。 字典树节点记下句子与热度；`input` 沿当前前缀走到节点后 DFS 收集子树，按 $(-\text{热度}, \text{字典序})$ 排序取前三。`#` 把刚输入的句子写回树中。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0642.Design%20Search%20Autocomplete%20System/README.md
@@ -255,7 +259,6 @@ public class LT0642DesignSearchAutocompleteSystem {
                     = new PriorityQueue<>((a, b) -> a.v == b.v ? b.w.compareTo(a.w) : a.v - b.v);
                 dfs(node, q);
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     res.add(0, q.poll().w);
                 }
                 return res;
@@ -268,7 +271,6 @@ public class LT0642DesignSearchAutocompleteSystem {
                 if (node.v > 0) {
                     q.offer(node);
                     if (q.size() > 3) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         q.poll();
                     }
                 }

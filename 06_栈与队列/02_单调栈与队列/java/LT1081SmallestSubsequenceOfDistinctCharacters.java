@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1081 · 不同字符的最小子序列 / Smallest Subsequence of Distinct Characters · Medium
+ * 配套笔记  ../LT_1081_栈与队列_不同字符的最小子序列.md
+ * 与去重字母同一贪心栈模型。
+ * 手算样例 1（参数列表 → 参考结果）  ["bcabc"] → "abc"
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #354
  * https://leetcode.cn/problems/smallest-subsequence-of-distinct-characters/
  * 栈、哈希计数
@@ -62,7 +66,6 @@ public class LT1081SmallestSubsequenceOfDistinctCharacters {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return sb.charAt(sb.length() - 1)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1081.%20Smallest%20Subsequence%20of%20Distinct%20Characters
      */
@@ -122,6 +125,7 @@ public class LT1081SmallestSubsequenceOfDistinctCharacters {
                     while (!stk.isEmpty() && stk.peek() > c && last[stk.peek() - 'a'] > i) {
                         mask ^= 1 << (stk.pop() - 'a');
                     }
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [b] → [c,b] → [a] → [b,a]。
                     stk.push(c);
                     mask |= 1 << (c - 'a');
                 }

@@ -1,4 +1,7 @@
 # LeetCode 307 · 区域和检索 - 数组可修改 / Range Sum Query - Mutable · Medium
+# 配套笔记  ../LT_0307_高级查询数据结构_区域和检索_-_数组可修改.md
+# 手算样例 1（参数列表 → 参考结果）  [["NumArray","sumRange","update","sumRange"],[[[1,3,5]],[0,2],[1,2],[0,2]]] → [null,9,null,8]
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #961
 # https://leetcode.cn/problems/range-sum-query-mutable/
 # 树状数组、线段树、枚举所有候选
@@ -31,11 +34,13 @@ class BinaryIndexedTreeV1:
     def update(self, x: int, delta: int):
         while x <= self.n:
             self.c[x] += delta
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x
 
     def query(self, x: int) -> int:
         s = 0
         while x > 0:
+            # 2. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= x & -x
         return s
@@ -97,6 +102,7 @@ class SegmentTreeV2:
             self.tr[u].v = v
             return
         mid = (self.tr[u].l + self.tr[u].r) >> 1
+        # 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if x <= mid:
             self.modify(u << 1, x, v)
         else:
@@ -151,6 +157,7 @@ class NumArrayV3:
     def sumRange(self, left: int, right: int) -> int:
         res = 0
         for i in range(left, right + 1):
+            # 本轮对 res 的贡献是 self.nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += self.nums[i]
         return res
 

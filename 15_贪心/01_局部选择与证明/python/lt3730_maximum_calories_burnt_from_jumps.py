@@ -1,4 +1,7 @@
 # LeetCode 3730 · 跳跃燃烧的最大卡路里 / Maximum Calories Burnt from Jumps · Medium
+# 配套笔记  ../LT_3730_贪心_跳跃燃烧的最大卡路里.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,7,9]] → 181
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1724
 # https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/
 # 贪心 + 排序
@@ -22,13 +25,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3730.Maximum%20Calories%20Burnt%20from%20Jumps/README.md
 class SolutionV1:
     def maxCaloriesBurnt(self, heights: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 heights 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         heights.sort()
         pre = 0
         l, r = 0, len(heights) - 1
         ans = 0
         while l < r:
             ans += (heights[r] - pre) ** 2
+            # 2. 样例 1 中的一步  ans=81, heights[0]=1, l=0 → ans=145。
             ans += (heights[l] - heights[r]) ** 2
             pre = heights[l]
             l, r = l + 1, r - 1
@@ -40,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序, 贪心
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-calories-burnt-from-jumps.cpp
 
@@ -50,7 +53,7 @@ class SolutionV2(object):
         :type heights: List[int]
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先确定 heights 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         heights.sort()
         d = 0
         left, right = 0, len(heights)-1

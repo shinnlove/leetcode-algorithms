@@ -1,4 +1,7 @@
 # LeetCode 589 · N 叉树的前序遍历 / N-ary Tree Preorder Traversal · Easy
+# 配套笔记  ../LT_0589_二叉树与多叉树_N_叉树的前序遍历.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [1,3,5,6,2,4]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1399
 # https://leetcode.cn/problems/n-ary-tree-preorder-traversal/
 # 递归、迭代（栈实现）
@@ -32,8 +35,10 @@ class Node:
 class SolutionV1:
     def preorder(self, root: "Node") -> list[int]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 样例 1 中的一步  root.val=1, root=节点(1), ans=[] → ans=[1]。
             ans.append(root.val)
             for child in root.children:
                 dfs(child)
@@ -58,6 +63,7 @@ class Node:
 class SolutionV2:
     def preorder(self, root: 'Node') -> list[int]:
         ans = []
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
         stk = [root]

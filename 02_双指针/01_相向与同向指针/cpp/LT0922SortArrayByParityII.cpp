@@ -1,4 +1,7 @@
 // LeetCode 922 · 按奇偶排序数组 II / Sort Array By Parity II · Easy
+// 配套笔记  ../LT_0922_双指针_按奇偶排序数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,5,7]] → [4,5,2,7]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1021
 // https://leetcode.cn/problems/sort-array-by-parity-ii/
 // 双指针、逐项迭代
@@ -29,7 +32,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return nums` 给出了这一版最终取值的位置。
 // 指针或累积值顺序推进，共 O(n) 时间、O(1) 辅助；若有两条输入则 n 取两者长度之和。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/922.%20Sort%20Array%20By%20Parity%20II
 namespace method2 {
@@ -43,6 +45,7 @@ class Solution {
         i += 2;
       while (j < n && nums[j] % 2 == 1)
         j += 2;
+      // 边界自测  令 i 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (i < n)
         swap(nums[i], nums[j]);
     }

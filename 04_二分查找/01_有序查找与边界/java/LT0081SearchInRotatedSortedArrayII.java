@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 81 · 搜索旋转排序数组 II / Search in Rotated Sorted Array II · Medium
+ * 配套笔记  ../LT_0081_二分查找_搜索旋转排序数组_II.md
+ * 重复值可能使有序半边无法判断，最坏退化为线性。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5,6,0,0,1,2],0] → true
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #331
  * https://leetcode.cn/problems/search-in-rotated-sorted-array-ii/
  * 二分查找、枚举所有候选
@@ -40,11 +44,14 @@ public class LT0081SearchInRotatedSortedArrayII {
                 // 线性扫描每个元素并与 target 比较， n \le 5000 可以接受，但题目希望尽量减少操作，且旋转后的数组两段各自有序。 普通二分依赖全程有序；本题用 nums[mid] 与 nums[r] 比较，即可判断哪一侧有序，再看 target 是否落在有序段内。与「搜索旋转排序数组」的差别在于允许重复：当 nums[mid] = nums[r] 时无法判断哪边有序，只能将 r 减一。最坏情况下整段相等，时间退化为 O(n)，这是重复元素带来的代价。
                 int l = 0, r = nums.length - 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] > nums[r]) {
                         if (nums[l] <= target && target <= nums[mid]) {
+                            // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                             r = mid;
                         } else {
+                            // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                             l = mid + 1;
                         }
                     } else if (nums[mid] < nums[r]) {
@@ -84,7 +91,6 @@ public class LT0081SearchInRotatedSortedArrayII {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去二分定位。 完整实现位于本题的 Java 文件。返回处 `return c1 || c2` 给出了这一版最终取值的位置。
      * 重复元素使二分可能每次只排除一个端点。最坏 O(n)，辅助 O(1)，互异元素时为 O(log n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0081_search_in_rotated_sorted_array_ii/Solution.java
      */
@@ -98,6 +104,7 @@ public class LT0081SearchInRotatedSortedArrayII {
                 if (i > j) {
                     return false;
                 }
+                // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 int mid = (i + j) / 2;
                 if (a[mid] == t) {
                     return true;

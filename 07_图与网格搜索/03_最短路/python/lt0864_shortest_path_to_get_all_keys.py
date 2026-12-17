@@ -1,4 +1,7 @@
 # LeetCode 864 · 获取所有钥匙的最短路径 / Shortest Path to Get All Keys · Hard
+# 配套笔记  ../LT_0864_图与网格搜索_获取所有钥匙的最短路径.md
+# 手算样例 1（参数列表 → 参考结果）  [["@.a..","###.#","b.A.B"]] → 8
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1605
 # https://leetcode.cn/problems/shortest-path-to-get-all-keys/
 # 状态压缩 + BFS
@@ -25,13 +28,14 @@ class SolutionV1:
         m, n = len(grid), len(grid[0])
         si, sj = next((i, j) for i in range(m) for j in range(n) if grid[i][j] == '@')
         k = sum(v.islower() for row in grid for v in row)
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         q = deque([(si, sj, 0)])
         vis = {(si, sj, 0)}
         ans = 0
         while q:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j, state = q.popleft()
                 if state == (1 << k) - 1:
                     return ans
@@ -40,6 +44,7 @@ class SolutionV1:
                     x, y = i + a, j + b
                     nxt = state
                     if 0 <= x < m and 0 <= y < n:
+                        # 3. 样例 1 中的一步  grid[0][1]=".", x=0, y=1 → c="."。
                         c = grid[x][y]
                         if (
                             c == '#'
@@ -52,6 +57,7 @@ class SolutionV1:
                         if (x, y, nxt) not in vis:
                             vis.add((x, y, nxt))
                             q.append((x, y, nxt))
+            # 4. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -60,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、广度优先搜索、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(k*r*c + ／E／log／V／) = O(k*r*c + (k*／V／)*log／V／)，空间 O(／V／) = O(k*2^k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-path-to-get-all-keys.cpp
 # Time:  O(k*r*c + |E|log|V|) = O(k*r*c + (k*|V|)*log|V|)
@@ -80,6 +85,7 @@ class SolutionV2(object):
         :type grid: List[str]
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, -1), (0, 1), (-1, 0), (1, 0)]
 
         def bfs(grid, source, locations):
@@ -89,7 +95,6 @@ class SolutionV2(object):
             q = collections.deque([(r, c, 0)])
             dist = {}
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 r, c, d = q.popleft()
                 if source != grid[r][c] != '.':
                     dist[grid[r][c]] = d
@@ -117,7 +122,6 @@ class SolutionV2(object):
         best['@'][0] = 0
         target_state = 2**sum(place.islower() for place in locations)-1
         while min_heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             cur_d, place, state = heapq.heappop(min_heap)
             if best[place][state] < cur_d:
                 continue

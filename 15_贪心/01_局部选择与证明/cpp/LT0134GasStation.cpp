@@ -1,4 +1,8 @@
 // LeetCode 134 · 加油站 / Gas Station · Medium
+// 配套笔记  ../LT_0134_贪心_加油站.md
+// 当前油量负时可淘汰整段候选起点，总油量决定是否可行。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[3,4,5,1,2]] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #118
 // https://leetcode.cn/problems/gas-station/
 // 从任意起点开始遍历、双指针、枚举所有候选
@@ -19,11 +23,13 @@ public:
         int i = n - 1, j = n - 1;
         int cnt = 0, s = 0;
         while (cnt < n) {
+            // 1. 本轮对 s 的贡献是 gas[j] - cost[j]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += gas[j] - cost[j];
             ++cnt;
             j = (j + 1) % n;
             while (s < 0 && cnt < n) {
                 --i;
+                // 2. 本轮对 s 的贡献是 gas[i] - cost[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += gas[i] - cost[i];
                 ++cnt;
             }
@@ -44,6 +50,7 @@ public:
         int n = gas.size();
         int start = n - 1, end = 0;
         int tank = gas[start] - cost[start];
+        // 边界自测  令 start 恰好等于 end，不会进入循环体。若改变比较符号，最小反例是什么？
         while (start > end) {
             if (tank < 0) {
                 start--;

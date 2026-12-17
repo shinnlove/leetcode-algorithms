@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3366 · 最小数组和 / Minimum Array Sum · Medium
+ * 配套笔记  ../LT_3366_动态规划_最小数组和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,8,3,19,3],3,1,1] → 23
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1441
  * https://leetcode.cn/problems/minimum-array-sum/
  * 动态规划、自顶向下、自底向上
@@ -56,6 +59,7 @@ public class LT3366MinimumArraySum {
                         for (int k = 0; k <= op2; ++k) {
                             f[i][j][k] = f[i - 1][j][k] + x;
                             if (j > 0) {
+                                // 1. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[i][j][k] = Math.min(f[i][j][k], f[i - 1][j - 1][k] + (x + 1) / 2);
                             }
                             if (k > 0 && x >= d) {
@@ -74,9 +78,11 @@ public class LT3366MinimumArraySum {
                         }
                     }
                 }
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = inf;
                 for (int j = 0; j <= op1; ++j) {
                     for (int k = 0; k <= op2; ++k) {
+                        // 3. ans 是滚动维护的历史最小值。新候选 f[n][j][k] 不能改进时保留原值。
                         ans = Math.min(ans, f[n][j][k]);
                     }
                 }
@@ -87,7 +93,6 @@ public class LT3366MinimumArraySum {
 
     /**
      * 解法 2 · 自顶向下
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[0][op1][op2]` 给出了这一版最终取值的位置。
      * 时间 O(k · op1 · op2)，空间 O(k · op1 · op2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3366.%20Minimum%20Array%20Sum
      */
@@ -110,6 +115,7 @@ public class LT3366MinimumArraySum {
             for (int i = n - 1; i >= 0; --i)
               for (int o1 = 0; o1 <= op1; ++o1)
                 for (int o2 = 0; o2 <= op2; ++o2) {
+                  // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  3 → 3 → 3 → 3。
                   int sum = nums[i] + dp[i + 1][o1][o2];
                   if (o1 > 0)
                     sum = Math.min(sum, (nums[i] + 1) / 2 + dp[i + 1][o1 - 1][o2]);
@@ -121,10 +127,10 @@ public class LT3366MinimumArraySum {
                     if (nums[i] >= k)
                       sum = Math.min(sum, (nums[i] - k + 1) / 2 + dp[i + 1][o1 - 1][o2 - 1]);
                   }
-                  // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                   dp[i][o1][o2] = sum;
                 }
 
+            // 2. 需要交出的状态是 dp[0][op1][op2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[0][op1][op2];
           }
         }
@@ -132,7 +138,6 @@ public class LT3366MinimumArraySum {
 
     /**
      * 解法 3 · 自底向上
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[i][op1][op2] = res` 给出了这一版最终取值的位置。
      * 时间 O(k · op1 · op2)，空间 O(k · op1 · op2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3366.%20Minimum%20Array%20Sum
      */
@@ -149,6 +154,7 @@ public class LT3366MinimumArraySum {
             if (i == nums.length)
               return 0;
             if (mem[i][op1][op2] != null)
+              // 需要交出的状态是 mem[i][op1][op2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][op1][op2];
             int res = nums[i] + minArraySum(nums, i + 1, op1, op2, k, mem);
             if (op1 > 0)

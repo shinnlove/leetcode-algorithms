@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1268 · 搜索推荐系统 / Search Suggestions System · Medium
+ * 配套笔记  ../LT_1268_Trie与字典检索_搜索推荐系统.md
+ * 每个前缀输出字典序最小三个候选。
+ * 手算样例 2（参数列表 → 参考结果）  [["havana"],"havana"] → [["havana"],["havana"],["havana"],["havana"],["havana"],["havana"]]
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #176
  * https://leetcode.cn/problems/search-suggestions-system/
  * 排序 + 前缀树、排序 + 二分查找、排序 + 二分查找 (Built-In Function)
@@ -47,6 +51,7 @@ public class LT1268SearchSuggestionsSystem {
                 // 每多输入一个字母，要给出当前前缀下字典序最小的三个商品。商品数 1000，可先排序再插入前缀树，使每个节点按插入顺序最多留下三个下标，它们即该前缀的前三名。 沿 searchWord 走树，把途经节点上的下标表映射回商品名。排序保证插入顺序即字典序，前缀树保证按前缀定位。
                 Trie node = this;
                 for (int j = 0; j < w.length(); ++j) {
+                    // 1. 样例 1 中，观察本行执行后 idx 的变化（节选）  12 → 14 → 1 → 8。
                     int idx = w.charAt(j) - 'a';
                     if (node.children[idx] == null) {
                         node.children[idx] = new Trie();
@@ -77,8 +82,7 @@ public class LT1268SearchSuggestionsSystem {
 
         public static class Solution {
             public List<List<String>> suggestedProducts(String[] products, String searchWord) {
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 products 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(products);
                 Trie trie = new Trie();
                 for (int i = 0; i < products.length; ++i) {
@@ -108,7 +112,7 @@ public class LT1268SearchSuggestionsSystem {
             public List<List<String>> suggestedProducts(String[] products, String searchWord) {
                 List<List<String>> res = new ArrayList<>();
                 int m = searchWord.length();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 products 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(products);
 
                 StringBuilder prefix = new StringBuilder();
@@ -134,6 +138,7 @@ public class LT1268SearchSuggestionsSystem {
             }
 
             private int binarySearch(String[] products, String target, int start) {
+                // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 0 → 0 → 3。
                 int l = start, r = products.length;
                 while (l < r) {
                     int mid = l + (r - l) / 2;
@@ -159,12 +164,13 @@ public class LT1268SearchSuggestionsSystem {
             public List<List<String>> suggestedProducts(String[] products, String searchWord) {
                 List<List<String>> res = new ArrayList<>();
                 int m = searchWord.length();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 products 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(products);
 
                 String prefix = "";
                 int start = 0;
                 for (int i = 0; i < m; i++) {
+                    // 2. 样例 1 中，观察本行执行后 prefix 的变化（节选）  "m" → "mo" → "mou" → "mous"。
                     prefix += searchWord.charAt(i);
                     int idx = Arrays.binarySearch(products, start, products.length, prefix);
                     start = idx >= 0 ? idx : -(idx + 1);

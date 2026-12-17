@@ -1,4 +1,8 @@
 # LeetCode 617 · 合并二叉树 / Merge Two Binary Trees · Easy
+# 配套笔记  ../LT_0617_二叉树与多叉树_合并二叉树.md
+# 递归：对应节点相加，缺的一侧整棵保留。结构与递归定义一致。   一侧为空则返回另一侧；否则新建节点，值为两节点之和，再递归合并左右子树。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,5],[2,1,3,null,4,null,7]] → [3,4,5,5,4,null,7]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #555
 # https://leetcode.cn/problems/merge-two-binary-trees/
 # 递归、深度优先搜索 (Creating New Tree)、深度优先搜索 (In Place)
@@ -31,10 +35,13 @@ class SolutionV1:
     def mergeTrees(
         self, root1: Optional[TreeNode], root2: Optional[TreeNode]
     ) -> Optional[TreeNode]:
+        # 1. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root1 is None:
             return root2
+        # 2. 处理 root2 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root2 is None:
             return root1
+        # 3. 样例 1 中的一步  root1.val=1, root1=节点(1), root2.val=2 → node=节点(3)。
         node = TreeNode(root1.val + root2.val)
         node.left = self.mergeTrees(root1.left, root2.left)
         node.right = self.mergeTrees(root1.right, root2.right)

@@ -1,4 +1,7 @@
 // LeetCode 1737 · 满足三条件之一需改变的最少字符数 / Change Minimum Characters to Satisfy One of Three Conditions · Medium
+// 配套笔记  ../LT_1737_前后缀与差分_满足三条件之一需改变的最少字符数.md
+// 手算样例 1（参数列表 → 参考结果）  ["aba","caa"] → 2
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1797
 // https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/
 // 计数 + 枚举
@@ -17,15 +20,18 @@ public:
         int m = a.size(), n = b.size();
         vector<int> cnt1(26);
         vector<int> cnt2(26);
+        // 1. cnt1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char& c : a) ++cnt1[c - 'a'];
         for (char& c : b) ++cnt2[c - 'a'];
         int ans = m + n;
+        // 2. ans 是滚动维护的历史最小值。新候选 m + n - cnt1[i] - cnt2[i] 不能改进时保留原值。
         for (int i = 0; i < 26; ++i) ans = min(ans, m + n - cnt1[i] - cnt2[i]);
         auto f = [&](vector<int>& cnt1, vector<int>& cnt2) {
             for (int i = 1; i < 26; ++i) {
                 int t = 0;
                 for (int j = i; j < 26; ++j) t += cnt1[j];
                 for (int j = 0; j < i; ++j) t += cnt2[j];
+                // 3. ans 是滚动维护的历史最小值。新候选 t 不能改进时保留原值。
                 ans = min(ans, t);
             }
         };

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2940 · 找到 Alice 和 Bob 可以相遇的建筑 / Find Building Where Alice and Bob Can Meet · Hard
+ * 配套笔记  ../LT_2940_高级查询数据结构_找到_Alice_和_Bob_可以相遇的建筑.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,4,8,5,2,7],[[0,1],[0,3],[2,4],[3,4],[2,2]]] → [2,5,-1,5,2]
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1156
  * https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/
  * 树状数组、二分查找、排序、栈、离线+最小堆
@@ -54,13 +57,16 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
             public void update(int x, int v) {
                 while (x <= n) {
                     c[x] = Math.min(c[x], v);
+                    // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     x += x & -x;
                 }
             }
 
             public int query(int x) {
+                // 2. 给 mi 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int mi = inf;
                 while (x > 0) {
+                    // 3. mi 是滚动维护的历史最小值。新候选 c[x] 不能改进时保留原值。
                     mi = Math.min(mi, c[x]);
                     x -= x & -x;
                 }
@@ -81,7 +87,6 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
                 for (int i = 0; i < m; ++i) {
                     idx[i] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> queries[j][1] - queries[i][1]);
                 int[] s = heights.clone();
                 Arrays.sort(s);
@@ -89,6 +94,7 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
                 int j = n - 1;
                 BinaryIndexedTree tree = new BinaryIndexedTree(n);
                 for (int i : idx) {
+                    // 4. 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 3 → 0 → 2。
                     int l = queries[i][0], r = queries[i][1];
                     while (j > r) {
                         int k = n - Arrays.binarySearch(s, heights[j]) + 1;
@@ -109,7 +115,6 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
 
     /**
      * 解法 2 · 二分查找、排序、栈
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(sort(q) + (q + n)log n)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2940.%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet
      */
@@ -144,6 +149,7 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
                   // the stack.
                   while (!stack.isEmpty() && heights[stack.get(stack.size() - 1)] <= heights[heightsIndex])
                     stack.remove(stack.size() - 1);
+                  // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [5] → [5,4] → [5,3] → [2]。
                   stack.add(heightsIndex--);
                 }
                 // Binary search to find the smallest index j such that j > b and
@@ -162,6 +168,7 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
           // Returns the last index i in A s.t. heights[A.get(i)] is > heights[target].
           private int lastGreater(List<Integer> A, int target, int[] heights) {
             int l = -1;
+            // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int r = A.size() - 1;
             while (l < r) {
               final int m = (l + r + 1) / 2;
@@ -181,7 +188,6 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
               final int b = Math.max(queries[i][0], queries[i][1]);
               indexedQueries[i] = new IndexedQuery(i, a, b);
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(indexedQueries, Comparator.comparing(IndexedQuery::b, Comparator.reverseOrder()));
             return indexedQueries;
           }
@@ -205,6 +211,7 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
                 for (int i = 0; i < queries.length; i++) {
                     int a = queries[i][0];
                     int b = queries[i][1];
+                    // 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > b) {
                         int tmp = a;
                         a = b;
@@ -221,7 +228,6 @@ public class LT2940FindBuildingWhereAliceAndBobCanMeet {
                 for (int i = 0; i < heights.length; i++) {
                     while (!pq.isEmpty() && pq.peek()[0] < heights[i]) {
                         // 堆顶的 heights[a] 可以跳到 heights[i]
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         ans[pq.poll()[1]] = i;
                     }
                     for (int[] q : qs[i]) {

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 372 · 超级次方 / Super Pow · Medium
+ * 配套笔记  ../LT_0372_数组与哈希_超级次方.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[3]] → 8
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1484
  * https://leetcode.cn/problems/super-pow/
  * 快速幂
@@ -46,6 +49,7 @@ public class LT0372SuperPow {
                 long ans = 1;
                 for (; n > 0; n >>= 1) {
                     if ((n & 1) == 1) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 8 → 4 → 1024。
                         ans = ans * a % mod;
                     }
                     a = a * a % mod;

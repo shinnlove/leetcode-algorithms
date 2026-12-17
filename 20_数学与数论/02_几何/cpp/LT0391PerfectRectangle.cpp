@@ -1,4 +1,7 @@
 // LeetCode 391 · 完美矩形 / Perfect Rectangle · Hard
+// 配套笔记  ../LT_0391_数学与数论_完美矩形.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,3,3],[3,1,4,2],[3,2,4,4],[1,3,2,4],[2,3,3,4]]] → true
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #1518
 // https://leetcode.cn/problems/perfect-rectangle/
 // 题解实现、哈希集合
@@ -27,8 +30,10 @@ public:
         for (auto& r : rectangles) {
             area += (r[2] - r[0]) * 1LL * (r[3] - r[1]);
 
+            // 1. minX 是滚动维护的历史最小值。新候选 r[0] 不能改进时保留原值。
             minX = min(minX, r[0]);
             minY = min(minY, r[1]);
+            // 2. maxX 是滚动维护的历史最大值。新候选 r[2] 不能改进时保留原值。
             maxX = max(maxX, r[2]);
             maxY = max(maxY, r[3]);
 
@@ -55,7 +60,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/391.%20Perfect%20Rectangle
 namespace method2 {
@@ -63,14 +67,17 @@ class Solution {
  public:
   bool isRectangleCover(vector<vector<int>>& rectangles) {
     int area = 0;
+    // 1. 给 x1 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int x1 = INT_MAX;
     int y1 = INT_MAX;
+    // 2. 给 x2 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int x2 = INT_MIN;
     int y2 = INT_MIN;
     unordered_set<string> corners;
 
     for (const vector<int>& r : rectangles) {
       area += (r[2] - r[0]) * (r[3] - r[1]);
+      // 3. x1 是滚动维护的历史最小值。新候选 r[0] 不能改进时保留原值。
       x1 = min(x1, r[0]);
       y1 = min(y1, r[1]);
       x2 = max(x2, r[2]);
@@ -99,7 +106,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/perfect-rectangle.cpp
 namespace method3 {
@@ -113,8 +119,10 @@ public:
         int left = numeric_limits<int>::max(), bottom = numeric_limits<int>::max(),
             right = numeric_limits<int>::min(), top = numeric_limits<int>::min();
         for (const auto& rect : rectangles) {
+            // 1. left 是滚动维护的历史最小值。新候选 rect[L] 不能改进时保留原值。
             left = min(left, rect[L]);
             bottom = min(bottom, rect[B]);
+            // 2. right 是滚动维护的历史最大值。新候选 rect[R] 不能改进时保留原值。
             right = max(right, rect[R]);
             top = max(top, rect[T]);
         }

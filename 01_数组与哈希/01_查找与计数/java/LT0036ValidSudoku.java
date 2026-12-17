@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 36 · 有效的数独 / Valid Sudoku · Medium
+ * 配套笔记  ../LT_0036_数组与哈希_有效的数独.md
+ * 只验证当前盘面是否合法，不需要搜索。
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #150
  * https://leetcode.cn/problems/valid-sudoku/
  * 一次遍历、哈希集合 (单次扫描)、Bitmask
@@ -51,6 +54,7 @@ public class LT0036ValidSudoku {
                         if (c == '.') {
                             continue;
                         }
+                        // 样例 1 中，观察本行执行后 num 的变化（节选）  4 → 2 → 6 → 5。
                         int num = c - '0' - 1;
                         int k = i / 3 * 3 + j / 3;
                         if (row[i][num] || col[j][num] || sub[k][num]) {
@@ -83,10 +87,13 @@ public class LT0036ValidSudoku {
                     for (int c = 0; c < 9; c++) {
                         if (board[r][c] == '.') continue;
 
+                        // 1. 样例 1 中，观察本行执行后 squareKey 的变化（节选）  "0,0" → "0,0" → "0,1" → "0,0"。
                         String squareKey = (r / 3) + "," + (c / 3);
 
+                        // 2. 只有第一次遇到键 r 才创建并写入 rows，后续操作都复用同一份值。
                         if (rows.computeIfAbsent(r, k -> new HashSet<>()).contains(board[r][c]) ||
                             cols.computeIfAbsent(c, k -> new HashSet<>()).contains(board[r][c]) ||
+                            // 3. 只有第一次遇到键 squareKey 才创建并写入 squares，后续操作都复用同一份值。
                             squares.computeIfAbsent(squareKey, k -> new HashSet<>()).contains(board[r][c])) {
                             return false;
                         }
@@ -118,6 +125,7 @@ public class LT0036ValidSudoku {
                     for (int c = 0; c < 9; c++) {
                         if (board[r][c] == '.') continue;
 
+                        // 样例 1 中，观察本行执行后 val 的变化（节选）  4 → 2 → 6 → 5。
                         int val = board[r][c] - '1';
 
                         if ((rows[r] & (1 << val)) > 0 || (cols[c] & (1 << val)) > 0 ||

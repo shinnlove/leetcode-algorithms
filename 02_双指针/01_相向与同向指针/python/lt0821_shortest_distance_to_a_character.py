@@ -1,4 +1,7 @@
 # LeetCode 821 · 字符的最短距离 / Shortest Distance to a Character · Easy
+# 配套笔记  ../LT_0821_双指针_字符的最短距离.md
+# 手算样例 1（参数列表 → 参考结果）  ["loveleetcode","e"] → [3,2,1,0,1,0,0,1,2,2,1,0]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1338
 # https://leetcode.cn/problems/shortest-distance-to-a-character/
 # 两次遍历
@@ -28,6 +31,7 @@ class SolutionV1:
         for i, ch in enumerate(s):
             if ch == c:
                 pre = i
+            # 样例 1 中的一步  i=0, ans[0]=12, pre=-inf → ans[0]=12。
             ans[i] = min(ans[i], i - pre)
         suf = inf
         for i in range(n - 1, -1, -1):

@@ -1,4 +1,8 @@
 # LeetCode 1823 · 找出游戏的获胜者 / Find the Winner of the Circular Game · Medium
+# 配套笔记  ../LT_1823_栈与队列_找出游戏的获胜者.md
+# 约瑟夫环递推：从n-1人的幸存者编号反推n人的编号，把删除一人后的起点偏移k补回并取模。当前实现使用1基编号，要处理余数0对应n。
+# 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #883
 # https://leetcode.cn/problems/find-the-winner-of-the-circular-game/
 # 题解实现
@@ -24,6 +28,7 @@ class SolutionV1:
     def findTheWinner(self, n: int, k: int) -> int:
         if n == 1:
             return 1
+        # 样例 1 中的一步  k=2, n=2 → ans=1。
         ans = (k + self.findTheWinner(n - 1, k)) % n
         return n if ans == 0 else ans
 

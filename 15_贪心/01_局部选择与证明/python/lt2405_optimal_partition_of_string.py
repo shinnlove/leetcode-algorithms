@@ -1,4 +1,7 @@
 # LeetCode 2405 · 子字符串的最优划分 / Optimal Partition of String · Medium
+# 配套笔记  ../LT_2405_贪心_子字符串的最优划分.md
+# 手算样例 1（参数列表 → 参考结果）  ["abacaba"] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1219
 # https://leetcode.cn/problems/optimal-partition-of-string/
 # 贪心、贪心 (哈希集合)
@@ -26,6 +29,7 @@ class SolutionV1:
         ans, mask = 1, 0
         for x in map(lambda c: ord(c) - ord("a"), s):
             if mask >> x & 1:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 mask = 0
             mask |= 1 << x
@@ -41,6 +45,7 @@ class SolutionV2:
         res = 1
         for c in s:
             if c in curSet:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
                 curSet.clear()
             curSet.add(c)
@@ -63,6 +68,7 @@ class SolutionV3:
             j = ord(c) - ord('a')
             if lastIdx[j] >= start:
                 start = i
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
             lastIdx[j] = i
         return res

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 304 · 二维区域和检索 - 矩阵不可变 / Range Sum Query 2D - Immutable · Medium
+ * 配套笔记  ../LT_0304_前后缀与差分_二维区域和检索_-_矩阵不可变.md
+ * 二维矩形和用容斥，边界多留一行一列。
+ * 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
  * 13_前后缀与差分 / 05_二维前缀和 · 全局 #440
  * https://leetcode.cn/problems/range-sum-query-2d-immutable/
  * 二维前缀和、One Dimensional 前缀和、Two Dimensional 前缀和
@@ -74,8 +77,10 @@ public class LT0304RangeSumQuery2dImmutable {
                 int res = 0;
                 for (int row = row1; row <= row2; row++) {
                     if (col1 > 0) {
+                        // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 5 → 8 → 9。
                         res += prefixSum[row][col2] - prefixSum[row][col1 - 1];
                     } else {
+                        // 2. 本轮对 res 的贡献是 prefixSum[row][col2]。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += prefixSum[row][col2];
                     }
                 }
@@ -102,6 +107,7 @@ public class LT0304RangeSumQuery2dImmutable {
                 for (int r = 0; r < ROWS; r++) {
                     int prefix = 0;
                     for (int c = 0; c < COLS; c++) {
+                        // 样例 1 中，观察本行执行后 prefix 的变化（节选）  3 → 3 → 4 → 8。
                         prefix += matrix[r][c];
                         int above = sumMat[r][c + 1];
                         sumMat[r + 1][c + 1] = prefix + above;

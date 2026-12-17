@@ -1,4 +1,8 @@
 # LeetCode 99 · 恢复二叉搜索树 / Recover Binary Search Tree · Medium
+# 配套笔记  ../LT_0099_二叉树与多叉树_恢复二叉搜索树.md
+# 从中序逆序对找到两个错位节点。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,null,null,2]] → [3,1,null,null,2]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #320
 # https://leetcode.cn/problems/recover-binary-search-tree/
 # 中序遍历、Inorder Traversal、迭代 Inorder Traversal
@@ -34,14 +38,18 @@ class SolutionV1:
         """
 
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             nonlocal prev, first, second
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             if prev and prev.val > root.val:
+                # 3. 处理 first 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if first is None:
                     first = prev
                 second = root
+            # 4. 样例 1 中的一步  root=节点(3) → prev=节点(3)。
             prev = root
             dfs(root.right)
 
@@ -79,6 +87,7 @@ class SolutionV2:
         for i in range(len(arr) - 1):
             if arr[i].val > arr[i + 1].val:
                 node2 = arr[i + 1]
+                # 处理 node1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if node1 is None:
                     node1 = arr[i]
                 else:

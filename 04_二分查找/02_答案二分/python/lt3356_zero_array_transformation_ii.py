@@ -1,4 +1,7 @@
 # LeetCode 3356 · 零数组变换 II / Zero Array Transformation II · Medium
+# 配套笔记  ../LT_3356_二分查找_零数组变换_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,0,2],[[0,2,1],[0,2,1],[1,1,3]]] → 2
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #652
 # https://leetcode.cn/problems/zero-array-transformation-ii/
 # 差分数组 + 二分查找、逐项迭代、0-1 背包
@@ -25,12 +28,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minZeroArray(self, nums: list[int], queries: list[list[int]]) -> int:
         def check(k: int) -> bool:
+            # 1. 样例 1 中的一步  nums=[2,0,2] → d=[0,0,0,0]。
             d = [0] * (len(nums) + 1)
             for l, r, val in queries[:k]:
                 d[l] += val
                 d[r + 1] -= val
             s = 0
             for x, y in zip(nums, d):
+                # 2. 本轮对 s 的贡献是 y。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += y
                 if x > s:
                     return False
@@ -42,7 +47,6 @@ class SolutionV1:
         return -1 if l > m else l
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return k` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3356.%20Zero%20Array%20Transformation%20II
 class SolutionV2:
@@ -57,6 +61,7 @@ class SolutionV2:
           return -1
         l, r, val = queries[k]
         k += 1
+        # 边界自测  令 r 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
         if r < i:
           continue
         line[max(l, i)] += val

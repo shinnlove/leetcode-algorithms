@@ -1,4 +1,7 @@
 // LeetCode 2040 · 两个有序数组的第 K 小乘积 / Kth Smallest Product of Two Sorted Arrays · Hard
+// 配套笔记  ../LT_2040_二分查找_两个有序数组的第_K_小乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5],[3,4],2] → 8
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1445
 // https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/
 // 二分查找、枚举所有候选
@@ -26,10 +29,13 @@ public:
                 if (x > 0) {
                     int l = 0, r = n;
                     while (l < r) {
+                        // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                         int mid = (l + r) >> 1;
                         if (1LL * x * nums2[mid] > p) {
+                            // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                             r = mid;
                         } else {
+                            // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                             l = mid + 1;
                         }
                     }
@@ -80,7 +86,7 @@ public:
                 prod.push_back(1LL * x * y);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 prod 有序，后面的二分才能根据中点判断整侧元素。
         sort(prod.begin(), prod.end());
         return prod[k - 1];
     }
@@ -107,8 +113,10 @@ public:
 
         long long left = -10000000000LL, right = 10000000000LL;
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             long long mid = left + (right - left) / 2;
             if (count(nums1, nums2, pos1, pos2, n1, n2, mid) < k) {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             } else {
                 right = mid - 1;
@@ -129,6 +137,7 @@ private:
             if ((long long)nums1[i] * nums2[j] > prod) {
                 i++;
             } else {
+                // 3. 本轮对 cnt 的贡献是 (pos1 - i)。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += (pos1 - i);
                 j--;
             }

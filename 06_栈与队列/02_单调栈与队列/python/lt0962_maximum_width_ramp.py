@@ -1,4 +1,7 @@
 # LeetCode 962 · 最大宽度坡 / Maximum Width Ramp · Medium
+# 配套笔记  ../LT_0962_栈与队列_最大宽度坡.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,0,8,2,1,5]] → 4
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #649
 # https://leetcode.cn/problems/maximum-width-ramp/
 # 单调栈
@@ -25,9 +28,11 @@ class SolutionV1:
         stk = []
         for i, v in enumerate(nums):
             if not stk or nums[stk[-1]] > v:
+                # 1. 样例 1 中的一步  i=0, stk=[] → stk=[0]。
                 stk.append(i)
         ans = 0
         for i in range(len(nums) - 1, -1, -1):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and nums[stk[-1]] <= nums[i]:
                 ans = max(ans, i - stk.pop())
             if not stk:
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/python/962_Maximum_Width_Ramp.py
 class SolutionV2(object):
@@ -62,8 +66,8 @@ class SolutionV2(object):
         ans = 0
         m = float('inf')
         # Sort index based on value
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for i in sorted(range(len(A)), key=A.__getitem__):
+            # ans 是滚动维护的历史最大值。新候选 i - m 不能改进时保留原值。
             ans = max(ans, i - m)
             m = min(m, i)
         return ans

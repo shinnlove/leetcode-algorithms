@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2181 · 合并零之间的节点 / Merge Nodes in Between Zeros · Medium
+ * 配套笔记  ../LT_2181_链表_合并零之间的节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,3,1,0,4,5,2,0]] → [4,11]
+ * 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
  * 08_链表 / 02_合并与排序 · 全局 #1933
  * https://leetcode.cn/problems/merge-nodes-in-between-zeros/
  * 模拟
@@ -38,14 +41,17 @@ public class LT2181MergeNodesInBetweenZeros {
          */
         public static class Solution {
             public ListNode mergeNodes(ListNode head) {
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy = new ListNode();
                 int s = 0;
                 ListNode tail = dummy;
                 for (ListNode cur = head.next; cur != null; cur = cur.next) {
                     if (cur.val != 0) {
+                        // 2. 本轮对 s 的贡献是 cur.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += cur.val;
                     } else {
                         tail.next = new ListNode(s);
+                        // 3. 样例 1 中，观察本行执行后 tail 的变化（节选）  链节点(4) → 链节点(11)。
                         tail = tail.next;
                         s = 0;
                     }
@@ -58,16 +64,17 @@ public class LT2181MergeNodesInBetweenZeros {
 
     /**
      * 解法 2 · 迭代
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return next` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2181.%20Merge%20Nodes%20in%20Between%20Zeros
      */
     public static class Method2 {
         public static class Solution {
           public ListNode mergeNodes(ListNode head) {
+            // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (head == null)
               return null;
             if (head.next.val == 0) {
+              // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  链节点(1) → 链节点(2)。
               ListNode node = new ListNode(head.val);
               node.next = mergeNodes(head.next.next);
               return node;

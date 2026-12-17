@@ -1,4 +1,7 @@
 # LeetCode 2483 · 商店的最少代价 / Minimum Penalty for a Shop · Medium
+# 配套笔记  ../LT_2483_前后缀与差分_商店的最少代价.md
+# 手算样例 1（参数列表 → 参考结果）  ["YYNY"] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #999
 # https://leetcode.cn/problems/minimum-penalty-for-a-shop/
 # 枚举
@@ -26,6 +29,7 @@ class SolutionV1:
         mn = cost = customers.count("Y")
         for j, c in enumerate(customers, 1):
             cost += 1 if c == "N" else -1
+            # 边界自测  令 cost 恰好等于 mn，不会进入这一分支。若改变比较符号，最小反例是什么？
             if cost < mn:
                 ans, mn = j, cost
         return ans
@@ -47,6 +51,7 @@ class SolutionV2:
         for c in customers:
             prefixN.append(cnt)
             if c == 'N':
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
         prefixN.append(cnt)
 
@@ -54,6 +59,7 @@ class SolutionV2:
         for i in range(n - 1, -1, -1):
             suffixY[i] = suffixY[i + 1]
             if customers[i] == 'Y':
+                # 2. suffixY 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 suffixY[i] += 1
 
         res = n

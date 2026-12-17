@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 219 · 存在重复元素 II / Contains Duplicate II · Easy
+ * 配套笔记  ../LT_0219_数组与哈希_存在重复元素_II.md
+ * 增加下标距离限制，维护最近出现位置。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1],3] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #135
  * https://leetcode.cn/problems/contains-duplicate-ii/
  * 哈希表、哈希集合、枚举所有候选
@@ -43,9 +47,11 @@ public class LT0219ContainsDuplicateII {
             public boolean containsNearbyDuplicate(int[] nums, int k) {
                 Map<Integer, Integer> d = new HashMap<>();
                 for (int i = 0; i < nums.length; ++i) {
+                    // 1. 查 d 时，键 nums[i] 不存在就按 -1000000 处理。仅读取默认值不会向表里插入新键。
                     if (i - d.getOrDefault(nums[i], -1000000) <= k) {
                         return true;
                     }
+                    // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  {1:0} → {1:0,2:1} → {1:0,2:1,3:2}。
                     d.put(nums[i], i);
                 }
                 return false;
@@ -73,6 +79,7 @@ public class LT0219ContainsDuplicateII {
                     if (window.contains(nums[R])) {
                         return true;
                     }
+                    // 样例 1 中，观察本行执行后 window 的变化（节选）  [1] → [1,2] → [1,2,3]。
                     window.add(nums[R]);
                 }
                 return false;

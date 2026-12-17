@@ -1,4 +1,7 @@
 // LeetCode 2270 · 分割数组的方案数 / Number of Ways to Split Array · Medium
+// 配套笔记  ../LT_2270_前后缀与差分_分割数组的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,4,-8,7]] → 2
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #768
 // https://leetcode.cn/problems/number-of-ways-to-split-array/
 // 前缀和、枚举所有候选
@@ -45,6 +48,7 @@ public:
             }
 
             long long rightSum = 0;
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; j++) {
                 rightSum += nums[j];
             }
@@ -76,6 +80,7 @@ public:
         for (int i = 0; i < nums.size() - 1; i++) {
             left += nums[i];
             right -= nums[i];
+            // 边界自测  令 left 恰好等于 right，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (left >= right) {
                 res++;
             }

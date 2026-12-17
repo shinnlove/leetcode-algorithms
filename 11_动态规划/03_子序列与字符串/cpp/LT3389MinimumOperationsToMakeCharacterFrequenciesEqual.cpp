@@ -1,4 +1,7 @@
 // LeetCode 3389 · 使字符频率相等的最少操作次数 / Minimum Operations to Make Character Frequencies Equal · Hard
+// 配套笔记  ../LT_3389_动态规划_使字符频率相等的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["acab"] → 1
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1974
 // https://leetcode.cn/problems/minimum-operations-to-make-character-frequencies-equal/
 // 动态规划、优化前
@@ -8,7 +11,6 @@
 using namespace std;
 
 // 解法 1 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[0]` 给出了这一版最终取值的位置。
 // 时间 O(26n) = O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3389.%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal
 namespace method1 {
@@ -23,6 +25,7 @@ class Solution {
 
     const int mx = ranges::max(count);
     for (int target = 1; target <= mx; ++target)
+      // 1. ans 是滚动维护的历史最小值。新候选 getMinOperations(count, target) 不能改进时保留原值。
       ans = min(ans, getMinOperations(count, target));
 
     return ans;
@@ -39,7 +42,7 @@ class Solution {
       const int deleteAllToZero = count[i];
       // 2. Insert/delete the i-th letters to have `target` number of letters.
       const int deleteOrInsertToTarget = abs(target - count[i]);
-      // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+      // 2. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i] = min(deleteAllToZero, deleteOrInsertToTarget) + dp[i + 1];
       if (i + 1 < 26 && count[i + 1] < target) {
         const int nextDeficit = target - count[i + 1];
@@ -58,6 +61,7 @@ class Solution {
       }
     }
 
+    // 3. 需要交出的状态是 dp[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0];
   }
 };
@@ -78,8 +82,10 @@ public:
         int m = ranges::max(cnt);
 
         int ans = s.length(); // target = 0 时的答案
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[27]{};
         for (int target = 1; target <= m; target++) {
+            // 2. 写入 f[25] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[25] = min(cnt[25], abs(cnt[25] - target));
             for (int i = 24; i >= 0; i--) {
                 int x = cnt[i], y = cnt[i + 1];
@@ -88,6 +94,7 @@ public:
                 // x 变成 target 或 0，y 变成 target
                 if (y < target) { // 只有当 y 需要变大时，才去执行第三种操作
                     int t = x > target ? target : 0;
+                    // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[i + 2] + max(x - t, target - y));
                 }
             }

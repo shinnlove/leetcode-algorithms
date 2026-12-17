@@ -1,4 +1,7 @@
 # LeetCode 3032 · 统计各位数字都不同的数字个数 II / Count Numbers With Unique Digits II · Easy
+# 配套笔记  ../LT_3032_动态规划_统计各位数字都不同的数字个数_II.md
+# 手算样例 1（参数列表 → 参考结果）  [1,20] → 19
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #1596
 # https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/
 # 状态压缩 + 数位 DP、枚举
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3032.Count%20Numbers%20With%20Unique%20Digits%20II/README.md
 class SolutionV1:
     def numberCount(self, a: int, b: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(pos: int, mask: int, limit: bool) -> int:
             if pos >= len(num):
@@ -32,10 +35,12 @@ class SolutionV1:
             for i in range(up + 1):
                 if mask >> i & 1:
                     continue
+                # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 nxt = 0 if mask == 0 and i == 0 else mask | 1 << i
                 ans += dfs(pos + 1, nxt, limit and i == up)
             return ans
 
+        # 3. 样例 1 中的一步  a=1 → num="0"。
         num = str(a - 1)
         x = dfs(0, 0, True)
         dfs.cache_clear()
@@ -56,7 +61,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希表, bitmask, 组合计数
-# 完整实现位于本题的 Python 文件。返回处 `return count(b+1)-count(a)` 给出了这一版最终取值的位置。
 # 时间 O(logb)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-numbers-with-unique-digits-ii.cpp
 # Time:  O(logb)

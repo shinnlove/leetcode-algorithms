@@ -1,4 +1,7 @@
 // LeetCode 554 · 砖墙 / Brick Wall · Medium
+// 配套笔记  ../LT_0554_数组与哈希_砖墙.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,2,1],[3,1,2],[1,3,2],[2,4],[3,1,2],[1,3,1,1]]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #800
 // https://leetcode.cn/problems/brick-wall/
 // 哈希表 + 前缀和、枚举所有候选、哈希计数、前缀和
@@ -20,12 +23,14 @@ public:
         for (const auto& row : wall) {
             long long s = 0;
             for (int i = 0; i + 1 < row.size(); ++i) {
+                // 1. 本轮对 s 的贡献是 row[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += row[i];
                 cnt[s]++;
             }
         }
         int mx = 0;
         for (const auto& [_, x] : cnt) {
+            // 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x);
         }
         return wall.size() - mx;
@@ -64,6 +69,7 @@ public:
                     cuts++;
                 }
             }
+            // res 是滚动维护的历史最小值。新候选 cuts 不能改进时保留原值。
             res = min(res, cuts);
         }
 
@@ -73,7 +79,6 @@ public:
 }
 
 // 解法 3 · 哈希计数、前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n), 其中 n = ／\text{bricks}／，空间
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/554.%20Brick%20Wall
 namespace method3 {
@@ -87,6 +92,7 @@ class Solution {
       int prefix = 0;
       for (int i = 0; i < row.size() - 1; ++i) {
         prefix += row[i];
+        // maxCount 是滚动维护的历史最大值。新候选 ++count[prefix] 不能改进时保留原值。
         maxCount = max(maxCount, ++count[prefix]);
       }
     }

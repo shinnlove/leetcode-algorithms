@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 329 · 矩阵中的最长递增路径 / Longest Increasing Path in a Matrix · Hard
+ * 配套笔记  ../LT_0329_图与网格搜索_矩阵中的最长递增路径.md
+ * 严格递增保证无环，可记忆化搜索或按出度拓扑。
+ * 手算样例 1（参数列表 → 参考结果）  [[[9,9,4],[6,6,8],[2,1,1]]] → 4
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #286
  * https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/
  * 记忆化搜索、动态规划 (自顶向下)、Topological Sort (Kahn's Algorithm)
@@ -54,6 +58,7 @@ public class LT0329LongestIncreasingPathInAMatrix {
                 int ans = 0;
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
+                        // 1. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                         ans = Math.max(ans, dfs(i, j));
                     }
                 }
@@ -64,11 +69,13 @@ public class LT0329LongestIncreasingPathInAMatrix {
                 if (f[i][j] != 0) {
                     return f[i][j];
                 }
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; ++k) {
                     int x = i + dirs[k];
                     int y = j + dirs[k + 1];
                     if (x >= 0 && x < m && y >= 0 && y < n && matrix[x][y] > matrix[i][j]) {
+                        // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[i][j], dfs(x, y));
                     }
                 }
@@ -85,6 +92,7 @@ public class LT0329LongestIncreasingPathInAMatrix {
      */
     public static class Method2 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
             int[][] dp;
 
@@ -101,7 +109,6 @@ public class LT0329LongestIncreasingPathInAMatrix {
                     res = Math.max(res, 1 + dfs(matrix, r + d[0],
                                             c + d[1], matrix[r][c]));
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 return dp[r][c] = res;
             }
 
@@ -116,6 +123,7 @@ public class LT0329LongestIncreasingPathInAMatrix {
                 }
                 for (int r = 0; r < ROWS; r++) {
                     for (int c = 0; c < COLS; c++) {
+                        // 2. 样例 1 中，观察本行执行后 LIP 的变化（节选）  1 → 1 → 2 → 2。
                         LIP = Math.max(LIP, dfs(matrix, r, c, Integer.MIN_VALUE));
                     }
                 }
@@ -135,11 +143,13 @@ public class LT0329LongestIncreasingPathInAMatrix {
             public int longestIncreasingPath(int[][] matrix) {
                 int ROWS = matrix.length, COLS = matrix[0].length;
                 int[][] indegree = new int[ROWS][COLS];
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
                 for (int r = 0; r < ROWS; ++r) {
                     for (int c = 0; c < COLS; ++c) {
                         for (int[] d : directions) {
+                            // 2. 样例 1 中，观察本行执行后 nr 的变化（节选）  -1 → 1 → 0 → 0。
                             int nr = r + d[0], nc = c + d[1];
                             if (nr >= 0 && nr < ROWS && nc >= 0 &&
                                 nc < COLS && matrix[nr][nc] < matrix[r][c]) {
@@ -162,13 +172,13 @@ public class LT0329LongestIncreasingPathInAMatrix {
                 while (!q.isEmpty()) {
                     int size = q.size();
                     for (int i = 0; i < size; ++i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] node = q.poll();
                         int r = node[0], c = node[1];
                         for (int[] d : directions) {
                             int nr = r + d[0], nc = c + d[1];
                             if (nr >= 0 && nr < ROWS && nc >= 0 &&
                                 nc < COLS && matrix[nr][nc] > matrix[r][c]) {
+                                // 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                                 if (--indegree[nr][nc] == 0) {
                                     q.offer(new int[]{nr, nc});
                                 }

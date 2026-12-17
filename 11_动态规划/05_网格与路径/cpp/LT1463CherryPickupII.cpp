@@ -1,4 +1,7 @@
 // LeetCode 1463 · 摘樱桃 II / Cherry Pickup II · Hard
+// 配套笔记  ../LT_1463_动态规划_摘樱桃_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[3,1,1],[2,5,1],[1,5,5],[2,1,1]]] → 24
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #633
 // https://leetcode.cn/problems/cherry-pickup-ii/
 // 动态规划、动态规划（空间优化）、递归
@@ -16,6 +19,7 @@ class Solution {
 public:
     int cherryPickup(vector<vector<int>>& grid) {
         int m = grid.size(), n = grid[0].size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][n][n];
         memset(f, -1, sizeof(f));
         f[0][0][n - 1] = grid[0][0] + grid[0][n - 1];
@@ -26,6 +30,7 @@ public:
                     for (int y1 = j1 - 1; y1 <= j1 + 1; ++y1) {
                         for (int y2 = j2 - 1; y2 <= j2 + 1; ++y2) {
                             if (y1 >= 0 && y1 < n && y2 >= 0 && y2 < n && f[i - 1][y1][y2] != -1) {
+                                // 2. 写入 f[i][j1][j2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[i][j1][j2] = max(f[i][j1][j2], f[i - 1][y1][y2] + x);
                             }
                         }
@@ -36,6 +41,7 @@ public:
         int ans = 0;
         for (int j1 = 0; j1 < n; ++j1) {
             for (int j2 = 0; j2 < n; ++j2) {
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, f[m - 1][j1][j2]);
             }
         }
@@ -74,6 +80,7 @@ public:
         int ans = 0;
         for (int j1 = 0; j1 < n; ++j1) {
             for (int j2 = 0; j2 < n; ++j2) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, f[j1][j2]);
             }
         }
@@ -106,6 +113,7 @@ private:
         int res = 0;
         for (int c1_d = -1; c1_d <= 1; c1_d++) {
             for (int c2_d = -1; c2_d <= 1; c2_d++) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, dfs(r + 1, c1 + c1_d, c2 + c2_d, grid, ROWS, COLS));
             }
         }

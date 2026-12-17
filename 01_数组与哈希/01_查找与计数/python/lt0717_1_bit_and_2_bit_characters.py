@@ -1,4 +1,7 @@
 # LeetCode 717 · 1 比特与 2 比特字符 / 1-bit and 2-bit Characters · Easy
+# 配套笔记  ../LT_0717_数组与哈希_1_比特与_2_比特字符.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,0]] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1584
 # https://leetcode.cn/problems/1-bit-and-2-bit-characters/
 # 直接遍历
@@ -24,6 +27,7 @@ class SolutionV1:
     def isOneBitCharacter(self, bits: list[int]) -> bool:
         i, n = 0, len(bits)
         while i < n - 1:
+            # 样例 2 中的一步  i=0, bits[0]=1 → i=2。
             i += bits[i] + 1
         return i == n - 1
 

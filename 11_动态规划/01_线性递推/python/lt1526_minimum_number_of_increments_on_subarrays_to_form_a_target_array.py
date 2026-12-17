@@ -1,4 +1,7 @@
 # LeetCode 1526 · 形成目标数组的子数组最少增加次数 / Minimum Number of Increments on Subarrays to Form a Target Array · Hard
+# 配套笔记  ../LT_1526_动态规划_形成目标数组的子数组最少增加次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,1]] → 3
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1010
 # https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/
 # 动态规划、线段树
@@ -86,6 +89,7 @@ class SolutionV2:
             if l > r:
                 continue
             minIdx = seg.query(l, r)
+            # 本轮对 res 的贡献是 target[minIdx] - h。手推时保留累加前后的两个值，检查是否多算了一次。
             res += target[minIdx] - h
             stack.append((l, minIdx - 1, target[minIdx]))
             stack.append((minIdx + 1, r, target[minIdx]))
@@ -103,6 +107,7 @@ Solution = SolutionV1
 class SolutionV3:
     def minNumberOperations(self, target: List[int]) -> int:
         def rec(l, r, h):
+            # 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
             if l > r:
                 return 0
 

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 46 · 全排列 / Permutations · Medium
+ * 配套笔记  ../LT_0046_回溯_全排列.md
+ * 排列需要逐层选择未使用元素。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #55
  * https://leetcode.cn/problems/permutations/
  * DFS（回溯）、递归、Iteration
@@ -55,11 +59,13 @@ public class LT0046Permutations {
 
             private void dfs(int i) {
                 if (i == nums.length) {
+                    // 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
                 for (int j = 0; j < nums.length; ++j) {
                     if (!vis[j]) {
+                        // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         t.add(nums[j]);
                         dfs(i + 1);
@@ -89,6 +95,7 @@ public class LT0046Permutations {
                 for (List<Integer> p : perms) {
                     for (int i = 0; i <= p.size(); i++) {
                         List<Integer> p_copy = new ArrayList<>(p);
+                        // 样例 1 中，观察本行执行后 p_copy 的变化（节选）  [3] → [2,3] → [3,2] → [1,2,3]。
                         p_copy.add(i, nums[0]);
                         res.add(p_copy);
                     }
@@ -115,6 +122,7 @@ public class LT0046Permutations {
                     for (List<Integer> p : perms) {
                         for (int i = 0; i <= p.size(); i++) {
                             List<Integer> p_copy = new ArrayList<>(p);
+                            // 样例 1 中，观察本行执行后 p_copy 的变化（节选）  [1] → [2,1] → [1,2] → [3,2,1]。
                             p_copy.add(i, num);
                             new_perms.add(p_copy);
                         }

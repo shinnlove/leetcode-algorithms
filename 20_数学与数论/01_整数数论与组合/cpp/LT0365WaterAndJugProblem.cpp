@@ -1,4 +1,7 @@
 // LeetCode 365 · 水壶问题 / Water and Jug Problem · Medium
+// 配套笔记  ../LT_0365_数学与数论_水壶问题.md
+// 手算样例 1（参数列表 → 参考结果）  [3,5,4] → true
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #710
 // https://leetcode.cn/problems/water-and-jug-problem/
 // DFS、逐项迭代
@@ -46,7 +49,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return targetCapacity == 0 ||` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/365.%20Water%20and%20Jug%20Problem
 namespace method2 {
@@ -61,7 +63,6 @@ class Solution {
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去哈希集合、数位或集合异或、显式栈。 完整实现位于本题的 C++ 文件。返回处 `return a` 给出了这一版最终取值的位置。
 // 时间 O(logn), n is the max of (x, y)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/water-and-jug-problem.cpp
 namespace method3 {

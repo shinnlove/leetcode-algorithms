@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1176 · 健身计划评估 / Diet Plan Performance · Easy
+ * 配套笔记  ../LT_1176_滑动窗口_健身计划评估.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],1,3,3] → 0
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1956
  * https://leetcode.cn/problems/diet-plan-performance/
  * 前缀和、滑动窗口、枚举所有候选
@@ -49,6 +52,7 @@ public class LT1176DietPlanPerformance {
                 int ans = 0;
                 for (int i = 0; i < n - k + 1; ++i) {
                     int t = s[i + k] - s[i];
+                    // 边界自测  令 t 恰好等于 lower，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (t < lower) {
                         --ans;
                     } else if (t > upper) {
@@ -71,6 +75,7 @@ public class LT1176DietPlanPerformance {
             public int dietPlanPerformance(int[] calories, int k, int lower, int upper) {
                 int s = 0, n = calories.length;
                 for (int i = 0; i < k; ++i) {
+                    // 1. 本轮对 s 的贡献是 calories[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += calories[i];
                 }
                 int ans = 0;
@@ -80,6 +85,7 @@ public class LT1176DietPlanPerformance {
                     ++ans;
                 }
                 for (int i = k; i < n; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  2 → 3 → 4 → 5。
                     s += calories[i] - calories[i - k];
                     if (s < lower) {
                         --ans;
@@ -94,7 +100,6 @@ public class LT1176DietPlanPerformance {
 
     /**
      * 解法 3 · 枚举所有候选
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 时间: O(n * k) 空间: O(1) extra space.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/diet-plan-performance.md
      */
@@ -105,9 +110,11 @@ public class LT1176DietPlanPerformance {
                 for (int i = 0; i + k <= calories.length; i++) {
                     int total = 0;
                     for (int j = i; j < i + k; j++) {
+                        // 1. 本轮对 total 的贡献是 calories[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         total += calories[j];
                     }
                     if (total < lower) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  -1 → -2。
                         res--;
                     } else if (total > upper) {
                         res++;

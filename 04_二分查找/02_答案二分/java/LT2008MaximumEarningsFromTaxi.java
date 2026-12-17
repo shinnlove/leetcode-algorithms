@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2008 · 出租车的最大盈利 / Maximum Earnings From Taxi · Medium
+ * 配套笔记  ../LT_2008_二分查找_出租车的最大盈利.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[2,5,4],[1,5,1]]] → 7
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1839
  * https://leetcode.cn/problems/maximum-earnings-from-taxi/
  * 记忆化搜索 + 二分查找、动态规划 + 二分查找、Iterate start
@@ -45,7 +48,6 @@ public class LT2008MaximumEarningsFromTaxi {
             private Long[] f;
 
             public long maxTaxiEarnings(int n, int[][] rides) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(rides, (a, b) -> a[0] - b[0]);
                 m = rides.length;
                 f = new Long[m];
@@ -61,16 +63,20 @@ public class LT2008MaximumEarningsFromTaxi {
                     return f[i];
                 }
                 int[] r = rides[i];
+                // 1. 样例 1 中，观察本行执行后 st 的变化（节选）  1 → 2。
                 int st = r[0], ed = r[1], tip = r[2];
                 int j = search(ed, i + 1);
+                // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 return f[i] = Math.max(dfs(i + 1), dfs(j) + ed - st + tip);
             }
 
             private int search(int x, int l) {
                 int r = m;
                 while (l < r) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (rides[mid][0] >= x) {
+                        // 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -90,14 +96,15 @@ public class LT2008MaximumEarningsFromTaxi {
     public static class Method2 {
         public static class Solution {
             public long maxTaxiEarnings(int n, int[][] rides) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(rides, (a, b) -> a[1] - b[1]);
                 int m = rides.length;
                 long[] f = new long[m + 1];
                 for (int i = 1; i <= m; ++i) {
                     int[] r = rides[i - 1];
+                    // 1. 样例 1 中，观察本行执行后 st 的变化（节选）  2 → 1。
                     int st = r[0], ed = r[1], tip = r[2];
                     int j = search(rides, st + 1, i);
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.max(f[i - 1], f[j] + ed - st + tip);
                 }
                 return f[m];
@@ -106,8 +113,10 @@ public class LT2008MaximumEarningsFromTaxi {
             private int search(int[][] nums, int x, int r) {
                 int l = 0;
                 while (l < r) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid][1] >= x) {
+                        // 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -120,7 +129,6 @@ public class LT2008MaximumEarningsFromTaxi {
 
     /**
      * 解法 3 · Iterate start
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
      * 时间 O(n + ／rides／)，空间 O(n + ／rides／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2008.%20Maximum%20Earnings%20From%20Taxi
      */
@@ -143,11 +151,11 @@ public class LT2008MaximumEarningsFromTaxi {
             }
 
             for (int i = 1; i <= n; ++i) {
-              // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
               dp[i] = dp[i - 1];
               for (Pair<Integer, Integer> pair : endToStartAndEarns[i]) {
                 final int start = pair.getKey();
                 final int earn = pair.getValue();
+                // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i] = Math.max(dp[i], dp[start] + earn);
               }
             }

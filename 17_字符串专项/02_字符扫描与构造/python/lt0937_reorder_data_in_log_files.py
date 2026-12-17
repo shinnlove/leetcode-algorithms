@@ -1,4 +1,6 @@
 # LeetCode 937 · 重新排列日志文件 / Reorder Data in Log Files · Medium
+# 配套笔记  ../LT_0937_字符串专项_重新排列日志文件.md
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1364
 # https://leetcode.cn/problems/reorder-data-in-log-files/
 # 自定义排序
@@ -26,7 +28,6 @@ class SolutionV1:
             id_, rest = log.split(" ", 1)
             return (0, rest, id_) if rest[0].isalpha() else (1,)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(logs, key=f)
 
 Solution = SolutionV1

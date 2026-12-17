@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1520 · 最多的不重叠子字符串 / Maximum Number of Non-Overlapping Substrings · Hard
+ * 配套笔记  ../LT_1520_贪心_最多的不重叠子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["adefaddaccc"] → ["e","f","ccc"]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1197
  * https://leetcode.cn/problems/maximum-number-of-non-overlapping-substrings/
  * 贪心、DFS、二分查找、排序
@@ -58,6 +61,7 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                     if (first[x] == -1) {
                         continue;
                     }
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 8 → 1 → 2。
                     int l = first[x], r = last[x];
                     int i = l;
                     for (; i <= r; ++i) {
@@ -65,13 +69,13 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                         if (first[y] < l) {
                             break;
                         }
+                        // 2. r 是滚动维护的历史最大值。新候选 last[y] 不能改进时保留原值。
                         r = Math.max(r, last[y]);
                     }
                     if (i > r) {
                         segs.add(new int[] {l, r});
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 segs.sort((a, b) -> a[1] - b[1]);
                 List<String> ans = new ArrayList<>();
                 int end = -1;
@@ -112,6 +116,7 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                         continue;
                     }
                     List<Integer> p = pos[i];
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 8 → 1 → 2。
                     int l = p.get(0);
                     int r = p.get(p.size() - 1);
                     for (int j = 0; j < 26; j++) {
@@ -145,7 +150,6 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                 // 435. 无重叠区间
                 // 直接计算所选子串
                 List<String> ans = new ArrayList<>();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 intervals.sort((a, b) -> a[1] - b[1]);
                 int preR = -1;
                 for (int[] p : intervals) {
@@ -165,6 +169,7 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                 vis[x] = true;
                 List<Integer> p = pos[x];
                 l = Math.min(l, p.get(0)); // 合并区间
+                // 2. r 是滚动维护的历史最大值。新候选 p.get(p.size() - 1) 不能改进时保留原值。
                 r = Math.max(r, p.get(p.size() - 1));
                 for (int y : g[x]) {
                     if (!vis[y]) {
@@ -198,7 +203,6 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
 
     /**
      * 解法 3 · 单调栈
-     * 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1520_maximum_number_of_non_overlapping_substrings/Solution.java
      */
@@ -209,6 +213,7 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                 int[] rights = new int[26];
                 Arrays.fill(lefts, -1);
                 for (int i = 0; i < s.length(); i++) {
+                    // 1. 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → 3 → 4 → 5。
                     int idx = s.charAt(i) - 'a';
                     if (lefts[idx] == -1) {
                         lefts[idx] = i;
@@ -230,6 +235,7 @@ public class LT1520MaximumNumberOfNonOverlappingSubstrings {
                     } else if (top != null && lefts[idx] < top[0]) {
                         int newEnd = rights[idx];
                         while (top != null && top[0] > lefts[idx]) {
+                            // 2. newEnd 是滚动维护的历史最大值。新候选 top[1] 不能改进时保留原值。
                             newEnd = Math.max(newEnd, top[1]);
                             stack.pollFirst();
                             top = stack.peekFirst();

@@ -1,4 +1,7 @@
 // LeetCode 3770 · 可表示为连续质数和的最大质数 / Largest Prime from Consecutive Prime Sum · Medium
+// 配套笔记  ../LT_3770_二分查找_可表示为连续质数和的最大质数.md
+// 手算样例 1（参数列表 → 参考结果）  [20] → 17
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1519
 // https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/
 // 预处理 + 二分查找、状态遍历
@@ -80,6 +83,7 @@ auto init = [] {
     int sum = 0, last = 0, j = 0;
     for (int i = 2; i <= MX; i++) {
         if (sum + primes[j] <= i) {
+            // 本轮对 sum 的贡献是 primes[j]。手推时保留累加前后的两个值，检查是否多算了一次。
             sum += primes[j];
             j++;
             if (is_prime[sum]) {

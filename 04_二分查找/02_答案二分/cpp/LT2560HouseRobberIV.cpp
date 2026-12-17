@@ -1,4 +1,7 @@
 // LeetCode 2560 · 打家劫舍 IV / House Robber IV · Medium
+// 配套笔记  ../LT_2560_二分查找_打家劫舍_IV.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,5,9],2] → 5
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #570
 // https://leetcode.cn/problems/house-robber-iv/
 // 二分查找 + 贪心
@@ -27,10 +30,13 @@ public:
         };
         int left = 0, right = *max_element(nums.begin(), nums.end());
         while (left < right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (left + right) >> 1;
             if (f(mid)) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }
@@ -52,6 +58,7 @@ class Solution {
                 f0 = f1;
             } else {
                 int tmp = f1;
+                // 1. f1 是滚动维护的历史最大值。新候选 f0 + 1 不能改进时保留原值。
                 f1 = max(f1, f0 + 1);
                 f0 = tmp;
             }
@@ -63,6 +70,7 @@ public:
     int minCapability(vector<int> &nums, int k) {
         int left = 0, right = *max_element(nums.begin(), nums.end());
         while (left + 1 < right) { // 开区间写法
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + (right - left) / 2;
             (check(nums, k, mid) ? right : left) = mid;
         }
@@ -72,7 +80,6 @@ public:
 }
 
 // 解法 3 · 二分查找
-// 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(log (max(nums) - min(nums)))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2560.%20House%20Robber%20IV
 namespace method3 {
@@ -87,6 +94,7 @@ class Solution {
       if (numStolenHouses(nums, m) >= k)
         r = m;
       else
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 

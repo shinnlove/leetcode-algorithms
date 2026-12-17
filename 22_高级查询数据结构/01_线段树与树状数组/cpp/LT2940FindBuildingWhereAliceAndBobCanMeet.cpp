@@ -1,4 +1,7 @@
 // LeetCode 2940 · 找到 Alice 和 Bob 可以相遇的建筑 / Find Building Where Alice and Bob Can Meet · Hard
+// 配套笔记  ../LT_2940_高级查询数据结构_找到_Alice_和_Bob_可以相遇的建筑.md
+// 手算样例 1（参数列表 → 参考结果）  [[6,4,8,5,2,7],[[0,1],[0,3],[2,4],[3,4],[2,2]]] → [2,5,-1,5,2]
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1156
 // https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/
 // 树状数组、二分查找、排序、栈、离线+最小堆
@@ -28,13 +31,16 @@ public:
     void update(int x, int v) {
         while (x <= n) {
             c[x] = min(c[x], v);
+            // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x;
         }
     }
 
     int query(int x) {
+        // 2. 给 mi 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int mi = inf;
         while (x > 0) {
+            // 3. mi 是滚动维护的历史最小值。新候选 c[x] 不能改进时保留原值。
             mi = min(mi, c[x]);
             x -= x & -x;
         }
@@ -53,7 +59,6 @@ public:
         }
         vector<int> idx(m);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return queries[j][1] < queries[i][1];
         });
@@ -84,7 +89,6 @@ public:
 }
 
 // 解法 2 · 二分查找、排序、栈
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort(q) + (q + n)log n)，空间 O(n + q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2940.%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet
 namespace method2 {
@@ -114,6 +118,7 @@ class Solution {
       } else {
         // Now, a < b and heights[a] >= heights[b].
         // Gradually add heights with an index > b to the monotonic stack.
+        // 边界自测  令 heightsIndex 恰好等于 b，不会进入循环体。若改变比较符号，最小反例是什么？
         while (heightsIndex > b) {
           // heights[heightsIndex] is a better candidate, given that
           // heightsIndex is smaller than the indices in the stack and
@@ -147,7 +152,6 @@ class Solution {
       const int b = max(queries[i][0], queries[i][1]);
       indexedQueries.push_back({i, a, b});
     }
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(
         indexedQueries,
         [](const IndexedQuery& a, const IndexedQuery& b) { return a.b > b.b; });
@@ -178,9 +182,9 @@ public:
             }
         }
 
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
         for (int i = 0; i < heights.size(); i++) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pq.empty() && pq.top().first < heights[i]) {
                 // 堆顶的 heights[a] 可以跳到 heights[i]
                 ans[pq.top().second] = i;

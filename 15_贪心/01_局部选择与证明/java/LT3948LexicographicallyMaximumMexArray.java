@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3948 · 字典序最大的 MEX 数组 / Lexicographically Maximum MEX Array · Hard
+ * 配套笔记  ../LT_3948_贪心_字典序最大的_MEX_数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0]] → [2,1]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1699
  * https://leetcode.cn/problems/lexicographically-maximum-mex-array/
  * 后缀 MEX 与最早切分、BFS
@@ -64,6 +67,7 @@ public class LT3948LexicographicallyMaximumMexArray {
                 Arrays.setAll(pos, unusedKey -> new ArrayDeque<>());
                 for (int i = 0; i < n; i++) {
                     int x = nums[i];
+                    // 边界自测  令 x 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x < n) {
                         pos[x].addLast(i);
                     }

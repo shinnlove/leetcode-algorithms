@@ -1,4 +1,8 @@
 // LeetCode 16 · 最接近的三数之和 / 3Sum Closest · Medium
+// 配套笔记  ../LT_0016_双指针_最接近的三数之和.md
+// 目标改为距离最小，保留当前最优和。
+// 手算样例 1（参数列表 → 参考结果）  [[-1,2,1,-4],1] → 2
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #203
 // https://leetcode.cn/problems/3sum-closest/
 // 排序 + 双指针
@@ -14,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int threeSumClosest(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int ans = 1 << 30;
         int n = nums.size();
@@ -36,7 +40,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n^2)，辅助 O(1)
 // 参考 https://github.com/zqfang/leetcode/blob/e9deacf0082492474a2576ac662e4a601e233f21/C%2B%2B/3sum-closest.cpp
 namespace method2 {
@@ -55,7 +58,7 @@ public:
         int min_diff = numeric_limits<int>::max();
 
         // Make nums in increasing order. Time: O(nlogn)
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
 
         for (int i = 0; i < static_cast<int>(nums.size()) - 2; ++i) {

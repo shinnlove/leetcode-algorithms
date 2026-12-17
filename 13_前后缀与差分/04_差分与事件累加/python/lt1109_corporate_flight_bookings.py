@@ -1,4 +1,7 @@
 # LeetCode 1109 · 航班预订统计 / Corporate Flight Bookings · Medium
+# 配套笔记  ../LT_1109_前后缀与差分_航班预订统计.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,10],[2,3,20],[2,5,25]],5] → [10,55,45,25,25]
+# 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #908
 # https://leetcode.cn/problems/corporate-flight-bookings/
 # 差分数组、树状数组 + 差分思想
@@ -22,9 +25,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1109.Corporate%20Flight%20Bookings/README.md
 class SolutionV1:
     def corpFlightBookings(self, bookings: list[list[int]], n: int) -> list[int]:
+        # 1. 样例 1 中的一步  n=5 → ans=[0,0,0,0,0]。
         ans = [0] * n
         for first, last, seats in bookings:
             ans[first - 1] += seats
+            # 2. 边界自测  令 last 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if last < n:
                 ans[last] -= seats
         return list(accumulate(ans))
@@ -46,6 +51,7 @@ class BinaryIndexedTreeV2:
     def query(self, x):
         s = 0
         while x:
+            # 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= x & -x
         return s
@@ -64,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1109.%20Corporate%20Flight%20Bookings
 class SolutionV3:
@@ -73,6 +78,7 @@ class SolutionV3:
 
     for booking in bookings:
       ans[booking[0] - 1] += booking[2]
+      # 边界自测  令 booking[1] 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
       if booking[1] < n:
         ans[booking[1]] -= booking[2]
 

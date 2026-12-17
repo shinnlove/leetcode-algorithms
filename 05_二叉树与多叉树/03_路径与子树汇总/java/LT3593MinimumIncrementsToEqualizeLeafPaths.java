@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3593 · 使叶子路径成本相等的最小增量 / Minimum Increments to Equalize Leaf Paths · Medium
+ * 配套笔记  ../LT_3593_二叉树与多叉树_使叶子路径成本相等的最小增量.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[0,2]],[2,1,3]] → 1
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1804
  * https://leetcode.cn/problems/minimum-increments-to-equalize-leaf-paths/
  * 后序汇总子树最大路径和、DFS
@@ -44,6 +47,7 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
                 for(int k=0;k<end;k++){int u=order[k];for(int v:adj[u])if(v!=parent[u]){parent[v]=u;order[end++]=v;}}
                 long[] best=new long[n];int count=0;
                 for(int k=n-1;k>=0;k--){int u=order[k];long mx=0;
+                    // mx 是滚动维护的历史最大值。新候选 best[v] 不能改进时保留原值。
                     for(int v:adj[u])if(v!=parent[u])mx=Math.max(mx,best[v]);
                     for(int v:adj[u])if(v!=parent[u] && best[v]<mx)count++;
                     best[u]=cost[u]+mx;
@@ -54,6 +58,7 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
 
     /**
      * 解法 2 · DFS
+     * 以 dfs(0, -1, 0, g, cost) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 注意点权 $cost[i]$ 只能增大，不能减小。 比如一个子树 $x$ 有 $3$ 个叶子，根到叶子的路径和分别为 $2,3,4$。 那么其中的 $2$ 和 $3$ 都要（通过修改叶子的点权）改成 $4$。 修改次数就是不等于最大值的路径和的个数。 现在，从根经过 $x$ 到叶子的路径和都是 $4$。 如果后面要增大这些路径和，只需增大 $cost[x]$，就可以统一增大这些条路径和。这样我们可以视作子树 $x$ 只有一个叶子，且路径和为 $4$。 $\text{DFS}(x)$ 返回从根经过 $x$ 到叶子的最大路径和，对于 $x$ 的儿子 $y$ 返回的最大路径和，统计其中的最大值，以及等于最大值的个数 $cnt$，那么需要修改的节点个数就是 $x$ 的儿子个数减去 $cnt$。 如果 $x$ 是叶子（只有一个邻居），只需返回路径和。
      * n 个节点各处理常数次。时间 O(n)，显式路径或调用栈最坏 O(n)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/455/c/README.md
@@ -77,6 +82,7 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
             }
 
             private long dfs(int x, int fa, long pathSum, List<Integer>[] g, int[] cost) {
+                // 样例 1 中，观察本行执行后 pathSum 的变化（节选）  2 → 3 → 5。
                 pathSum += cost[x];
                 if (g[x].size() == 1) {
                     return pathSum;
@@ -108,7 +114,6 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return g` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3593_minimum_increments_to_equalize_leaf_paths/Solution.java
      */
@@ -126,6 +131,7 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
                     long max = -1;
                     for (int e : g[cur]) {
                         if (par[cur] != e) {
+                            // 1. max 是滚动维护的历史最大值。新候选 dp[e] 不能改进时保留原值。
                             max = Math.max(max, dp[e]);
                         }
                     }
@@ -134,7 +140,6 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
                             ret++;
                         }
                     }
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[cur] = max + cost[cur];
                 }
                 return ret;
@@ -151,6 +156,7 @@ public class LT3593MinimumIncrementsToEqualizeLeafPaths {
                 int p = 0;
                 int r = 1;
                 while (p < r) {
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  0 → 2 → 1。
                     int cur = q[p];
                     for (int nex : g[cur]) {
                         if (par[cur] != nex) {

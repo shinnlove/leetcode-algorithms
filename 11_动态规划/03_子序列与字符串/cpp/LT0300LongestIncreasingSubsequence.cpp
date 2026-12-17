@@ -1,4 +1,7 @@
 // LeetCode 300 · 最长递增子序列 / Longest Increasing Subsequence · Medium
+// 配套笔记  ../LT_0300_动态规划_最长递增子序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,9,2,5,3,7,101,18]] → 4
+// 自测  子序列可以跳过元素，但必须严格递增。[2,2,2] 的答案只有 1。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #33
 // https://leetcode.cn/problems/longest-increasing-subsequence/
 // 贪心维护最小末尾 + 二分、按结尾位置做二次动态规划、离散化 + 树状数组
@@ -29,7 +32,6 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int idx = lower_bound(dp.begin(),
                                   dp.end(), nums[i]) - dp.begin();
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[idx] = nums[i];
         }
 
@@ -47,10 +49,12 @@ class Solution {
 public:
     int lengthOfLIS(vector<int>& nums) {
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, 1);
         for (int i = 1; i < n; ++i) {
             for (int j = 0; j < i; ++j) {
                 if (nums[j] < nums[i]) {
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], f[j] + 1);
                 }
             }
@@ -81,6 +85,7 @@ public:
     int query(int x) {
         int mx = 0;
         while (x) {
+            // 1. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
             mx = max(mx, c[x]);
             x -= x & -x;
         }
@@ -96,7 +101,7 @@ class Solution {
 public:
     int lengthOfLIS(vector<int>& nums) {
         vector<int> s = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(s.begin(), s.end());
         s.erase(unique(s.begin(), s.end()), s.end());
         BinaryIndexedTree tree(s.size());

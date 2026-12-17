@@ -1,4 +1,7 @@
 # LeetCode 3524 · 求出数组的 X 值 I / Find X Value of Array I · Medium
+# 配套笔记  ../LT_3524_动态规划_求出数组的_X_值_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],3] → [9,2,4]
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1337
 # https://leetcode.cn/problems/find-x-value-of-array-i/
 # 动态规划
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3524.Find%20X%20Value%20of%20Array%20I/README.md
 class SolutionV1:
     def resultArray(self, nums: list[int], k: int) -> list[int]:
+        # 样例 1 中的一步  k=3 → ans=[0,0,0]。
         ans = [0] * k
         f = [0] * k
         for x in nums:

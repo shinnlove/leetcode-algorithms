@@ -1,4 +1,7 @@
 # LeetCode 1711 · 大餐计数 / Count Good Meals · Medium
+# 配套笔记  ../LT_1711_数组与哈希_大餐计数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,7,9]] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1932
 # https://leetcode.cn/problems/count-good-meals/
 # 哈希表 + 枚举二的幂、题解实现
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countPairs(self, deliciousness: list[int]) -> int:
         mod = 10**9 + 7
+        # 1. 样例 1 中的一步  deliciousness=[1,3,5,7,9] → mx=18。
         mx = max(deliciousness) << 1
         cnt = Counter()
         ans = 0
@@ -31,6 +35,7 @@ class SolutionV1:
             while s <= mx:
                 ans = (ans + cnt[s - d]) % mod
                 s <<= 1
+            # 2. cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d] += 1
         return ans
 

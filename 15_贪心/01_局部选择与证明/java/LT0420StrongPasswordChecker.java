@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 420 · 强密码检验器 / Strong Password Checker · Hard
+ * 配套笔记  ../LT_0420_贪心_强密码检验器.md
+ * 手算样例 1（参数列表 → 参考结果）  ["a"] → 5
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1104
  * https://leetcode.cn/problems/strong-password-checker/
  * 题解实现
@@ -34,6 +37,7 @@ public class LT0420StrongPasswordChecker {
             public int strongPasswordChecker(String password) {
                 int types = countTypes(password);
                 int n = password.length();
+                // 边界自测  令 n 恰好等于 6，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n < 6) {
                     return Math.max(6 - n, 3 - types);
                 }
@@ -150,6 +154,7 @@ public class LT0420StrongPasswordChecker {
                 } else {
                     int overLen = Math.max(arr.length - 20, 0);
                     int leftOver = 0;
+                    // 本轮对 res 的贡献是 overLen。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += overLen;
                     for (int k = 1; k < 3; k++) {
                         for (int i = 0; i < arr.length && overLen > 0; i++) {

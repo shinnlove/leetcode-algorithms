@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 966 · 元音拼写检查器 / Vowel Spellchecker · Medium
+ * 配套笔记  ../LT_0966_数组与哈希_元音拼写检查器.md
+ * 手算样例 2（参数列表 → 参考结果）  [["yellow"],["YellOw"]] → ["yellow"]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #924
  * https://leetcode.cn/problems/vowel-spellchecker/
  * 哈希表、逐项迭代
@@ -30,6 +33,7 @@ public class LT0966VowelSpellchecker {
 
     /**
      * 解法 1 · 哈希表
+     * 先从 ans[i] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
      * 查询按“完全匹配、忽略大小写、元音视为相同”三级规则映射到词表，同级取词表中最先出现者。预处理三张表：原词集合、小写首次出现、元音替换为 `*` 后的首次出现。查询依次查三张表。 我们遍历 $wordlist$，将单词按照大小写不敏感、元音不敏感的规则分别存入哈希表 $low$ 和 $pat$ 中，其中 $low$ 的键为单词的小写形式， $pat$ 的键为将单词的元音字母替换为 `*` 后的字符串，值为单词本身。用哈希表 $s$ 存储 $wordlist$ 中的单词。 遍历 $queries$，对于每个单词 $q$，如果 $q$ 在 $s$ 中，说明 $q$ 在 $wordlist$ 中，直接将 $q$ 加入答案数组 $ans$ 中。 否则，如果 $q$ 的小写形式在 $low$ 中，说明 $q$ 在 $wordlist$ 中，且大小写不敏感，将 $low[q.lower()]$ 加入答案数组 $ans$ 中。
      * 时间复杂度 O(n + m)，空间复杂度 O(n)。其中 n 和 m 分别为 wordlist 和 queries 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0966.Vowel%20Spellchecker/README.md
@@ -50,6 +54,7 @@ public class LT0966VowelSpellchecker {
                 int m = queries.length;
                 String[] ans = new String[m];
                 for (int i = 0; i < m; ++i) {
+                    // 样例 1 中，观察本行执行后 q 的变化（节选）  "kite" → "Kite" → "KiTe" → "Hare"。
                     String q = queries[i];
                     if (s.contains(q)) {
                         ans[i] = q;
@@ -85,7 +90,6 @@ public class LT0966VowelSpellchecker {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 预处理精确、小写、元音折叠三种键。令 L 为全部输入单词与查询字符数，哈希版期望 O(L) 时间，字典占词表字符总长的线性空间。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/966.%20Vowel%20Spellchecker
      */

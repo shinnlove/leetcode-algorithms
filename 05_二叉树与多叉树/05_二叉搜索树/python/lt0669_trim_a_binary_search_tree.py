@@ -1,4 +1,7 @@
 # LeetCode 669 · 修剪二叉搜索树 / Trim a Binary Search Tree · Medium
+# 配套笔记  ../LT_0669_二叉树与多叉树_修剪二叉搜索树.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,2],1,2] → [1,null,2]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1200
 # https://leetcode.cn/problems/trim-a-binary-search-tree/
 # 递归、迭代
@@ -31,13 +34,17 @@ class SolutionV1:
         self, root: Optional[TreeNode], low: int, high: int
     ) -> Optional[TreeNode]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return root
             if root.val > high:
+                # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.left)
             if root.val < low:
+                # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.right)
             root.left = dfs(root.left)
+            # 4. 样例 1 中的一步  root.right=None, root=节点(2) → root.right=None。
             root.right = dfs(root.right)
             return root
 
@@ -59,6 +66,7 @@ class SolutionV2:
     ) -> Optional[TreeNode]:
         while root and (root.val < low or root.val > high):
             root = root.left if root.val > high else root.right
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return None
         node = root

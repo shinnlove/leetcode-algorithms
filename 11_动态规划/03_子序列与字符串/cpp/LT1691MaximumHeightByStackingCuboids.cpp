@@ -1,4 +1,7 @@
 // LeetCode 1691 · 堆叠长方体的最大高度 / Maximum Height by Stacking Cuboids  · Hard
+// 配套笔记  ../LT_1691_动态规划_堆叠长方体的最大高度.md
+// 手算样例 1（参数列表 → 参考结果）  [[[50,45,20],[95,37,53],[45,23,12]]] → 190
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1047
 // https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/
 // 排序 + 动态规划
@@ -15,11 +18,13 @@ class Solution {
 public:
     int maxHeight(vector<vector<int>>& cuboids) {
         for (auto& c : cuboids) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 c 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(c.begin(), c.end());
         }
+        // 2. 直接重排 cuboids 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(cuboids.begin(), cuboids.end());
         int n = cuboids.size();
+        // 3. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n);
         for (int i = 0; i < n; ++i) {
             for (int j = 0; j < i; ++j) {
@@ -35,7 +40,6 @@ public:
 }
 
 // 解法 2 · 动态规划、排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-height-by-stacking-cuboids.cpp
 namespace method2 {
@@ -46,18 +50,18 @@ class Solution {
 public:
     int maxHeight(vector<vector<int>>& cuboids) {
         for (auto& cuboid : cuboids) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(begin(cuboid), end(cuboid));
         }
         cuboids.push_back({0, 0, 0});
         sort(begin(cuboids), end(cuboids));
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(size(cuboids));
         for (int i = 1; i < size(cuboids); ++i) {
             for (int j = 0; j < i; ++j) {
                 if (cuboids[j][0] <= cuboids[i][0] &&
                     cuboids[j][1] <= cuboids[i][1] &&
                     cuboids[j][2] <= cuboids[i][2]) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    // 2. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i] = max(dp[i], dp[j] + cuboids[i][2]);
                 }
             }

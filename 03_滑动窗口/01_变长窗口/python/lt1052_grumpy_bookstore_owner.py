@@ -1,4 +1,7 @@
 # LeetCode 1052 · 爱生气的书店老板 / Grumpy Bookstore Owner · Medium
+# 配套笔记  ../LT_1052_滑动窗口_爱生气的书店老板.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,1,2,1,1,7,5],[0,1,0,1,0,1,0,1],3] → 16
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1034
 # https://leetcode.cn/problems/grumpy-bookstore-owner/
 # 滑动窗口、枚举所有候选
@@ -27,8 +30,10 @@ class SolutionV1:
     ) -> int:
         mx = cnt = sum(c * g for c, g in zip(customers[:minutes], grumpy))
         for i in range(minutes, len(customers)):
+            # 1. 样例 1 中的一步  cnt=0, customers[3]=2, i=3 → cnt=2。
             cnt += customers[i] * grumpy[i]
             cnt -= customers[i - minutes] * grumpy[i - minutes]
+            # 2. mx 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             mx = max(mx, cnt)
         return sum(c * (g ^ 1) for c, g in zip(customers, grumpy)) + mx
 
@@ -41,6 +46,7 @@ class SolutionV2:
         res, n = 0, len(customers)
         for i in range(n):
             if not grumpy[i]:
+                # 1. 本轮对 res 的贡献是 customers[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += customers[i]
 
         satisfied = res
@@ -48,6 +54,7 @@ class SolutionV2:
             cur = 0
             for j in range(i, i + minutes):
                 if grumpy[j]:
+                    # 2. 本轮对 cur 的贡献是 customers[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     cur += customers[j]
             res = max(res, satisfied + cur)
 

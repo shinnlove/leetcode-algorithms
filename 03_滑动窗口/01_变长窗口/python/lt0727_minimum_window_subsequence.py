@@ -1,4 +1,7 @@
 # LeetCode 727 · 最小窗口子序列 / Minimum Window Subsequence · Hard
+# 配套笔记  ../LT_0727_滑动窗口_最小窗口子序列.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcdebdde","bde"] → "bcde"
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1038
 # https://leetcode.cn/problems/minimum-window-subsequence/
 # 动态规划
@@ -27,6 +30,7 @@ class SolutionV1:
         for i, a in enumerate(s1, 1):
             for j, b in enumerate(s2, 1):
                 if a == b:
+                    # 样例 1 中的一步  j=1, i=2, f[1][0]=0 → f[2][1]=2。
                     f[i][j] = i if j == 1 else f[i - 1][j - 1]
                 else:
                     f[i][j] = f[i - 1][j]
@@ -44,7 +48,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序、字符编码表实现
-# 代码使用反转顺序、字符编码表。与首解相比，省去二维状态表。 完整实现位于本题的 Python 文件。返回处 `return S[min_i:min_i+min_len] if min_i is not None else ""` 给出了这一版最终取值的位置。
 # 时间 O(s * t)，空间 O(s)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-window-subsequence.cpp
 # Time:  O(s * t)

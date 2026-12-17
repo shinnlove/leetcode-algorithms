@@ -1,4 +1,7 @@
 // LeetCode 2575 · 找出字符串的可整除数组 / Find the Divisibility Array of a String · Medium
+// 配套笔记  ../LT_2575_字符串专项_找出字符串的可整除数组.md
+// 手算样例 1（参数列表 → 参考结果）  ["998244353",3] → [1,1,0,0,0,1,1,0,0]
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1510
 // https://leetcode.cn/problems/find-the-divisibility-array-of-a-string/
 // 遍历 + 取模

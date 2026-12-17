@@ -1,4 +1,7 @@
 // LeetCode 1962 · 移除石子使总数最小 / Remove Stones to Minimize the Total · Medium
+// 配套笔记  ../LT_1962_堆与TopK_移除石子使总数最小.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,9],2] → 12
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1563
 // https://leetcode.cn/problems/remove-stones-to-minimize-the-total/
 // 贪心 + 优先队列（大根堆）
@@ -14,18 +17,19 @@ namespace method1 {
 class Solution {
 public:
     int minStoneSum(vector<int>& piles, int k) {
+        // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> pq;
         for (int x : piles) {
             pq.push(x);
         }
         while (k--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int x = pq.top();
             pq.pop();
             pq.push(x - x / 2);
         }
         int ans = 0;
         while (!pq.empty()) {
+            // 2. 本轮对 ans 的贡献是 pq.top()。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += pq.top();
             pq.pop();
         }
@@ -35,7 +39,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(cbegin(piles), cend(piles), 0)` 给出了这一版最终取值的位置。
 // 时间 O(n + klogn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-stones-to-minimize-the-total.cpp
 namespace method2 {

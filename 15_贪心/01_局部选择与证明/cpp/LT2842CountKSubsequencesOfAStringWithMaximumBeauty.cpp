@@ -1,4 +1,7 @@
 // LeetCode 2842 · 统计一个字符串的 k 子序列美丽值最大的数目 / Count K-Subsequences of a String With Maximum Beauty · Hard
+// 配套笔记  ../LT_2842_贪心_统计一个字符串的_k_子序列美丽值最大的数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["bcca",2] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1921
 // https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/
 // 贪心 + 组合数学
@@ -21,6 +24,7 @@ public:
                 ++cnt;
             }
         }
+        // 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (cnt < k) {
             return 0;
         }
@@ -30,7 +34,6 @@ public:
                 vs[j++] = f[i];
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(vs.rbegin(), vs.rend());
         const int mod = 1e9 + 7;
         long long ans = 1;
@@ -99,6 +102,7 @@ public:
     int countKSubsequencesWithMaxBeauty(string s, int k) {
         int cnt[26]{};
         for (char c: s)
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c - 'a']++;
         map<int, int> cc;
         for (int c: cnt)
@@ -117,7 +121,6 @@ public:
 }
 
 // 解法 3 · 散列表、递归调用实现
-// 代码使用散列表、递归调用。与首解相比，省去字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2842.%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty%20Solved
 namespace method3 {
@@ -126,6 +129,7 @@ class Solution {
   int countKSubsequencesWithMaxBeauty(string s, int k) {
     unordered_map<char, int> count;
     for (const char c : s)
+      // 1. count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c];
     if (count.size() < k)
       return 0;
@@ -153,11 +157,11 @@ class Solution {
       const unordered_map<char, int>& count) {
     unordered_map<int, int> freqCount;
     for (const auto& [_, value] : count)
+      // 2. freqCount 以 value 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++freqCount[value];
     vector<pair<int, int>> freqCountPairs;
     for (const auto& [fc, numOfChars] : freqCount)
       freqCountPairs.emplace_back(fc, numOfChars);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(freqCountPairs, ranges::greater{},
                  [](const pair<int, int>& freqCountPair) {
       return freqCountPair.first;

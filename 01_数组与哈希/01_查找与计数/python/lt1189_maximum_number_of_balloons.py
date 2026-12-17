@@ -1,4 +1,7 @@
 # LeetCode 1189 · “气球” 的最大数量 / Maximum Number of Balloons · Easy
+# 配套笔记  ../LT_1189_数组与哈希_“气球”_的最大数量.md
+# 手算样例 1（参数列表 → 参考结果）  ["nlaebolko"] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #929
 # https://leetcode.cn/problems/maximum-number-of-balloons/
 # 计数、哈希表 - I、哈希表 - II
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1189.Maximum%20Number%20of%20Balloons/README.md
 class SolutionV1:
     def maxNumberOfBalloons(self, text: str) -> int:
+        # 样例 1 中的一步  text="nlaebolko" → cnt={"n":1,"l":2,"a":1,"e":1,"b":1,"o":2,"k":1}。
         cnt = Counter(text)
         cnt['o'] >>= 1
         cnt['l'] >>= 1
@@ -39,6 +43,7 @@ class SolutionV2:
 
         res = len(text)
         for c in balloon:
+            # res 是滚动维护的历史最小值。新候选 countText[c] // balloon[c] 不能改进时保留原值。
             res = min(res, countText[c] // balloon[c])
         return res
 
@@ -51,6 +56,7 @@ class SolutionV3:
         mp = defaultdict(int)
         for c in text:
             if c in "balon":
+                # mp 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 mp[c] += 1
 
         if len(mp) < 5:

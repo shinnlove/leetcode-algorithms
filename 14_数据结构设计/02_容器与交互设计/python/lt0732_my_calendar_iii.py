@@ -1,4 +1,6 @@
 # LeetCode 732 · 我的日程安排表 III / My Calendar III · Hard
+# 配套笔记  ../LT_0732_数据结构设计_我的日程安排表_III.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1912
 # https://leetcode.cn/problems/my-calendar-iii/
 # 线段树、有序集合
@@ -63,8 +65,10 @@ class SegmentTreeV1:
         self.pushdown(node)
         v = 0
         if l <= node.mid:
+            # 1. v 是滚动维护的历史最大值。新候选 self.query(l, r, node.left) 不能改进时保留原值。
             v = max(v, self.query(l, r, node.left))
         if r > node.mid:
+            # 2. v 是滚动维护的历史最大值。新候选 self.query(l, r, node.right) 不能改进时保留原值。
             v = max(v, self.query(l, r, node.right))
         return v
 
@@ -98,7 +102,6 @@ class MyCalendarThreeV1:
 # param_1 = obj.book(start,end)
 
 # 解法 2 · 有序集合
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/732.%20My%20Calendar%20III
 from sortedcontainers import SortedDict
@@ -117,6 +120,7 @@ class MyCalendarThreeV2:
 
     for count in self.line.values():
       activeEvents += count
+      # ans 是滚动维护的历史最大值。新候选 activeEvents 不能改进时保留原值。
       ans = max(ans, activeEvents)
 
     return ans

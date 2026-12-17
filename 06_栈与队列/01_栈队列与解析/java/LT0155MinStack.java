@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 155 · 最小栈 / Min Stack · Medium
+ * 配套笔记  ../LT_0155_栈与队列_最小栈.md
+ * 主栈之外保存每个状态的最小值。
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #96
  * https://leetcode.cn/problems/min-stack/
  * 主栈与同步最小值栈、单栈保存旧最小值哨兵、单栈记录相对最小值的 64 位差值
@@ -36,6 +39,7 @@ public class LT0155MinStack {
             public void push(int val) {
                 // 栈的 getMin 要与 push/pop 一样 O(1)。每次扫描栈底是线性的，调用可达 3\times 10^4。最小值只在入栈更小元素或弹出当前最小时变化，因此再维护一个同步的最小栈：每次压入 \min(x, 当前最小)，弹出时两栈一起弹。
                 stk1.push(val);
+                // 样例 1 中，观察本行执行后 stk2 的变化（节选）  [-2,2147483647] → [-2,-2,2147483647] → [-3,-2,-2,2147483647]。
                 stk2.push(Math.min(val, stk2.peek()));
             }
 

@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 524 · 通过删除字母匹配到字典里最长单词 / Longest Word in Dictionary through Deleting · Medium
+ * 配套笔记  ../LT_0524_双指针_通过删除字母匹配到字典里最长单词.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abpcplea",["ale","apple","monkey","plea"]] → "apple"
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1999
  * https://leetcode.cn/problems/longest-word-in-dictionary-through-deleting/
  * 判断子序列
@@ -42,6 +45,7 @@ public class LT0524LongestWordInDictionaryThroughDeleting {
                 for (String t : dictionary) {
                     int a = ans.length(), b = t.length();
                     if (check(t, s) && (a < b || (a == b && t.compareTo(ans) < 0))) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  "ale" → "apple"。
                         ans = t;
                     }
                 }
@@ -64,14 +68,12 @@ public class LT0524LongestWordInDictionaryThroughDeleting {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_524.java
      */
     public static class Method2 {
         public static class Solution {
         public String findLongestWord(String s, List<String> d) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(
                     d,
                     (a, b) -> a.length() == b.length() ? a.compareTo(b) : b.length() - a.length());
@@ -95,7 +97,6 @@ public class LT0524LongestWordInDictionaryThroughDeleting {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用双端队列、散列表。与首解相比，省去递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0524_longest_word_in_dictionary_through_deleting/Solution.java
      */
@@ -130,6 +131,7 @@ public class LT0524LongestWordInDictionaryThroughDeleting {
             public String findLongestWord(String s, List<String> dictionary) {
                 Map<Character, Deque<Pair>> map = new HashMap<>();
                 for (char c = 'a'; c <= 'z'; c++) {
+                    // 样例 1 中，观察本行执行后 map 的变化（节选）  {a:[]} → {a:[],b:[]} → {a:[],b:[],c:[]} → {a:[],b:[],c:[],d:[]}。
                     map.put(c, new ArrayDeque<>());
                 }
 

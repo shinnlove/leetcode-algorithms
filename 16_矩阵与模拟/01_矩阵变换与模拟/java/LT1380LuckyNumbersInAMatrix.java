@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1380 · 矩阵中的幸运数 / Lucky Numbers in a Matrix · Easy
+ * 配套笔记  ../LT_1380_矩阵与模拟_矩阵中的幸运数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[3,7,8],[9,11,13],[15,16,17]]] → [15]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1648
  * https://leetcode.cn/problems/lucky-numbers-in-a-matrix/
  * 维护行最小值和列最大值
@@ -58,7 +61,6 @@ public class LT1380LuckyNumbersInAMatrix {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 时间 O(mn)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1380.%20Lucky%20Numbers%20in%20a%20Matrix
      */
@@ -84,6 +86,7 @@ public class LT1380LuckyNumbersInAMatrix {
           private int maxNumOfColumn(int[][] matrix, int j) {
             int res = 0;
             for (int i = 0; i < matrix.length; ++i)
+              // res 是滚动维护的历史最大值。新候选 matrix[i][j] 不能改进时保留原值。
               res = Math.max(res, matrix[i][j]);
             return res;
           }

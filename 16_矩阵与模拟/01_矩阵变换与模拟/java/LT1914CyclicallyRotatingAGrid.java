@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1914 · 循环轮转矩阵 / Cyclically Rotating a Grid · Medium
+ * 配套笔记  ../LT_1914_矩阵与模拟_循环轮转矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[40,10],[30,20]],1] → [[10,20],[40,30]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1066
  * https://leetcode.cn/problems/cyclically-rotating-a-grid/
  * 逐层模拟、逐项迭代、双指针
@@ -93,7 +96,6 @@ public class LT1914CyclicallyRotatingAGrid {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return grid` 给出了这一版最终取值的位置。
      * 时间 O(mnk)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1914.%20Cyclically%20Rotating%20a%20Grid
      */
@@ -160,6 +162,7 @@ public class LT1914CyclicallyRotatingAGrid {
             }
 
             private void reverse(int[][] grid, int i, int m, int n, int l, int r) {
+                // 1. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     int[] p1 = index(i, m, n, l);
                     int[] p2 = index(i, m, n, r);
@@ -170,6 +173,7 @@ public class LT1914CyclicallyRotatingAGrid {
                     grid[x1][y1] = grid[x2][y2];
                     grid[x2][y2] = tmp;
 
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 1 → 2。
                     l++;
                     r--;
                 }

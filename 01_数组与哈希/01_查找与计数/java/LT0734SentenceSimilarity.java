@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 734 · 句子相似性 / Sentence Similarity · Easy
+ * 配套笔记  ../LT_0734_数组与哈希_句子相似性.md
+ * 手算样例 2（参数列表 → 参考结果）  [["great"],["great"],[]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1913
  * https://leetcode.cn/problems/sentence-similarity/
  * 哈希表、哈希计数、哈希集合
@@ -49,6 +52,7 @@ public class LT0734SentenceSimilarity {
                 }
                 Set<List<String>> s = new HashSet<>();
                 for (var p : similarPairs) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [["great","fine"]] → [["drama","acting"],["great","fine"]]。
                     s.add(p);
                 }
                 for (int i = 0; i < sentence1.length; i++) {
@@ -65,7 +69,6 @@ public class LT0734SentenceSimilarity {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(max(／sentence1／, ／sentence2／) + ／similarPairs／)，空间 O(／similarPairs／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/734.%20Sentence%20Similarity
      */

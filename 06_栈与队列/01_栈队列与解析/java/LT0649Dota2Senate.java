@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 649 · Dota2 参议院 / Dota2 Senate · Medium
+ * 配套笔记  ../LT_0649_栈与队列_Dota2_参议院.md
+ * 两个队列比较当前回合的行动顺序。
+ * 手算样例 1（参数列表 → 参考结果）  ["RD"] → "Radiant"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #343
  * https://leetcode.cn/problems/dota2-senate/
  * 队列 + 模拟、贪心、枚举所有候选
@@ -58,7 +62,6 @@ public class LT0649Dota2Senate {
                     } else {
                         qd.offer(qd.peek() + n);
                     }
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     qr.poll();
                     qd.poll();
                 }
@@ -79,6 +82,7 @@ public class LT0649Dota2Senate {
                 StringBuilder sb = new StringBuilder(senate);
                 int cnt = 0, i = 0;
 
+                // 边界自测  令 i 恰好等于 sb.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < sb.length()) {
                     char c = sb.charAt(i);
                     if (c == 'R') {
@@ -111,11 +115,13 @@ public class LT0649Dota2Senate {
             public String predictPartyVictory(String senate) {
                 List<Character> s = new ArrayList<>();
                 for (char c : senate.toCharArray()) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [R] → [R,D]。
                     s.add(c);
                 }
 
                 while (true) {
                     int i = 0;
+                    // 2. 边界自测  令 i 恰好等于 s.size()，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (i < s.size()) {
                         if (!s.contains('R')) {
                             return "Dire";

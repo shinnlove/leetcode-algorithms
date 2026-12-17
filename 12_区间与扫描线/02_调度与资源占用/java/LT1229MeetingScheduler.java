@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1229 · 安排会议日程 / Meeting Scheduler · Medium
+ * 配套笔记  ../LT_1229_区间与扫描线_安排会议日程.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[10,50],[60,120],[140,210]],[[0,15],[60,70]],8] → [60,68]
+ * 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
  * 12_区间与扫描线 / 02_调度与资源占用 · 全局 #738
  * https://leetcode.cn/problems/meeting-scheduler/
  * 排序 + 双指针
@@ -33,14 +36,12 @@ public class LT1229MeetingScheduler {
         public static class Solution {
             public List<Integer> minAvailableDuration(int[][] slots1, int[][] slots2, int duration) {
                 // 两人各有最多 10^4 段空闲，两两求交为 O(mn)。各自按起点排序后，交集只可能发生在当前两段之间：交区间为起点取大、终点取小。 若长度达到 duration，取最早的一段即可。否则结束较早的一段不可能再与对方更靠后的段产生更早的可行交，对应指针前进。 排序保证候选按时间推进，双指针每次丢弃已无前途的一段，总比较次数线性。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(slots1, (a, b) -> a[0] - b[0]);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
                 Arrays.sort(slots2, (a, b) -> a[0] - b[0]);
                 int m = slots1.length, n = slots2.length;
                 int i = 0, j = 0;
                 while (i < m && j < n) {
+                    // 样例 1 中，观察本行执行后 start 的变化（节选）  10 → 60 → 60。
                     int start = Math.max(slots1[i][0], slots2[j][0]);
                     int end = Math.min(slots1[i][1], slots2[j][1]);
                     if (end - start >= duration) {

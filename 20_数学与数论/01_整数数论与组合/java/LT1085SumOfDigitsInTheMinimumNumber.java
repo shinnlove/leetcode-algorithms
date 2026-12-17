@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1085 · 最小元素各数位之和 / Sum of Digits in the Minimum Number · Easy
+ * 配套笔记  ../LT_1085_数学与数论_最小元素各数位之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[34,23,1,24,75,33,54,8]] → 0
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1950
  * https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/
  * 模拟
@@ -34,6 +37,7 @@ public class LT1085SumOfDigitsInTheMinimumNumber {
             public int sumOfDigits(int[] nums) {
                 int x = 100;
                 for (int v : nums) {
+                    // x 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                     x = Math.min(x, v);
                 }
                 int s = 0;
@@ -48,7 +52,6 @@ public class LT1085SumOfDigitsInTheMinimumNumber {
 
     /**
      * 解法 2 · Convert to String
-     * 代码使用字符排序键。与首解相比，省去乘除取位、数位或集合异或。 完整实现位于本题的 Java 文件。返回处 `return total % 2 == 0 ? 1 : 0` 给出了这一版最终取值的位置。
      * 时间: O(n + log m) 空间: O(log m)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/sum-of-digits-in-the-minimum-number.md
      */

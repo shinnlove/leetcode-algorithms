@@ -1,4 +1,8 @@
 // LeetCode 430 · 扁平化多级双向链表 / Flatten a Multilevel Doubly Linked List · Medium
+// 配套笔记  ../LT_0430_链表_扁平化多级双向链表.md
+// 多级双向链表按深度优先展开，维护 prev 并清空 child。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,null,null,null,7,8,9,10,null,null,11,12]] → [1,2,3,7,8,11,12,9,10,4,5,6]
+// 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 // 08_链表 / 01_反转与重连 · 全局 #483
 // https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/
 // 题解实现
@@ -40,8 +44,10 @@ public:
                 Node* childTail = flattenGetTail(cur->child);
 
                 cur->child = nullptr;
+                // 1. 把 cur 的后继改为 child。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 cur->next = child;
                 child->prev = cur;
+                // 2. 把 childTail 的后继改为 next。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 childTail->next = next;
 
                 if (next)

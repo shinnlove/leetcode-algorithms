@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1245 · 树的直径 / Tree Diameter · Medium
+ * 配套笔记  ../LT_1245_二叉树与多叉树_树的直径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2]]] → 2
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #614
  * https://leetcode.cn/problems/tree-diameter/
  * 两次 DFS、两次显式栈
@@ -29,6 +32,7 @@ public class LT1245TreeDiameter {
 
     /**
      * 解法 1 · 两次 DFS
+     * 以 dfs(0, -1, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 树的直径是最长简单路径。 $n ≤ 10^4$，枚举所有端点对过慢。树上任意点出发的最远点必为某条直径的一端，再从该端走最远即得直径。 两次 DFS：第一次从 $0$ 找到最远点 $a$，第二次从 $a$ 得到距离即为直径长度。树无环，DFS 与 BFS 等价于求最远点。 我们首先任选一个节点，从该节点开始进行深度优先搜索，找到距离该节点最远的节点，记为节点 $a$。然后从节点 $a$ 开始进行深度优先搜索，找到距离节点 $a$ 最远的节点，记为节点 $b$。可以证明，节点 $a$ 和节点 $b$ 之间的路径即为树的直径。 相似题目： - 1522. N 叉树的直径 🔒
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1245.Tree%20Diameter/README.md
@@ -61,6 +65,7 @@ public class LT1245TreeDiameter {
                     }
                 }
                 if (ans < t) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                     ans = t;
                     a = i;
                 }
@@ -97,8 +102,10 @@ public class LT1245TreeDiameter {
                 while (!stk.isEmpty()) {
                     int[] cur = stk.pop();
                     int i = cur[0], fa = cur[1], t = cur[2];
+                    // 1. 边界自测  令 ans 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (ans < t) {
                         ans = t;
+                        // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  2 → 0 → 1。
                         node = i;
                     }
                     for (int j : g[i]) {
@@ -115,7 +122,6 @@ public class LT1245TreeDiameter {
 
     /**
      * 解法 3 · 哈希集合、层次、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1245.java
      */
@@ -135,6 +141,7 @@ public class LT1245TreeDiameter {
             List<List<Integer>> adjList = new ArrayList<>();
             int n = edges.length;
             for (int i = 0; i <= n; i++) {
+                // 1. 样例 1 中，观察本行执行后 adjList 的变化（节选）  [[]] → [[],[]] → [[],[],[]]。
                 adjList.add(new ArrayList<>());
             }
             for (int[] edge : edges) {
@@ -156,9 +163,9 @@ public class LT1245TreeDiameter {
             visited.add(startNode);
             int[] result = new int[2];
             while (!queue.isEmpty()) {
+                // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                 int size = queue.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Integer curr = queue.poll();
                     for (int next : adjList.get(curr)) {
                         if (visited.add(next)) {

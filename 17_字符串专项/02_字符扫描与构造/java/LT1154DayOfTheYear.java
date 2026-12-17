@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1154 · 一年中的第几天 / Day of the Year · Easy
+ * 配套笔记  ../LT_1154_字符串专项_一年中的第几天.md
+ * 手算样例 1（参数列表 → 参考结果）  ["2019-01-09"] → 9
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #983
  * https://leetcode.cn/problems/day-of-the-year/
  * 直接计算
@@ -50,7 +53,6 @@ public class LT1154DayOfTheYear {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1154.java
      */
@@ -105,7 +107,6 @@ public class LT1154DayOfTheYear {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1154.%20Day%20of%20the%20Year
      */

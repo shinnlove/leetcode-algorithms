@@ -1,4 +1,7 @@
 # LeetCode 1995 · 统计特殊四元组 / Count Special Quadruplets · Easy
+# 配套笔记  ../LT_1995_数组与哈希_统计特殊四元组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6]] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1674
 # https://leetcode.cn/problems/count-special-quadruplets/
 # 暴力枚举、哈希表、哈希表（枚举优化）
@@ -28,6 +31,7 @@ class SolutionV1:
                 for c in range(b + 1, n - 1):
                     for d in range(c + 1, n):
                         if nums[a] + nums[b] + nums[c] == nums[d]:
+                            # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += 1
         return ans
 
@@ -40,6 +44,7 @@ class SolutionV2:
         ans, n = 0, len(nums)
         counter = Counter()
         for c in range(n - 2, 1, -1):
+            # counter 以 nums[c + 1] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             counter[nums[c + 1]] += 1
             for a in range(c - 1):
                 for b in range(a + 1, c):
@@ -57,6 +62,7 @@ class SolutionV3:
         for b in range(n - 3, 0, -1):
             c = b + 1
             for d in range(c + 1, n):
+                # counter 以 nums[d] - nums[c] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 counter[nums[d] - nums[c]] += 1
             for a in range(b):
                 ans += counter[nums[a] + nums[b]]

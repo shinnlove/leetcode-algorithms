@@ -1,4 +1,7 @@
 // LeetCode 2169 · 得到 0 的操作数 / Count Operations to Obtain Zero · Easy
+// 配套笔记  ../LT_2169_数学与数论_得到_0_的操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [2,3] → 3
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1488
 // https://leetcode.cn/problems/count-operations-to-obtain-zero/
 // 模拟、数学
@@ -16,6 +19,7 @@ public:
     int countOperations(int num1, int num2) {
         int ans = 0;
         for (; num1 && num2; ++ans) {
+            // 边界自测  令 num1 恰好等于 num2，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (num1 >= num2) {
                 num1 -= num2;
             } else {
@@ -37,6 +41,7 @@ public:
     int countOperations(int num1, int num2) {
         int ans = 0;
         while (num1 && num2) {
+            // 边界自测  令 num1 恰好等于 num2，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (num1 >= num2) {
                 ans += num1 / num2;
                 num1 %= num2;

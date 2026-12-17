@@ -1,4 +1,7 @@
 # LeetCode 506 · 相对名次 / Relative Ranks · Easy
+# 配套笔记  ../LT_0506_排序与分治_相对名次.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1]] → ["Gold Medal","Silver Medal","Bronze Medal","4","5"]
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1192
 # https://leetcode.cn/problems/relative-ranks/
 # 排序
@@ -23,8 +26,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findRelativeRanks(self, score: list[int]) -> list[str]:
         n = len(score)
+        # 样例 1 中的一步  n=5 → idx=[0,1,2,3,4]。
         idx = list(range(n))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx.sort(key=lambda x: -score[x])
         top3 = ["Gold Medal", "Silver Medal", "Bronze Medal"]
         ans = [None] * n
@@ -62,7 +65,6 @@ class SolutionV2:
         return res
 
 # 解法 3 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/fuxuemingzhu/Leetcode-Solution-All/blob/075470321987a7ed2f3bbd167e70d0b2fe888f6d/500-599/506.%20Relative%20Ranks%20%E7%9B%B8%E5%AF%B9%E5%90%8D%E6%AC%A1.md
 import numpy as np
@@ -78,7 +80,6 @@ class SolutionV3:
         res = [""] * N
         count = 1
         while heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             num, i = heapq.heappop(heap)
             if count == 1:
                 res[i] = "Gold Medal"
@@ -88,5 +89,6 @@ class SolutionV3:
                 res[i] = "Bronze Medal"
             else:
                 res[i] = str(count)
+            # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             count += 1
         return res

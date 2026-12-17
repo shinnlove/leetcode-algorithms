@@ -1,4 +1,8 @@
 # LeetCode 383 · 赎金信 / Ransom Note · Easy
+# 配套笔记  ../LT_0383_数组与哈希_赎金信.md
+# 目标计数不能超过来源计数。
+# 手算样例 1（参数列表 → 参考结果）  ["a","b"] → false
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #153
 # https://leetcode.cn/problems/ransom-note/
 # 哈希表或数组、Count Frequency (优化)、枚举所有候选
@@ -23,8 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0383.Ransom%20Note/README.md
 class SolutionV1:
     def canConstruct(self, ransomNote: str, magazine: str) -> bool:
+        # 1. 样例 1 中的一步  magazine="b" → cnt={"b":1}。
         cnt = Counter(magazine)
         for c in ransomNote:
+            # 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             if cnt[c] < 0:
                 return False
@@ -38,9 +44,11 @@ class SolutionV2:
     def canConstruct(self, ransomNote: str, magazine: str) -> bool:
         count = [0] * 26
         for c in magazine:
+            # 1. count 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ord(c) - ord('a')] += 1
 
         for c in ransomNote:
+            # 2. count 以 ord(c) - ord('a') 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[ord(c) - ord('a')] -= 1
             if count[ord(c) - ord('a')] < 0:
                 return False

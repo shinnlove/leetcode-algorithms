@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1049 · 最后一块石头的重量 II / Last Stone Weight II · Medium
+ * 配套笔记  ../LT_1049_动态规划_最后一块石头的重量_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,7,4,1,8,1]] → 1
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #677
  * https://leetcode.cn/problems/last-stone-weight-ii/
  * 动态规划、动态规划优化、递归
@@ -44,6 +47,7 @@ public class LT1049LastStoneWeightII {
                 // 每次粉碎两块石头等价于给它们相反的符号后求和，最终剩余是把石子分成两堆后的差的绝对值。 n\le 30 但总和只有几千，可转化为容量 \lfloor s/2\rfloor 的 0-1 背包：一堆尽量接近一半。 dp[i][j] 表示前 i 块能否（或最大地）凑出不超过 j 的重量。转移选或不选第 i 块。 答案为 s-2\cdotdp[n][\lfloor s/2\rfloor]。
                 int s = 0;
                 for (int v : stones) {
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                 }
                 int m = stones.length;
@@ -51,9 +55,9 @@ public class LT1049LastStoneWeightII {
                 int[][] dp = new int[m + 1][n + 1];
                 for (int i = 1; i <= m; ++i) {
                     for (int j = 0; j <= n; ++j) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][j] = dp[i - 1][j];
                         if (stones[i - 1] <= j) {
+                            // 2. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[i][j] = Math.max(dp[i][j], dp[i - 1][j - stones[i - 1]] + stones[i - 1]);
                         }
                     }
@@ -75,6 +79,7 @@ public class LT1049LastStoneWeightII {
                 // 二维表中第 i 行只依赖第 i-1 行。滚动到一维数组并从大到小枚举容量，即可避免同一块石头被用两次，空间降为 O(s)。
                 int s = 0;
                 for (int v : stones) {
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                 }
                 int m = stones.length;
@@ -82,7 +87,7 @@ public class LT1049LastStoneWeightII {
                 int[] dp = new int[n + 1];
                 for (int v : stones) {
                     for (int j = n; j >= v; --j) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        // 2. 写入 dp[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[j] = Math.max(dp[j], dp[j - v] + v);
                     }
                 }
@@ -102,6 +107,7 @@ public class LT1049LastStoneWeightII {
             public int lastStoneWeightII(int[] stones) {
                 int stoneSum = 0;
                 for (int stone : stones) {
+                    // 样例 1 中，观察本行执行后 stoneSum 的变化（节选）  2 → 9 → 13 → 14。
                     stoneSum += stone;
                 }
                 int target = (stoneSum + 1) / 2;

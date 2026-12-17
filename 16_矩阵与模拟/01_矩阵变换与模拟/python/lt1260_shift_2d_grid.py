@@ -1,4 +1,7 @@
 # LeetCode 1260 · 二维网格迁移 / Shift 2D Grid · Easy
+# 配套笔记  ../LT_1260_矩阵与模拟_二维网格迁移.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],1] → [[9,1,2],[3,4,5],[6,7,8]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #864
 # https://leetcode.cn/problems/shift-2d-grid/
 # 二维数组展开、Convert to One Dimensional Array
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def shiftGrid(self, grid: list[list[int]], k: int) -> list[list[int]]:
         m, n = len(grid), len(grid[0])
+        # 样例 1 中的一步  n=3, m=3 → ans=[[0,0,0],[0,0,0],[0,0,0]]。
         ans = [[0] * n for _ in range(m)]
         for i, row in enumerate(grid):
             for j, v in enumerate(row):
@@ -47,6 +51,7 @@ class SolutionV2:
                 arr[r * n + c] = grid[r][c]
 
         def reverse(l, r):
+            # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while l < r:
                 arr[l], arr[r] = arr[r], arr[l]
                 l += 1

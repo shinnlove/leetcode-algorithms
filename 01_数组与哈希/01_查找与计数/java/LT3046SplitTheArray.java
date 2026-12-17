@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3046 · 分割数组 / Split the Array · Easy
+ * 配套笔记  ../LT_3046_数组与哈希_分割数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,3,4]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1307
  * https://leetcode.cn/problems/split-the-array/
  * 计数
@@ -46,7 +49,6 @@ public class LT3046SplitTheArray {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/386/a/README.md
      */
@@ -55,6 +57,7 @@ public class LT3046SplitTheArray {
             public boolean isPossibleToSplit(int[] nums) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
+                    // cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     if (cnt.merge(x, 1, Integer::sum) > 2) { // ++cnt[x] > 2
                         return false;
                     }

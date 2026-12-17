@@ -1,4 +1,7 @@
 // LeetCode 564 · 寻找最近的回文数 / Find the Closest Palindrome · Hard
+// 配套笔记  ../LT_0564_字符串专项_寻找最近的回文数.md
+// 手算样例 1（参数列表 → 参考结果）  ["123"] → "121"
+// 自测  分别以单个字符和两个字符之间为中心，检查奇偶长度的回文边界。
 // 17_字符串专项 / 01_回文与中心扩展 · 全局 #1612
 // https://leetcode.cn/problems/find-the-closest-palindrome/
 // 题解实现、逐项迭代
@@ -27,6 +30,7 @@ public:
             i128 i = left + d;
             i128 j = l % 2 == 0 ? i : i / 10;
             while (j) {
+                // 1. i 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 i = i * 10 + j % 10;
                 j /= 10;
             }
@@ -48,6 +52,7 @@ private:
     i128 parse(const string& s) {
         i128 x = 0;
         for (char c : s) {
+            // 2. x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             x = x * 10 + (c - '0');
         }
         return x;
@@ -81,7 +86,6 @@ private:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return {s.rbegin(), s.rend()}` 给出了这一版最终取值的位置。
 // 时间 O(log n)，空间 O(log n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/564.%20Find%20the%20Closest%20Palindrome
 namespace method2 {
@@ -104,6 +108,7 @@ class Solution {
     const string reversedHalf = reversed(half.substr(0, n / 2));
     const long candidate = stol(half + reversedHalf);
 
+    // 边界自测  令 candidate 恰好等于 num，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (candidate < num)
       palindromes.first = candidate;
     else {
@@ -135,7 +140,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合、前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(l)，空间 O(l)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-closest-palindrome.cpp
 namespace method3 {
@@ -161,6 +165,7 @@ public:
             if (abs(val - num) < abs(closest_val - num)) {
                 closest_val = val;
             } else if (abs(val - num) == abs(closest_val - num)) {
+                // closest_val 是滚动维护的历史最小值。新候选 val 不能改进时保留原值。
                 closest_val = min(closest_val, val);
             }
         }

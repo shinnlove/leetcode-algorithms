@@ -1,4 +1,7 @@
 # LeetCode 2255 · 统计是给定字符串前缀的字符串数目 / Count Prefixes of a Given String · Easy
+# 配套笔记  ../LT_2255_字符串专项_统计是给定字符串前缀的字符串数目.md
+# 手算样例 1（参数列表 → 参考结果）  [["a","b","c","ab","bc","abc"],"abc"] → 3
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1989
 # https://leetcode.cn/problems/count-prefixes-of-a-given-string/
 # 遍历计数

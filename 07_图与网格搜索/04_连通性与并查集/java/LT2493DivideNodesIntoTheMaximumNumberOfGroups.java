@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2493 · 将节点分成尽可能多的组 / Divide Nodes Into the Maximum Number of Groups · Hard
+ * 配套笔记  ../LT_2493_图与网格搜索_将节点分成尽可能多的组.md
+ * 手算样例 1（参数列表 → 参考结果）  [6,[[1,2],[1,4],[1,5],[2,6],[2,3],[4,6]]] → 4
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1106
  * https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/
  * BFS + 枚举
@@ -48,18 +51,20 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
                 int[] dist = new int[n];
                 for (int i = 0; i < n; ++i) {
                     Deque<Integer> q = new ArrayDeque<>();
+                    // 1. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [1] → [2] → [3]。
                     q.offer(i);
                     Arrays.fill(dist, 0);
                     dist[i] = 1;
                     int mx = 1;
                     int root = i;
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int a = q.poll();
+                        // 2. root 是滚动维护的历史最小值。新候选 a 不能改进时保留原值。
                         root = Math.min(root, a);
                         for (int b : g[a]) {
                             if (dist[b] == 0) {
                                 dist[b] = dist[a] + 1;
+                                // 3. mx 是滚动维护的历史最大值。新候选 dist[b] 不能改进时保留原值。
                                 mx = Math.max(mx, dist[b]);
                                 q.offer(b);
                             } else if (Math.abs(dist[b] - dist[a]) != 1) {
@@ -107,6 +112,7 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
                     // 否则一定可以分组
                     var maxDepth = 0;
                     for (var x : nodes) // 枚举连通块的每个点，作为起点 BFS，求最大深度
+                        // 1. maxDepth 是滚动维护的历史最大值。新候选 bfs(x) 不能改进时保留原值。
                         maxDepth = Math.max(maxDepth, bfs(x));
                     ans += maxDepth;
                 }
@@ -115,6 +121,7 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
 
             // 二分图判定，原理见视频讲解
             private boolean isBipartite(int x, int c) {
+                // 2. 样例 1 中，观察本行执行后 nodes 的变化（节选）  [0] → [0,1] → [0,1,5] → [0,1,5,3]。
                 nodes.add(x);
                 color[x] = c;
                 for (var y : g[x])
@@ -148,7 +155,6 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
 
     /**
      * 解法 3 · 层次、队列
-     * 代码使用递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2493_divide_nodes_into_the_maximum_number_of_groups/Solution.java
      */
@@ -159,6 +165,7 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
                 int[] visited = new int[n + 1];
                 Arrays.fill(visited, -1);
                 for (int i = 0; i <= n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 adj 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     adj.add(new ArrayList<>());
                 }
                 for (int[] edge : edges) {
@@ -180,6 +187,7 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
                     }
                 }
                 for (int group : comp) {
+                    // 2. 本轮对 ans 的贡献是 group。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += group;
                 }
                 return ans;
@@ -199,6 +207,7 @@ public class LT2493DivideNodesIntoTheMaximumNumberOfGroups {
                             visited[adjN] = count;
                             group[adjN] = group[node] + 1;
                             q.add(adjN);
+                            // 3. ans 是滚动维护的历史最大值。新候选 group[adjN] 不能改进时保留原值。
                             ans = Math.max(ans, group[adjN]);
                         } else if (Math.abs(group[adjN] - group[node]) != 1) {
                             return -1;

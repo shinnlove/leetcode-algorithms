@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 451 · 根据字符出现频率排序 / Sort Characters By Frequency · Medium
+ * 配套笔记  ../LT_0451_堆与TopK_根据字符出现频率排序.md
+ * 输出对象改为完整频率排序字符串。
+ * 手算样例 1（参数列表 → 参考结果）  ["tree"] → "eert"
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #315
  * https://leetcode.cn/problems/sort-characters-by-frequency/
  * 哈希表 + 排序、Bucket Sort
@@ -40,10 +44,10 @@ public class LT0451SortCharactersByFrequency {
                 // 按出现次数降序重排字符，相同次数的相对次序任意。计数后若用桶按次数收集，需要次数上界；字符种类很少，直接排序键值对即可。 哈希表统计频次，按次数降序排序，再把字符重复 v 次拼接。 排序对象是不同字符而不是整个串，复杂度随字符集而非 n\log n 的全串排序。
                 Map<Character, Integer> cnt = new HashMap<>(52);
                 for (int i = 0; i < s.length(); ++i) {
+                    // cnt 用 s.charAt(i) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(s.charAt(i), 1, Integer::sum);
                 }
                 List<Character> cs = new ArrayList<>(cnt.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 cs.sort((a, b) -> cnt.get(b) - cnt.get(a));
                 StringBuilder ans = new StringBuilder();
                 for (char c : cs) {
@@ -67,11 +71,13 @@ public class LT0451SortCharactersByFrequency {
             public String frequencySort(String s) {
                 Map<Character, Integer> count = new HashMap<>();
                 for (char c : s.toCharArray()) {
+                    // 1. 查 count 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(c, count.getOrDefault(c, 0) + 1);
                 }
 
                 List<List<Character>> buckets = new ArrayList<>(s.length() + 1);
                 for (int i = 0; i <= s.length(); i++) {
+                    // 2. 样例 1 中，观察本行执行后 buckets 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     buckets.add(new ArrayList<>());
                 }
 
@@ -105,6 +111,7 @@ public class LT0451SortCharactersByFrequency {
             public String frequencySort(String s) {
                 int[] count = new int[123];
                 for (char c : s.toCharArray()) {
+                    // count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[c]++;
                 }
 
@@ -113,7 +120,6 @@ public class LT0451SortCharactersByFrequency {
                     chars[i] = s.charAt(i);
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(chars, (a, b) -> {
                     if (count[b] == count[a]) {
                         return a - b;

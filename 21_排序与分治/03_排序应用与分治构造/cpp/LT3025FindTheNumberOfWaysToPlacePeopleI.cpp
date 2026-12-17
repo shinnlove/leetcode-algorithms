@@ -1,4 +1,7 @@
 // LeetCode 3025 · 人员站位的方案数 I / Find the Number of Ways to Place People I · Medium
+// 配套笔记  ../LT_3025_排序与分治_人员站位的方案数_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,3]]] → 0
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #835
 // https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-i/
 // 排序 + 枚举
@@ -14,7 +17,6 @@ namespace method1 {
 class Solution {
 public:
     int numberOfPairs(vector<vector<int>>& points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(points.begin(), points.end(), [](const vector<int>& a, const vector<int>& b) {
             return a[0] < b[0] || (a[0] == b[0] && b[1] < a[1]);
         });
@@ -22,6 +24,7 @@ public:
         int ans = 0;
         for (int i = 0; i < n; ++i) {
             int y1 = points[i][1];
+            // 给 maxY 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int maxY = INT_MIN;
             for (int j = i + 1; j < n; ++j) {
                 int y2 = points[j][1];

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3413 · 收集连续 K 个袋子可以获得的最多硬币数量 / Maximum Coins From K Consecutive Bags · Medium
+ * 配套笔记  ../LT_3413_滑动窗口_收集连续_K_个袋子可以获得的最多硬币数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[8,10,1],[1,3,2],[5,6,4]],4] → 10
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #958
  * https://leetcode.cn/problems/maximum-coins-from-k-consecutive-bags/
  * 排序
@@ -25,7 +28,6 @@ public class LT3413MaximumCoinsFromKConsecutiveBags {
 
     /**
      * 解法 1 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3413.%20Maximum%20Coins%20From%20K%20Consecutive%20Bags
      */
@@ -54,7 +56,6 @@ public class LT3413MaximumCoinsFromKConsecutiveBags {
             long windowSum = 0;
             int j = 0;
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(coins, Comparator.comparingInt((int[] coin) -> coin[0]));
 
             for (int[] coin : coins) {
@@ -78,9 +79,11 @@ public class LT3413MaximumCoinsFromKConsecutiveBags {
                 final int lj = coins[j][0];
                 final int rj = coins[j][1];
                 final int cj = coins[j][2];
+                // 1. 样例 1 中，观察本行执行后 last 的变化（节选）  6 → 1 → 3 → 3。
                 last = (long) (Math.min(rightBoundary - 1, rj) - lj + 1) * cj;
               }
 
+              // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               res = Math.max(res, windowSum + last);
               windowSum -= (long) (ri - li + 1) * ci;
             }

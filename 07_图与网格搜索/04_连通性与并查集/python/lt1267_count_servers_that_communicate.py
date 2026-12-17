@@ -1,4 +1,7 @@
 # LeetCode 1267 · 统计参与通信的服务器 / Count Servers that Communicate · Medium
+# 配套笔记  ../LT_1267_图与网格搜索_统计参与通信的服务器.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,1]]] → 0
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #741
 # https://leetcode.cn/problems/count-servers-that-communicate/
 # 计数、Iteration (空间压缩)、枚举所有候选
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countServers(self, grid: list[list[int]]) -> int:
         m, n = len(grid), len(grid[0])
+        # 样例 1 中的一步  m=2 → row=[0,0]。
         row = [0] * m
         col = [0] * n
         for i in range(m):
@@ -50,6 +54,7 @@ class SolutionV2:
             row_sum = sum(grid[r])
             if row_sum <= 1:
                 continue
+            # 1. 本轮对 res 的贡献是 row_sum。手推时保留累加前后的两个值，检查是否多算了一次。
             res += row_sum
             for c in range(COLS):
                 if grid[r][c]:
@@ -65,6 +70,7 @@ class SolutionV2:
                 elif grid[r][c] < 0:
                     grid[r][c] = 1 # Unmark
             if col_sum >= 2:
+                # 2. 本轮对 res 的贡献是 unmarked。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += unmarked
 
         return res
@@ -96,6 +102,7 @@ class SolutionV3:
                             break
 
                 if found:
+                    # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
 
         return res

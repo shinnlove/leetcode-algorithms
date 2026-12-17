@@ -1,4 +1,7 @@
 # LeetCode 2197 · 替换数组中的非互质数 / Replace Non-Coprime Numbers in Array · Hard
+# 配套笔记  ../LT_2197_栈与队列_替换数组中的非互质数.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,4,3,2,7,6,2]] → [12,7,6]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1543
 # https://leetcode.cn/problems/replace-non-coprime-numbers-in-array/
 # 栈、逐项迭代
@@ -25,6 +28,7 @@ class SolutionV1:
     def replaceNonCoprimes(self, nums: list[int]) -> list[int]:
         stk = []
         for x in nums:
+            # 样例 1 中的一步  x=6, stk=[] → stk=[6]。
             stk.append(x)
             while len(stk) > 1:
                 x, y = stk[-2:]
@@ -36,7 +40,6 @@ class SolutionV1:
         return stk
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(nlog 10^8)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2197.%20Replace%20Non-Coprime%20Numbers%20in%20Array
 class SolutionV2:
@@ -55,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 数学, 栈
-# 代码使用递归调用。与首解相比，省去显式栈。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogm), m is the max of nums，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/replace-non-coprime-numbers-in-array.cpp
 # Time:  O(nlogm), m is the max of nums

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 639 · 解码方法 II / Decode Ways II · Hard
+ * 配套笔记  ../LT_0639_动态规划_解码方法_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["*"] → 9
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1623
  * https://leetcode.cn/problems/decode-ways-ii/
  * 滚动动态规划与通配符计数
@@ -46,7 +49,7 @@ public class LT0639DecodeWaysIi {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) dp[s.length()]` 给出了这一版最终取值的位置。
+     * 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0639_decode_ways_ii/Solution.java
      */
@@ -57,7 +60,6 @@ public class LT0639DecodeWaysIi {
                     return 0;
                 }
                 long[] dp = new long[s.length() + 1];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = 1;
                 dp[1] = s.charAt(0) == '*' ? 9 : 1;
                 char[] ch = s.toCharArray();

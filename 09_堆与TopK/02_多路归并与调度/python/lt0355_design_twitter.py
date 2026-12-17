@@ -1,4 +1,7 @@
 # LeetCode 355 · 设计推特 / Design Twitter · Medium
+# 配套笔记  ../LT_0355_堆与TopK_设计推特.md
+# 用户时间线与堆合并：每条推文记录递增时间戳。取自己和关注者各自最近10条加入堆，弹出全局最近10条；任何人更早的推文不可能进入全局前10。
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #668
 # https://leetcode.cn/problems/design-twitter/
 # 堆、哈希计数
@@ -17,7 +20,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 堆、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + klog k), 其中 n = ／tweets／ and k = min(10, ／tweets／))，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/355.%20Design%20Twitter
 class TwitterV1:

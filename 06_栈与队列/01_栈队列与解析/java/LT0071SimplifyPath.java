@@ -18,6 +18,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 71 · 简化路径 / Simplify Path · Medium
+ * 配套笔记  ../LT_0071_栈与队列_简化路径.md
+ * 路径段栈处理点与双点。
+ * 手算样例 1（参数列表 → 参考结果）  ["/home/"] → "/home"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #111
  * https://leetcode.cn/problems/simplify-path/
  * 栈
@@ -57,7 +61,6 @@ public class LT0071SimplifyPath {
 
     /**
      * 解法 2 · 单调栈、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 每次在线性容器中查找可能遍历 n 项；若外层逐项扫描，保守时间 O(n²)，辅助 O(n)。使用散列索引时查询可降为期望常数。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_71.java
      */

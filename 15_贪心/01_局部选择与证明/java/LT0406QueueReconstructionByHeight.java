@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 406 · 根据身高重建队列 / Queue Reconstruction by Height · Medium
+ * 配套笔记  ../LT_0406_贪心_根据身高重建队列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]] → [[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #609
  * https://leetcode.cn/problems/queue-reconstruction-by-height/
  * 题解实现、二分查找 + 线段树、二分查找 + Binary Indexed Tree (Fenwick Tree)
@@ -41,10 +44,10 @@ public class LT0406QueueReconstructionByHeight {
     public static class Method1 {
         public static class Solution {
             public int[][] reconstructQueue(int[][] people) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(people, (a, b) -> a[0] == b[0] ? a[1] - b[1] : b[0] - a[0]);
                 List<int[]> ans = new ArrayList<>(people.length);
                 for (int[] p : people) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [[7,0]] → [[7,0],[7,1]] → [[7,0],[6,1],[7,1]] → [[5,0],[7,0],[6,1],[7,1]]。
                     ans.add(p[1], p);
                 }
                 return ans.toArray(new int[ans.size()][]);
@@ -101,15 +104,16 @@ public class LT0406QueueReconstructionByHeight {
         public static class Solution {
             public int[][] reconstructQueue(int[][] people) {
                 int n = people.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(people, (a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 int[][] res = new int[n][2];
 
                 SegmentTree segTree = new SegmentTree(n);
                 for (int[] p : people) {
                     int l = 0, r = n - 1, idx = 0;
+                    // 1. 当 l 和 r 指向同一位置，仍要处理这个位置。
                     while (l <= r) {
                         int mid = (l + r) >> 1;
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  3 → 5 → 4 → 3。
                         int cnt = segTree.query(0, mid);
                         if (cnt > p[1]) {
                             idx = mid;
@@ -149,8 +153,10 @@ public class LT0406QueueReconstructionByHeight {
 
             public void update(int index, int val) {
                 index++;
+                // 1. 边界自测  令 index 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (index < n) {
                     tree[index] += val;
+                    // 2. 样例 1 中，观察本行执行后 index 的变化（节选）  2 → 4 → 8 → 4。
                     index += index & -index;
                 }
             }
@@ -172,7 +178,6 @@ public class LT0406QueueReconstructionByHeight {
         public static class Solution {
             public int[][] reconstructQueue(int[][] people) {
                 int n = people.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(people, (a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 int[][] res = new int[n][2];
 

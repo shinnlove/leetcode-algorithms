@@ -1,4 +1,7 @@
 // LeetCode 214 · 最短回文串 / Shortest Palindrome · Hard
+// 配套笔记  ../LT_0214_字符串专项_最短回文串.md
+// 手算样例 1（参数列表 → 参考结果）  ["aacecaaa"] → "aaacecaaa"
+// 自测  分别以单个字符和两个字符之间为中心，检查奇偶长度的回文边界。
 // 17_字符串专项 / 01_回文与中心扩展 · 全局 #590
 // https://leetcode.cn/problems/shortest-palindrome/
 // 字符串哈希、KMP 算法
@@ -64,7 +67,6 @@ public:
 }
 
 // 解法 3 · Manacher's Algorithm
-// 代码使用递归调用。与首解相比，省去前缀或后缀表。 完整实现位于本题的 C++ 文件。返回处 `return ret` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-palindrome.cpp
 namespace method3 {
@@ -82,6 +84,7 @@ public:
 
                 // Attempt to expand palindrome centered at i
                 while (T[i + 1 + P[i]] == T[i - 1 - P[i]]) {
+                    // P 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++P[i];
                 }
 

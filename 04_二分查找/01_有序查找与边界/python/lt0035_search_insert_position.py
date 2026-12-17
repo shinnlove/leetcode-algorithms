@@ -1,4 +1,8 @@
 # LeetCode 35 · 搜索插入位置 / Search Insert Position · Easy
+# 配套笔记  ../LT_0035_二分查找_搜索插入位置.md
+# 查找第一个大于等于目标的位置。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,6],5] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #86
 # https://leetcode.cn/problems/search-insert-position/
 # 二分查找、二分查找（内置函数）、Linear Search
@@ -25,10 +29,13 @@ class SolutionV1:
     def searchInsert(self, nums: list[int], target: int) -> int:
         l, r = 0, len(nums)
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             if nums[mid] >= target:
+                # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid
             else:
+                # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1
         return l
 
@@ -48,6 +55,7 @@ class SolutionV2:
 class SolutionV3:
     def searchInsert(self, nums: List[int], target: int) -> int:
         for i in range(len(nums)):
+            # 边界自测  令 nums[i] 恰好等于 target，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if nums[i] >= target:
                 return i
         return len(nums)

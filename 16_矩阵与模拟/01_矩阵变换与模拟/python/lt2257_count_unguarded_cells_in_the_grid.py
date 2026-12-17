@@ -1,4 +1,7 @@
 # LeetCode 2257 · 统计网格图中没有被保卫的格子数 / Count Unguarded Cells in the Grid · Medium
+# 配套笔记  ../LT_2257_矩阵与模拟_统计网格图中没有被保卫的格子数.md
+# 手算样例 1（参数列表 → 参考结果）  [4,6,[[0,0],[1,1],[2,3]],[[0,1],[2,2],[1,4]]] → 7
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #990
 # https://leetcode.cn/problems/count-unguarded-cells-in-the-grid/
 # 模拟
@@ -29,12 +32,14 @@ class SolutionV1:
             g[i][j] = 2
         for i, j in walls:
             g[i][j] = 2
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         for i, j in guards:
             for a, b in pairwise(dirs):
                 x, y = i, j
                 while 0 <= x + a < m and 0 <= y + b < n and g[x + a][y + b] < 2:
                     x, y = x + a, y + b
+                    # 2. 样例 1 中的一步  y=0 → g[1][0]=1。
                     g[x][y] = 1
         return sum(v == 0 for row in g for v in row)
 

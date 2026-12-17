@@ -1,4 +1,8 @@
 // LeetCode 414 · 第三大的数 / Third Maximum Number · Easy
+// 配套笔记  ../LT_0414_排序与分治_第三大的数.md
+// 维护三个不同的最大值，小心哨兵与 int 下界。
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,1]] → 1
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #469
 // https://leetcode.cn/problems/third-maximum-number/
 // 一次遍历、$O(n)$
@@ -18,6 +22,7 @@ public:
         long m1 = LONG_MIN, m2 = LONG_MIN, m3 = LONG_MIN;
         for (int num : nums) {
             if (num == m1 || num == m2 || num == m3) continue;
+            // 边界自测  令 num 恰好等于 m1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (num > m1) {
                 m3 = m2;
                 m2 = m1;
@@ -35,13 +40,13 @@ public:
 }
 
 // 解法 2 · $O(n)$
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/414.%20Third%20Maximum%20Number
 namespace method2 {
 class Solution {
  public:
   int thirdMax(vector<int>& nums) {
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<int, vector<int>, greater<>> minHeap;
     unordered_set<int> seen;
 
@@ -56,7 +61,6 @@ class Solution {
     if (minHeap.size() == 2)
       minHeap.pop();
 
-    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
     return minHeap.top();
   }
 };
@@ -83,8 +87,10 @@ public:
     }
 private:
     int maxset(set<int> &s) {
+        // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MIN;
         for (int c : s) {
+            // 2. res 是滚动维护的历史最大值。新候选 c 不能改进时保留原值。
             res = max(res, c);
         }
         return res;

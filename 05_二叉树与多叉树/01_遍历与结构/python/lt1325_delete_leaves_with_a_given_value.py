@@ -1,4 +1,7 @@
 # LeetCode 1325 · 删除给定值的叶子节点 / Delete Leaves With a Given Value · Medium
+# 配套笔记  ../LT_1325_二叉树与多叉树_删除给定值的叶子节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,null,2,4],2] → [1,null,3,null,4]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1159
 # https://leetcode.cn/problems/delete-leaves-with-a-given-value/
 # 递归、迭代 Postorder Traversal、迭代 Postorder Traversal (优化)
@@ -31,8 +34,10 @@ class SolutionV1:
     def removeLeafNodes(
         self, root: Optional[TreeNode], target: int
     ) -> Optional[TreeNode]:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return None
+        # 2. 样例 1 中的一步  root.left=None, root=节点(2), target=2 → root.left=None。
         root.left = self.removeLeafNodes(root.left, target)
         root.right = self.removeLeafNodes(root.right, target)
         if root.left is None and root.right is None and root.val == target:

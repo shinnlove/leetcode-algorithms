@@ -16,6 +16,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3606 · 优惠券校验器 / Coupon Code Validator · Easy
+ * 配套笔记  ../LT_3606_字符串专项_优惠券校验器.md
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1679
  * https://leetcode.cn/problems/coupon-code-validator/
  * 模拟
@@ -41,11 +43,11 @@ public class LT3606CouponCodeValidator {
 
                 for (int i = 0; i < code.length; i++) {
                     if (isActive[i] && bs.contains(businessLine[i]) && check(code[i])) {
+                        // 样例 1 中，观察本行执行后 idx 的变化（节选）  [0] → [0,2]。
                         idx.add(i);
                     }
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 idx.sort((i, j) -> {
                     int cmp = businessLine[i].compareTo(businessLine[j]);
                     if (cmp != 0) {
@@ -95,6 +97,7 @@ public class LT3606CouponCodeValidator {
                 List<String>[] groups = new ArrayList[BUSINESS_LINE_TO_CATEGORY.size()];
                 Arrays.setAll(groups, unusedKey -> new ArrayList<>());
                 for (int i = 0; i < code.length; i++) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "SAVE20" → "" → "PHARMA5"。
                     String s = code[i];
                     Integer category = BUSINESS_LINE_TO_CATEGORY.get(businessLine[i]);
                     if (category != null && isActive[i] && isValid(s)) {
@@ -104,7 +107,6 @@ public class LT3606CouponCodeValidator {
 
                 List<String> ans = new ArrayList<>();
                 for (List<String> g : groups) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(g); // 每一组内部排序
                     ans.addAll(g);
                 }
@@ -146,6 +148,7 @@ public class LT3606CouponCodeValidator {
                     if (!isActive[i]) {
                         continue;
                     }
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "restaurant" → "grocery" → "pharmacy" → "restaurant"。
                     String s = businessLine[i];
                     if (!hs.contains(s)) {
                         continue;
@@ -172,7 +175,6 @@ public class LT3606CouponCodeValidator {
                         lst.add(lst2);
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 lst.sort(
                         (l, m) -> {
                             if (!(l.get(1).equals(m.get(1)))) {

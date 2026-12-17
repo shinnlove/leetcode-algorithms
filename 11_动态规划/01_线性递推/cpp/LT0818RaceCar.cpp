@@ -1,4 +1,7 @@
 // LeetCode 818 · 赛车 / Race Car · Hard
+// 配套笔记  ../LT_0818_动态规划_赛车.md
+// 手算样例 1（参数列表 → 参考结果）  [3] → 2
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1525
 // https://leetcode.cn/problems/race-car/
 // 动态规划
@@ -14,11 +17,12 @@ namespace method1 {
 class Solution {
 public:
     int racecar(int target) {
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(target + 1);
         for (int i = 1; i <= target; ++i) {
             int k = 32 - __builtin_clz(i);
+            // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
             if (i == (1 << k) - 1) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = k;
                 continue;
             }
@@ -27,6 +31,7 @@ public:
                 dp[i] = min(dp[i], dp[i - (1 << (k - 1)) + (1 << j)] + k - 1 + j + 2);
             }
         }
+        // 3. 需要交出的状态是 dp[target]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[target];
     }
 };

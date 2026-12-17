@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3271 · 哈希分割字符串 / Hash Divided String · Medium
+ * 配套笔记  ../LT_3271_字符串专项_哈希分割字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd",2] → "bf"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1865
  * https://leetcode.cn/problems/hash-divided-string/
  * 模拟
@@ -39,6 +42,7 @@ public class LT3271HashDividedString {
                     for (int j = i; j < i + k; ++j) {
                         t += s.charAt(j) - 'a';
                     }
+                    // 样例 1 中，观察本行执行后 hashedChar 的变化（节选）  1 → 5。
                     int hashedChar = t % 26;
                     ans.append((char) ('a' + hashedChar));
                 }

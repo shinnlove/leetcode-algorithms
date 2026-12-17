@@ -1,4 +1,7 @@
 // LeetCode 3027 · 人员站位的方案数 II / Find the Number of Ways to Place People II · Hard
+// 配套笔记  ../LT_3027_数学与数论_人员站位的方案数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,3]]] → 0
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #1665
 // https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-ii/
 // 排序 + 枚举
@@ -14,7 +17,6 @@ namespace method1 {
 class Solution {
 public:
     int numberOfPairs(vector<vector<int>>& points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(points.begin(), points.end(), [](const vector<int>& a, const vector<int>& b) {
             return a[0] < b[0] || (a[0] == b[0] && b[1] < a[1]);
         });
@@ -22,6 +24,7 @@ public:
         int ans = 0;
         for (int i = 0; i < n; ++i) {
             int y1 = points[i][1];
+            // 给 maxY 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int maxY = INT_MIN;
             for (int j = i + 1; j < n; ++j) {
                 int y2 = points[j][1];

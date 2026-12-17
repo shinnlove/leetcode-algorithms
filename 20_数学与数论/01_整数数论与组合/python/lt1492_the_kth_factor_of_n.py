@@ -1,4 +1,8 @@
 # LeetCode 1492 · n 的第 k 个因子 / The kth Factor of n · Medium
+# 配套笔记  ../LT_1492_数学与数论_n_的第_k_个因子.md
+# 暴力枚举：n\le 1000，从 1 扫到 n，每遇到因子把 k 减一，减到 0 即第 k 小因子；扫完则不存在。
+# 手算样例 1（参数列表 → 参考结果）  [12,3] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #527
 # https://leetcode.cn/problems/the-kth-factor-of-n/
 # 暴力枚举、枚举优化
@@ -24,6 +28,7 @@ class SolutionV1:
     def kthFactor(self, n: int, k: int) -> int:
         for i in range(1, n + 1):
             if n % i == 0:
+                # 样例 1 中的一步  k=3 → k=2。
                 k -= 1
                 if k == 0:
                     return i
@@ -57,7 +62,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result if k <= count else n//result` 给出了这一版最终取值的位置。
 # 时间 O(sqrt(n))，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-kth-factor-of-n.cpp
 # Time:  O(sqrt(n))
@@ -84,6 +88,7 @@ class SolutionV3(object):
     
         mid, count = kth_factor(n)
         total = 2*count-(mid*mid == n)
+        # 边界自测  令 k 恰好等于 total，不会进入这一分支。若改变比较符号，最小反例是什么？
         if k > total:
             return -1
         result = kth_factor(n, k if k <= count else total-(k-1))[0]

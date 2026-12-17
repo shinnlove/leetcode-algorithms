@@ -1,4 +1,7 @@
 # LeetCode 1857 · 有向图中最大颜色值 / Largest Color Value in a Directed Graph · Hard
+# 配套笔记  ../LT_1857_图与网格搜索_有向图中最大颜色值.md
+# 手算样例 1（参数列表 → 参考结果）  ["abaca",[[0,1],[0,2],[2,3],[3,4]]] → 3
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #952
 # https://leetcode.cn/problems/largest-color-value-in-a-directed-graph/
 # 拓扑排序 + 动态规划、深度优先搜索、Topological Sort (Kahn's Algorithm)
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def largestPathValue(self, colors: str, edges: list[list[int]]) -> int:
         n = len(colors)
+        # 1. 样例 1 中的一步  n=5 → indeg=[0,0,0,0,0]。
         indeg = [0] * n
         g = defaultdict(list)
         for a, b in edges:
@@ -35,25 +39,27 @@ class SolutionV1:
             if v == 0:
                 q.append(i)
                 c = ord(colors[i]) - ord('a')
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][c] += 1
         cnt = 0
         ans = 1
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
+            # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cnt += 1
             for j in g[i]:
+                # 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     q.append(j)
                 c = ord(colors[j]) - ord('a')
                 for k in range(26):
+                    # 4. 写入 dp[j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[j][k] = max(dp[j][k], dp[i][k] + (c == k))
                     ans = max(ans, dp[j][k])
         return -1 if cnt < n else ans
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Instead of checking one color at a time, we can track all 26 color counts simultaneously for each node. Using memoization, once we compute the maximum color counts reachable from a node, we store and reuse that result. We use two sets: one for globally visited nodes (already fully processed) and one for the current DFS path (to detect cycles).
 # 时间: O(V + E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-color-value-in-a-directed-graph.md
@@ -93,6 +99,7 @@ class SolutionV2:
         for i in range(n):
             if dfs(i) == float("inf"):
                 return -1
+            # res 是滚动维护的历史最大值。新候选 max(count[i]) 不能改进时保留原值。
             res = max(res, max(count[i]))
 
         return res
@@ -119,17 +126,18 @@ class SolutionV3:
 
         visit = res = 0
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = q.popleft()
             visit += 1
             colorIndex = ord(colors[node]) - ord('a')
             count[node][colorIndex] += 1
+            # 1. res 是滚动维护的历史最大值。新候选 count[node][colorIndex] 不能改进时保留原值。
             res = max(res, count[node][colorIndex])
 
             for nei in adj[node]:
                 for c in range(26):
                     count[nei][c] = max(count[nei][c], count[node][c])
 
+                # 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indegree[nei] -= 1
                 if indegree[nei] == 0:
                     q.append(nei)

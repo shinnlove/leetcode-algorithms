@@ -1,4 +1,7 @@
 # LeetCode 1499 · 满足不等式的最大值 / Max Value of Equation · Hard
+# 配套笔记  ../LT_1499_滑动窗口_满足不等式的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,0],[5,10],[6,-10]],1] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1916
 # https://leetcode.cn/problems/max-value-of-equation/
 # 优先队列（大根堆）、单调队列
@@ -26,9 +29,10 @@ class SolutionV1:
         pq = []
         for x, y in points:
             while pq and x - pq[0][1] > k:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
+                # 1. 样例 1 中的一步  pq=[(-2,1),(2,2)] → pq=[(2,2)]。
                 heappop(pq)
             if pq:
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, x + y - pq[0][0])
             heappush(pq, (x - y, x))
         return ans
@@ -43,9 +47,9 @@ class SolutionV2:
         q = deque()
         for x, y in points:
             while q and x - q[0][0] > k:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 q.popleft()
             if q:
+                # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, x + y + q[0][1] - q[0][0])
             while q and y - x >= q[-1][1] - q[-1][0]:
                 q.pop()

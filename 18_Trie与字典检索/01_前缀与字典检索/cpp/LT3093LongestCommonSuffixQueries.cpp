@@ -1,4 +1,7 @@
 // LeetCode 3093 · 最长公共后缀查询 / Longest Common Suffix Queries · Hard
+// 配套笔记  ../LT_3093_Trie与字典检索_最长公共后缀查询.md
+// 手算样例 1（参数列表 → 参考结果）  [["abcd","bcd","xbcd"],["cd","bcd","xyz"]] → [1,1,1]
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1604
 // https://leetcode.cn/problems/longest-common-suffix-queries/
 // 字典树、状态遍历
@@ -16,6 +19,7 @@ class Trie {
 private:
     const int inf = 1 << 30;
     Trie* children[26];
+    // 给 length 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int length = inf;
     int idx = inf;
 

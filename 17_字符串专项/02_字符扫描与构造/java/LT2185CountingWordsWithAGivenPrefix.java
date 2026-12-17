@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2185 · 统计包含给定前缀的字符串 / Counting Words With a Given Prefix · Easy
+ * 配套笔记  ../LT_2185_字符串专项_统计包含给定前缀的字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  [["pay","attention","practice","attend"],"at"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1185
  * https://leetcode.cn/problems/counting-words-with-a-given-prefix/
  * 一次遍历、前缀树、枚举所有候选
@@ -119,6 +122,7 @@ public class LT2185CountingWordsWithAGivenPrefix {
                             break;
                         }
                     }
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 1 → 2。
                     res += inc;
                 }
 

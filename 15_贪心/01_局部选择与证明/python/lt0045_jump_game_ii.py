@@ -1,4 +1,7 @@
 # LeetCode 45 · 跳跃游戏 II / Jump Game II · Medium
+# 配套笔记  ../LT_0045_贪心_跳跃游戏_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,1,1,4]] → 2
+# 自测  走到最后一个位置就完成了。长度为 1 时不需要跳跃，扩展最远覆盖点也不等同于立刻跳一次。
 # 15_贪心 / 01_局部选择与证明 · 全局 #41
 # https://leetcode.cn/problems/jump-game-ii/
 # 贪心、递归、动态规划 (自顶向下)
@@ -25,13 +28,16 @@ class SolutionV1:
     def jump(self, nums: list[int]) -> int:
         ans = mx = last = 0
         for i, x in enumerate(nums[:-1]):
+            # 1. mx 是滚动维护的历史最大值。新候选 i + x 不能改进时保留原值。
             mx = max(mx, i + x)
             if last == i:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 last = mx
         return ans
 
 # 解法 2 · 递归
+# 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem asks for the minimum number of jumps needed to reach the last index of the array. From any index `i`, the value `nums[i]` tells us how far we can jump. So at index `i`, we can choose to jump to any index between `i + 1` and `i + nums[i]`. Using recursion, we try all possible jumps from the current index and choose the one that leads to the end using the fewest total jumps. The recursive function represents: "Wh…
 # 时间: O(n!) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game-ii.md
@@ -45,6 +51,7 @@ class SolutionV2:
 
             end = min(len(nums) - 1, i + nums[i])
             res = float('inf')
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, end + 1):
                 res = min(res, 1 + dfs(j))
             return res
@@ -52,6 +59,7 @@ class SolutionV2:
         return dfs(0)
 
 # 解法 3 · 动态规划 (自顶向下)
+# 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem asks for the minimum number of jumps required to reach the last index. At any index `i`, the value `nums[i]` tells us the maximum jump length from that position. So from index `i`, we can try jumping to any index in the range `(i + 1)` to `(i + nums[i])`. The pure recursive solution tries all possibilities, but it recomputes the same results for the same indices many times. To avoid this repetition, we use top-…
 # 时间: O(n ^ 2) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game-ii.md
@@ -69,6 +77,7 @@ class SolutionV3:
 
             res = 1000000
             end = min(len(nums), i + nums[i] + 1)
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, end):
                 res = min(res, 1 + dfs(j))
             memo[i] = res

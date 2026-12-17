@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1090 · 受标签影响的最大值 / Largest Values From Labels · Medium
+ * 配套笔记  ../LT_1090_数组与哈希_受标签影响的最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[1,1,2,2,3],3,1] → 9
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1787
  * https://leetcode.cn/problems/largest-values-from-labels/
  * 贪心 + 排序 + 哈希表
@@ -39,15 +42,16 @@ public class LT1090LargestValuesFromLabels {
                 for (int i = 0; i < n; ++i) {
                     pairs[i] = new int[] {values[i], labels[i]};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pairs, (a, b) -> b[0] - a[0]);
                 Map<Integer, Integer> cnt = new HashMap<>();
                 int ans = 0, num = 0;
                 for (int i = 0; i < n && num < numWanted; ++i) {
                     int v = pairs[i][0], l = pairs[i][1];
+                    // 1. 查 cnt 时，键 l 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (cnt.getOrDefault(l, 0) < useLimit) {
                         cnt.merge(l, 1, Integer::sum);
                         num += 1;
+                        // 2. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += v;
                     }
                 }
@@ -59,7 +63,6 @@ public class LT1090LargestValuesFromLabels {
 
     /**
      * 解法 2 · 优先队列、哈希表、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1001_1100/s1090_largest_values_from_labels/Solution.java
      */
@@ -85,15 +88,16 @@ public class LT1090LargestValuesFromLabels {
                 int ans = 0;
                 HashMap<Integer, Integer> labelAddedCount = new HashMap<>();
                 while (!maxHeap.isEmpty() && numWanted > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Node cur = maxHeap.poll();
                     if (labelAddedCount.containsKey(cur.label)
                             && labelAddedCount.get(cur.label) >= useLimit) {
                         continue;
                     }
                     if (cur.val > 0) {
+                        // 1. 本轮对 ans 的贡献是 cur.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cur.val;
                         labelAddedCount.put(cur.label, labelAddedCount.getOrDefault(cur.label, 0) + 1);
+                        // 2. 样例 1 中，观察本行执行后 numWanted 的变化（节选）  2 → 1 → 0。
                         numWanted--;
                     }
                 }

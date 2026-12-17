@@ -1,4 +1,7 @@
 # LeetCode 2094 · 找出 3 位偶数 / Finding 3-Digit Even Numbers · Easy
+# 配套笔记  ../LT_2094_数组与哈希_找出_3_位偶数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3,0]] → [102,120,130,132,210,230,302,310,312,320]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #819
 # https://leetcode.cn/problems/finding-3-digit-even-numbers/
 # 计数 + 枚举、暴力枚举、回溯
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2094.Finding%203-Digit%20Even%20Numbers/README.md
 class SolutionV1:
     def findEvenNumbers(self, digits: list[int]) -> list[int]:
+        # 1. 样例 1 中的一步  digits=[2,1,3,0] → cnt={2:1,1:1,3:1,0:1}。
         cnt = Counter(digits)
         ans = []
         for x in range(100, 1000, 2):
@@ -30,19 +34,20 @@ class SolutionV1:
             y = x
             while y:
                 y, v = divmod(y, 10)
+                # 2. cnt1 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt1[v] += 1
             if all(cnt[i] >= cnt1[i] for i in range(10)):
                 ans.append(x)
         return ans
 
 # 解法 2 · 暴力枚举
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间复杂度：O(n + k 10^k)，其中 n 是 digits 的长度，k=3。 空间复杂度：O(1)。返回值不计入。cnt 的大小视作 O(1)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/270/a/2094.md
 class SolutionV2:
     def findEvenNumbers(self, digits: List[int]) -> List[int]:
         cnt = [0] * 10
         for d in digits:
+            # 1. cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d] += 1
 
         ans = []
@@ -51,6 +56,7 @@ class SolutionV2:
             x = i
             while x > 0:
                 x, d = divmod(x, 10)
+                # 2. c 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 c[d] += 1
                 # 如果 i 中 d 的个数比 digits 中的还多，那么 i 无法由 digits 中的数字组成
                 if c[d] > cnt[d]:
@@ -60,6 +66,7 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 回溯
+# 以 dfs(i + 1, x * 10 + d) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # - 时间复杂度：$O(n + k 10^k)$，其中 $n$ 是 $digits$ 的长度，$k=3$。 - 空间复杂度：$O(1)$。返回值不计入。$cnt$ 的大小视作 $O(1)$。 前置知识：回溯【基础算法精讲 14】 换一个角度，枚举百位数填什么，十位数填什么，个位数填什么。 - 百位数不能填 $0$。 - 十位数随便填。 - 个位数只能填偶数。 用回溯实现上述枚举，注意填的数字个数必须有剩余，或者说不能超过 $digits$ 中的数字个数。
 # 时间复杂度：O(n + 10^k)，其中 n 是 digits 的长度，k=3。搜索树是一棵高度为 k 的 10 叉树，有 O(10^k) 个节点，遍历这棵树需要 O(10^k) 的时间。 空间复杂度：O(k)。返回值不计入。cnt 数组的大小视作 O(1)。递归需要 O(k) 的栈空间。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/270/a/2094.md
@@ -67,6 +74,7 @@ class SolutionV3:
     def findEvenNumbers(self, digits: List[int]) -> List[int]:
         cnt = [0] * 10
         for d in digits:
+            # cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d] += 1
 
         ans = []

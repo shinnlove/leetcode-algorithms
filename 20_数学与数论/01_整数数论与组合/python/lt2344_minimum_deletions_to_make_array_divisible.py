@@ -1,4 +1,7 @@
 # LeetCode 2344 · 使数组可以被整除的最少删除次数 / Minimum Deletions to Make Array Divisible · Hard
+# 配套笔记  ../LT_2344_数学与数论_使数组可以被整除的最少删除次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,2,4,3],[9,6,9,3,15]] → 2
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1943
 # https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/
 # 数学 + 排序、数学 + 枚举（无需排序）
@@ -22,10 +25,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2344.Minimum%20Deletions%20to%20Make%20Array%20Divisible/README.md
 class SolutionV1:
     def minOperations(self, nums: list[int], numsDivide: list[int]) -> int:
+        # 1. 样例 1 中的一步  numsDivide[0]=9 → x=9。
         x = numsDivide[0]
         for v in numsDivide[1:]:
             x = gcd(x, v)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         for i, v in enumerate(nums):
             if x % v == 0:

@@ -1,4 +1,7 @@
 # LeetCode 587 · 安装栅栏 / Erect the Fence · Hard
+# 配套笔记  ../LT_0587_数学与数论_安装栅栏.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[2,0],[2,4],[3,3],[4,2]]] → [[1,1],[2,0],[3,3],[2,4],[4,2]]
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1635
 # https://leetcode.cn/problems/erect-the-fence/
 # Andrew 算法、排序、哈希集合、栈
@@ -30,13 +33,14 @@ class SolutionV1:
         n = len(trees)
         if n < 4:
             return trees
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 trees 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         trees.sort()
         vis = [False] * n
         stk = [0]
         for i in range(1, n):
             while len(stk) > 1 and cross(stk[-2], stk[-1], i) < 0:
                 vis[stk.pop()] = False
+            # 2. 样例 1 中的一步  i=3 → vis[3]=True。
             vis[i] = True
             stk.append(i)
         m = len(stk)
@@ -50,14 +54,12 @@ class SolutionV1:
         return [trees[i] for i in stk]
 
 # 解法 2 · 排序、哈希集合、栈
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/587.%20Erect%20the%20Fence
 class SolutionV2:
   def outerTrees(self, trees: list[list[int]]) -> list[list[int]]:
     hull = []
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     trees.sort(key=lambda x: (x[0], x[1]))
 
     def cross(p: list[int], q: list[int], r: list[int]) -> int:

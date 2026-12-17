@@ -1,4 +1,7 @@
 # LeetCode 2273 · 移除字母异位词后的结果数组 / Find Resultant Array After Removing Anagrams · Easy
+# 配套笔记  ../LT_2273_字符串专项_移除字母异位词后的结果数组.md
+# 手算样例 1（参数列表 → 参考结果）  [["abba","baba","bbaa","cd","cd"]] → ["abba","cd"]
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1363
 # https://leetcode.cn/problems/find-resultant-array-after-removing-anagrams/
 # 模拟
@@ -25,8 +28,10 @@ class SolutionV1:
         def check(s: str, t: str) -> bool:
             if len(s) != len(t):
                 return True
+            # 1. 样例 1 中的一步  s="abba" → cnt={"a":2,"b":2}。
             cnt = Counter(s)
             for c in t:
+                # 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[c] -= 1
                 if cnt[c] < 0:
                     return True
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n * llogl)，空间 O(l)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-resultant-array-after-removing-anagrams.cpp
 import collections
@@ -52,7 +56,6 @@ class SolutionV2(object):
         result = []
         prev = None
         for x in words:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             s = sorted(x)
             if prev and prev == s:
                 continue

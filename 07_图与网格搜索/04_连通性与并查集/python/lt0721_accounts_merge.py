@@ -1,4 +1,7 @@
 # LeetCode 721 · 账户合并 / Accounts Merge · Medium
+# 配套笔记  ../LT_0721_图与网格搜索_账户合并.md
+# 同邮箱触发账户合并，注意名字相同不代表同一人。
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #237
 # https://leetcode.cn/problems/accounts-merge/
 # 并查集 + 哈希表、深度优先搜索、广度优先搜索
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n):
         self.p = list(range(n))
+        # 样例 1 中的一步  n=4 → self.size=[1,1,1,1]。
         self.size = [1] * n
 
     def find(self, x):
@@ -51,7 +55,6 @@ class SolutionV1:
         for i, (_, *emails) in enumerate(accounts):
             for email in emails:
                 if email in d:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(i, d[email])
                 else:
                     d[email] = i
@@ -59,10 +62,10 @@ class SolutionV1:
         for i, (_, *emails) in enumerate(accounts):
             root = uf.find(i)
             g[root].update(emails)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return [[accounts[root][0]] + sorted(emails) for root, emails in g.items()]
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(node, accId) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This is a graph connectivity problem in disguise. If two accounts share an email, they belong to the same person and should be merged. We can model this as a graph where emails are nodes, and emails within the same account are connected by edges. Finding all emails belonging to one person becomes finding all nodes in a connected component. `dfs` naturally explores an entire component, collecting all connected emails.
 # 时间: O((n * m)log (n * m)) 空间: O(n * m)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/accounts-merge.md
@@ -95,6 +98,7 @@ class SolutionV2:
         emailGroup = defaultdict(list) # index of acc -> list of emails
         visited = [False] * m
         def dfs(node, accId):
+            # 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
             visited[node] = True
             emailGroup[accId].append(emails[node])
             for nei in adj[node]:
@@ -108,7 +112,6 @@ class SolutionV2:
         res = []
         for accId in emailGroup:
             name = accounts[accId][0]
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             res.append([name] + sorted(emailGroup[accId]))
 
         return res
@@ -148,13 +151,14 @@ class SolutionV3:
 
         def bfs(start, accId):
             queue = deque([start])
+            # 1. 记录已访问的位置 start。若其他路径也能到达这里，需要判断标记的有效期。
             visited[start] = True
             while queue:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = queue.popleft()
                 emailGroup[accId].append(emails[node])
                 for nei in adj[node]:
                     if not visited[nei]:
+                        # 2. 记录已访问的位置 nei。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[nei] = True
                         queue.append(nei)
 
@@ -165,7 +169,6 @@ class SolutionV3:
         res = []
         for accId in emailGroup:
             name = accounts[accId][0]
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             res.append([name] + sorted(emailGroup[accId]))
 
         return res

@@ -1,4 +1,7 @@
 # LeetCode 1191 · K 次串联后最大子数组之和 / K-Concatenation Maximum Sum · Medium
+# 配套笔记  ../LT_1191_前后缀与差分_K_次串联后最大子数组之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2],3] → 9
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1690
 # https://leetcode.cn/problems/k-concatenation-maximum-sum/
 # 前缀和 + 分类讨论
@@ -24,15 +27,19 @@ class SolutionV1:
     def kConcatenationMaxSum(self, arr: list[int], k: int) -> int:
         s = mx_pre = mi_pre = mx_sub = 0
         for x in arr:
+            # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             mx_pre = max(mx_pre, s)
+            # 2. mi_pre 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             mi_pre = min(mi_pre, s)
             mx_sub = max(mx_sub, s - mi_pre)
+        # 3. 样例 1 中的一步  mx_sub=3 → ans=3。
         ans = mx_sub
         mod = 10**9 + 7
         if k == 1:
             return ans % mod
         mx_suf = s - mi_pre
+        # 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, mx_pre + mx_suf)
         if s > 0:
             ans = max(ans, (k - 2) * s + mx_pre + mx_suf)
@@ -43,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1191.%20K-Concatenation%20Maximum%20Sum
 class SolutionV2:
@@ -64,5 +70,6 @@ class SolutionV2:
     for i in range(sz):
       a = arr[i % len(arr)]
       summ = max(a, summ + a)
+      # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, summ)
     return ans

@@ -1,4 +1,8 @@
 // LeetCode 438 · 找到字符串中所有字母异位词 / Find All Anagrams in a String · Medium
+// 配套笔记  ../LT_0438_滑动窗口_找到字符串中所有字母异位词.md
+// 固定长度比较字符需求。
+// 手算样例 1（参数列表 → 参考结果）  ["cbaebabacd","abc"] → [0,6]
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #112
 // https://leetcode.cn/problems/find-all-anagrams-in-a-string/
 // 滑动窗口、双指针（滑动窗口优化）、Prefix Count + 滑动窗口
@@ -22,10 +26,12 @@ public:
         }
         vector<int> cnt1(26);
         for (char& c : p) {
+            // 1. cnt1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[c - 'a'];
         }
         vector<int> cnt2(26);
         for (int i = 0; i < n - 1; ++i) {
+            // 2. cnt2 以 s[i] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[s[i] - 'a'];
         }
         for (int i = n - 1; i < m; ++i) {
@@ -33,6 +39,7 @@ public:
             if (cnt1 == cnt2) {
                 ans.push_back(i - n + 1);
             }
+            // 3. cnt2 以 s[i - n + 1] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt2[s[i - n + 1] - 'a'];
         }
         return ans;
@@ -55,13 +62,16 @@ public:
         }
         vector<int> cnt1(26);
         for (char& c : p) {
+            // 1. cnt1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[c - 'a'];
         }
         vector<int> cnt2(26);
         for (int i = 0, j = 0; i < m; ++i) {
             int k = s[i] - 'a';
+            // 2. cnt2 以 k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[k];
             while (cnt2[k] > cnt1[k]) {
+                // 3. cnt2 以 s[j++] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt2[s[j++] - 'a'];
             }
             if (i - j + 1 == n) {
@@ -90,11 +100,13 @@ public:
         vector<vector<int>> prefix(n + 1, vector<int>(26, 0));
         for (int i = 1; i <= n; i++) {
             prefix[i] = prefix[i - 1];
+            // 1. prefix 以 i][s[i - 1] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             prefix[i][s[i - 1] - 'a']++;
         }
 
         vector<int> res;
         int i = 0, j = m - 1;
+        // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
         while (j < n) {
             bool isValid = true;
             for (int c = 0; c < 26; c++) {

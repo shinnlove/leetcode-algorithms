@@ -1,4 +1,8 @@
 # LeetCode 354 · 俄罗斯套娃信封问题 / Russian Doll Envelopes · Hard
+# 配套笔记  ../LT_0354_动态规划_俄罗斯套娃信封问题.md
+# 二维排序后转 LIS，相同宽度高度必须降序。
+# 手算样例 1（参数列表 → 参考结果）  [[[5,4],[6,4],[6,7],[2,3]]] → 3
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #285
 # https://leetcode.cn/problems/russian-doll-envelopes/
 # 贪心 + 二分查找、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -23,8 +27,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0354.Russian%20Doll%20Envelopes/README.md
 class SolutionV1:
     def maxEnvelopes(self, envelopes: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         envelopes.sort(key=lambda x: (x[0], -x[1]))
+        # 样例 1 中的一步  envelopes[0][1]=3 → d=[3]。
         d = [envelopes[0][1]]
         for _, h in envelopes[1:]:
             if h > d[-1]:
@@ -42,7 +46,6 @@ class SolutionV1:
 class SolutionV2:
     def maxEnvelopes(self, envelopes: List[List[int]]) -> int:
         n = len(envelopes)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         envelopes.sort(key=lambda x: (x[0], -x[1]))
 
         def lis(nums):
@@ -51,11 +54,14 @@ class SolutionV2:
 
             def dfs(i):
                 if memo[i] != -1:
+                    # 1. 需要交出的状态是 memo[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i]
 
                 LIS = 1
+                # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for j in range(i + 1, n):
                     if nums[i] < nums[j]:
+                        # 3. LIS 是滚动维护的历史最大值。新候选 1 + dfs(j) 不能改进时保留原值。
                         LIS = max(LIS, 1 + dfs(j))
 
                 memo[i] = LIS
@@ -72,13 +78,13 @@ class SolutionV2:
 class SolutionV3:
     def maxEnvelopes(self, envelopes: List[List[int]]) -> int:
         n = len(envelopes)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         envelopes.sort(key=lambda x: (x[0], -x[1]))
 
         def lis(nums):
             LIS = [1] * n
 
             for i in range(n - 1, -1, -1):
+                # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for j in range(i + 1, n):
                     if nums[i] < nums[j]:
                         LIS[i] = max(LIS[i], 1 + LIS[j])

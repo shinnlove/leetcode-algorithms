@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 767 · 重构字符串 / Reorganize String · Medium
+ * 配套笔记  ../LT_0767_堆与TopK_重构字符串.md
+ * 当前最高频字符不能与上一个相同，用堆或隔位填充。
+ * 手算样例 1（参数列表 → 参考结果）  ["aab"] → "aba"
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #371
  * https://leetcode.cn/problems/reorganize-string/
  * 哈希表、贪心 + 哈希表 + 优先队列（大根堆）、Frequency Count
@@ -46,6 +50,7 @@ public class LT0767ReorganizeString {
                 int mx = 0;
                 for (char c : s.toCharArray()) {
                     int t = c - 'a';
+                    // cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[t];
                     mx = Math.max(mx, cnt[t]);
                 }
@@ -66,8 +71,6 @@ public class LT0767ReorganizeString {
                         m[k++] = new int[] {cnt[i], i};
                     }
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(m, (a, b) -> b[0] - a[0]);
                 k = 0;
                 StringBuilder ans = new StringBuilder(s);
@@ -103,6 +106,7 @@ public class LT0767ReorganizeString {
                 int n = s.length();
                 int[] cnt = new int[26];
                 for (char c : s.toCharArray()) {
+                    // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[c - 'a'];
                 }
                 PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]);
@@ -114,12 +118,12 @@ public class LT0767ReorganizeString {
                 Deque<int[]> q = new ArrayDeque<>();
                 StringBuilder ans = new StringBuilder();
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
                     int v = p[0], c = p[1];
                     ans.append((char) ('a' + c));
                     q.offer(new int[] {v - 1, c});
                     if (q.size() >= k) {
+                        // 2. 样例 1 中，观察本行执行后 p 的变化（节选）  [1,0] → [0,1]。
                         p = q.pollFirst();
                         if (p[0] > 0) {
                             pq.offer(p);
@@ -142,6 +146,7 @@ public class LT0767ReorganizeString {
             public String reorganizeString(String s) {
                 int[] freq = new int[26];
                 for (char c : s.toCharArray()) {
+                    // 1. freq 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     freq[c - 'a']++;
                 }
 
@@ -155,6 +160,7 @@ public class LT0767ReorganizeString {
                     int maxIdx = findMaxIndex(freq);
                     char maxChar = (char) (maxIdx + 'a');
                     res.append(maxChar);
+                    // 2. freq 以 maxIdx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     freq[maxIdx]--;
 
                     if (freq[maxIdx] == 0) {
@@ -167,6 +173,7 @@ public class LT0767ReorganizeString {
                     char nextMaxChar = (char) (nextMaxIdx + 'a');
                     res.append(nextMaxChar);
                     freq[maxIdx] = tmp;
+                    // 3. freq 以 nextMaxIdx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     freq[nextMaxIdx]--;
                 }
 

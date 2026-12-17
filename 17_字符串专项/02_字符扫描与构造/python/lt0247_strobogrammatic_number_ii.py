@@ -1,4 +1,7 @@
 # LeetCode 247 · 中心对称数 II / Strobogrammatic Number II · Medium
+# 配套笔记  ../LT_0247_字符串专项_中心对称数_II.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → ["11","69","88","96"]
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1067
 # https://leetcode.cn/problems/strobogrammatic-number-ii/
 # 递归、Iteration (Level Order Traversal)
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 递归
+# 以 dfs(u) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 长度为 $n$ 的中心对称数由更短的合法串左右加配对数字得到。长度为 $1$ 只有 $0,1,8$，长度为 $0$ 为空串。 $dfs(u)$ 在 $dfs(u-2)$ 两侧加 $11,88,69,96$；仅当 $u\neq n$ 时才允许加 $00$，以免出现前导零。 若长度为 $1$，则中心对称数只有 $0, 1, 8$；若长度为 $2$，则中心对称数只有 $11, 69, 88, 96$。 我们设计递归函数 $dfs(u)$，其返回长度为 $u$ 的中心对称数。答案为 $dfs(n)$。 若 $u$ 为 $0$，返回包含一个空串的列表，即 `[""]`；若 $u$ 为 $1$，返回列表 `["0", "1", "8"]`。 若 $u$ 大于 $1$，我们对长度为 $u - 2$ 的所有中心对称数进行遍历，对于每个中心对称数 $v$，在其左右两侧分别添加 $1, 8, 6, 9$，即可得到长度为 `u` 的中心对称数。
 # 时间复杂度 O(2^{n+2})。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0247.Strobogrammatic%20Number%20II/README.md
@@ -31,6 +35,7 @@ class SolutionV1:
             ans = []
             for v in dfs(u - 2):
                 for l, r in ('11', '88', '69', '96'):
+                    # 样例 1 中的一步  l="1", v="", r="1" → ans=["11"]。
                     ans.append(l + v + r)
                 if u != n:
                     ans.append('0' + v + '0')
@@ -55,6 +60,7 @@ class SolutionV2:
 
         q = ["0", "1", "8"] if curr_strings_length == 1 else [""]
 
+        # 边界自测  令 curr_strings_length 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while curr_strings_length < n:
             curr_strings_length += 2
             next_level = []

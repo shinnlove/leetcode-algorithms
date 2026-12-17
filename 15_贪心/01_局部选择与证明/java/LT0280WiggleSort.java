@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 280 · 摆动排序 / Wiggle Sort · Medium
+ * 配套笔记  ../LT_0280_贪心_摆动排序.md
+ * 相邻比较修正摆动：按位置奇偶检查相邻大小关系，不符合时交换相邻元素。修正当前边不会破坏上一条已经成立的边，因为两条边的不等号方向相反。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,2,1,6,4]] → [3,5,1,6,2,4]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1007
  * https://leetcode.cn/problems/wiggle-sort/
  * 题解实现、Max-堆、排序
@@ -67,15 +71,14 @@ public class LT0280WiggleSort {
             public void wiggleSort(int[] nums) {
                 PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
                 for (int num : nums) {
+                    // 样例 1 中，观察本行执行后 maxHeap 的变化（节选）  [3] → [5,3] → [5,3,2] → [5,3,2,1]。
                     maxHeap.add(num);
                 }
 
                 for (int i = 1; i < nums.length; i += 2) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     nums[i] = maxHeap.poll();
                 }
                 for (int i = 0; i < nums.length; i += 2) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     nums[i] = maxHeap.poll();
                 }
             }
@@ -91,7 +94,7 @@ public class LT0280WiggleSort {
     public static class Method3 {
         public static class Solution {
             public void wiggleSort(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 1; i < nums.length - 1; i += 2) {
                     int temp = nums[i];

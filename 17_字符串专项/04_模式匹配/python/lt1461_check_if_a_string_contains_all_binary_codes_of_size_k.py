@@ -1,4 +1,7 @@
 # LeetCode 1461 · 检查一个字符串是否包含所有长度为 K 的二进制子串 / Check If a String Contains All Binary Codes of Size K · Medium
+# 配套笔记  ../LT_1461_字符串专项_检查一个字符串是否包含所有长度为_K_的二进制子串.md
+# 手算样例 1（参数列表 → 参考结果）  ["00110110",2] → true
+# 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 # 17_字符串专项 / 04_模式匹配 · 全局 #779
 # https://leetcode.cn/problems/check-if-a-string-contains-all-binary-codes-of-size-k/
 # 哈希表、滑动窗口、哈希集合
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1461.Check%20If%20a%20String%20Contains%20All%20Binary%20Codes%20of%20Size%20K/README.md
 class SolutionV1:
     def hasAllCodes(self, s: str, k: int) -> bool:
+        # 样例 1 中的一步  s="00110110" → n=8。
         n = len(s)
         m = 1 << k
         if n - k + 1 < m:

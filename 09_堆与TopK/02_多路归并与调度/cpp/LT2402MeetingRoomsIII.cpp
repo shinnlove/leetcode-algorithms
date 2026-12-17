@@ -1,4 +1,8 @@
 // LeetCode 2402 · 会议室 III / Meeting Rooms III · Hard
+// 配套笔记  ../LT_2402_堆与TopK_会议室_III.md
+// 空闲会议室堆与忙碌结束时间堆协作。
+// 手算样例 1（参数列表 → 参考结果）  [2,[[0,10],[1,5],[2,7],[3,4]]] → 0
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #336
 // https://leetcode.cn/problems/meeting-rooms-iii/
 // 优先队列（小根堆）、排序 + 枚举所有候选
@@ -15,9 +19,10 @@ namespace method1 {
 class Solution {
 public:
     int mostBooked(int n, vector<vector<int>>& meetings) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 meetings 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(meetings.begin(), meetings.end());
         using pli = pair<long long, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pli, vector<pli>, greater<pli>> busy;
         priority_queue<int, vector<int>, greater<int>> idle;
         for (int i = 0; i < n; ++i) {
@@ -26,7 +31,6 @@ public:
         vector<int> cnt(n);
         for (auto& v : meetings) {
             int s = v[0], e = v[1];
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!busy.empty() && busy.top().first <= s) {
                 idle.push(busy.top().second);
                 busy.pop();
@@ -42,6 +46,7 @@ public:
                 i = x.second;
                 busy.push({x.first + e - s, i});
             }
+            // 3. cnt 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[i];
         }
         int ans = 0;
@@ -63,7 +68,7 @@ namespace method2 {
 class Solution {
 public:
     int mostBooked(int n, vector<vector<int>>& meetings) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 meetings 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(meetings.begin(), meetings.end());
         vector<long> rooms(n, 0); // end times of meetings in rooms
         vector<int> meetingCount(n, 0);
@@ -75,6 +80,7 @@ public:
 
             for (int i = 0; i < n; i++) {
                 if (rooms[i] <= start) {
+                    // 2. meetingCount 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     meetingCount[i]++;
                     rooms[i] = end;
                     found = true;
@@ -86,6 +92,7 @@ public:
             }
 
             if (found) continue;
+            // 3. meetingCount 以 minRoom 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             meetingCount[minRoom]++;
             rooms[minRoom] += end - start;
         }

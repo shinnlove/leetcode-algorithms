@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3691 · 最大子数组总值 II / Maximum Total Subarray Value II · Hard
+ * 配套笔记  ../LT_3691_堆与TopK_最大子数组总值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2],2] → 4
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1745
  * https://leetcode.cn/problems/maximum-total-subarray-value-ii/
  * ST 表 + 优先队列
@@ -81,17 +84,18 @@ public class LT3691MaximumTotalSubarrayValueIi {
                 PriorityQueue<long[]> pq = new PriorityQueue<>((a, b) -> Long.compare(b[0], a[0]));
 
                 for (int l = 0; l < n; l++) {
+                    // 1. 样例 1 中，观察本行执行后 val 的变化（节选）  2 → 1 → 0。
                     long val = st.queryMax(l, n - 1) - st.queryMin(l, n - 1);
                     pq.offer(new long[] {val, l, n - 1});
                 }
 
                 long ans = 0;
                 for (int i = 0; i < k; i++) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     long[] curr = pq.poll();
                     long val = curr[0];
                     int l = (int) curr[1];
                     int r = (int) curr[2];
+                    // 2. 本轮对 ans 的贡献是 val。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += val;
                     if (r > l) {
                         long nextVal = st.queryMax(l, r - 1) - st.queryMin(l, r - 1);

@@ -1,4 +1,7 @@
 # LeetCode 1035 · 不相交的线 / Uncrossed Lines · Medium
+# 配套笔记  ../LT_1035_动态规划_不相交的线.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,2],[1,2,4]] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1460
 # https://leetcode.cn/problems/uncrossed-lines/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -24,16 +27,19 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxUncrossedLines(self, nums1: list[int], nums2: list[int]) -> int:
         m, n = len(nums1), len(nums2)
+        # 1. 样例 1 中的一步  n=3, m=3 → f=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]。
         f = [[0] * (n + 1) for _ in range(m + 1)]
         for i, x in enumerate(nums1, 1):
             for j, y in enumerate(nums2, 1):
                 if x == y:
                     f[i][j] = f[i - 1][j - 1] + 1
                 else:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i - 1][j], f[i][j - 1])
         return f[m][n]
 
 # 解法 2 · 递归
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem is essentially finding the longest common subsequence (LCS) between two arrays. We can draw a line between `nums1[i]` and `nums2[j]` only if they have the same value. Lines cannot cross, which means if we connect `nums1[i]` to `nums2[j]`, we can only connect elements after index `i` in `nums1` to elements after index `j` in `nums2`. At each position, we have two choices: if the current elements match, we draw a…
 # 时间: O(2 ^ {n + m}) 空间: O(n + m) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/uncrossed-lines.md
@@ -62,12 +68,13 @@ class SolutionV3:
                 return 0
 
             if (i, j) in dp:
+                # 1. 需要交出的状态是 dp[(i, j)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, j)]
 
             if nums1[i] == nums2[j]:
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[(i, j)] = 1 + dfs(i + 1, j + 1)
             else:
+                # 2. 写入 dp[(i, j)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[(i, j)] = max(dfs(i, j + 1), dfs(i + 1, j))
 
             return dp[(i, j)]

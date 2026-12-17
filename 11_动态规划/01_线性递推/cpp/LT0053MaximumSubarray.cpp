@@ -1,4 +1,7 @@
 // LeetCode 53 · 最大子数组和 / Maximum Subarray · Medium
+// 配套笔记  ../LT_0053_动态规划_最大子数组和.md
+// 手算样例 1（参数列表 → 参考结果）  [[-2,1,-3,4,-1,2,1,-5,4]] → 6
+// 自测  题目要求非空子数组。全为负数时应选最大的单个元素，不能用空数组的 0 胜出。
 // 11_动态规划 / 01_线性递推 · 全局 #35
 // https://leetcode.cn/problems/maximum-subarray/
 // Kadane 维护以当前位置结尾的最佳和、分治合并跨中点区间、枚举区间并累计区间和
@@ -21,6 +24,7 @@ public:
                 curSum = 0;
             }
             curSum += num;
+            // maxSub 是滚动维护的历史最大值。新候选 curSum 不能改进时保留原值。
             maxSub = max(maxSub, curSum);
         }
         return maxSub;
@@ -29,7 +33,7 @@ public:
 }
 
 // 解法 2 · 分治合并跨中点区间
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp)` 给出了这一版最终取值的位置。
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(nlog n)，空间 O(log n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/53.%20Maximum%20Subarray
 namespace method2 {
@@ -39,9 +43,9 @@ class Solution {
     // dp[i] := the maximum sum subarray ending in i
     vector<int> dp(nums.size());
 
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = nums[0];
     for (int i = 1; i < nums.size(); ++i)
+      // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i] = max(nums[i], dp[i - 1] + nums[i]);
 
     return ranges::max(dp);
@@ -61,6 +65,7 @@ public:
         for (int i = 0; i < n; i++) {
             int cur = 0;
             for (int j = i; j < n; j++) {
+                // 本轮对 cur 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cur += nums[j];
                 res = max(res, cur);
             }

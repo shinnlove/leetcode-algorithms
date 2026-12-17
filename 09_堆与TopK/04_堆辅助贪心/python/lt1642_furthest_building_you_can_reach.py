@@ -1,4 +1,8 @@
 # LeetCode 1642 · 可以到达的最远建筑 / Furthest Building You Can Reach · Medium
+# 配套笔记  ../LT_1642_堆与TopK_可以到达的最远建筑.md
+# 梯子留给最大的高度差，用堆重新分配。
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,7,6,9,14,12],5,1] → 4
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #387
 # https://leetcode.cn/problems/furthest-building-you-can-reach/
 # 贪心 + 优先队列（小根堆）、二分查找 On Buildings、二分查找 On Buildings (优化)
@@ -25,12 +29,13 @@ class SolutionV1:
     def furthestBuilding(self, heights: list[int], bricks: int, ladders: int) -> int:
         h = []
         for i, a in enumerate(heights[:-1]):
+            # 1. 样例 1 中的一步  heights[1]=2, i=0 → b=2。
             b = heights[i + 1]
             d = b - a
+            # 2. 边界自测  令 d 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if d > 0:
                 heappush(h, d)
                 if len(h) > ladders:
-                    # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     bricks -= heappop(h)
                     if bricks < 0:
                         return i
@@ -48,7 +53,7 @@ class SolutionV2:
                 if heights[i + 1] > heights[i]:
                     diffs.append(heights[i + 1] - heights[i])
 
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 先使 diffs 有序，后面的二分才能根据中点判断整侧元素。
             diffs.sort()
             brickSum = 0
             for j in range(len(diffs) - ladders):
@@ -79,12 +84,12 @@ class SolutionV3:
             if heights[i] > heights[i - 1]:
                 diffs.append((heights[i] - heights[i - 1], i))
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         diffs.sort(reverse=True)
 
         def canReach(index):
             useLadders = useBricks = 0
             for diff, i in diffs:
+                # 边界自测  令 i 恰好等于 index，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if i > index:
                     continue
 

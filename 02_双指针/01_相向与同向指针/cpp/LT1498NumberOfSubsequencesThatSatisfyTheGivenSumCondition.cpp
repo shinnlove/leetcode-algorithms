@@ -1,4 +1,8 @@
 // LeetCode 1498 · 满足条件的子序列数目 / Number of Subsequences That Satisfy the Given Sum Condition · Medium
+// 配套笔记  ../LT_1498_双指针_满足条件的子序列数目.md
+// 排序后固定最小值，右边可选元素数形成二的幂。
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,6,7],9] → 4
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #442
 // https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/
 // 排序 + 二分查找、双指针、双指针 (优化)
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int numSubseq(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         const int mod = 1e9 + 7;
         int n = nums.size();
@@ -43,9 +47,10 @@ namespace method2 {
 class Solution {
 public:
     int numSubseq(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int res = 0, mod = 1000000007;
+        // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int r = nums.size() - 1;
 
         for (int i = 0; i < nums.size(); i++) {
@@ -80,9 +85,10 @@ namespace method3 {
 class Solution {
 public:
     int numSubseq(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int MOD = 1000000007;
+        // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int res = 0, l = 0, r = nums.size() - 1;
         vector<int> power(nums.size(), 1);
 

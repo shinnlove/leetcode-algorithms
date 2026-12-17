@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1852 · 每个子数组的数字种类数 / Distinct Numbers in Each Subarray · Medium
+ * 配套笔记  ../LT_1852_滑动窗口_每个子数组的数字种类数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,2,1,3],3] → [3,2,2,2,3]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1716
  * https://leetcode.cn/problems/distinct-numbers-in-each-subarray/
  * 滑动窗口 + 哈希表
@@ -34,12 +37,14 @@ public class LT1852DistinctNumbersInEachSubarray {
             public int[] distinctNumbers(int[] nums, int k) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int i = 0; i < k; ++i) {
+                    // 1. cnt 用 nums[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(nums[i], 1, Integer::sum);
                 }
                 int n = nums.length;
                 int[] ans = new int[n - k + 1];
                 ans[0] = cnt.size();
                 for (int i = k; i < n; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {1:1,2:2,3:1} → {2:3,3:1} → {1:1,2:2,3:1} → {1:1,2:2,3:1}。
                     cnt.merge(nums[i], 1, Integer::sum);
                     if (cnt.merge(nums[i - k], -1, Integer::sum) == 0) {
                         cnt.remove(nums[i - k]);
@@ -63,6 +68,7 @@ public class LT1852DistinctNumbersInEachSubarray {
             public int[] distinctNumbers(int[] nums, int k) {
                 int m = 0;
                 for (int x : nums) {
+                    // m 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     m = Math.max(m, x);
                 }
                 int[] cnt = new int[m + 1];

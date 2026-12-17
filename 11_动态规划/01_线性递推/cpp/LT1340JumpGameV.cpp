@@ -1,4 +1,7 @@
 // LeetCode 1340 · 跳跃游戏 V / Jump Game V · Hard
+// 配套笔记  ../LT_1340_动态规划_跳跃游戏_V.md
+// 手算样例 1（参数列表 → 参考结果）  [[6,4,14,6,8,13,9,7,10,6,12],2] → 4
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1729
 // https://leetcode.cn/problems/jump-game-v/
 // 记忆化搜索、排序 + 动态规划、动态规划、栈
@@ -16,10 +19,12 @@ class Solution {
 public:
     int maxJumps(vector<int>& arr, int d) {
         int n = arr.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n];
         memset(f, 0, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i) -> int {
             if (f[i]) {
+                // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i];
             }
             int ans = 1;
@@ -27,6 +32,7 @@ public:
                 if (i - j > d || arr[j] >= arr[i]) {
                     break;
                 }
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, 1 + dfs(j));
             }
             for (int j = i + 1; j < n; ++j) {
@@ -57,16 +63,18 @@ public:
         int n = arr.size();
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) { return arr[i] < arr[j]; });
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, 1);
         for (int i : idx) {
             for (int j = i - 1; j >= 0; --j) {
                 if (i - j > d || arr[j] >= arr[i]) {
                     break;
                 }
+                // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = max(f[i], 1 + f[j]);
             }
+            // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (j - i > d || arr[j] >= arr[i]) {
                     break;
@@ -80,7 +88,7 @@ public:
 }
 
 // 解法 3 · 动态规划、栈
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp)` 给出了这一版最终取值的位置。
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1340.%20Jump%20Game%20V
 namespace method3 {
@@ -102,7 +110,7 @@ class Solution {
         for (const int j : indices) {
           if (i < n && i - j <= d)
             // Can jump from i to j.
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i] = max(dp[i], dp[j] + 1);
           if (!stack.empty() && j - stack.top() <= d)
             // Can jump from stack[-1] to j.

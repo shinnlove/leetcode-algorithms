@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2154 · 将找到的值乘以 2 / Keep Multiplying Found Values by Two · Easy
+ * 配套笔记  ../LT_2154_数组与哈希_将找到的值乘以_2.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,3,6,1,12],3] → 24
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1541
  * https://leetcode.cn/problems/keep-multiplying-found-values-by-two/
  * 哈希表、逐项迭代、哈希集合
@@ -44,6 +47,7 @@ public class LT2154KeepMultiplyingFoundValuesByTwo {
             public int findFinalValue(int[] nums, int original) {
                 Set<Integer> s = new HashSet<>();
                 for (int num : nums) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [5] → [3,5] → [3,5,6] → [1,3,5,6]。
                     s.add(num);
                 }
                 while (s.contains(original)) {
@@ -56,7 +60,6 @@ public class LT2154KeepMultiplyingFoundValuesByTwo {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return original` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
      */
@@ -78,7 +81,6 @@ public class LT2154KeepMultiplyingFoundValuesByTwo {
 
     /**
      * 解法 3 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return original` 给出了这一版最终取值的位置。
      * 建哈希集合 O(n)，每次将值倍增，至多 O(log(M+1)) 轮，期望总 O(n+log(M+1))，空间 O(n)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2154.%20Keep%20Multiplying%20Found%20Values%20by%20Two
      */

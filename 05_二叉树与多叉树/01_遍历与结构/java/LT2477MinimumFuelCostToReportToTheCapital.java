@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2477 · 到达首都的最少油耗 / Minimum Fuel Cost to Report to the Capital · Medium
+ * 配套笔记  ../LT_2477_二叉树与多叉树_到达首都的最少油耗.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[0,3]],5] → 3
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1172
  * https://leetcode.cn/problems/minimum-fuel-cost-to-report-to-the-capital/
  * 贪心 + DFS、贪心 + 显式栈、Topological Sort (Kahn's Algorithm)
@@ -34,6 +37,7 @@ public class LT2477MinimumFuelCostToReportToTheCapital {
 
     /**
      * 解法 1 · 贪心 + DFS
+     * 以 dfs(0, -1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 所有人最终到首都，车只向根行驶。 $n ≤ 10^5$，子树 $sz$ 人从孩子走到当前节点至少需要 $⌈ sz/seats⌉$ 升油，且应在子树内尽量拼车。 自底向上 DFS：孩子子树大小为 $t$ 时，边油耗加 $⌈ t/seats⌉$，并累加到本子树人数。根无需再向上。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2477.Minimum%20Fuel%20Cost%20to%20Report%20to%20the%20Capital/README.md
@@ -63,6 +67,7 @@ public class LT2477MinimumFuelCostToReportToTheCapital {
                 for (int b : g[a]) {
                     if (b != fa) {
                         int t = dfs(b, a);
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3。
                         ans += (t + seats - 1) / seats;
                         sz += t;
                     }
@@ -108,6 +113,7 @@ public class LT2477MinimumFuelCostToReportToTheCapital {
                         for (int b : g[a]) {
                             if (b != fa) {
                                 int t = sz[b];
+                                // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3。
                                 ans += (t + seats - 1) / seats;
                                 sz[a] += t;
                             }
@@ -151,8 +157,8 @@ public class LT2477MinimumFuelCostToReportToTheCapital {
                 }
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int node = q.poll();
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 3。
                     res += (int) Math.ceil((double) passengers[node] / seats);
                     for (int parent : adj[node]) {
                         if (--indegree[parent] == 1 && parent != 0) q.offer(parent);

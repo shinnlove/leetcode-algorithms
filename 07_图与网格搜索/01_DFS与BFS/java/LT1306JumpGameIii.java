@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1306 · 跳跃游戏 III / Jump Game III · Medium
+ * 配套笔记  ../LT_1306_图与网格搜索_跳跃游戏_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,3,0,3,1,2],5] → true
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1330
  * https://leetcode.cn/problems/jump-game-iii/
  * BFS、DFS
@@ -40,7 +43,6 @@ public class LT1306JumpGameIii {
                 Deque<Integer> q = new ArrayDeque<>();
                 q.offer(start);
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     if (arr[i] == 0) {
                         return true;
@@ -49,6 +51,7 @@ public class LT1306JumpGameIii {
                     arr[i] = -1;
                     for (int j : List.of(i + x, i - x)) {
                         if (j >= 0 && j < arr.length && arr[j] >= 0) {
+                            // 样例 1 中，观察本行执行后 q 的变化（节选）  [6] → [6,4] → [4,4] → [4,1]。
                             q.offer(j);
                         }
                     }
@@ -60,6 +63,7 @@ public class LT1306JumpGameIii {
 
     /**
      * 解法 2 · DFS
+     * 以 dfs(start, arr, vis) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 用图论术语描述，问题等价于： - 给你一个 $n$ 个节点的有向图，节点编号从 $0$ 到 $n-1$。图中的边为 $i\to i+arr[i]$ 和 $i\to i-arr[i]$（如果节点存在）。 - 判断能否从起点 $start$ 出发，到达任意一个满足 $arr[i]=0$ 的节点 $i$。 从 $start$ 开始，DFS（或者 BFS）访问这张图。找到 $arr[i]=0$ 的节点 $i$ 时，返回 $true$。
      * 时间复杂度：O(n)，其中 n 是 arr 的长度。图有 O(n) 个点，O(n) 条边，DFS 需要 O(n) 的时间。 空间复杂度：O(n)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/169/c/1306.md
@@ -88,7 +92,6 @@ public class LT1306JumpGameIii {
 
     /**
      * 解法 3 · 动态规划、递归
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1306_jump_game_iii/Solution.java
      */
@@ -102,7 +105,6 @@ public class LT1306JumpGameIii {
                     return true;
                 }
                 dp = new boolean[arr.length];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[start] = true;
                 recurse(arr, start);
                 return found;

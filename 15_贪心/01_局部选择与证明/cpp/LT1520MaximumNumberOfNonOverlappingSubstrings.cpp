@@ -1,4 +1,7 @@
 // LeetCode 1520 · 最多的不重叠子字符串 / Maximum Number of Non-Overlapping Substrings · Hard
+// 配套笔记  ../LT_1520_贪心_最多的不重叠子字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["adefaddaccc"] → ["e","f","ccc"]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1197
 // https://leetcode.cn/problems/maximum-number-of-non-overlapping-substrings/
 // 贪心、DFS、二分查找、排序
@@ -37,13 +40,13 @@ public:
                 if (first[y] < l) {
                     break;
                 }
+                // r 是滚动维护的历史最大值。新候选 last[y] 不能改进时保留原值。
                 r = max(r, last[y]);
             }
             if (i > r) {
                 segs.emplace_back(l, r);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(segs.begin(), segs.end(), [](const auto& a, const auto& b) {
             return a.second < b.second;
         });
@@ -101,6 +104,7 @@ public:
         auto dfs = [&](this auto&& dfs, int x) -> void {
             vis[x] = true;
             l = min(l, pos[x][0]); // 合并区间
+            // 1. r 是滚动维护的历史最大值。新候选 pos[x].back() 不能改进时保留原值。
             r = max(r, pos[x].back());
             for (int y : g[x]) {
                 if (!vis[y]) {
@@ -125,7 +129,7 @@ public:
         // 435. 无重叠区间
         // 直接计算所选子串
         vector<string> ans;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 先使 intervals 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(intervals, {}, &pair<int, int>::second);
         int pre_r = -1;
         for (auto& [l, r] : intervals) {
@@ -140,7 +144,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return right` 给出了这一版最终取值的位置。
 // 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-non-overlapping-substrings.cpp
 namespace method3 {
@@ -185,6 +188,7 @@ private:
             if (first[s[i] - 'a'] < left) {
                 return -1;
             }
+            // right 是滚动维护的历史最大值。新候选 last[s[i] - 'a'] 不能改进时保留原值。
             right = max(right, last[s[i] - 'a']);
         }
         return right;

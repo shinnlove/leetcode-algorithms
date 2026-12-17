@@ -1,4 +1,7 @@
 # LeetCode 1254 · 统计封闭岛屿的数目 / Number of Closed Islands · Medium
+# 配套笔记  ../LT_1254_图与网格搜索_统计封闭岛屿的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1,1,1,1,0],[1,0,0,0,0,1,1,0],[1,0,1,0,1,1,1,0],[1,0,0,0,0,1,0,1],[1,1,1,1,1,1,1,0]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #794
 # https://leetcode.cn/problems/number-of-closed-islands/
 # DFS、并查集、广度优先搜索
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def closedIsland(self, grid: list[list[int]]) -> int:
         def dfs(i: int, j: int) -> int:
+            # 1. 样例 1 中的一步  i=1, m=5, j=1 → res=1。
             res = int(0 < i < m - 1 and 0 < j < n - 1)
             grid[i][j] = 1
             for a, b in pairwise(dirs):
@@ -33,6 +37,7 @@ class SolutionV1:
             return res
 
         m, n = len(grid), len(grid[0])
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         return sum(grid[i][j] == 0 and dfs(i, j) for i in range(m) for j in range(n))
 
@@ -68,7 +73,6 @@ class SolutionV2:
         for i in range(m):
             for j in range(n):
                 if i == 0 or i == m - 1 or j == 0 or j == n - 1:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(i * n + j, m * n)
                 if grid[i][j] == 0:
                     if i < m - 1 and grid[i + 1][j] == 0:
@@ -88,6 +92,7 @@ class SolutionV2:
 class SolutionV3:
     def closedIsland(self, grid: list[list[int]]) -> int:
         ROWS, COLS = len(grid), len(grid[0])
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [[0, 1], [0, -1], [1, 0], [-1, 0]]
         visit = set()
         res = 0
@@ -98,7 +103,6 @@ class SolutionV3:
             is_closed = True
 
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 x, y = q.popleft()
                 for dx, dy in directions:
                     nx, ny = x + dx, y + dy

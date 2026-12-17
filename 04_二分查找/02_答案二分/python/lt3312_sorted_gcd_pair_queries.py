@@ -1,4 +1,7 @@
 # LeetCode 3312 · 查询排序后的最大公约数 / Sorted GCD Pair Queries · Hard
+# 配套笔记  ../LT_3312_二分查找_查询排序后的最大公约数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,4],[0,2,2]] → [1,2,2]
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1190
 # https://leetcode.cn/problems/sorted-gcd-pair-queries/
 # 预处理 + 前缀和 + 二分查找
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3312.Sorted%20GCD%20Pair%20Queries/README.md
 class SolutionV1:
     def gcdValues(self, nums: list[int], queries: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums=[2,3,4] → mx=4。
         mx = max(nums)
         cnt = Counter(nums)
         cnt_g = [0] * (mx + 1)

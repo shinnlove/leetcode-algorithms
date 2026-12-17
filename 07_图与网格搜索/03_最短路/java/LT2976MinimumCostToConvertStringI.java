@@ -20,6 +20,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2976 · 转换字符串的最小成本 I / Minimum Cost to Convert String I · Medium
+ * 配套笔记  ../LT_2976_图与网格搜索_转换字符串的最小成本_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd","acbe",["a","b","c","c","e","d"],["b","c","b","e","b","e"],[2,5,5,1,2,20]] → 28
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1696
  * https://leetcode.cn/problems/minimum-cost-to-convert-string-i/
  * Floyd 算法
@@ -49,6 +52,7 @@ public class LT2976MinimumCostToConvertStringI {
                 for (int i = 0; i < original.length; ++i) {
                     int x = original[i] - 'a';
                     int y = changed[i] - 'a';
+                    // 1. 样例 1 中，观察本行执行后 z 的变化（节选）  2 → 5 → 5 → 1。
                     int z = cost[i];
                     g[x][y] = Math.min(g[x][y], z);
                 }
@@ -68,6 +72,7 @@ public class LT2976MinimumCostToConvertStringI {
                         if (g[x][y] >= inf) {
                             return -1;
                         }
+                        // 2. 本轮对 ans 的贡献是 g[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += g[x][y];
                     }
                 }
@@ -79,7 +84,6 @@ public class LT2976MinimumCostToConvertStringI {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(／original／ + 26^3 + ／source／)，空间 O(26^2 + ／source／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2976.%20Minimum%20Cost%20to%20Convert%20String%20I
      */
@@ -112,6 +116,7 @@ public class LT2976MinimumCostToConvertStringI {
               final int v = target.charAt(i) - 'a';
               if (dist[u][v] == Long.MAX_VALUE)
                 return -1;
+              // 本轮对 ans 的贡献是 dist[u][v]。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += dist[u][v];
             }
 
@@ -122,7 +127,6 @@ public class LT2976MinimumCostToConvertStringI {
 
     /**
      * 解法 3 · 哈希表、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2976.java
      */
@@ -168,10 +172,11 @@ public class LT2976MinimumCostToConvertStringI {
             Queue<int[]> q = new LinkedList<>();
             q.offer(new int[] {source, 0});
             while (!q.isEmpty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int[] curr = q.poll();
+                // 1. 样例 1 中，观察本行执行后 currNode 的变化（节选）  0 → 1 → 2 → 4。
                 int currNode = curr[0];
                 int currCost = curr[1];
+                // 2. 边界自测  令 currCost 恰好等于 minCosts[currNode]，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (currCost > minCosts[currNode]) {
                     continue;
                 }

@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3806 · 增加操作后最大按位与的结果 / Maximum Bitwise AND After Increment Operations · Hard
+ * 配套笔记  ../LT_3806_贪心_增加操作后最大按位与的结果.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,2],8,2] → 6
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1893
  * https://leetcode.cn/problems/maximum-bitwise-and-after-increment-operations/
  * 试填法 + 位运算
@@ -35,6 +38,7 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
             public int maximumAND(int[] nums, int k, int m) {
                 int max = 0;
                 for (int x : nums) {
+                    // 1. max 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     max = Math.max(max, x);
                 }
                 max += k;
@@ -46,6 +50,7 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
                 int[] cost = new int[n];
 
                 for (int bit = mx - 1; bit >= 0; bit--) {
+                    // 2. 样例 1 中，观察本行执行后 target 的变化（节选）  8 → 4 → 6 → 7。
                     int target = ans | (1 << bit);
                     for (int i = 0; i < n; i++) {
                         int x = nums[i];
@@ -54,10 +59,11 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
                         int mask = (1 << j) - 1;
                         cost[i] = (target & mask) - (x & mask);
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 3. 直接重排 cost 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(cost);
                     long sum = 0;
                     for (int i = 0; i < m; i++) {
+                        // 4. 本轮对 sum 的贡献是 cost[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += cost[i];
                     }
                     if (sum <= k) {
@@ -73,7 +79,6 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3801_3900/s3806_maximum_bitwise_and_after_increment_operations/Solution.java
      */
@@ -87,6 +92,7 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
                     long i = e | (1L << h);
                     for (int j = 0; j < f; ++j) {
                         long k = a[j];
+                        // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1073741824 → 1073741824 → 1073741824 → 536870912。
                         long l = i & ~k;
                         if (l == 0) {
                             g[j] = 0;
@@ -99,7 +105,7 @@ public class LT3806MaximumBitwiseAndAfterIncrementOperations {
                             g[j] = ((k & ~o) | (1L << n) | (i & o)) - k;
                         }
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 2. 直接重排 g 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(g);
                     long p = 0;
                     for (int q = 0; q < c; ++q) {

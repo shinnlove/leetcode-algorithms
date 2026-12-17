@@ -1,4 +1,8 @@
 // LeetCode 973 · 最接近原点的 K 个点 / K Closest Points to Origin · Medium
+// 配套笔记  ../LT_0973_堆与TopK_最接近原点的_K_个点.md
+// 按平方距离选 K 个点，不必开根号。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3],[-2,2]],1] → [[-2,2]]
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #363
 // https://leetcode.cn/problems/k-closest-points-to-origin/
 // 自定义排序、优先队列（大根堆）、二分查找
@@ -14,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> kClosest(vector<vector<int>>& points, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(points.begin(), points.end(), [](const vector<int>& p1, const vector<int>& p2) {
             return hypot(p1[0], p1[1]) < hypot(p2[0], p2[1]);
         });
@@ -35,13 +38,13 @@ public:
         for (int i = 0, n = points.size(); i < n; ++i) {
             double dist = hypot(points[i][0], points[i][1]);
             pq.push({dist, i});
+            // 先允许第 k+1 个候选进入，再按堆顶的优先级淘汰一项，新加入的也可能马上出局。
             if (pq.size() > k) {
                 pq.pop();
             }
         }
         vector<vector<int>> ans;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ans.push_back(points[pq.top().second]);
             pq.pop();
         }
@@ -64,6 +67,7 @@ public:
         for (int i = 0; i < n; ++i) {
             int x = points[i][0], y = points[i][1];
             dist[i] = x * x + y * y;
+            // r 是滚动维护的历史最大值。新候选 dist[i] 不能改进时保留原值。
             r = max(r, dist[i]);
         }
         int l = 0;

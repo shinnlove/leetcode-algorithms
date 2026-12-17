@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 871 · 最低加油次数 / Minimum Number of Refueling Stops · Hard
+ * 配套笔记  ../LT_0871_堆与TopK_最低加油次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,1,[]] → 0
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1094
  * https://leetcode.cn/problems/minimum-number-of-refueling-stops/
  * 贪心 + 优先队列（大根堆）、堆
@@ -45,10 +48,10 @@ public class LT0871MinimumNumberOfRefuelingStops {
                     int dist = pos - pre;
                     startFuel -= dist;
                     while (startFuel < 0 && !pq.isEmpty()) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         startFuel += pq.poll();
                         ++ans;
                     }
+                    // 边界自测  令 startFuel 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (startFuel < 0) {
                         return -1;
                     }
@@ -64,7 +67,6 @@ public class LT0871MinimumNumberOfRefuelingStops {
 
     /**
      * 解法 2 · 堆
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/871.%20Minimum%20Number%20of%20Refueling%20Stops
      */
@@ -72,13 +74,13 @@ public class LT0871MinimumNumberOfRefuelingStops {
         public static class Solution {
           public int minRefuelStops(int target, int startFuel, int[][] stations) {
             // dp[i] := the farthest position we can reach with i refuels
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             long dp[] = new long[stations.length + 1];
             dp[0] = startFuel;
 
             for (int i = 0; i < stations.length; ++i)
               for (int j = i + 1; j > 0; --j)
                 if (dp[j - 1] >= stations[i][0])
+                  // 写入 dp[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                   dp[j] = Math.max(dp[j], dp[j - 1] + stations[i][1]);
 
             for (int i = 0; i < dp.length; ++i)
@@ -93,7 +95,6 @@ public class LT0871MinimumNumberOfRefuelingStops {
 
     /**
      * 解法 3 · 动态规划
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/871.%20Minimum%20Number%20of%20Refueling%20Stops
      */
@@ -105,13 +106,13 @@ public class LT0871MinimumNumberOfRefuelingStops {
             int curr = startFuel;
             Queue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
+            // 边界自测  令 curr 恰好等于 target，不会进入循环体。若改变比较符号，最小反例是什么？
             while (curr < target) {
               // Add all the reachable stops to maxHeap
               while (i < stations.length && curr >= stations[i][0])
                 maxHeap.offer(stations[i++][1]);
               if (maxHeap.isEmpty()) // Can't be refueled.
                 return -1;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               curr += maxHeap.poll(); // Pop out the largest gas.
               ++ans;                  // Then, refuel once.
             }

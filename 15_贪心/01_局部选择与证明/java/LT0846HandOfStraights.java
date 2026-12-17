@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 846 · 一手顺子 / Hand of Straights · Medium
+ * 配套笔记  ../LT_0846_贪心_一手顺子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6,2,3,4,7,8],3] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #520
  * https://leetcode.cn/problems/hand-of-straights/
  * 哈希表 + 排序、有序集合、堆
@@ -45,14 +48,15 @@ public class LT0846HandOfStraights {
                 if (hand.length % groupSize != 0) {
                     return false;
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 hand 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(hand);
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : hand) {
+                    // 2. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 for (int x : hand) {
+                    // 3. 查 cnt 时，键 x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (cnt.getOrDefault(x, 0) > 0) {
                         for (int y = x; y < x + groupSize; ++y) {
                             if (cnt.merge(y, -1, Integer::sum) < 0) {
@@ -81,6 +85,7 @@ public class LT0846HandOfStraights {
                 }
                 TreeMap<Integer, Integer> tm = new TreeMap<>();
                 for (int x : hand) {
+                    // 1. tm 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     tm.merge(x, 1, Integer::sum);
                 }
                 while (!tm.isEmpty()) {
@@ -91,6 +96,7 @@ public class LT0846HandOfStraights {
                             return false;
                         }
                         if (t == 0) {
+                            // 2. 样例 1 中，观察本行执行后 tm 的变化（节选）  {4:1,6:1,7:1,8:1} → {6:1,7:1,8:1} → {7:1,8:1} → {8:1}。
                             tm.remove(y);
                         }
                     }
@@ -114,10 +120,12 @@ public class LT0846HandOfStraights {
 
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int n : hand)
+                    // 1. 查 count 时，键 n 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(n, 1 + count.getOrDefault(n, 0));
 
                 PriorityQueue<Integer> minH = new PriorityQueue<>(count.keySet());
                 while (!minH.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 first 的变化（节选）  1 → 2 → 6。
                     int first = minH.peek();
                     for (int i = first; i < first + groupSize; i++) {
                         if (!count.containsKey(i))
@@ -126,7 +134,6 @@ public class LT0846HandOfStraights {
                         if (count.get(i) == 0) {
                             if (i != minH.peek())
                                 return false;
-                            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                             minH.poll();
                         }
                     }

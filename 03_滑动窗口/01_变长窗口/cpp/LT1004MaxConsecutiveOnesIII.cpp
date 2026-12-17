@@ -1,4 +1,8 @@
 // LeetCode 1004 · 最大连续1的个数 III / Max Consecutive Ones III · Medium
+// 配套笔记  ../LT_1004_滑动窗口_最大连续1的个数_III.md
+// 窗口内最多 K 个零。
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,0,0,0,1,1,1,1,0],2] → 6
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #97
 // https://leetcode.cn/problems/max-consecutive-ones-iii/
 // 滑动窗口、二分查找 + 前缀和、枚举所有候选
@@ -18,6 +22,7 @@ public:
         int l = 0, cnt = 0;
         for (int x : nums) {
             cnt += x ^ 1;
+            // 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt > k) {
                 cnt -= nums[l++] ^ 1;
             }
@@ -51,6 +56,7 @@ public:
                     high = mid;
                 }
             }
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, low - l);
         }
         return res;
@@ -76,6 +82,7 @@ public:
                 }
                 r++;
             }
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, r - l);
         }
         return res;

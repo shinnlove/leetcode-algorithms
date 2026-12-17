@@ -1,4 +1,7 @@
 // LeetCode 1796 · 字符串中第二大的数字 / Second Largest Digit in a String · Easy
+// 配套笔记  ../LT_1796_字符串专项_字符串中第二大的数字.md
+// 手算样例 1（参数列表 → 参考结果）  ["dfa12321afd"] → 2
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1528
 // https://leetcode.cn/problems/second-largest-digit-in-a-string/
 // 一次遍历、位运算
@@ -18,6 +21,7 @@ public:
         for (char& c : s) {
             if (isdigit(c)) {
                 int v = c - '0';
+                // 边界自测  令 v 恰好等于 a，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (v > a) {
                     b = a, a = v;
                 } else if (v > b && v < a) {

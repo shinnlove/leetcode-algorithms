@@ -1,4 +1,7 @@
 // LeetCode 420 · 强密码检验器 / Strong Password Checker · Hard
+// 配套笔记  ../LT_0420_贪心_强密码检验器.md
+// 手算样例 1（参数列表 → 参考结果）  ["a"] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1104
 // https://leetcode.cn/problems/strong-password-checker/
 // 题解实现
@@ -17,6 +20,7 @@ public:
         int types = countTypes(password);
         int n = password.size();
         if (n < 6) return max(6 - n, 3 - types);
+        // 边界自测  令 n 恰好等于 20，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (n <= 20) {
             int replace = 0, cnt = 0;
             char prev = '~';

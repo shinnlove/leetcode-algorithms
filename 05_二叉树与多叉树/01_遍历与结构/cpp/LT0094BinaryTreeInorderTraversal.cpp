@@ -1,4 +1,8 @@
 // LeetCode 94 · 二叉树的中序遍历 / Binary Tree Inorder Traversal · Easy
+// 配套笔记  ../LT_0094_二叉树与多叉树_二叉树的中序遍历.md
+// 中序是左根右，BST 上输出有序。
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [1,3,2]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #129
 // https://leetcode.cn/problems/binary-tree-inorder-traversal/
 // 递归遍历、栈实现非递归遍历、Morris 实现中序遍历
@@ -30,8 +34,10 @@ public:
             if (!root) {
                 return;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             ans.push_back(root->val);
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
         };
         dfs(root);

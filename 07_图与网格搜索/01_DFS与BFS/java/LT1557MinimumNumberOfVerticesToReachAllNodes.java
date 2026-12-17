@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1557 · 可以到达所有点的最少点数目 / Minimum Number of Vertices to Reach All Nodes · Medium
+ * 配套笔记  ../LT_1557_图与网格搜索_可以到达所有点的最少点数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[0,2],[2,5],[3,4],[4,2]]] → [0,3]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1279
  * https://leetcode.cn/problems/minimum-number-of-vertices-to-reach-all-nodes/
  * 统计入度为 0 的点、深度优先搜索、迭代 DFS
@@ -48,6 +51,7 @@ public class LT1557MinimumNumberOfVerticesToReachAllNodes {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     if (cnt[i] == 0) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [0] → [0,3]。
                         ans.add(i);
                     }
                 }
@@ -73,6 +77,7 @@ public class LT1557MinimumNumberOfVerticesToReachAllNodes {
 
                 Set<Integer> res = new HashSet<>();
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                     res.add(i);
                 }
 
@@ -84,6 +89,7 @@ public class LT1557MinimumNumberOfVerticesToReachAllNodes {
             }
 
             private void dfs(int node, List<Integer>[] adj, boolean[] visited, Set<Integer> res) {
+                // 2. 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[node] = true;
                 for (int nei : adj[node]) {
                     if (!visited[nei]) dfs(nei, adj, visited, res);
@@ -117,10 +123,12 @@ public class LT1557MinimumNumberOfVerticesToReachAllNodes {
 
                 for (int i = 0; i < n; i++) {
                     if (!visited[i]) {
+                        // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [0] → [3]。
                         stack.push(i);
                         while (!stack.isEmpty()) {
                             int node = stack.pop();
                             if (visited[node]) continue;
+                            // 2. 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[node] = true;
                             for (int nei : adj[node]) {
                                 if (!visited[nei]) stack.push(nei);

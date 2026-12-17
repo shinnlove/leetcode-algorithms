@@ -1,4 +1,8 @@
 // LeetCode 110 · 平衡二叉树 / Balanced Binary Tree · Easy
+// 配套笔记  ../LT_0110_二叉树与多叉树_平衡二叉树.md
+// 后序同时返回高度和失衡信号。
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → true
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #276
 // https://leetcode.cn/problems/balanced-binary-tree/
 // 自底向上的递归、深度优先搜索、迭代 DFS
@@ -43,6 +47,7 @@ public:
 }
 
 // 解法 2 · 深度优先搜索
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // The brute-force solution wastes time by repeatedly recomputing subtree heights. We fix this by doing one DFS that returns two things at once for every node: 1. Is the subtree balanced? (`True`/`False`) 2. What is its height? This way, each subtree is processed only once. If at any node the height difference > 1, we mark it as unbalanced and stop worrying about deeper levels.
 // 时间: O(n) 空间: O(h)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/balanced-binary-tree.md
@@ -71,6 +76,7 @@ private:
             return {1, 0};
         }
 
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         vector<int> left = dfs(root->left);
         vector<int> right = dfs(root->right);
 

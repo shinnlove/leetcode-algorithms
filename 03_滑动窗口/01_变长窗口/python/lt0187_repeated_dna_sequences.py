@@ -1,4 +1,8 @@
 # LeetCode 187 · 重复的DNA序列 / Repeated DNA Sequences · Medium
+# 配套笔记  ../LT_0187_滑动窗口_重复的DNA序列.md
+# 固定 10 字符窗口，记录重复编码。
+# 手算样例 1（参数列表 → 参考结果）  ["AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT"] → ["AAAAACCCCC","CCCCCAAAAA"]
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #445
 # https://leetcode.cn/problems/repeated-dna-sequences/
 # 哈希表、哈希集合、Rabin-Karp Algorithm (Double Hashing)
@@ -27,8 +31,10 @@ class SolutionV1:
         ans = []
         for i in range(len(s) - 10 + 1):
             t = s[i : i + 10]
+            # 1. cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[t] += 1
             if cnt[t] == 2:
+                # 2. 样例 1 中的一步  t="AAAAACCCCC", ans=[] → ans=["AAAAACCCCC"]。
                 ans.append(t)
         return ans
 
@@ -76,6 +82,7 @@ class SolutionV3:
 
             if i >= 9:
                 key = (hash1 << 31) | hash2
+                # cnt 以 key 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[key] += 1
                 if cnt[key] == 2:
                     res.append(s[i - 9 : i + 1])

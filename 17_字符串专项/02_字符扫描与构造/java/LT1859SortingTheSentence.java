@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1859 · 将句子排序 / Sorting the Sentence · Easy
+ * 配套笔记  ../LT_1859_字符串专项_将句子排序.md
+ * 手算样例 1（参数列表 → 参考结果）  ["is2 sentence4 This1 a3"] → "This is a sentence"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1486
  * https://leetcode.cn/problems/sorting-the-sentence/
  * 字符串分割、排序
@@ -43,6 +46,7 @@ public class LT1859SortingTheSentence {
                 int n = ws.length;
                 String[] ans = new String[n];
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 w 的变化（节选）  "is2" → "sentence4" → "This1" → "a3"。
                     String w = ws[i];
                     ans[w.charAt(w.length() - 1) - '1'] = w.substring(0, w.length() - 1);
                 }
@@ -53,7 +57,6 @@ public class LT1859SortingTheSentence {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1859.%20Sorting%20the%20Sentence
      */
@@ -62,7 +65,6 @@ public class LT1859SortingTheSentence {
           public String sortSentence(String s) {
             String[] words = s.split(" ");
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(words, (a, b) -> a.charAt(a.length() - 1) - b.charAt(b.length() - 1));
 
             StringBuilder sb = new StringBuilder(trim(words[0]));
@@ -82,7 +84,6 @@ public class LT1859SortingTheSentence {
 
     /**
      * 解法 3 · 有序索引实现
-     * 代码使用有序索引。 完整实现位于本题的 Java 文件。返回处 `return sb.substring(0, sb.length() - 1)` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1801_1900/s1859_sorting_the_sentence/Solution.java
      */
@@ -92,6 +93,7 @@ public class LT1859SortingTheSentence {
                 String[] words = s.split(" ");
                 TreeMap<Integer, String> treeMap = new TreeMap<>();
                 for (String word : words) {
+                    // 样例 1 中，观察本行执行后 key 的变化（节选）  2 → 4 → 1 → 3。
                     int key = Integer.parseInt(word.charAt(word.length() - 1) + "");
                     treeMap.put(key, word.substring(0, word.length() - 1));
                 }

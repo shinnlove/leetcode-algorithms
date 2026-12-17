@@ -1,4 +1,8 @@
 // LeetCode 253 · 会议室 II / Meeting Rooms II · Medium
+// 配套笔记  ../LT_0253_区间与扫描线_会议室_II.md
+// 要同时满足的会议数，用最小堆或事件扫描。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,30],[5,10],[15,20]]] → 2
+// 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 // 12_区间与扫描线 / 02_调度与资源占用 · 全局 #131
 // https://leetcode.cn/problems/meeting-rooms-ii/
 // 差分数组、差分（哈希表）、排序
@@ -17,6 +21,7 @@ public:
     int minMeetingRooms(vector<vector<int>>& intervals) {
         int m = 0;
         for (const auto& e : intervals) {
+            // 1. m 是滚动维护的历史最大值。新候选 e[1] 不能改进时保留原值。
             m = max(m, e[1]);
         }
         vector<int> d(m + 1);
@@ -26,6 +31,7 @@ public:
         }
         int ans = 0, s = 0;
         for (int v : d) {
+            // 2. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v;
             ans = max(ans, s);
         }
@@ -49,6 +55,7 @@ public:
         }
         int ans = 0, s = 0;
         for (auto& [_, v] : d) {
+            // 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v;
             ans = max(ans, s);
         }
@@ -58,7 +65,6 @@ public:
 }
 
 // 解法 3 · 排序
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/253.%20Meeting%20Rooms%20II
 namespace method3 {
@@ -68,12 +74,11 @@ class Solution {
     // Store the end times of each room.
     priority_queue<int, vector<int>, greater<>> minHeap;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(intervals);
 
     for (const vector<int>& interval : intervals) {
       // There's no overlap, so we can reuse the same room.
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       if (!minHeap.empty() && interval[0] >= minHeap.top())
         minHeap.pop();
       minHeap.push(interval[1]);

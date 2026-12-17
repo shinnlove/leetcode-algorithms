@@ -1,4 +1,7 @@
 # LeetCode 3534 · 针对图的路径存在性查询 II / Path Existence Queries in a Graph II · Hard
+# 配套笔记  ../LT_3534_二分查找_针对图的路径存在性查询_II.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[1,8,3,4,2],3,[[0,3],[2,4]]] → [1,1]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1111
 # https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/
 # 排序 + 二分倍增
@@ -24,13 +27,13 @@ class SolutionV1:
     def pathExistenceQueries(
         self, n: int, nums: list[int], maxDiff: int, queries: list[list[int]]
     ) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pairs = sorted((x, i) for i, x in enumerate(nums))
         m = 20
         f = [[0] * m for _ in range(n)]
         r = n - 1
         for l in range(n - 1, -1, -1):
             while pairs[r][0] - pairs[l][0] > maxDiff:
+                # 样例 1 中的一步  r=4 → r=3。
                 r -= 1
             i, j = pairs[l][1], pairs[r][1]
             f[i][0] = j
@@ -63,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和, 贪心, binary lifting
-# 代码使用前缀或后缀表、反转顺序、递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O((n + q) * logn)，空间 O(nlogn)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/path-existence-queries-in-a-graph-ii.cpp
 # Time:  O((n + q) * logn)
@@ -82,7 +84,6 @@ class SolutionV2(object):
         def ceil_log2_x(x):
             return (x-1).bit_length() if x-1 >= 0 else -1
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sorted_i = sorted((i for i in range(n)), key=lambda i : nums[i])
         i_to_idx = [0]*n
         for idx, i in enumerate(sorted_i):

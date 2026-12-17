@@ -1,4 +1,8 @@
 // LeetCode 983 · 最低票价 / Minimum Cost For Tickets · Medium
+// 配套笔记  ../LT_0983_动态规划_最低票价.md
+// 按日期选择一日七日三十日票。
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,6,7,8,20],[2,7,15]] → 11
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #346
 // https://leetcode.cn/problems/minimum-cost-for-tickets/
 // 记忆化搜索 + 二分查找、动态规划、递归
@@ -17,6 +21,7 @@ public:
     int mincostTickets(vector<int>& days, vector<int>& costs) {
         int valid[3] = {1, 7, 30};
         int n = days.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n];
         memset(f, 0, sizeof(f));
         function<int(int)> dfs = [&](int i) {
@@ -24,12 +29,14 @@ public:
                 return 0;
             }
             if (f[i]) {
+                // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i];
             }
             f[i] = INT_MAX;
             for (int k = 0; k < 3; ++k) {
                 // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 int j = lower_bound(days.begin(), days.end(), days[i] + valid[k]) - days.begin();
+                // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = min(f[i], dfs(j) + costs[k]);
             }
             return f[i];
@@ -48,6 +55,7 @@ class Solution {
 public:
     int mincostTickets(vector<int>& days, vector<int>& costs) {
         int m = days.back();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m + 1];
         f[0] = 0;
         int valid[3] = {1, 7, 30};
@@ -56,6 +64,7 @@ public:
                 f[i] = INT_MAX;
                 for (int k = 0; k < 3; ++k) {
                     int c = costs[k], v = valid[k];
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[max(0, i - v)] + c);
                 }
                 ++j;
@@ -63,6 +72,7 @@ public:
                 f[i] = f[i - 1];
             }
         }
+        // 3. 需要交出的状态是 f[m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m];
     }
 };
@@ -87,12 +97,14 @@ public:
             while (j < n && days[j] < days[i] + 7) {
                 j++;
             }
+            // 1. res 是滚动维护的历史最小值。新候选 costs[1] + dfs(j) 不能改进时保留原值。
             res = min(res, costs[1] + dfs(j));
 
             j = i;
             while (j < n && days[j] < days[i] + 30) {
                 j++;
             }
+            // 2. res 是滚动维护的历史最小值。新候选 costs[2] + dfs(j) 不能改进时保留原值。
             res = min(res, costs[2] + dfs(j));
 
             return res;

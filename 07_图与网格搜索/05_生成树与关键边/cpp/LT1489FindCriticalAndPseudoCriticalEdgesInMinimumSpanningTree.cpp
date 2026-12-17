@@ -1,4 +1,7 @@
 // LeetCode 1489 · 找到最小生成树里的关键边和伪关键边 / Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree · Hard
+// 配套笔记  ../LT_1489_图与网格搜索_找到最小生成树里的关键边和伪关键边.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[0,1,1],[1,2,1],[2,3,2],[0,3,2],[0,4,3],[3,4,3],[1,4,6]]] → [[0,1],[2,3,4,5]]
+// 自测  有多条等权边时，换用其中另一条边后，先检查是否仍然连通，再比较总权重。
 // 07_图与网格搜索 / 05_生成树与关键边 · 全局 #1073
 // https://leetcode.cn/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/
 // Kruskal 算法、Dijkstra's Algorithm、Kruskal's Algorithm + DFS
@@ -23,7 +26,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         if (find(a) == find(b)) return false;
         p[find(a)] = find(b);
@@ -32,6 +34,7 @@ public:
     }
 
     int find(int x) {
+        // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
         if (p[x] != x) p[x] = find(p[x]);
         return p[x];
     }
@@ -41,7 +44,6 @@ class Solution {
 public:
     vector<vector<int>> findCriticalAndPseudoCriticalEdges(int n, vector<vector<int>>& edges) {
         for (int i = 0; i < edges.size(); ++i) edges[i].push_back(i);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(edges.begin(), edges.end(), [](auto& a, auto& b) { return a[2] < b[2]; });
         int v = 0;
         UnionFind uf(n);
@@ -99,11 +101,11 @@ public:
             vector<int> dist(n, INT_MAX);
             dist[src] = 0;
 
+            // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
             priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
             pq.push({0, src});
 
             while (!pq.empty()) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 auto [maxW, u] = pq.top();
                 pq.pop();
                 if (u == dst) return maxW;
@@ -155,6 +157,7 @@ public:
 
     int find(int node) {
         if (parent[node] != node) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             parent[node] = find(parent[node]);
         }
         return parent[node];
@@ -183,7 +186,7 @@ public:
         for (int i = 0; i < edges.size(); ++i) {
             edgeList.push_back({edges[i][2], edges[i][0], edges[i][1], i});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 edgeList 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(edgeList.begin(), edgeList.end());
 
         UnionFind uf(n);

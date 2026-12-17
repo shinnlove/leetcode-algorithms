@@ -1,4 +1,7 @@
 // LeetCode 1038 · 从二叉搜索树到更大和树 / Binary Search Tree to Greater Sum Tree · Medium
+// 配套笔记  ../LT_1038_二叉树与多叉树_从二叉搜索树到更大和树.md
+// 手算样例 2（参数列表 → 参考结果）  [[0,null,1]] → [1,null,1]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1092
 // https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/
 // 递归、Morris 遍历
@@ -30,9 +33,11 @@ public:
             if (!root) {
                 return;
             }
+            // 1. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
             s += root->val;
             root->val = s;
+            // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
         };
         dfs(root);

@@ -1,4 +1,7 @@
 # LeetCode 747 · 至少是其他数字两倍的最大数 / Largest Number At Least Twice of Others · Easy
+# 配套笔记  ../LT_0747_排序与分治_至少是其他数字两倍的最大数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,6,1,0]] → 1
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1706
 # https://leetcode.cn/problems/largest-number-at-least-twice-of-others/
 # 遍历
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0747.Largest%20Number%20At%20Least%20Twice%20of%20Others/README.md
 class SolutionV1:
     def dominantIndex(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[3,6,1,0] → x=6, y=3。
         x, y = nlargest(2, nums)
         return nums.index(x) if x >= 2 * y else -1
 
@@ -43,7 +47,7 @@ class SolutionV2(object):
             return 0
         largest = max(nums)
         ind = nums.index(largest)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         if largest >= 2 * nums[-2]:
             return ind
@@ -64,7 +68,6 @@ class SolutionV3(object):
             return 0
         heap = [(-num, i) for i, num in enumerate(nums)]
         heapq.heapify(heap)
-        # 取出当前优先级最高的候选，后续更新可能产生新的候选。
         largest, ind = heapq.heappop(heap)
         if largest <= 2 * heapq.heappop(heap)[0]:
             return ind

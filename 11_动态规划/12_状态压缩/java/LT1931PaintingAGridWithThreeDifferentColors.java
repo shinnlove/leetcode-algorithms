@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1931 · 用三种不同颜色为网格涂色 / Painting a Grid With Three Different Colors · Hard
+ * 配套笔记  ../LT_1931_动态规划_用三种不同颜色为网格涂色.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,1] → 3
+ * 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
  * 11_动态规划 / 12_状态压缩 · 全局 #922
  * https://leetcode.cn/problems/painting-a-grid-with-three-different-colors/
  * 状态压缩 + 动态规划、记忆化、动态规划、位运算、记忆化搜索
@@ -60,6 +63,7 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
                 for (int i : valid) {
                     for (int j : valid) {
                         if (f2(i, j)) {
+                            // 1. 只有第一次遇到键 i 才创建并写入 d，后续操作都复用同一份值。
                             d.computeIfAbsent(i, k -> new ArrayList<>()).add(j);
                         }
                     }
@@ -86,6 +90,7 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
                     if (x % 3 == last) {
                         return false;
                     }
+                    // 2. 样例 1 中，观察本行执行后 last 的变化（节选）  0 → 1 → 2。
                     last = x % 3;
                     x /= 3;
                 }
@@ -107,7 +112,6 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
 
     /**
      * 解法 2 · 记忆化、动态规划、位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return mask | color << r * 2` 给出了这一版最终取值的位置。
      * 时间 O(n · 3^m · 2^m)，空间 O(n · 4^m + 4^m · 2^m)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1931.%20Painting%20a%20Grid%20With%20Three%20Different%20Colors
      */
@@ -124,10 +128,12 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
           private int n;
           private int[][] mem = new int[1000][1024];
 
+          // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
           private int dp(int r, int c, int prevColMask, int currColMask) {
             if (c == n)
               return 1;
             if (mem[c][prevColMask] != 0)
+              // 2. 需要交出的状态是 mem[c][prevColMask]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[c][prevColMask];
             if (r == m)
               return dp(0, c + 1, currColMask, 0);
@@ -140,6 +146,7 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
                 continue;
               if (r > 0 && getColor(currColMask, r - 1) == color)
                 continue;
+              // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3。
               ans += dp(r + 1, c, prevColMask, setColor(currColMask, r, color));
               ans %= MOD;
             }
@@ -189,6 +196,7 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
                             continue next;
                         }
                     }
+                    // 1. 样例 1 中，观察本行执行后 valid 的变化（节选）  [0] → [0,1] → [0,1,2]。
                     valid.add(color);
                 }
 
@@ -223,6 +231,7 @@ public class LT1931PaintingAGridWithThreeDifferentColors {
                     return 1; // 找到了一个合法涂色方案
                 }
                 if (memo[i][j] != -1) { // 之前计算过
+                    // 2. 需要交出的状态是 memo[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][j];
                 }
                 long res = 0;

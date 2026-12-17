@@ -1,4 +1,8 @@
 # LeetCode 1498 · 满足条件的子序列数目 / Number of Subsequences That Satisfy the Given Sum Condition · Medium
+# 配套笔记  ../LT_1498_双指针_满足条件的子序列数目.md
+# 排序后固定最小值，右边可选元素数形成二的幂。
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,6,7],9] → 4
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #442
 # https://leetcode.cn/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/
 # 排序 + 二分查找、双指针、双指针 (优化)
@@ -24,9 +28,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numSubseq(self, nums: list[int], target: int) -> int:
         mod = 10**9 + 7
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         n = len(nums)
+        # 2. 样例 1 中的一步  n=4 → f=[1,0,0,0,0]。
         f = [1] + [0] * n
         for i in range(1, n + 1):
             f[i] = f[i - 1] * 2 % mod
@@ -45,7 +50,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-subsequences-that-satisfy-the-given-sum-condition.md
 class SolutionV2:
     def numSubseq(self, nums: List[int], target: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         res = 0
         mod = 10**9 + 7
@@ -66,7 +71,7 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-subsequences-that-satisfy-the-given-sum-condition.md
 class SolutionV3:
     def numSubseq(self, nums: List[int], target: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         MOD = 1000000007
         res = 0

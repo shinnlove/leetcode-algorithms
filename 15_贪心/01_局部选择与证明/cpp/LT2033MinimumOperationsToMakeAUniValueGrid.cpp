@@ -1,4 +1,7 @@
 // LeetCode 2033 · 获取单值网格的最小操作数 / Minimum Operations to Make a Uni-Value Grid · Medium
+// 配套笔记  ../LT_2033_贪心_获取单值网格的最小操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,4],[6,8]],2] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1703
 // https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/
 // 贪心
@@ -25,7 +28,7 @@ public:
                 nums[i * n + j] = grid[i][j];
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(nums, nums + m * n);
         int mid = nums[(m * n) >> 1];
         int ans = 0;
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(mn) (C++), O(mnlog mn) (Java/Python)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2033.%20Minimum%20Operations%20to%20Make%20a%20Uni-Value%20Grid
 namespace method2 {
@@ -64,7 +66,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合
-// 完整实现位于本题的 C++ 文件。返回处 `return total + abs(a - median) / x` 给出了这一版最终取值的位置。
 // 时间 O(m * n) on average，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-make-a-uni-value-grid.cpp
 namespace method3 {

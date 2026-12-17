@@ -1,4 +1,7 @@
 # LeetCode 500 · 键盘行 / Keyboard Row · Easy
+# 配套笔记  ../LT_0500_字符串专项_键盘行.md
+# 手算样例 1（参数列表 → 参考结果）  [["Hello","Alaska","Dad","Peace"]] → ["Alaska","Dad"]
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1369
 # https://leetcode.cn/problems/keyboard-row/
 # 字符映射、哈希集合
@@ -26,13 +29,13 @@ class SolutionV1:
         ans = []
         s = "12210111011122000010020202"
         for w in words:
+            # 样例 1 中的一步  s="12210111011122000010020202", w[0]="H" → x="1"。
             x = s[ord(w[0].lower()) - ord('a')]
             if all(s[ord(c.lower()) - ord('a')] == x for c in w):
                 ans.append(w)
         return ans
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/500.%20Keyboard%20Row
 class SolutionV2:

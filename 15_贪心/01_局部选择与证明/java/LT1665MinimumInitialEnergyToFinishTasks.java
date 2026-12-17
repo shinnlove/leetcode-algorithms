@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1665 · 完成所有任务的最少初始能量 / Minimum Initial Energy to Finish Tasks · Hard
+ * 配套笔记  ../LT_1665_贪心_完成所有任务的最少初始能量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,4],[4,8]]] → 8
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1407
  * https://leetcode.cn/problems/minimum-initial-energy-to-finish-tasks/
  * 贪心 + 自定义排序
@@ -32,15 +35,16 @@ public class LT1665MinimumInitialEnergyToFinishTasks {
     public static class Method1 {
         public static class Solution {
             public int minimumEffort(int[][] tasks) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(tasks, (a, b) -> a[0] - b[0] - (a[1] - b[1]));
                 int ans = 0, cur = 0;
                 for (var task : tasks) {
                     int a = task[0], m = task[1];
                     if (cur < m) {
+                        // 1. 本轮对 ans 的贡献是 m - cur。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += m - cur;
                         cur = m;
                     }
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  4 → 2 → 1。
                     cur -= a;
                 }
                 return ans;

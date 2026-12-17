@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2170 · 使数组变成交替数组的最少操作数 / Minimum Operations to Make the Array Alternating · Medium
+ * 配套笔记  ../LT_2170_贪心_使数组变成交替数组的最少操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,3,2,4,3]] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1527
  * https://leetcode.cn/problems/minimum-operations-to-make-the-array-alternating/
  * 维护奇偶位置的计数
@@ -45,12 +48,15 @@ public class LT2170MinimumOperationsToMakeTheArrayAlternating {
                 int k1 = 0, k2 = 0;
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (; i < nums.length; i += 2) {
+                    // 1. cnt 用 nums[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(nums[i], 1, Integer::sum);
                 }
                 for (var e : cnt.entrySet()) {
                     int k = e.getKey(), v = e.getValue();
+                    // 2. 查 cnt 时，键 k1 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (cnt.getOrDefault(k1, 0) < v) {
                         k2 = k1;
+                        // 3. 样例 1 中，观察本行执行后 k1 的变化（节选）  3 → 1。
                         k1 = k;
                     } else if (cnt.getOrDefault(k2, 0) < v) {
                         k2 = k;

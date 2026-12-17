@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 515 · 在每个树行中找最大值 / Find Largest Value in Each Tree Row · Medium
+ * 配套笔记  ../LT_0515_二叉树与多叉树_在每个树行中找最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,5,3,null,9]] → [1,3,9]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #703
  * https://leetcode.cn/problems/find-largest-value-in-each-tree-row/
  * BFS、DFS
@@ -30,6 +33,7 @@ public class LT0515FindLargestValueInEachTreeRow {
             public List<Integer> largestValues(TreeNode root) {
                 // 每一层的最大值可在层序遍历时当场求出。将根入队，按层弹出，维护本层最大值并加入孩子。 一层处理完就得到一个答案。空树直接返回空列表。时间与节点数成正比。
                 List<Integer> ans = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -39,10 +43,11 @@ public class LT0515FindLargestValueInEachTreeRow {
                     int t = q.peek().val;
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
+                        // 2. t 是滚动维护的历史最大值。新候选 node.val 不能改进时保留原值。
                         t = Math.max(t, node.val);
                         if (node.left != null) {
+                            // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(3)] → [树节点(2),树节点(5)]。
                             q.offer(node.left);
                         }
                         if (node.right != null) {
@@ -73,14 +78,17 @@ public class LT0515FindLargestValueInEachTreeRow {
             }
 
             private void dfs(TreeNode root, int curr) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (curr == ans.size()) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,3] → [1,3,5]。
                     ans.add(root.val);
                 } else {
                     ans.set(curr, Math.max(ans.get(curr), root.val));
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, curr + 1);
                 dfs(root.right, curr + 1);
             }
@@ -112,6 +120,7 @@ public class LT0515FindLargestValueInEachTreeRow {
          */
         public static class Solution {
             public List<Integer> largestValues(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return new ArrayList<>();
 
                 List<Integer> res = new ArrayList<>();
@@ -119,6 +128,7 @@ public class LT0515FindLargestValueInEachTreeRow {
                 stack.push(new Pair<>(root, 0));
                 while (!stack.isEmpty()) {
                     Pair<TreeNode, Integer> p = stack.pop();
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(3) → 树节点(5) → 树节点(3)。
                     TreeNode node = p.getKey();
                     int level = p.getValue();
                     if (level == res.size()) {

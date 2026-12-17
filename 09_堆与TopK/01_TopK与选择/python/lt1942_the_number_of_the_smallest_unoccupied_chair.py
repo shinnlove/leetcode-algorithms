@@ -1,4 +1,7 @@
 # LeetCode 1942 · 最小未被占据椅子的编号 / The Number of the Smallest Unoccupied Chair · Medium
+# 配套笔记  ../LT_1942_堆与TopK_最小未被占据椅子的编号.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3],[4,6]],1] → 1
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1717
 # https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/
 # 优先队列（小根堆）
@@ -24,15 +27,15 @@ class SolutionV1:
     def smallestChair(self, times: list[list[int]], targetFriend: int) -> int:
         n = len(times)
         for i in range(n):
+            # 1. 样例 1 中的一步  i=0, times[0]=[1,4] → times[0]=[1,4,0]。
             times[i].append(i)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 times 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         times.sort()
         idle = list(range(n))
         heapify(idle)
         busy = []
         for arrival, leaving, i in times:
             while busy and busy[0][0] <= arrival:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappush(idle, heappop(busy)[1])
             j = heappop(idle)
             if i == targetFriend:
@@ -44,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、排序
-# 代码使用散列表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-number-of-the-smallest-unoccupied-chair.cpp
 # Time:  O(nlogn)
@@ -64,7 +66,7 @@ class SolutionV2(object):
         for i, (s, e) in enumerate(times): 
             events.append((s, True, i))
             events.append((e, False, i))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 events 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         events.sort()
 
         lookup = {}
@@ -73,7 +75,6 @@ class SolutionV2(object):
             if not arrival: 
                 heapq.heappush(min_heap, lookup.pop(i))
                 continue
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             lookup[i] = heapq.heappop(min_heap) if min_heap else len(lookup)
             if i == targetFriend:
                 break

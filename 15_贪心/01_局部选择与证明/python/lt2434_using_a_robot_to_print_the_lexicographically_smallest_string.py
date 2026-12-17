@@ -1,4 +1,7 @@
 # LeetCode 2434 · 使用机器人打印字典序最小的字符串 / Using a Robot to Print the Lexicographically Smallest String · Medium
+# 配套笔记  ../LT_2434_贪心_使用机器人打印字典序最小的字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["zza"] → "azz"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1109
 # https://leetcode.cn/problems/using-a-robot-to-print-the-lexicographically-smallest-string/
 # 贪心 + 栈、状态遍历、哈希计数
@@ -24,11 +27,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2434.Using%20a%20Robot%20to%20Print%20the%20Lexicographically%20Smallest%20String/README.md
 class SolutionV1:
     def robotWithString(self, s: str) -> str:
+        # 1. 样例 1 中的一步  s="zza" → cnt={"z":2,"a":1}。
         cnt = Counter(s)
         ans = []
         stk = []
         mi = 'a'
         for c in s:
+            # 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             while mi < 'z' and cnt[mi] == 0:
                 mi = chr(ord(mi) + 1)
@@ -68,6 +73,7 @@ class SolutionV3:
         min = 0  # 剩余最小字母
         st = []
         for c in s:
+            # cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             while min < 25 and cnt[ascii_lowercase[min]] == 0:
                 min += 1

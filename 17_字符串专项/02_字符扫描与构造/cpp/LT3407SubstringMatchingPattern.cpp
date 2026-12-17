@@ -1,4 +1,7 @@
 // LeetCode 3407 · 子字符串匹配模式 / Substring Matching Pattern · Easy
+// 配套笔记  ../LT_3407_字符串专项_子字符串匹配模式.md
+// 手算样例 1（参数列表 → 参考结果）  ["leetcode","ee*e"] → true
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1838
 // https://leetcode.cn/problems/substring-matching-pattern/
 // 字符串匹配、前缀和
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return i != string::npos &&` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3407.%20Substring%20Matching%20Pattern
 namespace method2 {

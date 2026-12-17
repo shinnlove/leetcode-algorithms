@@ -1,4 +1,8 @@
 # LeetCode 226 · 翻转二叉树 / Invert Binary Tree · Easy
+# 配套笔记  ../LT_0226_二叉树与多叉树_翻转二叉树.md
+# 递归交换左右子树。
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,7,1,3,6,9]] → [4,7,2,9,6,3,1]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #120
 # https://leetcode.cn/problems/invert-binary-tree/
 # 递归、广度优先搜索、深度优先搜索
@@ -29,6 +33,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def invertTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return None
         l, r = self.invertTree(root.left), self.invertTree(root.right)
@@ -36,7 +41,6 @@ class SolutionV1:
         return root
 
 # 解法 2 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/invert-a-binary-tree.md
 # Definition for a binary tree node.
@@ -52,7 +56,6 @@ class SolutionV2:
             return None
         queue = deque([root])
         while queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = queue.popleft()
             node.left, node.right = node.right, node.left
             if node.left:
@@ -62,7 +65,6 @@ class SolutionV2:
         return root
 
 # 解法 3 · 深度优先搜索
-# 完整实现位于本题的 Python 文件。返回处 `return root` 给出了这一版最终取值的位置。
 # 时间: O(n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/invert-a-binary-tree.md
 # Definition for a binary tree node.

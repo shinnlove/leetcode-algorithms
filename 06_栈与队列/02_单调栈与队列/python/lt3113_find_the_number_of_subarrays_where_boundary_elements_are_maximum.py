@@ -1,4 +1,7 @@
 # LeetCode 3113 · 边界元素是最大值的子数组数目 / Find the Number of Subarrays Where Boundary Elements Are Maximum · Hard
+# 配套笔记  ../LT_3113_栈与队列_边界元素是最大值的子数组数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,3,2]] → 6
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1968
 # https://leetcode.cn/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/
 # 单调栈
@@ -25,9 +28,11 @@ class SolutionV1:
         stk = []
         ans = 0
         for x in nums:
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and stk[-1][0] < x:
                 stk.pop()
             if not stk or stk[-1][0] > x:
+                # 2. 样例 1 中的一步  x=1, stk=[] → stk=[[1,1]]。
                 stk.append([x, 1])
             else:
                 stk[-1][1] += 1

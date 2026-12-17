@@ -1,4 +1,7 @@
 // LeetCode 1594 · 矩阵的最大非负积 / Maximum Non Negative Product in a Matrix · Medium
+// 配套笔记  ../LT_1594_动态规划_矩阵的最大非负积.md
+// 手算样例 1（参数列表 → 参考结果）  [[[-1,-2,-3],[-2,-3,-3],[-3,-3,-2]]] → -1
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #894
 // https://leetcode.cn/problems/maximum-non-negative-product-in-a-matrix/
 // 动态规划、DFS、记忆化
@@ -30,6 +33,7 @@ public:
 
                 if (i > 0) {
                     auto [a, b] = f[i - 1][j];
+                    // 1. mn 是滚动维护的历史最小值。新候选 min(a * x, b * x) 不能改进时保留原值。
                     mn = min(mn, min(a * x, b * x));
                     mx = max(mx, max(a * x, b * x));
                 }
@@ -37,6 +41,7 @@ public:
                 if (j > 0) {
                     auto [a, b] = f[i][j - 1];
                     mn = min(mn, min(a * x, b * x));
+                    // 2. mx 是滚动维护的历史最大值。新候选 max(a * x, b * x) 不能改进时保留原值。
                     mx = max(mx, max(a * x, b * x));
                 }
 
@@ -73,6 +78,7 @@ public:
                 return res;
             }
 
+            // 1. 给 res_min 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             long long res_min = LLONG_MAX;
             long long res_max = LLONG_MIN;
             if (i > 0) {
@@ -82,6 +88,7 @@ public:
             }
             if (j > 0) {
                 auto [mn, mx] = dfs(i, j - 1);
+                // 2. res_min 是滚动维护的历史最小值。新候选 min(mn * x, mx * x) 不能改进时保留原值。
                 res_min = min(res_min, min(mn * x, mx * x));
                 res_max = max(res_max, max(mn * x, mx * x));
             }

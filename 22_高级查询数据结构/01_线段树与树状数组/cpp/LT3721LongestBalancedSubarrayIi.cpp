@@ -1,4 +1,7 @@
 // LeetCode 3721 · 最长平衡子数组 II / Longest Balanced Subarray II · Hard
+// 配套笔记  ../LT_3721_高级查询数据结构_最长平衡子数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,4,3]] → 4
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1315
 // https://leetcode.cn/problems/longest-balanced-subarray-ii/
 // 线段树 + 前缀和 + 哈希表
@@ -175,6 +178,7 @@ public:
             /*
              * Update the maximum balanced subarray length
              */
+            // ans 是滚动维护的历史最大值。新候选 i - pos 不能改进时保留原值。
             ans = max(ans, i - pos);
         }
 
@@ -184,7 +188,6 @@ public:
 }
 
 // 解法 2 · 线段树, 二分查找, 前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-subarray-ii.cpp
 namespace method2 {
@@ -209,6 +212,7 @@ public:
             lookup[nums[i - 1]] = i;
             st.update(lookup[nums[i - 1]], n - 1, +d);
             const auto& l = i - st.binary_search(curr);
+            // 边界自测  令 l 恰好等于 result，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (l > result) {
                 result = l;
             }

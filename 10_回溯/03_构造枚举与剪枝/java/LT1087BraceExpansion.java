@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1087 · 花括号展开 / Brace Expansion · Medium
+ * 配套笔记  ../LT_1087_回溯_花括号展开.md
+ * 手算样例 1（参数列表 → 参考结果）  ["{a,b}c{d,e}f"] → ["acdf","acef","bcdf","bcef"]
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1786
  * https://leetcode.cn/problems/brace-expansion/
  * 递归、Iteration、回溯
@@ -45,11 +48,11 @@ public class LT1087BraceExpansion {
                          if (s.charAt(startPos) >= 'a' && s.charAt(startPos) <= 'z') {
                              firstOptions.add(s.charAt(startPos));
                          }
+                        // 样例 1 中，观察本行执行后 startPos 的变化（节选）  1 → 2 → 3 → 4。
                         startPos++;
                     }
 
                     // Sort the list
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(firstOptions);
                 }
 
@@ -105,11 +108,11 @@ public class LT1087BraceExpansion {
                         if (s.charAt(startPos) >= 'a' && s.charAt(startPos) <= 'z') {
                             firstOptions.add(String.valueOf(s.charAt(startPos)));
                         }
+                        // 1. 样例 1 中，观察本行执行后 startPos 的变化（节选）  1 → 2 → 3 → 4。
                         startPos++;
                     }
 
                     // Sort the list
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(firstOptions);
                 }
 
@@ -121,6 +124,7 @@ public class LT1087BraceExpansion {
                 List<String> expandedWords = Arrays.asList("");
 
                 int startPos = 0;
+                // 2. 边界自测  令 startPos 恰好等于 s.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (startPos < s.length()) {
                     List<String> firstOptions = new ArrayList<>();
                     // Store the characters for the first index as string in firstOptions
@@ -168,10 +172,10 @@ public class LT1087BraceExpansion {
                              if (s.charAt(pos) >= 'a' && s.charAt(pos) <= 'z') {
                                  currOptions.add(s.charAt(pos));
                              }
+                             // 样例 1 中，观察本行执行后 pos 的变化（节选）  1 → 2 → 3 → 4。
                              pos++;
                          }
                          // Sort the list
-                         // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                          Collections.sort(currOptions);
                      }
 

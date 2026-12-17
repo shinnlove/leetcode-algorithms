@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3412 · 计算字符串的镜像分数 / Find Mirror Score of a String · Medium
+ * 配套笔记  ../LT_3412_数组与哈希_计算字符串的镜像分数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aczzx"] → 5
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1565
  * https://leetcode.cn/problems/find-mirror-score-of-a-string/
  * 哈希表、逐项迭代、栈
@@ -49,13 +52,16 @@ public class LT3412FindMirrorScoreOfAString {
                     char x = s.charAt(i);
                     char y = (char) ('a' + 'z' - x);
                     if (d.containsKey(y)) {
+                        // 1. 样例 1 中，观察本行执行后 ls 的变化（节选）  [0] → [1]。
                         var ls = d.get(y);
                         int j = ls.remove(ls.size() - 1);
                         if (ls.isEmpty()) {
                             d.remove(y);
                         }
+                        // 2. 本轮对 ans 的贡献是 i - j。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += i - j;
                     } else {
+                        // 3. 只有第一次遇到键 x 才创建并写入 d，后续操作都复用同一份值。
                         d.computeIfAbsent(x, k -> new ArrayList<>()).add(i);
                     }
                 }
@@ -66,7 +72,6 @@ public class LT3412FindMirrorScoreOfAString {
 
     /**
      * 解法 2 · BFS
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3412.%20Find%20Mirror%20Score%20of%20a%20String
      */
@@ -108,6 +113,7 @@ public class LT3412FindMirrorScoreOfAString {
                 for (int i = 0; i < s.length(); i++) {
                     int c = s.charAt(i) - 'a';
                     if (!stk[25 - c].isEmpty()) {
+                        // 本轮对 ans 的贡献是 i - stk[25 - c].pop()。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += i - stk[25 - c].pop();
                     } else {
                         stk[c].push(i);

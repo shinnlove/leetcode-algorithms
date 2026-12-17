@@ -1,4 +1,7 @@
 // LeetCode 2311 · 小于等于 K 的最长二进制子序列 / Longest Binary Subsequence Less Than or Equal to K · Medium
+// 配套笔记  ../LT_2311_贪心_小于等于_K_的最长二进制子序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["1001010",5] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1180
 // https://leetcode.cn/problems/longest-binary-subsequence-less-than-or-equal-to-k/
 // 贪心、逐项迭代
@@ -30,7 +33,6 @@ public:
 }
 
 // 解法 2 · 状态递推
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::count(s, '0') + oneCount` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2311.%20Longest%20Binary%20Subsequence%20Less%20Than%20or%20Equal%20to%20K
 namespace method2 {

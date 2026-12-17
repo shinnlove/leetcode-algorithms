@@ -1,4 +1,8 @@
 # LeetCode 235 · 二叉搜索树的最近公共祖先 / Lowest Common Ancestor of a Binary Search Tree · Medium
+# 配套笔记  ../LT_0235_二叉树与多叉树_二叉搜索树的最近公共祖先.md
+# BST 可借助值域判断分叉点。
+# 手算样例 1（参数列表 → 参考结果）  [[6,2,8,0,4,7,9,null,null,3,5],2,8] → 6
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #342
 # https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-search-tree/
 # 迭代、递归
@@ -67,7 +71,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(h)，辅助 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lowest-common-ancestor-of-a-binary-search-tree.cpp
 # Time:  O(n)
@@ -79,7 +82,6 @@ class SolutionV3(object):
     # @param {TreeNode} q
     # @return {TreeNode}
     def lowestCommonAncestor(self, root, p, q):
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s, b = sorted([p.val, q.val])
         while not s <= root.val <= b:
             # Keep searching since root is outside of [s, b].

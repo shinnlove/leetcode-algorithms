@@ -1,4 +1,7 @@
 # LeetCode 1608 · 特殊数组的特征值 / Special Array With X Elements Greater Than or Equal X · Easy
+# 配套笔记  ../LT_1608_二分查找_特殊数组的特征值.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5]] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #843
 # https://leetcode.cn/problems/special-array-with-x-elements-greater-than-or-equal-x/
 # 暴力枚举、排序 + 二分查找、二分查找
@@ -35,7 +38,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1608.Special%20Array%20With%20X%20Elements%20Greater%20Than%20or%20Equal%20X/README.md
 class SolutionV2:
     def specialArray(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         n = len(nums)
         for x in range(1, n + 1):
@@ -53,6 +56,7 @@ class SolutionV3:
     def specialArray(self, nums: List[int]) -> int:
         l, r = 1, len(nums)
         while l <= r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             cnt = sum(1 for num in nums if num >= mid)
 
@@ -62,6 +66,7 @@ class SolutionV3:
             if cnt < mid:
                 r = mid - 1
             else:
+                # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1
 
         return -1

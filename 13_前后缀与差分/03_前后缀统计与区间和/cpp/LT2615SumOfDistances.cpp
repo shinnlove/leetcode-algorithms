@@ -1,4 +1,7 @@
 // LeetCode 2615 · 等值距离和 / Sum of Distances · Medium
+// 配套笔记  ../LT_2615_前后缀与差分_等值距离和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,1,1,2]] → [5,0,3,4,0]
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1055
 // https://leetcode.cn/problems/sum-of-distances/
 // 哈希表 + 前缀和、相同元素分组+前缀和
@@ -74,7 +77,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2615.%20Sum%20of%20Distances
 namespace method3 {

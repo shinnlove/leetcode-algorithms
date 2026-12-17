@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2855 · 使数组成为递增数组的最少右移次数 / Minimum Right Shifts to Sort the Array · Easy
+ * 配套笔记  ../LT_2855_数组与哈希_使数组成为递增数组的最少右移次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1964
  * https://leetcode.cn/problems/minimum-right-shifts-to-sort-the-array/
  * 直接遍历
@@ -51,7 +54,6 @@ public class LT2855MinimumRightShiftsToSortTheArray {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 排序主导，n 个元素的时间 O(n log(n+1))；计数、工作区或返回缓冲保守 O(n)。字符串比较另计字符数。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2855.java
      */
@@ -60,7 +62,6 @@ public class LT2855MinimumRightShiftsToSortTheArray {
         public int minimumRightShifts(List<Integer> nums) {
             int shifts = 0;
             do {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 if (sorted(nums)) {
                     return shifts;
                 }
@@ -72,6 +73,7 @@ public class LT2855MinimumRightShiftsToSortTheArray {
 
         private List<Integer> shiftByOne(List<Integer> list) {
             List<Integer> shifted = new ArrayList<>();
+            // 样例 1 中，观察本行执行后 shifted 的变化（节选）  [2] → [1]。
             shifted.add(list.get(list.size() - 1));
             for (int i = 0; i < list.size() - 1; i++) {
                 shifted.add(list.get(i));

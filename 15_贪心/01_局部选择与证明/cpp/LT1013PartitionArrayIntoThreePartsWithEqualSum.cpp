@@ -1,4 +1,7 @@
 // LeetCode 1013 · 将数组分成和相等的三个部分 / Partition Array Into Three Parts With Equal Sum · Easy
+// 配套笔记  ../LT_1013_贪心_将数组分成和相等的三个部分.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,2,1,-6,6,-7,9,1,2,0,1]] → true
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1652
 // https://leetcode.cn/problems/partition-array-into-three-parts-with-equal-sum/
 // 遍历求和

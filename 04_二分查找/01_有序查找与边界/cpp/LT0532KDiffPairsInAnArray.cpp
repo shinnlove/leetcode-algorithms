@@ -1,4 +1,7 @@
 // LeetCode 532 · 数组中的 k-diff 数对 / K-diff Pairs in an Array · Medium
+// 配套笔记  ../LT_0532_二分查找_数组中的_k-diff_数对.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,4,1,5],2] → 2
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1044
 // https://leetcode.cn/problems/k-diff-pairs-in-an-array/
 // 哈希表、逐项迭代
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/532.%20K-diff%20Pairs%20in%20an%20Array
 namespace method2 {
@@ -59,7 +61,6 @@ class Solution {
 }
 
 // 解法 3 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 // 参考 https://github.com/ShusenTang/LeetCode/blob/17fdd4c39a37f2466eac3e1059f6485e0397371e/solutions/532.%20K-diff%20Pairs%20in%20an%20Array.md
 namespace method3 {
@@ -67,7 +68,7 @@ class Solution {
 public:
     int findPairs(vector<int>& nums, int k) {
         if(k < 0) return 0;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         int count = 0;
         if(k == 0){

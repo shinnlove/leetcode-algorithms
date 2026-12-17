@@ -1,4 +1,8 @@
 // LeetCode 752 · 打开转盘锁 / Open the Lock · Medium
+// 配套笔记  ../LT_0752_图与网格搜索_打开转盘锁.md
+// 转盘状态有禁用点，用状态字符串或整数编码。
+// 手算样例 1（参数列表 → 参考结果）  [["0201","0101","0102","1212","2002"],"0202"] → 6
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #275
 // https://leetcode.cn/problems/open-the-lock/
 // 朴素 BFS、双向 BFS、A\*算法
@@ -22,8 +26,8 @@ public:
         int ans = 0;
         while (!q.empty()) {
             ++ans;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n > 0; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 string p = q.front();
                 q.pop();
                 for (string t : next(p)) {
@@ -88,8 +92,8 @@ public:
     }
 
     int extend(unordered_map<string, int>& m1, unordered_map<string, int>& m2, queue<string>& q) {
+        // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
         for (int n = q.size(); n > 0; --n) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             string p = q.front();
             int step = m1[p];
             q.pop();
@@ -134,12 +138,12 @@ public:
         string start = "0000";
         this->target = target;
         typedef pair<int, string> PIS;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<PIS, vector<PIS>, greater<PIS>> q;
         unordered_map<string, int> dist;
         dist[start] = 0;
         q.push({f(start), start});
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             PIS t = q.top();
             q.pop();
             string state = t.second;

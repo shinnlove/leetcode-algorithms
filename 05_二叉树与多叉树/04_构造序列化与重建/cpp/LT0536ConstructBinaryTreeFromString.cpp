@@ -1,4 +1,8 @@
 // LeetCode 536 · 从字符串生成二叉树 / Construct Binary Tree from String · Medium
+// 配套笔记  ../LT_0536_二叉树与多叉树_从字符串生成二叉树.md
+// 括号计数划分子树：先解析根值，之后用括号深度定位左右子树字符串边界，递归构造。负数和多位数字作为整体解析，空字符串对应空节点。
+// 手算样例 1（参数列表 → 参考结果）  ["4(2(3)(1))(6(5))"] → [4,2,6,3,1,5]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #981
 // https://leetcode.cn/problems/construct-binary-tree-from-string/
 // 题解实现
@@ -42,9 +46,11 @@ public:
                 --cnt;
             if (cnt == 0) {
                 if (start == p) {
+                    // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     root->left = dfs(s.substr(start + 1, i - start - 1));
                     start = i + 1;
                 } else
+                    // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     root->right = dfs(s.substr(start + 1, i - start - 1));
             }
         }
@@ -54,7 +60,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return node` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/construct-binary-tree-from-string.cpp
 namespace method2 {

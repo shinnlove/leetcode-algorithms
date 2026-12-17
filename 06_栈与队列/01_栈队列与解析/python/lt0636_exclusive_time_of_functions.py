@@ -1,4 +1,8 @@
 # LeetCode 636 · 函数的独占时间 / Exclusive Time of Functions · Medium
+# 配套笔记  ../LT_0636_栈与队列_函数的独占时间.md
+# 函数开始结束日志按时间差结算，结束时间包含当前单位。
+# 手算样例 1（参数列表 → 参考结果）  [2,["0:start:0","1:start:2","1:end:5","0:end:6"]] → [3,4]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #374
 # https://leetcode.cn/problems/exclusive-time-of-functions/
 # 栈 + 模拟
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def exclusiveTime(self, n: int, logs: list[str]) -> list[int]:
         stk = []
+        # 样例 1 中的一步  n=2 → ans=[0,0]。
         ans = [0] * n
         pre = 0
         for log in logs:

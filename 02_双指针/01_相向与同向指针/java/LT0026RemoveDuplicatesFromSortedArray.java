@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 26 · 删除有序数组中的重复项 / Remove Duplicates from Sorted Array · Easy
+ * 配套笔记  ../LT_0026_双指针_删除有序数组中的重复项.md
+ * 有序数组每种值最多保留一次。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #119
  * https://leetcode.cn/problems/remove-duplicates-from-sorted-array/
  * 一次遍历、Sorted Set、双指针 - I
@@ -63,6 +67,7 @@ public class LT0026RemoveDuplicatesFromSortedArray {
             public int removeDuplicates(int[] nums) {
                 TreeSet<Integer> unique = new TreeSet<>();
                 for (int num : nums) {
+                    // 样例 1 中，观察本行执行后 unique 的变化（节选）  [1] → [1] → [1,2]。
                     unique.add(num);
                 }
                 int i = 0;
@@ -84,9 +89,11 @@ public class LT0026RemoveDuplicatesFromSortedArray {
         public static class Solution {
             public int removeDuplicates(int[] nums) {
                 int n = nums.length, l = 0, r = 0;
+                // 1. 边界自测  令 r 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (r < n) {
                     nums[l] = nums[r];
                     while (r < n && nums[r] == nums[l]) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 2 → 3。
                         r++;
                     }
                     l++;

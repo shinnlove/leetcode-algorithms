@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1572 · 矩阵对角线元素的和 / Matrix Diagonal Sum · Easy
+ * 配套笔记  ../LT_1572_矩阵与模拟_矩阵对角线元素的和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → 25
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #798
  * https://leetcode.cn/problems/matrix-diagonal-sum/
  * 逐行遍历
@@ -38,6 +41,7 @@ public class LT1572MatrixDiagonalSum {
                 int n = mat.length;
                 for (int i = 0; i < n; ++i) {
                     int j = n - i - 1;
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  4 → 9 → 25。
                     ans += mat[i][i] + (i == j ? 0 : mat[i][j]);
                 }
                 return ans;
@@ -48,7 +52,6 @@ public class LT1572MatrixDiagonalSum {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 读取 n 个主/副对角位置，直接扫描 O(n)；遍历整张矩阵的实现 O(n²)。辅助 O(1)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1572.java
      */
@@ -62,6 +65,7 @@ public class LT1572MatrixDiagonalSum {
                 for (int j = 0; j < m; j++) {
                     if (i == j) {
                         added.add(i * m + j);
+                        // 1. 本轮对 sum 的贡献是 mat[i][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += mat[i][j];
                     }
                 }
@@ -69,6 +73,7 @@ public class LT1572MatrixDiagonalSum {
             for (int i = 0; i < m; i++) {
                 for (int j = m - 1; j >= 0; j--) {
                     if (i + j == m - 1 && added.add(i * m + j)) {
+                        // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  18 → 25。
                         sum += mat[i][j];
                     }
                 }
@@ -98,6 +103,7 @@ public class LT1572MatrixDiagonalSum {
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < n; j++) {
                         if (i == j) {
+                            // 1. 本轮对 res 的贡献是 matrix[i][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                             res += matrix[i][j];
                         }
                     }
@@ -107,6 +113,7 @@ public class LT1572MatrixDiagonalSum {
             }
 
             void reverse(int[] row) {
+                // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int left = 0, right = row.length - 1;
                 while (left < right) {
                     int temp = row[left];

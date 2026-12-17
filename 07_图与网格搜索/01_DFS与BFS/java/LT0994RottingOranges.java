@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 994 · 腐烂的橘子 / Rotting Oranges · Medium
+ * 配套笔记  ../LT_0994_图与网格搜索_腐烂的橘子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,1,1],[1,1,0],[0,1,1]]] → 4
+ * 自测  所有初始烂橘子在第 0 分钟同时传播。隔着空格无法感染的鲜橘子会令答案为 −1。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #20
  * https://leetcode.cn/problems/rotting-oranges/
  * 多源 BFS 按层传播、按分钟重新扫描网格、从每个新鲜橘子反向寻找最近腐烂源
@@ -54,12 +57,13 @@ public class LT0994RottingOranges {
                 }
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 for (int ans = 1; !q.isEmpty() && cnt > 0; ++ans) {
+                    // 1. 锁定本分钟可传播的橘子数量，新感染的要到下一分钟才能向外传播。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var p = q.poll();
                         for (int d = 0; d < 4; ++d) {
                             int x = p[0] + dirs[d], y = p[1] + dirs[d + 1];
                             if (x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1) {
+                                // 2. 入队时立即染色，避免两个邻居同时发现它而重复减少鲜橘子数。
                                 grid[x][y] = 2;
                                 q.offer(new int[] {x, y});
                                 if (--cnt == 0) {
@@ -92,6 +96,7 @@ public class LT0994RottingOranges {
                     }
                 }
 
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] directions = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 
                 while (fresh > 0) {
@@ -100,6 +105,7 @@ public class LT0994RottingOranges {
                         for (int c = 0; c < COLS; c++) {
                             if (grid[r][c] == 2) {
                                 for (int[] d : directions) {
+                                    // 2. 样例 1 中，观察本行执行后 row 的变化（节选）  0 → 0 → 1 → -1。
                                     int row = r + d[0], col = c + d[1];
                                     if (row >= 0 && col >= 0 &&
                                         row < ROWS && col < COLS &&
@@ -147,6 +153,7 @@ public class LT0994RottingOranges {
                             if(r>=0&&r<rows&&c>=0&&c<cols&&!seen[r][c]&&g[r][c]!=0){seen[r][c]=true;q.add(new int[]{r,c,t[2]+1});}
                         }
                     }
+                    // best 是滚动维护的历史最大值。新候选 found 不能改进时保留原值。
                     if(found<0)return -1;best=Math.max(best,found);
                 }
                 return best;

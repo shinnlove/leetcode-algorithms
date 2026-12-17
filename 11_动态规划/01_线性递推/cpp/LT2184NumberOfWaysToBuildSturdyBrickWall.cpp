@@ -1,4 +1,7 @@
 // LeetCode 2184 · 建造坚实的砖墙的方法数 / Number of Ways to Build Sturdy Brick Wall · Medium
+// 配套笔记  ../LT_2184_动态规划_建造坚实的砖墙的方法数.md
+// 手算样例 1（参数列表 → 参考结果）  [2,3,[1,2]] → 2
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1924
 // https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/
 // DFS + 动态规划、动态规划、位运算
@@ -31,6 +34,7 @@ public:
             if (check(res[i], res[i])) {
                 g[i].push_back(i);
             }
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (check(res[i], res[j])) {
                     g[i].push_back(j);
@@ -39,7 +43,6 @@ public:
             }
         }
         vector<vector<int>> dp(height, vector<int>(n));
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         for (int j = 0; j < n; ++j) dp[0][j] = 1;
         for (int i = 1; i < height; ++i) {
             for (int j = 0; j < n; ++j) {
@@ -51,6 +54,7 @@ public:
         }
         int ans = 0;
         for (int j = 0; j < n; ++j) {
+            // 2. 本轮对 ans 的贡献是 dp[height - 1][j]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += dp[height - 1][j];
             ans %= mod;
         }
@@ -86,7 +90,6 @@ public:
 }
 
 // 解法 2 · 动态规划、位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(dp.begin(), dp.end(), 0L) % kMod` 给出了这一版最终取值的位置。
 // 时间 O(n · height), 其中 n = ／rows／，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2184.%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall
 namespace method2 {
@@ -138,7 +141,6 @@ class Solution {
 }
 
 // 解法 3 · bitmask, 回溯, 动态规划
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(h * p^2), p is the number of patterns，空间 O(p^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-build-sturdy-brick-wall.cpp
 namespace method3 {
@@ -164,7 +166,6 @@ public:
         vector<vector<int>> dp = {vector<int>(size(patterns), 1), vector<int>(size(patterns), 0)};
         for (int i = 0; i < height; ++i) {
             for (int j = 0; j < size(patterns); ++j) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[(i + 1) % 2][j] = 0;
                 for (const auto& k : adj[j]) {
                     dp[(i + 1) % 2][j] = (dp[(i + 1) % 2][j] + dp[i % 2][k]) % MOD;
@@ -188,6 +189,7 @@ private:
             return;
         }
         lookup->emplace(mask);
+        // 边界自测  令 total 恰好等于 width，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (total >= width) {
             if (total == width) {
                 patterns->emplace_back(mask ^ (1 << width));

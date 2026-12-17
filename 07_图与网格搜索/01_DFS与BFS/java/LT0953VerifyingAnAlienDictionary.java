@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 953 · 验证外星语词典 / Verifying an Alien Dictionary · Easy
+ * 配套笔记  ../LT_0953_图与网格搜索_验证外星语词典.md
+ * 手算样例 1（参数列表 → 参考结果）  [["hello","leetcode"],"hlabcdefgijkmnopqrstuvwxyz"] → true
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #580
  * https://leetcode.cn/problems/verifying-an-alien-dictionary/
  * 题解实现
@@ -41,12 +44,14 @@ public class LT0953VerifyingAnAlienDictionary {
                     boolean valid = true;
                     for (String x : words) {
                         int curr = i >= x.length() ? -1 : m[x.charAt(i) - 'a'];
+                        // 1. 边界自测  令 prev 恰好等于 curr，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (prev > curr) {
                             return false;
                         }
                         if (prev == curr) {
                             valid = false;
                         }
+                        // 2. 样例 1 中，观察本行执行后 prev 的变化（节选）  0 → 1。
                         prev = curr;
                     }
                     if (valid) {
@@ -81,7 +86,7 @@ public class LT0953VerifyingAnAlienDictionary {
                 };
 
                 String[] sortedWords = words.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 sortedWords 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(sortedWords, compare);
                 return Arrays.equals(words, sortedWords);
             }
@@ -91,7 +96,6 @@ public class LT0953VerifyingAnAlienDictionary {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(n)，空间 O(26) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/953.%20Verifying%20an%20Alien%20Dictionary
      */

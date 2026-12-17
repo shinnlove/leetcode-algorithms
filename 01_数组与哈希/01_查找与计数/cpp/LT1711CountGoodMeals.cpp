@@ -1,4 +1,7 @@
 // LeetCode 1711 · 大餐计数 / Count Good Meals · Medium
+// 配套笔记  ../LT_1711_数组与哈希_大餐计数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,7,9]] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1932
 // https://leetcode.cn/problems/count-good-meals/
 // 哈希表 + 枚举二的幂、题解实现
@@ -23,6 +26,7 @@ public:
             for (int s = 1; s <= mx; s <<= 1) {
                 ans = (ans + cnt[s - d]) % mod;
             }
+            // cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[d];
         }
         return ans;
@@ -41,6 +45,7 @@ public:
 
     int countPairs(vector<int>& deliciousness) {
         unordered_map<int, int> cnt;
+        // cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (int& d : deliciousness) ++cnt[d];
         long long ans = 0;
         for (int i = 0; i < 22; ++i) {

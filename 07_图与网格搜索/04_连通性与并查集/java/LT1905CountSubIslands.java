@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1905 · 统计子岛屿 / Count Sub Islands · Medium
+ * 配套笔记  ../LT_1905_图与网格搜索_统计子岛屿.md
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1562
  * https://leetcode.cn/problems/count-sub-islands/
  * DFS、显式栈、广度优先搜索
@@ -40,6 +42,7 @@ public class LT1905CountSubIslands {
      */
     public static class Method1 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
             private int[][] grid1;
             private int[][] grid2;
@@ -63,6 +66,7 @@ public class LT1905CountSubIslands {
             }
 
             private int dfs(int i, int j) {
+                // 2. 样例 1 中，观察本行执行后 ok 的变化（节选）  1 → 1 → 1 → 1。
                 int ok = grid1[i][j];
                 grid2[i][j] = 0;
                 for (int k = 0; k < 4; ++k) {
@@ -87,6 +91,7 @@ public class LT1905CountSubIslands {
             public int countSubIslands(int[][] grid1, int[][] grid2) {
                 int m = grid1.length, n = grid1[0].length;
                 int ans = 0;
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 Deque<int[]> stk = new ArrayDeque<>();
                 for (int i = 0; i < m; ++i) {
@@ -108,6 +113,7 @@ public class LT1905CountSubIslands {
                     int[] cur = stk.pop();
                     i = cur[0];
                     j = cur[1];
+                    // 2. 样例 1 中，观察本行执行后 ok 的变化（节选）  1 → 1 → 1 → 1。
                     ok &= grid1[i][j];
                     for (int k = 0; k < 4; ++k) {
                         int x = i + dirs[k], y = j + dirs[k + 1];
@@ -131,6 +137,7 @@ public class LT1905CountSubIslands {
     public static class Method3 {
         public static class Solution {
             private boolean[][] visit;
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private int[] directions = {1, 0, -1, 0, 1};
 
             public int countSubIslands(int[][] grid1, int[][] grid2) {
@@ -156,8 +163,8 @@ public class LT1905CountSubIslands {
                 boolean res = true;
 
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] cell = queue.poll();
+                    // 2. 样例 1 中，观察本行执行后 cr 的变化（节选）  0 → 0 → 0 → 1。
                     int cr = cell[0], cc = cell[1];
                     if (grid1[cr][cc] == 0) {
                         res = false;

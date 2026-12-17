@@ -1,4 +1,7 @@
 # LeetCode 639 · 解码方法 II / Decode Ways II · Hard
+# 配套笔记  ../LT_0639_动态规划_解码方法_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["*"] → 9
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1623
 # https://leetcode.cn/problems/decode-ways-ii/
 # 滚动动态规划与通配符计数
@@ -30,8 +33,8 @@ class SolutionV1(object):
         :rtype: int
         """
         M, W = 1000000007, 3
+        # 1. 样例 1 中的一步  W=3 → dp=[0,0,0]。
         dp = [0] * W
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1
         dp[1] = 9 if s[0] == '*' else dp[0] if s[0] != '0' else 0
         for i in range(1, len(s)):
@@ -51,6 +54,7 @@ class SolutionV1(object):
                     dp[(i + 1) % W] = (dp[(i + 1) % W] + dp[(i - 1) % W]) % M
                 elif s[i - 1] == '*':
                     dp[(i + 1) % W] = (dp[(i + 1) % W] + (2 if s[i] <= '6' else 1) * dp[(i - 1) % W]) % M
+        # 2. 需要交出的状态是 dp[len(s) % W]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[len(s) % W]
 
 Solution = SolutionV1
@@ -78,6 +82,7 @@ class SolutionV2:
                 c = 0
 
             # 2 digits
+            # 边界自测  令 i 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i > 1:
                 if s[i - 2] == "*" and s[i - 1] == "*":
                     c = (c + 15 * a) % mod

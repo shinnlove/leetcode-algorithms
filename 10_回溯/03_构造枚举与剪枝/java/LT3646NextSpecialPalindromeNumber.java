@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3646 · 下一个特殊回文数 / Next Special Palindrome Number · Hard
+ * 配套笔记  ../LT_3646_回溯_下一个特殊回文数.md
+ * 手算样例 1（参数列表 → 参考结果）  [2] → 22
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1995
  * https://leetcode.cn/problems/next-special-palindrome-number/
  * 合法数字集合与半边排列、枚举全排列、倒序贪心 + 0-1 背包
@@ -85,6 +88,7 @@ public class LT3646NextSpecialPalindromeNumber {
             public long specialPalindrome(long num) {
                 int targetSize = String.valueOf(num).length();
                 for (int mask = 1; mask < (1 << D); mask++) {
+                    // 1. 样例 1 中，观察本行执行后 sz 的变化（节选）  1 → 2 → 3 → 3。
                     int sz = size[mask];
                     if (sz != targetSize && sz != targetSize + 1) {
                         continue;
@@ -118,6 +122,7 @@ public class LT3646NextSpecialPalindromeNumber {
             private boolean dfs(int i, long res, boolean[] onPath, int[] perm, int odd, long num) {
                 if (i == perm.length) {
                     long v = res;
+                    // 2. 边界自测  令 odd 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (odd > 0) {
                         res = res * 10 + odd;
                     }
@@ -163,6 +168,7 @@ public class LT3646NextSpecialPalindromeNumber {
             private static final int MX = 10;
 
             public long specialPalindrome(long num) {
+                // 1. 样例 1 中，观察本行执行后 numS 的变化（节选）  "2" → "10"。
                 String numS = String.valueOf(num);
                 char[] s = numS.toCharArray();
                 int m = s.length;
@@ -213,6 +219,7 @@ public class LT3646NextSpecialPalindromeNumber {
                                 cnt[d]++;
                                 long res = solve(i, j, d, s, cnt);
                                 if (res != -1) {
+                                    // 2. ans 是滚动维护的历史最小值。新候选 res 不能改进时保留原值。
                                     ans = Math.min(ans, res);
                                 }
                                 cnt[d]--;
@@ -307,7 +314,6 @@ public class LT3646NextSpecialPalindromeNumber {
             private List<Integer> zeroOneKnapsack(List<Integer> a, int target) {
                 int n = a.size();
                 boolean[][] f = new boolean[n + 1][target + 1];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 f[n][0] = true;
 
                 // 倒着 DP，这样后面可以正着（从小到大）选

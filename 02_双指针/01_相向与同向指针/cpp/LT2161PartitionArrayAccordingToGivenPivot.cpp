@@ -1,4 +1,7 @@
 // LeetCode 2161 · 根据给定数字划分数组 / Partition Array According to Given Pivot · Medium
+// 配套笔记  ../LT_2161_双指针_根据给定数字划分数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[9,12,5,10,14,3,10],10] → [9,5,3,10,10,12,14]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #645
 // https://leetcode.cn/problems/partition-array-according-to-given-pivot/
 // 模拟
@@ -16,6 +19,7 @@ public:
     vector<int> pivotArray(vector<int>& nums, int pivot) {
         vector<int> ans;
         for (int& x : nums) {
+            // 边界自测  令 x 恰好等于 pivot，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x < pivot) {
                 ans.push_back(x);
             }

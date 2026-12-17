@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2141 · 同时运行 N 台电脑的最长时间 / Maximum Running Time of N Computers · Hard
+ * 配套笔记  ../LT_2141_二分查找_同时运行_N_台电脑的最长时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[3,3,3]] → 4
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1053
  * https://leetcode.cn/problems/maximum-running-time-of-n-computers/
  * 二分查找、排序
@@ -40,9 +43,11 @@ public class LT2141MaximumRunningTimeOfNComputers {
                 // 若能同时运行 t 分钟，则也能运行更短时间，具有单调性。 t 的上界为电量总和，枚举 t 不可行。 一块电池对时长 t 的有效贡献至多为 t（同一时刻只能供一台），因此当且仅当 \sum_i \min(b_i,t)\ge n\cdot t 时可行。在 [0,\sum b_i] 上二分 t。 每次用线性扫描验证中间值，取最大可行 t。
                 long l = 0, r = 0;
                 for (int x : batteries) {
+                    // 1. 样例 1 中，观察本行执行后 r 的变化（节选）  3 → 6 → 9。
                     r += x;
                 }
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (l + r + 1) >> 1;
                     long s = 0;
                     for (int x : batteries) {
@@ -61,7 +66,6 @@ public class LT2141MaximumRunningTimeOfNComputers {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2141.%20Maximum%20Running%20Time%20of%20N%20Computers
      */
@@ -70,7 +74,7 @@ public class LT2141MaximumRunningTimeOfNComputers {
           public long maxRunTime(int n, int[] batteries) {
             long sum = Arrays.stream(batteries).asLongStream().sum();
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 batteries 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(batteries);
 
             // The maximum battery is greater than the average, so it can last forever.
@@ -91,7 +95,6 @@ public class LT2141MaximumRunningTimeOfNComputers {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2101_2200/s2141_maximum_running_time_of_n_computers/Solution.java
      */
@@ -110,10 +113,12 @@ public class LT2141MaximumRunningTimeOfNComputers {
                 long sum = 0;
                 long ans = 0;
                 for (long ele : batteries) {
+                    // 1. 本轮对 sum 的贡献是 ele。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += ele;
                 }
                 long endTime = sum;
                 while (startTime <= endTime) {
+                    // 2. 样例 1 中，观察本行执行后 avgTime 的变化（节选）  4 → 7 → 5。
                     long avgTime = (startTime + endTime) / 2;
                     if (isPossibeToRun(n, batteries, avgTime)) {
                         ans = avgTime;

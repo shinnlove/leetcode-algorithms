@@ -1,4 +1,7 @@
 # LeetCode 2948 · 交换得到字典序最小的数组 / Make Lexicographically Smallest Array by Swapping Elements · Medium
+# 配套笔记  ../LT_2948_图与网格搜索_交换得到字典序最小的数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,3,9,8],2] → [1,3,5,8,9]
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #853
 # https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/
 # 排序
@@ -23,10 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def lexicographicallySmallestArray(self, nums: list[int], limit: int) -> list[int]:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  nums=[1,5,3,9,8], n=5 → arr=[(1,0),(3,2),(5,1),(8,4),(9,3)]。
         arr = sorted(zip(nums, range(n)))
         ans = [0] * n
         i = 0
+        # 2. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             j = i + 1
             while j < n and arr[j][0] - arr[j - 1][0] <= limit:
@@ -48,7 +52,6 @@ Solution = SolutionV1
 class SolutionV2:
     def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pos = sorted(range(n), key=lambda i: nums[i])
         # 排序后，nums[pos[i]] 是递增的
 
@@ -63,6 +66,5 @@ class SolutionV2:
 
         ans = [0] * n
         for i, gid in enumerate(belong):
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             ans[i] = groups[gid].popleft()
         return ans

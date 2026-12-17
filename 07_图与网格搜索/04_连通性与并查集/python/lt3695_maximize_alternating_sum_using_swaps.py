@@ -1,4 +1,7 @@
 # LeetCode 3695 · 交换元素后的最大交替和 / Maximize Alternating Sum Using Swaps · Hard
+# 配套笔记  ../LT_3695_图与网格搜索_交换元素后的最大交替和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[0,2],[1,2]]] → 4
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1994
 # https://leetcode.cn/problems/maximize-alternating-sum-using-swaps/
 # 连通分量内分配正负位置
@@ -37,6 +40,7 @@ class SolutionV1(object):
         def nth_element(nums, n, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 1. 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1
@@ -76,6 +80,7 @@ class SolutionV1(object):
     
         adj = [[] for _ in range(len(nums))]
         for i, j in swaps:
+            # 2. 样例 1 中的一步  j=2, adj[0]=[], i=0 → adj[0]=[2]。
             adj[i].append(j)
             adj[j].append(i)
         lookup = [False]*len(adj)

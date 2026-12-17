@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1522 · N 叉树的直径 / Diameter of N-Ary Tree · Medium
+ * 配套笔记  ../LT_1522_二叉树与多叉树_N_叉树的直径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → 3
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1941
  * https://leetcode.cn/problems/diameter-of-n-ary-tree/
  * DFS（后序求直径）、建图 + 两次 DFS、显式栈（后序求直径）
@@ -59,6 +62,7 @@ public class LT1522DiameterOfNAryTree {
             }
 
             private int dfs(Node root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -67,11 +71,13 @@ public class LT1522DiameterOfNAryTree {
                     int t = dfs(child);
                     if (t > m1) {
                         m2 = m1;
+                        // 2. 样例 1 中，观察本行执行后 m1 的变化（节选）  1 → 2。
                         m1 = t;
                     } else if (t > m2) {
                         m2 = t;
                     }
                 }
+                // 3. ans 是滚动维护的历史最大值。新候选 m1 + m2 不能改进时保留原值。
                 ans = Math.max(ans, m1 + m2);
                 return 1 + m1;
             }
@@ -132,6 +138,7 @@ public class LT1522DiameterOfNAryTree {
                 }
                 vis.add(u);
                 if (t > ans) {
+                    // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3。
                     ans = t;
                     next = u;
                 }
@@ -143,10 +150,12 @@ public class LT1522DiameterOfNAryTree {
             }
 
             private void build(Node root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 for (Node child : root.children) {
+                    // 3. 只有第一次遇到键 root 才创建并写入 g，后续操作都复用同一份值。
                     g.computeIfAbsent(root, k -> new HashSet<>()).add(child);
                     g.computeIfAbsent(child, k -> new HashSet<>()).add(root);
                     build(child);
@@ -187,6 +196,7 @@ public class LT1522DiameterOfNAryTree {
 
         public static class Solution {
             public int diameter(Node root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -198,6 +208,7 @@ public class LT1522DiameterOfNAryTree {
                 states.push(0);
                 while (!nodes.isEmpty()) {
                     Node node = nodes.pop();
+                    // 2. 样例 1 中，观察本行执行后 state 的变化（节选）  0 → 0 → 0 → 1。
                     int state = states.pop();
                     if (state == 0) {
                         nodes.push(node);
@@ -213,6 +224,7 @@ public class LT1522DiameterOfNAryTree {
                     } else {
                         int m1 = 0, m2 = 0;
                         for (Node child : node.children) {
+                            // 3. 查 height 时，键 child 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                             int t = height.getOrDefault(child, 0);
                             if (t > m1) {
                                 m2 = m1;
@@ -221,6 +233,7 @@ public class LT1522DiameterOfNAryTree {
                                 m2 = t;
                             }
                         }
+                        // 4. ans 是滚动维护的历史最大值。新候选 m1 + m2 不能改进时保留原值。
                         ans = Math.max(ans, m1 + m2);
                         height.put(node, m1 + 1);
                     }

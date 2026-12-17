@@ -1,4 +1,8 @@
 // LeetCode 872 · 叶子相似的树 / Leaf-Similar Trees · Easy
+// 配套笔记  ../LT_0872_二叉树与多叉树_叶子相似的树.md
+// 比较叶子序列而非整棵树。
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,9,8,null,null,7,4],[3,5,1,6,7,4,2,null,null,null,null,null,null,9,8]] → true
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #329
 // https://leetcode.cn/problems/leaf-similar-trees/
 // DFS
@@ -37,9 +41,11 @@ public:
             return;
         }
         if (root->left) {
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left, nums);
         }
         if (root->right) {
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right, nums);
         }
     }

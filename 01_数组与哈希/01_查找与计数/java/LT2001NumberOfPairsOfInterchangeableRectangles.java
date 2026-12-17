@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2001 · 可互换矩形的组数 / Number of Pairs of Interchangeable Rectangles · Medium
+ * 配套笔记  ../LT_2001_数组与哈希_可互换矩形的组数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[4,8],[3,6],[10,20],[15,30]]] → 6
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1778
  * https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/
  * 数学 + 哈希表、哈希表 (两次扫描)、哈希表 (单次扫描)
@@ -44,11 +47,13 @@ public class LT2001NumberOfPairsOfInterchangeableRectangles {
                 long ans = 0;
                 Map<Long, Integer> cnt = new HashMap<>();
                 for (var e : rectangles) {
+                    // 1. 样例 1 中，观察本行执行后 w 的变化（节选）  4 → 3 → 10 → 15。
                     int w = e[0], h = e[1];
                     int g = gcd(w, h);
                     w /= g;
                     h /= g;
                     long x = (long) w * 100001 + h;
+                    // 2. 查 cnt 时，键 x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans += cnt.getOrDefault(x, 0);
                     cnt.merge(x, 1, Integer::sum);
                 }
@@ -73,6 +78,7 @@ public class LT2001NumberOfPairsOfInterchangeableRectangles {
                 HashMap<Double, Integer> count = new HashMap<>();
                 for (int[] rect : rectangles) {
                     double ratio = (double) rect[0] / rect[1];
+                    // 查 count 时，键 ratio 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(ratio, count.getOrDefault(ratio, 0) + 1);
                 }
 
@@ -100,6 +106,7 @@ public class LT2001NumberOfPairsOfInterchangeableRectangles {
                 long res = 0;
                 for (int[] rect : rectangles) {
                     double ratio = (double) rect[0] / rect[1];
+                    // 查 count 时，键 ratio 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     res += count.getOrDefault(ratio, 0);
                     count.put(ratio, count.getOrDefault(ratio, 0) + 1);
                 }

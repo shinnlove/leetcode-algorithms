@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 763 · 划分字母区间 / Partition Labels · Medium
+ * 配套笔记  ../LT_0763_贪心_划分字母区间.md
+ * 每个字符的最后位置决定当前分段最远边界。
+ * 手算样例 1（参数列表 → 参考结果）  ["ababcbacadefegdehijhklij"] → [9,7,8]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #207
  * https://leetcode.cn/problems/partition-labels/
  * 贪心
@@ -45,8 +49,10 @@ public class LT0763PartitionLabels {
                 List<Integer> ans = new ArrayList<>();
                 int mx = 0, j = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 last[s.charAt(i) - 'a'] 不能改进时保留原值。
                     mx = Math.max(mx, last[s.charAt(i) - 'a']);
                     if (mx == i) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [9] → [9,7] → [9,7,8]。
                         ans.add(i - j + 1);
                         j = i + 1;
                     }
@@ -59,7 +65,6 @@ public class LT0763PartitionLabels {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表。与首解相比，省去字符编码表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_763.java
      */
@@ -76,6 +81,7 @@ public class LT0763PartitionLabels {
             List<Integer> ans = new ArrayList<>();
             Map<Character, Integer> lastIndexMap = new HashMap<>();
             for (int i = 0; i < s.length(); i++) {
+                // 1. 样例 1 中，观察本行执行后 lastIndexMap 的变化（节选）  {a:0} → {a:0,b:1} → {a:2,b:1} → {a:2,b:3}。
                 lastIndexMap.put(s.charAt(i), i);
             }
             for (int i = 0; i < s.length(); i++) {
@@ -86,6 +92,7 @@ public class LT0763PartitionLabels {
                     boundary = Math.max(lastIndex, boundary);
                     i++;
                 } while (i < boundary);
+                // 2. 边界自测  令 i 恰好等于 boundary，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i > boundary) {
                     i--;
                 }

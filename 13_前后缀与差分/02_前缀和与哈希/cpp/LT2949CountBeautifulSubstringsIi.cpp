@@ -1,4 +1,7 @@
 // LeetCode 2949 · 统计美丽子字符串 II / Count Beautiful Substrings II · Hard
+// 配套笔记  ../LT_2949_前后缀与差分_统计美丽子字符串_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["baeyh",2] → 2
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1967
 // https://leetcode.cn/problems/count-beautiful-substrings-ii/
 // 哈希计数
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(／s／ + k)，空间 O(／s／ + k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2949.%20Count%20Beautiful%20Substrings%20II
 namespace method1 {
@@ -30,6 +32,7 @@ class Solution {
         --vowelsMinusConsonants;
       }
       const pair<int, int> prefix{vowels, vowelsMinusConsonants};
+      // 本轮对 ans 的贡献是 prefixCount[prefix]++。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += prefixCount[prefix]++;
     }
 
@@ -58,7 +61,6 @@ class Solution {
 }
 
 // 解法 2 · 数论, 前缀和, 频数表
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + sqrt(k))，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-beautiful-substrings-ii.cpp
 namespace method2 {

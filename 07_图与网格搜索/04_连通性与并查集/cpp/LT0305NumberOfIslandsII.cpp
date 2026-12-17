@@ -1,4 +1,7 @@
 // LeetCode 305 · 岛屿数量 II / Number of Islands II · Hard
+// 配套笔记  ../LT_0305_图与网格搜索_岛屿数量_II.md
+// 手算样例 1（参数列表 → 参考结果）  [3,3,[[0,0],[0,1],[1,2],[2,1]]] → [1,1,2,3]
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #730
 // https://leetcode.cn/problems/number-of-islands-ii/
 // 并查集
@@ -19,7 +22,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -37,6 +39,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -52,6 +55,7 @@ public:
         int grid[m][n];
         memset(grid, 0, sizeof(grid));
         UnionFind uf(m * n);
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         int cnt = 0;
         vector<int> ans;
@@ -77,7 +81,6 @@ public:
 }
 
 // 解法 2 · 哈希计数与位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(klog*k) ~= O(k), k is the length of the positions，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-islands-ii.cpp
 namespace method2 {
@@ -90,6 +93,7 @@ public:
     vector<int> numIslands2(int m, int n, vector<pair<int, int>>& positions) {
         vector<int> numbers;
         int number = 0;
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const vector<pair<int, int>> directions{{0, -1}, {0, 1},
                                                 {-1, 0}, {1, 0}};
         unordered_map<int, int> set;

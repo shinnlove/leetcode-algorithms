@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3369 · 设计数组统计跟踪器 / Design an Array Statistics Tracker  · Hard
+ * 配套笔记  ../LT_3369_数据结构设计_设计数组统计跟踪器.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1859
  * https://leetcode.cn/problems/design-an-array-statistics-tracker/
  * 队列 + 哈希表 + 有序集合
@@ -35,6 +37,7 @@ public class LT3369DesignAnArrayStatisticsTracker {
 
             public void addNum(int num) {
                 if (small.isEmpty() || num <= small.peek()) {
+                    // 1. 样例 1 中，观察本行执行后 small 的变化（节选）  [4] → [4,4] → [4,2] → [4,2,3]。
                     small.offer(num);
                     ++smallSize;
                 } else {
@@ -49,6 +52,7 @@ public class LT3369DesignAnArrayStatisticsTracker {
             }
 
             public void removeNum(int num) {
+                // 2. delayed 用 num 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 delayed.merge(num, 1, Integer::sum);
                 if (num <= small.peek()) {
                     --smallSize;
@@ -69,14 +73,12 @@ public class LT3369DesignAnArrayStatisticsTracker {
                     if (delayed.merge(pq.peek(), -1, Integer::sum) == 0) {
                         delayed.remove(pq.peek());
                     }
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     pq.poll();
                 }
             }
 
             private void rebalance() {
                 if (smallSize > largeSize + 1) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     large.offer(small.poll());
                     --smallSize;
                     ++largeSize;
@@ -104,6 +106,7 @@ public class LT3369DesignAnArrayStatisticsTracker {
             public void addNumber(int number) {
                 q.offerLast(number);
                 s += number;
+                // 3. 查 cnt 时，键 number 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 ts.remove(new int[] {number, cnt.getOrDefault(number, 0)});
                 cnt.merge(number, 1, Integer::sum);
                 medianFinder.addNum(number);

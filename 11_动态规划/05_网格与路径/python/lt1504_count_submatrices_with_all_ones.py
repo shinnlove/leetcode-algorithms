@@ -1,4 +1,7 @@
 # LeetCode 1504 · 统计全 1 子矩形 / Count Submatrices With All Ones · Medium
+# 配套笔记  ../LT_1504_动态规划_统计全_1_子矩形.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[1,1,0],[1,1,0]]] → 13
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #758
 # https://leetcode.cn/problems/count-submatrices-with-all-ones/
 # 枚举 + 前缀和、单调栈
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numSubmat(self, mat: list[list[int]]) -> int:
         m, n = len(mat), len(mat[0])
+        # 1. 样例 1 中的一步  n=3, m=3 → g=[[0,0,0],[0,0,0],[0,0,0]]。
         g = [[0] * n for _ in range(m)]
         for i in range(m):
             for j in range(n):
@@ -33,6 +37,7 @@ class SolutionV1:
             for j in range(n):
                 col = inf
                 for k in range(i, -1, -1):
+                    # 2. col 是滚动维护的历史最小值。新候选 g[k][j] 不能改进时保留原值。
                     col = min(col, g[k][j])
                     ans += col
         return ans
@@ -59,6 +64,7 @@ class SolutionV2:
                 cnt = cur * (i + 1)
                 if stk:
                     cnt = stk[-1][2] + cur * (i - stk[-1][1])
+                # 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt
                 stk.append((cur, i, cnt))
         return ans
@@ -68,7 +74,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 单调栈, 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
+# 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(m * n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-submatrices-with-all-ones.cpp
 
@@ -83,7 +89,6 @@ class SolutionV3(object):
             for i in range(len(heights)):
                 while stk and heights[stk[-1]] >= heights[i]:
                     stk.pop()
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = dp[stk[-1]] + heights[i]*(i-stk[-1]) if stk else heights[i]*(i-(-1))
                 stk.append(i)
             return sum(dp)

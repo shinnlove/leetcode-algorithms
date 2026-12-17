@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2661 · 找出叠涂元素 / First Completely Painted Row or Column · Medium
+ * 配套笔记  ../LT_2661_数组与哈希_找出叠涂元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2],[[1,4],[2,3]]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1378
  * https://leetcode.cn/problems/first-completely-painted-row-or-column/
  * 哈希表 + 数组计数
@@ -44,6 +47,7 @@ public class LT2661FirstCompletelyPaintedRowOrColumn {
                 for (int k = 0;; ++k) {
                     var x = idx.get(arr[k]);
                     int i = x[0], j = x[1];
+                    // row 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++row[i];
                     ++col[j];
                     if (row[i] == n || col[j] == m) {

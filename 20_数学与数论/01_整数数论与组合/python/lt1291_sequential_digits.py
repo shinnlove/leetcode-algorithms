@@ -1,4 +1,8 @@
 # LeetCode 1291 · 顺次数 / Sequential Digits · Medium
+# 配套笔记  ../LT_1291_数学与数论_顺次数.md
+# 从起始数字逐位递增构造，范围内筛选。
+# 手算样例 1（参数列表 → 参考结果）  [100,300] → [123,234]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #470
 # https://leetcode.cn/problems/sequential-digits/
 # 枚举、模拟、广度优先搜索
@@ -26,11 +30,12 @@ class SolutionV1:
         ans = []
         for i in range(1, 9):
             x = i
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, 10):
                 x = x * 10 + j
                 if low <= x <= high:
+                    # 2. 样例 1 中的一步  x=123, ans=[] → ans=[123]。
                     ans.append(x)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(ans)
 
 # 解法 2 · 模拟
@@ -66,8 +71,8 @@ class SolutionV3:
         queue = deque(range(1, 10))
 
         while queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             n = queue.popleft()
+            # 边界自测  令 n 恰好等于 high，不会进入这一分支。若改变比较符号，最小反例是什么？
             if n > high:
                 continue
             if low <= n <= high:

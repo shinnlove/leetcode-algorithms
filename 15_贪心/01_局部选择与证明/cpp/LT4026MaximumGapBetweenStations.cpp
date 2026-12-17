@@ -1,4 +1,7 @@
 // LeetCode 4026 · 工位的最大间隔 / Maximum Gap Between Stations · Medium
+// 配套笔记  ../LT_4026_贪心_工位的最大间隔.md
+// 手算样例 1（参数列表 → 参考结果）  ["aa","aaaa"] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1493
 // https://leetcode.cn/problems/maximum-gap-between-stations/
 // 贪心
@@ -37,6 +40,7 @@ public:
                 pre++;
             }
 
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, suf[i + 1] - pre);
             pre++;
         }

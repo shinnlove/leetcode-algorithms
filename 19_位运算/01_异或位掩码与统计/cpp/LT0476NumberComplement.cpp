@@ -1,4 +1,7 @@
 // LeetCode 476 · 数字的补数 / Number Complement · Easy
+// 配套笔记  ../LT_0476_位运算_数字的补数.md
+// 手算样例 1（参数列表 → 参考结果）  [5] → 2
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1530
 // https://leetcode.cn/problems/number-complement/
 // 位运算
@@ -31,6 +34,7 @@ class Solution {
 public:
     int findComplement(int num) {
         unsigned int i = 1;
+        // 边界自测  令 i 恰好等于 num，仍会进入循环体。若改变比较符号，最小反例是什么？
         while (i <= num) {
             i <<= 1;
         }

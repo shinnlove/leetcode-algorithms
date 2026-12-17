@@ -1,4 +1,7 @@
 # LeetCode 2281 · 巫师的总力量和 / Sum of Total Strength of Wizards · Hard
+# 配套笔记  ../LT_2281_栈与队列_巫师的总力量和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,1,2]] → 44
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1455
 # https://leetcode.cn/problems/sum-of-total-strength-of-wizards/
 # 单调栈 + 前缀和
@@ -23,10 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def totalStrength(self, strength: list[int]) -> int:
         n = len(strength)
+        # 1. 样例 1 中的一步  n=4 → left=[-1,-1,-1,-1]。
         left = [-1] * n
         right = [n] * n
         stk = []
         for i, v in enumerate(strength):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and strength[stk[-1]] >= v:
                 stk.pop()
             if stk:

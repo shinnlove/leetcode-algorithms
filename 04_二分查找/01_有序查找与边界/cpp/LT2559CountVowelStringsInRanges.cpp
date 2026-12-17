@@ -1,4 +1,7 @@
 // LeetCode 2559 · 统计范围内的元音字符串数 / Count Vowel Strings in Ranges · Medium
+// 配套笔记  ../LT_2559_二分查找_统计范围内的元音字符串数.md
+// 手算样例 1（参数列表 → 参考结果）  [["aba","bcb","ece","aa","e"],[[0,2],[1,4],[1,1]]] → [2,3,0]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1208
 // https://leetcode.cn/problems/count-vowel-strings-in-ranges/
 // 预处理 + 二分查找、前缀和、前缀和 + Bitmask

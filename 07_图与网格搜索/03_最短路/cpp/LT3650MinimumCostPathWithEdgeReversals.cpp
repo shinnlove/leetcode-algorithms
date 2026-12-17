@@ -1,4 +1,7 @@
 // LeetCode 3650 · 边反转的最小路径总成本 / Minimum Cost Path with Edge Reversals · Medium
+// 配套笔记  ../LT_3650_图与网格搜索_边反转的最小路径总成本.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,3],[3,1,1],[2,3,4],[0,2,2]]] → 5
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #661
 // https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/
 // Dijkstra 算法
@@ -26,11 +29,11 @@ public:
         vector<int> dist(n, inf);
         dist[0] = 0;
 
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> pq;
         pq.push({0, 0});
 
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [d, u] = pq.top();
             pq.pop();
             if (d > dist[u]) {

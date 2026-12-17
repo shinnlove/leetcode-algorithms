@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2996 · 大于等于顺序前缀和的最小缺失整数 / Smallest Missing Integer Greater Than Sequential Prefix Sum · Easy
+ * 配套笔记  ../LT_2996_数组与哈希_大于等于顺序前缀和的最小缺失整数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,5]] → 6
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #946
  * https://leetcode.cn/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/
  * 模拟
@@ -35,6 +38,7 @@ public class LT2996SmallestMissingIntegerGreaterThanSequentialPrefixSum {
             public int missingInteger(int[] nums) {
                 int s = nums[0];
                 for (int j = 1; j < nums.length && nums[j] == nums[j - 1] + 1; ++j) {
+                    // 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[j];
                 }
                 final int m = 51;
@@ -62,11 +66,13 @@ public class LT2996SmallestMissingIntegerGreaterThanSequentialPrefixSum {
             public int missingInteger(int[] nums) {
                 int sum = nums[0];
                 for (int i = 1; i < nums.length && nums[i] == nums[i - 1] + 1; i++) {
+                    // 1. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += nums[i];
                 }
 
                 Set<Integer> set = new HashSet<>();
                 for (int num : nums) {
+                    // 2. 样例 1 中，观察本行执行后 set 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3]。
                     set.add(num);
                 }
                 while (set.contains(sum)) { // 至多循环 n 次，例如 1324567
@@ -79,7 +85,6 @@ public class LT2996SmallestMissingIntegerGreaterThanSequentialPrefixSum {
 
     /**
      * 解法 3 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2996_smallest_missing_integer_greater_than_sequential_prefix_sum/Solution.java
      */
@@ -90,12 +95,13 @@ public class LT2996SmallestMissingIntegerGreaterThanSequentialPrefixSum {
                 int sum = nums[0];
                 for (int i = 1; i < n; i++) {
                     if (nums[i] == nums[i - 1] + 1) {
+                        // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  3 → 6。
                         sum = sum + nums[i];
                     } else {
                         break;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int no : nums) {
                     if (no == sum) {

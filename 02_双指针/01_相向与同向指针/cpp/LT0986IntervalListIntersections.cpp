@@ -1,4 +1,8 @@
 // LeetCode 986 · 区间列表的交集 / Interval List Intersections · Medium
+// 配套笔记  ../LT_0986_双指针_区间列表的交集.md
+// 两个有序不相交列表，用双指针求交集。
+// 手算样例 2（参数列表 → 参考结果）  [[[1,3],[5,9]],[]] → []
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #370
 // https://leetcode.cn/problems/interval-list-intersections/
 // 双指针、Line Sweep、枚举所有候选
@@ -41,10 +45,12 @@ public:
     vector<vector<int>> intervalIntersection(vector<vector<int>>& firstList, vector<vector<int>>& secondList) {
         map<int, int> mp;
         for (auto& f : firstList) {
+            // 1. mp 以 f[0] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             mp[f[0]] += 1;
             mp[f[1] + 1] -= 1;
         }
         for (auto& s : secondList) {
+            // 2. mp 以 s[0] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             mp[s[0]] += 1;
             mp[s[1] + 1] -= 1;
         }

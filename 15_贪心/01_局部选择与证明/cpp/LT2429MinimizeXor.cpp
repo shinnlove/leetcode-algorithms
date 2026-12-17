@@ -1,4 +1,7 @@
 // LeetCode 2429 · 最小异或 / Minimize XOR · Medium
+// 配套笔记  ../LT_2429_贪心_最小异或.md
+// 手算样例 1（参数列表 → 参考结果）  [3,5] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1558
 // https://leetcode.cn/problems/minimize-xor/
 // 贪心 + 位运算
@@ -43,6 +46,7 @@ public:
     int minimizeXor(int num1, int num2) {
         int c1 = popcount((unsigned) num1);
         int c2 = popcount((unsigned) num2);
+        // 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
         for (; c2 < c1; c2++) num1 &= num1 - 1; // 最低的 1 变成 0
         for (; c2 > c1; c2--) num1 |= num1 + 1; // 最低的 0 变成 1
         return num1;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 86 · 分隔链表 / Partition List · Medium
+ * 配套笔记  ../LT_0086_链表_分隔链表.md
+ * 按值分成两条稳定链后连接。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2,5,2],3] → [1,2,2,4,3,5]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #177
  * https://leetcode.cn/problems/partition-list/
  * 模拟、双指针、枚举所有候选
@@ -35,13 +39,16 @@ public class LT0086PartitionList {
                 ListNode tl = l, tr = r;
                 for (; head != null; head = head.next) {
                     if (head.val < x) {
+                        // 1. 把 tl 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         tl.next = head;
                         tl = tl.next;
                     } else {
+                        // 2. 把 tr 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         tr.next = head;
                         tr = tr.next;
                     }
                 }
+                // 3. 把 tr 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 tr.next = null;
                 tl.next = r.next;
                 return l.next;
@@ -73,16 +80,20 @@ public class LT0086PartitionList {
 
                 while (head != null) {
                     if (head.val < x) {
+                        // 1. 把 ltail 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         ltail.next = head;
                         ltail = ltail.next;
                     } else {
+                        // 2. 把 rtail 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         rtail.next = head;
                         rtail = rtail.next;
                     }
+                    // 3. 样例 1 中，观察本行执行后 head 的变化（节选）  链节点(4) → 链节点(3) → 链节点(2) → 链节点(5)。
                     head = head.next;
                 }
 
                 ltail.next = right.next;
+                // 4. 把 rtail 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 rtail.next = null;
                 return left.next;
             }
@@ -108,6 +119,7 @@ public class LT0086PartitionList {
          */
         public static class Solution {
             public ListNode partition(ListNode head, int x) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null) {
                     return null;
                 }
@@ -118,6 +130,7 @@ public class LT0086PartitionList {
 
                 while (cur != null) {
                     if (cur.val < x) {
+                        // 2. 样例 1 中，观察本行执行后 less 的变化（节选）  [1] → [1,2] → [1,2,2]。
                         less.add(cur.val);
                     } else {
                         greater.add(cur.val);

@@ -1,4 +1,7 @@
 # LeetCode 1089 · 复写零 / Duplicate Zeros · Easy
+# 配套笔记  ../LT_1089_双指针_复写零.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,2,3,0,4,5,0]] → [1,0,0,2,3,0,0,4]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1186
 # https://leetcode.cn/problems/duplicate-zeros/
 # 双指针、逐项迭代
@@ -28,8 +31,10 @@ class SolutionV1:
         """
         n = len(arr)
         i, k = -1, 0
+        # 1. 边界自测  令 k 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while k < n:
             i += 1
+            # 2. 样例 1 中的一步  k=0, arr[0]=1, i=0 → k=1。
             k += 1 if arr[i] else 2
         j = n - 1
         if k == n + 1:
@@ -53,6 +58,7 @@ class SolutionV2:
     i = len(arr) - 1
     j = len(arr) + zeros - 1
 
+    # 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while i < j:
       if j < len(arr):
         arr[j] = arr[i]

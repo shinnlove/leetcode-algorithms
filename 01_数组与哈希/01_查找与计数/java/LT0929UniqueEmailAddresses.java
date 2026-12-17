@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 929 · 独特的电子邮件地址 / Unique Email Addresses · Easy
+ * 配套笔记  ../LT_0929_数组与哈希_独特的电子邮件地址.md
+ * 手算样例 2（参数列表 → 参考结果）  [["a@leetcode.com","b@leetcode.com","c@leetcode.com"]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1244
  * https://leetcode.cn/problems/unique-email-addresses/
  * 哈希表
@@ -39,6 +42,7 @@ public class LT0929UniqueEmailAddresses {
                 Set<String> s = new HashSet<>();
                 for (String email : emails) {
                     String[] parts = email.split("@");
+                    // 样例 1 中，观察本行执行后 local 的变化（节选）  "test.email+alex" → "test.e.mail+bob.cathy" → "testemail+david"。
                     String local = parts[0];
                     String domain = parts[1];
                     StringBuilder t = new StringBuilder();

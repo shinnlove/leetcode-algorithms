@@ -1,4 +1,7 @@
 // LeetCode 1007 · 行相等的最少多米诺旋转 / Minimum Domino Rotations For Equal Row · Medium
+// 配套笔记  ../LT_1007_贪心_行相等的最少多米诺旋转.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,2,4,2,2],[5,2,6,2,3,2]] → 2
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #806
 // https://leetcode.cn/problems/minimum-domino-rotations-for-equal-row/
 // 贪心
@@ -33,7 +36,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 代码使用哈希集合。 完整实现位于本题的 C++ 文件。返回处 `return min(A.size() - count(A.cbegin(), A.cend(), x),` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-domino-rotations-for-equal-row.cpp
 namespace method2 {

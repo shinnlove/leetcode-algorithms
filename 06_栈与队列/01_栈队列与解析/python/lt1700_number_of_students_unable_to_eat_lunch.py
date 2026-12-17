@@ -1,4 +1,7 @@
 # LeetCode 1700 · 无法吃午餐的学生数量 / Number of Students Unable to Eat Lunch · Easy
+# 配套笔记  ../LT_1700_栈与队列_无法吃午餐的学生数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,0,0],[0,1,0,1]] → 0
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #589
 # https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/
 # 计数、Queue、Iteration
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1700.Number%20of%20Students%20Unable%20to%20Eat%20Lunch/README.md
 class SolutionV1:
     def countStudents(self, students: list[int], sandwiches: list[int]) -> int:
+        # 样例 1 中的一步  students=[1,1,0,0] → cnt={1:2,0:2}。
         cnt = Counter(students)
         for v in sandwiches:
             if cnt[v] == 0:
@@ -43,7 +47,6 @@ class SolutionV2:
         for sandwich in sandwiches:
             cnt = 0
             while cnt < n and q[0] != sandwich:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 cur = q.popleft()
                 q.append(cur)
                 cnt += 1

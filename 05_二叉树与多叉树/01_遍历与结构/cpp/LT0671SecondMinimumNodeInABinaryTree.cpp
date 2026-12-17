@@ -1,4 +1,7 @@
 // LeetCode 671 · 二叉树中第二小的节点 / Second Minimum Node In a Binary Tree · Easy
+// 配套笔记  ../LT_0671_二叉树与多叉树_二叉树中第二小的节点.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,5,null,null,5,7]] → 5
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1277
 // https://leetcode.cn/problems/second-minimum-node-in-a-binary-tree/
 // DFS
@@ -33,6 +36,7 @@ public:
 
     void dfs(TreeNode* root, int val) {
         if (!root) return;
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, val);
         dfs(root->right, val);
         if (root->val > val) ans = ans == -1 ? root->val : min(ans, root->val);
@@ -41,7 +45,6 @@ public:
 }
 
 // 解法 2 · 堆、哈希集合
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/second-minimum-node-in-a-binary-tree.cpp
 namespace method2 {

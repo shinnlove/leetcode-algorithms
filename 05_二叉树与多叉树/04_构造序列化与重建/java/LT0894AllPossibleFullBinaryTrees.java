@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 894 · 所有可能的真二叉树 / All Possible Full Binary Trees · Medium
+ * 配套笔记  ../LT_0894_二叉树与多叉树_所有可能的真二叉树.md
+ * 手算样例 2（参数列表 → 参考结果）  [3] → [[0,0,0]]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #893
  * https://leetcode.cn/problems/all-possible-full-binary-trees/
  * 记忆化搜索、递归、递归 (优化)
@@ -22,6 +25,7 @@ import java.util.stream.*;
 public class LT0894AllPossibleFullBinaryTrees {
     /**
      * 解法 1 · 记忆化搜索
+     * 以 dfs(n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 满二叉树每个结点有 $0$ 或 $2$ 个孩子，结点数 $n≤ 20$。偶数个结点无法构成，奇数时可枚举左子结点个数。 记忆化 $dfs(n)$：根占一个，剩余 $n-1$ 分给左右。对每对左右子树的笛卡尔积挂到新根上。 $n=1$ 只有单结点。 如果 $n=1$，直接返回单个节点的列表。 如果 $n \gt 1$，我们可以枚举左子树的节点数量 $i$，那么右子树的节点数量为 $n-1-i$。对于每种情况，我们递归地构造左子树和右子树的所有可能的真二叉树。然后将左子树和右子树两两组合，得到所有可能的真二叉树。 此过程可以用记忆化搜索，避免重复计算。
      * 时间复杂度 O(\frac{2^n}{√{n}})，空间复杂度 O(\frac{2^n}{√{n}})。其中 n 是节点数量。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0894.All%20Possible%20Full%20Binary%20Trees/README.md
@@ -48,6 +52,7 @@ public class LT0894AllPossibleFullBinaryTrees {
                     int j = n - 1 - i;
                     for (TreeNode left : dfs(i)) {
                         for (TreeNode right : dfs(j)) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  [树节点(0)] → [树节点(0)] → [树节点(0),树节点(0)] → [树节点(0)]。
                             ans.add(new TreeNode(0, left, right));
                         }
                     }
@@ -94,6 +99,7 @@ public class LT0894AllPossibleFullBinaryTrees {
 
                 List<TreeNode> res = new ArrayList<>();
                 for (int l = 0; l < n; l++) {
+                    // 样例 1 中，观察本行执行后 r 的变化（节选）  6 → 5 → 4 → 3。
                     int r = n - 1 - l;
                     List<TreeNode> leftTrees = backtrack(l);
                     List<TreeNode> rightTrees = backtrack(r);
@@ -147,6 +153,7 @@ public class LT0894AllPossibleFullBinaryTrees {
                     for (TreeNode l : leftSubTree) {
                         for (TreeNode r : rightSubTree) {
                             TreeNode root = new TreeNode(0, l, r);
+                            // 样例 1 中，观察本行执行后 res 的变化（节选）  [树节点(0)] → [树节点(0)] → [树节点(0)] → [树节点(0),树节点(0)]。
                             res.add(root);
                         }
                     }

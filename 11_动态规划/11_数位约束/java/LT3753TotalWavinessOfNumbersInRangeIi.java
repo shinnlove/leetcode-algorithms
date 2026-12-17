@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3753 · 范围内总波动值 II / Total Waviness of Numbers in Range II · Hard
+ * 配套笔记  ../LT_3753_动态规划_范围内总波动值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [120,130] → 3
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #1700
  * https://leetcode.cn/problems/total-waviness-of-numbers-in-range-ii/
  * 数位 DP
@@ -25,6 +28,7 @@ public class LT3753TotalWavinessOfNumbersInRangeIi {
 
     /**
      * 解法 1 · 数位 DP
+     * 以 dfs(0, 10, 10, 0, true) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 上界到 $10^{15}$，不能再逐个数模拟。区间和化为 $calc(num2)-calc(num1-1)$。从高位填数时，峰谷只取决于已经写下的前两位，状态记录位置、前两位、是否已开始、是否贴上界，同时累加个数与波动值。
      * 时间复杂度 O(log x)，空间复杂度 O(log x)。其中 x 为上界。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3753.Total%20Waviness%20of%20Numbers%20in%20Range%20II/README.md
@@ -43,6 +47,7 @@ public class LT3753TotalWavinessOfNumbersInRangeIi {
                 if (x < 0) {
                     return 0;
                 }
+                // 样例 1 中，观察本行执行后 cs 的变化（节选）  [1,3,0] → [1,1,9]。
                 cs = Long.toString(x).toCharArray();
                 int n = cs.length;
                 cnt = new long[n][11][11][2];
@@ -104,7 +109,7 @@ public class LT3753TotalWavinessOfNumbersInRangeIi {
 
     /**
      * 解法 2 · 滚动状态、记忆化、递归
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(0, 1, 0, 10, 10) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3701_3800/s3753_total_waviness_of_numbers_in_range_ii/Solution.java
      */
@@ -132,6 +137,7 @@ public class LT3753TotalWavinessOfNumbersInRangeIi {
                 if (x <= 0) {
                     return 0;
                 }
+                // 样例 1 中，观察本行执行后 digits 的变化（节选）  [1,3,0] → [1,1,9]。
                 digits = Long.toString(x).toCharArray();
                 int n = digits.length;
                 memo = new Pair[n][2][2][11][11];

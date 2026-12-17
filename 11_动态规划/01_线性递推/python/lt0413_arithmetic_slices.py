@@ -1,4 +1,7 @@
 # LeetCode 413 · 等差数列划分 / Arithmetic Slices · Medium
+# 配套笔记  ../LT_0413_动态规划_等差数列划分.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 3
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #537
 # https://leetcode.cn/problems/arithmetic-slices/
 # 遍历计数、$O(n)$ space
@@ -27,15 +30,17 @@ class SolutionV1:
         d = 3000
         for a, b in pairwise(nums):
             if b - a == d:
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             else:
+                # 2. 样例 1 中的一步  b=2, a=1 → d=1。
                 d = b - a
                 cnt = 0
+            # 3. 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt
         return ans
 
 # 解法 2 · $O(n)$ space
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/413.%20Arithmetic%20Slices
 class SolutionV2:
@@ -46,6 +51,7 @@ class SolutionV2:
     for i in range(2, len(nums)):
       if nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]:
         dp += 1
+        # 本轮对 ans 的贡献是 dp。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += dp
       else:
         dp = 0

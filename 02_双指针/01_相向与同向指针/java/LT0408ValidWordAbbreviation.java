@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 408 · 有效单词缩写 / Valid Word Abbreviation · Easy
+ * 配套笔记  ../LT_0408_双指针_有效单词缩写.md
+ * 缩写中的数字表示跳过长度，禁止前导零。
+ * 手算样例 1（参数列表 → 参考结果）  ["internationalization","i12iz4n"] → true
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #485
  * https://leetcode.cn/problems/valid-word-abbreviation/
  * 模拟、双指针
@@ -85,6 +89,7 @@ public class LT0408ValidWordAbbreviation {
                     } else {
                         int subLen = 0;
                         while (j < m && Character.isDigit(abbr.charAt(j))) {
+                            // 样例 1 中，观察本行执行后 subLen 的变化（节选）  1 → 12 → 4。
                             subLen = subLen * 10 + (abbr.charAt(j) - '0');
                             j++;
                         }

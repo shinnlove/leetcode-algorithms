@@ -1,4 +1,7 @@
 // LeetCode 1942 · 最小未被占据椅子的编号 / The Number of the Smallest Unoccupied Chair · Medium
+// 配套笔记  ../LT_1942_堆与TopK_最小未被占据椅子的编号.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3],[4,6]],1] → 1
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1717
 // https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/
 // 优先队列（小根堆）
@@ -15,6 +18,7 @@ class Solution {
 public:
     int smallestChair(vector<vector<int>>& times, int targetFriend) {
         using pii = pair<int, int>;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> busy;
         priority_queue<int, vector<int>, greater<int>> idle;
         int n = times.size();
@@ -22,11 +26,10 @@ public:
             times[i].push_back(i);
             idle.push(i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 times 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(times);
         for (const auto& e : times) {
             int arrival = e[0], leaving = e[1], i = e[2];
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!busy.empty() && busy.top().first <= arrival) {
                 idle.push(busy.top().second);
                 busy.pop();
@@ -44,7 +47,6 @@ public:
 }
 
 // 解法 2 · 堆、排序
-// 代码使用散列表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-number-of-the-smallest-unoccupied-chair.cpp
 namespace method2 {
@@ -59,10 +61,10 @@ public:
             events.emplace_back(times[i][0], true, i);
             events.emplace_back(times[i][1], false, i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(events), end(events));
 
         unordered_map<int, int> lookup;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> min_heap;
         for (const auto& [_, arrival, i] : events) {
             if (!arrival) {
@@ -71,7 +73,6 @@ public:
                 continue;
             }
             if (!empty(min_heap)) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 lookup[i] = min_heap.top(); min_heap.pop();
             } else {
                 lookup[i] = size(lookup);

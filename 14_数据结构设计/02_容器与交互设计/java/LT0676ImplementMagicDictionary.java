@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 676 · 实现一个魔法字典 / Implement Magic Dictionary · Medium
+ * 配套笔记  ../LT_0676_数据结构设计_实现一个魔法字典.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1609
  * https://leetcode.cn/problems/implement-magic-dictionary/
  * 前缀树 + DFS、哈希表、字典树
@@ -22,6 +24,7 @@ import java.util.stream.*;
 public class LT0676ImplementMagicDictionary {
     /**
      * 解法 1 · 前缀树 + DFS
+     * 以 dfs(w, 0, this, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 查询须与词典中某词恰好差一个字母。对每个查询扫全部词，词数与长度乘积在多次查询时偏大。 词插入字典树。搜索时 DFS：能沿原字母走则先走；尚未改过则可改走别的孩子并把 $diff$ 置 $1$。结束时 $diff$ 必须恰为 $1$ 且在词尾。
      * 时间复杂度 O(nl + ql／\Sigma／)，空间复杂度 O(nl)。其中 n 和 l 分别是字典中的单词数量和单词的平均长度，而 q 是搜索的单词数量。另外 ／\Sigma／ 表示字符集的大小，这里字符集为小写英文字母，因此 ／\Sigma／=26。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0676.Implement%20Magic%20Dictionary/README.md
@@ -97,7 +100,6 @@ public class LT0676ImplementMagicDictionary {
 
     /**
      * 解法 2 · 哈希表
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
      * 时间 Constructor: O(1) buildDict(dictionary: list[str]): O(\Sigma ／dictionary[i]／^2) search(searchWord: str): O(／searchWord／^2)，空间 O(\Sigma ／dictionary[i]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/676.%20Implement%20Magic%20Dictionary
      */
@@ -162,7 +164,6 @@ public class LT0676ImplementMagicDictionary {
 
     /**
      * 解法 3 · 字典树
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 Constructor: O(1) buildDict(dictionary: list[str]): O(\Sigma ／dictionary[i]／) search(searchWord: str): O(26／searchWord／ · k), 其中 k is average number of children a node has，空间 O(\Sigma ／dictionary[i]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/676.%20Implement%20Magic%20Dictionary
      */
@@ -172,6 +173,7 @@ public class LT0676ImplementMagicDictionary {
             for (final String word : dictionary)
               for (int i = 0; i < word.length(); ++i) {
                 final String replaced = getReplaced(word, i);
+                // 样例 1 中，观察本行执行后 dict 的变化（节选）  {"*ello":h} → {"h*llo":e,"*ello":h} → {"h*llo":e,"he*lo":l,"*ello":h}。
                 dict.put(replaced, dict.containsKey(replaced) ? '*' : word.charAt(i));
               }
           }

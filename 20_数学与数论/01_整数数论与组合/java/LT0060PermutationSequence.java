@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 60 · 排列序列 / Permutation Sequence · Hard
+ * 配套笔记  ../LT_0060_数学与数论_排列序列.md
+ * 阶乘数表示定位字典序第 K 个排列。
+ * 手算样例 1（参数列表 → 参考结果）  [3,3] → "213"
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #430
  * https://leetcode.cn/problems/permutation-sequence/
  * 枚举、枚举所有候选 (回溯)
@@ -43,10 +47,12 @@ public class LT0060PermutationSequence {
                 for (int i = 0; i < n; ++i) {
                     int fact = 1;
                     for (int j = 1; j < n - i; ++j) {
+                        // 1. 样例 1 中，观察本行执行后 fact 的变化（节选）  1 → 2 → 1。
                         fact *= j;
                     }
                     for (int j = 1; j <= n; ++j) {
                         if (!vis[j]) {
+                            // 2. 边界自测  令 k 恰好等于 fact，不会进入这一分支。若改变比较符号，最小反例是什么？
                             if (k > fact) {
                                 k -= fact;
                             } else {
@@ -64,7 +70,7 @@ public class LT0060PermutationSequence {
 
     /**
      * 解法 2 · 枚举所有候选 (回溯)
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(n, used, path) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间: O(n! * n) in the worst case (k = n!). 空间: O(n) for the recursion stack, the `used` array and the current path.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/permutation-sequence.md
      */
@@ -99,7 +105,6 @@ public class LT0060PermutationSequence {
 
     /**
      * 解法 3 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return String.valueOf(res)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0060_permutation_sequence/Solution.java
      */
@@ -119,6 +124,7 @@ public class LT0060PermutationSequence {
                 for (int i = 0; i < n; i++) {
                     int b = a;
                     for (int j = 0; j < k / m; j++) {
+                        // 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                         b &= b - 1;
                     }
                     // b is the bit corresponding to the digit we want

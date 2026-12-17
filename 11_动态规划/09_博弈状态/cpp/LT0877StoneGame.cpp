@@ -1,4 +1,7 @@
 // LeetCode 877 · 石子游戏 / Stone Game · Medium
+// 配套笔记  ../LT_0877_动态规划_石子游戏.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,3,4,5]] → true
+// 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 // 11_动态规划 / 09_博弈状态 · 全局 #554
 // https://leetcode.cn/problems/stone-game/
 // 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -16,6 +19,7 @@ class Solution {
 public:
     bool stoneGame(vector<int>& piles) {
         int n = piles.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, 0, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i, int j) -> int {
@@ -23,8 +27,10 @@ public:
                 return 0;
             }
             if (f[i][j]) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
+            // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             return f[i][j] = max(piles[i] - dfs(i + 1, j), piles[j] - dfs(i, j - 1));
         };
         return dfs(0, n - 1) > 0;
@@ -41,12 +47,14 @@ class Solution {
 public:
     bool stoneGame(vector<int>& piles) {
         int n = piles.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, 0, sizeof(f));
         for (int i = 0; i < n; ++i) {
             f[i][i] = piles[i];
         }
         for (int i = n - 2; ~i; --i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 f[i][j] = max(piles[i] - f[i + 1][j], piles[j] - f[i][j - 1]);
             }
@@ -80,12 +88,13 @@ private:
             return 0;
         }
         if (dp[l][r] != -1) {
+            // 1. 需要交出的状态是 dp[l][r]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[l][r];
         }
         bool even = (r - l) % 2 == 0;
         int left = even ? piles[l] : 0;
         int right = even ? piles[r] : 0;
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        // 2. 写入 dp[l][r] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[l][r] = max(dfs(l + 1, r, piles) + left, dfs(l, r - 1, piles) + right);
         return dp[l][r];
     }

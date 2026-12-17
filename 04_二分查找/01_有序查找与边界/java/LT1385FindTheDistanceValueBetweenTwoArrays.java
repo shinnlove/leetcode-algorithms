@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1385 · 两个数组间的距离值 / Find the Distance Value Between Two Arrays · Easy
+ * 配套笔记  ../LT_1385_二分查找_两个数组间的距离值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,5,8],[10,9,1,8],2] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1996
  * https://leetcode.cn/problems/find-the-distance-value-between-two-arrays/
  * 排序 + 二分查找
@@ -32,7 +35,7 @@ public class LT1385FindTheDistanceValueBetweenTwoArrays {
     public static class Method1 {
         public static class Solution {
             public int findTheDistanceValue(int[] arr1, int[] arr2, int d) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先使 arr2 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(arr2);
                 int ans = 0;
                 for (int x : arr1) {
@@ -50,7 +53,6 @@ public class LT1385FindTheDistanceValueBetweenTwoArrays {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1385_find_the_distance_value_between_two_arrays/Solution.java
      */
@@ -66,6 +68,7 @@ public class LT1385FindTheDistanceValueBetweenTwoArrays {
                         }
                     }
                     if (j == arr2.length) {
+                        // 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2。
                         count++;
                     }
                 }

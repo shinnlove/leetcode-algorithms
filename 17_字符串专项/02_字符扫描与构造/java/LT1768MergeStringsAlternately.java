@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1768 · 交替合并字符串 / Merge Strings Alternately · Easy
+ * 配套笔记  ../LT_1768_字符串专项_交替合并字符串.md
+ * 两个字符串交替追加，最后补剩余段。
+ * 手算样例 1（参数列表 → 参考结果）  ["abc","pqr"] → "apbqcr"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #126
  * https://leetcode.cn/problems/merge-strings-alternately/
  * 直接模拟、双指针 - I、双指针 - II
@@ -44,6 +48,7 @@ public class LT1768MergeStringsAlternately {
                 int m = word1.length(), n = word2.length();
                 StringBuilder ans = new StringBuilder();
                 for (int i = 0; i < m || i < n; ++i) {
+                    // 边界自测  令 i 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (i < m) {
                         ans.append(word1.charAt(i));
                     }

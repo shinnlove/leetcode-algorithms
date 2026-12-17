@@ -1,4 +1,7 @@
 # LeetCode 3100 · 换水问题 II / Water Bottles II · Medium
+# 配套笔记  ../LT_3100_数学与数论_换水问题_II.md
+# 手算样例 1（参数列表 → 参考结果）  [13,6] → 15
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1335
 # https://leetcode.cn/problems/water-bottles-ii/
 # 模拟
@@ -22,10 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3100.Water%20Bottles%20II/README.md
 class SolutionV1:
     def maxBottlesDrunk(self, numBottles: int, numExchange: int) -> int:
+        # 1. 样例 1 中的一步  numBottles=13 → ans=13。
         ans = numBottles
         while numBottles >= numExchange:
             numBottles -= numExchange
             numExchange += 1
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             numBottles += 1
         return ans

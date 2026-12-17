@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 12 · 整数转罗马数字 / Integer to Roman · Medium
+ * 配套笔记  ../LT_0012_数学与数论_整数转罗马数字.md
+ * 按数值从大到小贪心拼罗马数字。
+ * 手算样例 1（参数列表 → 参考结果）  [3749] → "MMMDCCXLIX"
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #108
  * https://leetcode.cn/problems/integer-to-roman/
  * 贪心
@@ -39,6 +43,7 @@ public class LT0012IntegerToRoman {
                 StringBuilder ans = new StringBuilder();
                 for (int i = 0, n = cs.size(); i < n; ++i) {
                     while (num >= vs.get(i)) {
+                        // 样例 1 中，观察本行执行后 num 的变化（节选）  2749 → 1749 → 749 → 249。
                         num -= vs.get(i);
                         ans.append(cs.get(i));
                     }
@@ -51,7 +56,6 @@ public class LT0012IntegerToRoman {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return num - (div * one)` 给出了这一版最终取值的位置。
      * Java 时间 O(1)，空间 O(1)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0012_integer_to_roman/Solution.java
      */
@@ -71,6 +75,7 @@ public class LT0012IntegerToRoman {
             }
 
             private int numerals(StringBuilder sb, int num, int one, char cTen, char cFive, char cOne) {
+                // 样例 1 中，观察本行执行后 div 的变化（节选）  3 → 7 → 4 → 9。
                 int div = num / one;
                 switch (div) {
                     case 9:

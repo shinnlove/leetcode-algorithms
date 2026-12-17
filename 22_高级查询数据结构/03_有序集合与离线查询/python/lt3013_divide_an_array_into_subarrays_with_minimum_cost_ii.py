@@ -1,4 +1,7 @@
 # LeetCode 3013 · 将数组分成最小总代价的子数组 II / Divide an Array Into Subarrays With Minimum Cost II · Hard
+# 配套笔记  ../LT_3013_高级查询数据结构_将数组分成最小总代价的子数组_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,6,4,2],3,3] → 5
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1639
 # https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/
 # 有序集合
@@ -33,8 +36,10 @@ class SolutionV1:
             nonlocal s
             x = r.pop(0)
             l.add(x)
+            # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
 
+        # 2. 样例 1 中的一步  k=3 → k=2。
         k -= 1
         s = sum(nums[: dist + 2])
         l = SortedList(nums[1 : dist + 2])
@@ -52,6 +57,7 @@ class SolutionV1:
             y = nums[i]
             if y < l[-1]:
                 l.add(y)
+                # 3. 本轮对 s 的贡献是 y。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += y
             else:
                 r.add(y)
@@ -59,6 +65,7 @@ class SolutionV1:
                 r2l()
             while len(l) > k:
                 l2r()
+            # 4. ans 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             ans = min(ans, s)
         return ans
 
@@ -67,7 +74,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 滑动窗口, 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(nlogd)，空间 O(d)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-an-array-into-subarrays-with-minimum-cost-ii.cpp
 # Time:  O(nlogd)
@@ -87,7 +93,6 @@ class SolutionV2(object):
         """
         def get_top(heap, total):
             while abs(heap[0][1]) < i-(1+dist):
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heapq.heappop(heap)
                 total[0] -= 1
             return heap[0]
@@ -121,6 +126,7 @@ class SolutionV2(object):
                     curr -= nums[i-(1+dist)]-x
                     heapq.heappush(max_heap, (-x, -idx))
             if i >= k-1:
+                # mn 是滚动维护的历史最小值。新候选 curr 不能改进时保留原值。
                 mn = min(mn, curr)
         return nums[0]+mn
 
@@ -136,7 +142,6 @@ import collections
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 3 · 滑动窗口, 堆, 频数表
-# 代码使用优先队列、散列表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogd)，空间 O(d)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-an-array-into-subarrays-with-minimum-cost-ii.cpp
 import heapq
@@ -150,7 +155,6 @@ class SolutionV3(object):
         """
         def get_top(heap, cnt, total):
             while heap[0] in cnt:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 x = heapq.heappop(heap)
                 cnt[x] -= 1
                 if cnt[x] == 0:
@@ -196,6 +200,7 @@ class SolutionV3(object):
                     curr -= nums[i-(1+dist)]-x
                     heapq.heappush(max_heap, -x)
             if len(max_heap)-total1[0] == k-1:
+                # mn 是滚动维护的历史最小值。新候选 curr 不能改进时保留原值。
                 mn = min(mn, curr)
         return nums[0]+mn
 

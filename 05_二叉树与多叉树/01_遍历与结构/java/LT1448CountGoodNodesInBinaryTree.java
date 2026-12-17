@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1448 · 统计二叉树中好节点的数目 / Count Good Nodes in Binary Tree · Medium
+ * 配套笔记  ../LT_1448_二叉树与多叉树_统计二叉树中好节点的数目.md
+ * 沿路径传递此前最大值。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,4,3,null,1,5]] → 4
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #314
  * https://leetcode.cn/problems/count-good-nodes-in-binary-tree/
  * DFS、显式栈、广度优先搜索
@@ -37,13 +41,16 @@ public class LT1448CountGoodNodesInBinaryTree {
             }
 
             private void dfs(TreeNode root, int mx) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (mx <= root.val) {
                     ++ans;
+                    // 2. 样例 1 中，观察本行执行后 mx 的变化（节选）  3 → 3 → 4 → 5。
                     mx = root.val;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, mx);
                 dfs(root.right, mx);
             }
@@ -68,6 +75,7 @@ public class LT1448CountGoodNodesInBinaryTree {
                     limits.push(-100000);
                 }
                 while (!nodes.isEmpty()) {
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(1) → 树节点(3) → 树节点(4)。
                     TreeNode node = nodes.pop();
                     int mx = limits.pop();
                     if (mx <= node.val) {
@@ -118,8 +126,8 @@ public class LT1448CountGoodNodesInBinaryTree {
                 q.offer(new Pair<>(root, Integer.MIN_VALUE));
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Pair<TreeNode, Integer> pair = q.poll();
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(1) → 树节点(4) → 树节点(3)。
                     TreeNode node = pair.getKey();
                     int maxval = pair.getValue();
                     if (node.val >= maxval) {

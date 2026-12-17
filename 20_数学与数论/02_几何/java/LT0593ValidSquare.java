@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 593 · 有效的正方形 / Valid Square · Medium
+ * 配套笔记  ../LT_0593_数学与数论_有效的正方形.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,0],[1,1],[1,0],[0,1]] → true
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #868
  * https://leetcode.cn/problems/valid-square/
  * 数学、哈希集合、回溯
@@ -43,6 +46,7 @@ public class LT0593ValidSquare {
             }
 
             private boolean check(int[] a, int[] b, int[] c) {
+                // 样例 1 中，观察本行执行后 x1 的变化（节选）  0 → 0 → 0 → 1。
                 int x1 = a[0], y1 = a[1];
                 int x2 = b[0], y2 = b[1];
                 int x3 = c[0], y3 = c[1];
@@ -65,7 +69,6 @@ public class LT0593ValidSquare {
 
     /**
      * 解法 2 · 哈希集合、回溯
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(4^2) = O(1)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/593.%20Valid%20Square
      */
@@ -76,6 +79,7 @@ public class LT0593ValidSquare {
             int[][] points = {p1, p2, p3, p4};
 
             for (int i = 0; i < 4; ++i)
+              // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
               for (int j = i + 1; j < 4; ++j)
                 distSet.add(dist(points[i], points[j]));
 
@@ -91,7 +95,6 @@ public class LT0593ValidSquare {
 
     /**
      * 解法 3 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0593_valid_square/Solution.java
      */
@@ -105,7 +108,7 @@ public class LT0593ValidSquare {
                 distancesSquared[3] = getDistanceSquared(p2, p3);
                 distancesSquared[4] = getDistanceSquared(p2, p4);
                 distancesSquared[5] = getDistanceSquared(p3, p4);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 distancesSquared 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(distancesSquared);
                 if (distancesSquared[0] == 0) {
                     return false;
@@ -120,6 +123,7 @@ public class LT0593ValidSquare {
             }
 
             private int getDistanceSquared(int[] p1, int[] p2) {
+                // 2. 样例 1 中，观察本行执行后 deltaX 的变化（节选）  1 → 1 → 0 → 0。
                 int deltaX = p2[0] - p1[0];
                 int deltaY = p2[1] - p1[1];
                 return deltaX * deltaX + deltaY * deltaY;

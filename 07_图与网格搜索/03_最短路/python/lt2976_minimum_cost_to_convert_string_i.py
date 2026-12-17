@@ -1,4 +1,7 @@
 # LeetCode 2976 · 转换字符串的最小成本 I / Minimum Cost to Convert String I · Medium
+# 配套笔记  ../LT_2976_图与网格搜索_转换字符串的最小成本_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd","acbe",["a","b","c","c","e","d"],["b","c","b","e","b","e"],[2,5,5,1,2,20]] → 28
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1696
 # https://leetcode.cn/problems/minimum-cost-to-convert-string-i/
 # Floyd 算法
@@ -31,6 +34,7 @@ class SolutionV1:
     ) -> int:
         g = [[inf] * 26 for _ in range(26)]
         for i in range(26):
+            # 1. 样例 1 中的一步  i=1 → g[1][1]=0。
             g[i][i] = 0
         for x, y, z in zip(original, changed, cost):
             x = ord(x) - ord('a')
@@ -46,6 +50,7 @@ class SolutionV1:
                 x, y = ord(a) - ord('a'), ord(b) - ord('a')
                 if g[x][y] >= inf:
                     return -1
+                # 2. 本轮对 ans 的贡献是 g[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += g[x][y]
         return ans
 
@@ -54,7 +59,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · Dijkstra's algorithm, 记忆化
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(o + k * eloge + n), k = len(set(original)), e is the number of edges reachable from a given node u，空间 O(o + k * v), v is the number of nodes reachable from a given node u
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-convert-string-i.cpp
 # Time:  O(o + k * eloge + n), k = len(set(original)), e is the number of edges reachable from a given node u
@@ -79,8 +83,8 @@ class SolutionV2(object):
             best = {start:0}
             min_heap = [(0, start)]
             while min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 curr, u = heapq.heappop(min_heap)
+                # 边界自测  令 curr 恰好等于 best[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if curr > best[u]:
                     continue
                 if u not in dist:
@@ -112,7 +116,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · Floyd-Warshall algorithm
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(o + 26^3 + n)，空间 O(26^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-convert-string-i.cpp
 import heapq

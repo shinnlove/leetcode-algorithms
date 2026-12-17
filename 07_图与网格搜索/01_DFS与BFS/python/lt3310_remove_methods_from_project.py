@@ -1,4 +1,7 @@
 # LeetCode 3310 · 移除可疑的方法 / Remove Methods From Project · Medium
+# 配套笔记  ../LT_3310_图与网格搜索_移除可疑的方法.md
+# 手算样例 1（参数列表 → 参考结果）  [4,1,[[1,2],[0,1],[3,2]]] → [0,1,2,3]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1344
 # https://leetcode.cn/problems/remove-methods-from-project/
 # 两次 DFS、两次显式栈、BFS
@@ -32,6 +35,7 @@ class SolutionV1:
                     dfs(j)
 
         def dfs2(i: int):
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             for j in f[i]:
                 if not vis[j]:
@@ -41,6 +45,7 @@ class SolutionV1:
         f = [[] for _ in range(n)]
         g = [[] for _ in range(n)]
         for a, b in invocations:
+            # 2. 样例 1 中的一步  b=2, f[1]=[], a=1 → f[1]=[2]。
             f[a].append(b)
             f[b].append(a)
             g[a].append(b)
@@ -81,6 +86,7 @@ class SolutionV2:
         for i in range(n):
             if suspicious[i] or vis[i]:
                 continue
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             stk = [i]
             while stk:
@@ -88,12 +94,12 @@ class SolutionV2:
                 for j in f[u]:
                     if not vis[j]:
                         suspicious[j] = False
+                        # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = True
                         stk.append(j)
         return [i for i in range(n) if not suspicious[i]]
 
 # 解法 3 · BFS
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3310.%20Remove%20Methods%20From%20Project
 class SolutionV3:
@@ -113,8 +119,8 @@ class SolutionV3:
     seen = {k}
 
     while q:
+      # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         for v in graph[q.popleft()]:
           if v not in seen:
             q.append(v)

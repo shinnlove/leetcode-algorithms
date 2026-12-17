@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2833 · 距离原点最远的点 / Furthest Point From Origin · Easy
+ * 配套笔记  ../LT_2833_贪心_距离原点最远的点.md
+ * 手算样例 1（参数列表 → 参考结果）  ["L_RL__R"] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1391
  * https://leetcode.cn/problems/furthest-point-from-origin/
  * 贪心
@@ -50,7 +53,6 @@ public class LT2833FurthestPointFromOrigin {
 
     /**
      * 解法 2 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return Math.abs(countL - countR) + countUnderline` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2833.%20Furthest%20Point%20From%20Origin
      */

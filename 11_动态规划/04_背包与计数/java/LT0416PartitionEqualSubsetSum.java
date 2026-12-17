@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 416 · 分割等和子集 / Partition Equal Subset Sum · Medium
+ * 配套笔记  ../LT_0416_动态规划_分割等和子集.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,11,5]] → true
+ * 自测  两部分和相等意味着总和必须为偶数。找一组恰好达到总和一半的元素时，每个下标最多取一次。
  * 11_动态规划 / 04_背包与计数 · 全局 #50
  * https://leetcode.cn/problems/partition-equal-subset-sum/
  * 动态规划、动态规划（空间优化）、递归
@@ -45,6 +48,7 @@ public class LT0416PartitionEqualSubsetSum {
                 // int s = Arrays.stream(nums).sum();
                 int s = 0;
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 if (s % 2 == 1) {
@@ -60,6 +64,7 @@ public class LT0416PartitionEqualSubsetSum {
                         f[i][j] = f[i - 1][j] || (j >= x && f[i - 1][j - x]);
                     }
                 }
+                // 2. 需要交出的状态是 f[n][m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][m];
             }
         }
@@ -78,6 +83,7 @@ public class LT0416PartitionEqualSubsetSum {
                 // int s = Arrays.stream(nums).sum();
                 int s = 0;
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 if (s % 2 == 1) {
@@ -91,6 +97,7 @@ public class LT0416PartitionEqualSubsetSum {
                         f[j] |= f[j - x];
                     }
                 }
+                // 2. 需要交出的状态是 f[m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m];
             }
         }
@@ -98,6 +105,7 @@ public class LT0416PartitionEqualSubsetSum {
 
     /**
      * 解法 3 · 递归
+     * 以 dfs(nums, 0, sum / 2) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * The problem asks whether we can split the array into two subsets with equal sum. Key observation: - If the total sum is odd, it’s impossible → return `False`. - Otherwise, the problem becomes: > Can we pick a subset whose sum is `totalSum / 2`? This is a classic subset sum decision problem. Using recursion: - At each index, we have two choices: 1. Take the current number into the subset 2. Skip the current number - We keep …
      * 时间: O(2 ^ n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/partition-equal-subset-sum.md
@@ -108,6 +116,7 @@ public class LT0416PartitionEqualSubsetSum {
                 int n = nums.length;
                 int sum = 0;
                 for (int i = 0; i < n; i++) {
+                    // 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += nums[i];
                 }
                 if (sum % 2 != 0) {

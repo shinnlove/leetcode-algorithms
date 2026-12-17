@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1672 · 最富有客户的资产总量 / Richest Customer Wealth · Easy
+ * 配套笔记  ../LT_1672_矩阵与模拟_最富有客户的资产总量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[3,2,1]]] → 6
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #531
  * https://leetcode.cn/problems/richest-customer-wealth/
  * 求和
@@ -37,8 +40,10 @@ public class LT1672RichestCustomerWealth {
                     // int s = Arrays.stream(e).sum();
                     int s = 0;
                     for (int v : e) {
+                        // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += v;
                     }
+                    // 2. ans 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                     ans = Math.max(ans, s);
                 }
                 return ans;

@@ -1,4 +1,8 @@
 // LeetCode 218 · 天际线问题 / The Skyline Problem · Hard
+// 配套笔记  ../LT_0218_高级查询数据结构_天际线问题.md
+// 扫描横坐标事件，维护当前活动建筑最高高度。
+// 手算样例 2（参数列表 → 参考结果）  [[[0,2,3],[2,5,3]]] → [[0,3],[5,0]]
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #446
 // https://leetcode.cn/problems/the-skyline-problem/
 // Merge 排序
@@ -7,7 +11,6 @@
 using namespace std;
 
 // 解法 1 · Merge 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/218.%20The%20Skyline%20Problem
 namespace method1 {
@@ -50,6 +53,7 @@ class Solution {
         addPoint(ans, right[j][0], max(right[j++][1], leftY));
       }
 
+    // 边界自测  令 i 恰好等于 left.size()，不会进入循环体。若改变比较符号，最小反例是什么？
     while (i < left.size())
       addPoint(ans, left[i][0], left[i++][1]);
 
@@ -84,7 +88,7 @@ public:
             lines.push_back(v[0]);
             lines.push_back(v[1]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 lines 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(lines.begin(), lines.end());
         priority_queue<pair<int, int>> pq;
         vector<vector<int>> skys;
@@ -94,7 +98,6 @@ public:
                 pq.emplace(buildings[city][2], buildings[city][1]);
                 ++city;
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pq.empty() && pq.top().second <= line) {
                 pq.pop();
             }

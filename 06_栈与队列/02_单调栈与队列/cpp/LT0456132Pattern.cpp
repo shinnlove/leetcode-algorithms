@@ -1,4 +1,8 @@
 // LeetCode 456 · 132 模式 / 132 Pattern · Medium
+// 配套笔记  ../LT_0456_栈与队列_132_模式.md
+// 逆序扫描维护可能的中间值。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → false
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #407
 // https://leetcode.cn/problems/132-pattern/
 // 单调栈、离散化 + 树状数组、双指针
@@ -15,12 +19,14 @@ namespace method1 {
 class Solution {
 public:
     bool find132pattern(vector<int>& nums) {
+        // 1. 给 vk 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int vk = INT_MIN;
         stack<int> stk;
         for (int i = nums.size() - 1; ~i; --i) {
             if (nums[i] < vk) {
                 return true;
             }
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && stk.top() < nums[i]) {
                 vk = stk.top();
                 stk.pop();
@@ -69,7 +75,7 @@ class Solution {
 public:
     bool find132pattern(vector<int>& nums) {
         vector<int> s = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(s.begin(), s.end());
         s.erase(unique(s.begin(), s.end()), s.end());
         BinaryIndexedTree tree(s.size());
@@ -82,6 +88,7 @@ public:
         for (int i = nums.size() - 1; ~i; --i) {
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int x = lower_bound(s.begin(), s.end(), nums[i]) - s.begin() + 1;
+            // 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             int y = lower_bound(s.begin(), s.end(), left[i]) - s.begin() + 1;
             if (x > y && tree.query(x - 1) > tree.query(y)) {
                 return true;
@@ -103,6 +110,7 @@ public:
     bool find132pattern(vector<int>& nums) {
         int n = nums.size();
         int stkTop = n;
+        // 给 k 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int k = INT_MIN;
 
         for (int i = n - 1; i >= 0; i--) {

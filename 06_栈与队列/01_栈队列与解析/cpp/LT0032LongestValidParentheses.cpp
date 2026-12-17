@@ -1,4 +1,8 @@
 // LeetCode 32 · 最长有效括号 / Longest Valid Parentheses · Hard
+// 配套笔记  ../LT_0032_栈与队列_最长有效括号.md
+// 求最长合法连续段，需要边界下标。
+// 手算样例 1（参数列表 → 参考结果）  ["(()"] → 2
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #104
 // https://leetcode.cn/problems/longest-valid-parentheses/
 // 动态规划
@@ -63,7 +67,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return len` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-valid-parentheses.cpp
 namespace method3 {
@@ -86,6 +89,7 @@ private:
                 ++depth;
             } else {
                 --depth;
+                // 边界自测  令 depth 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (depth < 0) {
                     start = next(it);
                     depth = 0;

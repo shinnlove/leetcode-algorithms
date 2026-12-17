@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2130 · 链表最大孪生和 / Maximum Twin Sum of a Linked List · Medium
+ * 配套笔记  ../LT_2130_链表_链表最大孪生和.md
+ * 反转一半后计算对应节点最大和。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,2,1]] → 6
+ * 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
  * 08_链表 / 03_删除复制与其他重连 · 全局 #273
  * https://leetcode.cn/problems/maximum-twin-sum-of-a-linked-list/
  * 模拟、快慢指针 + 反转链表 + 双指针、Convert To Array
@@ -32,10 +36,12 @@ public class LT2130MaximumTwinSumOfALinkedList {
                 // 孪生结点是与对称下标配对的两个值，需要最大和。链表不能按下标随机访问，若反复走链表定位配对，时间为二次。 将值收入数组后，下标 i 与 n-1-i 可直接相加， n 为偶数且至多 10^5，线性额外空间可接受。 遍历存入数组，再对前一半下标取 s[i]+s[-(i+1)] 的最大值。
                 List<Integer> s = new ArrayList<>();
                 for (; head != null; head = head.next) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [5] → [5,4] → [5,4,2] → [5,4,2,1]。
                     s.add(head.val);
                 }
                 int ans = 0, n = s.size();
                 for (int i = 0; i < (n >> 1); ++i) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 s.get(i) + s.get(n - 1 - i) 不能改进时保留原值。
                     ans = Math.max(ans, s.get(i) + s.get(n - 1 - i));
                 }
                 return ans;
@@ -57,14 +63,17 @@ public class LT2130MaximumTwinSumOfALinkedList {
                 ListNode fast = head.next;
                 while (fast != null && fast.next != null) {
                     slow = slow.next;
+                    // 1. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
                     fast = fast.next.next;
                 }
                 ListNode pa = head;
                 ListNode q = slow.next;
+                // 2. 把 slow 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 slow.next = null;
                 ListNode pb = reverse(q);
                 int ans = 0;
                 while (pa != null) {
+                    // 3. ans 是滚动维护的历史最大值。新候选 pa.val + pb.val 不能改进时保留原值。
                     ans = Math.max(ans, pa.val + pb.val);
                     pa = pa.next;
                     pb = pb.next;
@@ -76,6 +85,7 @@ public class LT2130MaximumTwinSumOfALinkedList {
                 ListNode dummy = new ListNode();
                 ListNode curr = head;
                 while (curr != null) {
+                    // 4. 样例 1 中，观察本行执行后 next 的变化（节选）  链节点(1) → null。
                     ListNode next = curr.next;
                     curr.next = dummy.next;
                     dummy.next = curr;
@@ -109,12 +119,14 @@ public class LT2130MaximumTwinSumOfALinkedList {
                 ListNode cur = head;
 
                 while (cur != null) {
+                    // 1. 样例 1 中，观察本行执行后 arr 的变化（节选）  [5] → [5,4] → [5,4,2] → [5,4,2,1]。
                     arr.add(cur.val);
                     cur = cur.next;
                 }
 
                 int i = 0, j = arr.size() - 1, res = 0;
                 while (i < j) {
+                    // 2. res 是滚动维护的历史最大值。新候选 arr.get(i) + arr.get(j) 不能改进时保留原值。
                     res = Math.max(res, arr.get(i) + arr.get(j));
                     i++;
                     j--;

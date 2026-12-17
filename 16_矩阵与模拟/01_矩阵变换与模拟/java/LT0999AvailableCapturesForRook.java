@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 999 · 可以被一步捕获的棋子数 / Available Captures for Rook · Easy
+ * 配套笔记  ../LT_0999_矩阵与模拟_可以被一步捕获的棋子数.md
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1540
  * https://leetcode.cn/problems/available-captures-for-rook/
  * 模拟
@@ -32,6 +34,7 @@ public class LT0999AvailableCapturesForRook {
     public static class Method1 {
         public static class Solution {
             public int numRookCaptures(char[][] board) {
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 int n = board.length;
                 for (int i = 0; i < n; ++i) {

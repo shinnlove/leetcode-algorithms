@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 302 · 包含全部黑色像素的最小矩形 / Smallest Rectangle Enclosing Black Pixels · Hard
+ * 配套笔记  ../LT_0302_二分查找_包含全部黑色像素的最小矩形.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["0","0","1","0"],["0","1","1","0"],["0","1","0","0"]],0,2] → 6
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1882
  * https://leetcode.cn/problems/smallest-rectangle-enclosing-black-pixels/
  * 题解实现、广度优先搜索、二分查找
@@ -45,14 +48,17 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
                 int m = image.length, n = image[0].length;
                 int left = 0, right = x;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     int c = 0;
                     while (c < n && image[mid][c] == '0') {
                         ++c;
                     }
                     if (c < n) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -60,6 +66,7 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
                 left = x;
                 right = m - 1;
                 while (left < right) {
+                    // 4. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 2。
                     int mid = (left + right + 1) >> 1;
                     int c = 0;
                     while (c < n && image[mid][c] == '0') {
@@ -109,7 +116,6 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
 
     /**
      * 解法 2 · 广度优先搜索
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/302.%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels
      */
@@ -130,6 +136,7 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
             while (l < r) {
               final int m = (l + r) / 2;
               if (allZeros.apply(m))
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
               else
                 r = m;
@@ -167,7 +174,6 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
 
     /**
      * 解法 3 · 二分查找
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mlog n + nlog m)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/302.%20Smallest%20Rectangle%20Enclosing%20Black%20Pixels
      */
@@ -184,7 +190,6 @@ public class LT0302SmallestRectangleEnclosingBlackPixels {
 
             while (!q.isEmpty()) {
               final int i = q.peek().getKey();
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final int j = q.poll().getValue();
               for (int[] dir : DIRS) {
                 final int r = i + dir[0];

@@ -1,4 +1,7 @@
 # LeetCode 1095 · 山脉数组中查找目标值 / Find in Mountain Array · Hard
+# 配套笔记  ../LT_1095_二分查找_山脉数组中查找目标值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,3,1],3] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #776
 # https://leetcode.cn/problems/find-in-mountain-array/
 # 二分查找、枚举所有候选
@@ -27,10 +30,13 @@ class SolutionV1:
     def findInMountainArray(self, target: int, mountain_arr: 'MountainArray') -> int:
         def search(l: int, r: int, k: int) -> int:
             while l < r:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = (l + r) >> 1
                 if k * mountain_arr.get(mid) >= k * target:
+                    # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                     r = mid
                 else:
+                    # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     l = mid + 1
             return -1 if mountain_arr.get(l) != target else l
 
@@ -42,6 +48,7 @@ class SolutionV1:
                 r = mid
             else:
                 l = mid + 1
+        # 4. 样例 1 中的一步  l=4 → ans=2。
         ans = search(0, l, 1)
         return search(l + 1, n - 1, -1) if ans == -1 else ans
 
@@ -91,6 +98,7 @@ class SolutionV3:
             m = (l + r) >> 1
             left, mid, right = get(m - 1), get(m), get(m + 1)
             if left < mid < right:
+                # 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1
             elif left > mid > right:
                 r = m - 1

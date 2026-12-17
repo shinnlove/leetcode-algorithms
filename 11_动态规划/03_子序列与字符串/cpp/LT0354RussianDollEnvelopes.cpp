@@ -1,4 +1,8 @@
 // LeetCode 354 · 俄罗斯套娃信封问题 / Russian Doll Envelopes · Hard
+// 配套笔记  ../LT_0354_动态规划_俄罗斯套娃信封问题.md
+// 二维排序后转 LIS，相同宽度高度必须降序。
+// 手算样例 1（参数列表 → 参考结果）  [[[5,4],[6,4],[6,7],[2,3]]] → 3
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #285
 // https://leetcode.cn/problems/russian-doll-envelopes/
 // 贪心 + 二分查找、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -15,7 +19,6 @@ namespace method1 {
 class Solution {
 public:
     int maxEnvelopes(vector<vector<int>>& envelopes) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(envelopes.begin(), envelopes.end(), [](const auto& e1, const auto& e2) {
             return e1[0] < e2[0] || (e1[0] == e2[0] && e1[1] > e2[1]);
         });
@@ -49,8 +52,10 @@ class Solution {
     int dfs(int i) {
         if (memo[i] != -1) return memo[i];
         int lis = 1;
+        // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
         for (int j = i + 1; j < n; j++) {
             if (nums[i] < nums[j]) {
+                // 2. lis 是滚动维护的历史最大值。新候选 1 + dfs(j) 不能改进时保留原值。
                 lis = max(lis, 1 + dfs(j));
             }
         }
@@ -60,9 +65,9 @@ class Solution {
 public:
     int maxEnvelopes(vector<vector<int>>& envelopes) {
         n = envelopes.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(envelopes.begin(), envelopes.end(), [](auto &a, auto &b) {
             if (a[0] != b[0]) return a[0] < b[0];
+            // 3. 需要交出的状态是 a[1] > b[1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return a[1] > b[1];
         });
         nums.resize(n);
@@ -87,10 +92,10 @@ class Solution {
 public:
     int maxEnvelopes(vector<vector<int>>& envelopes) {
         int n = envelopes.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(envelopes.begin(), envelopes.end(),
              [](const vector<int>& a, const vector<int>& b) {
                  if (a[0] != b[0]) return a[0] < b[0];
+                 // 1. 需要交出的状态是 a[1] > b[1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                  return a[1] > b[1];
              });
         vector<int> heights(n);
@@ -98,11 +103,13 @@ public:
         vector<int> LIS(n, 1);
         int ans = 0;
         for (int i = n - 1; i >= 0; --i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (heights[i] < heights[j]) {
                     LIS[i] = max(LIS[i], 1 + LIS[j]);
                 }
             }
+            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, LIS[i]);
         }
         return ans;

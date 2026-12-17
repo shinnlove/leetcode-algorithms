@@ -1,4 +1,8 @@
 # LeetCode 621 · 任务调度器 / Task Scheduler · Medium
+# 配套笔记  ../LT_0621_堆与TopK_任务调度器.md
+# 相同任务有冷却，区分数学计数与实际时间线。
+# 手算样例 1（参数列表 → 参考结果）  [["A","A","A","B","B","B"],2] → 8
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #216
 # https://leetcode.cn/problems/task-scheduler/
 # 贪心 + 构造、Max-堆、贪心
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0621.Task%20Scheduler/README.md
 class SolutionV1:
     def leastInterval(self, tasks: list[str], n: int) -> int:
+        # 样例 1 中的一步  tasks=["A","A","A","B","B","B"] → cnt={"A":3,"B":3}。
         cnt = Counter(tasks)
         x = max(cnt.values())
         s = sum(v == x for v in cnt.values())
@@ -46,12 +51,10 @@ class SolutionV2:
             if not maxHeap:
                 time = q[0][1]
             else:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 cnt = 1 + heapq.heappop(maxHeap)
                 if cnt:
                     q.append([cnt, time + n])
             if q and q[0][1] == time:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 heapq.heappush(maxHeap, q.popleft()[0])
         return time
 
@@ -63,9 +66,10 @@ class SolutionV3:
     def leastInterval(self, tasks: List[str], n: int) -> int:
         count = [0] * 26
         for task in tasks:
+            # 1. count 以 ord(task) - ord('A') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ord(task) - ord('A')] += 1
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先确定 count 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         count.sort()
         maxf = count[25]
         idle = (maxf - 1) * n

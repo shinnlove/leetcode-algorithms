@@ -1,4 +1,7 @@
 # LeetCode 1282 · 用户分组 / Group the People Given the Group Size They Belong To · Medium
+# 配套笔记  ../LT_1282_数组与哈希_用户分组.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,3,3,3,3,1,3]] → [[5],[0,1,2],[3,4,6]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1561
 # https://leetcode.cn/problems/group-the-people-given-the-group-size-they-belong-to/
 # 哈希表或数组
@@ -24,6 +27,7 @@ class SolutionV1:
     def groupThePeople(self, groupSizes: list[int]) -> list[list[int]]:
         g = defaultdict(list)
         for i, v in enumerate(groupSizes):
+            # 样例 1 中的一步  i=0, g={}, v=3 → g[3]=[0]。
             g[v].append(i)
         return [v[j : j + i] for i, v in g.items() for j in range(0, len(v), i)]
 

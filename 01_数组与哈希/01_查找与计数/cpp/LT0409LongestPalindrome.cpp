@@ -1,4 +1,8 @@
 // LeetCode 409 · 最长回文串 / Longest Palindrome · Easy
+// 配套笔记  ../LT_0409_数组与哈希_最长回文串.md
+// 从字符计数构造最长回文长度。
+// 手算样例 1（参数列表 → 参考结果）  ["abccccdd"] → 7
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #392
 // https://leetcode.cn/problems/longest-palindrome/
 // 计数、位运算 + 计数、哈希集合
@@ -17,6 +21,7 @@ public:
     int longestPalindrome(string s) {
         int cnt[128]{};
         for (char c : s) {
+            // cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c];
         }
         int ans = 0;
@@ -63,6 +68,7 @@ public:
         for (char c : s) {
             if (seen.count(c)) {
                 seen.erase(c);
+                // 本轮对 res 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 2;
             } else {
                 seen.insert(c);

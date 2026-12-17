@@ -1,4 +1,7 @@
 # LeetCode 2771 · 构造最长非递减子数组 / Longest Non-decreasing Subarray From Two Arrays · Medium
+# 配套笔记  ../LT_2771_动态规划_构造最长非递减子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,1],[1,2,1]] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1853
 # https://leetcode.cn/problems/longest-non-decreasing-subarray-from-two-arrays/
 # 动态规划
@@ -28,12 +31,16 @@ class SolutionV1:
         for i in range(1, n):
             ff = gg = 1
             if nums1[i] >= nums1[i - 1]:
+                # 1. ff 是滚动维护的历史最大值。新候选 f + 1 不能改进时保留原值。
                 ff = max(ff, f + 1)
             if nums1[i] >= nums2[i - 1]:
+                # 2. ff 是滚动维护的历史最大值。新候选 g + 1 不能改进时保留原值。
                 ff = max(ff, g + 1)
             if nums2[i] >= nums1[i - 1]:
+                # 3. gg 是滚动维护的历史最大值。新候选 f + 1 不能改进时保留原值。
                 gg = max(gg, f + 1)
             if nums2[i] >= nums2[i - 1]:
+                # 4. 样例 1 中的一步  gg=2, g=1 → gg=2。
                 gg = max(gg, g + 1)
             f, g = ff, gg
             ans = max(ans, f, g)

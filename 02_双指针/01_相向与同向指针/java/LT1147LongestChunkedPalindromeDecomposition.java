@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1147 · 段式回文 / Longest Chunked Palindrome Decomposition · Hard
+ * 配套笔记  ../LT_1147_双指针_段式回文.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ghiabcdefhelloadamhelloabcdefghi"] → 7
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1980
  * https://leetcode.cn/problems/longest-chunked-palindrome-decomposition/
  * 贪心 + 双指针、字符串哈希
@@ -41,6 +44,7 @@ public class LT1147LongestChunkedPalindromeDecomposition {
                     boolean ok = false;
                     for (int k = 1; i + k - 1 < j - k + 1; ++k) {
                         if (check(text, i, j - k + 1, k)) {
+                            // 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += 2;
                             i += k;
                             j -= k;
@@ -94,6 +98,7 @@ public class LT1147LongestChunkedPalindromeDecomposition {
                     boolean ok = false;
                     for (int k = 1; i + k - 1 < j - k + 1; ++k) {
                         if (get(i + 1, i + k) == get(j - k + 2, j + 1)) {
+                            // 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += 2;
                             i += k;
                             j -= k;

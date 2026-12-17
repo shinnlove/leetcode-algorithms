@@ -1,4 +1,7 @@
 # LeetCode 1782 · 统计点对的数目 / Count Pairs Of Nodes · Hard
+# 配套笔记  ../LT_1782_二分查找_统计点对的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[1,2],[2,4],[1,3],[2,3],[2,1]],[2,3]] → [6,5]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1959
 # https://leetcode.cn/problems/count-pairs-of-nodes/
 # 哈希表 + 排序 + 二分查找
@@ -24,6 +27,7 @@ class SolutionV1:
     def countPairs(
         self, n: int, edges: list[list[int]], queries: list[int]
     ) -> list[int]:
+        # 样例 1 中的一步  n=4 → cnt=[0,0,0,0]。
         cnt = [0] * n
         g = defaultdict(int)
         for a, b in edges:
@@ -33,7 +37,6 @@ class SolutionV1:
             cnt[b] += 1
             g[(a, b)] += 1
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted(cnt)
         ans = [0] * len(queries)
         for i, t in enumerate(queries):
@@ -51,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · pure 计数 solution
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + e + q)，空间 O(n + e)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-pairs-of-nodes.cpp
 # Time:  O(n + e + q)
@@ -78,6 +80,7 @@ class SolutionV2(object):
         cnt = [0]*(2*(max(degree[1:])+1))
         count = collections.Counter(degree[1:])
         for i, j in itertools.product(count, count):  # Time: O(d^2) = O(e)
+            # 边界自测  令 i 恰好等于 j，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i < j:
                 cnt[i+j] += count[i]*count[j]
             elif i == j:
@@ -98,7 +101,6 @@ import collections
 # two pointers solution
 
 # 解法 3 · 双指针 solution
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn + q * (n + e))，空间 O(n + e)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-pairs-of-nodes.cpp
 import collections
@@ -116,7 +118,6 @@ class SolutionV3(object):
         for n1, n2 in edges:
             degree[n1] += 1
             degree[n2] += 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sorted_degree = sorted(degree)
         result = []
         for k, q in enumerate(queries):
@@ -124,6 +125,7 @@ class SolutionV3(object):
             cnt = 0
             while left < right:
                 if q < sorted_degree[left]+sorted_degree[right]:
+                    # 本轮对 cnt 的贡献是 right-left。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += right-left
                     right -= 1
                 else:

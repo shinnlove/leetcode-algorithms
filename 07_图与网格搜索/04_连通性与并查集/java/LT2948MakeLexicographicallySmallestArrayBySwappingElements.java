@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2948 · 交换得到字典序最小的数组 / Make Lexicographically Smallest Array by Swapping Elements · Medium
+ * 配套笔记  ../LT_2948_图与网格搜索_交换得到字典序最小的数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,3,9,8],2] → [1,3,5,8,9]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #853
  * https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/
  * 排序
@@ -36,8 +39,6 @@ public class LT2948MakeLexicographicallySmallestArrayBySwappingElements {
                 int n = nums.length;
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> nums[i] - nums[j]);
                 int[] ans = new int[n];
                 for (int i = 0; i < n;) {
@@ -46,7 +47,6 @@ public class LT2948MakeLexicographicallySmallestArrayBySwappingElements {
                         ++j;
                     }
                     Integer[] t = Arrays.copyOfRange(idx, i, j);
-                    // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
                     Arrays.sort(t, (x, y) -> x - y);
                     for (int k = i; k < j; ++k) {
                         ans[t[k - i]] = nums[idx[k]];
@@ -71,13 +71,13 @@ public class LT2948MakeLexicographicallySmallestArrayBySwappingElements {
                 int n = nums.length;
                 Integer[] pos = new Integer[n];
                 Arrays.setAll(pos, i -> i); // 初始化 pos[i] = i
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pos, (i, j) -> nums[i] - nums[j]);
                 // 排序后，nums[pos[i]] 是递增的
 
                 ArrayList<ArrayDeque<Integer>> groups = new ArrayList<>();
                 int[] belong = new int[n];
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  0 → 2 → 1 → 4。
                     int p = pos[i];
                     if (i == 0 || nums[p] - nums[pos[i - 1]] > limit) {
                         groups.add(new ArrayDeque<>()); // 新的段
@@ -89,7 +89,6 @@ public class LT2948MakeLexicographicallySmallestArrayBySwappingElements {
 
                 int[] ans = new int[n];
                 for (int i = 0; i < n; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     ans[i] = groups.get(belong[i]).poll();
                 }
                 return ans;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2288 · 价格减免 / Apply Discount to Prices · Medium
+ * 配套笔记  ../LT_2288_字符串专项_价格减免.md
+ * 手算样例 2（参数列表 → 参考结果）  ["1 2 $3 4 $5 $6 7 8$ $9 $10$",100] → "1 2 $0.00 4 $0.00 $0.00 7 8$ $0.00 $10$"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1707
  * https://leetcode.cn/problems/apply-discount-to-prices/
  * 模拟

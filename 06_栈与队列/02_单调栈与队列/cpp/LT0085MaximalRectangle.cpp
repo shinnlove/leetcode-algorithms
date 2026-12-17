@@ -1,4 +1,8 @@
 // LeetCode 85 · 最大矩形 / Maximal Rectangle · Hard
+// 配套笔记  ../LT_0085_栈与队列_最大矩形.md
+// 把每一行累积高度转成柱状图问题。
+// 手算样例 1（参数列表 → 参考结果）  [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] → 6
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #369
 // https://leetcode.cn/problems/maximal-rectangle/
 // 单调栈
@@ -24,6 +28,7 @@ public:
                 else
                     heights[j] = 0;
             }
+            // 1. ans 是滚动维护的历史最大值。新候选 largestRectangleArea(heights) 不能改进时保留原值。
             ans = max(ans, largestRectangleArea(heights));
         }
         return ans;
@@ -31,10 +36,12 @@ public:
 
     int largestRectangleArea(vector<int>& heights) {
         int res = 0, n = heights.size();
+        // 2. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         vector<int> left(n, -1);
         vector<int> right(n, n);
         for (int i = 0; i < n; ++i) {
+            // 3. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && heights[stk.top()] >= heights[i]) {
                 right[stk.top()] = i;
                 stk.pop();

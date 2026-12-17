@@ -1,4 +1,8 @@
 # LeetCode 389 · 找不同 / Find the Difference · Easy
+# 配套笔记  ../LT_0389_位运算_找不同.md
+# 多出的一个字符可异或抵消求得。
+# 手算样例 1（参数列表 → 参考结果）  ["abcd","abcde"] → "e"
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #386
 # https://leetcode.cn/problems/find-the-difference/
 # 计数、求和、排序
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0389.Find%20the%20Difference/README.md
 class SolutionV1:
     def findTheDifference(self, s: str, t: str) -> str:
+        # 样例 1 中的一步  s="abcd" → cnt={"a":1,"b":1,"c":1,"d":1}。
         cnt = Counter(s)
         for c in t:
             cnt[c] -= 1
@@ -45,7 +50,6 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-the-difference.md
 class SolutionV3:
     def findTheDifference(self, s: str, t: str) -> str:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s, t = sorted(s), sorted(t)
         for c1, c2 in zip(s, t):
             if c1 != c2:

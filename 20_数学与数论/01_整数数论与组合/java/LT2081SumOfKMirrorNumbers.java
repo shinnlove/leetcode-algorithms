@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2081 · k 镜像数字的和 / Sum of k-Mirror Numbers · Hard
+ * 配套笔记  ../LT_2081_数学与数论_k_镜像数字的和.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,5] → 25
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1598
  * https://leetcode.cn/problems/sum-of-k-mirror-numbers/
  * 折半枚举 + 数学、前缀和
@@ -47,10 +50,12 @@ public class LT2081SumOfKMirrorNumbers {
                         long v = i;
                         int j = (l % 2 == 0) ? i : i / 10;
                         while (j > 0) {
+                            // 1. v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                             v = v * 10 + j % 10;
                             j /= 10;
                         }
                         if (check(v, k)) {
+                            // 2. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += v;
                             n--;
                             if (n == 0) {
@@ -64,6 +69,7 @@ public class LT2081SumOfKMirrorNumbers {
             private boolean check(long x, int k) {
                 List<Integer> s = new ArrayList<>();
                 while (x > 0) {
+                    // 3. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [0] → [0,1] → [1]。
                     s.add((int) (x % k));
                     x /= k;
                 }
@@ -102,6 +108,7 @@ public class LT2081SumOfKMirrorNumbers {
                     for (int i = base; i < base * 10; i++) {
                         long x = i;
                         for (int t = i / 10; t > 0; t /= 10) {
+                            // 1. x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                             x = x * 10 + t % 10;
                         }
                         if (doPalindrome(x)) {
@@ -152,6 +159,7 @@ public class LT2081SumOfKMirrorNumbers {
                 }
                 int rev = 0;
                 while (rev < x / k) {
+                    // 2. 样例 1 中，观察本行执行后 rev 的变化（节选）  1 → 1 → 1 → 2。
                     rev = rev * k + (int) (x % k);
                     x /= k;
                 }
@@ -168,7 +176,6 @@ public class LT2081SumOfKMirrorNumbers {
 
     /**
      * 解法 3 · 双指针、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2001_2100/s2081_sum_of_k_mirror_numbers/Solution.java
      */
@@ -182,6 +189,7 @@ public class LT2081SumOfKMirrorNumbers {
                 }
                 long sum = 0;
                 for (Long num : result) {
+                    // 1. 本轮对 sum 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += num;
                 }
                 return sum;
@@ -214,8 +222,10 @@ public class LT2081SumOfKMirrorNumbers {
             }
 
             private boolean isPalindrome(Long number) {
+                // 2. 样例 1 中，观察本行执行后 strNum 的变化（节选）  "1" → "3" → "5" → "7"。
                 String strNum = String.valueOf(number);
                 int left = 0;
+                // 3. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int right = strNum.length() - 1;
                 while (left < right) {
                     if (strNum.charAt(left) == strNum.charAt(right)) {

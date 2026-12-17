@@ -1,4 +1,6 @@
 # LeetCode 2353 · 设计食物评分系统 / Design a Food Rating System · Medium
+# 配套笔记  ../LT_2353_数据结构设计_设计食物评分系统.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1182
 # https://leetcode.cn/problems/design-a-food-rating-system/
 # 哈希表 + 有序集合、堆、Sorted Set
@@ -72,7 +74,6 @@ class FoodRatingsV2:
             rating, food = heap[0]
             if -rating == self.foodToRating[food]:
                 return food
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             heapq.heappop(heap)
 
 # 解法 3 · Sorted Set

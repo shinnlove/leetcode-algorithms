@@ -1,4 +1,7 @@
 // LeetCode 1504 · 统计全 1 子矩形 / Count Submatrices With All Ones · Medium
+// 配套笔记  ../LT_1504_动态规划_统计全_1_子矩形.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[1,1,0],[1,1,0]]] → 13
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #758
 // https://leetcode.cn/problems/count-submatrices-with-all-ones/
 // 枚举 + 前缀和、单调栈
@@ -28,6 +31,7 @@ public:
             for (int j = 0; j < n; ++j) {
                 int col = 1 << 30;
                 for (int k = i; k >= 0 && col > 0; --k) {
+                    // col 是滚动维护的历史最小值。新候选 g[k][j] 不能改进时保留原值。
                     col = min(col, g[k][j]);
                     ans += col;
                 }
@@ -67,6 +71,7 @@ public:
                 if (!stk.empty()) {
                     cnt = stk.back()[2] + cur * (i - stk.back()[1]);
                 }
+                // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt;
                 stk.push_back({cur, i, cnt});
             }
@@ -77,7 +82,6 @@ public:
 }
 
 // 解法 3 · Naive
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(submatrices.begin(), submatrices.end(), 0)` 给出了这一版最终取值的位置。
 // 时间 O(m^2n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1504.%20Count%20Submatrices%20With%20All%20Ones
 namespace method3 {
@@ -90,6 +94,7 @@ class Solution {
     for (const vector<int>& row : mat) {
       for (int i = 0; i < row.size(); ++i)
         hist[i] = row[i] == 0 ? 0 : hist[i] + 1;
+      // 本轮对 ans 的贡献是 count(hist)。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += count(hist);
     }
 

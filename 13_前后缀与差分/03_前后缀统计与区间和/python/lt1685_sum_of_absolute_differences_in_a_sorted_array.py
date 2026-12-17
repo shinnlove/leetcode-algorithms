@@ -1,4 +1,7 @@
 # LeetCode 1685 · 有序数组中差绝对值之和 / Sum of Absolute Differences in a Sorted Array · Medium
+# 配套笔记  ../LT_1685_前后缀与差分_有序数组中差绝对值之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,5]] → [4,3,5]
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #967
 # https://leetcode.cn/problems/sum-of-absolute-differences-in-a-sorted-array/
 # 求和 + 枚举、枚举所有候选、前缀和
@@ -27,6 +30,7 @@ class SolutionV1:
         ans = []
         s, t = sum(nums), 0
         for i, x in enumerate(nums):
+            # 样例 1 中的一步  x=2, i=0, t=0 → v=4。
             v = x * i - t + s - t - x * (len(nums) - i)
             ans.append(v)
             t += x
@@ -43,13 +47,13 @@ class SolutionV2:
         for i in nums:
             sum = 0
             for j in nums:
+                # 本轮对 sum 的贡献是 abs(i - j)。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += abs(i - j)
             res.append(sum)
 
         return res
 
 # 解法 3 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return [num * (i + 1) - prefix[i] + suffix[i] - num * (len(nums) - i)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1685.%20Sum%20of%20Absolute%20Differences%20in%20a%20Sorted%20Array
 class SolutionV3:

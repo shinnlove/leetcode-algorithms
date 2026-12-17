@@ -1,4 +1,7 @@
 // LeetCode 514 · 自由之路 / Freedom Trail · Hard
+// 配套笔记  ../LT_0514_动态规划_自由之路.md
+// 手算样例 1（参数列表 → 参考结果）  ["godding","gd"] → 4
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1909
 // https://leetcode.cn/problems/freedom-trail/
 // 动态规划、递归、动态规划 (自顶向下)
@@ -20,14 +23,17 @@ public:
         for (int j = 0; j < n; ++j) {
             pos[ring[j] - 'a'].push_back(j);
         }
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][n];
         memset(f, 0x3f, sizeof(f));
         for (int j : pos[key[0] - 'a']) {
+            // 2. 写入 f[0][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[0][j] = min(j, n - j) + 1;
         }
         for (int i = 1; i < m; ++i) {
             for (int j : pos[key[i] - 'a']) {
                 for (int k : pos[key[i - 1] - 'a']) {
+                    // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i][j], f[i - 1][k] + min(abs(j - k), n - abs(j - k)) + 1);
                 }
             }
@@ -42,6 +48,7 @@ public:
 }
 
 // 解法 2 · 递归
+// 以 dfs(0, 0, ring, key) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Imagine a circular dial with letters. To spell a word, we rotate the dial to align each required letter with the top position, then press a button. The challenge is finding the minimum total rotations. For each character in the key, we might have multiple positions on the ring that match. From our current position, we can rotate clockwise or counterclockwise to reach any matching position. We try all possibilities recursive…
 // 时间: O(n ^ m) 空间: O(m) for recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/freedom-trail.md
@@ -56,6 +63,7 @@ private:
     int dfs(int r, int k, const string& ring, const string& key) {
         if (k == key.size()) return 0;
 
+        // 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (int i = 0; i < ring.size(); i++) {
             if (ring[i] == key[k]) {
@@ -69,6 +77,7 @@ private:
 }
 
 // 解法 3 · 动态规划 (自顶向下)
+// 推演 dp[r][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // The plain recursion has overlapping subproblems. From the same ring position trying to match the same key index, we always get the same answer. Adding memoization avoids recomputing these states. The state is defined by two parameters: current ring position and current key index. There are at most `n * m` unique states, where `n` is the `ring` length and `m` is the `key` length.
 // 时间: O(n ^ 2 * m) 空间: O(n * m)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/freedom-trail.md
@@ -89,6 +98,7 @@ private:
         if (k == key.size()) return 0;
         if (dp[r][k] != -1) return dp[r][k];
 
+        // 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (int i = 0; i < ring.size(); i++) {
             if (ring[i] == key[k]) {
@@ -97,7 +107,6 @@ private:
             }
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[r][k] = res;
         return res;
     }

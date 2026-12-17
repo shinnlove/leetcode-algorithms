@@ -1,4 +1,7 @@
 # LeetCode 3643 · 垂直翻转子矩阵 / Flip Square Submatrix Vertically · Easy
+# 配套笔记  ../LT_3643_双指针_垂直翻转子矩阵.md
+# 手算样例 2（参数列表 → 参考结果）  [[[3,4,2,3],[2,3,4,2]],0,2,2] → [[3,4,4,2],[2,3,2,3]]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1680
 # https://leetcode.cn/problems/flip-square-submatrix-vertically/
 # 模拟、双指针
@@ -26,18 +29,19 @@ class SolutionV1:
         self, grid: list[list[int]], x: int, y: int, k: int
     ) -> list[list[int]]:
         for i in range(x, x + k // 2):
+            # 样例 1 中的一步  x=1, k=3, i=1 → i2=3。
             i2 = x + k - 1 - (i - x)
             for j in range(y, y + k):
                 grid[i][j], grid[i2][j] = grid[i2][j], grid[i][j]
         return grid
 
 # 解法 2 · 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间复杂度：O(k^2)。 空间复杂度：O(1)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/462/a/README.md
 class SolutionV2:
     def reverseSubmatrix(self, grid: List[List[int]], x: int, y: int, k: int) -> List[List[int]]:
         l, r = x, x + k - 1
+        # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while l < r:
             grid[l][y: y + k], grid[r][y: y + k] = grid[r][y: y + k], grid[l][y: y + k]
             l += 1

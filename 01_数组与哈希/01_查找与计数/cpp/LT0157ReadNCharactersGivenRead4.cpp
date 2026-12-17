@@ -1,4 +1,7 @@
 // LeetCode 157 · 用 Read4 读取 N 个字符 / Read N Characters Given Read4 · Easy
+// 配套笔记  ../LT_0157_数组与哈希_用_Read4_读取_N_个字符.md
+// 手算样例 1（参数列表 → 参考结果）  ["abc",4] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1394
 // https://leetcode.cn/problems/read-n-characters-given-read4/
 // 模拟
@@ -26,6 +29,7 @@ public:
     int read(char* buf, int n) {
         char buf4[4];
         int i = 0, v = 5;
+        // 边界自测  令 v 恰好等于 4，仍会进入循环体。若改变比较符号，最小反例是什么？
         while (v >= 4) {
             v = read4(buf4);
             for (int j = 0; j < v; ++j) {

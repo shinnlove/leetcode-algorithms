@@ -1,4 +1,8 @@
 // LeetCode 490 · 迷宫 / The Maze · Medium
+// 配套笔记  ../LT_0490_图与网格搜索_迷宫.md
+// 滚动到墙后的状态搜索：状态只记录球停下的位置。从当前位置沿四方向滚动到墙，再把停点加入搜索。经过终点但不能停下不算成功；访问标记针对停点。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → true
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #578
 // https://leetcode.cn/problems/the-maze/
 // DFS、BFS
@@ -31,8 +35,10 @@ public:
 
     void dfs(int i, int j) {
         if (vis[i][j]) return;
+        // 1. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
         vis[i][j] = true;
         if (i == d[0] && j == d[1]) return;
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         for (int k = 0; k < 4; ++k) {
             int x = i, y = j;
@@ -59,10 +65,10 @@ public:
         int n = maze[0].size();
         queue<vector<int>> q{{start}};
         vector<vector<bool>> vis(m, vector<bool>(n));
+        // 1. 记录已访问的位置 start[0], start[1]。若其他路径也能到达这里，需要判断标记的有效期。
         vis[start[0]][start[1]] = true;
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto p = q.front();
             q.pop();
             int i = p[0], j = p[1];
@@ -75,6 +81,7 @@ public:
                 }
                 if (x == destination[0] && y == destination[1]) return 1;
                 if (!vis[x][y]) {
+                    // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[x][y] = true;
                     q.push({x, y});
                 }
@@ -86,7 +93,6 @@ public:
 }
 
 // 解法 3 · 广度优先搜索、哈希集合
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(max(r, c) * w)，空间 O(w)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-maze.cpp
 namespace method3 {
@@ -96,6 +102,7 @@ namespace method3 {
 class Solution {
 public:
     bool hasPath(vector<vector<int>>& maze, vector<int>& start, vector<int>& destination) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<vector<int>> dirs = {{-1, 0}, {0, 1}, {0, -1}, {1, 0}};
         queue<node> q;
         unordered_set<int> visited;
@@ -104,7 +111,6 @@ public:
         while (!q.empty()) {
             int dist = 0;
             vector<int> node;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             tie(dist, node) = q.front();
             q.pop();
             if (visited.count(hash(maze, node))) {

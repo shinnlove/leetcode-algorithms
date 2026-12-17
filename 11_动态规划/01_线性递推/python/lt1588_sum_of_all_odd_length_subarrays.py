@@ -1,4 +1,7 @@
 # LeetCode 1588 · 所有奇数长度子数组的和 / Sum of All Odd Length Subarrays · Easy
+# 配套笔记  ../LT_1588_动态规划_所有奇数长度子数组的和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,2,5,3]] → 58
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1751
 # https://leetcode.cn/problems/sum-of-all-odd-length-subarrays/
 # 动态规划、动态规划（空间优化）
@@ -23,12 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sumOddLengthSubarrays(self, arr: list[int]) -> int:
         n = len(arr)
+        # 1. 样例 1 中的一步  n=5 → f=[0,0,0,0,0]。
         f = [0] * n
         g = [0] * n
         ans = f[0] = arr[0]
         for i in range(1, n):
             f[i] = g[i - 1] + arr[i] * (i // 2 + 1)
             g[i] = f[i - 1] + arr[i] * ((i + 1) // 2)
+            # 2. 本轮对 ans 的贡献是 f[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f[i]
         return ans
 
@@ -43,6 +48,7 @@ class SolutionV2:
             ff = g + arr[i] * (i // 2 + 1)
             gg = f + arr[i] * ((i + 1) // 2)
             f, g = ff, gg
+            # 本轮对 ans 的贡献是 f。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f
         return ans
 
@@ -51,7 +57,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return sum(x * ceil_divide((i-0+1)*((len(arr)-1)-i+1), 2) for i, x in enumerate(arr))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-all-odd-length-subarrays.cpp
 # Time:  O(n)

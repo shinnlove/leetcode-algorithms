@@ -1,4 +1,6 @@
 // LeetCode 723 · 粉碎糖果 / Candy Crush · Medium
+// 配套笔记  ../LT_0723_双指针_粉碎糖果.md
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #996
 // https://leetcode.cn/problems/candy-crush/
 // 模拟、Separate Steps: Find, Crush, Drop
@@ -44,6 +46,7 @@ public:
                             --curr;
                         }
                     }
+                    // 边界自测  令 curr 恰好等于 -1，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (curr > -1) {
                         board[curr][j] = 0;
                         --curr;
@@ -113,6 +116,7 @@ class Solution {
             // Iterate over each column
             for (int r = m - 1; r >= 0; r--) {
                 if (board[r][c] == 0) {
+                    // lowestZero 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                     lowestZero = max(lowestZero, r);
                 } else if (lowestZero >= 0) {
                     int temp = board[r][c];
@@ -201,6 +205,7 @@ class Solution {
             // Iterate over each column
             for (int r = m - 1; r >= 0; r--) {
                 if (board[r][c] == 0) {
+                    // lowestZero 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                     lowestZero = max(lowestZero, r);
                 } else if (lowestZero >= 0) {
                     int temp = board[r][c];

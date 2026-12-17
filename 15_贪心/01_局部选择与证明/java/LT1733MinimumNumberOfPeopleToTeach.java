@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1733 · 需要教语言的最少人数 / Minimum Number of People to Teach · Medium
+ * 配套笔记  ../LT_1733_贪心_需要教语言的最少人数.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[[1],[2],[1,2]],[[1,2],[1,3],[2,3]]] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1311
  * https://leetcode.cn/problems/minimum-number-of-people-to-teach/
  * 模拟 + 统计、暴力枚举、计数
@@ -55,11 +58,13 @@ public class LT1733MinimumNumberOfPeopleToTeach {
                 int[] cnt = new int[n + 1];
                 for (int u : s) {
                     for (int l : languages[u - 1]) {
+                        // 1. cnt 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[l];
                     }
                 }
                 int mx = 0;
                 for (int v : cnt) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     mx = Math.max(mx, v);
                 }
                 return s.size() - mx;
@@ -80,7 +85,6 @@ public class LT1733MinimumNumberOfPeopleToTeach {
 
     /**
      * 解法 2 · 暴力枚举
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间复杂度：O(nm+nf)，其中 n 是语言种数，m 是 languages 的长度，f 是 friendships 的长度。 空间复杂度：O(nm + f)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/44/b/1733.md
      */
@@ -128,7 +132,6 @@ public class LT1733MinimumNumberOfPeopleToTeach {
 
     /**
      * 解法 3 · 计数
-     * 完整实现位于本题的 Java 文件。返回处 `return total` 给出了这一版最终取值的位置。
      * 时间复杂度：O(nm + nf)，其中 n 是语言种数，m 是 languages 的长度，f 是 friendships 的长度。 空间复杂度：O(nm)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/44/b/1733.md
      */
@@ -160,6 +163,7 @@ public class LT1733MinimumNumberOfPeopleToTeach {
 
                 int maxCnt = 0;
                 for (int c : cnt) {
+                    // 1. maxCnt 是滚动维护的历史最大值。新候选 c 不能改进时保留原值。
                     maxCnt = Math.max(maxCnt, c);
                 }
 
@@ -175,6 +179,7 @@ public class LT1733MinimumNumberOfPeopleToTeach {
                 vis[u] = true; // 避免重复统计
                 total++;
                 for (int x : languages[u]) {
+                    // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[x]++;
                 }
                 return total;

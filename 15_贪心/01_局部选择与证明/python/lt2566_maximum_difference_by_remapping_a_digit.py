@@ -1,4 +1,7 @@
 # LeetCode 2566 · 替换一个数字后的最大差值 / Maximum Difference by Remapping a Digit · Easy
+# 配套笔记  ../LT_2566_贪心_替换一个数字后的最大差值.md
+# 手算样例 1（参数列表 → 参考结果）  [11891] → 99009
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #941
 # https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2566.Maximum%20Difference%20by%20Remapping%20a%20Digit/README.md
 class SolutionV1:
     def minMaxDifference(self, num: int) -> int:
+        # 样例 1 中的一步  num=11891 → s="11891"。
         s = str(num)
         mi = int(s.replace(s[0], '0'))
         for c in s:
@@ -34,7 +38,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return 0` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2566.%20Maximum%20Difference%20by%20Remapping%20a%20Digit
 class SolutionV2:

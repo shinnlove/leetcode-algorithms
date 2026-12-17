@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3640 · 三段式数组 II / Trionic Array II · Hard
+ * 配套笔记  ../LT_3640_动态规划_三段式数组_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,-2,-1,-3,0,2,-1]] → -4
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #861
  * https://leetcode.cn/problems/trionic-array-ii/
  * 分组循环
@@ -37,6 +40,7 @@ public class LT3640TrionicArrayII {
                 int i = 0;
                 long ans = Long.MIN_VALUE;
                 while (i < n) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 3。
                     int l = i;
                     i += 1;
                     while (i < n && nums[i - 1] < nums[i]) {
@@ -49,6 +53,7 @@ public class LT3640TrionicArrayII {
                     int p = i - 1;
                     long s = nums[p - 1] + nums[p];
                     while (i < n && nums[i - 1] > nums[i]) {
+                        // 2. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += nums[i];
                         i += 1;
                     }
@@ -63,8 +68,10 @@ public class LT3640TrionicArrayII {
                     while (i < n && nums[i - 1] < nums[i]) {
                         t += nums[i];
                         i += 1;
+                        // 3. mx 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                         mx = Math.max(mx, t);
                     }
+                    // 4. 本轮对 s 的贡献是 mx。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += mx;
 
                     mx = 0;

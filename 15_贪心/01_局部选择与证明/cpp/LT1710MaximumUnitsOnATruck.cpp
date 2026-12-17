@@ -1,4 +1,7 @@
 // LeetCode 1710 · 卡车上的最大单元数 / Maximum Units on a Truck · Easy
+// 配套笔记  ../LT_1710_贪心_卡车上的最大单元数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,2],[3,1]],4] → 8
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #565
 // https://leetcode.cn/problems/maximum-units-on-a-truck/
 // 贪心 + 排序、计数排序
@@ -14,7 +17,6 @@ namespace method1 {
 class Solution {
 public:
     int maximumUnits(vector<vector<int>>& boxTypes, int truckSize) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(boxTypes.begin(), boxTypes.end(), [](auto& a, auto& b) { return a[1] > b[1]; });
         int ans = 0;
         for (auto& e : boxTypes) {

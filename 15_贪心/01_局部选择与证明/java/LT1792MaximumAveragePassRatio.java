@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1792 · 最大平均通过率 / Maximum Average Pass Ratio · Medium
+ * 配套笔记  ../LT_1792_贪心_最大平均通过率.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,5],[2,2]],2] → 0.78333
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #595
  * https://leetcode.cn/problems/maximum-average-pass-ratio/
  * 优先队列（增量大根堆）
@@ -43,15 +46,14 @@ public class LT1792MaximumAveragePassRatio {
                     pq.offer(new double[] {e[0], e[1]});
                 }
                 while (extraStudents-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     double[] e = pq.poll();
                     double a = e[0] + 1, b = e[1] + 1;
                     pq.offer(new double[] {a, b});
                 }
                 double ans = 0;
                 while (!pq.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     double[] e = pq.poll();
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0.6 → 1.35 → 2.35。
                     ans += e[0] / e[1];
                 }
                 return ans / classes.length;
@@ -62,7 +64,6 @@ public class LT1792MaximumAveragePassRatio {
 
     /**
      * 解法 2 · 堆
-     * 代码使用显式栈、递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 C++/Java: O(／classes／ + ／extraStudents／ log ／classes／), Python: O((／classes／ + ／extraStudents／) log ／classes／)，空间 O(／classes／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1792.%20Maximum%20Average%20Pass%20Ratio
      */
@@ -81,7 +82,6 @@ public class LT1792MaximumAveragePassRatio {
 
             for (int i = 0; i < extraStudents; ++i) {
               final int pass = maxHeap.peek().pass;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int total = maxHeap.poll().total;
               maxHeap.offer(new T(getExtraPassRatio(pass + 1, total + 1), pass + 1, total + 1));
             }
@@ -106,7 +106,6 @@ public class LT1792MaximumAveragePassRatio {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1792_maximum_average_pass_ratio/Solution.java
      */
@@ -118,11 +117,12 @@ public class LT1792MaximumAveragePassRatio {
                 PriorityQueue<double[]> heap =
                         new PriorityQueue<>((o1, o2) -> Double.compare(o2[0], o1[0]));
                 for (int[] clas : classes) {
+                    // 1. 样例 1 中，观察本行执行后 delta 的变化（节选）  0.16666666666666663 → 0.06666666666666665 → 0.0。
                     double delta = profit(clas[0], clas[1]);
                     heap.offer(new double[] {delta, clas[0], clas[1]});
                 }
+                // 2. 边界自测  令 extraStudents 恰好等于 1，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while (extraStudents >= 1) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     double[] temp = heap.poll();
                     double pass = temp[1] + 1;
                     double total = temp[2] + 1;
@@ -132,7 +132,6 @@ public class LT1792MaximumAveragePassRatio {
                 }
                 double average = 0d;
                 while (!heap.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     double[] temp = heap.poll();
                     average += temp[1] / temp[2];
                 }

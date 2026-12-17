@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 567 · 字符串的排列 / Permutation in String · Medium
+ * 配套笔记  ../LT_0567_滑动窗口_字符串的排列.md
+ * 从返回全部位置改为只判断存在。
+ * 手算样例 1（参数列表 → 参考结果）  ["ab","eidbaooo"] → true
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #287
  * https://leetcode.cn/problems/permutation-in-string/
  * 滑动窗口、Hash Table、枚举所有候选
@@ -55,6 +59,7 @@ public class LT0567PermutationInString {
                     if (--cnt[c] == 0) {
                         --need;
                     }
+                    // 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (i >= m) {
                         c = s2.charAt(i - m) - 'a';
                         if (++cnt[c] == 1) {
@@ -81,6 +86,7 @@ public class LT0567PermutationInString {
             public boolean checkInclusion(String s1, String s2) {
                 Map<Character, Integer> count1 = new HashMap<>();
                 for (char c : s1.toCharArray()) {
+                    // 1. 查 count1 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count1.put(c, count1.getOrDefault(c, 0) + 1);
                 }
 
@@ -90,6 +96,7 @@ public class LT0567PermutationInString {
                     int cur = 0;
                     for (int j = i; j < s2.length(); j++) {
                         char c = s2.charAt(j);
+                        // 2. 查 count2 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         count2.put(c, count2.getOrDefault(c, 0) + 1);
 
                         if (count1.getOrDefault(c, 0) < count2.get(c)) {
@@ -97,6 +104,7 @@ public class LT0567PermutationInString {
                         }
 
                         if (count1.getOrDefault(c, 0) == count2.get(c)) {
+                            // 3. 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 2。
                             cur++;
                         }
 
@@ -120,13 +128,14 @@ public class LT0567PermutationInString {
         public static class Solution {
             public boolean checkInclusion(String s1, String s2) {
                 char[] s1Arr = s1.toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 s1Arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(s1Arr);
                 String sortedS1 = new String(s1Arr);
 
                 for (int i = 0; i < s2.length(); i++) {
                     for (int j = i; j < s2.length(); j++) {
                         char[] subStrArr = s2.substring(i, j + 1).toCharArray();
+                        // 2. 直接重排 subStrArr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                         Arrays.sort(subStrArr);
                         String sortedSubStr = new String(subStrArr);
 

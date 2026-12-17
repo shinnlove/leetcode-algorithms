@@ -1,4 +1,8 @@
 # LeetCode 977 · 有序数组的平方 / Squares of a Sorted Array · Easy
+# 配套笔记  ../LT_0977_双指针_有序数组的平方.md
+# 平方最大值只会来自两个端点。
+# 手算样例 1（参数列表 → 参考结果）  [[-4,-1,0,3,10]] → [0,1,9,16,100]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #259
 # https://leetcode.cn/problems/squares-of-a-sorted-array/
 # 双指针、排序、逐项迭代
@@ -26,8 +30,10 @@ class SolutionV1:
     def sortedSquares(self, nums: list[int]) -> list[int]:
         ans = []
         i, j = 0, len(nums) - 1
+        # 1. 当 i 和 j 指向同一位置，仍要处理这个位置。
         while i <= j:
             a = nums[i] * nums[i]
+            # 2. 样例 1 中的一步  nums[4]=10, j=4 → b=100。
             b = nums[j] * nums[j]
             if a > b:
                 ans.append(a)
@@ -45,12 +51,11 @@ class SolutionV2:
     def sortedSquares(self, nums: List[int]) -> List[int]:
         for i in range(len(nums)):
             nums[i] *= nums[i]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         return nums
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/977.%20Squares%20of%20a%20Sorted%20Array
 class SolutionV3:

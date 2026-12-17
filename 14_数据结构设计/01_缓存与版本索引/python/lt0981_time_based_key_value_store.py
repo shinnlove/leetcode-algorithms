@@ -1,4 +1,7 @@
 # LeetCode 981 · 基于时间的键值存储 / Time Based Key-Value Store · Medium
+# 配套笔记  ../LT_0981_数据结构设计_基于时间的键值存储.md
+# 每个键保存按时间排序的历史，查找最后一个不晚于查询的值。
+# 自测  连续访问同一个键，再覆盖旧值，核对条目数量、访问顺序或历史版本是否仍符合接口约定。
 # 14_数据结构设计 / 01_缓存与版本索引 · 全局 #184
 # https://leetcode.cn/problems/time-based-key-value-store/
 # 哈希表 + 有序集合（或二分查找）、枚举所有候选
@@ -65,6 +68,7 @@ class TimeMapV2:
 
         for time in self.keyStore[key]:
             if time <= timestamp:
+                # seen 是滚动维护的历史最大值。新候选 time 不能改进时保留原值。
                 seen = max(seen, time)
         return "" if seen == -1 else self.keyStore[key][seen][-1]
 

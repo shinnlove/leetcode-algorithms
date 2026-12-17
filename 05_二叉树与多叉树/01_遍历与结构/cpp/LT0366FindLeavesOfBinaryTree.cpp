@@ -1,4 +1,7 @@
 // LeetCode 366 · 寻找二叉树的叶子节点 / Find Leaves of Binary Tree · Medium
+// 配套笔记  ../LT_0366_二叉树与多叉树_寻找二叉树的叶子节点.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → [[4,5,3],[2],[1]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1091
 // https://leetcode.cn/problems/find-leaves-of-binary-tree/
 // DFS、逐项迭代
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 反复摘掉当前叶子，按摘取轮次分组。模拟删除需多次遍历。结点被摘的轮次等于它到叶子的高度。 后序求高度 $h=max(\text{左},\text{右})$，把结点放入 $ans[h]$，返回 $h+1$。同一高度在同一轮被摘。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为二叉树的节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0366.Find%20Leaves%20of%20Binary%20Tree/README.md
@@ -31,6 +35,7 @@ public:
             if (!root) {
                 return 0;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             int l = dfs(root->left);
             int r = dfs(root->right);
             int h = max(l, r);
@@ -47,7 +52,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return h` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/366.%20Find%20Leaves%20of%20Binary%20Tree
 namespace method2 {
@@ -62,6 +66,7 @@ class Solution {
  private:
   // Returns the depth of the root (0-indexed).
   int depth(TreeNode* root, vector<vector<int>>& ans) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return -1;
 
@@ -112,11 +117,11 @@ public:
         getHeight(root);
 
         // sort all the (height, val) pairs
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(this->pairs.begin(), this->pairs.end());
 
         int n = this->pairs.size(), height = 0, i = 0;
         vector<vector<int>> solution;
+        // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < n) {
             vector<int> nums;
             while (i < n && this->pairs[i].first == height) {

@@ -1,4 +1,7 @@
 # LeetCode 2075 · 解码斜向换位密码 / Decode the Slanted Ciphertext · Medium
+# 配套笔记  ../LT_2075_字符串专项_解码斜向换位密码.md
+# 手算样例 1（参数列表 → 参考结果）  ["ch   ie   pr",3] → "cipher"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #1444
 # https://leetcode.cn/problems/decode-the-slanted-ciphertext/
 # 模拟
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def decodeCiphertext(self, encodedText: str, rows: int) -> str:
         ans = []
+        # 样例 1 中的一步  encodedText="ch   ie   pr", rows=3 → cols=4。
         cols = len(encodedText) // rows
         for j in range(cols):
             x, y = 0, j

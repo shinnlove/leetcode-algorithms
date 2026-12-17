@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2028 · 找出缺失的观测数据 / Find Missing Observations · Medium
+ * 配套笔记  ../LT_2028_数学与数论_找出缺失的观测数据.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,4,3],4,2] → [6,6]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1466
  * https://leetcode.cn/problems/find-missing-observations/
  * 构造
@@ -35,6 +38,7 @@ public class LT2028FindMissingObservations {
                 int m = rolls.length;
                 int s = (n + m) * mean;
                 for (int v : rolls) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  21 → 19 → 15 → 12。
                     s -= v;
                 }
                 if (s > n * 6 || s < n) {

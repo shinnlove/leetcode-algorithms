@@ -1,4 +1,7 @@
 // LeetCode 2534 · 通过门的时间 / Time Taken to Cross the Door · Hard
+// 配套笔记  ../LT_2534_栈与队列_通过门的时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,1,2,4],[0,1,0,0,1]] → [0,3,1,2,4]
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1281
 // https://leetcode.cn/problems/time-taken-to-cross-the-door/
 // 队列 + 模拟
@@ -25,7 +28,6 @@ public:
             }
 
             if (!q[0].empty() && !q[1].empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 ans[q[st].front()] = t;
                 q[st].pop();
             } else if (!q[0].empty() || !q[1].empty()) {

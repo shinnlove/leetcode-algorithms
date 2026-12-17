@@ -1,4 +1,7 @@
 # LeetCode 465 · 最优账单平衡 / Optimal Account Balancing · Hard
+# 配套笔记  ../LT_0465_动态规划_最优账单平衡.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,10],[2,0,5]]] → 2
+# 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 # 11_动态规划 / 12_状态压缩 · 全局 #1105
 # https://leetcode.cn/problems/optimal-account-balancing/
 # 状态压缩动态规划 + 子集枚举、DFS、回溯
@@ -25,6 +28,7 @@ class SolutionV1:
     def minTransfers(self, transactions: list[list[int]]) -> int:
         g = defaultdict(int)
         for f, t, x in transactions:
+            # 1. 样例 1 中的一步  f=0, x=10 → g[0]=-10。
             g[f] -= x
             g[t] += x
         nums = [x for x in g.values() if x]
@@ -35,17 +39,19 @@ class SolutionV1:
             s = 0
             for j, x in enumerate(nums):
                 if i >> j & 1:
+                    # 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x
             if s == 0:
                 f[i] = i.bit_count() - 1
                 j = (i - 1) & i
                 while j > 0:
+                    # 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[j] + f[i ^ j])
                     j = (j - 1) & i
+        # 4. 需要交出的状态是 f[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[-1]
 
 # 解法 2 · DFS、回溯
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(n!)，空间 O(n!)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/465.%20Optimal%20Account%20Balancing
 class SolutionV2:
@@ -60,6 +66,7 @@ class SolutionV2:
 
     def dfs(s: int) -> int:
       while s < len(debts) and not debts[s]:
+        # 1. 本轮对 s 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         s += 1
       if s == len(debts):
         return 0
@@ -69,6 +76,7 @@ class SolutionV2:
       for i in range(s + 1, len(debts)):
         if debts[i] * debts[s] < 0:
           debts[i] += debts[s]  # `debts[s]` is settled.
+          # 2. ans 是滚动维护的历史最小值。新候选 1 + dfs(s + 1) 不能改进时保留原值。
           ans = min(ans, 1 + dfs(s + 1))
           debts[i] -= debts[s]  # Backtrack.
 
@@ -81,7 +89,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 动态规划、哈希计数、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * 2^n), n is the size of debts.，空间 O(2^n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/optimal-account-balancing.cpp
 # Time:  O(n * 2^n), n is the size of the debt.
@@ -112,7 +119,7 @@ class SolutionV3(object):
                     nxt = i | bit
                     sums[nxt] = sums[i]+debts[j]
                     if sums[nxt] == 0:
-                        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        # 写入 dp[nxt] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[nxt] = max(dp[nxt], dp[i]+1)
                     else:
                         dp[nxt] = max(dp[nxt], dp[i])

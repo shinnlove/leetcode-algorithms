@@ -1,4 +1,7 @@
 // LeetCode 2239 · 找到最接近 0 的数字 / Find Closest Number to Zero · Easy
+// 配套笔记  ../LT_2239_数组与哈希_找到最接近_0_的数字.md
+// 手算样例 1（参数列表 → 参考结果）  [[-4,-2,1,4,8]] → 1
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #1041
 // https://leetcode.cn/problems/find-closest-number-to-zero/
 // 一次遍历、排序
@@ -29,7 +32,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return abs(a) == abs(b) ? a > b : abs(a) < abs(b)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2239.%20Find%20Closest%20Number%20to%20Zero
 namespace method2 {

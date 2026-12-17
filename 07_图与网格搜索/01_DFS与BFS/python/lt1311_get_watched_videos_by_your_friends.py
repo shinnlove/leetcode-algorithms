@@ -1,4 +1,7 @@
 # LeetCode 1311 · 获取你好友已观看的视频 / Get Watched Videos by Your Friends · Medium
+# 配套笔记  ../LT_1311_图与网格搜索_获取你好友已观看的视频.md
+# 手算样例 1（参数列表 → 参考结果）  [[["A","B"],["C"],["B","C"],["D"]],[[1,2],[0,3],[0,3],[1,2]],0,1] → ["B","C"]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1492
 # https://leetcode.cn/problems/get-watched-videos-by-your-friends/
 # BFS
@@ -28,11 +31,12 @@ class SolutionV1:
         id: int,
         level: int,
     ) -> list[str]:
+        # 1. 样例 1 中的一步  id=0 → q=[0]。
         q = deque([id])
         vis = {id}
         for _ in range(level):
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 for j in friends[i]:
                     if j not in vis:
@@ -42,7 +46,6 @@ class SolutionV1:
         for i in q:
             for v in watchedVideos[i]:
                 cnt[v] += 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(cnt.keys(), key=lambda k: (cnt[k], k))
 
 Solution = SolutionV1
@@ -50,7 +53,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数、哈希集合
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + vlogv), v is the number of the level videos，空间 O(w)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/get-watched-videos-by-your-friends.cpp
 # Time:  O(n + vlogv), v is the number of the level videos
@@ -73,5 +75,4 @@ class SolutionV2(object):
             curr_level = set(j for i in curr_level for j in friends[i] if j not in lookup)
             lookup |= curr_level
         count = collections.Counter([v for i in curr_level for v in watchedVideos[i]])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(count.keys(), key=lambda x: (count[x], x))

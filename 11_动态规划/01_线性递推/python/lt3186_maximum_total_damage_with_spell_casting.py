@@ -1,4 +1,7 @@
 # LeetCode 3186 · 施咒的最大总伤害 / Maximum Total Damage With Spell Casting · Medium
+# 配套笔记  ../LT_3186_动态规划_施咒的最大总伤害.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,3,4]] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #973
 # https://leetcode.cn/problems/maximum-total-damage-with-spell-casting/
 # 二分查找 + 记忆化搜索、二分查找 + 动态规划、动态规划、排序、哈希计数
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3186.Maximum%20Total%20Damage%20With%20Spell%20Casting/README.md
 class SolutionV1:
     def maximumTotalDamage(self, power: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int) -> int:
             if i >= n:
@@ -34,9 +37,10 @@ class SolutionV1:
 
         n = len(power)
         cnt = Counter(power)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先使 power 有序，后面的二分才能根据中点判断整侧元素。
         power.sort()
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
+        # 3. 样例 1 中的一步  power=[1,1,3,4] → nxt=[3,3,4,4]。
         nxt = [bisect_right(power, x + 2, lo=i + 1) for i, x in enumerate(power)]
         return dfs(0)
 
@@ -48,7 +52,7 @@ class SolutionV2:
     def maximumTotalDamage(self, power: list[int]) -> int:
         n = len(power)
         cnt = Counter(power)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 power 有序，后面的二分才能根据中点判断整侧元素。
         power.sort()
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
         nxt = [bisect_right(power, x + 2, lo=i + 1) for i, x in enumerate(power)]
@@ -57,17 +61,16 @@ class SolutionV2:
             j = i + cnt[power[i]]
             a = f[j] if j <= n else 0
             b = power[i] * cnt[power[i]] + f[nxt[i]]
+            # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(a, b)
         return f[0]
 
 # 解法 3 · 动态规划、排序、哈希计数
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3186.%20Maximum%20Total%20Damage%20With%20Spell%20Casting
 class SolutionV3:
   def maximumTotalDamage(self, power: list[int]) -> int:
     count = collections.Counter(power)
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     uniqueDamages = sorted(count.keys())
     # dp[i][k] := the maximum damage using uniqueDamages[0..i], where k
     # indicates if the i-th damage is used
@@ -75,9 +78,9 @@ class SolutionV3:
 
     for i, damage in enumerate(uniqueDamages):
       if i == 0:
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = [0, damage * count[damage]]
         continue
+      # 写入 dp[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i][0] = max(dp[i - 1])
       dp[i][1] = damage * count[damage]
       if i >= 1 and uniqueDamages[i - 1] not in (damage - 1, damage - 2):

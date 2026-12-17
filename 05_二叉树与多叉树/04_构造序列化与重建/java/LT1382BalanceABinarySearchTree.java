@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1382 · 将二叉搜索树变平衡 / Balance a Binary Search Tree · Medium
+ * 配套笔记  ../LT_1382_二叉树与多叉树_将二叉搜索树变平衡.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,2,null,3,null,4,null,null]] → [2,1,3,null,null,null,4]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #689
  * https://leetcode.cn/problems/balance-a-binary-search-tree/
  * 中序遍历 + 构造平衡二叉树、逐项迭代
@@ -39,11 +42,14 @@ public class LT1382BalanceABinarySearchTree {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 nums.add(root.val);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right);
             }
 
@@ -51,6 +57,7 @@ public class LT1382BalanceABinarySearchTree {
                 if (i > j) {
                     return null;
                 }
+                // 4. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 0 → 2 → 3。
                 int mid = (i + j) >> 1;
                 TreeNode left = build(i, mid - 1);
                 TreeNode right = build(mid + 1, j);
@@ -61,7 +68,6 @@ public class LT1382BalanceABinarySearchTree {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return new TreeNode(nums.get(m), build(nums, l, m - 1), build(nums, m + 1, r))` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1382.%20Balance%20a%20Binary%20Search%20Tree
      */
@@ -74,9 +80,11 @@ public class LT1382BalanceABinarySearchTree {
           }
 
           private void inorder(TreeNode root, List<Integer> nums) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return;
             inorder(root.left, nums);
+            // 2. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
             nums.add(root.val);
             inorder(root.right, nums);
           }
@@ -94,7 +102,6 @@ public class LT1382BalanceABinarySearchTree {
 
     /**
      * 解法 3 · 中序、递归
-     * 代码使用二分定位。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1382_balance_a_binary_search_tree/Solution.java
      */
@@ -121,10 +128,12 @@ public class LT1382BalanceABinarySearchTree {
             }
 
             private List<Integer> inorder(TreeNode root, List<Integer> list) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return list;
                 }
                 inorder(root.left, list);
+                // 2. 样例 1 中，观察本行执行后 list 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                 list.add(root.val);
                 return inorder(root.right, list);
             }
@@ -135,6 +144,7 @@ public class LT1382BalanceABinarySearchTree {
                 }
                 int mid = (start + end) / 2;
                 TreeNode root = new TreeNode(nums.get(mid));
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 root.left = dfs(nums, start, mid - 1);
                 root.right = dfs(nums, mid + 1, end);
                 return root;

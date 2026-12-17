@@ -1,4 +1,8 @@
 # LeetCode 443 · 压缩字符串 / String Compression · Medium
+# 配套笔记  ../LT_0443_双指针_压缩字符串.md
+# 读写分离，对连续段写字符与计数。
+# 手算样例 1（参数列表 → 参考结果）  [["a","a","b","b","c","c","c"]] → 6
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #87
 # https://leetcode.cn/problems/string-compression/
 # 原地覆盖，逐组编码字符和组长、把计数逐位倒写再局部翻转、独立游程缓冲，再复制有效前缀
@@ -23,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def compress(self, chars: list[str]) -> int:
         i, k, n = 0, 0, len(chars)
+        # 1. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             j = i + 1
             while j < n and chars[j] == chars[i]:
+                # 2. 样例 1 中的一步  j=1 → j=2。
                 j += 1
             chars[k] = chars[i]
             k += 1
@@ -48,6 +54,7 @@ class SolutionV2:
             j=i+1
             while j<len(chars) and chars[j]==chars[i]:j+=1
             chars[w]=chars[i];w+=1;count=j-i
+            # 边界自测  令 count 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if count>1:
                 left=w
                 while count:

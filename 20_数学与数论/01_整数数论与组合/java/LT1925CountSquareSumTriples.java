@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1925 · 统计平方和三元组的数目 / Count Square Sum Triples · Easy
+ * 配套笔记  ../LT_1925_数学与数论_统计平方和三元组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [5] → 2
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1272
  * https://leetcode.cn/problems/count-square-sum-triples/
  * 枚举、哈希集合
@@ -43,6 +46,7 @@ public class LT1925CountSquareSumTriples {
                         int x = a * a + b * b;
                         int c = (int) Math.sqrt(x);
                         if (c <= n && c * c == x) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                             ans++;
                         }
                     }
@@ -54,7 +58,6 @@ public class LT1925CountSquareSumTriples {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1925.%20Count%20Square%20Sum%20Triples
      */

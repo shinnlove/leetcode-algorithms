@@ -1,4 +1,8 @@
 # LeetCode 733 · 图像渲染 / Flood Fill · Easy
+# 配套笔记  ../LT_0733_图与网格搜索_图像渲染.md
+# 从指定起点扩散同色连通块，旧色等于新色要提前返回。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,1,0],[1,0,1]],1,1,2] → [[2,2,2],[2,2,0],[2,0,1]]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #339
 # https://leetcode.cn/problems/flood-fill/
 # DFS、BFS
@@ -31,8 +35,10 @@ class SolutionV1:
                 if 0 <= x < len(image) and 0 <= y < len(image[0]) and image[x][y] == oc:
                     dfs(x, y)
 
+        # 1. 样例 1 中的一步  image[1][1]=1, sr=1, sc=1 → oc=1。
         oc = image[sr][sc]
         if oc != color:
+            # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             dirs = (-1, 0, 1, 0, -1)
             dfs(sr, sc)
         return image
@@ -50,9 +56,9 @@ class SolutionV2:
         q = deque([(sr, sc)])
         oc = image[sr][sc]
         image[sr][sc] = color
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -66,7 +72,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(i + 1, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n^2)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/733.%20Flood%20Fill
 class SolutionV3:

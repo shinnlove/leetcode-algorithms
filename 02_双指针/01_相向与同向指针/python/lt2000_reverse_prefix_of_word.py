@@ -1,4 +1,7 @@
 # LeetCode 2000 · 反转单词前缀 / Reverse Prefix of Word · Easy
+# 配套笔记  ../LT_2000_双指针_反转单词前缀.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcdefd","d"] → "dcbaefd"
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1129
 # https://leetcode.cn/problems/reverse-prefix-of-word/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2000.Reverse%20Prefix%20of%20Word/README.md
 class SolutionV1:
     def reversePrefix(self, word: str, ch: str) -> str:
+        # 样例 1 中的一步  ch="d", word="abcdefd" → i=3。
         i = word.find(ch)
         return word if i == -1 else word[i::-1] + word[i + 1 :]
 

@@ -1,4 +1,7 @@
 # LeetCode 3454 · 分割正方形 II / Separate Squares II · Hard
+# 配套笔记  ../LT_3454_二分查找_分割正方形_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[2,2,1]]] → 1.0
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1467
 # https://leetcode.cn/problems/separate-squares-ii/
 # 扫描线
@@ -38,6 +41,7 @@ class SegmentTreeV1:
     def build(self, u, l, r):
         self.tr[u].l, self.tr[u].r = l, r
         if l != r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             self.build(u << 1, l, mid)
             self.build(u << 1 | 1, mid + 1, r)
@@ -72,10 +76,11 @@ class SolutionV1:
         segs = []
         for x1, y1, l in squares:
             x2, y2 = x1 + l, y1 + l
+            # 2. 样例 1 中的一步  x1=0, x2=1, xs=set() → xs={0,1}。
             xs.update([x1, x2])
             segs.append((y1, x1, x2, 1))
             segs.append((y2, x1, x2, -1))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 先使 segs 有序，后面的二分才能根据中点判断整侧元素。
         segs.sort()
         st = sorted(xs)
         tree = SegmentTreeV1(st)
@@ -104,7 +109,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序, line sweep, 线段树
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/separate-squares-ii.cpp
 # Time:  O(nlogn)
@@ -149,7 +153,6 @@ class SolutionV2(object):
             events.append((y+l, -1, x, x+l))
             x_set.add(x)
             x_set.add(x+l)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         events.sort(key=lambda e: e[0])
         sorted_x = sorted(x_set) 
         x_to_idx = {x:i for i, x in enumerate(sorted_x)}

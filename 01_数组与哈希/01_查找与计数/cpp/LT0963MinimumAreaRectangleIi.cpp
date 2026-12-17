@@ -1,4 +1,7 @@
 // LeetCode 963 · 最小面积矩形 II / Minimum Area Rectangle II · Medium
+// 配套笔记  ../LT_0963_数组与哈希_最小面积矩形_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[1,0],[0,1]]] → 2.0
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1633
 // https://leetcode.cn/problems/minimum-area-rectangle-ii/
 // 哈希表 + 枚举、哈希计数
@@ -37,6 +40,7 @@ public:
                                 if ((x2 - x1) * (x3 - x1) + (y2 - y1) * (y3 - y1) == 0) {
                                     long long ww = (long long) (x2 - x1) * (x2 - x1) + (long long) (y2 - y1) * (y2 - y1);
                                     long long hh = (long long) (x3 - x1) * (x3 - x1) + (long long) (y3 - y1) * (y3 - y1);
+                                    // ans 是滚动维护的历史最小值。新候选 sqrt(ww * hh) 不能改进时保留原值。
                                     ans = min(ans, sqrt(ww * hh));
                                 }
                             }
@@ -51,7 +55,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^6)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/963.%20Minimum%20Area%20Rectangle%20II
 namespace method2 {
@@ -78,6 +81,7 @@ class Solution {
             const long squaredArea =
                 dist(ax, ay, cx, cy) * dist(ax, ay, dx, dy);
             if (squaredArea > 0)
+              // ans 是滚动维护的历史最小值。新候选 squaredArea 不能改进时保留原值。
               ans = min(ans, squaredArea);
           }
 
@@ -96,7 +100,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数、回溯
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2) ~ O(n^3)，空间 O(n^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-area-rectangle-ii.cpp
 namespace method3 {
@@ -116,10 +119,11 @@ public:
     };
     
     double minAreaFreeRect(vector<vector<int>>& points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 points 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(points.begin(), points.end());
         unordered_map<pair<double, double>, vector<pair<double, double>>, PairHash<double>> lookup;
         for (int i = 0; i < points.size() - 1; ++i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < points.size(); ++j) {
                 lookup[make_pair(points[i][0] - points[j][0],
                                  points[i][1] - points[j][1])].emplace_back(

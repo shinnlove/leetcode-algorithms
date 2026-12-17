@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1345 · 跳跃游戏 IV / Jump Game IV · Hard
+ * 配套笔记  ../LT_1345_图与网格搜索_跳跃游戏_IV.md
+ * 手算样例 1（参数列表 → 参考结果）  [[100,-23,-23,404,100,23,23,23,3,404]] → 3
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #508
  * https://leetcode.cn/problems/jump-game-iv/
  * 题解实现、哈希计数
@@ -45,16 +48,17 @@ public class LT1345JumpGameIV {
                 boolean[] vis = new boolean[n];
                 Deque<Integer> q = new ArrayDeque<>();
                 q.offer(0);
+                // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[0] = true;
                 for (int ans = 0;; ++ans) {
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int i = q.poll();
                         if (i == n - 1) {
                             return ans;
                         }
                         for (int j : g.get(arr[i])) {
                             if (!vis[j]) {
+                                // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j] = true;
                                 q.offer(j);
                             }
@@ -63,6 +67,7 @@ public class LT1345JumpGameIV {
                         for (int j : new int[] {i - 1, i + 1}) {
                             if (0 <= j && j < n && !vis[j]) {
                                 vis[j] = true;
+                                // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [4,1] → [1,3] → [1,3,5]。
                                 q.offer(j);
                             }
                         }
@@ -88,6 +93,7 @@ public class LT1345JumpGameIV {
                 }
 
                 boolean[] vis = new boolean[n];
+                // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[0] = true;
                 List<Integer> q = List.of(0); // 起点
 
@@ -101,12 +107,14 @@ public class LT1345JumpGameIV {
 
                         // 往右
                         if (!vis[i + 1]) {
+                            // 2. 记录已访问的位置 i + 1。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[i + 1] = true;
                             q.add(i + 1);
                         }
 
                         // 往左
                         if (i > 0 && !vis[i - 1]) {
+                            // 3. 记录已访问的位置 i - 1。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[i - 1] = true;
                             q.add(i - 1);
                         }
@@ -120,6 +128,7 @@ public class LT1345JumpGameIV {
                         for (int j : idx) {
                             if (!vis[j]) {
                                 vis[j] = true;
+                                // 4. 样例 1 中，观察本行执行后 q 的变化（节选）  [1,4] → [6,7] → [6,7,9]。
                                 q.add(j);
                             }
                         }

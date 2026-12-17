@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 860 · 柠檬水找零 / Lemonade Change · Easy
+ * 配套笔记  ../LT_0860_贪心_柠檬水找零.md
+ * 优先用大面额找零以保留五元钞票。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,5,5,10,20]] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #472
  * https://leetcode.cn/problems/lemonade-change/
  * 贪心 + 模拟
@@ -44,6 +48,7 @@ public class LT0860LemonadeChange {
                             break;
                         }
                         case 20: {
+                            // 边界自测  令 ten 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                             if (ten > 0) {
                                 --ten;
                                 --five;
@@ -64,7 +69,6 @@ public class LT0860LemonadeChange {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_860.java
      */
@@ -74,6 +78,7 @@ public class LT0860LemonadeChange {
             Map<Integer, Integer> map = new HashMap<>();
             for (int bill : bills) {
                 if (bill == 5) {
+                    // 1. 查 map 时，键 5 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     map.put(5, map.getOrDefault(5, 0) + 1);
                 } else if (bill == 10) {
                     if (!map.containsKey(5)) {
@@ -83,6 +88,7 @@ public class LT0860LemonadeChange {
                         if (map.get(5) == 0) {
                             map.remove(5);
                         }
+                        // 2. 查 map 时，键 10 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         map.put(10, map.getOrDefault(10, 0) + 1);
                     }
                 } else {
@@ -113,6 +119,7 @@ public class LT0860LemonadeChange {
                             }
                         }
                     }
+                    // 3. 查 map 时，键 20 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     map.put(20, map.getOrDefault(20, 0) + 1);
                 }
             }

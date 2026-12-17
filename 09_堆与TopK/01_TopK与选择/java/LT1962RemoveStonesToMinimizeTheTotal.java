@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1962 · 移除石子使总数最小 / Remove Stones to Minimize the Total · Medium
+ * 配套笔记  ../LT_1962_堆与TopK_移除石子使总数最小.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,9],2] → 12
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1563
  * https://leetcode.cn/problems/remove-stones-to-minimize-the-total/
  * 贪心 + 优先队列（大根堆）
@@ -34,16 +37,16 @@ public class LT1962RemoveStonesToMinimizeTheTotal {
             public int minStoneSum(int[] piles, int k) {
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 for (int x : piles) {
+                    // 1. 样例 1 中，观察本行执行后 pq 的变化（节选）  [5] → [5,4] → [9,4,5]。
                     pq.offer(x);
                 }
                 while (k-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int x = pq.poll();
                     pq.offer(x - x / 2);
                 }
                 int ans = 0;
                 while (!pq.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
+                    // 2. 本轮对 ans 的贡献是 pq.poll()。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += pq.poll();
                 }
                 return ans;
@@ -54,7 +57,6 @@ public class LT1962RemoveStonesToMinimizeTheTotal {
 
     /**
      * 解法 2 · 堆
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(klog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1962.%20Remove%20Stones%20to%20Minimize%20the%20Total
      */
@@ -68,8 +70,8 @@ public class LT1962RemoveStonesToMinimizeTheTotal {
               maxHeap.offer(pile);
 
             for (int i = 0; i < k; ++i) {
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int maxPile = maxHeap.poll();
+              // 样例 1 中，观察本行执行后 maxHeap 的变化（节选）  [5,4,5] → [5,4,3]。
               maxHeap.offer(maxPile - maxPile / 2);
               ans -= maxPile / 2;
             }

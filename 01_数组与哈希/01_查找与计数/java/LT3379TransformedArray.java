@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3379 · 转换数组 / Transformed Array · Easy
+ * 配套笔记  ../LT_3379_数组与哈希_转换数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,-2,1,1]] → [1,1,1,3]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1514
  * https://leetcode.cn/problems/transformed-array/
  * 模拟

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2233 · K 次增加后的最大乘积 / Maximum Product After K Increments · Medium
+ * 配套笔记  ../LT_2233_堆与TopK_K_次增加后的最大乘积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,4],5] → 20
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1504
  * https://leetcode.cn/problems/maximum-product-after-k-increments/
  * 贪心 + 优先队列（小根堆）
@@ -34,10 +37,10 @@ public class LT2233MaximumProductAfterKIncrements {
             public int maximumProduct(int[] nums, int k) {
                 PriorityQueue<Integer> pq = new PriorityQueue<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 pq 的变化（节选）  [0] → [0,4]。
                     pq.offer(x);
                 }
                 while (k-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     pq.offer(pq.poll() + 1);
                 }
                 final int mod = (int) 1e9 + 7;
@@ -53,7 +56,6 @@ public class LT2233MaximumProductAfterKIncrements {
 
     /**
      * 解法 2 · 堆
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(klog n + nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2233.%20Maximum%20Product%20After%20K%20Increments
      */
@@ -68,13 +70,12 @@ public class LT2233MaximumProductAfterKIncrements {
               minHeap.offer(num);
 
             for (int i = 0; i < k; ++i) {
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int minNum = minHeap.poll();
+              // 样例 1 中，观察本行执行后 minHeap 的变化（节选）  [1,4] → [2,4] → [3,4] → [4,4]。
               minHeap.offer(minNum + 1);
             }
 
             while (!minHeap.isEmpty()) {
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               ans *= minHeap.poll();
               ans %= MOD;
             }

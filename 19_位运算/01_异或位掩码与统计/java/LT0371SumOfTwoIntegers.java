@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 371 · 两整数之和 / Sum of Two Integers · Medium
+ * 配套笔记  ../LT_0371_位运算_两整数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,2] → 3
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #512
  * https://leetcode.cn/problems/sum-of-two-integers/
  * 位运算、枚举所有候选
@@ -60,7 +63,6 @@ public class LT0371SumOfTwoIntegers {
 
     /**
      * 解法 3 · 记忆化
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
      * 逐轮进位至多传播 W 位，O(W) 时间、O(1) 空间。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0301_0400/s0371_sum_of_two_integers/Solution.java
      */
@@ -71,8 +73,10 @@ public class LT0371SumOfTwoIntegers {
                 int memo = 0;
                 int exp = 0;
                 int count = 0;
+                // 1. 边界自测  令 count 恰好等于 32，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (count < 32) {
                     int val1 = a & 1;
+                    // 2. 样例 1 中，观察本行执行后 val2 的变化（节选）  0 → 1 → 0 → 0。
                     int val2 = b & 1;
                     int val = sum(val1, val2, memo);
                     memo = val >> 1;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1834 · 单线程 CPU / Single-Threaded CPU · Medium
+ * 配套笔记  ../LT_1834_堆与TopK_单线程_CPU.md
+ * 按到达时间排序，再按耗时和编号选任务。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,4],[3,2],[4,1]]] → [0,2,3,1]
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #359
  * https://leetcode.cn/problems/single-threaded-cpu/
  * 排序 + 优先队列（小根堆）
@@ -38,8 +42,6 @@ public class LT1834SingleThreadedCpu {
                 for (int i = 0; i < n; ++i) {
                     ts[i] = new int[] {tasks[i][0], tasks[i][1], i};
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(ts, (a, b) -> a[0] - b[0]);
                 int[] ans = new int[n];
                 PriorityQueue<int[]> q
@@ -47,13 +49,13 @@ public class LT1834SingleThreadedCpu {
                 int i = 0, t = 0, k = 0;
                 while (!q.isEmpty() || i < n) {
                     if (q.isEmpty()) {
+                        // t 是滚动维护的历史最大值。新候选 ts[i][0] 不能改进时保留原值。
                         t = Math.max(t, ts[i][0]);
                     }
                     while (i < n && ts[i][0] <= t) {
                         q.offer(new int[] {ts[i][1], ts[i][2]});
                         ++i;
                     }
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = q.poll();
                     ans[k++] = p[1];
                     t += p[0];
@@ -88,7 +90,6 @@ public class LT1834SingleThreadedCpu {
                 int[] res = new int[n];
                 while (!pending.isEmpty() || !available.isEmpty()) {
                     while (!pending.isEmpty() && pending.peek()[0] <= time) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         int[] task = pending.poll();
                         available.offer(new int[]{task[1], task[2]});
                     }
@@ -98,8 +99,8 @@ public class LT1834SingleThreadedCpu {
                         continue;
                     }
 
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] task = available.poll();
+                    // 样例 1 中，观察本行执行后 time 的变化（节选）  3 → 5 → 6 → 10。
                     time += task[0];
                     res[idx++] = task[1];
                 }
@@ -112,7 +113,6 @@ public class LT1834SingleThreadedCpu {
 
     /**
      * 解法 3 · 堆、排序
-     * 代码使用双端队列、显式栈。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1834.%20Single-Threaded%20CPU
      */
@@ -136,19 +136,19 @@ public class LT1834SingleThreadedCpu {
             int i = 0;     // tasks' index
             long time = 0; // the current time
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(A, Comparator.comparingInt(a -> a[0]));
 
             while (i < n || !minHeap.isEmpty()) {
               if (minHeap.isEmpty())
+                // 1. time 是滚动维护的历史最大值。新候选 (long) A[i][0] 不能改进时保留原值。
                 time = Math.max(time, (long) A[i][0]);
               while (i < n && time >= (long) A[i][0]) {
                 minHeap.offer(new T(A[i][1], A[i][2]));
                 ++i;
               }
               final int procTime = minHeap.peek().procTime;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int index = minHeap.poll().index;
+              // 2. 样例 1 中，观察本行执行后 time 的变化（节选）  3 → 5 → 6 → 10。
               time += procTime;
               ans[ansIndex++] = index;
             }

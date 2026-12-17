@@ -1,4 +1,8 @@
 # LeetCode 498 · 对角线遍历 / Diagonal Traverse · Medium
+# 配套笔记  ../LT_0498_矩阵与模拟_对角线遍历.md
+# 按行列和的奇偶决定每条对角线的方向。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,2,4,7,5,3,6,8,9]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #400
 # https://leetcode.cn/problems/diagonal-traverse/
 # 定点遍历
@@ -29,6 +33,7 @@ class SolutionV1:
             i = 0 if k < n else k - n + 1
             j = k if k < n else n - 1
             while i < m and j >= 0:
+                # 样例 1 中的一步  mat[0][0]=1, i=0, j=0 → t=[1]。
                 t.append(mat[i][j])
                 i += 1
                 j -= 1

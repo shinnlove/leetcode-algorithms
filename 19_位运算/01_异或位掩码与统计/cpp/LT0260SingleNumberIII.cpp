@@ -1,4 +1,7 @@
 // LeetCode 260 · 只出现一次的数字 III / Single Number III · Medium
+// 配套笔记  ../LT_0260_位运算_只出现一次的数字_III.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3,2,5]] → [3,5]
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #834
 // https://leetcode.cn/problems/single-number-iii/
 // 位运算、哈希集合、排序
@@ -17,6 +20,7 @@ public:
     vector<int> singleNumber(vector<int>& nums) {
         long long xs = 0;
         for (int& x : nums) {
+            // 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
             xs ^= x;
         }
         int lb = xs & -xs;
@@ -62,7 +66,7 @@ namespace method3 {
 class Solution {
 public:
     vector<int> singleNumber(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         vector<int> res;
         int n = nums.size();

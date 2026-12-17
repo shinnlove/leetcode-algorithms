@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2452 · 距离字典两次编辑以内的单词 / Words Within Two Edits of Dictionary · Medium
+ * 配套笔记  ../LT_2452_字符串专项_距离字典两次编辑以内的单词.md
+ * 手算样例 1（参数列表 → 参考结果）  [["word","note","ants","wood"],["wood","joke","moat"]] → ["word","note","wood"]
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #622
  * https://leetcode.cn/problems/words-within-two-edits-of-dictionary/
  * 暴力枚举、逐项迭代
@@ -51,6 +54,7 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
                                 ++cnt;
                             }
                         }
+                        // 边界自测  令 cnt 恰好等于 3，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (cnt < 3) {
                             ans.add(s);
                             break;
@@ -64,7 +68,6 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return diff` 给出了这一版最终取值的位置。
      * 时间 O(q · ／dictionary／／dictionary[i]／)，空间 O(q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2452.%20Words%20Within%20Two%20Edits%20of%20Dictionary
      */
@@ -76,6 +79,7 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
             for (final String query : queries)
               for (final String word : dictionary)
                 if (getDiff(query, word) < 3) {
+                  // 样例 1 中，观察本行执行后 ans 的变化（节选）  ["word"] → ["word","note"] → ["word","note","wood"]。
                   ans.add(query);
                   break;
                 }
@@ -96,7 +100,6 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用字符排序键、散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2452_words_within_two_edits_of_dictionary/Solution.java
      */
@@ -124,6 +127,7 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
                     return edits <= 2;
                 }
                 // more than 2 mismatch don't go further
+                // 1. 边界自测  令 edits 恰好等于 2，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (edits > 2) {
                     return false;
                 }
@@ -148,6 +152,7 @@ public class LT2452WordsWithinTwoEditsOfDictionary {
                 }
                 List<String> ans = new ArrayList<>();
                 for (String s : queries) {
+                    // 2. 样例 1 中，观察本行执行后 found 的变化（节选）  true → true → false → true。
                     boolean found = search(s, root, 0, 0);
                     if (found) {
                         ans.add(s);

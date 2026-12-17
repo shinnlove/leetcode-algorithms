@@ -1,4 +1,8 @@
 # LeetCode 85 · 最大矩形 / Maximal Rectangle · Hard
+# 配套笔记  ../LT_0085_栈与队列_最大矩形.md
+# 把每一行累积高度转成柱状图问题。
+# 手算样例 1（参数列表 → 参考结果）  [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] → 6
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #369
 # https://leetcode.cn/problems/maximal-rectangle/
 # 单调栈
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0085.Maximal%20Rectangle/README.md
 class SolutionV1:
     def maximalRectangle(self, matrix: list[list[str]]) -> int:
+        # 1. 样例 1 中的一步  matrix[0]=["1","0","1","0","0"] → heights=[0,0,0,0,0]。
         heights = [0] * len(matrix[0])
         ans = 0
         for row in matrix:
@@ -30,6 +35,7 @@ class SolutionV1:
                     heights[j] += 1
                 else:
                     heights[j] = 0
+            # 2. ans 是滚动维护的历史最大值。新候选 self.largestRectangleArea(heights) 不能改进时保留原值。
             ans = max(ans, self.largestRectangleArea(heights))
         return ans
 
@@ -39,6 +45,7 @@ class SolutionV1:
         left = [-1] * n
         right = [n] * n
         for i, h in enumerate(heights):
+            # 3. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and heights[stk[-1]] >= h:
                 stk.pop()
             if stk:
@@ -59,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序实现
-# 代码使用反转顺序。与首解相比，省去显式栈、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(m * n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximal-rectangle.cpp
 
@@ -95,6 +101,7 @@ class SolutionV2(object):
             for j in reversed(range(n)):
                 if matrix[i][j] == '1':
                     R[j] = min(R[j], right)
+                    # result 是滚动维护的历史最大值。新候选 H[j] * (R[j] - L[j]) 不能改进时保留原值。
                     result = max(result, H[j] * (R[j] - L[j]))
                 else:
                     right = j

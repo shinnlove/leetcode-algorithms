@@ -1,4 +1,7 @@
 # LeetCode 2974 · 最小数字游戏 / Minimum Number Game · Easy
+# 配套笔记  ../LT_2974_堆与TopK_最小数字游戏.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,2,3]] → [3,2,5,4]
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #1112
 # https://leetcode.cn/problems/minimum-number-game/
 # 模拟 + 优先队列（小根堆）、排序 + 交换
@@ -22,10 +25,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2974.Minimum%20Number%20Game/README.md
 class SolutionV1:
     def numberGame(self, nums: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums=[5,4,2,3] → nums=[2,3,5,4]。
         heapify(nums)
         ans = []
         while nums:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             a, b = heappop(nums), heappop(nums)
             ans.append(b)
             ans.append(a)
@@ -37,7 +40,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2974.Minimum%20Number%20Game/README.md
 class SolutionV2:
     def numberGame(self, nums: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         for i in range(0, len(nums), 2):
             nums[i], nums[i + 1] = nums[i + 1], nums[i]

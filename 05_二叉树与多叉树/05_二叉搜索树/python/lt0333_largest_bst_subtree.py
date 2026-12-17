@@ -1,4 +1,7 @@
 # LeetCode 333 · 最大二叉搜索子树 / Largest BST Subtree · Medium
+# 配套笔记  ../LT_0333_二叉树与多叉树_最大二叉搜索子树.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,5,15,1,8,null,7]] → 3
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1756
 # https://leetcode.cn/problems/largest-bst-subtree/
 # 题解实现、Pre-Order Traversal、Pre-Order Traversal Optimized
@@ -30,12 +33,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def largestBSTSubtree(self, root: Optional[TreeNode]) -> int:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return inf, -inf, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             lmi, lmx, ln = dfs(root.left)
             rmi, rmx, rn = dfs(root.right)
             nonlocal ans
             if lmx < root.val < rmi:
+                # 3. ans 是滚动维护的历史最大值。新候选 ln + rn + 1 不能改进时保留原值。
                 ans = max(ans, ln + rn + 1)
                 return min(lmi, root.val), max(rmx, root.val), ln + rn + 1
             return -inf, inf, 0

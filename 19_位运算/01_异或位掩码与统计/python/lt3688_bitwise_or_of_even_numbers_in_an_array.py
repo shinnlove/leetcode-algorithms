@@ -1,4 +1,7 @@
 # LeetCode 3688 · 偶数的按位或运算 / Bitwise OR of Even Numbers in an Array · Easy
+# 配套笔记  ../LT_3688_位运算_偶数的按位或运算.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6]] → 6
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1902
 # https://leetcode.cn/problems/bitwise-or-of-even-numbers-in-an-array/
 # 模拟

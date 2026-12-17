@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3623 · 统计梯形的数目 I / Count Number of Trapezoids I · Medium
+ * 配套笔记  ../LT_3623_数学与数论_统计梯形的数目_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0],[2,0],[3,0],[2,2],[3,2]]] → 3
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #1268
  * https://leetcode.cn/problems/count-number-of-trapezoids-i/
  * 枚举
@@ -35,12 +38,14 @@ public class LT3623CountNumberOfTrapezoidsI {
                 final int mod = (int) 1e9 + 7;
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (var p : points) {
+                    // 1. cnt 用 p[1] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(p[1], 1, Integer::sum);
                 }
                 long ans = 0, s = 0;
                 for (int v : cnt.values()) {
                     long t = 1L * v * (v - 1) / 2;
                     ans = (ans + s * t) % mod;
+                    // 2. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += t;
                 }
                 return (int) ans;

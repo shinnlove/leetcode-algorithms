@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1807 · 替换字符串中的括号内容 / Evaluate the Bracket Pairs of a String · Medium
+ * 配套笔记  ../LT_1807_数组与哈希_替换字符串中的括号内容.md
+ * 手算样例 1（参数列表 → 参考结果）  ["(name)is(age)yearsold",[["name","bob"],["age","two"]]] → "bobistwoyearsold"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1939
  * https://leetcode.cn/problems/evaluate-the-bracket-pairs-of-a-string/
  * 哈希表 + 模拟、哈希计数
@@ -39,6 +42,7 @@ public class LT1807EvaluateTheBracketPairsOfAString {
             public String evaluate(String s, List<List<String>> knowledge) {
                 Map<String, String> d = new HashMap<>(knowledge.size());
                 for (var e : knowledge) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  {"name":"bob"} → {"name":"bob","age":"two"}。
                     d.put(e.get(0), e.get(1));
                 }
                 StringBuilder ans = new StringBuilder();
@@ -67,6 +71,7 @@ public class LT1807EvaluateTheBracketPairsOfAString {
             public String evaluate(String s, List<List<String>> knowledge) {
                 HashMap<String, String> mp = HashMap.newHashMap(knowledge.size()); // 预分配空间
                 for (List<String> kv : knowledge) {
+                    // 样例 1 中，观察本行执行后 mp 的变化（节选）  {"name":"bob"} → {"name":"bob","age":"two"}。
                     mp.put(kv.get(0), kv.get(1));
                 }
 

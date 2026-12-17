@@ -1,4 +1,7 @@
 # LeetCode 72 · 编辑距离 / Edit Distance · Medium
+# 配套笔记  ../LT_0072_动态规划_编辑距离.md
+# 手算样例 1（参数列表 → 参考结果）  ["horse","ros"] → 3
+# 自测  插入、删除各消耗一侧的字符，替换会同时消耗两侧。一个串为空时只能逐个补齐或删除。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #42
 # https://leetcode.cn/problems/edit-distance/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -26,6 +29,7 @@ class SolutionV1:
         m, n = len(word1), len(word2)
         f = [[0] * (n + 1) for _ in range(m + 1)]
         for j in range(1, n + 1):
+            # 1. 样例 1 中的一步  j=2 → f[0][2]=2。
             f[0][j] = j
         for i, a in enumerate(word1, 1):
             f[i][0] = i
@@ -33,10 +37,12 @@ class SolutionV1:
                 if a == b:
                     f[i][j] = f[i - 1][j - 1]
                 else:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i - 1][j], f[i][j - 1], f[i - 1][j - 1]) + 1
         return f[m][n]
 
 # 解法 2 · 递归
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem asks for the minimum number of operations required to convert `word1` into `word2`. The allowed operations are: - insert a character - delete a character - replace a character At any position in both strings, we compare characters at indices `i` and `j`. The recursive function represents: "What is the minimum number of operations needed to convert `word1[i:]` into `word2[j:]`?"
 # 时间: O(3 ^ {m + n}) 空间: O(m + n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/edit-distance.md
@@ -52,6 +58,7 @@ class SolutionV2:
             if word1[i] == word2[j]:
                 return dfs(i + 1, j + 1)
             res = min(dfs(i + 1, j), dfs(i, j + 1))
+            # res 是滚动维护的历史最小值。新候选 dfs(i + 1, j + 1) 不能改进时保留原值。
             res = min(res, dfs(i + 1, j + 1))
             return res + 1
 
@@ -72,13 +79,14 @@ class SolutionV3:
             if j == n:
                 return m - i
             if (i, j) in dp:
+                # 1. 需要交出的状态是 dp[(i, j)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, j)]
 
             if word1[i] == word2[j]:
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[(i, j)] = dfs(i + 1, j + 1)
             else:
                 res = min(dfs(i + 1, j), dfs(i, j + 1))
+                # 2. res 是滚动维护的历史最小值。新候选 dfs(i + 1, j + 1) 不能改进时保留原值。
                 res = min(res, dfs(i + 1, j + 1))
                 dp[(i, j)] = res + 1
             return dp[(i, j)]

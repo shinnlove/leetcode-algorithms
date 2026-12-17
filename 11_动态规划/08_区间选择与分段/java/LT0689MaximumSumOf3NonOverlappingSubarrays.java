@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 689 · 三个无重叠子数组的最大和 / Maximum Sum of 3 Non-Overlapping Subarrays · Hard
+ * 配套笔记  ../LT_0689_动态规划_三个无重叠子数组的最大和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,6,7,5,1],2] → [0,3,5]
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #544
  * https://leetcode.cn/problems/maximum-sum-of-3-non-overlapping-subarrays/
  * 滑动窗口、预处理前后缀 + 枚举中间子数组
@@ -42,10 +45,12 @@ public class LT0689MaximumSumOf3NonOverlappingSubarrays {
                 int mx1 = 0, mx12 = 0;
                 int idx1 = 0, idx121 = 0, idx122 = 0;
                 for (int i = k * 2; i < nums.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 s1 的变化（节选）  1 → 3 → 3 → 3。
                     s1 += nums[i - k * 2];
                     s2 += nums[i - k];
                     s3 += nums[i];
                     if (i >= k * 3 - 1) {
+                        // 2. 边界自测  令 s1 恰好等于 mx1，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (s1 > mx1) {
                             mx1 = s1;
                             idx1 = i - k * 3 + 1;
@@ -88,9 +93,11 @@ public class LT0689MaximumSumOf3NonOverlappingSubarrays {
                 int[][] suf = new int[n][0];
                 for (int i = 0, t = 0, idx = 0; i < n - k + 1; ++i) {
                     int cur = s[i + k] - s[i];
+                    // 1. 边界自测  令 cur 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cur > t) {
                         pre[i + k - 1] = new int[] {cur, i};
                         t = cur;
+                        // 2. 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → 3 → 4。
                         idx = i;
                     } else {
                         pre[i + k - 1] = new int[] {t, idx};

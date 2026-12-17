@@ -1,4 +1,7 @@
 // LeetCode 3097 · 或值至少为 K 的最短子数组 II / Shortest Subarray With OR at Least K II · Medium
+// 配套笔记  ../LT_3097_滑动窗口_或值至少为_K_的最短子数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],2] → 1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1586
 // https://leetcode.cn/problems/shortest-subarray-with-or-at-least-k-ii/
 // 双指针 + 计数、哈希计数、位运算、LogTrick
@@ -23,10 +26,12 @@ public:
             s |= nums[j];
             for (int h = 0; h < 32; ++h) {
                 if ((nums[j] >> h & 1) == 1) {
+                    // 1. cnt 以 h 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[h];
                 }
             }
             for (; s >= k && i <= j; ++i) {
+                // 2. ans 是滚动维护的历史最小值。新候选 j - i + 1 不能改进时保留原值。
                 ans = min(ans, j - i + 1);
                 for (int h = 0; h < 32; ++h) {
                     if ((nums[i] >> h & 1) == 1) {
@@ -43,7 +48,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ors` 给出了这一版最终取值的位置。
 // 时间 O(30n) = O(n)，空间 O(30) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3097.%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II
 namespace method2 {
@@ -60,6 +64,7 @@ class Solution {
     for (int l = 0, r = 0; r < n; r++) {
       ors = orNum(ors, nums[r], count);
       while (ors >= k && l <= r) {
+        // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         ans = min(ans, r - l + 1);
         ors = undoOrNum(ors, nums[l], count);
         ++l;
@@ -96,6 +101,7 @@ namespace method3 {
 class Solution {
 public:
     int minimumSubarrayLength(vector<int>& nums, int k) {
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 0; i < nums.size(); i++) {
             int x = nums[i];
@@ -105,6 +111,7 @@ public:
             for (int j = i - 1; j >= 0 && (nums[j] | x) != nums[j]; j--) {
                 nums[j] |= x;
                 if (nums[j] >= k) {
+                    // 2. ans 是滚动维护的历史最小值。新候选 i - j + 1 不能改进时保留原值。
                     ans = min(ans, i - j + 1);
                 }
             }

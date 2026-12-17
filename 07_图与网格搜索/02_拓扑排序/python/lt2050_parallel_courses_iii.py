@@ -1,4 +1,7 @@
 # LeetCode 2050 · 并行课程 III / Parallel Courses III · Hard
+# 配套笔记  ../LT_2050_图与网格搜索_并行课程_III.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,3]],[3,2,5]] → 8
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #886
 # https://leetcode.cn/problems/parallel-courses-iii/
 # 拓扑排序 + 动态规划、深度优先搜索、迭代 DFS
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minimumTime(self, n: int, relations: list[list[int]], time: list[int]) -> int:
         g = defaultdict(list)
+        # 1. 样例 1 中的一步  n=3 → indeg=[0,0,0]。
         indeg = [0] * n
         for a, b in relations:
             g[a - 1].append(b - 1)
@@ -35,19 +39,22 @@ class SolutionV1:
             if v == 0:
                 q.append(i)
                 f[i] = t
+                # 2. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = max(ans, t)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             for j in g[i]:
+                # 3. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = max(f[j], f[i] + time[j])
                 ans = max(ans, f[j])
+                # 4. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     q.append(j)
         return ans
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(src) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Each course has a duration, and we can take courses in parallel as long as prerequisites are satisfied. The minimum time to finish all courses equals the longest path in the dependency graph, where path length is the sum of course durations along that path. For each course, we need to find the maximum time required to complete it and all its dependent courses. Using DFS with memoization, we compute the total time starting f…
 # 时间: O(V + E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/parallel-courses-iii.md
@@ -64,6 +71,7 @@ class SolutionV2:
                 return max_time[src]
             res = time[src - 1]
             for nei in adj[src]:
+                # res 是滚动维护的历史最大值。新候选 time[src - 1] + dfs(nei) 不能改进时保留原值。
                 res = max(res, time[src - 1] + dfs(nei))
             max_time[src] = res
             return res
@@ -94,6 +102,7 @@ class SolutionV3:
                     if processed[node]:
                         best = 0
                         for nei in adj[node]:
+                            # best 是滚动维护的历史最大值。新候选 maxTime[nei] 不能改进时保留原值。
                             best = max(best, maxTime[nei])
                         maxTime[node] = time[node] + best
                     else:

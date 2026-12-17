@@ -1,4 +1,7 @@
 // LeetCode 1152 · 用户网站访问行为分析 / Analyze User Website Visit Pattern · Medium
+// 配套笔记  ../LT_1152_数组与哈希_用户网站访问行为分析.md
+// 手算样例 2（参数列表 → 参考结果）  [["ua","ua","ua","ub","ub","ub"],[1,2,3,4,5,6],["a","b","a","a","b","c"]] → ["a","b","a"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1042
 // https://leetcode.cn/problems/analyze-user-website-visit-pattern/
 // 哈希表 + 排序
@@ -27,9 +30,10 @@ public:
             int m = sites.size();
             unordered_set<string> s;
             if (m > 2) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 sites 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 sort(sites.begin(), sites.end());
                 for (int i = 0; i < m - 2; ++i) {
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < m - 1; ++j) {
                         for (int k = j + 1; k < m; ++k) {
                             s.insert(sites[i].second + "," + sites[j].second + "," + sites[k].second);
@@ -38,6 +42,7 @@ public:
                 }
             }
             for (auto& t : s) {
+                // 3. cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[t]++;
             }
         }

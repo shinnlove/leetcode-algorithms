@@ -1,4 +1,7 @@
 # LeetCode 2381 · 字母移位 II / Shifting Letters II · Medium
+# 配套笔记  ../LT_2381_前后缀与差分_字母移位_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc",[[0,1,0],[1,2,1],[0,2,1]]] → "ace"
+# 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #654
 # https://leetcode.cn/problems/shifting-letters-ii/
 # 差分数组、枚举所有候选
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def shiftingLetters(self, s: str, shifts: list[list[int]]) -> str:
         n = len(s)
+        # 样例 1 中的一步  n=3 → d=[0,0,0,0]。
         d = [0] * (n + 1)
         for i, j, v in shifts:
             if v == 0:

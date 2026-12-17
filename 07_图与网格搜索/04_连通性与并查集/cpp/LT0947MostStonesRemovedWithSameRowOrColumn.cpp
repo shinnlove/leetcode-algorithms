@@ -1,4 +1,7 @@
 // LeetCode 947 · 移除最多的同行或同列石头 / Most Stones Removed with Same Row or Column · Medium
+// 配套笔记  ../LT_0947_图与网格搜索_移除最多的同行或同列石头.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]] → 5
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #516
 // https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
 // 并查集、并查集（优化）、状态遍历
@@ -20,7 +23,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -38,6 +40,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -78,7 +81,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -96,6 +98,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3976 · 乘以系数后最大子数组和 / Maximum Subarray Sum After Multiplier · Medium
+ * 配套笔记  ../LT_3976_动态规划_乘以系数后最大子数组和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,-2,3,4,-5],2] → 14
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1548
  * https://leetcode.cn/problems/maximum-subarray-sum-after-multiplier/
  * 动态规划
@@ -47,11 +50,14 @@ public class LT3976MaximumSubarraySumAfterMultiplier {
                 for (int i = 1; i <= n; i++) {
                     long x = nums[i - 1];
 
+                    // 1. 写入 f[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][0] = Math.max(f[i - 1][0], 0) + x;
                     f[i][1] = Math.max(Math.max(f[i - 1][0], f[i - 1][1]), 0) + x * k;
+                    // 2. 写入 f[i][2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][2] = Math.max(Math.max(f[i - 1][0], f[i - 1][2]), 0) + (x / k);
                     f[i][3] = Math.max(Math.max(f[i - 1][1], f[i - 1][2]), f[i - 1][3]) + x;
 
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, Math.max(Math.max(f[i][0], f[i][1]), Math.max(f[i][2], f[i][3])));
                 }
 

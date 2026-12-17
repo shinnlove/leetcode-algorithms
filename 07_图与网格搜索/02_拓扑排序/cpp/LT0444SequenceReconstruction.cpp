@@ -1,4 +1,7 @@
 // LeetCode 444 · 序列重建 / Sequence Reconstruction · Medium
+// 配套笔记  ../LT_0444_图与网格搜索_序列重建.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[1,2],[1,3]]] → false
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1479
 // https://leetcode.cn/problems/sequence-reconstruction/
 // 拓扑排序
@@ -31,10 +34,10 @@ public:
             }
         }
         while (q.size() == 1) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             for (int j : g[i]) {
+                // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 if (--indeg[j] == 0) {
                     q.push(j);
                 }
@@ -46,7 +49,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return cnt_to_match == 0` 给出了这一版最终取值的位置。
 // 时间 O(n * s), n is the size of org, s is the size of seqs，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sequence-reconstruction.cpp
 namespace method2 {

@@ -1,4 +1,8 @@
 // LeetCode 1405 · 最长快乐字符串 / Longest Happy String · Medium
+// 配套笔记  ../LT_1405_堆与TopK_最长快乐字符串.md
+// 贪心 + 优先队列：每次优先取剩余最多的字符；若它会导致三个连续相同字符，改取次多者并把首选放回。没有其他字符时必须结束，不能非法续接。
+// 手算样例 1（参数列表 → 参考结果）  [1,1,7] → "ccaccbcc"
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #1039
 // https://leetcode.cn/problems/longest-happy-string/
 // 贪心 + 优先队列、贪心 (递归)
@@ -25,7 +29,6 @@ public:
 
         string ans;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             pci cur = pq.top();
             pq.pop();
             int n = ans.size();
@@ -65,6 +68,7 @@ public:
 
 private:
     vector<char> rec(int max1, int max2, int max3, char char1, char char2, char char3) {
+        // 边界自测  令 max1 恰好等于 max2，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (max1 < max2) {
             return rec(max2, max1, max3, char2, char1, char3);
         }
@@ -108,6 +112,7 @@ public:
                 break;
             }
             res += (char)(maxChar + 'a');
+            // count 以 maxChar 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[maxChar]--;
 
             if (res.size() > 1 && res.back() == res[res.size() - 2]) {

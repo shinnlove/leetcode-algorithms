@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3484 · 设计电子表格 / Design Spreadsheet · Medium
+ * 配套笔记  ../LT_3484_数据结构设计_设计电子表格.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1816
  * https://leetcode.cn/problems/design-spreadsheet/
  * 哈希表
@@ -33,6 +35,7 @@ public class LT3484DesignSpreadsheet {
             }
 
             public void setCell(String cell, int value) {
+                // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {"A1":10} → {"A1":10,"B2":15}。
                 d.put(cell, value);
             }
 
@@ -44,6 +47,7 @@ public class LT3484DesignSpreadsheet {
                 int ans = 0;
                 for (String cell : formula.substring(1).split("\\+")) {
                     ans += Character.isDigit(cell.charAt(0)) ? Integer.parseInt(cell)
+                                                             // 2. 查 d 时，键 cell 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                                                              : d.getOrDefault(cell, 0);
                 }
                 return ans;

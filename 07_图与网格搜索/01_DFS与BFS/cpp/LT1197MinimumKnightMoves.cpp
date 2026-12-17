@@ -1,4 +1,8 @@
 // LeetCode 1197 · 进击的骑士 / Minimum Knight Moves · Medium
+// 配套笔记  ../LT_1197_图与网格搜索_进击的骑士.md
+// 无穷棋盘最短路，利用对称性限制搜索。
+// 手算样例 1（参数列表 → 参考结果）  [2,1] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #497
 // https://leetcode.cn/problems/minimum-knight-moves/
 // BFS、双向 BFS、DFS (深度优先搜索) with 记忆化
@@ -21,17 +25,19 @@ public:
         queue<pair<int, int>> q;
         q.push({310, 310});
         vector<vector<bool>> vis(700, vector<bool>(700));
+        // 1. 记录已访问的位置 310, 310。若其他路径也能到达这里，需要判断标记的有效期。
         vis[310][310] = true;
         vector<vector<int>> dirs = {{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}};
         while (!q.empty()) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k > 0; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto p = q.front();
                 q.pop();
                 if (p.first == x && p.second == y) return ans;
                 for (auto& dir : dirs) {
                     int c = p.first + dir[0], d = p.second + dir[1];
                     if (!vis[c][d]) {
+                        // 3. 记录已访问的位置 c, d。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[c][d] = true;
                         q.push({c, d});
                     }
@@ -76,8 +82,8 @@ public:
 
     int extend(unordered_map<int, int>& m1, unordered_map<int, int>& m2, queue<PII>& q) {
         vector<vector<int>> dirs = {{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}};
+        // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
         for (int k = q.size(); k > 0; --k) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto p = q.front();
             q.pop();
             int i = p.first, j = p.second;

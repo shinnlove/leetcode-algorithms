@@ -1,4 +1,7 @@
 # LeetCode 997 · 找到小镇的法官 / Find the Town Judge · Easy
+# 配套笔记  ../LT_0997_图与网格搜索_找到小镇的法官.md
+# 手算样例 1（参数列表 → 参考结果）  [2,[[1,2]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #655
 # https://leetcode.cn/problems/find-the-town-judge/
 # 计数、Indegree & Outdegree、Indegree & Outdegree (优化)
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0997.Find%20the%20Town%20Judge/README.md
 class SolutionV1:
     def findJudge(self, n: int, trust: list[list[int]]) -> int:
+        # 样例 1 中的一步  n=2 → cnt1=[0,0,0]。
         cnt1 = [0] * (n + 1)
         cnt2 = [0] * (n + 1)
         for a, b in trust:

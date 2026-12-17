@@ -1,4 +1,7 @@
 # LeetCode 1360 · 日期之间隔几天 / Number of Days Between Two Dates · Easy
+# 配套笔记  ../LT_1360_字符串专项_日期之间隔几天.md
+# 手算样例 1（参数列表 → 参考结果）  ["2019-06-29","2019-06-30"] → 1
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1210
 # https://leetcode.cn/problems/number-of-days-between-two-dates/
 # 数学
@@ -46,6 +49,7 @@ class SolutionV1:
             year, month, day = map(int, date.split("-"))
             days = 0
             for y in range(1971, year):
+                # 样例 1 中的一步  days=0, y=1971 → days=365。
                 days += 365 + int(isLeapYear(y))
             for m in range(1, month):
                 days += daysInMonth(year, m)

@@ -1,4 +1,8 @@
 // LeetCode 119 · 杨辉三角 II / Pascal's Triangle II · Easy
+// 配套笔记  ../LT_0119_动态规划_杨辉三角_II.md
+// 只保留一行时必须从右往左更新。
+// 手算样例 1（参数列表 → 参考结果）  [3] → [1,3,3,1]
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #465
 // https://leetcode.cn/problems/pascals-triangle-ii/
 // 递推、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> getRow(int rowIndex) {
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(rowIndex + 1, 1);
         for (int i = 2; i < rowIndex + 1; ++i) {
             for (int j = i - 1; j; --j) {
@@ -64,6 +69,7 @@ public:
                 res[i][j] = res[i - 1][j - 1] + res[i - 1][j];
             }
         }
+        // 需要交出的状态是 res[rowIndex]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return res[rowIndex];
     }
 };

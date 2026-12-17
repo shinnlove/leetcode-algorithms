@@ -1,4 +1,7 @@
 // LeetCode 3605 · 数组的最小稳定性因子 / Minimum Stability Factor of Array · Hard
+// 配套笔记  ../LT_3605_二分查找_数组的最小稳定性因子.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,10],1] → 1
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1881
 // https://leetcode.cn/problems/minimum-stability-factor-of-array/
 // 二分答案与区间 GCD
@@ -20,10 +23,12 @@ public:
     int minStable(vector<int>& nums, int maxC) {
         const auto& binary_search_right = [&](int left, int right, const auto& check) {
             while (left <= right) {
+                // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 const int mid = left + (right - left) / 2;
                 if (!check(mid)) {
                     right = mid - 1;
                 } else {
+                    // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid + 1;
                 }
             }
@@ -128,6 +133,7 @@ public:
 
         int left = -1, right = n / (maxC + 1);
         while (left + 1 < right) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + (right - left) / 2;
             (check(mid) ? right : left) = mid;
         }

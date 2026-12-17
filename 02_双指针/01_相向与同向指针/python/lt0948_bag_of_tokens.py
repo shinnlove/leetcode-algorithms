@@ -1,4 +1,7 @@
 # LeetCode 948 · 令牌放置 / Bag of Tokens · Medium
+# 配套笔记  ../LT_0948_双指针_令牌放置.md
+# 手算样例 1（参数列表 → 参考结果）  [[100],50] → 0
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #870
 # https://leetcode.cn/problems/bag-of-tokens/
 # 贪心 + 排序 + 双指针、BFS、排序
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0948.Bag%20of%20Tokens/README.md
 class SolutionV1:
     def bagOfTokensScore(self, tokens: list[int], power: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 tokens 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         tokens.sort()
         ans = score = 0
         i, j = 0, len(tokens) - 1
@@ -31,6 +34,7 @@ class SolutionV1:
             if power >= tokens[i]:
                 power -= tokens[i]
                 score, i = score + 1, i + 1
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, score)
             elif score:
                 power += tokens[j]
@@ -40,22 +44,20 @@ class SolutionV1:
         return ans
 
 # 解法 2 · BFS、排序
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(sort)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/948.%20Bag%20of%20Tokens
 class SolutionV2:
   def bagOfTokensScore(self, tokens: list[int], power: int) -> int:
     ans = 0
     score = 0
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     q = collections.deque(sorted(tokens))
 
     while q and (power >= q[0] or score):
       while q and power >= q[0]:
         # Play the smallest face up.
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         power -= q.popleft()
         score += 1
+      # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, score)
       if q and score:
         # Play the largest face down.

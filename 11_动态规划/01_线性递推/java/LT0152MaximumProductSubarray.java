@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 152 · 乘积最大子数组 / Maximum Product Subarray · Medium
+ * 配套笔记  ../LT_0152_动态规划_乘积最大子数组.md
+ * 负数会翻转大小关系，必须同时维护最大与最小乘积。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,-2,4]] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #100
  * https://leetcode.cn/problems/maximum-product-subarray/
  * 动态规划、Prefix & 后缀、枚举所有候选
@@ -44,9 +48,11 @@ public class LT0152MaximumProductSubarray {
                 // 最大子数组和可以用 Kadane，乘积则不同：负数会让最大变最小、最小变最大，零会切断。 n\le 2\times 10^4。同时维护以当前位置结尾的最大与最小乘积，新数乘上两者或单独成段，三者取最大/最小。答案是扫描过程中最大乘积的最大值。
                 int f = nums[0], g = nums[0], ans = nums[0];
                 for (int i = 1; i < nums.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 ff 的变化（节选）  2 → 6 → -2。
                     int ff = f, gg = g;
                     f = Math.max(nums[i], Math.max(ff * nums[i], gg * nums[i]));
                     g = Math.min(nums[i], Math.min(ff * nums[i], gg * nums[i]));
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, f);
                 }
                 return ans;
@@ -68,8 +74,10 @@ public class LT0152MaximumProductSubarray {
                 int prefix = 0, suffix = 0;
 
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 prefix 的变化（节选）  2 → 6 → -12 → -48。
                     prefix = nums[i] * (prefix == 0 ? 1 : prefix);
                     suffix = nums[n - 1 - i] * (suffix == 0 ? 1 : suffix);
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, Math.max(prefix, suffix));
                 }
                 return res;
@@ -90,8 +98,10 @@ public class LT0152MaximumProductSubarray {
 
                 for (int i = 0; i < nums.length; i++) {
                     int cur = nums[i];
+                    // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, cur);
                     for (int j = i + 1; j < nums.length; j++) {
+                        // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  6 → -12 → -48 → -6。
                         cur *= nums[j];
                         res = Math.max(res, cur);
                     }

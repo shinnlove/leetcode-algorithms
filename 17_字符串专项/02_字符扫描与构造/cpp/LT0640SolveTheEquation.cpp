@@ -1,4 +1,7 @@
 // LeetCode 640 · 求解方程 / Solve the Equation · Medium
+// 配套笔记  ../LT_0640_字符串专项_求解方程.md
+// 手算样例 1（参数列表 → 参考结果）  ["x+5-3+x=6+x-2"] → "x=2"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1475
 // https://leetcode.cn/problems/solve-the-equation/
 // 逐项迭代
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return {coefficient, constant + sign * num}` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/640.%20Solve%20the%20Equation
 namespace method1 {
@@ -38,6 +40,7 @@ class Solution {
     for (int i = 0; i < s.length(); ++i) {
       const char c = s[i];
       if (isdigit(c))
+        // num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
         num = num * 10 + (c - '0');
       else if (c == '+' || c == '-') {
         constant += sign * num;

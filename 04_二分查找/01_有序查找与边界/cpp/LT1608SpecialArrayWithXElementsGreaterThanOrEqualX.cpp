@@ -1,4 +1,7 @@
 // LeetCode 1608 · 特殊数组的特征值 / Special Array With X Elements Greater Than or Equal X · Easy
+// 配套笔记  ../LT_1608_二分查找_特殊数组的特征值.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,5]] → 2
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #843
 // https://leetcode.cn/problems/special-array-with-x-elements-greater-than-or-equal-x/
 // 暴力枚举、排序 + 二分查找、二分查找
@@ -34,7 +37,7 @@ class Solution {
 public:
     int specialArray(vector<int>& nums) {
         int n = nums.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         for (int x = 1; x <= n; ++x) {
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
@@ -56,6 +59,7 @@ public:
     int specialArray(vector<int>& nums) {
         int l = 1, r = nums.size();
         while (l <= r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) / 2;
             int cnt = 0;
             for (int num : nums) {
@@ -67,6 +71,7 @@ public:
             if (cnt < mid) {
                 r = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }

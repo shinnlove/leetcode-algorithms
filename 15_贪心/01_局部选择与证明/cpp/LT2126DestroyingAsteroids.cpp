@@ -1,4 +1,7 @@
 // LeetCode 2126 · 摧毁小行星 / Destroying Asteroids · Medium
+// 配套笔记  ../LT_2126_贪心_摧毁小行星.md
+// 手算样例 1（参数列表 → 参考结果）  [10,[3,9,19,5,21]] → true
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1945
 // https://leetcode.cn/problems/destroying-asteroids/
 // 排序 + 贪心、优化前
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     bool asteroidsDestroyed(int mass, vector<int>& asteroids) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 asteroids 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(asteroids);
         long long m = mass;
         for (int x : asteroids) {
@@ -30,7 +33,6 @@ public:
 }
 
 // 解法 2 · 优化前
-// 完整实现位于本题的 C++ 文件。返回处 `return true` 给出了这一版最终取值的位置。
 // 排序主导 O(n log n) 时间，计数、结果缓冲与排序工作空间保守上界 O(n)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/274/c/2126.md
 namespace method2 {

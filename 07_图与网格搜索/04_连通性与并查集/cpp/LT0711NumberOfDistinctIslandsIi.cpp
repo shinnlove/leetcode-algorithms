@@ -1,4 +1,7 @@
 // LeetCode 711 · 不同岛屿的数量 II / Number of Distinct Islands II · Hard
+// 配套笔记  ../LT_0711_图与网格搜索_不同岛屿的数量_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0,0,0],[1,0,0,0,0],[0,0,0,0,1],[0,0,0,1,1]]] → 1
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1358
 // https://leetcode.cn/problems/number-of-distinct-islands-ii/
 // 题解实现
@@ -43,13 +46,14 @@ public:
             shapes[7].push_back({-j, i});
         }
         for (auto& e : shapes) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 e 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(e.begin(), e.end());
             for (int k = e.size() - 1; k >= 0; --k) {
                 e[k].first -= e[0].first;
                 e[k].second -= e[0].second;
             }
         }
+        // 2. 直接重排 shapes 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(shapes.begin(), shapes.end());
         return shapes[0];
     }
@@ -57,6 +61,7 @@ public:
     void dfs(int i, int j, vector<vector<int>>& grid, vector<PII>& shape) {
         shape.push_back({i, j});
         grid[i][j] = 0;
+        // 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         for (int k = 0; k < 4; ++k) {
             int x = i + dirs[k], y = j + dirs[k + 1];
@@ -68,7 +73,7 @@ public:
 }
 
 // 解法 2 · 深度优先搜索、排序、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+// 以 dfs(i, j, &grid, &island) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O((m * n) * log(m * n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-distinct-islands-ii.cpp
 namespace method2 {
@@ -107,6 +112,7 @@ private:
     bool dfs(const int i, const int j,
              vector<vector<int>> *grid, vector<pair<int, int>> *island) {
         
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions{{1, 0}, {-1, 0},
                                                        {0, 1}, {0, -1}};
 
@@ -135,7 +141,6 @@ private:
             }
         }
         for (auto& shape : shapes) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(shape.begin(), shape.end());  // Time: O(ilogi), i is the size of the island, the max would be (m * n)
             const auto origin = shape.front();
             for (auto& p : shape) {

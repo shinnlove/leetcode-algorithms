@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 543 · 二叉树的直径 / Diameter of Binary Tree · Easy
+ * 配套笔记  ../LT_0543_二叉树与多叉树_二叉树的直径.md
+ * 向上返回高度，答案使用左右高度之和。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 3
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #94
  * https://leetcode.cn/problems/diameter-of-binary-tree/
  * 枚举 + DFS、枚举所有候选、逐项迭代
@@ -37,11 +41,14 @@ public class LT0543DiameterOfBinaryTree {
             }
 
             private int dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int l = dfs(root.left);
                 int r = dfs(root.right);
+                // 3. ans 是滚动维护的历史最大值。新候选 l + r 不能改进时保留原值。
                 ans = Math.max(ans, l + r);
                 return 1 + Math.max(l, r);
             }
@@ -73,10 +80,12 @@ public class LT0543DiameterOfBinaryTree {
 
         public static class Solution {
             public int diameterOfBinaryTree(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
 
+                // 2. 样例 1 中，观察本行执行后 leftHeight 的变化（节选）  2 → 1 → 0 → 0。
                 int leftHeight = maxHeight(root.left);
                 int rightHeight = maxHeight(root.right);
                 int diameter = leftHeight + rightHeight;
@@ -96,7 +105,6 @@ public class LT0543DiameterOfBinaryTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return 1 + Math.max(l, r)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/543.%20Diameter%20of%20Binary%20Tree
      */
@@ -110,11 +118,13 @@ public class LT0543DiameterOfBinaryTree {
           private int ans = 0;
 
           int maxDepth(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return 0;
 
             final int l = maxDepth(root.left);
             final int r = maxDepth(root.right);
+            // 2. ans 是滚动维护的历史最大值。新候选 l + r 不能改进时保留原值。
             ans = Math.max(ans, l + r);
             return 1 + Math.max(l, r);
           }

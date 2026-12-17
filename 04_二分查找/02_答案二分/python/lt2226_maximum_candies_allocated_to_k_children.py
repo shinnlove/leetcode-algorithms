@@ -1,4 +1,7 @@
 # LeetCode 2226 · 每个小孩最多能分到多少糖果 / Maximum Candies Allocated to K Children · Medium
+# 配套笔记  ../LT_2226_二分查找_每个小孩最多能分到多少糖果.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,8,6],3] → 5
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #517
 # https://leetcode.cn/problems/maximum-candies-allocated-to-k-children/
 # 二分查找
@@ -24,8 +27,10 @@ class SolutionV1:
     def maximumCandies(self, candies: list[int], k: int) -> int:
         l, r = 0, max(candies)
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r + 1) >> 1
             if sum(x // mid for x in candies) >= k:
+                # 2. 样例 1 中的一步  mid=4 → l=4。
                 l = mid
             else:
                 r = mid - 1

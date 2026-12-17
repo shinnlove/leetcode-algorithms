@@ -1,4 +1,7 @@
 // LeetCode 3371 · 识别数组中的最大异常值 / Identify the Largest Outlier in an Array · Medium
+// 配套笔记  ../LT_3371_数组与哈希_识别数组中的最大异常值.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,5,10]] → 10
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #591
 // https://leetcode.cn/problems/identify-the-largest-outlier-in-an-array/
 // 哈希表 + 枚举
@@ -17,9 +20,11 @@ public:
         int s = 0;
         unordered_map<int, int> cnt;
         for (int x : nums) {
+            // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x;
             cnt[x]++;
         }
+        // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MIN;
         for (auto [x, v] : cnt) {
             int t = s - x;
@@ -27,6 +32,7 @@ public:
                 continue;
             }
             if (x != t / 2 || v > 1) {
+                // 3. ans 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                 ans = max(ans, x);
             }
         }

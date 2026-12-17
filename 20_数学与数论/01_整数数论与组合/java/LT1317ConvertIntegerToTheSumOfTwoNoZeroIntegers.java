@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1317 · 将整数转换为两个无零整数的和 / Convert Integer to the Sum of Two No-Zero Integers · Easy
+ * 配套笔记  ../LT_1317_数学与数论_将整数转换为两个无零整数的和.md
+ * 手算样例 1（参数列表 → 参考结果）  [2] → [1,1]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1339
  * https://leetcode.cn/problems/convert-integer-to-the-sum-of-two-no-zero-integers/
  * 直接枚举、直接枚举（另一种写法）、暴力枚举

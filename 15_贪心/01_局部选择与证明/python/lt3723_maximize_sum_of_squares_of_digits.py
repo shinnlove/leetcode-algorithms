@@ -1,4 +1,7 @@
 # LeetCode 3723 · 数位平方和的最大值 / Maximize Sum of Squares of Digits · Medium
+# 配套笔记  ../LT_3723_贪心_数位平方和的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [2,3] → "30"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1511
 # https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/
 # 贪心
@@ -24,9 +27,11 @@ class SolutionV1:
     def maxSumOfSquares(self, num: int, sum: int) -> str:
         if num * 9 < sum:
             return ""
+        # 1. 样例 1 中的一步  sum=3 → k=0, s=3。
         k, s = divmod(sum, 9)
         ans = "9" * k
         if s:
+            # 2. 本轮对 ans 的贡献是 str(s)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += str(s)
         ans += "0" * (num - len(ans))
         return ans

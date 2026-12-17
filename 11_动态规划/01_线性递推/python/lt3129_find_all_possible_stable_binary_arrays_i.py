@@ -1,4 +1,7 @@
 # LeetCode 3129 · 找出所有稳定的二进制数组 I / Find All Possible Stable Binary Arrays I · Medium
+# 配套笔记  ../LT_3129_动态规划_找出所有稳定的二进制数组_I.md
+# 手算样例 1（参数列表 → 参考结果）  [1,1,2] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1076
 # https://leetcode.cn/problems/find-all-possible-stable-binary-arrays-i/
 # 记忆化搜索、动态规划
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3129.Find%20All%20Possible%20Stable%20Binary%20Arrays%20I/README.md
 class SolutionV1:
     def numberOfStableArrays(self, zero: int, one: int, limit: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> int:
             if i == 0:
@@ -42,6 +45,7 @@ class SolutionV1:
             )
 
         mod = 10**9 + 7
+        # 2. 样例 1 中的一步  zero=1, one=1, mod=1000000007 → ans=2。
         ans = (dfs(zero, one, 0) + dfs(zero, one, 1)) % mod
         dfs.cache_clear()
         return ans

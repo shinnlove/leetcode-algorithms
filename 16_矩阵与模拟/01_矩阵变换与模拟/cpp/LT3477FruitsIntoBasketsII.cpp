@@ -1,4 +1,7 @@
 // LeetCode 3477 · 水果成篮 II / Fruits Into Baskets II · Easy
+// 配套笔记  ../LT_3477_矩阵与模拟_水果成篮_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,5],[3,5,4]] → 1
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #507
 // https://leetcode.cn/problems/fruits-into-baskets-ii/
 // 模拟
@@ -20,6 +23,7 @@ public:
         for (int x : fruits) {
             for (int i = 0; i < n; ++i) {
                 if (baskets[i] >= x && !vis[i]) {
+                    // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i] = true;
                     --ans;
                     break;
@@ -32,7 +36,6 @@ public:
 }
 
 // 解法 2 · 线段树, 二分查找
-// 完整实现位于本题的 C++ 文件。返回处 `return i - base` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/fruits-into-baskets-ii.cpp
 namespace method2 {
@@ -73,6 +76,7 @@ private:
         void update(int i, int h) {
             int x = base + i;
             tree[x] = h;
+            // 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
             while (x > 1) {
                 x /= 2;
                 tree[x] = max(tree[x * 2], tree[x * 2 + 1]);

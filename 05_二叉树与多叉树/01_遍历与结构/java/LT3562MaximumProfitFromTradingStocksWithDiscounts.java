@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3562 · 折扣价交易股票的最大利润 / Maximum Profit from Trading Stocks with Discounts · Hard
+ * 配套笔记  ../LT_3562_二叉树与多叉树_折扣价交易股票的最大利润.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[1,2],[4,3],[[1,2]],3] → 5
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1678
  * https://leetcode.cn/problems/maximum-profit-from-trading-stocks-with-discounts/
  * 树形动态规划、深度优先搜索, 树 动态规划
@@ -76,12 +79,14 @@ public class LT3562MaximumProfitFromTradingStocksWithDiscounts {
                 }
 
                 int[][] f = new int[budget + 1][2];
+                // 1. 样例 1 中，观察本行执行后 price 的变化（节选）  3 → 4。
                 int price = future[u - 1];
 
                 for (int j = 0; j <= budget; j++) {
                     for (int pre = 0; pre < 2; pre++) {
                         int cost = present[u - 1] / (pre + 1);
                         if (j >= cost) {
+                            // 2. 写入 f[j][pre] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[j][pre] = Math.max(nxt[j][0], nxt[j - cost][1] + (price - cost));
                         } else {
                             f[j][pre] = nxt[j][0];
@@ -96,7 +101,6 @@ public class LT3562MaximumProfitFromTradingStocksWithDiscounts {
 
     /**
      * 解法 2 · 深度优先搜索, 树 动态规划
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n * b)，空间 O(n + b)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3562_maximum_profit_from_trading_stocks_with_discounts/Solution.java
      */
@@ -125,6 +129,7 @@ public class LT3562MaximumProfitFromTradingStocksWithDiscounts {
                 int[] dp = rootDp[0];
                 int ans = 0;
                 for (int cost = 0; cost <= blenorvask; cost++) {
+                    // 1. ans 是滚动维护的历史最大值。新候选 dp[cost] 不能改进时保留原值。
                     ans = Math.max(ans, dp[cost]);
                 }
                 return ans;
@@ -146,6 +151,7 @@ public class LT3562MaximumProfitFromTradingStocksWithDiscounts {
                 int[] r1 = new int[budget + 1];
                 System.arraycopy(dp0, 0, r0, 0, budget + 1);
                 System.arraycopy(dp0, 0, r1, 0, budget + 1);
+                // 2. 样例 1 中，观察本行执行后 full 的变化（节选）  2 → 1。
                 int full = present[u];
                 int profitFull = future[u] - full;
                 for (int cost = 0; cost + full <= budget; cost++) {

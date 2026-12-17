@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 101 · 对称二叉树 / Symmetric Tree · Easy
+ * 配套笔记  ../LT_0101_二叉树与多叉树_对称二叉树.md
+ * 改为左右镜像对应。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,4,4,3]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #99
  * https://leetcode.cn/problems/symmetric-tree/
  * 递归、广度优先搜索、逐项迭代
@@ -30,6 +34,7 @@ public class LT0101SymmetricTree {
     public static class Method1 {
         public static class Solution {
             public boolean isSymmetric(TreeNode root) {
+                // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.left, root.right);
             }
 
@@ -37,6 +42,7 @@ public class LT0101SymmetricTree {
                 if (root1 == root2) {
                     return true;
                 }
+                // 2. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root1 == null || root2 == null || root1.val != root2.val) {
                     return false;
                 }
@@ -69,6 +75,7 @@ public class LT0101SymmetricTree {
          */
         public static class Solution {
             public boolean isSymmetric(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return true;
 
                 Queue<TreeNode[]> queue = new LinkedList<>();
@@ -76,10 +83,11 @@ public class LT0101SymmetricTree {
 
                 while (!queue.isEmpty()) {
                     for (int i = queue.size(); i > 0; i--) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode[] nodes = queue.poll();
+                        // 2. 样例 1 中，观察本行执行后 left 的变化（节选）  树节点(2) → 树节点(3) → 树节点(4) → null。
                         TreeNode left = nodes[0], right = nodes[1];
 
+                        // 3. 处理 left 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                         if (left == null && right == null) continue;
                         if (left == null || right == null || left.val != right.val) {
                             return false;
@@ -96,7 +104,6 @@ public class LT0101SymmetricTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return p.val == q.val && isSymmetric(p.left, q.right) && isSymmetric(p.right, q.left)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/101.%20Symmetric%20Tree
      */
@@ -107,6 +114,7 @@ public class LT0101SymmetricTree {
           }
 
           private boolean isSymmetric(TreeNode p, TreeNode q) {
+            // 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (p == null || q == null)
               return p == q;
 

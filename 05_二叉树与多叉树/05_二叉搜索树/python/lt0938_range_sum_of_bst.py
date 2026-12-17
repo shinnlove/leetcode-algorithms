@@ -1,4 +1,8 @@
 # LeetCode 938 · 二叉搜索树的范围和 / Range Sum of BST · Easy
+# 配套笔记  ../LT_0938_二叉树与多叉树_二叉搜索树的范围和.md
+# 范围外子树可剪枝。
+# 手算样例 1（参数列表 → 参考结果）  [[10,5,15,3,7,null,18],7,15] → 32
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #462
 # https://leetcode.cn/problems/range-sum-of-bst/
 # DFS
@@ -29,13 +33,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rangeSumBST(self, root: Optional[TreeNode], low: int, high: int) -> int:
         def dfs(root: Optional[TreeNode]) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
             x = root.val
+            # 2. 样例 1 中的一步  low=7, x=10, high=15 → ans=10。
             ans = x if low <= x <= high else 0
             if x > low:
+                # 3. 本轮对 ans 的贡献是 dfs(root.left)。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += dfs(root.left)
             if x < high:
+                # 4. 本轮对 ans 的贡献是 dfs(root.right)。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += dfs(root.right)
             return ans
 
@@ -92,6 +100,7 @@ class SolutionV3:
                 continue
 
             if low <= node.val <= high:
+                # 本轮对 res 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += node.val
             if node.val > low:
                 stack.append(node.left)

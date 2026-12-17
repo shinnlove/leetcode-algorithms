@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 605 · 种花问题 / Can Place Flowers · Easy
+ * 配套笔记  ../LT_0605_贪心_种花问题.md
+ * 当前位置和两邻位都空才种花。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,0,0,1],1] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #151
  * https://leetcode.cn/problems/can-place-flowers/
  * 贪心
@@ -34,6 +38,7 @@ public class LT0605CanPlaceFlowers {
             public boolean canPlaceFlowers(int[] flowerbed, int n) {
                 int m = flowerbed.length;
                 for (int i = 0; i < m; ++i) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 0 → 1。
                     int l = i == 0 ? 0 : flowerbed[i - 1];
                     int r = i == m - 1 ? 0 : flowerbed[i + 1];
                     if (l + flowerbed[i] + r == 0) {

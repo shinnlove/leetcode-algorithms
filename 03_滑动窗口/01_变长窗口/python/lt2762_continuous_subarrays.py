@@ -1,4 +1,7 @@
 # LeetCode 2762 · 不间断子数组 / Continuous Subarrays · Medium
+# 配套笔记  ../LT_2762_滑动窗口_不间断子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,2,4]] → 8
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #683
 # https://leetcode.cn/problems/continuous-subarrays/
 # 有序列表 + 双指针、逐项迭代、滑动窗口+有序集合/哈希表
@@ -28,15 +31,16 @@ class SolutionV1:
         ans = i = 0
         sl = SortedList()
         for x in nums:
+            # 1. 样例 1 中的一步  x=5, sl=[] → sl=[5]。
             sl.add(x)
             while sl[-1] - sl[0] > 2:
                 sl.remove(nums[i])
                 i += 1
+            # 2. 本轮对 ans 的贡献是 len(sl)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += len(sl)
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2762.%20Continuous%20Subarrays
 class SolutionV2:
@@ -49,6 +53,7 @@ class SolutionV2:
     # nums[l..r] is a valid window.
     for r in range(1, len(nums)):
       if left <= nums[r] <= right:
+        # 1. left 是滚动维护的历史最大值。新候选 nums[r] - 2 不能改进时保留原值。
         left = max(left, nums[r] - 2)
         right = min(right, nums[r] + 2)
       else:
@@ -62,6 +67,7 @@ class SolutionV2:
         # the code from reaching the final "else" condition. Instead, it stops
         # at the "if" condition.
         while nums[r] - 2 <= nums[l] <= nums[r] + 2:
+          # 2. left 是滚动维护的历史最大值。新候选 nums[l] - 2 不能改进时保留原值。
           left = max(left, nums[l] - 2)
           right = min(right, nums[l] + 2)
           l -= 1
@@ -80,13 +86,16 @@ class SolutionV3:
         ans = left = 0
         cnt = Counter()
         for right, x in enumerate(nums):
+            # 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
             while max(cnt) - min(cnt) > 2:
                 y = nums[left]
+                # 2. cnt 以 y 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[y] -= 1
                 if cnt[y] == 0:
                     del cnt[y]
                 left += 1
+            # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans += right - left + 1
         return ans
 

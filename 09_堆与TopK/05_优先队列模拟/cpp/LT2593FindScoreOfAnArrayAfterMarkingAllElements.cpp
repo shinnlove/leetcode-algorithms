@@ -1,4 +1,7 @@
 // LeetCode 2593 · 标记所有元素后数组的分数 / Find Score of an Array After Marking All Elements · Medium
+// 配套笔记  ../LT_2593_堆与TopK_标记所有元素后数组的分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3,4,5,2]] → 7
+// 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 // 09_堆与TopK / 05_优先队列模拟 · 全局 #988
 // https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/
 // 优先队列（小根堆）、排序、转换 + 分组循环
@@ -18,15 +21,16 @@ public:
         int n = nums.size();
         vector<bool> vis(n);
         using pii = pair<int, int>;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> q;
         for (int i = 0; i < n; ++i) {
             q.emplace(nums[i], i);
         }
         long long ans = 0;
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [x, i] = q.top();
             q.pop();
+            // 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x;
             vis[i] = true;
             if (i + 1 < n) {
@@ -55,7 +59,6 @@ public:
         int n = nums.size();
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return nums[i] < nums[j] || (nums[i] == nums[j] && i < j);
         });
@@ -63,6 +66,7 @@ public:
         vector<bool> vis(n + 2);
         for (int i : idx) {
             if (!vis[i + 1]) {
+                // 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += nums[i];
                 vis[i] = vis[i + 2] = true;
             }
@@ -86,6 +90,7 @@ public:
             while (i + 1 < n && nums[i] > nums[i + 1]) // 找到下坡的坡底
                 ++i;
             for (int j = i; j >= i0; j -= 2) // 从坡底 i 到坡顶 i0，每隔一个累加
+                // 本轮对 ans 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += nums[j];
         }
         return ans;

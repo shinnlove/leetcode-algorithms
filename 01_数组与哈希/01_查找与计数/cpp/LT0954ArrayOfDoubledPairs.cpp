@@ -1,4 +1,7 @@
 // LeetCode 954 · 二倍数对数组 / Array of Doubled Pairs · Medium
+// 配套笔记  ../LT_0954_数组与哈希_二倍数对数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,3,6]] → false
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1783
 // https://leetcode.cn/problems/array-of-doubled-pairs/
 // 哈希表 + 排序
@@ -15,11 +18,11 @@ class Solution {
 public:
     bool canReorderDoubled(vector<int>& arr) {
         unordered_map<int, int> freq;
+        // freq 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (int& v : arr) ++freq[v];
         if (freq[0] & 1) return false;
         vector<int> keys;
         for (auto& [k, _] : freq) keys.push_back(k);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(keys.begin(), keys.end(), [](int a, int b) { return abs(a) < abs(b); });
         for (int& k : keys) {
             if (freq[k * 2] < freq[k]) return false;

@@ -1,4 +1,8 @@
 // LeetCode 230 · 二叉搜索树中第 K 小的元素 / Kth Smallest Element in a BST · Medium
+// 配套笔记  ../LT_0230_二叉树与多叉树_二叉搜索树中第_K_小的元素.md
+// 利用中序第 K 个访问位置。
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,4,null,2],1] → 1
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #102
 // https://leetcode.cn/problems/kth-smallest-element-in-a-bst/
 // 中序遍历、预处理结点数、Inorder Traversal
@@ -128,8 +132,10 @@ public:
 
     void dfs(TreeNode* node, vector<int>& arr) {
         if (!node) return;
+        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->left, arr);
         arr.push_back(node->val);
+        // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->right, arr);
     }
 };

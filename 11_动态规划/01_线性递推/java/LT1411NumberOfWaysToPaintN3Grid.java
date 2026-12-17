@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1411 · 给 N x 3 网格图涂色的方案数 / Number of Ways to Paint N × 3 Grid · Hard
+ * 配套笔记  ../LT_1411_动态规划_给_N_x_3_网格图涂色的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [1] → 12
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1270
  * https://leetcode.cn/problems/number-of-ways-to-paint-n-3-grid/
  * 递推、状态压缩 + 动态规划、记忆化搜索（轮廓线 DP）
@@ -77,6 +80,7 @@ public class LT1411NumberOfWaysToPaintN3Grid {
                 for (int i : valid) {
                     for (int j : valid) {
                         if (f2(i, j)) {
+                            // 1. 只有第一次遇到键 i 才创建并写入 d，后续操作都复用同一份值。
                             d.computeIfAbsent(i, k -> new ArrayList<>()).add(j);
                         }
                     }
@@ -103,6 +107,7 @@ public class LT1411NumberOfWaysToPaintN3Grid {
                     if (x % 3 == last) {
                         return false;
                     }
+                    // 2. 样例 1 中，观察本行执行后 last 的变化（节选）  0 → 1 → 0 → 2。
                     last = x % 3;
                     x /= 3;
                 }
@@ -124,6 +129,7 @@ public class LT1411NumberOfWaysToPaintN3Grid {
 
     /**
      * 解法 3 · 记忆化搜索（轮廓线 DP）
+     * 以 dfs(n, 0, 0, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 考虑暴力搜索，枚举每个格子涂哪种颜色。 从下往上涂色（这样可以在多组测试数据间复用记忆化的结果），我们需要知道： - 当前在给哪个格子涂色？用 $(i,j)$ 表示，即 $i$ 行 $j$ 列。 - $i+1$ 行具体怎么涂色？用 $preRow$ 表示。$(i,j)$ 的颜色不能等于 $(i+1,j)$ 的颜色。 - $i$ 行具体怎么涂色？用 $curRow$ 表示。$(i,j)$ 的颜色不能等于 $(i,j-1)$ 的颜色。 三种颜色分别用 $0,1,2$ 表示，存储一个格子的颜色信息需要 $2$ 个比特位，一行的颜色就需要 $2· 3 = 6$ 个比特位。 注意取模。为什么可以在中途取模？原理见 模运算的世界：当加减乘除遇上取模。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/184/d/1411.md

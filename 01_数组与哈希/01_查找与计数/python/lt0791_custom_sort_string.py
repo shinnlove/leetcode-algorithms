@@ -1,4 +1,7 @@
 # LeetCode 791 · 自定义字符串排序 / Custom Sort String · Medium
+# 配套笔记  ../LT_0791_数组与哈希_自定义字符串排序.md
+# 手算样例 1（参数列表 → 参考结果）  ["cba","abcd"] → "cbad"
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #593
 # https://leetcode.cn/problems/custom-sort-string/
 # 自定义排序、字符计数、Frequency Count
@@ -23,8 +26,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0791.Custom%20Sort%20String/README.md
 class SolutionV1:
     def customSortString(self, order: str, s: str) -> str:
+        # 样例 1 中的一步  order="cba" → d={"c":0,"b":1,"a":2}。
         d = {c: i for i, c in enumerate(order)}
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return ''.join(sorted(s, key=lambda x: d.get(x, 0)))
 
 # 解法 2 · 字符计数
@@ -50,6 +53,7 @@ class SolutionV3:
     def customSortString(self, order: str, s: str) -> str:
         count = [0] * 26
         for c in s:
+            # 1. count 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ord(c) - ord('a')] += 1
 
         res = []
@@ -57,6 +61,7 @@ class SolutionV3:
             idx = ord(c) - ord('a')
             while count[idx]:
                 res.append(c)
+                # 2. count 以 idx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[idx] -= 1
 
         for idx in range(26):

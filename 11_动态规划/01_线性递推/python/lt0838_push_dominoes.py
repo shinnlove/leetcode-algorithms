@@ -1,4 +1,7 @@
 # LeetCode 838 · 推多米诺 / Push Dominoes · Medium
+# 配套笔记  ../LT_0838_动态规划_推多米诺.md
+# 手算样例 1（参数列表 → 参考结果）  ["RR.L"] → "RR.L"
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #808
 # https://leetcode.cn/problems/push-dominoes/
 # 多源  BFS、Force From Left & Right、Iteration (贪心)
@@ -25,6 +28,7 @@ class SolutionV1:
     def pushDominoes(self, dominoes: str) -> str:
         n = len(dominoes)
         q = deque()
+        # 样例 1 中的一步  n=4 → time=[-1,-1,-1,-1]。
         time = [-1] * n
         force = defaultdict(list)
         for i, f in enumerate(dominoes):
@@ -34,7 +38,6 @@ class SolutionV1:
                 force[i].append(f)
         ans = ['.'] * n
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             if len(force[i]) == 1:
                 ans[i] = f = force[i][0]
@@ -115,6 +118,7 @@ class SolutionV3:
                 if R:
                     # Append the previous 'R'.
                     res.append('R')
+                    # 边界自测  令 dots 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if dots > 0:
                         # Half the dots are affected by the previous 'R'.
                         res.append('R' * (dots // 2))

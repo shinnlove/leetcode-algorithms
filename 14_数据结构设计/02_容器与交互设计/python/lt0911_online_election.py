@@ -1,4 +1,6 @@
 # LeetCode 911 · 在线选举 / Online Election · Medium
+# 配套笔记  ../LT_0911_数据结构设计_在线选举.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1610
 # https://leetcode.cn/problems/online-election/
 # 二分查找

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 449 · 序列化和反序列化二叉搜索树 / Serialize and Deserialize BST · Medium
+ * 配套笔记  ../LT_0449_二叉树与多叉树_序列化和反序列化二叉搜索树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,1,3]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1052
  * https://leetcode.cn/problems/serialize-and-deserialize-bst/
  * 先序遍历、BFS
@@ -42,6 +45,7 @@ public class LT0449SerializeAndDeserializeBST {
 
             // Decodes your encoded data to tree.
             public TreeNode deserialize(String data) {
+                // 1. 处理 data 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (data == null || "".equals(data)) {
                     return null;
                 }
@@ -51,10 +55,12 @@ public class LT0449SerializeAndDeserializeBST {
             }
 
             private void dfs(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 nums.add(String.valueOf(root.val));
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 dfs(root.right);
             }
@@ -67,6 +73,7 @@ public class LT0449SerializeAndDeserializeBST {
                 if (x < mi || x > mx) {
                     return null;
                 }
+                // 4. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(2) → 树节点(1) → 树节点(3)。
                 TreeNode root = new TreeNode(x);
                 ++i;
                 root.left = dfs(mi, x);
@@ -85,7 +92,6 @@ public class LT0449SerializeAndDeserializeBST {
 
     /**
      * 解法 2 · BFS
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 Constructor: O(1) serialize(root: TreeNode): O(n) deserialize(data: str): O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/449.%20Serialize%20and%20Deserialize%20BST
      */
@@ -93,6 +99,7 @@ public class LT0449SerializeAndDeserializeBST {
         public static class Codec {
           // Encodes a tree to a single string.
           public String serialize(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return "";
             StringBuilder sb = new StringBuilder();
@@ -130,8 +137,8 @@ public class LT0449SerializeAndDeserializeBST {
             if (val < mn || val > mx)
               return null;
 
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             q.poll();
+            // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(2) → 树节点(1) → 树节点(3)。
             TreeNode root = new TreeNode(val);
             root.left = deserialize(mn, val, q);
             root.right = deserialize(val, mx, q);

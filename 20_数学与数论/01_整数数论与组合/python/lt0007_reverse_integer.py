@@ -1,4 +1,8 @@
 # LeetCode 7 · 整数反转 / Reverse Integer · Medium
+# 配套笔记  ../LT_0007_数学与数论_整数反转.md
+# 反转前检查是否会越过 int 边界。
+# 手算样例 1（参数列表 → 参考结果）  [123] → 321
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #241
 # https://leetcode.cn/problems/reverse-integer/
 # 数学、递归、枚举所有候选
@@ -28,9 +32,11 @@ class SolutionV1:
         while x:
             if ans < mi // 10 + 1 or ans > mx // 10:
                 return 0
+            # 1. 样例 1 中的一步  x=123 → y=3。
             y = x % 10
             if x < 0 and y > 0:
                 y -= 10
+            # 2. ans 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             ans = ans * 10 + y
             x = (x - y) // 10
         return ans
@@ -45,6 +51,7 @@ class SolutionV2:
             if n == 0:
                 return rev
 
+            # rev 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             rev = rev * 10 + n % 10
             return rec(n // 10, rev)
 
@@ -66,6 +73,7 @@ class SolutionV3:
         org = x
         x = abs(x)
         res = int(str(x)[::-1])
+        # 边界自测  令 org 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if org < 0:
             res *= -1
         if res < -(1 << 31) or res > (1 << 31) - 1:

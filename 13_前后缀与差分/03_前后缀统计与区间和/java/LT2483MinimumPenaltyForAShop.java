@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2483 · 商店的最少代价 / Minimum Penalty for a Shop · Medium
+ * 配套笔记  ../LT_2483_前后缀与差分_商店的最少代价.md
+ * 手算样例 1（参数列表 → 参考结果）  ["YYNY"] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #999
  * https://leetcode.cn/problems/minimum-penalty-for-a-shop/
  * 枚举
@@ -37,12 +40,14 @@ public class LT2483MinimumPenaltyForAShop {
                 int ans = 0, cost = 0;
                 for (int i = 0; i < n; i++) {
                     if (customers.charAt(i) == 'Y') {
+                        // 1. 样例 1 中，观察本行执行后 cost 的变化（节选）  1 → 2 → 3。
                         cost++;
                     }
                 }
                 int mn = cost;
                 for (int j = 1; j <= n; j++) {
                     cost += customers.charAt(j - 1) == 'N' ? 1 : -1;
+                    // 2. 边界自测  令 cost 恰好等于 mn，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cost < mn) {
                         ans = j;
                         mn = cost;
@@ -79,12 +84,14 @@ public class LT2483MinimumPenaltyForAShop {
                 for (int i = n - 1; i >= 0; i--) {
                     suffixY[i] = suffixY[i + 1];
                     if (customers.charAt(i) == 'Y') {
+                        // 1. suffixY 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         suffixY[i]++;
                     }
                 }
 
                 int res = n, minPenalty = n;
                 for (int i = 0; i <= n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 penalty 的变化（节选）  3 → 2 → 1 → 2。
                     int penalty = prefixN[i] + suffixY[i];
                     if (penalty < minPenalty) {
                         minPenalty = penalty;

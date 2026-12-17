@@ -1,4 +1,7 @@
 # LeetCode 1 · 两数之和 / Two Sum · Easy
+# 配套笔记  ../LT_0001_数组与哈希_两数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,7,11,15],9] → [0,1]
+# 自测  [3,3] 的目标是 6。若查到的是自身下标，这一对仍然无效。试一试把补数查询移到写入之前。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1
 # https://leetcode.cn/problems/two-sum/
 # 单遍哈希、带原下标排序与相向双指针、枚举下标对
@@ -23,11 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://leetcode.cn/problems/two-sum/solution/liang-shu-zhi-he-by-leetcode-solution/
 class SolutionV1:
     def twoSum(self, nums: list[int], target: int) -> list[int]:
+        # 1. seen 把已读数值映射到一个可用的原下标，题目要返回位置。
         seen = {}
         for right, value in enumerate(nums):
             # 查询发生在插入之前，[3, 3] 的第二个 3 才能匹配第一个。
             complement = target - value
+            # 2. 以 2、7 和目标 9 为例，读到 7 时会查到下标 0。
             if complement in seen:
+                # 3. 写在查询之后，保证当前元素无法和自己配对。
                 return [seen[complement], right]
             seen[value] = right
         raise ValueError("No pair")
@@ -38,11 +44,11 @@ class SolutionV1:
 # 本版编写 · 排序与双指针对照
 class SolutionV2:
     def twoSum(self, nums: list[int], target: int) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pairs = sorted((value, i) for i, value in enumerate(nums))
         lo, hi = 0, len(pairs) - 1
         while lo < hi:
             total = pairs[lo][0] + pairs[hi][0]
+            # 命中时返回原数组位置。排序后的左右游标不一定等于原位置。
             if total == target:
                 return [pairs[lo][1], pairs[hi][1]]
             # 最小值配最大值仍太小时，最小值可以整体排除；太大时同理。
@@ -59,6 +65,7 @@ class SolutionV2:
 class SolutionV3:
     def twoSum(self, nums: list[int], target: int) -> list[int]:
         for i, left in enumerate(nums):
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 if left + nums[j] == target:  # i < j 保证两个下标不同。
                     return [i, j]

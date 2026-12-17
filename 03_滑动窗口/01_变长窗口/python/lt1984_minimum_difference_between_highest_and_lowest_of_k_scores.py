@@ -1,4 +1,7 @@
 # LeetCode 1984 · 学生分数的最小差值 / Minimum Difference Between Highest and Lowest of K Scores · Easy
+# 配套笔记  ../LT_1984_滑动窗口_学生分数的最小差值.md
+# 手算样例 1（参数列表 → 参考结果）  [[90],1] → 0
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1045
 # https://leetcode.cn/problems/minimum-difference-between-highest-and-lowest-of-k-scores/
 # 排序 + 滑动窗口
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1984.Minimum%20Difference%20Between%20Highest%20and%20Lowest%20of%20K%20Scores/README.md
 class SolutionV1:
     def minimumDifference(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         return min(nums[i + k - 1] - nums[i] for i in range(len(nums) - k + 1))
 

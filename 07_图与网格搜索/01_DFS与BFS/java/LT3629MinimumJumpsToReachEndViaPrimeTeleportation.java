@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3629 · 通过质数传送到达终点的最少跳跃次数 / Minimum Jumps to Reach End via Prime Teleportation · Medium
+ * 配套笔记  ../LT_3629_图与网格搜索_通过质数传送到达终点的最少跳跃次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,4,6]] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #947
  * https://leetcode.cn/problems/minimum-jumps-to-reach-end-via-prime-teleportation/
  * 预处理 + BFS
@@ -57,11 +60,13 @@ public class LT3629MinimumJumpsToReachEndViaPrimeTeleportation {
                 for (int i = 0; i < n; i++) {
                     int x = nums[i];
                     for (int p : factors[x]) {
+                        // 1. 只有第一次遇到键 p 才创建并写入 g，后续操作都复用同一份值。
                         g.computeIfAbsent(p, k -> new ArrayList<>()).add(i);
                     }
                 }
                 int ans = 0;
                 boolean[] vis = new boolean[n];
+                // 2. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[0] = true;
                 Deque<Integer> q = new ArrayDeque<>();
                 q.offer(0);
@@ -72,12 +77,14 @@ public class LT3629MinimumJumpsToReachEndViaPrimeTeleportation {
                             return ans;
                         }
                         List<Integer> idx = g.getOrDefault(nums[i], new ArrayList<>());
+                        // 3. 样例 1 中，观察本行执行后 idx 的变化（节选）  [1] → [1,2,3,2] → [3]。
                         idx.add(i + 1);
                         if (i > 0) {
                             idx.add(i - 1);
                         }
                         for (int j : idx) {
                             if (!vis[j]) {
+                                // 4. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j] = true;
                                 nq.offer(j);
                             }
@@ -107,6 +114,7 @@ public class LT3629MinimumJumpsToReachEndViaPrimeTeleportation {
                 }
                 int maxVal = 0;
                 for (int v : nums) {
+                    // 1. maxVal 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     maxVal = Math.max(maxVal, v);
                 }
                 boolean[] isPrime = sieve(maxVal);
@@ -126,8 +134,8 @@ public class LT3629MinimumJumpsToReachEndViaPrimeTeleportation {
                 q.add(0);
                 dist[0] = 0;
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
+                    // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  0 → 1 → 2 → 2。
                     int d = dist[i];
                     if (i == n - 1) {
                         return d;

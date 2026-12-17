@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2236 · 判断根结点是否等于子结点之和 / Root Equals Sum of Children · Easy
+ * 配套笔记  ../LT_2236_二叉树与多叉树_判断根结点是否等于子结点之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,4,6]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #914
  * https://leetcode.cn/problems/root-equals-sum-of-children/
  * 直接判断

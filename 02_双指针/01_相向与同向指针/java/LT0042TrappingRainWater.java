@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 42 · 接雨水 / Trapping Rain Water · Hard
+ * 配套笔记  ../LT_0042_双指针_接雨水.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0,2,1,0,1,3,2,1,2,1]] → 6
+ * 自测  每列可蓄水的高度由左右最高挡板中较低者决定，扣掉该列原有柱高才是水量。
  * 02_双指针 / 01_相向与同向指针 · 全局 #26
  * https://leetcode.cn/problems/trapping-rain-water/
  * 动态规划、栈、双指针
@@ -53,6 +56,7 @@ public class LT0042TrappingRainWater {
                 }
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 1 → 1。
                     ans += Math.min(left[i], right[i]) - height[i];
                 }
                 return ans;
@@ -87,6 +91,7 @@ public class LT0042TrappingRainWater {
                             res += h * w;
                         }
                     }
+                    // 样例 1 中，观察本行执行后 stack 的变化（节选）  [0] → [1] → [1,2] → [3]。
                     stack.push(i);
                 }
                 return res;
@@ -107,16 +112,19 @@ public class LT0042TrappingRainWater {
                     return 0;
                 }
 
+                // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int l = 0, r = height.length - 1;
                 int leftMax = height[l], rightMax = height[r];
                 int res = 0;
                 while (l < r) {
                     if (leftMax < rightMax) {
                         l++;
+                        // 2. leftMax 是滚动维护的历史最大值。新候选 height[l] 不能改进时保留原值。
                         leftMax = Math.max(leftMax, height[l]);
                         res += leftMax - height[l];
                     } else {
                         r--;
+                        // 3. rightMax 是滚动维护的历史最大值。新候选 height[r] 不能改进时保留原值。
                         rightMax = Math.max(rightMax, height[r]);
                         res += rightMax - height[r];
                     }

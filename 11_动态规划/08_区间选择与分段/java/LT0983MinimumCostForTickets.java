@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 983 · 最低票价 / Minimum Cost For Tickets · Medium
+ * 配套笔记  ../LT_0983_动态规划_最低票价.md
+ * 按日期选择一日七日三十日票。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,6,7,8,20],[2,7,15]] → 11
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #346
  * https://leetcode.cn/problems/minimum-cost-for-tickets/
  * 记忆化搜索 + 二分查找、动态规划、递归
@@ -60,12 +64,14 @@ public class LT0983MinimumCostForTickets {
                     return 0;
                 }
                 if (f[i] != null) {
+                    // 1. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
                 f[i] = Integer.MAX_VALUE;
                 for (int k = 0; k < 3; ++k) {
                     int j = Arrays.binarySearch(days, days[i] + valid[k]);
                     j = j < 0 ? -j - 1 : j;
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.min(f[i], dfs(j) + costs[k]);
                 }
                 return f[i];
@@ -91,6 +97,7 @@ public class LT0983MinimumCostForTickets {
                         f[i] = Integer.MAX_VALUE;
                         for (int k = 0; k < 3; ++k) {
                             int c = costs[k], v = valid[k];
+                            // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.min(f[i], f[Math.max(0, i - v)] + c);
                         }
                         ++j;
@@ -98,6 +105,7 @@ public class LT0983MinimumCostForTickets {
                         f[i] = f[i - 1];
                     }
                 }
+                // 2. 需要交出的状态是 f[m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m];
             }
         }
@@ -118,17 +126,20 @@ public class LT0983MinimumCostForTickets {
             private int dfs(int i, int n, int[] days, int[] costs) {
                 if (i == n) return 0;
 
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  2 → 4 → 2 → 6。
                 int res = costs[0] + dfs(i + 1, n, days, costs);
                 int j = i;
                 while (j < n && days[j] < days[i] + 7) {
                     j++;
                 }
+                // 2. res 是滚动维护的历史最小值。新候选 costs[1] + dfs(j, n, days, costs) 不能改进时保留原值。
                 res = Math.min(res, costs[1] + dfs(j, n, days, costs));
 
                 j = i;
                 while (j < n && days[j] < days[i] + 30) {
                     j++;
                 }
+                // 3. res 是滚动维护的历史最小值。新候选 costs[2] + dfs(j, n, days, costs) 不能改进时保留原值。
                 res = Math.min(res, costs[2] + dfs(j, n, days, costs));
 
                 return res;

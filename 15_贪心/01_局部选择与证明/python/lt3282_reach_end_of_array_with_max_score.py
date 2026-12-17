@@ -1,4 +1,7 @@
 # LeetCode 3282 · 到达数组末尾的最大得分 / Reach End of Array With Max Score · Medium
+# 配套笔记  ../LT_3282_贪心_到达数组末尾的最大得分.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,1,5]] → 7
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1813
 # https://leetcode.cn/problems/reach-end-of-array-with-max-score/
 # 贪心、前缀和
@@ -25,12 +28,12 @@ class SolutionV1:
     def findMaximumScore(self, nums: list[int]) -> int:
         ans = mx = 0
         for x in nums[:-1]:
+            # mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
             ans += mx
         return ans
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return sum(itertools.accumulate(nums[:-1], max))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3282.%20Reach%20End%20of%20Array%20With%20Max%20Score
 class SolutionV2:

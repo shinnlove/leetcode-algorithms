@@ -1,4 +1,8 @@
 // LeetCode 502 · IPO / IPO · Hard
+// 配套笔记  ../LT_0502_堆与TopK_IPO.md
+// 按资本解锁项目，再贪心选最大利润。
+// 手算样例 1（参数列表 → 参考结果）  [2,0,[1,2,3],[0,1,1]] → 4
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #257
 // https://leetcode.cn/problems/ipo/
 // 贪心 + 优先队列（双堆）
@@ -16,14 +20,15 @@ using pii = pair<int, int>;
 class Solution {
 public:
     int findMaximizedCapital(int k, int w, vector<int>& profits, vector<int>& capital) {
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> q1;
         int n = profits.size();
         for (int i = 0; i < n; ++i) {
             q1.push({capital[i], profits[i]});
         }
+        // 2. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> q2;
         while (k--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!q1.empty() && q1.top().first <= w) {
                 q2.push(q1.top().second);
                 q1.pop();
@@ -52,11 +57,11 @@ public:
         for (int i = 0; i < n; i++) {
             indices[i] = i;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(indices.begin(), indices.end(), [&](int a, int b) {
             return capital[a] < capital[b];
         });
 
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> maxProfit;
         int idx = 0;
         for (int i = 0; i < k; i++) {
@@ -67,7 +72,6 @@ public:
             if (maxProfit.empty()) {
                 break;
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             w += maxProfit.top();
             maxProfit.pop();
         }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 30 · 串联所有单词的子串 / Substring with Concatenation of All Words · Hard
+ * 配套笔记  ../LT_0030_滑动窗口_串联所有单词的子串.md
+ * 按单词长度分组扫描，按词统计频次而非按字符。
+ * 手算样例 1（参数列表 → 参考结果）  ["barfoothefoobarman",["foo","bar"]] → [0,9]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #174
  * https://leetcode.cn/problems/substring-with-concatenation-of-all-words/
  * 哈希表 + 滑动窗口
@@ -35,13 +39,16 @@ public class LT0030SubstringWithConcatenationOfAllWords {
                 // 串联子串的长度固定为 n\cdot k。若枚举 s 的每个起点再判断该窗口是否为 words 的某个排列，每个窗口还需切成 n 段，时间约为 O(mnk)。在 m \le 10^4、 n \le 5000、 k \le 30 的范围下无法通过。 单词等长，合法窗口的起点必然落在模 k 的同一剩余类中，且相邻窗口只相差一个单词。因此词频可以用哈希表沿窗口差分维护，而不必每个起点重新统计。对齐方式只有 k 种。 为此对每个余数 i \in [0, k) 维护一个滑动窗口：右端每次纳入一个长为 k 的词；词不在 cnt 中则整窗作废；某词次数过多则收缩左端；窗口恰好含 n 个词时记下左端。每个字符进出窗口常数次，总时间 O(mk)。
                 Map<String, Integer> cnt = new HashMap<>();
                 for (String w : words) {
+                    // 1. cnt 用 w 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(w, 1, Integer::sum);
                 }
                 List<Integer> ans = new ArrayList<>();
                 int m = s.length(), n = words.length, k = words[0].length();
                 for (int i = 0; i < k; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 2。
                     int l = i, r = i;
                     Map<String, Integer> cnt1 = new HashMap<>();
+                    // 3. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (r + k <= m) {
                         String t = s.substring(r, r + k);
                         r += k;
@@ -50,6 +57,7 @@ public class LT0030SubstringWithConcatenationOfAllWords {
                             l = r;
                             continue;
                         }
+                        // 4. cnt1 用 t 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt1.merge(t, 1, Integer::sum);
                         while (cnt1.get(t) > cnt.get(t)) {
                             String w = s.substring(l, l + k);

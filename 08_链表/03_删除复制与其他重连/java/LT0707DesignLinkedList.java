@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 707 · 设计链表 / Design Linked List · Medium
+ * 配套笔记  ../LT_0707_链表_设计链表.md
+ * 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
  * 08_链表 / 03_删除复制与其他重连 · 全局 #538
  * https://leetcode.cn/problems/design-linked-list/
  * 指针引用实现单链表、静态数组实现单链表
@@ -27,6 +29,7 @@ public class LT0707DesignLinkedList {
      */
     public static class Method1 {
         public static class MyLinkedList {
+            // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
             private ListNode dummy = new ListNode();
             private int cnt;
 
@@ -40,6 +43,7 @@ public class LT0707DesignLinkedList {
                 }
                 ListNode cur = dummy.next;
                 while (index-- > 0) {
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(2) → 链节点(3)。
                     cur = cur.next;
                 }
                 return cur.val;
@@ -75,6 +79,7 @@ public class LT0707DesignLinkedList {
                 }
                 ListNode t = pre.next;
                 pre.next = t.next;
+                // 3. 把 t 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 t.next = null;
                 --cnt;
             }
@@ -122,6 +127,7 @@ public class LT0707DesignLinkedList {
             }
 
             public void addAtIndex(int index, int val) {
+                // 边界自测  令 index 恰好等于 cnt，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (index > cnt) {
                     return;
                 }

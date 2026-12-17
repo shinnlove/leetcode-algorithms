@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1026 · 节点与其祖先之间的最大差值 / Maximum Difference Between Node and Ancestor · Medium
+ * 配套笔记  ../LT_1026_二叉树与多叉树_节点与其祖先之间的最大差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[8,3,10,1,6,null,14,null,null,4,7,13]] → 7
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #1139
  * https://leetcode.cn/problems/maximum-difference-between-node-and-ancestor/
  * DFS
@@ -50,12 +53,15 @@ public class LT1026MaximumDifferenceBetweenNodeAndAncestor {
             }
 
             private void dfs(TreeNode root, int mi, int mx) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 int x = Math.max(Math.abs(mi - root.val), Math.abs(mx - root.val));
+                // 2. ans 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                 ans = Math.max(ans, x);
                 mi = Math.min(mi, root.val);
+                // 3. mx 是滚动维护的历史最大值。新候选 root.val 不能改进时保留原值。
                 mx = Math.max(mx, root.val);
                 dfs(root.left, mi, mx);
                 dfs(root.right, mi, mx);
@@ -66,7 +72,6 @@ public class LT1026MaximumDifferenceBetweenNodeAndAncestor {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1001_1100/s1026_maximum_difference_between_node_and_ancestor/Solution.java
      */
@@ -95,6 +100,7 @@ public class LT1026MaximumDifferenceBetweenNodeAndAncestor {
             }
 
             private void traverse(TreeNode root, int maxAncestor, int minAncestor) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -103,6 +109,7 @@ public class LT1026MaximumDifferenceBetweenNodeAndAncestor {
                     traverse(root.right, root.val, root.val);
                 }
                 if (maxAncestor != -1) {
+                    // 2. max 是滚动维护的历史最大值。新候选 Math.abs(maxAncestor - root.val) 不能改进时保留原值。
                     max = Math.max(max, Math.abs(maxAncestor - root.val));
                     max = Math.max(max, Math.abs(minAncestor - root.val));
 

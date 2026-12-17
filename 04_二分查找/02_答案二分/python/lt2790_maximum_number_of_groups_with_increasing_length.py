@@ -1,4 +1,7 @@
 # LeetCode 2790 · 长度递增组的最大数目 / Maximum Number of Groups With Increasing Length · Hard
+# 配套笔记  ../LT_2790_二分查找_长度递增组的最大数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,5]] → 3
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1769
 # https://leetcode.cn/problems/maximum-number-of-groups-with-increasing-length/
 # 贪心
@@ -22,11 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2790.Maximum%20Number%20of%20Groups%20With%20Increasing%20Length/README.md
 class SolutionV1:
     def maxIncreasingGroups(self, usageLimits: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 usageLimits 有序，后面的二分才能根据中点判断整侧元素。
         usageLimits.sort()
         k, n = 0, len(usageLimits)
         for i in range(n):
             if usageLimits[i] > k:
+                # 2. 样例 1 中的一步  k=0 → k=1。
                 k += 1
                 usageLimits[i] -= k
             if i + 1 < n:
@@ -38,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · constructive algorithms, 计数排序, 贪心
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-groups-with-increasing-length.cpp
 # Time:  O(n)
@@ -82,7 +85,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · constructive algorithms, 排序, 二分查找, 贪心
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-groups-with-increasing-length.cpp
 
@@ -96,15 +98,17 @@ class SolutionV3(object):
             curr = 0
             for i in range(l):
                 curr += usageLimits[~i]-(l-i)
+                # 1. curr 是滚动维护的历史最小值。新候选 0 不能改进时保留原值。
                 curr = min(curr, 0)
             for i in range(len(usageLimits)-l):
                 curr += usageLimits[i]
             return curr >= 0
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先使 usageLimits 有序，后面的二分才能根据中点判断整侧元素。
         usageLimits.sort()
         left, right = 1, len(usageLimits)
         while left <= right:
+            # 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = left + (right-left)//2
             if not check(mid):
                 right = mid-1

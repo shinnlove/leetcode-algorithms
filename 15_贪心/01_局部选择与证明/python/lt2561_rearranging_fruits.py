@@ -1,4 +1,7 @@
 # LeetCode 2561 · 重排水果 / Rearranging Fruits · Hard
+# 配套笔记  ../LT_2561_贪心_重排水果.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,2,2],[1,4,1,2]] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #807
 # https://leetcode.cn/problems/rearranging-fruits/
 # 贪心 + 构造
@@ -24,15 +27,17 @@ class SolutionV1:
     def minCost(self, basket1: list[int], basket2: list[int]) -> int:
         cnt = Counter()
         for a, b in zip(basket1, basket2):
+            # 1. cnt 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[a] += 1
             cnt[b] -= 1
+        # 2. 样例 1 中的一步  cnt={4:0,1:-2,2:2} → mi=1。
         mi = min(cnt)
         nums = []
         for x, v in cnt.items():
             if v % 2:
                 return -1
             nums.extend([x] * (abs(v) // 2))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         nums.sort()
         m = len(nums) // 2
         return sum(min(x, mi * 2) for x in nums[:m])
@@ -42,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 贪心, 快速选择
-# 代码使用选择算法、递归调用。与首解相比，省去排序。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n) on average，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rearranging-fruits.cpp
 # Time:  O(n) on average
@@ -88,8 +92,10 @@ class SolutionV2(object):
     
         cnt = collections.Counter()
         for x in basket1:
+            # 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
         for x in basket2:
+            # 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[x] -= 1
         mn = min(cnt.keys())
         swaps = []

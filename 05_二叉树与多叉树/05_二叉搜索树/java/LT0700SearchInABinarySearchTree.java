@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 700 · 二叉搜索树中的搜索 / Search in a Binary Search Tree · Easy
+ * 配套笔记  ../LT_0700_二叉树与多叉树_二叉搜索树中的搜索.md
+ * 用大小关系只走一侧。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,7,1,3],2] → [2,1,3]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #210
  * https://leetcode.cn/problems/search-in-a-binary-search-tree/
  * 递归
@@ -28,6 +32,7 @@ public class LT0700SearchInABinarySearchTree {
     public static class Method1 {
         public static class Solution {
             public TreeNode searchBST(TreeNode root, int val) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null || root.val == val) {
                     return root;
                 }

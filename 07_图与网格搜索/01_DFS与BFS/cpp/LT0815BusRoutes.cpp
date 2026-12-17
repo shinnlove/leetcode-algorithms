@@ -1,4 +1,8 @@
 // LeetCode 815 · 公交路线 / Bus Routes · Hard
+// 配套笔记  ../LT_0815_图与网格搜索_公交路线.md
+// 按公交线路扩展，距离表示换乘次数。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,7],[3,6,7]],1,6] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #335
 // https://leetcode.cn/problems/bus-routes/
 // BFS
@@ -36,7 +40,6 @@ public:
         visStop.insert(source);
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [stop, busCount] = q.front();
             q.pop();
 
@@ -86,6 +89,7 @@ public:
         vector<vector<bool>> hasEdge(n, vector<bool>(n, false));
         for (auto& [stop, buses] : stopToRoutes) {
             for (int i = 0; i < (int)buses.size(); i++) {
+                // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < (int)buses.size(); j++) {
                     int b1 = buses[i], b2 = buses[j];
                     if (!hasEdge[b1][b2]) {
@@ -104,7 +108,6 @@ public:
         while (!q.empty()) {
             int size = q.size();
             for (int k = 0; k < size; k++) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int node = q.front(); q.pop();
                 if (find(stopToRoutes[target].begin(), stopToRoutes[target].end(), node) != stopToRoutes[target].end()) {
                     return res;

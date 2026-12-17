@@ -1,4 +1,7 @@
 # LeetCode 2127 · 参加会议的最多员工数 / Maximum Employees to Be Invited to a Meeting · Hard
+# 配套笔记  ../LT_2127_图与网格搜索_参加会议的最多员工数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,1,2]] → 3
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1410
 # https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/
 # 图的最大环 + 最长链
@@ -24,6 +27,7 @@ class SolutionV1:
     def maximumInvitations(self, favorite: list[int]) -> int:
         def max_cycle(fa: list[int]) -> int:
             n = len(fa)
+            # 1. 样例 1 中的一步  n=4 → vis=[False,False,False,False]。
             vis = [False] * n
             ans = 0
             for i in range(n):
@@ -33,10 +37,12 @@ class SolutionV1:
                 j = i
                 while not vis[j]:
                     cycle.append(j)
+                    # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = True
                     j = fa[j]
                 for k, v in enumerate(cycle):
                     if v == j:
+                        # 3. ans 是滚动维护的历史最大值。新候选 len(cycle) - k 不能改进时保留原值。
                         ans = max(ans, len(cycle) - k)
                         break
             return ans
@@ -49,9 +55,9 @@ class SolutionV1:
                 indeg[v] += 1
             q = deque(i for i, v in enumerate(indeg) if v == 0)
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 dist[fa[i]] = max(dist[fa[i]], dist[i] + 1)
+                # 4. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[fa[i]] -= 1
                 if indeg[fa[i]] == 0:
                     q.append(fa[i])
@@ -64,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、哈希集合
-# 先把关系映射到代表元，再对代表元做合并或比较。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2127.%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting
 from enum import Enum
@@ -93,7 +98,6 @@ class SolutionV2:
     q = collections.deque([i for i, d in enumerate(inDegrees) if d == 0])
 
     while q:
-      # 从队首取出待扩展状态；新发现的状态从队尾加入。
       u = q.popleft()
       for v in graph[u]:
         inDegrees[v] -= 1
@@ -126,6 +130,7 @@ class SolutionV2:
           while curr != v:
             curr = parent[curr]
             cycleLength += 1
+          # maxCycleLength 是滚动维护的历史最大值。新候选 cycleLength 不能改进时保留原值。
           maxCycleLength = max(maxCycleLength, cycleLength)
       states[u] = StateV2.VISITED
 
@@ -136,7 +141,6 @@ class SolutionV2:
     return max(sumComponentsLength // 2, maxCycleLength)
 
 # 解法 3 · 广度优先搜索、哈希计数
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-employees-to-be-invited-to-a-meeting.cpp
 # Time:  O(n)

@@ -1,4 +1,7 @@
 # LeetCode 1508 · 子数组和排序后的区间和 / Range Sum of Sorted Subarray Sums · Medium
+# 配套笔记  ../LT_1508_二分查找_子数组和排序后的区间和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],4,1,5] → 13
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1737
 # https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/
 # 模拟
@@ -26,9 +29,10 @@ class SolutionV1:
         for i in range(n):
             s = 0
             for j in range(i, n):
+                # 1. 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += nums[j]
                 arr.append(s)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         arr.sort()
         mod = 10**9 + 7
         return sum(arr[left - 1 : right]) % mod
@@ -38,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、二分查找、前缀和
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(nlog(sum(nums)))，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/range-sum-of-sorted-subarray-sums.cpp
 # Time:  O(nlog(sum(nums)))
@@ -78,10 +81,12 @@ class SolutionV2(object):
             
         def sumLessOrEqualTo(prefix, nums, left, right, count):
             while left <= right:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = left + (right-left)//2
                 if countUntil(nums, mid)-count >= 0:
                     right = mid-1
                 else:
+                    # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid+1
             return sumUntil(nums, prefix, left)-left*(countUntil(nums, left)-count)
     
@@ -103,7 +108,6 @@ import heapq
 # heap solution
 
 # 解法 3 · 堆 solution
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(rlogr), worst: O(n^2 * logn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/range-sum-of-sorted-subarray-sums.cpp
 
@@ -122,8 +126,8 @@ class SolutionV3(object):
             heapq.heappush(min_heap, (num, i))
         result = 0
         for i in range(1, right+1):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             total, j = heapq.heappop(min_heap)
+            # 边界自测  令 i 恰好等于 left，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if i >= left:
                 result = (result+total)%MOD
             if j+1 <= n:

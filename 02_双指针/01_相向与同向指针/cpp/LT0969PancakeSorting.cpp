@@ -1,4 +1,7 @@
 // LeetCode 969 · 煎饼排序 / Pancake Sorting · Medium
+// 配套笔记  ../LT_0969_双指针_煎饼排序.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,4,1]] → [4,2,4,3]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1765
 // https://leetcode.cn/problems/pancake-sorting/
 // 题解实现
@@ -21,6 +24,7 @@ public:
             for (; j > 0 && arr[j] != i + 1; --j)
                 ;
             if (j == i) continue;
+            // 边界自测  令 j 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (j > 0) {
                 ans.push_back(j + 1);
                 reverse(arr.begin(), arr.begin() + j + 1);
@@ -34,7 +38,6 @@ public:
 }
 
 // 解法 2 · merge 排序 solution
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/pancake-sorting.cpp
 namespace method2 {
@@ -54,6 +57,7 @@ public:
                 continue;
             }
             if (n == 0) {                    // (0..i-1)i
+                // 边界自测  令 i 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i > 1) {
                     result.emplace_back(i);  // (i-1..0)i
                 }
@@ -101,7 +105,6 @@ private:
 }
 
 // 解法 3 · bit solution
-// 代码使用树状数组、递归调用。与首解相比，省去反转顺序。 完整实现位于本题的 C++ 文件。返回处 `return i & -i` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/pancake-sorting.cpp
 namespace method3 {
@@ -154,6 +157,7 @@ private:
             ++i;
             int total = 0;
             for (; i > 0; i -= lower_bit(i)) {
+                // 本轮对 total 的贡献是 bit_[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += bit_[i];
             }
             return total;

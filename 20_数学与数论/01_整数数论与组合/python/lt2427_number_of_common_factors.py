@@ -1,4 +1,7 @@
 # LeetCode 2427 · 公因子的数目 / Number of Common Factors · Easy
+# 配套笔记  ../LT_2427_数学与数论_公因子的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [12,6] → 4
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1303
 # https://leetcode.cn/problems/number-of-common-factors/
 # 枚举、枚举优化
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2427.Number%20of%20Common%20Factors/README.md
 class SolutionV1:
     def commonFactors(self, a: int, b: int) -> int:
+        # 样例 1 中的一步  a=12, b=6 → g=6。
         g = gcd(a, b)
         return sum(g % x == 0 for x in range(1, g + 1))
 
@@ -35,6 +39,7 @@ class SolutionV2:
         ans, x = 0, 1
         while x * x <= g:
             if g % x == 0:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 ans += x * x < g
             x += 1
@@ -45,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 数学
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(log(min(a, b)) + sqrt(gcd))，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-common-factors.cpp
 # Time:  O(log(min(a, b)) + sqrt(gcd))

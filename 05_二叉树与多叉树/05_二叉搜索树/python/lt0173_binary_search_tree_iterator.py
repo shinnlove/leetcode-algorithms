@@ -1,4 +1,7 @@
 # LeetCode 173 · 二叉搜索树迭代器 / Binary Search Tree Iterator · Medium
+# 配套笔记  ../LT_0173_二叉树与多叉树_二叉搜索树迭代器.md
+# 用受控栈实现按需中序迭代。
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #194
 # https://leetcode.cn/problems/binary-search-tree-iterator/
 # 递归、栈迭代、Flattening the BST (DFS)
@@ -106,8 +109,10 @@ class BSTIteratorV3:
         def dfs(node):
             if not node:
                 return
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left)
             self.arr.append(node.val)
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.right)
 
         dfs(root)

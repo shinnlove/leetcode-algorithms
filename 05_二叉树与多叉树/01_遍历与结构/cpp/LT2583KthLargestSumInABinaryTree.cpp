@@ -1,4 +1,7 @@
 // LeetCode 2583 · 二叉树中的第 K 大层和 / Kth Largest Sum in a Binary Tree · Medium
+// 配套笔记  ../LT_2583_二叉树与多叉树_二叉树中的第_K_大层和.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,8,9,2,1,3,7,4,6],2] → 13
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1189
 // https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/
 // BFS + 排序、DFS + 排序、排序
@@ -30,8 +33,8 @@ public:
         queue<TreeNode*> q{{root}};
         while (!q.empty()) {
             long long t = 0;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.front();
                 q.pop();
                 t += root->val;
@@ -47,7 +50,6 @@ public:
         if (arr.size() < k) {
             return -1;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(arr.rbegin(), arr.rend());
         return arr[k - 1];
     }
@@ -55,6 +57,7 @@ public:
 }
 
 // 解法 2 · DFS + 排序
+// 以 dfs(root, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 方法一依赖队列。DFS 带深度同样可把值加到对应层，再取第 $k$ 大，层和的收集方式不同，排序步骤相同。
 // 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为二叉树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2583.Kth%20Largest%20Sum%20in%20a%20Binary%20Tree/README.md
@@ -82,6 +85,7 @@ public:
                 arr.push_back(0);
             }
             arr[d] += root->val;
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left, d + 1);
             dfs(root->right, d + 1);
         };
@@ -89,7 +93,6 @@ public:
         if (arr.size() < k) {
             return -1;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(arr.rbegin(), arr.rend());
         return arr[k - 1];
     }
@@ -121,7 +124,7 @@ public:
         if (k > n) {
             return -1;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 a 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(a);
         return a[n - k];
     }

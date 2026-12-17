@@ -1,4 +1,7 @@
 # LeetCode 2206 · 将数组划分成相等数对 / Divide Array Into Equal Pairs · Easy
+# 配套笔记  ../LT_2206_数组与哈希_将数组划分成相等数对.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,3,2,2,2]] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1637
 # https://leetcode.cn/problems/divide-array-into-equal-pairs/
 # 计数、排序、哈希表
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2206.Divide%20Array%20Into%20Equal%20Pairs/README.md
 class SolutionV1:
     def divideArray(self, nums: list[int]) -> bool:
+        # 样例 1 中的一步  nums=[3,2,3,2,2,2] → cnt={3:2,2:4}。
         cnt = Counter(nums)
         return all(v % 2 == 0 for v in cnt.values())
 
@@ -33,7 +37,7 @@ class SolutionV1:
 class SolutionV2:
     def divideArray(self, nums: List[int]) -> bool:
         N = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
 
         i = 0
@@ -50,6 +54,7 @@ class SolutionV2:
         return True
 
 # 解法 3 · 哈希表
+# 先从 count[num] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # We can count the frequency of each element using a hash map. After counting, we check if every element appears an even number of times. If any element has an odd count, it cannot be fully paired, so we return `false`.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/divide-array-into-equal-pairs.md
@@ -59,6 +64,7 @@ class SolutionV3:
         for num in nums:
             if num not in count:
                 count[num] = 0
+            # count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num] += 1
 
         for cnt in count.values():

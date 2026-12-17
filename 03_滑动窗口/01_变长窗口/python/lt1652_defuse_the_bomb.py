@@ -1,4 +1,7 @@
 # LeetCode 1652 · 拆炸弹 / Defuse the Bomb · Easy
+# 配套笔记  ../LT_1652_滑动窗口_拆炸弹.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,7,1,4],3] → [12,10,16,13]
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #782
 # https://leetcode.cn/problems/defuse-the-bomb/
 # 模拟、前缀和
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def decrypt(self, code: list[int], k: int) -> list[int]:
         n = len(code)
+        # 1. 样例 1 中的一步  n=4 → ans=[0,0,0,0]。
         ans = [0] * n
         if k == 0:
             return ans
         for i in range(n):
             if k > 0:
+                # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for j in range(i + 1, i + k + 1):
                     ans[i] += code[j % n]
             else:
@@ -47,6 +52,7 @@ class SolutionV2:
             return ans
         s = list(accumulate(code + code, initial=0))
         for i in range(n):
+            # 边界自测  令 k 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if k > 0:
                 ans[i] = s[i + k + 1] - s[i + 1]
             else:

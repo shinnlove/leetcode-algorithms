@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2101 · 引爆最多的炸弹 / Detonate the Maximum Bombs · Medium
+ * 配套笔记  ../LT_2101_图与网格搜索_引爆最多的炸弹.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,1,3],[6,1,4]]] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1050
  * https://leetcode.cn/problems/detonate-the-maximum-bombs/
  * BFS、深度优先搜索、迭代 DFS
@@ -46,6 +49,7 @@ public class LT2101DetonateTheMaximumBombs {
                 List<Integer>[] g = new List[n];
                 Arrays.setAll(g, k -> new ArrayList<>());
                 for (int i = 0; i < n - 1; ++i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         int[] p1 = bombs[i], p2 = bombs[j];
                         double dist = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
@@ -61,16 +65,18 @@ public class LT2101DetonateTheMaximumBombs {
                 boolean[] vis = new boolean[n];
                 for (int k = 0; k < n; ++k) {
                     Arrays.fill(vis, false);
+                    // 2. 记录已访问的位置 k。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[k] = true;
                     int cnt = 0;
                     Deque<Integer> q = new ArrayDeque<>();
+                    // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [1]。
                     q.offer(k);
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int i = q.poll();
                         ++cnt;
                         for (int j : g[i]) {
                             if (!vis[j]) {
+                                // 4. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j] = true;
                                 q.offer(j);
                             }
@@ -102,6 +108,7 @@ public class LT2101DetonateTheMaximumBombs {
                 }
 
                 for (int i = 0; i < n; i++) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         int x1 = bombs[i][0], y1 = bombs[i][1], r1 = bombs[i][2];
                         int x2 = bombs[j][0], y2 = bombs[j][1], r2 = bombs[j][2];
@@ -118,6 +125,7 @@ public class LT2101DetonateTheMaximumBombs {
 
                 int res = 0;
                 for (int i = 0; i < n; i++) {
+                    // 2. res 是滚动维护的历史最大值。新候选 dfs(i, new HashSet<>(), adj) 不能改进时保留原值。
                     res = Math.max(res, dfs(i, new HashSet<>(), adj));
                 }
                 return res;
@@ -150,6 +158,7 @@ public class LT2101DetonateTheMaximumBombs {
 
                 for (int i = 0; i < n; i++) {
                     int x1 = bombs[i][0], y1 = bombs[i][1], r1 = bombs[i][2];
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         int x2 = bombs[j][0], y2 = bombs[j][1], r2 = bombs[j][2];
                         long d = (long) (x1 - x2) * (x1 - x2) + (long) (y1 - y2) * (y1 - y2);
@@ -163,6 +172,7 @@ public class LT2101DetonateTheMaximumBombs {
                 for (int i = 0; i < n; i++) {
                     Stack<Integer> stack = new Stack<>();
                     boolean[] visit = new boolean[n];
+                    // 2. 样例 1 中，观察本行执行后 stack 的变化（节选）  [0] → [1]。
                     stack.push(i);
                     visit[i] = true;
                     int count = 1;
@@ -177,6 +187,7 @@ public class LT2101DetonateTheMaximumBombs {
                             }
                         }
                     }
+                    // 3. res 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
                     res = Math.max(res, count);
                 }
                 return res;

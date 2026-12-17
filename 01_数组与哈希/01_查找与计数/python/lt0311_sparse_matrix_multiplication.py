@@ -1,4 +1,7 @@
 # LeetCode 311 · 稀疏矩阵的乘法 / Sparse Matrix Multiplication · Medium
+# 配套笔记  ../LT_0311_数组与哈希_稀疏矩阵的乘法.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[-1,0,3]],[[7,0,0],[0,0,0],[0,0,1]]] → [[7,0,0],[-7,0,3]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #682
 # https://leetcode.cn/problems/sparse-matrix-multiplication/
 # 直接相乘、预处理、枚举所有候选
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def multiply(self, mat1: list[list[int]], mat2: list[list[int]]) -> list[list[int]]:
         m, n = len(mat1), len(mat2[0])
+        # 样例 1 中的一步  n=3, m=2 → ans=[[0,0,0],[0,0,0]]。
         ans = [[0] * n for _ in range(m)]
         for i in range(m):
             for j in range(n):
@@ -56,7 +60,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 枚举所有候选
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(mnl)，空间 O(nl)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/311.%20Sparse%20Matrix%20Multiplication
 class SolutionV3:

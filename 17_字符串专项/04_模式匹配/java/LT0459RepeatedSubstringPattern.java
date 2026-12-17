@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 459 · 重复的子字符串 / Repeated Substring Pattern · Easy
+ * 配套笔记  ../LT_0459_字符串专项_重复的子字符串.md
+ * 整个字符串能否由更短单元重复构成。
+ * 手算样例 1（参数列表 → 参考结果）  ["abab"] → true
+ * 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
  * 17_字符串专项 / 04_模式匹配 · 全局 #380
  * https://leetcode.cn/problems/repeated-substring-pattern/
  * 双倍字符串
@@ -41,7 +45,6 @@ public class LT0459RepeatedSubstringPattern {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return sb.toString()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_459.java
      */

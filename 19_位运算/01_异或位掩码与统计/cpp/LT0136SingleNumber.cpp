@@ -1,4 +1,7 @@
 // LeetCode 136 · 只出现一次的数字 / Single Number · Easy
+// 配套笔记  ../LT_0136_位运算_只出现一次的数字.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,1]] → 1
+// 自测  同一个数异或两次抵消，0 与任何数异或都不改变它，因此只出现一次的数会保留下来。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #49
 // https://leetcode.cn/problems/single-number/
 // 位运算、哈希集合、排序
@@ -17,6 +20,7 @@ public:
     int singleNumber(vector<int>& nums) {
         int ans = 0;
         for (int v : nums) {
+            // 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
             ans ^= v;
         }
         return ans;
@@ -53,7 +57,6 @@ namespace method3 {
 class Solution {
 public:
     int singleNumber(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(nums), end(nums));
         int i = 0;
         while (i < nums.size() - 1) {

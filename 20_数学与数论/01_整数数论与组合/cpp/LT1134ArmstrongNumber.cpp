@@ -1,4 +1,7 @@
 // LeetCode 1134 · 阿姆斯特朗数 / Armstrong Number · Easy
+// 配套笔记  ../LT_1134_数学与数论_阿姆斯特朗数.md
+// 手算样例 1（参数列表 → 参考结果）  [153] → true
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1954
 // https://leetcode.cn/problems/armstrong-number/
 // 模拟
@@ -25,7 +28,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return x + pow(y - '0', n_str.length())` 给出了这一版最终取值的位置。
 // 时间 O(klogk)，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/armstrong-number.cpp
 namespace method2 {

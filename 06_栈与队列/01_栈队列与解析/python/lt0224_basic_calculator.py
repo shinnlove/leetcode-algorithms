@@ -1,4 +1,8 @@
 # LeetCode 224 · 基本计算器 / Basic Calculator · Hard
+# 配套笔记  ../LT_0224_栈与队列_基本计算器.md
+# 支持括号和加减，保存符号上下文。
+# 手算样例 1（参数列表 → 参考结果）  ["1 + 1"] → 2
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #113
 # https://leetcode.cn/problems/basic-calculator/
 # 栈
@@ -30,8 +34,10 @@ class SolutionV1:
                 x = 0
                 j = i
                 while j < n and s[j].isdigit():
+                    # 1. x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     x = x * 10 + int(s[j])
                     j += 1
+                # 2. 样例 1 中的一步  ans=0, sign=1, x=1 → ans=1。
                 ans += sign * x
                 i = j - 1
             elif s[i] == "+":
@@ -52,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序、递归调用实现
-# 代码使用反转顺序、递归调用。与首解相比，省去显式栈。 完整实现位于本题的 Python 文件。返回处 `return operands[-1]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/basic-calculator.cpp
 import operator

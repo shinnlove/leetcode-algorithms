@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1392 · 最长快乐前缀 / Longest Happy Prefix · Hard
+ * 配套笔记  ../LT_1392_字符串专项_最长快乐前缀.md
+ * 手算样例 1（参数列表 → 参考结果）  ["level"] → "l"
+ * 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
  * 17_字符串专项 / 04_模式匹配 · 全局 #685
  * https://leetcode.cn/problems/longest-happy-prefix/
  * 字符串哈希、KMP 算法
@@ -94,7 +97,6 @@ public class LT1392LongestHappyPrefix {
 
     /**
      * 解法 3 · 前缀或后缀表、字符编码表、递归调用实现
-     * 代码使用前缀或后缀表、字符编码表、递归调用。 完整实现位于本题的 Java 文件。返回处 `return c - 'a'` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1392.%20Longest%20Happy%20Prefix
      */
@@ -110,6 +112,7 @@ public class LT1392LongestHappyPrefix {
             long suffixHash = 0; // the hash of s[j..n)
 
             for (int i = 0, j = n - 1; i < n - 1; ++i, --j) {
+              // 样例 1 中，观察本行执行后 prefixHash 的变化（节选）  11 → 290 → 7561 → 196590。
               prefixHash = (prefixHash * BASE + val(s.charAt(i))) % HASH;
               suffixHash = (val(s.charAt(j)) * pow + suffixHash) % HASH;
               pow = pow * BASE % HASH;

@@ -1,4 +1,7 @@
 // LeetCode 3622 · 判断整除性 / Check Divisibility by Digit Sum and Product · Easy
+// 配套笔记  ../LT_3622_数学与数论_判断整除性.md
+// 手算样例 1（参数列表 → 参考结果）  [99] → true
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1116
 // https://leetcode.cn/problems/check-divisibility-by-digit-sum-and-product/
 // 模拟
@@ -19,6 +22,7 @@ public:
         while (x != 0) {
             int v = x % 10;
             x /= 10;
+            // 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v;
             p *= v;
         }

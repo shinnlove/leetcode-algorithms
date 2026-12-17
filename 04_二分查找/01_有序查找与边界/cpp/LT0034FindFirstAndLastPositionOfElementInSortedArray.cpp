@@ -1,4 +1,7 @@
 // LeetCode 34 · 在排序数组中查找元素的第一个和最后一个位置 / Find First and Last Position of Element in Sorted Array · Medium
+// 配套笔记  ../LT_0034_二分查找_在排序数组中查找元素的第一个和最后一个位置.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,7,7,8,8,10],8] → [3,4]
+// 自测  用 [2,2,2] 和不存在的值自测。要找的是最早、最晚两个命中位置，任意一次命中还不够。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #31
 // https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/
 // 两次边界二分、先定位目标再追踪左右边界、线性记录首次和末次出现
@@ -17,6 +20,7 @@ public:
     vector<int> searchRange(vector<int>& nums, int target) {
         // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         int l = lower_bound(nums.begin(), nums.end(), target) - nums.begin();
+        // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
         int r = lower_bound(nums.begin(), nums.end(), target + 1) - nums.begin();
         if (l == r) {
             return {-1, -1};
@@ -45,6 +49,7 @@ private:
         while (l <= r) {
             int m = (l + r) / 2;
             if (target > nums[m]) {
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             } else if (target < nums[m]) {
                 r = m - 1;

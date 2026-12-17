@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2742 · 给墙壁刷油漆 / Painting the Walls · Hard
+ * 配套笔记  ../LT_2742_动态规划_给墙壁刷油漆.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2],[1,2,3,2]] → 3
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1225
  * https://leetcode.cn/problems/painting-the-walls/
  * 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -61,8 +64,10 @@ public class LT2742PaintingTheWalls {
                     return 1 << 30;
                 }
                 if (f[i][j] == null) {
+                    // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = Math.min(dfs(i + 1, j + time[i]) + cost[i], dfs(i + 1, j - 1));
                 }
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
         }
@@ -94,14 +99,16 @@ public class LT2742PaintingTheWalls {
                     return Integer.MAX_VALUE;
                 }
                 if (dp[i][remain] != -1) {
+                    // 1. 需要交出的状态是 dp[i][remain]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i][remain];
                 }
 
+                // 2. 样例 1 中，观察本行执行后 paint 的变化（节选）  0 → 0 → 0 → 2。
                 int paint = dfs(cost, time, i + 1, remain - 1 - time[i]);
                 if (paint != Integer.MAX_VALUE) paint += cost[i];
 
                 int skip = dfs(cost, time, i + 1, remain);
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                // 3. 写入 dp[i][remain] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 return dp[i][remain] = Math.min(paint, skip);
             }
         }
@@ -119,20 +126,22 @@ public class LT2742PaintingTheWalls {
                 int n = cost.length;
                 int[][] dp = new int[n + 1][n + 2];
                 for (int remain = 1; remain <= n; remain++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[n][remain] = Integer.MAX_VALUE;
                 }
 
                 for (int i = n - 1; i >= 0; i--) {
                     for (int remain = 1; remain <= n; remain++) {
+                        // 1. 样例 1 中，观察本行执行后 paint 的变化（节选）  0 → 0 → 0 → 2147483647。
                         int paint = dp[i + 1][Math.max(remain - 1 - time[i], 0)];
                         if (paint != Integer.MAX_VALUE) paint += cost[i];
 
                         int skip = dp[i + 1][remain];
+                        // 2. 写入 dp[i][remain] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[i][remain] = Math.min(paint, skip);
                     }
                 }
 
+                // 3. 需要交出的状态是 dp[0][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[0][n];
             }
         }

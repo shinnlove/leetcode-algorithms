@@ -1,4 +1,7 @@
 # LeetCode 1176 · 健身计划评估 / Diet Plan Performance · Easy
+# 配套笔记  ../LT_1176_滑动窗口_健身计划评估.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],1,3,3] → 0
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1956
 # https://leetcode.cn/problems/diet-plan-performance/
 # 前缀和、滑动窗口、枚举所有候选
@@ -28,10 +31,12 @@ class SolutionV1:
         s = list(accumulate(calories, initial=0))
         ans, n = 0, len(calories)
         for i in range(n - k + 1):
+            # 1. 样例 1 中的一步  s[1]=1, i=0, k=1 → t=1。
             t = s[i + k] - s[i]
             if t < lower:
                 ans -= 1
             elif t > upper:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 
@@ -54,11 +59,11 @@ class SolutionV2:
         ans = check(s)
         for i in range(k, n):
             s += calories[i] - calories[i - k]
+            # 本轮对 ans 的贡献是 check(s)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += check(s)
         return ans
 
 # 解法 3 · 枚举所有候选
-# 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 时间: O(n * k) 空间: O(1) extra space.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/diet-plan-performance.md
 class SolutionV3:
@@ -67,10 +72,12 @@ class SolutionV3:
         for i in range(len(calories) - k + 1):
             total = 0
             for j in range(i, i + k):
+                # 1. 本轮对 total 的贡献是 calories[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += calories[j]
             if total < lower:
                 res -= 1
             elif total > upper:
+                # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
         return res
 

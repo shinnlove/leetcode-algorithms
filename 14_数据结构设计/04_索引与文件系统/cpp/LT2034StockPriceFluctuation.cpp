@@ -1,4 +1,6 @@
 // LeetCode 2034 · 股票价格波动 / Stock Price Fluctuation  · Medium
+// 配套笔记  ../LT_2034_数据结构设计_股票价格波动.md
+// 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
 // 14_数据结构设计 / 04_索引与文件系统 · 全局 #603
 // https://leetcode.cn/problems/stock-price-fluctuation/
 // 哈希表 + 有序集合
@@ -22,6 +24,7 @@ public:
         }
         d[timestamp] = price;
         ls.insert(price);
+        // last 是滚动维护的历史最大值。新候选 timestamp 不能改进时保留原值。
         last = max(last, timestamp);
     }
 

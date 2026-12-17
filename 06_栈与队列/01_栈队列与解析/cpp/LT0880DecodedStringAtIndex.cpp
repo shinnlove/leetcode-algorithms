@@ -1,4 +1,7 @@
 // LeetCode 880 · 索引处的解码字符串 / Decoded String at Index · Medium
+// 配套笔记  ../LT_0880_栈与队列_索引处的解码字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["leet2code3",10] → "o"
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1731
 // https://leetcode.cn/problems/decoded-string-at-index/
 // 逆向思维

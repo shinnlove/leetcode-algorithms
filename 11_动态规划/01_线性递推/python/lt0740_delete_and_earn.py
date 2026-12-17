@@ -1,4 +1,8 @@
 # LeetCode 740 · 删除并获得点数 / Delete and Earn · Medium
+# 配套笔记  ../LT_0740_动态规划_删除并获得点数.md
+# 按值聚合收益，再做相邻数不可同时选的打家劫舍。
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,2]] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #388
 # https://leetcode.cn/problems/delete-and-earn/
 # 题解实现、递归、动态规划 (自顶向下)
@@ -25,9 +29,11 @@ class SolutionV1:
     def deleteAndEarn(self, nums: list[int]) -> int:
         mx = -inf
         for num in nums:
+            # 1. mx 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
             mx = max(mx, num)
         total = [0] * (mx + 1)
         for num in nums:
+            # 2. 样例 1 中的一步  total[3]=0, num=3 → total[3]=3。
             total[num] += num
         first = total[0]
         second = max(total[0], total[1])
@@ -43,7 +49,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/delete-and-earn.md
 class SolutionV2:
     def deleteAndEarn(self, nums: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
 
         def dfs(i):
@@ -60,6 +66,7 @@ class SolutionV2:
             while i < len(nums) and nums[i] == 1 + cur:
                 i += 1
 
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, pick + dfs(i))
             return res
 
@@ -74,7 +81,6 @@ class SolutionV3:
         val = defaultdict(int)
         for num in nums:
             val[num] += num
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(list(set(nums)))
         memo = [-1] * len(nums)
 
@@ -82,12 +88,15 @@ class SolutionV3:
             if i >= len(nums):
                 return 0
             if memo[i] != -1:
+                # 1. 需要交出的状态是 memo[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return memo[i]
 
             res = val[nums[i]]
             if i + 1 < len(nums) and nums[i] + 1 == nums[i + 1]:
+                # 2. 本轮对 res 的贡献是 dfs(i + 2)。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += dfs(i + 2)
             else:
+                # 3. 本轮对 res 的贡献是 dfs(i + 1)。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += dfs(i + 1)
 
             res = max(res, dfs(i + 1))

@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 648 · 单词替换 / Replace Words · Medium
+ * 配套笔记  ../LT_0648_Trie与字典检索_单词替换.md
+ * 手算样例 1（参数列表 → 参考结果）  [["cat","bat","rat"],"the cattle was rattled by the battery"] → "the cat was rat by the bat"
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1227
  * https://leetcode.cn/problems/replace-words/
  * 前缀树、逐项迭代
@@ -89,7 +92,6 @@ public class LT0648ReplaceWords {
 
     /**
      * 解法 2 · 字典树
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
      * 词根总长度 D，句中词总长 S。Trie 版期望 O(D+S) 时间、O(D) 辅助，答案占 O(S)；若为每词枚举全部前缀并切片，需另计复制。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/648.%20Replace%20Words
      */
@@ -144,7 +146,6 @@ public class LT0648ReplaceWords {
 
     /**
      * 解法 3 · 字典树、排序
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/23-trie/0648-replace-words-2/src/Solution.java
      */
@@ -154,7 +155,6 @@ public class LT0648ReplaceWords {
             public String replaceWords(List<String> dictionary, String sentence) {
                 // 按照单词的长度从小到大排序（为什么）
                 // Collections.sort(dictionary, (s1, s2) -> s1.length() - s2.length());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(dictionary, Comparator.comparingInt(String::length));
 
                 // 建树

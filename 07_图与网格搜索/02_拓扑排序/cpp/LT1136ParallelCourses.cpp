@@ -1,4 +1,7 @@
 // LeetCode 1136 · 并行课程 / Parallel Courses · Medium
+// 配套笔记  ../LT_1136_图与网格搜索_并行课程.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,3]]] → 2
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #684
 // https://leetcode.cn/problems/parallel-courses/
 // 拓扑排序、深度优先搜索: Check for Cycles + Find Longest Path、深度优先搜索: Combine
@@ -32,11 +35,11 @@ public:
         while (!q.empty()) {
             ++ans;
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 --n;
                 for (int& j : g[i]) {
+                    // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (--indeg[j] == 0) {
                         q.push(j);
                     }
@@ -120,6 +123,7 @@ private:
 }
 
 // 解法 3 · 深度优先搜索: Combine
+// 以 dfs(node, graph, visited) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We can combine cycle detection and longest path computation into a single DFS. The key insight is that a node in the "visiting" state during DFS indicates a cycle. We use -1 as a sentinel value to indicate both "currently visiting" and "cycle detected." When we finish processing a node, we store its longest path length. If we ever encounter -1 from a recursive call, we propagate that cycle indicator upward. This eliminates …
 // 时间: O(N + E) 空间: O(N + E)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/parallel-courses.md

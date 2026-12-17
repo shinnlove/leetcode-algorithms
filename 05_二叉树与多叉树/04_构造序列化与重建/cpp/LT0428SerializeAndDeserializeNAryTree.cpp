@@ -1,4 +1,7 @@
 // LeetCode 428 · 序列化和反序列化 N 叉树 / Serialize and Deserialize N-ary Tree · Hard
+// 配套笔记  ../LT_0428_二叉树与多叉树_序列化和反序列化_N_叉树.md
+// 手算样例 2（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [1,null,3,2,4,null,5,6]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #874
 // https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/
 // 层序遍历、Parent Child relationships、深度优先搜索 with Children Sizes
@@ -41,7 +44,6 @@ public:
         queue<Node*> q{{root}};
         string ans = to_string(root->val);
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto node = q.front();
             q.pop();
             for (auto child : node->children) {

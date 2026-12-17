@@ -1,4 +1,7 @@
 # LeetCode 3272 · 统计好整数的数目 / Find the Count of Good Integers · Hard
+# 配套笔记  ../LT_3272_数学与数论_统计好整数的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [3,5] → 27
+# 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 # 20_数学与数论 / 03_组合计数与模运算 · 全局 #1854
 # https://leetcode.cn/problems/find-the-count-of-good-integers/
 # 枚举 + 组合数学
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3272.Find%20the%20Count%20of%20Good%20Integers/README.md
 class SolutionV1:
     def countGoodIntegers(self, n: int, k: int) -> int:
+        # 1. 样例 1 中的一步  n=3 → fac=[1,1,2,6]。
         fac = [factorial(i) for i in range(n + 1)]
         ans = 0
         vis = set()
@@ -31,7 +35,6 @@ class SolutionV1:
             s += s[::-1][n % 2 :]
             if int(s) % k:
                 continue
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             t = "".join(sorted(s))
             if t in vis:
                 continue
@@ -40,6 +43,7 @@ class SolutionV1:
             res = (n - cnt["0"]) * fac[n - 1]
             for x in cnt.values():
                 res //= fac[x]
+            # 2. 本轮对 ans 的贡献是 res。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += res
         return ans
 
@@ -48,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 组合计数, 频数表
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + 10 * 10^((n + 1)/2))，空间 O(n + 10 * (10 * nHr(10, n/2)))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-count-of-good-integers.cpp
 # Time:  O(n + 10 * 10^((n + 1)/2))
@@ -67,6 +70,7 @@ class SolutionV2(object):
                 x //= 10
             result = 0
             while x:
+                # result 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 result = result*10+x%10
                 x //= 10
             return result
@@ -104,7 +108,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 排序、哈希计数、哈希集合
-# 代码使用有穷排列枚举。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n · 10^{n / 2})，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3272.%20Find%20the%20Count%20of%20Good%20Integers
 class SolutionV3:
@@ -117,7 +120,6 @@ class SolutionV3:
 
     for num in range(minHalf, maxHalf):
       palindrome = str(num) + str(num)[::-1][n % 2:]
-      # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
       sortedDigits = ''.join(sorted(palindrome))
       if int(palindrome) % k != 0 or sortedDigits in seen:
         continue
@@ -130,6 +132,7 @@ class SolutionV3:
       # permutations that swap identical digits don't create a new number.
       for freq in digitCount.values():
         permutations //= math.factorial(freq)
+      # 本轮对 ans 的贡献是 permutations。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += permutations
 
     return ans

@@ -1,4 +1,7 @@
 # LeetCode 1494 · 并行课程 II / Parallel Courses II · Hard
+# 配套笔记  ../LT_1494_动态规划_并行课程_II.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[2,1],[3,1],[1,4]],2] → 3
+# 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 # 11_动态规划 / 12_状态压缩 · 全局 #1297
 # https://leetcode.cn/problems/parallel-courses-ii/
 # 状态压缩 + BFS + 子集枚举、动态规划、位运算
@@ -23,19 +26,20 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1494.Parallel%20Courses%20II/README.md
 class SolutionV1:
     def minNumberOfSemesters(self, n: int, relations: list[list[int]], k: int) -> int:
+        # 1. 样例 1 中的一步  n=4 → d=[0,0,0,0,0]。
         d = [0] * (n + 1)
         for x, y in relations:
             d[y] |= 1 << x
         q = deque([(0, 0)])
         vis = {0}
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             cur, t = q.popleft()
             if cur == (1 << (n + 1)) - 2:
                 return t
             nxt = 0
             for i in range(1, n + 1):
                 if (cur & d[i]) == d[i]:
+                    # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     nxt |= 1 << i
             nxt ^= cur
             if nxt.bit_count() <= k:
@@ -51,7 +55,6 @@ class SolutionV1:
                     nxt = (nxt - 1) & x
 
 # 解法 2 · 动态规划、位运算
-# 完整实现位于本题的 Python 文件。返回处 `return dp[-1]` 给出了这一版最终取值的位置。
 # 时间 O(2^n · n)，空间 O(2^n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1494.%20Parallel%20Courses%20II
 class SolutionV2:
@@ -70,7 +73,6 @@ class SolutionV2:
     for prevCourse, nextCourse in relations:
       prereq[nextCourse - 1] |= 1 << prevCourse - 1
 
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 0  # Don't need time to finish 0 course.
 
     for i in range(1 << n):
@@ -79,6 +81,7 @@ class SolutionV2:
       # Can take the j-th course if i contains all of j's prerequisites.
       for j in range(n):
         if (i & prereq[j]) == prereq[j]:
+          # 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
           coursesCanBeTaken |= 1 << j
       # Don't take any course which is already taken.
       # (i represents set of courses that are already taken)
@@ -92,6 +95,7 @@ class SolutionV2:
           dp[i | s] = min(dp[i | s], dp[i] + 1)
         s = (s - 1) & coursesCanBeTaken
 
+    # 2. 需要交出的状态是 dp[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[-1]
 
 Solution = SolutionV1
@@ -99,7 +103,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · concise 动态规划 solution
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O((n * C(c, min(c, k))) * 2^n)，空间 O(2^n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/parallel-courses-ii.cpp
 # Time:  O((n * C(c, min(c, k))) * 2^n)
@@ -120,7 +123,6 @@ class SolutionV3(object):
         for u, v in dependencies:
             reqs[v-1] |= 1 << (u-1)
         dp = [n]*(1<<n)
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 0
         for mask in range(1<<n):
             candidates = []
@@ -131,6 +133,7 @@ class SolutionV3(object):
                 new_mask = mask
                 for v in choice:
                     new_mask |= 1<<v
+                # 1. 写入 dp[new_mask] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[new_mask] = min(dp[new_mask], dp[mask]+1)
         return dp[-1]
 
@@ -157,6 +160,7 @@ class Solution_WAV3(object):
         def dfs(graph, i, depths):
             if depths[i] == -1:
                 depths[i] = max(dfs(graph, child, depths) for child in graph[i])+1 if i in graph else 1
+            # 2. 需要交出的状态是 depths[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return depths[i]
             
         degrees = [0]*n
@@ -175,7 +179,6 @@ class Solution_WAV3(object):
         while max_heap:
             new_q = []
             for _ in range(min(len(max_heap), k)):
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 _, node = heapq.heappop(max_heap)
                 if node not in graph:
                     continue

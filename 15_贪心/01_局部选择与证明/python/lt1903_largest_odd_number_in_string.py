@@ -1,4 +1,7 @@
 # LeetCode 1903 · 字符串中的最大奇数 / Largest Odd Number in String · Easy
+# 配套笔记  ../LT_1903_贪心_字符串中的最大奇数.md
+# 手算样例 1（参数列表 → 参考结果）  ["52"] → "5"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #518
 # https://leetcode.cn/problems/largest-odd-number-in-string/
 # 逆序遍历、枚举所有候选

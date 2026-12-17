@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 732 · 我的日程安排表 III / My Calendar III · Hard
+ * 配套笔记  ../LT_0732_数据结构设计_我的日程安排表_III.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1912
  * https://leetcode.cn/problems/my-calendar-iii/
  * 线段树、有序集合
@@ -85,9 +87,11 @@ public class LT0732MyCalendarIii {
                 pushdown(node);
                 int v = 0;
                 if (l <= node.mid) {
+                    // 1. v 是滚动维护的历史最大值。新候选 query(l, r, node.left) 不能改进时保留原值。
                     v = Math.max(v, query(l, r, node.left));
                 }
                 if (r > node.mid) {
+                    // 2. v 是滚动维护的历史最大值。新候选 query(l, r, node.right) 不能改进时保留原值。
                     v = Math.max(v, query(l, r, node.right));
                 }
                 return v;
@@ -136,13 +140,13 @@ public class LT0732MyCalendarIii {
 
     /**
      * 解法 2 · 有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/732.%20My%20Calendar%20III
      */
     public static class Method2 {
         public static class MyCalendarThree {
           public int book(int start, int end) {
+            // 1. line 用 start 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
             line.merge(start, 1, Integer::sum);
             line.merge(end, -1, Integer::sum);
 
@@ -151,6 +155,7 @@ public class LT0732MyCalendarIii {
 
             for (final int count : line.values()) {
               activeEvents += count;
+              // 2. ans 是滚动维护的历史最大值。新候选 activeEvents 不能改进时保留原值。
               ans = Math.max(ans, activeEvents);
             }
 

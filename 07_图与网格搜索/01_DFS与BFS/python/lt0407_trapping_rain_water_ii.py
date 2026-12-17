@@ -1,4 +1,8 @@
 # LeetCode 407 · 接雨水 II / Trapping Rain Water II · Hard
+# 配套笔记  ../LT_0407_图与网格搜索_接雨水_II.md
+# 二维无法独立预处理两侧，最小堆维护外边界。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]] → 4
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #506
 # https://leetcode.cn/problems/trapping-rain-water-ii/
 # 优先队列（小根堆）
@@ -29,16 +33,18 @@ class SolutionV1:
             for j in range(n):
                 if i == 0 or i == m - 1 or j == 0 or j == n - 1:
                     heappush(pq, (heightMap[i][j], i, j))
+                    # 1. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = True
         ans = 0
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             h, i, j = heappop(pq)
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
                 if x >= 0 and x < m and y >= 0 and y < n and not vis[x][y]:
                     ans += max(0, h - heightMap[x][y])
+                    # 3. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[x][y] = True
                     heappush(pq, (max(h, heightMap[x][y]), x, y))
         return ans
@@ -48,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、哈希集合
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/407.%20Trapping%20Rain%20Water%20II
 class SolutionV2:
@@ -73,7 +78,6 @@ class SolutionV2:
       seen.add((m - 1, j))
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       h, i, j = heapq.heappop(minHeap)
       for dx, dy in DIRS:
         x = i + dx
@@ -83,6 +87,7 @@ class SolutionV2:
         if (x, y) in seen:
           continue
         if heightMap[x][y] < h:
+          # 本轮对 ans 的贡献是 h - heightMap[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
           ans += h - heightMap[x][y]
           # Fill water in grid[x][y].
           heapq.heappush(minHeap, (h, x, y))

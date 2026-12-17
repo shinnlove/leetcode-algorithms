@@ -1,4 +1,8 @@
 # LeetCode 205 · 同构字符串 / Isomorphic Strings · Easy
+# 配套笔记  ../LT_0205_数组与哈希_同构字符串.md
+# 字符之间要求双向一一映射。
+# 手算样例 1（参数列表 → 参考结果）  ["egg","add"] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #144
 # https://leetcode.cn/problems/isomorphic-strings/
 # 哈希表或数组
@@ -17,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 哈希表或数组
+# 先从 d1[a] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # 同构要求 $s$ 与 $t$ 的字符一一对应；仅记录单向映射无法发现多对一。两串等长且字符集有限，一遍扫描即可判定。 为此维护 $d_1,d_2$ 分别记录 $s\to t$ 与 $t\to s$，一旦与已有映射冲突则返回否，否则更新后继续。 我们可以用两个哈希表或数组 $d_1$ 和 $d_2$ 记录 $s$ 和 $t$ 中字符的映射关系。 遍历 $s$ 和 $t$，如果 $d_1$ 和 $d_2$ 中对应的字符映射关系不同，则返回 `false`，否则更新 $d_1$ 和 $d_2$ 中对应的字符映射关系。遍历结束，说明 $s$ 和 $t$ 是同构的，返回 `true`。
 # 时间复杂度 O(n)，空间复杂度 O(C)。其中 n 为字符串 s 的长度；而 C 为字符集大小，本题中 C = 256。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0205.Isomorphic%20Strings/README.md
@@ -27,6 +32,7 @@ class SolutionV1:
         for a, b in zip(s, t):
             if (a in d1 and d1[a] != b) or (b in d2 and d2[b] != a):
                 return False
+            # 样例 1 中的一步  a="e", b="a" → d1["e"]="a"。
             d1[a] = b
             d2[b] = a
         return True

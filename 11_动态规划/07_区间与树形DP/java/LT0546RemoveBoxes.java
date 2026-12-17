@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 546 · 移除盒子 / Remove Boxes · Hard
+ * 配套笔记  ../LT_0546_动态规划_移除盒子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,2,2,3,4,3,1]] → 23
+ * 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
  * 11_动态规划 / 07_区间与树形DP · 全局 #1002
  * https://leetcode.cn/problems/remove-boxes/
  * 记忆化搜索、记忆化、动态规划
@@ -56,15 +59,17 @@ public class LT0546RemoveBoxes {
                     ++k;
                 }
                 if (f[i][j][k] > 0) {
+                    // 1. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 11 → 12。
                 int ans = dfs(i, j - 1, 0) + (k + 1) * (k + 1);
                 for (int h = i; h < j; ++h) {
                     if (b[h] == b[j]) {
+                        // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, dfs(h + 1, j - 1, 0) + dfs(i, h, k + 1));
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 f[i][j][k] = ans;
                 return ans;
             }
@@ -73,7 +78,6 @@ public class LT0546RemoveBoxes {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[i][j][k]` 给出了这一版最终取值的位置。
      * 时间 O(n^4)，空间 O(n^3)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/546.%20Remove%20Boxes
      */
@@ -90,8 +94,10 @@ public class LT0546RemoveBoxes {
             if (i > j)
               return 0;
             if (mem[i][j][k] > 0)
+              // 1. 需要交出的状态是 mem[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][j][k];
 
+            // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  8 → 7 → 6 → 5。
             int r = j;
             int sameBoxes = k + 1;
             while (r > 0 && boxes[r - 1] == boxes[r]) {
@@ -113,7 +119,6 @@ public class LT0546RemoveBoxes {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0546_remove_boxes/Solution.java
      */
@@ -128,12 +133,14 @@ public class LT0546RemoveBoxes {
             }
 
             private int helper(int[] boxes, int left, int right, int count) {
+                // 1. 边界自测  令 left 恰好等于 right，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (left > right) {
                     return 0;
                 }
                 if (dp[left][right][count] != null) {
                     return dp[left][right][count];
                 }
+                // 2. 样例 1 中，观察本行执行后 leftDash 的变化（节选）  0 → 1 → 2 → 5。
                 int leftDash = left;
                 int countDash = count;
                 while (leftDash < right && boxes[leftDash] == boxes[leftDash + 1]) {
@@ -150,7 +157,6 @@ public class LT0546RemoveBoxes {
                         ans = Math.max(temp, ans);
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[left][right][count] = ans;
                 return ans;
             }

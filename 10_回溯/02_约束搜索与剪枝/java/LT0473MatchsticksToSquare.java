@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 473 · 火柴拼正方形 / Matchsticks to Square · Medium
+ * 配套笔记  ../LT_0473_回溯_火柴拼正方形.md
+ * 四条边相当于四个等和桶，跳过对称空桶。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,2]] → true
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #441
  * https://leetcode.cn/problems/matchsticks-to-square/
  * 排序 + 回溯、动态规划 (Bit Mask)、回溯 (枚举所有候选)
@@ -45,14 +49,14 @@ public class LT0473MatchsticksToSquare {
                 int s = 0, mx = 0;
                 for (int v : matchsticks) {
                     s += v;
+                    // 1. mx 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     mx = Math.max(mx, v);
                 }
                 int x = s / 4, mod = s % 4;
                 if (mod != 0 || x < mx) {
                     return false;
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 matchsticks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(matchsticks);
                 int[] edges = new int[4];
                 return dfs(matchsticks.length - 1, x, matchsticks, edges);
@@ -98,7 +102,7 @@ public class LT0473MatchsticksToSquare {
                     return false;
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 matchsticks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(matchsticks);
                 reverse(matchsticks);
                 this.n = matchsticks.length;
@@ -114,9 +118,9 @@ public class LT0473MatchsticksToSquare {
 
                 for (int i = 0; i < n; i++) {
                     if ((mask & (1 << i)) != 0) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 0 → 0。
                         int res = dfs(mask ^ (1 << i), matchsticks);
                         if (res >= 0 && res + matchsticks[i] <= length) {
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                             dp[mask] = (res + matchsticks[i]) % length;
                             return dp[mask];
                         }
@@ -144,6 +148,7 @@ public class LT0473MatchsticksToSquare {
 
     /**
      * 解法 3 · 回溯 (枚举所有候选)
+     * 以 dfs(matchsticks, sides, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * To form a square, we need to partition matchsticks into `4` groups with equal sums. Each matchstick must be assigned to exactly one side. We try placing each matchstick on each of the `4` sides recursively. If we successfully place all matchsticks and all `4` sides have equal length, we found a valid square.
      * 时间: O(4 ^ n) 空间: O(n) for recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/matchsticks-to-square.md

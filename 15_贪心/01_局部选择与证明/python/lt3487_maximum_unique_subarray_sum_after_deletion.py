@@ -1,4 +1,7 @@
 # LeetCode 3487 · 删除后的最大子数组元素和 / Maximum Unique Subarray Sum After Deletion · Easy
+# 配套笔记  ../LT_3487_贪心_删除后的最大子数组元素和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 15
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #905
 # https://leetcode.cn/problems/maximum-unique-subarray-sum-after-deletion/
 # 贪心 + 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3487.Maximum%20Unique%20Subarray%20Sum%20After%20Deletion/README.md
 class SolutionV1:
     def maxSum(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[1,2,3,4,5] → mx=5。
         mx = max(nums)
         if mx <= 0:
             return mx
@@ -30,6 +34,7 @@ class SolutionV1:
         for x in nums:
             if x < 0 or x in s:
                 continue
+            # 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x
             s.add(x)
         return ans

@@ -1,4 +1,7 @@
 # LeetCode 773 · 滑动谜题 / Sliding Puzzle · Hard
+# 配套笔记  ../LT_0773_动态规划_滑动谜题.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,0,5]]] → 1
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1095
 # https://leetcode.cn/problems/sliding-puzzle/
 # BFS、A* 算法
@@ -42,6 +45,7 @@ class SolutionV1:
                 x, y = i + a, j + b
                 if 0 <= x < 2 and 0 <= y < 3:
                     board[i][j], board[x][y] = board[x][y], board[i][j]
+                    # 1. 样例 1 中的一步  res=[] → res=["123045"]。
                     res.append(gets())
                     board[i][j], board[x][y] = board[x][y], board[i][j]
             return res
@@ -54,9 +58,9 @@ class SolutionV1:
         q = deque([start])
         ans = 0
         while q:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 x = q.popleft()
                 setb(x)
                 for y in f():
@@ -100,9 +104,9 @@ class SolutionV2:
         q = [(f(start), start)]
         dist = {start: 0}
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _, state = heappop(q)
             if state == end:
+                # 需要交出的状态是 dist[state]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dist[state]
             p1 = state.index('0')
             i, j = p1 // n, p1 % n
@@ -124,7 +128,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 堆、哈希集合
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O((m * n) * (m * n)!)，空间 O((m * n) * (m * n)!)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sliding-puzzle.cpp
 # Time:  O((m * n) * (m * n)!)

@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2415 · 反转二叉树的奇数层 / Reverse Odd Levels of Binary Tree · Medium
+ * 配套笔记  ../LT_2415_二叉树与多叉树_反转二叉树的奇数层.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,8,13,21,34]] → [2,5,3,8,13,21,34]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1897
  * https://leetcode.cn/problems/reverse-odd-levels-of-binary-tree/
  * BFS、DFS
@@ -52,13 +55,14 @@ public class LT2415ReverseOddLevelsOfBinaryTree {
                 q.offer(root);
                 for (int i = 0; !q.isEmpty(); ++i) {
                     List<TreeNode> t = new ArrayList<>();
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var node = q.poll();
                         if (i % 2 == 1) {
                             t.add(node);
                         }
                         if (node.left != null) {
+                            // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(3)] → [树节点(5),树节点(8)] → [树节点(8),树节点(13),树节点(21)]。
                             q.offer(node.left);
                             q.offer(node.right);
                         }
@@ -76,18 +80,19 @@ public class LT2415ReverseOddLevelsOfBinaryTree {
 
     /**
      * 解法 2 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2415.%20Reverse%20Odd%20Levels%20of%20Binary%20Tree
      */
     public static class Method2 {
         public static class Solution {
           public TreeNode reverseOddLevels(TreeNode root) {
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, root.right, true);
             return root;
           }
 
           private void dfs(TreeNode left, TreeNode right, boolean isOddLevel) {
+            // 2. 处理 left 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (left == null)
               return;
             if (isOddLevel) {
@@ -104,7 +109,6 @@ public class LT2415ReverseOddLevelsOfBinaryTree {
 
     /**
      * 解法 3 · 队列
-     * 代码使用递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2415_reverse_odd_levels_of_binary_tree/Solution.java
      */
@@ -134,6 +138,7 @@ public class LT2415ReverseOddLevelsOfBinaryTree {
 
             private TreeNode enrich(List<Integer> list, int i) {
                 TreeNode root = null;
+                // 1. 边界自测  令 i 恰好等于 list.size()，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i < list.size()) {
                     root = new TreeNode(list.get(i));
                     root.left = enrich(list, 2 * i + 1);
@@ -147,6 +152,7 @@ public class LT2415ReverseOddLevelsOfBinaryTree {
                 q.add(root);
                 int level = 0;
                 while (!q.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 2 → 4。
                     int size = q.size();
                     List<Integer> res = new ArrayList<>();
                     for (int i = 0; i < size; i++) {

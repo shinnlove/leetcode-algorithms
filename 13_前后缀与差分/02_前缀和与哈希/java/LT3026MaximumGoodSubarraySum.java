@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3026 · 最大好子数组和 / Maximum Good Subarray Sum · Medium
+ * 配套笔记  ../LT_3026_前后缀与差分_最大好子数组和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6],1] → 11
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1001
  * https://leetcode.cn/problems/maximum-good-subarray-sum/
  * 前缀和 + 哈希表、前缀和
@@ -44,14 +47,17 @@ public class LT3026MaximumGoodSubarraySum {
                 int n = nums.length;
                 long ans = Long.MIN_VALUE;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     if (p.containsKey(nums[i] - k)) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s - p.get(nums[i] - k));
                     }
                     if (p.containsKey(nums[i] + k)) {
                         ans = Math.max(ans, s - p.get(nums[i] + k));
                     }
                     if (i + 1 < n && (!p.containsKey(nums[i + 1]) || p.get(nums[i + 1]) > s)) {
+                        // 3. 样例 1 中，观察本行执行后 p 的变化（节选）  {1:0,2:1} → {1:0,2:1,3:3} → {1:0,2:1,3:3,4:6}。
                         p.put(nums[i + 1], s);
                     }
                 }
@@ -62,7 +68,6 @@ public class LT3026MaximumGoodSubarraySum {
 
     /**
      * 解法 2 · 前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)；时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3026.%20Maximum%20Good%20Subarray%20Sum
      */
@@ -76,8 +81,10 @@ public class LT3026MaximumGoodSubarraySum {
             for (final int num : nums) {
               if (!numToMinPrefix.containsKey(num) || numToMinPrefix.get(num) > prefix)
                 numToMinPrefix.put(num, prefix);
+              // 1. 样例 1 中，观察本行执行后 prefix 的变化（节选）  1 → 3 → 6 → 10。
               prefix += num;
               if (numToMinPrefix.containsKey(num + k))
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, prefix - numToMinPrefix.get(num + k));
               if (numToMinPrefix.containsKey(num - k))
                 ans = Math.max(ans, prefix - numToMinPrefix.get(num - k));

@@ -1,4 +1,7 @@
 # LeetCode 529 · 扫雷游戏 / Minesweeper · Medium
+# 配套笔记  ../LT_0529_图与网格搜索_扫雷游戏.md
+# 按相邻地雷计数决定是否继续扩展。
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #504
 # https://leetcode.cn/problems/minesweeper/
 # DFS
@@ -27,8 +30,10 @@ class SolutionV1:
             for x in range(i - 1, i + 2):
                 for y in range(j - 1, j + 2):
                     if 0 <= x < m and 0 <= y < n and board[x][y] == "M":
+                        # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += 1
             if cnt:
+                # 2. 样例 1 中的一步  j=3, cnt=1 → board[2][3]="1"。
                 board[i][j] = str(cnt)
             else:
                 board[i][j] = "B"
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索
-# 完整实现位于本题的 Python 文件。返回处 `return board` 给出了这一版最终取值的位置。
 # 时间 O(m * n)，空间 O(m + n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minesweeper.cpp
 
@@ -78,6 +82,7 @@ class SolutionV2(object):
                         if not (0 <= nr < len(board) and 0 <= nc < len(board[r])):
                             continue
                         if board[nr][nc] == 'M':
+                            # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             cnt += 1
                         elif board[nr][nc] == 'E':
                             adj.append((nr, nc))

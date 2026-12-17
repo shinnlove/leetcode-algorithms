@@ -1,4 +1,7 @@
 // LeetCode 3318 · 计算子数组的 x-sum I / Find X-Sum of All K-Long Subarrays I · Easy
+// 配套笔记  ../LT_3318_滑动窗口_计算子数组的_x-sum_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,3,4,2,3],6,2] → [6,10,12]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #815
 // https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-i/
 // 哈希表 + 有序集合
@@ -48,6 +51,7 @@ public:
         vector<int> ans;
         for (int i = 0; i < nums.size(); ++i) {
             remove(nums[i]);
+            // 1. cnt 以 nums[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[nums[i]];
             add(nums[i]);
 
@@ -71,6 +75,7 @@ public:
             ans.push_back(s);
 
             remove(nums[j]);
+            // 2. cnt 以 nums[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[nums[j]];
             add(nums[j]);
         }
@@ -80,7 +85,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、有序集合
-// 代码使用有序索引。与首解相比，省去哈希集合。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3318.%20Find%20X-Sum%20of%20All%20K-Long%20Subarrays%20I
 namespace method2 {
@@ -111,6 +115,7 @@ class Solution {
 
     for (int i = 0; i < nums.size(); ++i) {
       update(nums[i], 1);
+      // 边界自测  令 i 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if (i >= k)
         update(nums[i - k], -1);
       // Move the bottom elements to the top if needed.
@@ -179,6 +184,7 @@ public:
             if (cnt.count(nums[i])) {
                 curr = update(nums[i], -1, curr);
             }
+            // 1. cnt 以 nums[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[nums[i]];
             curr = update(nums[i], +1, curr);
             if (i < k - 1) {
@@ -186,6 +192,7 @@ public:
             }
             result.emplace_back(curr);
             curr = update(nums[i - (k - 1)], -1, curr);
+            // 2. cnt 以 nums[i - (k - 1)] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[nums[i - (k - 1)]];
             if (cnt[nums[i - (k - 1)]]) {
                 curr = update(nums[i - (k - 1)], +1, curr);

@@ -1,4 +1,7 @@
 # LeetCode 3370 · 仅含置位位的最小整数 / Smallest Number With All Set Bits · Easy
+# 配套笔记  ../LT_3370_位运算_仅含置位位的最小整数.md
+# 手算样例 1（参数列表 → 参考结果）  [5] → 7
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1463
 # https://leetcode.cn/problems/smallest-number-with-all-set-bits/
 # 位运算
@@ -24,6 +27,7 @@ class SolutionV1:
     def smallestNumber(self, n: int) -> int:
         x = 1
         while x - 1 < n:
+            # 样例 1 中的一步  x=1 → x=2。
             x <<= 1
         return x - 1
 

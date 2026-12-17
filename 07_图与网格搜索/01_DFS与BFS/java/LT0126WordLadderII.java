@@ -23,6 +23,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 126 · 单词接龙 II / Word Ladder II · Hard
+ * 配套笔记  ../LT_0126_图与网格搜索_单词接龙_II.md
+ * 还要输出全部最短路径，保留同层的多个前驱。
+ * 手算样例 2（参数列表 → 参考结果）  ["hit","cog",["hot","dot","dog","lot","log"]] → []
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #494
  * https://leetcode.cn/problems/word-ladder-ii/
  * 题解实现、哈希计数、哈希集合、回溯
@@ -65,21 +69,24 @@ public class LT0126WordLadderII {
                 int step = 0;
                 while (!q.isEmpty() && !found) {
                     ++step;
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         String p = q.poll();
                         char[] chars = p.toCharArray();
                         for (int j = 0; j < chars.length; ++j) {
+                            // 2. 样例 1 中，观察本行执行后 ch 的变化（节选）  h → i → t → h。
                             char ch = chars[j];
                             for (char k = 'a'; k <= 'z'; ++k) {
                                 chars[j] = k;
                                 String t = new String(chars);
+                                // 3. 查 dist 时，键 t 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                                 if (dist.getOrDefault(t, 0) == step) {
                                     prev.get(t).add(p);
                                 }
                                 if (!words.contains(t)) {
                                     continue;
                                 }
+                                // 4. 只有第一次遇到键 t 才创建并写入 prev，后续操作都复用同一份值。
                                 prev.computeIfAbsent(t, key -> new HashSet<>()).add(p);
                                 words.remove(t);
                                 q.offer(t);
@@ -116,7 +123,6 @@ public class LT0126WordLadderII {
 
     /**
      * 解法 2 · 哈希计数、哈希集合、回溯
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(b^(d/2)), b is the branch factor of bfs, d is the result depth，空间 O(w * l), w is the number of words, l is the max length of words
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0101_0200/s0126_word_ladder_ii/Solution.java
      */
@@ -140,12 +146,14 @@ public class LT0126WordLadderII {
                 boolean findEnd = false;
                 // traverse current layer nodes
                 while (!queue.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 word 的变化（节选）  "hit" → "hot" → "lot" → "dot"。
                     String word = queue.remove();
                     for (String next : wordSet) {
                         // is ladder words
                         if (isLadder(word, next)) {
                             // construct the reverse graph from endWord
                             Set<String> reverseLadders =
+                                    // 2. 只有第一次遇到键 next 才创建并写入 reverse，后续操作都复用同一份值。
                                     reverse.computeIfAbsent(next, k -> new HashSet<>());
                             reverseLadders.add(word);
                             if (endWord.equals(next)) {
@@ -226,7 +234,6 @@ public class LT0126WordLadderII {
 
     /**
      * 解法 3 · 广度优先搜索 + 深度优先搜索 (TLE)
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(／wordList／ · 26^{／wordlist[i]／})，空间 O(\Sigma ／wordlist[i]／ + \Sigma ／path[i]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/126.%20Word%20Ladder%20II
      */
@@ -264,6 +271,7 @@ public class LT0126WordLadderII {
                 graph.putIfAbsent(parent, new ArrayList<>());
                 for (final String child : getChildren(parent, wordSet)) {
                   if (wordSet.contains(child)) {
+                    // 样例 1 中，观察本行执行后 nextLevelWords 的变化（节选）  ["hot"] → ["dot"] → ["lot","dot"] → ["log"]。
                     nextLevelWords.add(child);
                     graph.get(parent).add(child);
                   }

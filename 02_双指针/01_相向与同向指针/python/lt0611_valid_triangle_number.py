@@ -1,4 +1,7 @@
 # LeetCode 611 · 有效三角形的个数 / Valid Triangle Number · Medium
+# 配套笔记  ../LT_0611_双指针_有效三角形的个数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 3
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #561
 # https://leetcode.cn/problems/valid-triangle-number/
 # 排序 + 二分查找、枚举最短边 + 同向双指针
@@ -23,13 +26,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0611.Valid%20Triangle%20Number/README.md
 class SolutionV1:
     def triangleNumber(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans, n = 0, len(nums)
         for i in range(n - 2):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n - 1):
                 # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 k = bisect_left(nums, nums[i] + nums[j], lo=j + 1) - 1
+                # 3. 本轮对 ans 的贡献是 k - j。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += k - j
         return ans
 
@@ -39,7 +44,7 @@ class SolutionV1:
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/problems/611.md
 class SolutionV2:
     def triangleNumber(self, nums: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         n = len(nums)
         ans = 0

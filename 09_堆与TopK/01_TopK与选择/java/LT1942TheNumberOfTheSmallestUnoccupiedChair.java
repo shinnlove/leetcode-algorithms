@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1942 · 最小未被占据椅子的编号 / The Number of the Smallest Unoccupied Chair · Medium
+ * 配套笔记  ../LT_1942_堆与TopK_最小未被占据椅子的编号.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3],[4,6]],1] → 1
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1717
  * https://leetcode.cn/problems/the-number-of-the-smallest-unoccupied-chair/
  * 优先队列（小根堆）
@@ -37,17 +40,15 @@ public class LT1942TheNumberOfTheSmallestUnoccupiedChair {
                 PriorityQueue<int[]> busy = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
                 for (int i = 0; i < n; ++i) {
                     times[i] = new int[] {times[i][0], times[i][1], i};
+                    // 样例 1 中，观察本行执行后 idle 的变化（节选）  [0] → [0,1] → [0,1,2]。
                     idle.offer(i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(times, Comparator.comparingInt(a -> a[0]));
                 for (var e : times) {
                     int arrival = e[0], leaving = e[1], i = e[2];
                     while (!busy.isEmpty() && busy.peek()[0] <= arrival) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         idle.offer(busy.poll()[1]);
                     }
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int j = idle.poll();
                     if (i == targetFriend) {
                         return j;

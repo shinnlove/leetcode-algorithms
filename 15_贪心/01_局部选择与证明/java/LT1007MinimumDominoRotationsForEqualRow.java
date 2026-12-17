@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1007 · 行相等的最少多米诺旋转 / Minimum Domino Rotations For Equal Row · Medium
+ * 配套笔记  ../LT_1007_贪心_行相等的最少多米诺旋转.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,2,4,2,2],[5,2,6,2,3,2]] → 2
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #806
  * https://leetcode.cn/problems/minimum-domino-rotations-for-equal-row/
  * 贪心
@@ -50,6 +53,7 @@ public class LT1007MinimumDominoRotationsForEqualRow {
                     if (tops[i] != x && bottoms[i] != x) {
                         return n + 1;
                     }
+                    // 样例 1 中，观察本行执行后 cnt1 的变化（节选）  1 → 1 → 2 → 2。
                     cnt1 += tops[i] == x ? 1 : 0;
                     cnt2 += bottoms[i] == x ? 1 : 0;
                 }

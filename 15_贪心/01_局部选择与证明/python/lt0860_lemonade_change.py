@@ -1,4 +1,8 @@
 # LeetCode 860 · 柠檬水找零 / Lemonade Change · Easy
+# 配套笔记  ../LT_0860_贪心_柠檬水找零.md
+# 优先用大面额找零以保留五元钞票。
+# 手算样例 1（参数列表 → 参考结果）  [[5,5,5,10,20]] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #472
 # https://leetcode.cn/problems/lemonade-change/
 # 贪心 + 模拟
@@ -25,6 +29,7 @@ class SolutionV1:
         five = ten = 0
         for v in bills:
             if v == 5:
+                # 1. 样例 1 中的一步  five=0 → five=1。
                 five += 1
             elif v == 10:
                 ten += 1
@@ -35,6 +40,7 @@ class SolutionV1:
                     five -= 1
                 else:
                     five -= 3
+            # 2. 边界自测  令 five 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if five < 0:
                 return False
         return True
@@ -44,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数
-# 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lemonade-change.cpp
 # Time:  O(n)
@@ -62,6 +67,7 @@ class SolutionV2(object):
         coins = [20, 10, 5]
         counts = collections.defaultdict(int)
         for bill in bills:
+            # counts 以 bill 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             counts[bill] += 1
             change = bill - coins[-1]
             for coin in coins:

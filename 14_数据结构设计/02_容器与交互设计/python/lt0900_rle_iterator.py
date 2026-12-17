@@ -1,4 +1,7 @@
 # LeetCode 900 · RLE 迭代器 / RLE Iterator · Medium
+# 配套笔记  ../LT_0900_数据结构设计_RLE_迭代器.md
+# 手算样例 1（参数列表 → 参考结果）  [["RLEIterator","next","next","next","next"],[[[3,8,0,9,2,5]],[2],[1],[1],[2]]] → [null,8,8,5,-1]
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1821
 # https://leetcode.cn/problems/rle-iterator/
 # 维护两个指针

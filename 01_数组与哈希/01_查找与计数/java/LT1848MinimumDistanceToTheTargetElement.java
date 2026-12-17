@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1848 · 到目标元素的最小距离 / Minimum Distance to the Target Element · Easy
+ * 配套笔记  ../LT_1848_数组与哈希_到目标元素的最小距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],5,3] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1513
  * https://leetcode.cn/problems/minimum-distance-to-the-target-element/
  * 一次遍历
@@ -36,6 +39,7 @@ public class LT1848MinimumDistanceToTheTargetElement {
                 int ans = n;
                 for (int i = 0; i < n; ++i) {
                     if (nums[i] == target) {
+                        // ans 是滚动维护的历史最小值。新候选 Math.abs(i - start) 不能改进时保留原值。
                         ans = Math.min(ans, Math.abs(i - start));
                     }
                 }

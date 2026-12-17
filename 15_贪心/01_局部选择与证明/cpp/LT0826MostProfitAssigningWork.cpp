@@ -1,4 +1,7 @@
 // LeetCode 826 · 安排工作以达到最大收益 / Most Profit Assigning Work · Medium
+// 配套笔记  ../LT_0826_贪心_安排工作以达到最大收益.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,4,6,8,10],[10,20,30,40,50],[4,5,6,7]] → 100
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #699
 // https://leetcode.cn/problems/most-profit-assigning-work/
 // 排序 + 双指针、动态规划
@@ -14,17 +17,19 @@ namespace method1 {
 class Solution {
 public:
     int maxProfitAssignment(vector<int>& difficulty, vector<int>& profit, vector<int>& worker) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 worker 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(worker.begin(), worker.end());
         int n = profit.size();
         vector<pair<int, int>> jobs;
         for (int i = 0; i < n; ++i) {
             jobs.emplace_back(difficulty[i], profit[i]);
         }
+        // 2. 先把 jobs 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(jobs.begin(), jobs.end());
         int ans = 0, mx = 0, i = 0;
         for (int w : worker) {
             while (i < n && jobs[i].first <= w) {
+                // 3. mx 是滚动维护的历史最大值。新候选 jobs[i++].second 不能改进时保留原值。
                 mx = max(mx, jobs[i++].second);
             }
             ans += mx;
@@ -48,9 +53,11 @@ public:
         int n = profit.size();
         for (int i = 0; i < n; ++i) {
             int d = difficulty[i];
+            // 1. 写入 f[d] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[d] = max(f[d], profit[i]);
         }
         for (int i = 1; i <= m; ++i) {
+            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i], f[i - 1]);
         }
         int ans = 0;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3644 · 排序排列 / Maximum K to Sort a Permutation · Medium
+ * 配套笔记  ../LT_3644_位运算_排序排列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,3,2,1]] → 1
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1704
  * https://leetcode.cn/problems/maximum-k-to-sort-a-permutation/
  * 位运算
@@ -35,6 +38,7 @@ public class LT3644MaximumKToSortAPermutation {
                 int ans = -1;
                 for (int i = 0; i < nums.length; ++i) {
                     if (i != nums[i]) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  3 → 1。
                         ans &= nums[i];
                     }
                 }

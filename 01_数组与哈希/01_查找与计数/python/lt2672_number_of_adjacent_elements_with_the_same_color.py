@@ -1,4 +1,7 @@
 # LeetCode 2672 · 有相同颜色的相邻元素数目 / Number of Adjacent Elements With the Same Color · Medium
+# 配套笔记  ../LT_2672_数组与哈希_有相同颜色的相邻元素数目.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[0,2],[1,2],[3,1],[1,1],[2,1]]] → [0,1,1,0,2]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1249
 # https://leetcode.cn/problems/number-of-adjacent-elements-with-the-same-color/
 # 题解实现
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2672.Number%20of%20Adjacent%20Elements%20With%20the%20Same%20Color/README.md
 class SolutionV1:
     def colorTheArray(self, n: int, queries: list[list[int]]) -> list[int]:
+        # 样例 1 中的一步  n=4 → nums=[0,0,0,0]。
         nums = [0] * n
         ans = [0] * len(queries)
         x = 0
@@ -43,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · array
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n + q)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-adjacent-elements-with-the-same-color.cpp
 # Time:  O(n + q)
@@ -62,6 +65,7 @@ class SolutionV2(object):
                 return 0
             cnt = 0
             if i-1 >= 0 and nums[i-1] == nums[i]:
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             if i+1 < n and nums[i+1] == nums[i]:
                 cnt += 1

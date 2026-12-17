@@ -1,7 +1,8 @@
+# 学习笔记：../LT_1094_前后缀与差分_拼车.md
 # LeetCode 1094 · 拼车 / Car Pooling · Medium
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #367
 # https://leetcode.cn/problems/car-pooling/
-# 差分数组、Min-堆、Line Sweep - I
+# 差分数组、小顶堆、扫描线
 # https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1094.Car%20Pooling/README.md
 # https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/car-pooling.md
 from __future__ import annotations
@@ -18,35 +19,39 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 差分数组
-# 每个行程在 $[from,to)$ 上增加乘客，判断全程是否都不超过容量。站点坐标 $≤ 1000$，适合差分数组而不是按时间排序扫描。 在起点加人数、终点减人数，再对差分数组求前缀和，检查每个位置是否 $≤ capacity$。 数组开到最大终点即可，空位点前缀不变。 我们可以利用差分数组的思想，将每个行程的乘客数加到起点，减去终点，最后我们只需要判断差分数组的前缀和是否都不大于车的最大载客量即可。
-# 时间复杂度 O(n)，空间复杂度 O(M)。其中 n 是行程数，而 M 是行程中最大的终点，本题中 M ≤ 1000。
+# 每趟车程只影响上车和下车两个地点的净变化。累加变化量后得到驶离各站时的车内人数。
+# 时间 O(n + D)，空间 O(D)，D 为数组长度，至多 1001。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1094.Car%20Pooling/README.md
 class SolutionV1:
     def carPooling(self, trips: list[list[int]], capacity: int) -> bool:
         mx = max(e[2] for e in trips)
+        # 1. 站点编号可从 0 开始，末站也要能写入下车事件。
         d = [0] * (mx + 1)
         for x, f, t in trips:
+            # 2. 从 f 到 t 前一段均占座。累计同站的多笔变化，直接赋值会覆盖前一笔。
             d[f] += x
             d[t] -= x
+        # 3. s 是处理完本站所有上下车后的人数。满座仍合法，只有严格超过容量才失败。
         return all(s <= capacity for s in accumulate(d))
 
-# 解法 2 · Min-堆
-# When we process trips in order of pickup time, we only care about trips whose passengers are still in the car. A min-heap ordered by drop-off time lets us efficiently remove all trips whose passengers have already been dropped off before the current pickup. This way, we maintain a running count of current passengers.
-# 时间: O(n log n) 空间: O(n)
+# 解法 2 · 小顶堆
+# 按上车位置处理行程。堆顶是最先到达的下车位置，每次上车前先释放所有到站或过站的座位。
+# 时间 O(n log n)，空间 O(n)。
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/car-pooling.md
 class SolutionV2:
     def carPooling(self, trips: List[List[int]], capacity: int) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 将行程按上车站从小到大排序，才能确定哪些乘客已经离开。
         trips.sort(key=lambda t: t[1])
 
         minHeap = []  # pair of [end, numPassengers]
         curPass = 0
 
         for numPass, start, end in trips:
+            # 2. 同站换乘可以复用座位。用循环处理所有已经到站的行程，不能只弹一次。
             while minHeap and minHeap[0][0] <= start:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 curPass -= heapq.heappop(minHeap)[1]
 
+            # 3. 加上这一批乘客后检查容量。随后把他们的下车站和人数一起入堆。
             curPass += numPass
             if curPass > capacity:
                 return False
@@ -55,20 +60,22 @@ class SolutionV2:
 
         return True
 
-# 解法 3 · Line Sweep - I
-# Think of each trip as two events: passengers getting on at the start and passengers getting off at the end. By treating pickups as positive changes and drop-offs as negative changes, we can process all events in sorted order. At any point, if the cumulative passenger count exceeds capacity, the answer is false.
-# 时间: O(n log n) 空间: O(n)
+# 解法 3 · 扫描线
+# 保留每个位置的上车和下车事件。位置相同时负数排在正数前面，保证先下车再上车。
+# 时间 O(n log n)，空间 O(n)。
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/car-pooling.md
 class SolutionV3:
     def carPooling(self, trips: List[List[int]], capacity: int) -> bool:
+        # 1. 每次乘车拆为起点的正事件和终点的负事件，共 2n 项。
         points = []
         for passengers, start, end in trips:
             points.append([start, passengers])
             points.append([end, -passengers])
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先比位置，再比变化量。这样同一站先下后上，避免人数暂时虚高。
         points.sort()
         curPass = 0
+        # 3. 两个相邻事件之间人数不变，跳过所有无事件的站点。
         for point, passengers in points:
             curPass += passengers
             if curPass > capacity:

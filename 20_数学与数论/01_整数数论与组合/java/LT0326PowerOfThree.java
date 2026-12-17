@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 326 · 3 的幂 / Power of Three · Easy
+ * 配套笔记  ../LT_0326_数学与数论_3_的幂.md
+ * 三的幂可反复整除或使用上限常量性质。
+ * 手算样例 1（参数列表 → 参考结果）  [27] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #373
  * https://leetcode.cn/problems/power-of-three/
  * 试除法、数学
@@ -36,6 +40,7 @@ public class LT0326PowerOfThree {
     public static class Method1 {
         public static class Solution {
             public boolean isPowerOfThree(int n) {
+                // 边界自测  令 n 恰好等于 2，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 2) {
                     if (n % 3 != 0) {
                         return false;

@@ -1,4 +1,7 @@
 # LeetCode 1061 · 按字典序排列最小的等效字符串 / Lexicographically Smallest Equivalent String · Medium
+# 配套笔记  ../LT_1061_图与网格搜索_按字典序排列最小的等效字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["parker","morris","parser"] → "makkek"
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #939
 # https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/
 # 并查集
@@ -24,6 +27,7 @@ class SolutionV1:
     def smallestEquivalentString(self, s1: str, s2: str, baseStr: str) -> str:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
@@ -34,6 +38,7 @@ class SolutionV1:
             if px < py:
                 p[py] = px
             else:
+                # 2. 样例 1 中的一步  px=17, py=17 → p[17]=17。
                 p[px] = py
         return "".join(chr(find(ord(c) - ord("a")) + ord("a")) for c in baseStr)
 

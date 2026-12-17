@@ -1,4 +1,7 @@
 // LeetCode 944 · 删列造序 / Delete Columns to Make Sorted · Easy
+// 配套笔记  ../LT_0944_字符串专项_删列造序.md
+// 手算样例 1（参数列表 → 参考结果）  [["cba","daf","ghi"]] → 1
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #837
 // https://leetcode.cn/problems/delete-columns-to-make-sorted/
 // 逐列比较、排序
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // n 行、m 列。每列排序比较时 O(mn log n)，列缓冲 O(n)。相邻比较版可降为 O(mn)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/111/b/944.md
 namespace method2 {

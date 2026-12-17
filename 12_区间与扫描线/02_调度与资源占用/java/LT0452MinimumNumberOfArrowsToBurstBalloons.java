@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 452 · 用最少数量的箭引爆气球 / Minimum Number of Arrows to Burst Balloons · Medium
+ * 配套笔记  ../LT_0452_区间与扫描线_用最少数量的箭引爆气球.md
+ * 气球共享射击点，边界接触仍可同箭。
+ * 手算样例 1（参数列表 → 参考结果）  [[[10,16],[2,8],[1,6],[7,12]]] → 2
+ * 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
  * 12_区间与扫描线 / 02_调度与资源占用 · 全局 #191
  * https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/
  * 排序 + 贪心
@@ -33,15 +37,15 @@ public class LT0452MinimumNumberOfArrowsToBurstBalloons {
         public static class Solution {
             public int findMinArrowShots(int[][] points) {
                 // 一支箭射穿所有覆盖该点的气球，求最少箭数。这与「用最少点刺穿所有区间」相同。 按右端升序：当前箭钉在上一个被射中气球的右端；下一个左端若超过该点，必须新射一箭并更新钉点。 钉在已选区间的右端，能覆盖尽可能多的后续气球；按右端排序保证这一贪心最优。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(points, Comparator.comparingInt(a -> a[1]));
                 int ans = 0;
                 long last = -(1L << 60);
                 for (int[] p : points) {
                     int a = p[0], b = p[1];
+                    // 1. 边界自测  令 a 恰好等于 last，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > last) {
                         ++ans;
+                        // 2. 样例 1 中，观察本行执行后 last 的变化（节选）  6 → 12。
                         last = b;
                     }
                 }
@@ -60,14 +64,15 @@ public class LT0452MinimumNumberOfArrowsToBurstBalloons {
     public static class Method2 {
         public static class Solution {
             public int findMinArrowShots(int[][] points) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(points, (a, b) -> Integer.compare(a[0], b[0]));
                 int res = points.length, prevEnd = points[0][1];
 
                 for (int i = 1; i < points.length; i++) {
                     int[] curr = points[i];
+                    // 1. 边界自测  令 curr[0] 恰好等于 prevEnd，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (curr[0] <= prevEnd) {
                         res--;
+                        // 2. 样例 1 中，观察本行执行后 prevEnd 的变化（节选）  6 → 12。
                         prevEnd = Math.min(curr[1], prevEnd);
                     } else {
                         prevEnd = curr[1];

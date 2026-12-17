@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 204 · 计数质数 / Count Primes · Medium
+ * 配套笔记  ../LT_0204_数学与数论_计数质数.md
+ * 埃氏筛从 p*p 开始标记。
+ * 手算样例 1（参数列表 → 参考结果）  [10] → 4
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #297
  * https://leetcode.cn/problems/count-primes/
  * 埃氏筛、枚举所有候选
@@ -73,6 +77,7 @@ public class LT0204CountPrimes {
                         }
                     }
                     if (isPrime) {
+                        // 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 3 → 4。
                         res++;
                     }
                 }

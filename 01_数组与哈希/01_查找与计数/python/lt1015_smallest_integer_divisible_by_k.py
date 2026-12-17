@@ -1,4 +1,7 @@
 # LeetCode 1015 · 可被 K 整除的最小整数 / Smallest Integer Divisible by K · Medium
+# 配套笔记  ../LT_1015_数组与哈希_可被_K_整除的最小整数.md
+# 手算样例 1（参数列表 → 参考结果）  [1] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #769
 # https://leetcode.cn/problems/smallest-integer-divisible-by-k/
 # 数学、哈希集合
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1015.Smallest%20Integer%20Divisible%20by%20K/README.md
 class SolutionV1:
     def smallestRepunitDivByK(self, k: int) -> int:
+        # 样例 1 中的一步  k=1 → n=0。
         n = 1 % k
         for i in range(1, k + 1):
             if n == 0:
@@ -31,7 +35,6 @@ class SolutionV1:
         return -1
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(k)，空间 O(k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1015.%20Smallest%20Integer%20Divisible%20by%20K
 class SolutionV2:

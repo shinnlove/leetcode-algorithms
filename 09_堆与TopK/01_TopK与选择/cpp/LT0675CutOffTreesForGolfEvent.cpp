@@ -1,4 +1,7 @@
 // LeetCode 675 · 为高尔夫比赛砍树 / Cut Off Trees for Golf Event · Hard
+// 配套笔记  ../LT_0675_堆与TopK_为高尔夫比赛砍树.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0,0,4],[7,6,5]]] → 6
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1855
 // https://leetcode.cn/problems/cut-off-trees-for-golf-event/
 // BFS + 优先队列（A\* 算法）
@@ -26,7 +29,7 @@ public:
             for (int j = 0; j < n; ++j)
                 if (forest[i][j] > 1)
                     trees.push_back({forest[i][j], i * n + j});
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 trees 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(trees.begin(), trees.end());
         int ans = 0;
         int start = 0;
@@ -34,6 +37,7 @@ public:
             int end = tree.second;
             int t = bfs(start, end, forest);
             if (t == -1) return -1;
+            // 2. 本轮对 ans 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += t;
             start = end;
         }
@@ -41,13 +45,13 @@ public:
     }
 
     int bfs(int start, int end, vector<vector<int>>& forest) {
+        // 3. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> q;
         q.push({f(start, end), start});
         fill(dist.begin(), dist.end(), INT_MAX);
         dist[start] = 0;
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int state = q.top().second;
             q.pop();
             if (state == end) return dist[state];
@@ -71,7 +75,6 @@ public:
 }
 
 // 解法 2 · 堆、广度优先搜索、哈希集合
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(t * (logt + m * n)), t is the number of trees，空间 O(t + m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cut-off-trees-for-golf-event.cpp
 namespace method2 {
@@ -102,9 +105,9 @@ public:
         pair<int, int> start;
         int result = 0;
         while (!min_heap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto tree = min_heap.top(); min_heap.pop();
             int step = minStep(forest, start, tree.second, m, n);
+            // 边界自测  令 step 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (step < 0) {
                 return -1;
             }

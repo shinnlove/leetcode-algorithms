@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1497 · 检查数组对是否可以被 k 整除 / Check If Array Pairs Are Divisible by k · Medium
+ * 配套笔记  ../LT_1497_数组与哈希_检查数组对是否可以被_k_整除.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,10,6,7,8,9],5] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1017
  * https://leetcode.cn/problems/check-if-array-pairs-are-divisible-by-k/
  * 统计余数、逐项迭代
@@ -40,6 +43,7 @@ public class LT1497CheckIfArrayPairsAreDivisibleByK {
                 // 两数之和能被 k 整除当且仅当余数之和为 0 或 k。 n\le 10^5，统计 x\bmod k 的频次：余数 0 必须成对，其余 i 与 k-i 个数须相等（ k 为偶数时 k/2 亦须成对，等式同样覆盖）。
                 int[] cnt = new int[k];
                 for (int x : arr) {
+                    // cnt 以 (x % k + k) % k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[(x % k + k) % k];
                 }
                 for (int i = 1; i < k; ++i) {
@@ -54,7 +58,6 @@ public class LT1497CheckIfArrayPairsAreDivisibleByK {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 期望 O(n) 时间，索引、频数或栈上最多保留 O(n) 项；按余数开数组时空间为 O(k)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1497.%20Check%20If%20Array%20Pairs%20Are%20Divisible%20by%20k
      */
@@ -65,6 +68,7 @@ public class LT1497CheckIfArrayPairsAreDivisibleByK {
 
             for (int a : arr) {
               a %= k;
+              // count 以 a < 0 ? a + k : a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[a < 0 ? a + k : a];
             }
 

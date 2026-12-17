@@ -1,4 +1,8 @@
 // LeetCode 76 · 最小覆盖子串 / Minimum Window Substring · Hard
+// 配套笔记  ../LT_0076_滑动窗口_最小覆盖子串.md
+// 维护需求覆盖，满足后尽量缩小。
+// 手算样例 1（参数列表 → 参考结果）  ["ADOBECODEBANC","ABC"] → "BANC"
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #51
 // https://leetcode.cn/problems/minimum-window-substring/
 // 计数 + 双指针、滑动窗口、枚举所有候选
@@ -18,6 +22,7 @@ public:
         vector<int> need(128, 0);
         vector<int> window(128, 0);
         for (char c : t) {
+            // 1. need 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++need[c];
         }
 
@@ -31,6 +36,7 @@ public:
             }
 
             while (cnt == n) {
+                // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 if (r - l + 1 < mi) {
                     mi = r - l + 1;
                     k = l;
@@ -40,6 +46,7 @@ public:
                 if (window[c] <= need[c]) {
                     --cnt;
                 }
+                // 3. window 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --window[c];
                 ++l;
             }
@@ -62,16 +69,19 @@ public:
 
         unordered_map<char, int> countT, window;
         for (char c : t) {
+            // 1. countT 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             countT[c]++;
         }
 
         int have = 0, need = countT.size();
         pair<int, int> res = {-1, -1};
+        // 2. 给 resLen 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int resLen = INT_MAX;
         int l = 0;
 
         for (int r = 0; r < s.length(); r++) {
             char c = s[r];
+            // 3. window 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             window[c]++;
 
             if (countT.count(c) && window[c] == countT[c]) {
@@ -109,15 +119,18 @@ public:
 
         unordered_map<char, int> countT;
         for (char c : t) {
+            // 1. countT 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             countT[c]++;
         }
 
         pair<int, int> res = {-1, -1};
+        // 2. 给 resLen 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int resLen = INT_MAX;
 
         for (int i = 0; i < s.length(); i++) {
             unordered_map<char, int> countS;
             for (int j = i; j < s.length(); j++) {
+                // 3. countS 以 s[j] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 countS[s[j]]++;
 
                 bool flag = true;

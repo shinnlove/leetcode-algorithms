@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1995 · 统计特殊四元组 / Count Special Quadruplets · Easy
+ * 配套笔记  ../LT_1995_数组与哈希_统计特殊四元组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1674
  * https://leetcode.cn/problems/count-special-quadruplets/
  * 暴力枚举、哈希表、哈希表（枚举优化）
@@ -69,6 +72,7 @@ public class LT1995CountSpecialQuadruplets {
                 int ans = 0, n = nums.length;
                 int[] counter = new int[310];
                 for (int c = n - 2; c > 1; --c) {
+                    // counter 以 nums[c + 1] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++counter[nums[c + 1]];
                     for (int a = 0; a < c - 1; ++a) {
                         for (int b = a + 1; b < c; ++b) {
@@ -96,6 +100,7 @@ public class LT1995CountSpecialQuadruplets {
                     int c = b + 1;
                     for (int d = c + 1; d < n; ++d) {
                         if (nums[d] - nums[c] >= 0) {
+                            // counter 以 nums[d] - nums[c] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                             ++counter[nums[d] - nums[c]];
                         }
                     }

@@ -1,4 +1,7 @@
 // LeetCode 835 · 图像重叠 / Image Overlap · Medium
+// 配套笔记  ../LT_0835_矩阵与模拟_图像重叠.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,0],[0,1,0]],[[0,0,0],[0,1,1],[0,0,1]]] → 3
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #610
 // https://leetcode.cn/problems/image-overlap/
 // 枚举、暴力枚举
@@ -24,6 +27,7 @@ public:
                     for (int h = 0; h < n; ++h) {
                         for (int k = 0; k < n; ++k) {
                             if (img2[h][k]) {
+                                // ans 是滚动维护的历史最大值。新候选 ++cnt[{i - h, j - k}] 不能改进时保留原值。
                                 ans = max(ans, ++cnt[{i - h, j - k}]);
                             }
                         }
@@ -55,6 +59,7 @@ public:
                         cnt1 += img1[i][j] * img2[i + dx][j + dy];
                     }
                 }
+                // ans 是滚动维护的历史最大值。新候选 cnt1 不能改进时保留原值。
                 ans = max(ans, cnt1);
             }
         }
@@ -64,7 +69,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^4)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/835.%20Image%20Overlap
 namespace method3 {
@@ -91,6 +95,7 @@ class Solution {
         ++offsetCount[(ax - bx) * kMagic + (ay - by)];
 
     for (const auto& [_, count] : offsetCount)
+      // ans 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
       ans = max(ans, count);
 
     return ans;

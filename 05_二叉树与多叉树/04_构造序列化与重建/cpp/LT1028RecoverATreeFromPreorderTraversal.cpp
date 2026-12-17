@@ -1,4 +1,8 @@
 // LeetCode 1028 · 从先序遍历还原二叉树 / Recover a Tree From Preorder Traversal · Hard
+// 配套笔记  ../LT_1028_二叉树与多叉树_从先序遍历还原二叉树.md
+// 深度栈重建前序树：连续短横线数表示深度。弹栈到该深度后，栈顶是父节点，先填左子再填右子；多位数字完整读取，不能按单字符当节点值。
+// 手算样例 1（参数列表 → 参考结果）  ["1-2--3--4-5--6--7"] → [1,2,5,3,4,6,7]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #765
 // https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/
 // 逐项迭代
@@ -7,7 +11,6 @@
 using namespace std;
 
 // 解法 1 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return new TreeNode(stoi(traversal.substr(start, i - start)),` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1028.%20Recover%20a%20Tree%20From%20Preorder%20Traversal
 namespace method1 {
@@ -66,6 +69,7 @@ public:
             }
             if (i + 1 >= S.length() || (isdigit(S[i]) && S[i + 1] == '-')) {
                 TreeNode* newNode = new TreeNode(num);
+                // 边界自测  令 st.size() 恰好等于 depth，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (st.size() > depth) {
                     st.pop();
                 }

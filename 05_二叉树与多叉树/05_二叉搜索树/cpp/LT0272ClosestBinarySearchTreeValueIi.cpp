@@ -1,4 +1,7 @@
 // LeetCode 272 · 最接近的二叉搜索树值 II / Closest Binary Search Tree Value II · Hard
+// 配套笔记  ../LT_0272_二叉树与多叉树_最接近的二叉搜索树值_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1],0.0,1] → [1]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1383
 // https://leetcode.cn/problems/closest-binary-search-tree-value-ii/
 // 题解实现、排序 With Custom Comparator、Traverse With 堆
@@ -35,7 +38,6 @@ public:
         dfs(root);
         vector<int> ans;
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             ans.push_back(q.front());
             q.pop();
         }
@@ -44,6 +46,7 @@ public:
 
     void dfs(TreeNode* root) {
         if (!root) return;
+        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left);
         if (q.size() < k)
             q.push(root->val);
@@ -52,12 +55,14 @@ public:
             q.pop();
             q.push(root->val);
         }
+        // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->right);
     }
 };
 }
 
 // 解法 2 · 排序 With Custom Comparator
+// 以 dfs(root, arr) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // The simplest approach is to collect all node values from the tree and then sort them based on their distance to the target. Once sorted, the first k elements are the closest values. This works because we just need the k values closest to the target, regardless of their original position in the tree.
 // 时间: O(n · log n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/closest-binary-search-tree-value-ii.md
@@ -79,7 +84,6 @@ public:
         vector<int> arr;
         dfs(root, arr);
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(arr.begin(), arr.end(), [&](int a, int b) {
             return abs(a - target) < abs(b - target);
         });
@@ -90,6 +94,7 @@ public:
     void dfs(TreeNode* node, vector<int>& arr) {
         if (!node) return;
         arr.push_back(node->val);
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->left, arr);
         dfs(node->right, arr);
     }
@@ -97,6 +102,7 @@ public:
 }
 
 // 解法 3 · Traverse With 堆
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Instead of sorting all values, we can use a max-heap of size k to track the k closest values seen so far. As we traverse the tree, we compare each node's distance to the target with the farthest element in our heap. If the current node is closer, we replace the farthest element. This avoids sorting the entire array.
 // 时间: O(n · log k) 空间: O(n+k)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/closest-binary-search-tree-value-ii.md
@@ -117,6 +123,7 @@ public:
                 heap.pop();
             }
 
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node->left);
             dfs(node->right);
         };
@@ -125,7 +132,6 @@ public:
 
         vector<int> res;
         while (!heap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             res.push_back(heap.top());
             heap.pop();
         }

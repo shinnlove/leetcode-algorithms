@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3636 · 查询超过阈值频率最高元素 / Threshold Majority Queries · Hard
+ * 配套笔记  ../LT_3636_高级查询数据结构_查询超过阈值频率最高元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,1,1],[[0,5,4],[0,3,3],[2,3,2]]] → [1,-1,2]
+ * 自测  分开处理完整块和两端的零散部分。若端点恰好落在同一个块里，避免重复累计。
  * 22_高级查询数据结构 / 02_分块与区间众数 · 全局 #775
  * https://leetcode.cn/problems/threshold-majority-queries/
  * 静态区间众数：Java分块，Python/C++离线莫队、优化前
@@ -45,8 +48,7 @@ public class LT3636ThresholdMajorityQueries {
                 // 查询的是频率最高、同频时数值最小的元素。阈值仅在求出区间众数后决定是否返回-1，不能把它误解为超过一半，也不能把同频规则写成取较大值。
                 int n = nums.length;
                 int[] values = nums.clone();
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 values 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(values);
                 int unique = 0;
                 for (int value : values) {
@@ -72,6 +74,7 @@ public class LT3636ThresholdMajorityQueries {
                     int[] frequency = new int[unique];
                     int best = -1;
                     for (int j = leftBlock * blockSize; j < n; j++) {
+                        // 2. 样例 1 中，观察本行执行后 id 的变化（节选）  0 → 0 → 1 → 1。
                         int id = ids[j];
                         frequency[id]++;
                         if (best < 0 || frequency[id] > frequency[best]
@@ -145,6 +148,7 @@ public class LT3636ThresholdMajorityQueries {
                 List<Query> qs = new ArrayList<>();
                 for (int i = 0; i < m; i++) {
                     int[] q = queries[i];
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 0 → 2。
                     int l = q[0];
                     int r = q[1] + 1; // 左闭右开
                     int threshold = q[2];
@@ -166,7 +170,6 @@ public class LT3636ThresholdMajorityQueries {
                     maxCnt = 0;
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 qs.sort((a, b) -> a.bid != b.bid ? a.bid - b.bid : a.r - b.r);
 
                 int r = 0;
@@ -211,11 +214,13 @@ public class LT3636ThresholdMajorityQueries {
 
             // 添加元素 x
             private void add(int x) {
+                // 2. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 int c = cnt.merge(x, 1, Integer::sum); // c = ++cnt[x]
                 if (c > maxCnt) {
                     maxCnt = c;
                     minVal = x;
                 } else if (c == maxCnt) {
+                    // 3. minVal 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                     minVal = Math.min(minVal, x);
                 }
             }
@@ -225,7 +230,6 @@ public class LT3636ThresholdMajorityQueries {
 
     /**
      * 解法 3 · 二分查找、排序、计数表
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3636_threshold_majority_queries/Solution.java
      */
@@ -259,7 +263,7 @@ public class LT3636ThresholdMajorityQueries {
                 this.nums = nums;
                 cnt = new int[n + 1];
                 int[] nums2 = nums.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums2 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums2);
                 indexToValue = new int[n];
                 for (int i = 0; i < n; i++) {
@@ -270,6 +274,7 @@ public class LT3636ThresholdMajorityQueries {
                 List<Query> qs = new ArrayList<>();
                 for (int i = 0; i < m; i++) {
                     int[] q = queries[i];
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 0 → 2。
                     int l = q[0];
                     int r = q[1] + 1;
                     int threshold = q[2];
@@ -322,6 +327,7 @@ public class LT3636ThresholdMajorityQueries {
                     maxCnt = c;
                     minVal = x;
                 } else if (c == maxCnt) {
+                    // 3. minVal 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                     minVal = Math.min(minVal, x);
                 }
             }

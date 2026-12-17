@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3534 · 针对图的路径存在性查询 II / Path Existence Queries in a Graph II · Hard
+ * 配套笔记  ../LT_3534_二分查找_针对图的路径存在性查询_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[1,8,3,4,2],3,[[0,3],[2,4]]] → [1,1]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1111
  * https://leetcode.cn/problems/path-existence-queries-in-a-graph-ii/
  * 排序 + 二分倍增
@@ -37,7 +40,6 @@ public class LT3534PathExistenceQueriesInAGraphIi {
                     pairs[i][0] = nums[i];
                     pairs[i][1] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pairs, (a, b) -> a[0] - b[0]);
 
                 int m = 20;
@@ -91,7 +93,6 @@ public class LT3534PathExistenceQueriesInAGraphIi {
 
     /**
      * 解法 2 · 排序、位运算
-     * 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(qlog n)，空间 O(nlog n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3534.%20Path%20Existence%20Queries%20in%20a%20Graph%20II
      */
@@ -106,7 +107,7 @@ public class LT3534PathExistenceQueriesInAGraphIi {
             for (int i = 0; i < n; ++i)
               sortedNumAndIndexes[i] = new Pair<>(nums[i], i);
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 sortedNumAndIndexes 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(sortedNumAndIndexes, Comparator.comparingInt(Pair::getKey));
 
             for (int i = 0; i < n; ++i) {

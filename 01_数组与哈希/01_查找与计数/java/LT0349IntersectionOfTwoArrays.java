@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 349 · 两个数组的交集 / Intersection of Two Arrays · Easy
+ * 配套笔记  ../LT_0349_数组与哈希_两个数组的交集.md
+ * 交集只保留不同值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],[2,2]] → [2]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #253
  * https://leetcode.cn/problems/intersection-of-two-arrays/
  * 哈希表或数组、排序 + 双指针、哈希表
@@ -34,6 +38,7 @@ public class LT0349IntersectionOfTwoArrays {
 
     /**
      * 解法 1 · 哈希表或数组
+     * 先从 s[x] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
      * 两数组的去重交集。双重循环配对数为 $O(nm)$。值域或哈希可 $O(1)$ 查询。 把一边放入集合，扫另一边并在命中后删除以免重复。代码直接求两集合之交。 我们先用哈希表或者一个长度为 $1001$ 的数组 $s$ 记录数组 $nums1$ 中出现的元素，然后遍历数组 $nums2$ 中每个元素，如果元素 $x$ 在 $s$ 中，那么将 $x$ 加入答案，并且从 $s$ 中移除 $x$。 遍历结束后，返回答案数组即可。
      * 时间复杂度 O(n+m)，空间复杂度 O(n)。其中 n 和 m 分别是数组 nums1 和 nums2 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0349.Intersection%20of%20Two%20Arrays/README.md
@@ -66,7 +71,7 @@ public class LT0349IntersectionOfTwoArrays {
     public static class Method2 {
         public static class Solution {
             public int[] intersection(int[] nums1, int[] nums2) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums1);
                 Arrays.sort(nums2);
 
@@ -104,11 +109,13 @@ public class LT0349IntersectionOfTwoArrays {
             public int[] intersection(int[] nums1, int[] nums2) {
                 Map<Integer, Integer> seen = new HashMap<>();
                 for (int num : nums1) {
+                    // 1. 样例 1 中，观察本行执行后 seen 的变化（节选）  {1:1} → {1:1,2:1} → {1:1,2:1} → {1:1,2:1}。
                     seen.put(num, 1);
                 }
 
                 List<Integer> res = new ArrayList<>();
                 for (int num : nums2) {
+                    // 2. 查 seen 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (seen.getOrDefault(num, 0) == 1) {
                         seen.put(num, 0);
                         res.add(num);

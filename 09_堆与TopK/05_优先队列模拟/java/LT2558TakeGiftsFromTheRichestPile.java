@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2558 · 从数量最多的堆取走礼物 / Take Gifts From the Richest Pile · Easy
+ * 配套笔记  ../LT_2558_堆与TopK_从数量最多的堆取走礼物.md
+ * 手算样例 1（参数列表 → 参考结果）  [[25,64,9,4,100],4] → 29
+ * 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
  * 09_堆与TopK / 05_优先队列模拟 · 全局 #1012
  * https://leetcode.cn/problems/take-gifts-from-the-richest-pile/
  * 优先队列（大根堆）、模拟
@@ -39,14 +42,15 @@ public class LT2558TakeGiftsFromTheRichestPile {
             public long pickGifts(int[] gifts, int k) {
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 for (int v : gifts) {
+                    // 1. 样例 1 中，观察本行执行后 pq 的变化（节选）  [25] → [64,25] → [64,25,9] → [64,25,9,4]。
                     pq.offer(v);
                 }
                 while (k-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     pq.offer((int) Math.sqrt(pq.poll()));
                 }
                 long ans = 0;
                 for (int v : pq) {
+                    // 2. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += v;
                 }
                 return ans;
@@ -67,6 +71,7 @@ public class LT2558TakeGiftsFromTheRichestPile {
                     int maxIdx = 0;
                     for (int i = 1; i < gifts.length; i++) {
                         if (gifts[i] > gifts[maxIdx]) {
+                            // 样例 1 中，观察本行执行后 maxIdx 的变化（节选）  1 → 4 → 1 → 1。
                             maxIdx = i;
                         }
                     }
@@ -98,6 +103,7 @@ public class LT2558TakeGiftsFromTheRichestPile {
 
                 long ans = 0;
                 for (int x : gifts) {
+                    // 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += x;
                 }
                 return ans;

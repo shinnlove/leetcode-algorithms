@@ -1,4 +1,7 @@
 # LeetCode 2115 · 从给定原材料中找到所有可以做出的菜 / Find All Possible Recipes from Given Supplies · Medium
+# 配套笔记  ../LT_2115_图与网格搜索_从给定原材料中找到所有可以做出的菜.md
+# 手算样例 1（参数列表 → 参考结果）  [["bread"],[["yeast","flour"]],["yeast","flour","corn"]] → ["bread"]
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #626
 # https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/
 # 拓扑排序、BFS、哈希计数、哈希集合
@@ -29,12 +32,14 @@ class SolutionV1:
         indeg = defaultdict(int)
         for a, b in zip(recipes, ingredients):
             for v in b:
+                # 1. 样例 1 中的一步  a="bread", g={}, v="yeast" → g["yeast"]=["bread"]。
                 g[v].append(a)
             indeg[a] += len(b)
         q = supplies
         ans = []
         for i in q:
             for j in g[i]:
+                # 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     ans.append(j)
@@ -42,7 +47,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · BFS、哈希计数、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2115.%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies
 class SolutionV2:
@@ -71,7 +75,6 @@ class SolutionV2:
         q.append(recipe)
 
     while q:
-      # 从队首取出待扩展状态；新发现的状态从队尾加入。
       u = q.popleft()
       ans.append(u)
       for v in graph[u]:
@@ -86,7 +89,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数、哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／E／)，空间 O(／E／)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-all-possible-recipes-from-given-supplies.cpp
 # Time:  O(|E|)
@@ -118,6 +120,7 @@ class SolutionV3(object):
                 if u in recipes:
                     result.append(u)
                 for v in adj[u]:
+                    # 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     indegree[v] -= 1
                     if not indegree[v]:
                         new_q.append(v)

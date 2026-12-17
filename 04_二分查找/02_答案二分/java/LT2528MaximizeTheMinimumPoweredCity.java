@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2528 · 最大化城市的最小电量 / Maximize the Minimum Powered City · Hard
+ * 配套笔记  ../LT_2528_二分查找_最大化城市的最小电量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,4,5,0],1,2] → 5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1456
  * https://leetcode.cn/problems/maximize-the-minimum-powered-city/
  * 二分查找 + 差分数组 + 贪心、二分查找、双指针
@@ -45,6 +48,7 @@ public class LT2528MaximizeTheMinimumPoweredCity {
                 d = new long[n + 1];
                 s = new long[n + 1];
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 left 的变化（节选）  0 → 0 → 1 → 2。
                     int left = Math.max(0, i - r), right = Math.min(i + r, n - 1);
                     d[left] += stations[i];
                     d[right + 1] -= stations[i];
@@ -55,6 +59,7 @@ public class LT2528MaximizeTheMinimumPoweredCity {
                 }
                 long left = 0, right = 1l << 40;
                 while (left < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (left + right + 1) >>> 1;
                     if (check(mid, r, k)) {
                         left = mid;
@@ -90,7 +95,6 @@ public class LT2528MaximizeTheMinimumPoweredCity {
 
     /**
      * 解法 2 · 二分查找、双指针
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(n(\Sigma ／stations[i]／ + k))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2528.%20Maximize%20the%20Minimum%20Powered%20City
      */
@@ -101,10 +105,13 @@ public class LT2528MaximizeTheMinimumPoweredCity {
             long right = Arrays.stream(stations).asLongStream().sum() + k + 1;
 
             while (left < right) {
+              // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
               final long mid = (left + right) / 2;
               if (check(stations.clone(), r, k, mid))
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
               else
+                // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             }
 
@@ -146,7 +153,6 @@ public class LT2528MaximizeTheMinimumPoweredCity {
 
     /**
      * 解法 3 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2501_2600/s2528_maximize_the_minimum_powered_city/Solution.java
      */
@@ -180,6 +186,7 @@ public class LT2528MaximizeTheMinimumPoweredCity {
                 int n = stations.length;
                 long[] preSum = new long[n];
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 st 的变化（节选）  -1 → 0 → 1 → 2。
                     int st = i - r;
                     int last = i + r + 1;
                     if (st < 0) {
@@ -202,6 +209,7 @@ public class LT2528MaximizeTheMinimumPoweredCity {
                 long[] power = calculatePowerArray(stations, r);
                 long ans = -1;
                 while (min <= sum) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (min + sum) >> 1;
                     if (canIBeTheMinimum(power, mid, k, r)) {
                         ans = mid;

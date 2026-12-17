@@ -1,4 +1,8 @@
 # LeetCode 117 · 填充每个节点的下一个右侧节点指针 II / Populating Next Right Pointers in Each Node II · Medium
+# 配套笔记  ../LT_0117_二叉树与多叉树_填充每个节点的下一个右侧节点指针_II.md
+# 一般二叉树需用下一层链表串联。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,null,7]] → {"unparsed":"[1,#,2,3,#,4,5,7,#]"}
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #248
 # https://leetcode.cn/problems/populating-next-right-pointers-in-each-node-ii/
 # BFS、空间优化
@@ -33,13 +37,15 @@ class Node:
 
 class SolutionV1:
     def connect(self, root: "Node") -> "Node":
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return root
+        # 2. 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         while q:
             p = None
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if p:
                     p.next = node
@@ -69,6 +75,7 @@ class SolutionV2:
     def connect(self, root: 'Node') -> 'Node':
         def modify(curr):
             nonlocal prev, next
+            # 处理 curr 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if curr is None:
                 return
             next = next or curr

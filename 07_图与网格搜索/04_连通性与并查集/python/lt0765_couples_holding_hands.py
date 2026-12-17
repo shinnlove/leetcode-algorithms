@@ -1,4 +1,7 @@
 # LeetCode 765 · 情侣牵手 / Couples Holding Hands · Hard
+# 配套笔记  ../LT_0765_图与网格搜索_情侣牵手.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,2,1,3]] → 1
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1319
 # https://leetcode.cn/problems/couples-holding-hands/
 # 并查集
@@ -24,10 +27,12 @@ class SolutionV1:
     def minSwapsCouples(self, row: list[int]) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         n = len(row) >> 1
+        # 2. 样例 1 中的一步  n=2 → p=[0,1]。
         p = list(range(n))
         for i in range(0, len(row), 2):
             a, b = row[i] >> 1, row[i + 1] >> 1
@@ -53,8 +58,10 @@ class SolutionV2(object):
         for i in range(0, n - 1, 2):
             if row[i + 1] == (row[i] ^ 1):
                 continue
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if row[j] == (row[i] ^ 1):
                     row[j], row[i + 1] = row[i + 1], row[j]
+            # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
         return res

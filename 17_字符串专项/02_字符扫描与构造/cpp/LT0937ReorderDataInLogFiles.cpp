@@ -1,4 +1,6 @@
 // LeetCode 937 · 重新排列日志文件 / Reorder Data in Log Files · Medium
+// 配套笔记  ../LT_0937_字符串专项_重新排列日志文件.md
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1364
 // https://leetcode.cn/problems/reorder-data-in-log-files/
 // 自定义排序
@@ -41,7 +43,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(\Sigma ／digitLogs[i]／ + \Sigma ／letterLogs[i] ／log \Sigma ／letterLogs[i]／)，空间 O(\Sigma ／logs[i]／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/937.%20Reorder%20Data%20in%20Log%20Files
 namespace method2 {
@@ -60,7 +61,6 @@ class Solution {
         letterLogs.emplace_back(log.substr(0, i), log.substr(i + 1));
     }
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(letterLogs, ranges::less{},
                  [](const pair<string, string>& letterLog) {
       const auto& [identifier, letters] = letterLog;

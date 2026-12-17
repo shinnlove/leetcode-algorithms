@@ -1,4 +1,7 @@
 // LeetCode 2685 · 统计完全连通分量的数量 / Count the Number of Complete Components · Medium
+// 配套笔记  ../LT_2685_图与网格搜索_统计完全连通分量的数量.md
+// 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[0,2],[1,2],[3,4]]] → 3
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1056
 // https://leetcode.cn/problems/count-the-number-of-complete-components/
 // DFS、并查集、哈希集合
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 完全连通分量要求块内任意两点都有边。枚举块后再两两检查边， $n ≤ 50$ 尚可，但一遍 DFS 已能同时得到点数与边数。 无向图中边被两端各计一次，故完全图满足 $x(x-1)=y$。对每个未访问点 DFS 累加 $(x,y)$ 并检验该等式。 我们先根据题目给定的边建立一个邻接表 $g$，其中 $g[i]$ 表示顶点 $i$ 的邻接点集合。 然后我们从 $0$ 开始遍历所有顶点，如果当前顶点没有被访问过，我们就从当前顶点开始进行深度优先搜索，统计当前连通分量的顶点数 $x$ 和边数 $y$。如果 $\frac{x(x-1)}{2} = y$，那么当前连通分量就是完全连通分量，我们将答案加一。 最后我们返回答案即可。
 // 时间复杂度 O(n + m)，空间复杂度 O(n + m)。其中 n 和 m 分别是顶点数和边数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2685.Count%20the%20Number%20of%20Complete%20Components/README.md
@@ -24,6 +28,7 @@ public:
             g[b].push_back(a);
         }
         function<pair<int, int>(int)> dfs = [&](int i) -> pair<int, int> {
+            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = true;
             int x = 1, y = g[i].size();
             for (int j : g[i]) {
@@ -50,7 +55,6 @@ public:
 }
 
 // 解法 2 · 并查集、哈希集合
-// 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2685.%20Count%20the%20Number%20of%20Complete%20Components
 namespace method2 {

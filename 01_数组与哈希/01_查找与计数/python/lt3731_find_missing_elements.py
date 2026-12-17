@@ -1,4 +1,7 @@
 # LeetCode 3731 · 找出缺失的元素 / Find Missing Elements · Easy
+# 配套笔记  ../LT_3731_数组与哈希_找出缺失的元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,2,5]] → [3]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #715
 # https://leetcode.cn/problems/find-missing-elements/
 # 哈希表
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMissingElements(self, nums: list[int]) -> list[int]:
         mn, mx = min(nums), max(nums)
+        # 样例 1 中的一步  nums=[1,4,2,5] → s={1,2,4,5}。
         s = set(nums)
         return [x for x in range(mn + 1, mx) if x not in s]
 

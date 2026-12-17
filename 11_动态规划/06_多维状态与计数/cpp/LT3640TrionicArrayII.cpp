@@ -1,4 +1,7 @@
 // LeetCode 3640 · 三段式数组 II / Trionic Array II · Hard
+// 配套笔记  ../LT_3640_动态规划_三段式数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,-2,-1,-3,0,2,-1]] → -4
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #861
 // https://leetcode.cn/problems/trionic-array-ii/
 // 分组循环
@@ -16,6 +19,7 @@ public:
     long long maxSumTrionic(vector<int>& nums) {
         int n = nums.size();
         int i = 0;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long ans = LLONG_MIN;
         while (i < n) {
             int l = i;
@@ -30,6 +34,7 @@ public:
             int p = i - 1;
             long long s = nums[p - 1] + nums[p];
             while (i < n && nums[i - 1] > nums[i]) {
+                // 2. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += nums[i];
                 i += 1;
             }
@@ -44,6 +49,7 @@ public:
             while (i < n && nums[i - 1] < nums[i]) {
                 t += nums[i];
                 i += 1;
+                // 3. mx 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 mx = max(mx, t);
             }
             s += mx;
@@ -64,7 +70,6 @@ public:
 }
 
 // 解法 2 · 双指针, 贪心
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/trionic-array-ii.cpp
 namespace method2 {
@@ -90,6 +95,7 @@ public:
                     q = right - 1;
                 }
                 if (left != p) {
+                    // result 是滚动维护的历史最大值。新候选 prefix 不能改进时保留原值。
                     result = max(result, prefix);
                 }
             } else {

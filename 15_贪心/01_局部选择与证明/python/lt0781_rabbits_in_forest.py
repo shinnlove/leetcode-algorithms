@@ -1,4 +1,7 @@
 # LeetCode 781 · 森林中的兔子 / Rabbits in Forest · Medium
+# 配套笔记  ../LT_0781_贪心_森林中的兔子.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #734
 # https://leetcode.cn/problems/rabbits-in-forest/
 # 贪心 + 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0781.Rabbits%20in%20Forest/README.md
 class SolutionV1:
     def numRabbits(self, answers: list[int]) -> int:
+        # 样例 1 中的一步  answers=[1,1,2] → cnt={1:2,2:1}。
         cnt = Counter(answers)
         ans = 0
         for x, v in cnt.items():

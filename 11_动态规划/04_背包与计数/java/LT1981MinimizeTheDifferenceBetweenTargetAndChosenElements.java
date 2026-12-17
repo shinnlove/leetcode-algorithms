@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1981 · 最小化目标值与所选元素的差 / Minimize the Difference Between Target and Chosen Elements · Medium
+ * 配套笔记  ../LT_1981_动态规划_最小化目标值与所选元素的差.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],13] → 0
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #1547
  * https://leetcode.cn/problems/minimize-the-difference-between-target-and-chosen-elements/
  * 动态规划（分组背包）、记忆化、动态规划
@@ -41,6 +44,7 @@ public class LT1981MinimizeTheDifferenceBetweenTargetAndChosenElements {
                 for (var row : mat) {
                     int mx = 0;
                     for (int x : row) {
+                        // 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                         mx = Math.max(mx, x);
                     }
                     boolean[] g = new boolean[f.length + mx];
@@ -54,6 +58,7 @@ public class LT1981MinimizeTheDifferenceBetweenTargetAndChosenElements {
                 int ans = 1 << 30;
                 for (int j = 0; j < f.length; ++j) {
                     if (f[j]) {
+                        // 2. ans 是滚动维护的历史最小值。新候选 Math.abs(j - target) 不能改进时保留原值。
                         ans = Math.min(ans, Math.abs(j - target));
                     }
                 }
@@ -64,7 +69,6 @@ public class LT1981MinimizeTheDifferenceBetweenTargetAndChosenElements {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[i][sum] = res` 给出了这一版最终取值的位置。
      * 时间 O(m · 70^2)，空间 O(m · 70^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1981.%20Minimize%20the%20Difference%20Between%20Target%20and%20Chosen%20Elements
      */
@@ -84,6 +88,7 @@ public class LT1981MinimizeTheDifferenceBetweenTargetAndChosenElements {
             if (i == mat.length)
               return Math.abs(sum - target);
             if (mem[i][sum] != null)
+              // 需要交出的状态是 mem[i][sum]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][sum];
             int res = Integer.MAX_VALUE;
             for (final int num : mat[i])
@@ -96,7 +101,7 @@ public class LT1981MinimizeTheDifferenceBetweenTargetAndChosenElements {
 
     /**
      * 解法 3 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(0, mat, 0, seen) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1901_2000/s1981_minimize_the_difference_between_target_and_chosen_elements/Solution.java
      */

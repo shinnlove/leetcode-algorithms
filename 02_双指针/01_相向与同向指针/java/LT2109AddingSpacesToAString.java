@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2109 · 向字符串添加空格 / Adding Spaces to a String · Medium
+ * 配套笔记  ../LT_2109_双指针_向字符串添加空格.md
+ * 手算样例 1（参数列表 → 参考结果）  ["LeetcodeHelpsMeLearn",[8,13,15]] → "Leetcode Helps Me Learn"
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #895
  * https://leetcode.cn/problems/adding-spaces-to-a-string/
  * 双指针、逐项迭代
@@ -53,7 +56,6 @@ public class LT2109AddingSpacesToAString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return sb.toString()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2109.%20Adding%20Spaces%20to%20a%20String
      */

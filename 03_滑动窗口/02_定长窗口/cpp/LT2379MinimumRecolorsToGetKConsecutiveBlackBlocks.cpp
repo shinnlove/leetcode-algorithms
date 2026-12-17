@@ -1,4 +1,7 @@
 // LeetCode 2379 · 得到 K 个黑块的最少涂色次数 / Minimum Recolors to Get K Consecutive Black Blocks · Easy
+// 配套笔记  ../LT_2379_滑动窗口_得到_K_个黑块的最少涂色次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["WBBWWBBWBW",7] → 3
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #797
 // https://leetcode.cn/problems/minimum-recolors-to-get-k-consecutive-black-blocks/
 // 滑动窗口、枚举所有候选
@@ -20,6 +23,7 @@ public:
         for (int i = k; i < blocks.size(); ++i) {
             cnt += blocks[i] == 'W';
             cnt -= blocks[i - k] == 'W';
+            // ans 是滚动维护的历史最小值。新候选 cnt 不能改进时保留原值。
             ans = min(ans, cnt);
         }
         return ans;
@@ -43,6 +47,7 @@ public:
                     count_w++;
                 }
             }
+            // res 是滚动维护的历史最小值。新候选 count_w 不能改进时保留原值。
             res = min(res, count_w);
         }
         return res;

@@ -1,4 +1,7 @@
 # LeetCode 3296 · 移山所需的最少秒数 / Minimum Number of Seconds to Make Mountain Height Zero · Medium
+# 配套笔记  ../LT_3296_二分查找_移山所需的最少秒数.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[2,1,1]] → 3
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1162
 # https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/
 # 二分查找、最小堆模拟
@@ -26,6 +29,7 @@ class SolutionV1:
         def check(t: int) -> bool:
             h = 0
             for wt in workerTimes:
+                # 样例 1 中的一步  h=0, t=5000000000000000, wt=2 → h=70710677。
                 h += int(sqrt(2 * t / wt + 1 / 4) - 1 / 2)
             return h >= mountainHeight
 
@@ -52,7 +56,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找, quadratic equation
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(nlogr), r = min(workerTimes) * (mountainHeight + 1) * mountainHeight / 2，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-seconds-to-make-mountain-height-zero.cpp
 # Time:  O(nlogr), r = min(workerTimes) * (mountainHeight + 1) * mountainHeight / 2
@@ -68,10 +71,12 @@ class SolutionV3(object):
         """
         def binary_search(left, right, check):
             while left <= right:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = left + (right-left)//2
                 if check(mid):
                     right = mid-1
                 else:
+                    # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid+1
             return left
 

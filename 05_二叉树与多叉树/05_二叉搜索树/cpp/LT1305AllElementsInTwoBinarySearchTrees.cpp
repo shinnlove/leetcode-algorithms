@@ -1,4 +1,7 @@
 // LeetCode 1305 · 两棵二叉搜索树中的所有元素 / All Elements in Two Binary Search Trees · Medium
+// 配套笔记  ../LT_1305_二叉树与多叉树_两棵二叉搜索树中的所有元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,4],[1,0,3]] → [0,1,1,2,3,4]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1118
 // https://leetcode.cn/problems/all-elements-in-two-binary-search-trees/
 // DFS + 归并
@@ -48,18 +51,20 @@ public:
 
 private:
     void dfs(TreeNode* root, vector<int>& nums) {
+        // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if (root == nullptr) {
             return;
         }
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, nums);
         nums.push_back(root->val);
+        // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->right, nums);
     }
 };
 }
 
 // 解法 2 · 栈
-// 完整实现位于本题的 C++ 文件。返回处 `return curr_` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/all-elements-in-two-binary-search-trees.cpp
 namespace method2 {

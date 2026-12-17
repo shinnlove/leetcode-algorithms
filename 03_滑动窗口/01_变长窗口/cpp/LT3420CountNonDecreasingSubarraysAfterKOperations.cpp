@@ -1,4 +1,7 @@
 // LeetCode 3420 · 统计 K 次操作以内得到非递减子数组的数目 / Count Non-Decreasing Subarrays After K Operations · Hard
+// 配套笔记  ../LT_3420_滑动窗口_统计_K_次操作以内得到非递减子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[6,3,1,2,4,4],7] → 17
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1837
 // https://leetcode.cn/problems/count-non-decreasing-subarrays-after-k-operations/
 // 题解实现
@@ -34,6 +37,7 @@ public:
                 }
                 --r;
             }
+            // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans += r - l + 1;
         }
         return ans;
@@ -97,6 +101,7 @@ public:
                 }
             }
 
+            // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans += r - l + 1;
         }
 

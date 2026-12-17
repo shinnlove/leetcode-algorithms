@@ -1,4 +1,8 @@
 // LeetCode 30 · 串联所有单词的子串 / Substring with Concatenation of All Words · Hard
+// 配套笔记  ../LT_0030_滑动窗口_串联所有单词的子串.md
+// 按单词长度分组扫描，按词统计频次而非按字符。
+// 手算样例 1（参数列表 → 参考结果）  ["barfoothefoobarman",["foo","bar"]] → [0,9]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #174
 // https://leetcode.cn/problems/substring-with-concatenation-of-all-words/
 // 哈希表 + 滑动窗口
@@ -16,6 +20,7 @@ public:
     vector<int> findSubstring(string s, vector<string>& words) {
         unordered_map<string, int> cnt;
         for (const auto& w : words) {
+            // 1. cnt 以 w 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[w]++;
         }
 
@@ -25,6 +30,7 @@ public:
         for (int i = 0; i < k; ++i) {
             int l = i, r = i;
             unordered_map<string, int> cnt1;
+            // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (r + k <= m) {
                 string t = s.substr(r, k);
                 r += k;
@@ -35,6 +41,7 @@ public:
                     continue;
                 }
 
+                // 3. cnt1 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt1[t]++;
 
                 while (cnt1[t] > cnt[t]) {

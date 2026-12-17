@@ -1,4 +1,7 @@
 // LeetCode 3289 · 数字小镇中的捣蛋鬼 / The Two Sneaky Numbers of Digitville · Easy
+// 配套笔记  ../LT_3289_数学与数论_数字小镇中的捣蛋鬼.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,1,0]] → [0,1]
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1070
 // https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/
 // 计数、位运算、状态遍历

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 259 · 较小的三数之和 / 3Sum Smaller · Medium
+ * 配套笔记  ../LT_0259_双指针_较小的三数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-2,0,1,3],2] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1176
  * https://leetcode.cn/problems/3sum-smaller/
  * 排序 + 双指针 + 枚举
@@ -32,7 +35,7 @@ public class LT02593sumSmaller {
     public static class Method1 {
         public static class Solution {
             public int threeSumSmaller(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int ans = 0, n = nums.length;
                 for (int i = 0; i + 2 < n; ++i) {
@@ -40,6 +43,7 @@ public class LT02593sumSmaller {
                     while (j < k) {
                         int x = nums[i] + nums[j] + nums[k];
                         if (x < target) {
+                            // 2. 本轮对 ans 的贡献是 k - j。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += k - j;
                             ++j;
                         } else {

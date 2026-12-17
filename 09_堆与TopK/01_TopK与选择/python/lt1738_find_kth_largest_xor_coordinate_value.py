@@ -1,4 +1,7 @@
 # LeetCode 1738 · 找出第 K 大的异或坐标值 / Find Kth Largest XOR Coordinate Value · Medium
+# 配套笔记  ../LT_1738_堆与TopK_找出第_K_大的异或坐标值.md
+# 手算样例 1（参数列表 → 参考结果）  [[[5,2],[1,6]],1] → 7
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1739
 # https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/
 # 二维前缀异或 + 排序或快速选择
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def kthLargestValue(self, matrix: list[list[int]], k: int) -> int:
         m, n = len(matrix), len(matrix[0])
+        # 样例 1 中的一步  n=2, m=2 → s=[[0,0,0],[0,0,0],[0,0,0]]。
         s = [[0] * (n + 1) for _ in range(m + 1)]
         ans = []
         for i in range(m):
@@ -36,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 选择算法、递归调用实现
-# 代码使用选择算法、递归调用。与首解相比，省去二维状态表、优先队列、数位或集合异或。 完整实现位于本题的 Python 文件。返回处 `return vals[k-1]` 给出了这一版最终取值的位置。
 # 时间 O(m * n) on average，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-kth-largest-xor-coordinate-value.cpp
 # Time:  O(m * n) on average
@@ -55,6 +58,7 @@ class SolutionV2(object):
         def nth_element(nums, n, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

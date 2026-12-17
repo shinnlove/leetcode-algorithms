@@ -1,4 +1,8 @@
 // LeetCode 99 · 恢复二叉搜索树 / Recover Binary Search Tree · Medium
+// 配套笔记  ../LT_0099_二叉树与多叉树_恢复二叉搜索树.md
+// 从中序逆序对找到两个错位节点。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,null,null,2]] → [3,1,null,null,2]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #320
 // https://leetcode.cn/problems/recover-binary-search-tree/
 // 中序遍历、Inorder Traversal、迭代 Inorder Traversal
@@ -31,12 +35,14 @@ public:
         TreeNode* second = nullptr;
         function<void(TreeNode * root)> dfs = [&](TreeNode* root) {
             if (!root) return;
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             if (prev && prev->val > root->val) {
                 if (!first) first = prev;
                 second = root;
             }
             prev = root;
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
         };
         dfs(root);

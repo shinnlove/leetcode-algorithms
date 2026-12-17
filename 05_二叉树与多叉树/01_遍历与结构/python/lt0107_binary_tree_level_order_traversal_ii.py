@@ -1,4 +1,7 @@
 # LeetCode 107 · 二叉树的层序遍历 II / Binary Tree Level Order Traversal II · Medium
+# 配套笔记  ../LT_0107_二叉树与多叉树_二叉树的层序遍历_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[15,7],[9,20],[3]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #755
 # https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/
 # BFS
@@ -29,13 +32,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def levelOrderBottom(self, root: Optional[TreeNode]) -> list[list[int]]:
         ans = []
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
+        # 2. 样例 1 中的一步  root=节点(3) → q=[节点(3)]。
         q = deque([root])
         while q:
             t = []
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 t.append(node.val)
                 if node.left:
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result[::-1]` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-tree-level-order-traversal-ii.cpp
 # Time:  O(n)
@@ -69,6 +73,7 @@ class SolutionV2(object):
         :type root: TreeNodeV2
         :rtype: List[List[int]]
         """
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return []
 

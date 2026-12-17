@@ -1,4 +1,7 @@
 # LeetCode 742 · 二叉树最近的叶节点 / Closest Leaf in a Binary Tree · Medium
+# 配套笔记  ../LT_0742_二叉树与多叉树_二叉树最近的叶节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2],1] → 2
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1709
 # https://leetcode.cn/problems/closest-leaf-in-a-binary-tree/
 # DFS + BFS
@@ -30,8 +33,10 @@ class SolutionV1:
     def findClosestLeaf(self, root: Optional[TreeNode], k: int) -> int:
         def dfs(root: Optional[TreeNode], fa: Optional[TreeNode]):
             if root:
+                # 1. 样例 1 中的一步  fa=None, g={}, root=节点(1) → g[节点(1)]=[None]。
                 g[root].append(fa)
                 g[fa].append(root)
+                # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, root)
                 dfs(root.right, root)
 
@@ -40,7 +45,6 @@ class SolutionV1:
         q = deque(node for node in g if node and node.val == k)
         vis = set(q)
         while 1:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = q.popleft()
             if node:
                 if node.left == node.right:
@@ -55,7 +59,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、哈希计数、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，辅助 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/closest-leaf-in-a-binary-tree.cpp
 # Time:  O(n)

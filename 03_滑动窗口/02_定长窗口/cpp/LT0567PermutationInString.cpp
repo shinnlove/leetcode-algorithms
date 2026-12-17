@@ -1,4 +1,8 @@
 // LeetCode 567 · 字符串的排列 / Permutation in String · Medium
+// 配套笔记  ../LT_0567_滑动窗口_字符串的排列.md
+// 从返回全部位置改为只判断存在。
+// 手算样例 1（参数列表 → 参考结果）  ["ab","eidbaooo"] → true
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #287
 // https://leetcode.cn/problems/permutation-in-string/
 // 滑动窗口、Hash Table、枚举所有候选
@@ -28,6 +32,7 @@ public:
             if (--cnt[c] == 0) {
                 --need;
             }
+            // 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (i >= m) {
                 c = s2[i - m] - 'a';
                 if (++cnt[c] == 1) {
@@ -53,6 +58,7 @@ public:
     bool checkInclusion(string s1, string s2) {
         unordered_map<char, int> count1;
         for (char c : s1) {
+            // 1. count1 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count1[c]++;
         }
 
@@ -62,6 +68,7 @@ public:
             int cur = 0;
             for (int j = i; j < s2.length(); j++) {
                 char c = s2[j];
+                // 2. count2 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count2[c]++;
 
                 if (count1[c] < count2[c]) {
@@ -90,12 +97,13 @@ namespace method3 {
 class Solution {
 public:
     bool checkInclusion(std::string s1, std::string s2) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 s1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(s1.begin(), s1.end());
 
         for (int i = 0; i < s2.length(); i++) {
             for (int j = i; j < s2.length(); j++) {
                 string subStr = s2.substr(i, j - i + 1);
+                // 2. 直接重排 subStr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 sort(subStr.begin(), subStr.end());
 
                 if (subStr == s1) {

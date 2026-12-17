@@ -1,4 +1,7 @@
 # LeetCode 1567 · 乘积为正数的最长子数组长度 / Maximum Length of Subarray With Positive Product · Medium
+# 配套笔记  ../LT_1567_动态规划_乘积为正数的最长子数组长度.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,-2,-3,4]] → 4
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1392
 # https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/
 # 动态规划、动态规划（空间优化）
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def getMaxLen(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=4 → f=[0,0,0,0]。
         f = [0] * n
         g = [0] * n
         f[0] = int(nums[0] > 0)
@@ -35,6 +39,7 @@ class SolutionV1:
             elif nums[i] < 0:
                 f[i] = 0 if g[i - 1] == 0 else g[i - 1] + 1
                 g[i] = f[i - 1] + 1
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f[i])
         return ans
 
@@ -57,6 +62,7 @@ class SolutionV2:
                 ff = 0 if g == 0 else g + 1
                 gg = f + 1
             f, g = ff, gg
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f)
         return ans
 

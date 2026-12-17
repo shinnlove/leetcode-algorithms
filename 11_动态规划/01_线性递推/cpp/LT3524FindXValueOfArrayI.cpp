@@ -1,4 +1,7 @@
 // LeetCode 3524 · 求出数组的 X 值 I / Find X Value of Array I · Medium
+// 配套笔记  ../LT_3524_动态规划_求出数组的_X_值_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],3] → [9,2,4]
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1337
 // https://leetcode.cn/problems/find-x-value-of-array-i/
 // 动态规划
@@ -15,6 +18,7 @@ class Solution {
 public:
     vector<long long> resultArray(vector<int>& nums, int k) {
         vector<long long> ans(k);
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<long long> f(k);
         for (int x : nums) {
             vector<long long> g(k);

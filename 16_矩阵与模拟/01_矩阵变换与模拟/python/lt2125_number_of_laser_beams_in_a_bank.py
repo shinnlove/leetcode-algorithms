@@ -1,4 +1,7 @@
 # LeetCode 2125 · 银行中的激光束数量 / Number of Laser Beams in a Bank · Medium
+# 配套笔记  ../LT_2125_矩阵与模拟_银行中的激光束数量.md
+# 手算样例 1（参数列表 → 参考结果）  [["011001","000000","010100","001000"]] → 8
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1415
 # https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/
 # 逐行统计
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = pre = 0
         for row in bank:
             if (cur := row.count("1")) > 0:
+                # 样例 1 中的一步  ans=0, pre=0, cur=3 → ans=0。
                 ans += pre * cur
                 pre = cur
         return ans

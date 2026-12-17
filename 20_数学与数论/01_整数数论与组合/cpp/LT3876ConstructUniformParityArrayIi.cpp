@@ -1,4 +1,7 @@
 // LeetCode 3876 · 构造奇偶一致的数组 II / Construct Uniform Parity Array II · Medium
+// 配套笔记  ../LT_3876_数学与数论_构造奇偶一致的数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,7]] → true
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1368
 // https://leetcode.cn/problems/construct-uniform-parity-array-ii/
 // 脑筋急转弯
@@ -14,9 +17,11 @@ namespace method1 {
 class Solution {
 public:
     bool uniformArray(vector<int>& nums1) {
+        // 1. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int mn = INT_MAX;
         for (int x : nums1) {
             if (x % 2 == 1) {
+                // 2. mn 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                 mn = min(mn, x);
             }
         }

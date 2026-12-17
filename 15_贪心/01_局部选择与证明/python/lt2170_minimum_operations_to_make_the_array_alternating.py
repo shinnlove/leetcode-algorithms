@@ -1,4 +1,7 @@
 # LeetCode 2170 · 使数组变成交替数组的最少操作数 / Minimum Operations to Make the Array Alternating · Medium
+# 配套笔记  ../LT_2170_贪心_使数组变成交替数组的最少操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,3,2,4,3]] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1527
 # https://leetcode.cn/problems/minimum-operations-to-make-the-array-alternating/
 # 维护奇偶位置的计数
@@ -24,8 +27,10 @@ class SolutionV1:
     def minimumOperations(self, nums: list[int]) -> int:
         def f(i: int) -> Tuple[int, int, int, int]:
             k1 = k2 = 0
+            # 1. 样例 1 中的一步  nums=[3,1,3,2,4,3], i=0 → cnt={3:2,4:1}。
             cnt = Counter(nums[i::2])
             for k, v in cnt.items():
+                # 2. 边界自测  令 cnt[k1] 恰好等于 v，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if cnt[k1] < v:
                     k2, k1 = k1, k
                 elif cnt[k2] < v:

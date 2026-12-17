@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1296 · 划分数组为连续数字的集合 / Divide Array in Sets of K Consecutive Numbers · Medium
+ * 配套笔记  ../LT_1296_数组与哈希_划分数组为连续数字的集合.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,4,4,5,6],4] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1442
  * https://leetcode.cn/problems/divide-array-in-sets-of-k-consecutive-numbers/
  * 哈希表 + 排序、有序集合
@@ -42,13 +45,15 @@ public class LT1296DivideArrayInSetsOfKConsecutiveNumbers {
                 if (nums.length % k != 0) {
                     return false;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
+                    // 2. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 for (int x : nums) {
+                    // 3. 查 cnt 时，键 x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (cnt.getOrDefault(x, 0) > 0) {
                         for (int y = x; y < x + k; ++y) {
                             if (cnt.merge(y, -1, Integer::sum) < 0) {
@@ -76,6 +81,7 @@ public class LT1296DivideArrayInSetsOfKConsecutiveNumbers {
                 }
                 TreeMap<Integer, Integer> tm = new TreeMap<>();
                 for (int x : nums) {
+                    // 1. tm 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     tm.merge(x, 1, Integer::sum);
                 }
                 while (!tm.isEmpty()) {
@@ -86,6 +92,7 @@ public class LT1296DivideArrayInSetsOfKConsecutiveNumbers {
                             return false;
                         }
                         if (t == 0) {
+                            // 2. 样例 1 中，观察本行执行后 tm 的变化（节选）  {3:2,4:2,5:1,6:1} → {4:1,5:1,6:1} → {5:1,6:1} → {6:1}。
                             tm.remove(y);
                         }
                     }

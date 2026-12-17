@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2325 · 解密消息 / Decode the Message · Easy
+ * 配套笔记  ../LT_2325_数组与哈希_解密消息.md
+ * 手算样例 1（参数列表 → 参考结果）  ["the quick brown fox jumps over the lazy dog","vkbs bs t suepuv"] → "this is a secret"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1212
  * https://leetcode.cn/problems/decode-the-message/
  * 数组或哈希表
@@ -54,7 +57,6 @@ public class LT2325DecodeTheMessage {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表。与首解相比，省去字符排序键。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2301_2400/s2325_decode_the_message/Solution.java
      */
@@ -77,6 +79,7 @@ public class LT2325DecodeTheMessage {
                     if (message.charAt(j) == ' ') {
                         sb.append(' ');
                     } else {
+                        // 样例 1 中，观察本行执行后 result 的变化（节选）  t → h → i → s。
                         char result = temp.get(message.charAt(j));
                         sb.append(result);
                     }
@@ -89,7 +92,6 @@ public class LT2325DecodeTheMessage {
 
     /**
      * 解法 3 · 散列表实现
-     * 代码使用散列表。与首解相比，省去字符编码表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2325.java
      */
@@ -103,6 +105,7 @@ public class LT2325DecodeTheMessage {
                     continue;
                 }
                 if (!map.containsKey(c)) {
+                    // 样例 1 中，观察本行执行后 map 的变化（节选）  {t:a} → {t:a,h:b} → {t:a,e:c,h:b} → {q:d,t:a,e:c,h:b}。
                     map.put(c, realChar);
                     realChar++;
                 }

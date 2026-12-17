@@ -1,4 +1,7 @@
 // LeetCode 825 · 适龄的朋友 / Friends Of Appropriate Ages · Medium
+// 配套笔记  ../LT_0825_二分查找_适龄的朋友.md
+// 手算样例 1（参数列表 → 参考结果）  [[16,16]] → 2
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1138
 // https://leetcode.cn/problems/friends-of-appropriate-ages/
 // 计数 + 枚举
@@ -33,7 +36,6 @@ public:
 }
 
 // 解法 2 · 散列表、递归调用实现
-// 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/825.%20Friends%20Of%20Appropriate%20Ages
 namespace method2 {

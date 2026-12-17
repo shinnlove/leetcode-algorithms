@@ -1,4 +1,7 @@
 // LeetCode 3942 · 排序排列的最少操作数 / Minimum Operations to Sort a Permutation · Medium
+// 配套笔记  ../LT_3942_数组与哈希_排序排列的最少操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,2,1]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1844
 // https://leetcode.cn/problems/minimum-operations-to-sort-a-permutation/
 // 分类讨论
@@ -30,14 +33,17 @@ public:
             return true;
         };
 
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
 
         if (check(1)) {
+            // 2. ans 是滚动维护的历史最小值。新候选 zero 不能改进时保留原值。
             ans = min(ans, zero);
             ans = min(ans, n - zero + 2);
         }
 
         if (check(-1)) {
+            // 3. ans 是滚动维护的历史最小值。新候选 zero + 2 不能改进时保留原值。
             ans = min(ans, zero + 2);
             ans = min(ans, n - zero);
         }

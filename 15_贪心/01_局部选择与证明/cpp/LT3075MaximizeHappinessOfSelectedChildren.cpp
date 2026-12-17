@@ -1,4 +1,7 @@
 // LeetCode 3075 · 幸福值最大化的选择方案 / Maximize Happiness of Selected Children · Medium
+// 配套笔记  ../LT_3075_贪心_幸福值最大化的选择方案.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],2] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1461
 // https://leetcode.cn/problems/maximize-happiness-of-selected-children/
 // 贪心 + 排序
@@ -14,7 +17,6 @@ namespace method1 {
 class Solution {
 public:
     long long maximumHappinessSum(vector<int>& happiness, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(happiness.rbegin(), happiness.rend());
         long long ans = 0;
         for (int i = 0, n = happiness.size(); i < k; ++i) {

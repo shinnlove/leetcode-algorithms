@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3016 · 输入单词需要的最少按键次数 II / Minimum Number of Pushes to Type Word II · Medium
+ * 配套笔记  ../LT_3016_贪心_输入单词需要的最少按键次数_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcde"] → 5
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1143
  * https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/
  * 贪心 + 排序
@@ -37,12 +40,14 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
             public int minimumPushes(String word) {
                 int[] cnt = new int[26];
                 for (int i = 0; i < word.length(); ++i) {
+                    // 1. cnt 以 word.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[word.charAt(i) - 'a'];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先确定 cnt 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(cnt);
                 int ans = 0;
                 for (int i = 0; i < 26; ++i) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 4。
                     ans += (i / 8 + 1) * cnt[26 - i - 1];
                 }
                 return ans;
@@ -53,7 +58,6 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
 
     /**
      * 解法 2 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3001_3100/s3016_minimum_number_of_pushes_to_type_word_ii/Solution.java
      */
@@ -63,6 +67,7 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
                 var count = new int[26];
                 var l = word.length();
                 for (var i = 0; i < l; ++i) {
+                    // 1. count 以 word.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++count[word.charAt(i) - 'a'];
                 }
                 int j = 8;
@@ -77,6 +82,7 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
                     if (count[mi] == 0) {
                         break;
                     }
+                    // 2. 样例 1 中，观察本行执行后 result 的变化（节选）  1 → 2 → 3 → 4。
                     result += (j / 8) * count[mi];
                     count[mi] = 0;
                     ++j;
@@ -88,7 +94,6 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
 
     /**
      * 解法 3 · 优先队列、哈希表、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3016.java
      */
@@ -97,6 +102,7 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
         public int minimumPushes(String word) {
             Map<Character, Integer> map = new HashMap<>();
             for (char c : word.toCharArray()) {
+                // 1. 查 map 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(c, map.getOrDefault(c, 0) + 1);
             }
             PriorityQueue<Map.Entry<Character, Integer>> maxHeap =
@@ -109,8 +115,8 @@ public class LT3016MinimumNumberOfPushesToTypeWordIi {
             Map<Character, Integer> assigned = new HashMap<>();
             for (int j = 0; j < possibleSets.length && !maxHeap.isEmpty(); j++) {
                 for (int i = 0; i < digitsLength && !maxHeap.isEmpty(); i++) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Map.Entry<Character, Integer> curr = maxHeap.poll();
+                    // 2. 样例 1 中，观察本行执行后 assigned 的变化（节选）  {a:1} → {a:1,e:1} → {a:1,d:1,e:1} → {a:1,c:1,d:1,e:1}。
                     assigned.put(curr.getKey(), possibleSets[j]);
                 }
             }

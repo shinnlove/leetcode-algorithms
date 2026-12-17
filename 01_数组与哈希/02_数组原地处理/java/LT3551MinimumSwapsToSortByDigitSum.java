@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3551 · 数位和排序需要的最小交换次数 / Minimum Swaps to Sort by Digit Sum · Medium
+ * 配套笔记  ../LT_3551_数组与哈希_数位和排序需要的最小交换次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[37,100]] → 1
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #1447
  * https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/
  * 排序 + 置换环
@@ -39,7 +42,6 @@ public class LT3551MinimumSwapsToSortByDigitSum {
                     arr[i][0] = f(nums[i]);
                     arr[i][1] = nums[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> {
                     if (a[0] != b[0]) return Integer.compare(a[0], b[0]);
                     return Integer.compare(a[1], b[1]);
@@ -66,6 +68,7 @@ public class LT3551MinimumSwapsToSortByDigitSum {
             private int f(int x) {
                 int s = 0;
                 while (x != 0) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  7 → 10 → 0 → 0。
                     s += x % 10;
                     x /= 10;
                 }
@@ -77,7 +80,7 @@ public class LT3551MinimumSwapsToSortByDigitSum {
 
     /**
      * 解法 2 · 排序、哈希集合
-     * 代码使用哈希集合。与首解相比，省去二维状态表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 先从 sortedNums[i] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3551.%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum
      */
@@ -89,7 +92,6 @@ public class LT3551MinimumSwapsToSortByDigitSum {
             Map<Integer, Integer> numToIndex = new HashMap<>();
             int[] sortedNums = Arrays.stream(nums)
                                    .boxed()
-                                   // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                                    .sorted(Comparator.comparingInt((Integer num) -> getDigitSum(num))
                                                .thenComparingInt(num -> num))
                                    .mapToInt(Integer::intValue)
@@ -116,6 +118,7 @@ public class LT3551MinimumSwapsToSortByDigitSum {
           private int getDigitSum(int num) {
             int sum = 0;
             while (num > 0) {
+              // 样例 1 中，观察本行执行后 sum 的变化（节选）  0 → 0 → 1 → 7。
               sum += num % 10;
               num /= 10;
             }
@@ -139,6 +142,7 @@ public class LT3551MinimumSwapsToSortByDigitSum {
                 int index;
 
                 Pair(int s, int v, int i) {
+                    // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  10 → 1。
                     sum = s;
                     value = v;
                     index = i;
@@ -151,13 +155,13 @@ public class LT3551MinimumSwapsToSortByDigitSum {
                 for (int i = 0; i < n; i++) {
                     int v = arr[i];
                     int s = 0;
+                    // 2. 边界自测  令 v 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (v > 0) {
                         s += v % 10;
                         v /= 10;
                     }
                     pairs[i] = new Pair(s, arr[i], i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(
                         pairs,
                         (a, b) -> {

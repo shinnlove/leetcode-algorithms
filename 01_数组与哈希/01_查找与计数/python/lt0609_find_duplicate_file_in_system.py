@@ -1,4 +1,6 @@
 # LeetCode 609 · 在系统中查找重复文件 / Find Duplicate File in System · Medium
+# 配套笔记  ../LT_0609_数组与哈希_在系统中查找重复文件.md
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #966
 # https://leetcode.cn/problems/find-duplicate-file-in-system/
 # 哈希表
@@ -26,6 +28,7 @@ class SolutionV1:
         for p in paths:
             ps = p.split()
             for f in ps[1:]:
+                # 样例 1 中的一步  f="1.txt(abcd)" → i=5。
                 i = f.find('(')
                 name, content = f[:i], f[i + 1 : -1]
                 d[content].append(ps[0] + '/' + name)

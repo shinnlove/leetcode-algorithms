@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 637 · 二叉树的层平均值 / Average of Levels in Binary Tree · Easy
+ * 配套笔记  ../LT_0637_二叉树与多叉树_二叉树的层平均值.md
+ * 每层求平均，累计用足够宽的类型。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [3.0,14.5,11.0]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #271
  * https://leetcode.cn/problems/average-of-levels-in-binary-tree/
  * BFS、DFS
@@ -36,12 +40,15 @@ public class LT0637AverageOfLevelsInBinaryTree {
                 Deque<TreeNode> q = new ArrayDeque<>();
                 q.offer(root);
                 while (!q.isEmpty()) {
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     int n = q.size();
                     long s = 0;
                     for (int i = 0; i < n; ++i) {
                         root = q.pollFirst();
+                        // 2. 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += root.val;
                         if (root.left != null) {
+                            // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(9)] → [树节点(15)]。
                             q.offer(root.left);
                         }
                         if (root.right != null) {
@@ -76,16 +83,19 @@ public class LT0637AverageOfLevelsInBinaryTree {
             }
 
             private void dfs(TreeNode root, int i) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (s.size() == i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  [3] → [3,9] → [3,29,15]。
                     s.add((long) root.val);
                     cnt.add(1);
                 } else {
                     s.set(i, s.get(i) + root.val);
                     cnt.set(i, cnt.get(i) + 1);
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, i + 1);
                 dfs(root.right, i + 1);
             }
@@ -95,7 +105,6 @@ public class LT0637AverageOfLevelsInBinaryTree {
 
     /**
      * 解法 3 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0637_average_of_levels_in_binary_tree/Solution.java
      */
@@ -121,6 +130,7 @@ public class LT0637AverageOfLevelsInBinaryTree {
                 helper(root, map, 0);
                 List<Double> result = new ArrayList<>();
                 for (Double[] pair : map.values()) {
+                    // 1. 样例 1 中，观察本行执行后 avg 的变化（节选）  3.0 → 14.5 → 11.0。
                     double avg = pair[1] / pair[0];
                     result.add(avg);
                 }
@@ -128,6 +138,7 @@ public class LT0637AverageOfLevelsInBinaryTree {
             }
 
             private void helper(TreeNode root, Map<Integer, Double[]> map, int level) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -135,6 +146,7 @@ public class LT0637AverageOfLevelsInBinaryTree {
                 pair[0] += 1;
                 pair[1] += root.val;
                 map.put(level, pair);
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 helper(root.left, map, level + 1);
                 helper(root.right, map, level + 1);
             }

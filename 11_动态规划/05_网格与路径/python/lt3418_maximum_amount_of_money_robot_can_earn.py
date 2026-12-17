@@ -1,4 +1,7 @@
 # LeetCode 3418 · 机器人可以获得的最大金币数 / Maximum Amount of Money Robot Can Earn · Medium
+# 配套笔记  ../LT_3418_动态规划_机器人可以获得的最大金币数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,-1],[1,-2,3],[2,-3,4]]] → 8
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1697
 # https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/
 # 记忆化搜索、动态规划、二、1:1 翻译成递推
@@ -24,15 +27,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3418.Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn/README.md
 class SolutionV1:
     def maximumAmount(self, coins: list[list[int]]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> int:
             if i >= m or j >= n:
                 return -inf
             if i == m - 1 and j == n - 1:
                 return max(coins[i][j], 0) if k else coins[i][j]
+            # 2. 样例 1 中的一步  coins[1][1]=-2, i=1, j=1 → ans=5。
             ans = coins[i][j] + max(dfs(i + 1, j, k), dfs(i, j + 1, k))
             if coins[i][j] < 0 and k:
+                # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, dfs(i + 1, j, k - 1), dfs(i, j + 1, k - 1))
             return ans
 
@@ -42,7 +47,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return max(dp[-1][-1])` 给出了这一版最终取值的位置。
+# 推演 dp[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3418.%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn
 class SolutionV2:
@@ -54,7 +59,6 @@ class SolutionV2:
     dp = [[[-math.inf] * 4 for _ in range(n)] for _ in range(m)]
 
     # Base case: the robot starts at the top-left corner.
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0][0][2] = coins[0][0]
     if coins[0][0] < 0:
       dp[0][0][1] = 0  # Neutralize the robber.
@@ -63,6 +67,7 @@ class SolutionV2:
       for j in range(n):
         for k in range(3):  # for each number of remaining neutralizations
           if i > 0:
+            # 写入 dp[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i][j][k] = max(dp[i][j][k],
                               dp[i - 1][j][k] + coins[i][j],
                               dp[i - 1][j][k + 1])
@@ -84,11 +89,14 @@ class SolutionV3:
         f[0][1] = [0] * 3
         for i, row in enumerate(coins):
             for j, x in enumerate(row):
+                # 1. 写入 f[i + 1][j + 1][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i + 1][j + 1][0] = max(f[i + 1][j][0], f[i][j + 1][0]) + x
                 f[i + 1][j + 1][1] = max(f[i + 1][j][1] + x, f[i][j + 1][1] + x,
                                          f[i + 1][j][0], f[i][j + 1][0])
+                # 2. 写入 f[i + 1][j + 1][2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i + 1][j + 1][2] = max(f[i + 1][j][2] + x, f[i][j + 1][2] + x,
                                          f[i + 1][j][1], f[i][j + 1][1])
+        # 3. 需要交出的状态是 f[m][n][2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n][2]
 
 Solution = SolutionV1

@@ -1,4 +1,7 @@
 // LeetCode 285 · 二叉搜索树中的中序后继 / Inorder Successor in BST · Medium
+// 配套笔记  ../LT_0285_二叉树与多叉树_二叉搜索树中的中序后继.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3],1] → 2
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1204
 // https://leetcode.cn/problems/inorder-successor-in-bst/
 // 二分搜索
@@ -38,13 +41,13 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return left ? left : root` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/285.%20Inorder%20Successor%20in%20BST
 namespace method2 {
 class Solution {
  public:
   TreeNode* inorderSuccessor(TreeNode* root, TreeNode* p) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return nullptr;
     if (root->val <= p->val)

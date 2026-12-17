@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2033 · 获取单值网格的最小操作数 / Minimum Operations to Make a Uni-Value Grid · Medium
+ * 配套笔记  ../LT_2033_贪心_获取单值网格的最小操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,4],[6,8]],2] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1703
  * https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/
  * 贪心
@@ -43,11 +46,12 @@ public class LT2033MinimumOperationsToMakeAUniValueGrid {
                         nums[i * n + j] = grid[i][j];
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 int mid = nums[nums.length >> 1];
                 int ans = 0;
                 for (int v : nums) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 3 → 3 → 4。
                     ans += Math.abs(v - mid) / x;
                 }
                 return ans;

@@ -1,4 +1,8 @@
 // LeetCode 787 · K 站中转内最便宜的航班 / Cheapest Flights Within K Stops · Medium
+// 配套笔记  ../LT_0787_图与网格搜索_K_站中转内最便宜的航班.md
+// 最多 K 次中转使步数成为状态，不能只保存一个距离。
+// 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],0,3,1] → 700
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #208
 // https://leetcode.cn/problems/cheapest-flights-within-k-stops/
 // Bellman Ford 算法、DFS + 记忆化搜索、Dijkstra's Algorithm
@@ -57,9 +61,11 @@ public:
         if (memo[u][k] != -1) return memo[u][k];
         if (u == dst) return 0;
         if (k <= 0) return inf;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = inf;
         for (int v = 0; v < g[u].size(); ++v)
             if (g[u][v] > 0)
+                // 2. ans 是滚动维护的历史最小值。新候选 dfs(v, k - 1) + g[u][v] 不能改进时保留原值。
                 ans = min(ans, dfs(v, k - 1) + g[u][v]);
         memo[u][k] = ans;
         return memo[u][k];
@@ -89,7 +95,6 @@ public:
         minHeap.emplace(0, src, -1);
 
         while (!minHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [cst, node, stops] = minHeap.top();
             minHeap.pop();
             if (node == dst) return cst;

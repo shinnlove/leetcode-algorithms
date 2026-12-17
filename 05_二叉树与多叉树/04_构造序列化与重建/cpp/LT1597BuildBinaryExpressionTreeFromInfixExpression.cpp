@@ -1,4 +1,7 @@
 // LeetCode 1597 · 根据中缀表达式构造二叉表达式树 / Build Binary Expression Tree From Infix Expression · Hard
+// 配套笔记  ../LT_1597_二叉树与多叉树_根据中缀表达式构造二叉表达式树.md
+// 手算样例 1（参数列表 → 参考结果）  ["2+3*4"] → ["+","2","*",null,null,"3","4"]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1958
 // https://leetcode.cn/problems/build-binary-expression-tree-from-infix-expression/
 // 运算符优先级与双栈

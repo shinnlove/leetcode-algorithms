@@ -1,4 +1,7 @@
 // LeetCode 2096 · 从二叉树一个节点到另一个节点每一步的方向 / Step-By-Step Directions From a Binary Tree Node to Another · Medium
+// 配套笔记  ../LT_2096_二叉树与多叉树_从二叉树一个节点到另一个节点每一步的方向.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,1,2,3,null,6,4],3,6] → "UURL"
+// 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 // 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #831
 // https://leetcode.cn/problems/step-by-step-directions-from-a-binary-tree-node-to-another/
 // 最近公共祖先 + DFS、最近公共祖先 + DFS（优化）、显式栈求最近公共祖先
@@ -34,6 +37,7 @@ public:
 
 private:
     TreeNode* lca(TreeNode* node, int p, int q) {
+        // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if (node == nullptr || node->val == p || node->val == q) {
             return node;
         }
@@ -53,10 +57,12 @@ private:
             return true;
         }
         path.push_back('L');
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         if (dfs(node->left, x, path)) {
             return true;
         }
         path.back() = 'R';
+        // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         if (dfs(node->right, x, path)) {
             return true;
         }
@@ -97,6 +103,7 @@ public:
 
 private:
     bool dfs(TreeNode* node, int x, string& path) {
+        // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if (node == nullptr) {
             return false;
         }
@@ -104,10 +111,12 @@ private:
             return true;
         }
         path.push_back('L');
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         if (dfs(node->left, x, path)) {
             return true;
         }
         path.back() = 'R';
+        // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         if (dfs(node->right, x, path)) {
             return true;
         }
@@ -152,6 +161,7 @@ private:
             auto [node, state] = stk.back();
             stk.pop_back();
             if (state == 0) {
+                // 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == nullptr) {
                     continue;
                 }

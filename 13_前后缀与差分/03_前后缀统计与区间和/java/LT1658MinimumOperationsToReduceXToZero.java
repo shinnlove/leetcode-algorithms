@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1658 · 将 x 减到 0 的最小操作数 / Minimum Operations to Reduce X to Zero · Medium
+ * 配套笔记  ../LT_1658_前后缀与差分_将_x_减到_0_的最小操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,4,2,3],5] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #601
  * https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/
  * 哈希表 + 前缀和、双指针、前缀和 + 二分查找
@@ -44,6 +47,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                 // 每次只能删左右端点，使删除之和为 x 且次数最少，等价于中间留下和为 \sum nums-x 的最长子数组。 n 达 10^5，需要线性查找该子数组。 前缀和哈希：记下和第一次出现的下标，当 t-s 已出现则更新最长长度，答案为 n 减该长度。
                 int s = -x;
                 for (int v : nums) {
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                 }
                 Map<Integer, Integer> vis = new HashMap<>();
@@ -54,6 +58,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                     t += nums[i];
                     vis.putIfAbsent(t, i);
                     if (vis.containsKey(t - s)) {
+                        // 2. mx 是滚动维护的历史最大值。新候选 i - vis.get(t - s) 不能改进时保留原值。
                         mx = Math.max(mx, i - vis.get(t - s));
                     }
                 }
@@ -74,6 +79,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                 // 方法一用哈希表。元素均为正，前缀和严格递增，可用双指针把窗口和压到 s，省掉额外空间。
                 int s = -x;
                 for (int v : nums) {
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                 }
                 int mx = -1, t = 0;
@@ -84,6 +90,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                         t -= nums[j++];
                     }
                     if (t == s) {
+                        // 2. mx 是滚动维护的历史最大值。新候选 i - j + 1 不能改进时保留原值。
                         mx = Math.max(mx, i - j + 1);
                     }
                 }
@@ -116,6 +123,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                 for (int i = n - 1; i > 0; i--) {
                     suffixSum += nums[i];
                     if (suffixSum == x) {
+                        // 1. res 是滚动维护的历史最小值。新候选 n - i 不能改进时保留原值。
                         res = Math.min(res, n - i);
                         break;
                     }
@@ -131,6 +139,7 @@ public class LT1658MinimumOperationsToReduceXToZero {
                 int index = prefixSum.length;
 
                 while (l <= r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 1 → 2 → 2。
                     int mid = (l + r) / 2;
                     if (prefixSum[mid] >= target) {
                         if (prefixSum[mid] == target) {

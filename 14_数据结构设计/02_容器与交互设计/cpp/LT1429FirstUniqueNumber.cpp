@@ -1,4 +1,6 @@
 // LeetCode 1429 · 第一个唯一数字 / First Unique Number · Medium
+// 配套笔记  ../LT_1429_数据结构设计_第一个唯一数字.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1235
 // https://leetcode.cn/problems/first-unique-number/
 // 哈希表 + 双端队列、Queue and 哈希表 of Unique-Status、LinkedHashSet for Queue, and 哈希表 of Unique-Statuses
@@ -62,7 +64,6 @@ public:
     }
 
     int showFirstUnique() {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         while (!q.empty() && !isUnique[q.front()]) {
             q.pop();
         }

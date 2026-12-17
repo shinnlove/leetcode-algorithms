@@ -1,4 +1,7 @@
 # LeetCode 2355 · 你能拿走的最大图书数量 / Maximum Number of Books You Can Take · Hard
+# 配套笔记  ../LT_2355_栈与队列_你能拿走的最大图书数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[8,5,2,7,9]] → 19
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1808
 # https://leetcode.cn/problems/maximum-number-of-books-you-can-take/
 # 单调栈 + 动态规划
@@ -22,11 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2355.Maximum%20Number%20of%20Books%20You%20Can%20Take/README.md
 class SolutionV1:
     def maximumBooks(self, books: list[int]) -> int:
+        # 1. 样例 1 中的一步  books=[8,5,2,7,9] → nums=[8,4,0,4,5]。
         nums = [v - i for i, v in enumerate(books)]
         n = len(nums)
         left = [-1] * n
         stk = []
         for i, v in enumerate(nums):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and nums[stk[-1]] >= v:
                 stk.pop()
             if stk:
@@ -34,7 +39,6 @@ class SolutionV1:
             stk.append(i)
         ans = 0
         dp = [0] * n
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = books[0]
         for i, v in enumerate(books):
             j = left[i]
@@ -42,6 +46,7 @@ class SolutionV1:
             u = v - cnt + 1
             s = (u + v) * cnt // 2
             dp[i] = s + (0 if j == -1 else dp[j])
+            # 3. ans 是滚动维护的历史最大值。新候选 dp[i] 不能改进时保留原值。
             ans = max(ans, dp[i])
         return ans
 
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 单调栈
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-books-you-can-take.cpp
 # Time:  O(n)
@@ -70,10 +74,12 @@ class SolutionV2(object):
         result = curr = 0
         stk = [-1]
         for i in range(len(books)):
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk[-1] != -1 and books[stk[-1]] >= books[i]-(i-stk[-1]):
                 j = stk.pop()
                 curr -= count(books[j], j-stk[-1])
             curr += count(books[i], i-stk[-1])
             stk.append(i)
+            # 2. result 是滚动维护的历史最大值。新候选 curr 不能改进时保留原值。
             result = max(result, curr)
         return result

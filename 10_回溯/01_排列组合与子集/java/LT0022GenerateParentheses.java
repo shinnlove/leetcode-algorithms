@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 22 · 括号生成 / Generate Parentheses · Medium
+ * 配套笔记  ../LT_0022_回溯_括号生成.md
+ * 手算样例 1（参数列表 → 参考结果）  [3] → ["((()))","(()())","(())()","()(())","()()()"]
+ * 自测  前缀 )( 即使再补括号也不可能合法。只要右括号数超过左括号数，当前分支就已失败。
  * 10_回溯 / 01_排列组合与子集 · 全局 #12
  * https://leetcode.cn/problems/generate-parentheses/
  * DFS + 剪枝、枚举括号串并检验前缀平衡、动态规划
@@ -49,6 +52,7 @@ public class LT0022GenerateParentheses {
             }
 
             private void dfs(int l, int r, String t) {
+                // 1. 右括号已经多于左括号，无论后面如何补全都救不回这个前缀。
                 if (l > n || r > n || l < r) {
                     return;
                 }
@@ -56,6 +60,7 @@ public class LT0022GenerateParentheses {
                     ans.add(t);
                     return;
                 }
+                // 2. 两个方向分别尝试追加左、右括号，无效前缀交给递归入口拦下。
                 dfs(l + 1, r, t + "(");
                 dfs(l, r + 1, t + ")");
             }
@@ -64,6 +69,7 @@ public class LT0022GenerateParentheses {
 
     /**
      * 解法 2 · 枚举括号串并检验前缀平衡
+     * 以 dfs(s + ') 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * Generate all strings of length `2n` using only `'('` and `')'`. Most will be invalid, so for each completed string we validate it: - Keep a `balance` (opens count). - `'('` increases `balance`, `')'` decreases it. - If `balance` ever becomes negative, there are too many `)` early, which is invalid. - At the end, `balance` must be `0`, meaning all opens are closed.
      * 时间: O(2 ^ {2n} * n) 空间: O(2 ^ {2n} * n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/generate-parentheses.md
@@ -73,6 +79,7 @@ public class LT0022GenerateParentheses {
             public boolean valid(String s) {
                 int open = 0;
                 for (char c : s.toCharArray()) {
+                    // 样例 1 中，观察本行执行后 open 的变化（节选）  1 → 2 → 3 → 4。
                     open += c == '(' ? 1 : -1;
                     if (open < 0) return false;
                 }
@@ -107,6 +114,7 @@ public class LT0022GenerateParentheses {
             public List<String> generateParenthesis(int n) {
                 List<List<String>> res = new ArrayList<>();
                 for (int i = 0; i <= n; i++) {
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     res.add(new ArrayList<>());
                 }
                 res.get(0).add("");

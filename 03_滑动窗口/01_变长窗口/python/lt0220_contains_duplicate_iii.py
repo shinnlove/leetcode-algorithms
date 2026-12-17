@@ -1,4 +1,7 @@
 # LeetCode 220 · 存在重复元素 III / Contains Duplicate III · Hard
+# 配套笔记  ../LT_0220_滑动窗口_存在重复元素_III.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1],3,0] → true
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1022
 # https://leetcode.cn/problems/contains-duplicate-iii/
 # 滑动窗口 + 有序集合
@@ -28,10 +31,12 @@ class SolutionV1:
         s = SortedSet()
         for i, v in enumerate(nums):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            # 1. 样例 1 中的一步  v=2, valueDiff=0, s={1} → j=1。
             j = s.bisect_left(v - valueDiff)
             if j < len(s) and s[j] <= v + valueDiff:
                 return True
             s.add(v)
+            # 2. 边界自测  令 i 恰好等于 indexDiff，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if i >= indexDiff:
                 s.remove(nums[i - indexDiff])
         return False
@@ -41,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 有序集合
-# 完整实现位于本题的 Python 文件。返回处 `return False` 给出了这一版最终取值的位置。
 # 时间 O(nlog k)，空间 O(k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/220.%20Contains%20Duplicate%20III
 class SolutionV2:
@@ -72,6 +76,7 @@ class SolutionV2:
       if key + 1 in bucket and bucket[key + 1] - num < diff:
         return True
       bucket[key] = num
+      # 边界自测  令 i 恰好等于 indexDiff，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if i >= indexDiff:
         del bucket[getKey(nums[i - indexDiff])]
 

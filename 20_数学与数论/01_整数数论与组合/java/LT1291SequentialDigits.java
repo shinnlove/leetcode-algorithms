@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1291 · 顺次数 / Sequential Digits · Medium
+ * 配套笔记  ../LT_1291_数学与数论_顺次数.md
+ * 从起始数字逐位递增构造，范围内筛选。
+ * 手算样例 1（参数列表 → 参考结果）  [100,300] → [123,234]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #470
  * https://leetcode.cn/problems/sequential-digits/
  * 枚举、模拟、广度优先搜索
@@ -45,14 +49,15 @@ public class LT1291SequentialDigits {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 1; i < 9; ++i) {
                     int x = i;
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < 10; ++j) {
                         x = x * 10 + j;
                         if (x >= low && x <= high) {
+                            // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [123] → [123,234]。
                             ans.add(x);
                         }
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(ans);
                 return ans;
             }
@@ -77,9 +82,11 @@ public class LT1291SequentialDigits {
                         if (start + digits > 10) {
                             break;
                         }
+                        // 1. 样例 1 中，观察本行执行后 num 的变化（节选）  1 → 2 → 3 → 4。
                         int num = start;
                         int prev = start;
                         for (int i = 1; i < digits; i++) {
+                            // 2. num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                             num = num * 10 + (++prev);
                         }
                         if (num >= low && num <= high) {
@@ -105,12 +112,13 @@ public class LT1291SequentialDigits {
                 Queue<Integer> queue = new LinkedList<>();
 
                 for (int i = 1; i < 10; i++) {
+                    // 1. 样例 1 中，观察本行执行后 queue 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                     queue.add(i);
                 }
 
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int n = queue.poll();
+                    // 2. 边界自测  令 n 恰好等于 high，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (n > high) {
                         continue;
                     }

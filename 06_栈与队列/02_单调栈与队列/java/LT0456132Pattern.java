@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 456 · 132 模式 / 132 Pattern · Medium
+ * 配套笔记  ../LT_0456_栈与队列_132_模式.md
+ * 逆序扫描维护可能的中间值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → false
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #407
  * https://leetcode.cn/problems/132-pattern/
  * 单调栈、离散化 + 树状数组、双指针
@@ -48,9 +52,11 @@ public class LT0456132Pattern {
                     if (nums[i] < vk) {
                         return true;
                     }
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && stk.peek() < nums[i]) {
                         vk = stk.pop();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [4] → [3,4] → [2,3,4] → [1,2,3,4]。
                     stk.push(nums[i]);
                 }
                 return false;
@@ -95,8 +101,7 @@ public class LT0456132Pattern {
         public static class Solution {
             public boolean find132pattern(int[] nums) {
                 int[] s = nums.clone();
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(s);
                 int n = nums.length;
                 int m = 0;
@@ -123,6 +128,7 @@ public class LT0456132Pattern {
             private int search(int[] nums, int r, int x) {
                 int l = 0;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 3 → 2 → 1。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -146,6 +152,7 @@ public class LT0456132Pattern {
             public boolean find132pattern(int[] nums) {
                 int n = nums.length;
                 int stkTop = n;
+                // 给 k 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int k = Integer.MIN_VALUE;
 
                 for (int i = n - 1; i >= 0; i--) {

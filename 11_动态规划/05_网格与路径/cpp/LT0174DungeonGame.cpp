@@ -1,4 +1,8 @@
 // LeetCode 174 · 地下城游戏 / Dungeon Game · Hard
+// 配套笔记  ../LT_0174_动态规划_地下城游戏.md
+// 从终点反推所需最低生命，不能正向只取局部最低损耗。
+// 手算样例 1（参数列表 → 参考结果）  [[[-2,-3,3],[-5,-10,1],[10,30,-5]]] → 7
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #447
 // https://leetcode.cn/problems/dungeon-game/
 // 动态规划
@@ -15,15 +19,17 @@ class Solution {
 public:
     int calculateMinimumHP(vector<vector<int>>& dungeon) {
         int m = dungeon.size(), n = dungeon[0].size();
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int dp[m + 1][n + 1];
         memset(dp, 0x3f, sizeof dp);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[m][n - 1] = dp[m - 1][n] = 1;
         for (int i = m - 1; ~i; --i) {
             for (int j = n - 1; ~j; --j) {
+                // 2. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j]);
             }
         }
+        // 3. 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][0];
     }
 };

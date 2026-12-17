@@ -1,4 +1,7 @@
 # LeetCode 1489 · 找到最小生成树里的关键边和伪关键边 / Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree · Hard
+# 配套笔记  ../LT_1489_图与网格搜索_找到最小生成树里的关键边和伪关键边.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[0,1,1],[1,2,1],[2,3,2],[0,3,2],[0,4,3],[3,4,3],[1,4,6]]] → [[0,1],[2,3,4,5]]
+# 自测  有多条等权边时，换用其中另一条边后，先检查是否仍然连通，再比较总权重。
 # 07_图与网格搜索 / 05_生成树与关键边 · 全局 #1073
 # https://leetcode.cn/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/
 # Kruskal 算法、Dijkstra's Algorithm、Kruskal's Algorithm + DFS
@@ -44,11 +47,10 @@ class SolutionV1:
         self, n: int, edges: list[list[int]]
     ) -> list[list[int]]:
         for i, e in enumerate(edges):
+            # 样例 1 中的一步  i=0, e=[0,1,1] → e=[0,1,1,0]。
             e.append(i)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         edges.sort(key=lambda x: x[2])
         uf = UnionFindV1(n)
-        # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
         v = sum(w for f, t, w, _ in edges if uf.union(f, t))
         ans = [[], []]
         for f, t, w, i in edges:
@@ -85,7 +87,6 @@ class SolutionV2:
             pq = [(0, src)]
 
             while pq:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 max_w, u = heapq.heappop(pq)
                 if u == dst:
                     return max_w
@@ -94,6 +95,7 @@ class SolutionV2:
                     if edge_idx == exclude_idx:
                         continue
                     new_w = max(max_w, weight)
+                    # 边界自测  令 new_w 恰好等于 dist[v]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if new_w < dist[v]:
                         dist[v] = new_w
                         heapq.heappush(pq, (new_w, v))
@@ -110,6 +112,7 @@ class SolutionV2:
         return [critical, pseudo]
 
 # 解法 3 · Kruskal's Algorithm + DFS
+# 以 dfs(node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # After building one MST, edges not in the MST create cycles when added. We use `DFS` to find the path in the MST between the endpoints of each non-MST edge. If any edge on this path has the same weight as the non-MST edge, both edges are pseudo-critical (they can be swapped). MST edges not identified as pseudo-critical are critical.
 # 时间: O(E ^ 2) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree.md
@@ -140,12 +143,11 @@ class SolutionV3:
         mstEdge = []
 
         edge_list = [(w, u, v, i) for i, (u, v, w) in enumerate(edges)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 edge_list 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         edge_list.sort()
 
         uf = UnionFindV3(n)
         for w, u, v, i in edge_list:
-            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             if uf.union(u, v):
                 mst[u].append((v, i))
                 mst[v].append((u, i))

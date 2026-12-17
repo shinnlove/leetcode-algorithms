@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2945 · 找到最大非递减数组的长度 / Find Maximum Non-decreasing Array Length · Hard
+ * 配套笔记  ../LT_2945_二分查找_找到最大非递减数组的长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,2,2]] → 1
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1126
  * https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/
  * 题解实现
@@ -53,7 +56,6 @@ public class LT2945FindMaximumNonDecreasingArrayLength {
 
     /**
      * 解法 2 · 前后缀、计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return count[n]` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2945_find_maximum_non_decreasing_array_length/Solution.java
      */
@@ -73,9 +75,11 @@ public class LT2945FindMaximumNonDecreasingArrayLength {
                         read++;
                     }
                     int j = que[read];
+                    // 1. 样例 1 中，观察本行执行后 subarraySum 的变化（节选）  5 → 7 → 9。
                     long subarraySum = prefixSum[i] - prefixSum[j];
                     count[i] = count[j] + 1;
                     long sum = prefixSum[i] + subarraySum;
+                    // 2. 边界自测  令 sum 恰好等于 sums[write]，仍会进入循环体。若改变比较符号，最小反例是什么？
                     while (sum <= sums[write]) {
                         write--;
                     }

@@ -1,4 +1,8 @@
 # LeetCode 930 · 和相同的二元子数组 / Binary Subarrays With Sum · Medium
+# 配套笔记  ../LT_0930_滑动窗口_和相同的二元子数组.md
+# 二元数组可用窗口计数，也可前缀频次。
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,1,0,1],2] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #394
 # https://leetcode.cn/problems/binary-subarrays-with-sum/
 # 数组或哈希表 + 前缀和、双指针、前缀和 + 哈希表
@@ -26,8 +30,10 @@ class SolutionV1:
         cnt = Counter({0: 1})
         ans = s = 0
         for v in nums:
+            # 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v
             ans += cnt[s - goal]
+            # 2. cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s] += 1
         return ans
 
@@ -48,6 +54,7 @@ class SolutionV2:
             while i2 <= j and s2 >= goal:
                 s2 -= nums[i2]
                 i2 += 1
+            # 本轮对 ans 的贡献是 i2 - i1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i2 - i1
             j += 1
         return ans

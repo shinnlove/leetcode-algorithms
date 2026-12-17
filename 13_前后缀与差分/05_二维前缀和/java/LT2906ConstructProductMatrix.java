@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2906 · 构造乘积矩阵 / Construct Product Matrix · Medium
+ * 配套笔记  ../LT_2906_前后缀与差分_构造乘积矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [[24,12],[8,6]]
+ * 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
  * 13_前后缀与差分 / 05_二维前缀和 · 全局 #1695
  * https://leetcode.cn/problems/construct-product-matrix/
  * 前后缀分解、前缀和
@@ -44,6 +47,7 @@ public class LT2906ConstructProductMatrix {
                 for (int i = n - 1; i >= 0; --i) {
                     for (int j = m - 1; j >= 0; --j) {
                         p[i][j] = (int) suf;
+                        // 样例 1 中，观察本行执行后 suf 的变化（节选）  4 → 12 → 24 → 24。
                         suf = suf * grid[i][j] % mod;
                     }
                 }
@@ -61,7 +65,6 @@ public class LT2906ConstructProductMatrix {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2906.%20Construct%20Product%20Matrix
      */
@@ -82,6 +85,7 @@ public class LT2906ConstructProductMatrix {
             for (int i = m - 1; i >= 0; i--)
               for (int j = n - 1; j >= 0; j--) {
                 ans[i][j] = (int) ((long) prefix.get(i * n + j) * suffix % MOD);
+                // 样例 1 中，观察本行执行后 suffix 的变化（节选）  4 → 12 → 24 → 24。
                 suffix = (int) ((long) suffix * grid[i][j] % MOD);
               }
 

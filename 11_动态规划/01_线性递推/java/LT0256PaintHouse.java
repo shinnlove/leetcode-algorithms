@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 256 · 粉刷房子 / Paint House · Medium
+ * 配套笔记  ../LT_0256_动态规划_粉刷房子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[17,2,17],[16,16,5],[14,3,19]]] → 10
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1694
  * https://leetcode.cn/problems/paint-house/
  * 动态规划、递归、动态规划 (自顶向下)
@@ -43,6 +46,7 @@ public class LT0256PaintHouse {
             public int minCost(int[][] costs) {
                 int r = 0, g = 0, b = 0;
                 for (int[] cost : costs) {
+                    // 样例 1 中，观察本行执行后 _r 的变化（节选）  0 → 17 → 18。
                     int _r = r, _g = g, _b = b;
                     r = Math.min(_g, _b) + cost[0];
                     g = Math.min(_r, _b) + cost[1];
@@ -75,11 +79,13 @@ public class LT0256PaintHouse {
                     return 0;
                 }
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 for (int c = 0; c < 3; c++) {
                     if (c == prevColor) {
                         continue;
                     }
+                    // 2. res 是滚动维护的历史最小值。新候选 costs[i][c] + dfs(i + 1, c) 不能改进时保留原值。
                     res = Math.min(res, costs[i][c] + dfs(i + 1, c));
                 }
                 return res;
@@ -115,16 +121,18 @@ public class LT0256PaintHouse {
                     return 0;
                 }
                 if (dp[i][prevColor + 1] != -1) {
+                    // 1. 需要交出的状态是 dp[i][prevColor + 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i][prevColor + 1];
                 }
 
+                // 2. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 for (int c = 0; c < 3; c++) {
                     if (c == prevColor) continue;
+                    // 3. res 是滚动维护的历史最小值。新候选 costs[i][c] + dfs(i + 1, c) 不能改进时保留原值。
                     res = Math.min(res, costs[i][c] + dfs(i + 1, c));
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 return dp[i][prevColor + 1] = res;
             }
         }

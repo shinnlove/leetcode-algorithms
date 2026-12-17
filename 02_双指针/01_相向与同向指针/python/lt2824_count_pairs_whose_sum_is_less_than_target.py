@@ -1,4 +1,7 @@
 # LeetCode 2824 · 统计和小于目标的下标对数目 / Count Pairs Whose Sum is Less than Target · Easy
+# 配套笔记  ../LT_2824_双指针_统计和小于目标的下标对数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[-1,1,2,3,1],2] → 3
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #588
 # https://leetcode.cn/problems/count-pairs-whose-sum-is-less-than-target/
 # 排序 + 二分查找、逐项迭代
@@ -23,23 +26,24 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2824.Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target/README.md
 class SolutionV1:
     def countPairs(self, nums: list[int], target: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans = 0
         for j, x in enumerate(nums):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             i = bisect_left(nums, target - x, hi=j)
+            # 2. 本轮对 ans 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return sum(nums[i] + nums[j] < target` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2824.%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target
 class SolutionV2:
   def countPairs(self, nums: list[int], target: int) -> int:
     return sum(nums[i] + nums[j] < target
                for i in range(len(nums))
+               # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                for j in range(i + 1, len(nums)))
 
 Solution = SolutionV1
@@ -47,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序, 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-pairs-whose-sum-is-less-than-target.cpp
 # Time:  O(nlogn)
@@ -61,7 +64,7 @@ class SolutionV3(object):
         :type target: int
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         result = 0
         left, right = 0, len(nums)-1

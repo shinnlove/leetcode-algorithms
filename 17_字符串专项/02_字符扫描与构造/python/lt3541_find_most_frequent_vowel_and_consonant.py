@@ -1,4 +1,7 @@
 # LeetCode 3541 · 找到频率最高的元音和辅音 / Find Most Frequent Vowel and Consonant · Easy
+# 配套笔记  ../LT_3541_字符串专项_找到频率最高的元音和辅音.md
+# 手算样例 1（参数列表 → 参考结果）  ["successes"] → 6
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1062
 # https://leetcode.cn/problems/find-most-frequent-vowel-and-consonant/
 # 计数、位运算
@@ -23,12 +26,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3541.Find%20Most%20Frequent%20Vowel%20and%20Consonant/README.md
 class SolutionV1:
     def maxFreqSum(self, s: str) -> int:
+        # 1. 样例 1 中的一步  s="successes" → cnt={"s":4,"u":1,"c":2,"e":2}。
         cnt = Counter(s)
         a = b = 0
         for c, v in cnt.items():
             if c in "aeiou":
+                # 2. a 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                 a = max(a, v)
             else:
+                # 3. b 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                 b = max(b, v)
         return a + b
 
@@ -44,6 +50,7 @@ class SolutionV2:
         for ch in s:
             ch = ord(ch) - ord('a')
             bit = VOWEL_MASK >> ch & 1
+            # cnt 以 ch 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ch] += 1
             max_cnt[bit] = max(max_cnt[bit], cnt[ch])
         return sum(max_cnt)

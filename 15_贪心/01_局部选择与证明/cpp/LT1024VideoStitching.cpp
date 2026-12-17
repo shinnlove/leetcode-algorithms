@@ -1,4 +1,7 @@
 // LeetCode 1024 · 视频拼接 / Video Stitching · Medium
+// 配套笔记  ../LT_1024_贪心_视频拼接.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,2],[4,6],[8,10],[1,9],[1,5],[5,9]],10] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1230
 // https://leetcode.cn/problems/video-stitching/
 // 贪心、排序
@@ -25,6 +28,7 @@ public:
         int mx = 0, ans = 0;
         int pre = 0;
         for (int i = 0; i < time; ++i) {
+            // mx 是滚动维护的历史最大值。新候选 last[i] 不能改进时保留原值。
             mx = max(mx, last[i]);
             if (mx <= i) {
                 return -1;
@@ -40,7 +44,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlog n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1024.%20Video%20Stitching
 namespace method2 {
@@ -51,12 +54,13 @@ class Solution {
     int end = 0;
     int farthest = 0;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 直接重排 clips 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(clips);
 
     int i = 0;
     while (farthest < time) {
       while (i < clips.size() && clips[i][0] <= end)
+        // 2. farthest 是滚动维护的历史最大值。新候选 clips[i++][1] 不能改进时保留原值。
         farthest = max(farthest, clips[i++][1]);
       if (end == farthest)
         return -1;

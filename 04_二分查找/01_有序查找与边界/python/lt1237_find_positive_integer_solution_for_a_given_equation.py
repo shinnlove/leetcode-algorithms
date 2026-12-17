@@ -1,4 +1,7 @@
 # LeetCode 1237 · 找出给定方程的正整数解 / Find Positive Integer Solution for a Given Equation · Medium
+# 配套笔记  ../LT_1237_二分查找_找出给定方程的正整数解.md
+# 手算样例 1（参数列表 → 参考结果）  [1,5] → [[1,4],[2,3],[3,2],[4,1]]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1790
 # https://leetcode.cn/problems/find-positive-integer-solution-for-a-given-equation/
 # 枚举 + 二分查找、双指针、逐项迭代
@@ -42,6 +45,7 @@ class SolutionV1:
                 range(1, z + 1), z, key=lambda y: customfunction.f(x, y)
             )
             if customfunction.f(x, y) == z:
+                # 样例 1 中的一步  x=1, y=4, ans=[] → ans=[[1,4]]。
                 ans.append([x, y])
         return ans
 
@@ -67,6 +71,7 @@ class SolutionV2:
         x, y = 1, 1000
         while x <= 1000 and y:
             t = customfunction.f(x, y)
+            # 边界自测  令 t 恰好等于 z，不会进入这一分支。若改变比较符号，最小反例是什么？
             if t < z:
                 x += 1
             elif t > z:
@@ -77,7 +82,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 坐标上限 M=1000。逐行二分最多 O(M log M) 次函数调用；阶梯走法 O(M) 次。除结果外辅助 O(1)。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1237.%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation
 class SolutionV3:
@@ -88,6 +92,7 @@ class SolutionV3:
 
     while x <= 1000 and y >= 1:
       f = customfunction.f(x, y)
+      # 边界自测  令 f 恰好等于 z，不会进入这一分支。若改变比较符号，最小反例是什么？
       if f < z:
         x += 1
       elif f > z:

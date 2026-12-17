@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 813 · 最大平均值和的分组 / Largest Sum of Averages · Medium
+ * 配套笔记  ../LT_0813_动态规划_最大平均值和的分组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,1,2,3,9],3] → 20.0
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1179
  * https://leetcode.cn/problems/largest-sum-of-averages/
  * 前缀和 + 记忆化搜索、动态规划
@@ -57,9 +60,11 @@ public class LT0813LargestSumOfAverages {
                     return (s[n] - s[i]) * 1.0 / (n - i);
                 }
                 if (f[i][k] != null) {
+                    // 1. 需要交出的状态是 f[i][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][k];
                 }
                 double ans = 0;
+                // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < n; ++j) {
                     ans = Math.max(ans, (s[j] - s[i]) * 1.0 / (j - i) + dfs(j, k - 1));
                 }
@@ -87,10 +92,12 @@ public class LT0813LargestSumOfAverages {
                     f[i][1] = s[i] * 1.0 / i;
                     for (int j = 2; j <= Math.min(i, k); ++j) {
                         for (int h = 0; h < i; ++h) {
+                            // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[h][j - 1] + (s[i] - s[h]) * 1.0 / (i - h));
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][k];
             }
         }
@@ -99,7 +106,6 @@ public class LT0813LargestSumOfAverages {
 
     /**
      * 解法 3 · 记忆化
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0813_largest_sum_of_averages/Solution.java
      */
@@ -111,15 +117,19 @@ public class LT0813LargestSumOfAverages {
 
             private double helper(int[] nums, int k, int idx, Double[][] memo) {
                 if (memo[k][idx] != null) {
+                    // 1. 需要交出的状态是 memo[k][idx]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[k][idx];
                 }
                 double maxAvg = 0;
                 double sum = 0;
                 for (int i = idx; i <= nums.length - k; i++) {
+                    // 2. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += nums[i];
                     if (k - 1 > 0) {
+                        // 3. 样例 1 中，观察本行执行后 maxAvg 的变化（节选）  5.666666666666667 → 7.5 → 11.0 → 20.0。
                         maxAvg = Math.max(maxAvg, (sum / (i - idx + 1)) + helper(nums, k - 1, i + 1, memo));
                     } else if (i == nums.length - 1) {
+                        // 4. maxAvg 是滚动维护的历史最大值。新候选 sum / (i - idx + 1) 不能改进时保留原值。
                         maxAvg = Math.max(maxAvg, sum / (i - idx + 1));
                     }
                 }

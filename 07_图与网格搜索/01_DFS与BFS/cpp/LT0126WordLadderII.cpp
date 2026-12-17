@@ -1,4 +1,8 @@
 // LeetCode 126 · 单词接龙 II / Word Ladder II · Hard
+// 配套笔记  ../LT_0126_图与网格搜索_单词接龙_II.md
+// 还要输出全部最短路径，保留同层的多个前驱。
+// 手算样例 2（参数列表 → 参考结果）  ["hit","cog",["hot","dot","dog","lot","log"]] → []
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #494
 // https://leetcode.cn/problems/word-ladder-ii/
 // 题解实现、哈希计数、哈希集合、回溯
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 最短层次与前驱路径还原
+// 以 dfs(path, precursor) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 不但要最短变换序列，还要列出全部最短路径。单词最长 $5$，词表不超过 $500$，最短路层数有限，但路径条数可能很多。 单向 BFS 按层扩展，同时记下每个词的前驱集合：只有与当前层距离相等的边才收入，以保证路径最短。到达终点后，从终点沿前驱回溯即可还原所有最短序列。
 // N 个长度 L 的单词，字母表 A，P 条最短路径。生成并哈希相邻串最多 O(ANL²)，另加输出路径总长度；前驱图 O(ANL)，另计输出。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0126.Word%20Ladder%20II/README.md
@@ -28,8 +33,8 @@ public:
         int step = 0;
         while (!q.empty() && !found) {
             ++step;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int i = q.size(); i > 0; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 string p = q.front();
                 q.pop();
                 string t = p;
@@ -76,7 +81,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、哈希集合、回溯
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(b^(d/2)), b is the branch factor of bfs, d is the result depth，空间 O(w * l), w is the number of words, l is the max length of words
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/word-ladder-ii.cpp
 namespace method2 {
@@ -162,7 +166,6 @@ private:
 }
 
 // 解法 3 · 广度优先搜索 + 深度优先搜索 (TLE)
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(／wordList／ · 26^{／wordlist[i]／})，空间 O(\Sigma ／wordlist[i]／ + \Sigma ／path[i]／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/126.%20Word%20Ladder%20II
 namespace method3 {

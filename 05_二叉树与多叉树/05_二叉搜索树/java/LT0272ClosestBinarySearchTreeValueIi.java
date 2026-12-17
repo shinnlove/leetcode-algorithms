@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 272 · 最接近的二叉搜索树值 II / Closest Binary Search Tree Value II · Hard
+ * 配套笔记  ../LT_0272_二叉树与多叉树_最接近的二叉搜索树值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1],0.0,1] → [1]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1383
  * https://leetcode.cn/problems/closest-binary-search-tree-value-ii/
  * 题解实现、排序 With Custom Comparator、Traverse With 堆
@@ -57,9 +60,11 @@ public class LT0272ClosestBinarySearchTreeValueIi {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 if (ans.size() < k) {
                     ans.add(root.val);
@@ -70,6 +75,7 @@ public class LT0272ClosestBinarySearchTreeValueIi {
                     ans.remove(0);
                     ans.add(root.val);
                 }
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right);
             }
         }
@@ -87,7 +93,6 @@ public class LT0272ClosestBinarySearchTreeValueIi {
                 List<Integer> arr = new ArrayList<>();
                 dfs(root, arr);
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(arr, (o1, o2) -> Math.abs(o1 - target) <= Math.abs(o2 - target) ? -1 : 1);
 
                 return arr.subList(0, k);
@@ -95,11 +100,13 @@ public class LT0272ClosestBinarySearchTreeValueIi {
             }
 
             public void dfs(TreeNode node, List<Integer> arr) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
 
                 arr.add(node.val);
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, arr);
                 dfs(node.right, arr);
             }
@@ -122,6 +129,7 @@ public class LT0272ClosestBinarySearchTreeValueIi {
             }
 
             public void dfs(TreeNode node, Queue<Integer> heap, int k) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
@@ -131,6 +139,7 @@ public class LT0272ClosestBinarySearchTreeValueIi {
                     heap.remove();
                 }
 
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, heap, k);
                 dfs(node.right, heap, k);
             }

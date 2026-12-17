@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 415 · 字符串相加 / Add Strings · Easy
+ * 配套笔记  ../LT_0415_字符串专项_字符串相加.md
+ * 十进制字符串相加，避免转成大整数。
+ * 手算样例 1（参数列表 → 参考结果）  ["11","123"] → "134"
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #217
  * https://leetcode.cn/problems/add-strings/
  * 双指针、逐项迭代
@@ -37,6 +41,7 @@ public class LT0415AddStrings {
     public static class Method1 {
         public static class Solution {
             public String addStrings(String num1, String num2) {
+                // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = num1.length() - 1, j = num2.length() - 1;
                 StringBuilder ans = new StringBuilder();
                 for (int c = 0; i >= 0 || j >= 0 || c > 0; --i, --j) {
@@ -77,7 +82,6 @@ public class LT0415AddStrings {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return sb.reverse().toString()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/415.%20Add%20Strings
      */
@@ -87,6 +91,7 @@ public class LT0415AddStrings {
             StringBuilder sb = new StringBuilder();
             int carry = 0;
             int i = num1.length() - 1;
+            // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = num2.length() - 1;
 
             while (i >= 0 || j >= 0 || carry > 0) {

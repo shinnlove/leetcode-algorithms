@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2974 · 最小数字游戏 / Minimum Number Game · Easy
+ * 配套笔记  ../LT_2974_堆与TopK_最小数字游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,2,3]] → [3,2,5,4]
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #1112
  * https://leetcode.cn/problems/minimum-number-game/
  * 模拟 + 优先队列（小根堆）、排序 + 交换
@@ -38,14 +41,13 @@ public class LT2974MinimumNumberGame {
             public int[] numberGame(int[] nums) {
                 PriorityQueue<Integer> pq = new PriorityQueue<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 pq 的变化（节选）  [5] → [4,5] → [2,5,4] → [2,3,4,5]。
                     pq.offer(x);
                 }
                 int[] ans = new int[nums.length];
                 int i = 0;
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int a = pq.poll();
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     ans[i++] = pq.poll();
                     ans[i++] = a;
                 }
@@ -63,7 +65,7 @@ public class LT2974MinimumNumberGame {
     public static class Method2 {
         public static class Solution {
             public int[] numberGame(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length; i += 2) {
                     int t = nums[i];

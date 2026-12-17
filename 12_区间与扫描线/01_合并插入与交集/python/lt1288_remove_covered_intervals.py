@@ -1,4 +1,7 @@
 # LeetCode 1288 · 删除被覆盖区间 / Remove Covered Intervals · Medium
+# 配套笔记  ../LT_1288_区间与扫描线_删除被覆盖区间.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4],[3,6],[2,8]]] → 2
+# 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
 # 12_区间与扫描线 / 01_合并插入与交集 · 全局 #522
 # https://leetcode.cn/problems/remove-covered-intervals/
 # 排序、枚举所有候选
@@ -23,12 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1288.Remove%20Covered%20Intervals/README.md
 class SolutionV1:
     def removeCoveredIntervals(self, intervals: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  intervals=[[1,4],[3,6],[2,8]] → intervals=[[1,4],[2,8],[3,6]]。
         intervals.sort(key=lambda x: (x[0], -x[1]))
         ans = 0
         pre = -inf
         for _, cur in intervals:
             if cur > pre:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 pre = cur
         return ans

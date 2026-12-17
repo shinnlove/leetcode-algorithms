@@ -1,4 +1,7 @@
 # LeetCode 1935 · 可以输入的最大单词数 / Maximum Number of Words You Can Type · Easy
+# 配套笔记  ../LT_1935_数组与哈希_可以输入的最大单词数.md
+# 手算样例 1（参数列表 → 参考结果）  ["hello world","ad"] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1522
 # https://leetcode.cn/problems/maximum-number-of-words-you-can-type/
 # 数组或哈希表、优化前
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1935.Maximum%20Number%20of%20Words%20You%20Can%20Type/README.md
 class SolutionV1:
     def canBeTypedWords(self, text: str, brokenLetters: str) -> int:
+        # 样例 1 中的一步  brokenLetters="ad" → s={"a","d"}。
         s = set(brokenLetters)
         return sum(all(c not in s for c in w) for w in text.split())
 
@@ -35,6 +39,7 @@ class SolutionV2:
         ans = 0
         for word in text.split():
             if all(c not in brokenLetters for c in word):
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1593 · 拆分字符串使唯一子字符串的数目最大 / Split a String Into the Max Number of Unique Substrings · Medium
+ * 配套笔记  ../LT_1593_回溯_拆分字符串使唯一子字符串的数目最大.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ababccc"] → 5
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #1214
  * https://leetcode.cn/problems/split-a-string-into-the-max-number-of-unique-substrings/
  * 回溯 + 剪枝
@@ -48,13 +51,16 @@ public class LT1593SplitAStringIntoTheMaxNumberOfUniqueSubstrings {
                     return;
                 }
                 if (i >= s.length()) {
+                    // 1. ans 是滚动维护的历史最大值。新候选 st.size() 不能改进时保留原值。
                     ans = Math.max(ans, st.size());
                     return;
                 }
+                // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j <= s.length(); ++j) {
                     String t = s.substring(i, j);
                     if (st.add(t)) {
                         dfs(j);
+                        // 3. 样例 1 中，观察本行执行后 st 的变化（节选）  ["a","ab","b","c"] → ["a","ab","b"] → ["a","ab","b"] → ["a","ab","b"]。
                         st.remove(t);
                     }
                 }
@@ -65,7 +71,6 @@ public class LT1593SplitAStringIntoTheMaxNumberOfUniqueSubstrings {
 
     /**
      * 解法 2 · 二分查找、双指针、哈希集合
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计，时间 O(L+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1593_split_a_string_into_the_max_number_of_unique_substrings/Solution.java
      */
@@ -75,6 +80,7 @@ public class LT1593SplitAStringIntoTheMaxNumberOfUniqueSubstrings {
                 int lo = 1;
                 int hi = s.length();
                 // binary search
+                // 1. 当 lo 和 hi 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (lo < hi) {
                     int mid = (lo + hi + 1) >> 1;
                     if (ok(0, mid, 0, s, new HashSet<>())) {
@@ -95,6 +101,7 @@ public class LT1593SplitAStringIntoTheMaxNumberOfUniqueSubstrings {
                     if (s.length() - j < end - depth) {
                         break;
                     }
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  "a" → "b" → "a" → "ab"。
                     String cur = s.substring(curLen, j + 1);
                     if (seen.add(cur)) {
                         if (ok(depth + 1, end, j + 1, s, seen)) {

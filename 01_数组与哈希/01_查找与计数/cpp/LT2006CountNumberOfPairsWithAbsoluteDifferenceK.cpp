@@ -1,4 +1,7 @@
 // LeetCode 2006 · 差的绝对值为 K 的数对数目 / Count Number of Pairs With Absolute Difference K · Easy
+// 配套笔记  ../LT_2006_数组与哈希_差的绝对值为_K_的数对数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],1] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1340
 // https://leetcode.cn/problems/count-number-of-pairs-with-absolute-difference-k/
 // 暴力枚举、哈希表或数组
@@ -17,6 +20,7 @@ public:
         int n = nums.size();
         int ans = 0;
         for (int i = 0; i < n; ++i) {
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 ans += abs(nums[i] - nums[j]) == k;
             }
@@ -38,11 +42,14 @@ public:
         int cnt[110]{};
         for (int num : nums) {
             if (num >= k) {
+                // 1. 本轮对 ans 的贡献是 cnt[num - k]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[num - k];
             }
             if (num + k <= 100) {
+                // 2. 本轮对 ans 的贡献是 cnt[num + k]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[num + k];
             }
+            // 3. cnt 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[num];
         }
         return ans;

@@ -1,4 +1,7 @@
 # LeetCode 1202 · 交换字符串中的元素 / Smallest String With Swaps · Medium
+# 配套笔记  ../LT_1202_图与网格搜索_交换字符串中的元素.md
+# 手算样例 1（参数列表 → 参考结果）  ["dcab",[[0,3],[1,2]]] → "bacd"
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1328
 # https://leetcode.cn/problems/smallest-string-with-swaps/
 # 并查集、DFS、排序
@@ -25,10 +28,12 @@ class SolutionV1:
     def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         n = len(s)
+        # 2. 样例 1 中的一步  n=4 → p=[0,1,2,3]。
         p = list(range(n))
         for a, b in pairs:
             p[find(a)] = find(b)
@@ -36,7 +41,6 @@ class SolutionV1:
         for i, c in enumerate(s):
             d[find(i)].append(c)
         for i in d.keys():
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             d[i].sort(reverse=True)
         return "".join(d[find(i)].pop() for i in range(n))
 
@@ -54,6 +58,7 @@ class SolutionV2:
         vis = [False] * n
 
         def dfs(x: int) -> None:
+            # 1. 记录已访问的位置 x。若其他路径也能到达这里，需要判断标记的有效期。
             vis[x] = True
             idx.append(x)  # 收集这个连通块的下标
             for y in g[x]:
@@ -67,7 +72,7 @@ class SolutionV2:
 
             idx = []
             dfs(start)
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 2. 直接重排 idx 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             idx.sort()  # 下标从小到大排序
 
             t = sorted(s[i] for i in idx)  # 字母从小到大排序
@@ -83,7 +88,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索、排序、哈希计数
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-string-with-swaps.cpp
 import collections
@@ -113,7 +117,7 @@ class SolutionV3(object):
                 continue
             component = []
             dfs(i, adj, lookup, component)
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 component 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             component.sort()
             chars = sorted(result[k] for k in component)
             for comp, char in zip(component, chars):

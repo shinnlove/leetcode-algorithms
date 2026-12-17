@@ -1,4 +1,7 @@
 # LeetCode 952 · 按公因数计算最大组件大小 / Largest Component Size by Common Factor · Hard
+# 配套笔记  ../LT_0952_图与网格搜索_按公因数计算最大组件大小.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,6,15,35]] → 4
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1885
 # https://leetcode.cn/problems/largest-component-size-by-common-factor/
 # 数学 + 并查集
@@ -42,9 +45,9 @@ class SolutionV1:
             i = 2
             while i <= v // i:
                 if v % i == 0:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(v, i)
                     uf.union(v, v // i)
+                # 样例 1 中的一步  i=2 → i=3。
                 i += 1
         return max(Counter(uf.find(v) for v in nums).values())
 
@@ -53,7 +56,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 并查集、哈希计数
-# 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # n 个数、最大值 M。试除分解的保守上界 O(n√M)，随后并查集合并；索引与并查集按具体实现 O(M+n) 空间上界。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/largest-component-size-by-common-factor.cpp
 # Time:  O(f * n), f is the max number of unique prime factors

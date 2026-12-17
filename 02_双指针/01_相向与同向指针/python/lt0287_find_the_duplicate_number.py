@@ -1,4 +1,8 @@
 # LeetCode 287 · 寻找重复数 / Find the Duplicate Number · Medium
+# 配套笔记  ../LT_0287_双指针_寻找重复数.md
+# 数组值映射成下一下标，迁移环入口算法。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,2]] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #109
 # https://leetcode.cn/problems/find-the-duplicate-number/
 # 二分查找、排序、哈希集合
@@ -35,7 +39,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-duplicate-integer.md
 class SolutionV2:
     def findDuplicate(self, nums: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         for i in range(len(nums) - 1):
             if nums[i] == nums[i + 1]:

@@ -1,4 +1,8 @@
 # LeetCode 2965 · 找出缺失和重复的数字 / Find Missing and Repeated Values · Easy
+# 配套笔记  ../LT_2965_数组与哈希_找出缺失和重复的数字.md
+# 矩阵展平后仍是重复与缺失计数。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,2]]] → [2,4]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #379
 # https://leetcode.cn/problems/find-missing-and-repeated-values/
 # 计数、哈希表、哈希集合
@@ -24,9 +28,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMissingAndRepeatedValues(self, grid: list[list[int]]) -> list[int]:
         n = len(grid)
+        # 1. 样例 1 中的一步  n=2 → cnt=[0,0,0,0,0]。
         cnt = [0] * (n * n + 1)
         for row in grid:
             for v in row:
+                # 2. cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[v] += 1
         ans = [0] * 2
         for i in range(1, n * n + 1):
@@ -47,6 +53,7 @@ class SolutionV2:
 
         for i in range(N):
             for j in range(N):
+                # count 以 grid[i][j] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count[grid[i][j]] += 1
 
         double = missing = 0

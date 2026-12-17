@@ -1,4 +1,7 @@
 # LeetCode 2258 · 逃离火灾 / Escape the Spreading Fire · Hard
+# 配套笔记  ../LT_2258_二分查找_逃离火灾.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,2,0,0,0,0,0],[0,0,0,2,2,1,0],[0,2,0,0,1,2,0],[0,0,2,2,2,0,2],[0,0,0,0,0,0,0]]] → 3
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1457
 # https://leetcode.cn/problems/escape-the-spreading-fire/
 # 二分查找 + BFS、BFS、二分查找、二分答案
@@ -27,7 +30,6 @@ class SolutionV1:
         def spread(q: Deque[int]) -> Deque[int]:
             nq = deque()
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in pairwise(dirs):
                     x, y = i + a, j + b
@@ -39,6 +41,7 @@ class SolutionV1:
         def check(t: int) -> bool:
             for i in range(m):
                 for j in range(n):
+                    # 1. 样例 1 中的一步  j=0 → fire[0][0]=False。
                     fire[i][j] = False
             q1 = deque()
             for i, row in enumerate(grid):
@@ -80,6 +83,7 @@ class SolutionV1:
         dirs = (-1, 0, 1, 0, -1)
         fire = [[False] * n for _ in range(m)]
         while l < r:
+            # 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r + 1) >> 1
             if check(mid):
                 l = mid
@@ -88,7 +92,6 @@ class SolutionV1:
         return int(1e9) if l == m * n else l
 
 # 解法 2 · BFS、二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2258.%20Escape%20the%20Spreading%20Fire
 class SolutionV2:
@@ -106,6 +109,7 @@ class SolutionV2:
       m = (l + r) // 2
       if self._canStayFor(grid, fireGrid, m, DIRS):
         ans = m
+        # 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1
       else:
         r = m - 1
@@ -130,7 +134,6 @@ class SolutionV2:
     while q:
       minuteFromFire += 1
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         i, j = q.popleft()
         for dx, dy in DIRS:
           x = i + dx
@@ -226,10 +229,12 @@ class SolutionV3:
         left = -1
         right = m * n + 1
         while left + 1 < right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right) // 2
             if check(mid):
                 left = mid
             else:
+                # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid
         return left if left < m * n else 10 ** 9
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1727 · 重新排列后的最大子矩阵 / Largest Submatrix With Rearrangements · Medium
+ * 配套笔记  ../LT_1727_贪心_重新排列后的最大子矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[1,1,1],[1,0,1]]] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #887
  * https://leetcode.cn/problems/largest-submatrix-with-rearrangements/
  * 预处理 + 排序、贪心、枚举所有候选
@@ -52,11 +55,11 @@ public class LT1727LargestSubmatrixWithRearrangements {
                 }
                 int ans = 0;
                 for (int[] row : matrix) {
-                    // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 1. 直接重排 row 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(row);
                     for (int j = n - 1, k = 1; j >= 0 && row[j] > 0; --j, ++k) {
                         int s = row[j] * k;
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s);
                     }
                 }
@@ -90,11 +93,13 @@ public class LT1727LargestSubmatrixWithRearrangements {
 
                     for (int c = 0; c < COLS; c++) {
                         if (matrix[r][c] == 1) {
+                            // 1. 样例 1 中，观察本行执行后 heights 的变化（节选）  [2] → [2,0] → [2,0,1]。
                             heights.add(c);
                         }
                     }
 
                     for (int i = 0; i < heights.size(); i++) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, (i + 1) * matrix[r][heights.get(i)]);
                     }
 
@@ -120,6 +125,7 @@ public class LT1727LargestSubmatrixWithRearrangements {
                 for (int startRow = 0; startRow < ROWS; startRow++) {
                     Queue<Integer> ones = new LinkedList<>();
                     for (int c = 0; c < COLS; c++) {
+                        // 1. 样例 1 中，观察本行执行后 ones 的变化（节选）  [0] → [0,1] → [0,1,2] → [0]。
                         ones.add(c);
                     }
 
@@ -127,13 +133,13 @@ public class LT1727LargestSubmatrixWithRearrangements {
                         if (ones.isEmpty()) break;
 
                         for (int i = ones.size(); i > 0; i--) {
-                            // 从队首取出待扩展状态；新发现的状态从队尾加入。
                             int c = ones.poll();
                             if (matrix[r][c] == 1) {
                                 ones.add(c);
                             }
                         }
 
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, ones.size() * (r - startRow + 1));
                     }
                 }

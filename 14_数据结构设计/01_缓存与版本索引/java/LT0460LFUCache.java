@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 460 · LFU 缓存 / LFU Cache · Hard
+ * 配套笔记  ../LT_0460_数据结构设计_LFU_缓存.md
+ * 再按访问次数分桶，每个频率内维护 LRU。
+ * 自测  连续访问同一个键，再覆盖旧值，核对条目数量、访问顺序或历史版本是否仍符合接口约定。
  * 14_数据结构设计 / 01_缓存与版本索引 · 全局 #265
  * https://leetcode.cn/problems/lfu-cache/
  * 双哈希表 + 双向链表、Doubly 链表、枚举所有候选
@@ -88,6 +91,7 @@ public class LT0460LFUCache {
             }
 
             private void addNode(Node node) {
+                // 样例 1 中，观察本行执行后 freq 的变化（节选）  1 → 1 → 2 → 1。
                 int freq = node.freq;
                 DoublyLinkedList list = freqMap.getOrDefault(freq, new DoublyLinkedList());
                 list.addFirst(node);
@@ -186,6 +190,7 @@ public class LT0460LFUCache {
                 node.prev = prev;
                 node.next = this.right;
                 this.right.prev = node;
+                // 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 2 → 1 → 1。
                 size++;
             }
 
@@ -306,6 +311,7 @@ public class LT0460LFUCache {
             public void put(int key, int value) {
                 if (capacity <= 0) return;
 
+                // 1. 样例 1 中，观察本行执行后 timestamp 的变化（节选）  1 → 2 → 4 → 6。
                 timestamp++;
                 if (cache.containsKey(key)) {
                     Node node = cache.get(key);
@@ -315,6 +321,7 @@ public class LT0460LFUCache {
                     return;
                 }
 
+                // 2. 边界自测  令 cache.size() 恰好等于 capacity，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (cache.size() >= capacity) {
                     int minFreq = Integer.MAX_VALUE, minTimestamp = Integer.MAX_VALUE, lfuKey = -1;
 

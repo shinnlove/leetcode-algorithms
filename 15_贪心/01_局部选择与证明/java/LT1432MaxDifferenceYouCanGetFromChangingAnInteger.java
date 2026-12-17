@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1432 · 改变一个整数能得到的最大差值 / Max Difference You Can Get From Changing an Integer · Medium
+ * 配套笔记  ../LT_1432_贪心_改变一个整数能得到的最大差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [555] → 888
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1054
  * https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/
  * 贪心
@@ -61,7 +64,6 @@ public class LT1432MaxDifferenceYouCanGetFromChangingAnInteger {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return 0` 给出了这一版最终取值的位置。
      * 时间 O(lognum)，空间 O(lognum)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1432.%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer
      */
@@ -88,7 +90,6 @@ public class LT1432MaxDifferenceYouCanGetFromChangingAnInteger {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用乘除取位、双端队列、显式栈。 完整实现位于本题的 Java 文件。返回处 `return max - min` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1432_max_difference_you_can_get_from_changing_an_integer/Solution.java
      */
@@ -107,6 +108,7 @@ public class LT1432MaxDifferenceYouCanGetFromChangingAnInteger {
                     if (!stack.isEmpty() && num % 10 != stack.peek()) {
                         areDigitsUnique = false;
                     }
+                    // 样例 1 中，观察本行执行后 stack 的变化（节选）  [5] → [5,5] → [5,5,5]。
                     stack.push(num % 10);
                     num /= 10;
                     if (stack.peek() != 9) {

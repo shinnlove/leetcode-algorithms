@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 902 · 最大为 N 的数字组合 / Numbers At Most N Given Digit Set · Hard
+ * 配套笔记  ../LT_0902_动态规划_最大为_N_的数字组合.md
+ * 手算样例 1（参数列表 → 参考结果）  [["1","3","5","7"],100] → 20
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #848
  * https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/
  * 数位 DP、逐项迭代
@@ -45,6 +48,7 @@ public class LT0902NumbersAtMostNGivenDigitSet {
                 s = String.valueOf(n).toCharArray();
                 f = new Integer[s.length];
                 for (String x : digits) {
+                    // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,3] → [1,3,5] → [1,3,5,7]。
                     nums.add(Integer.parseInt(x));
                 }
                 return dfs(0, true, true);
@@ -55,6 +59,7 @@ public class LT0902NumbersAtMostNGivenDigitSet {
                     return lead ? 0 : 1;
                 }
                 if (!lead && !limit && f[i] != null) {
+                    // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
                 int up = limit ? s[i] - '0' : 9;
@@ -76,7 +81,6 @@ public class LT0902NumbersAtMostNGivenDigitSet {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans + 1` 给出了这一版最终取值的位置。
      * 时间 O(log n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/902.%20Numbers%20At%20Most%20N%20Given%20Digit%20Set
      */

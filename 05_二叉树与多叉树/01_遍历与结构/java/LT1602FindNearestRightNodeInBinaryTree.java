@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1602 · 找到二叉树中最近的右侧节点 / Find Nearest Right Node in Binary Tree · Medium
+ * 配套笔记  ../LT_1602_二叉树与多叉树_找到二叉树中最近的右侧节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,4,5,6],4] → 5
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1793
  * https://leetcode.cn/problems/find-nearest-right-node-in-binary-tree/
  * BFS、DFS
@@ -46,12 +49,14 @@ public class LT1602FindNearestRightNodeInBinaryTree {
                 Deque<TreeNode> q = new ArrayDeque<>();
                 q.offer(root);
                 while (!q.isEmpty()) {
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int i = q.size(); i > 0; --i) {
                         root = q.pollFirst();
                         if (root == u) {
                             return i > 1 ? q.peekFirst() : null;
                         }
                         if (root.left != null) {
+                            // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(2)] → [树节点(4),树节点(5)]。
                             q.offer(root.left);
                         }
                         if (root.right != null) {
@@ -98,6 +103,7 @@ public class LT1602FindNearestRightNodeInBinaryTree {
             }
 
             private void dfs(TreeNode root, int i) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null || ans != null) {
                     return;
                 }
@@ -109,6 +115,7 @@ public class LT1602FindNearestRightNodeInBinaryTree {
                     d = i;
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, i + 1);
                 dfs(root.right, i + 1);
             }

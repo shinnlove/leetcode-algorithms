@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2967 · 使数组成为等数数组的最小代价 / Minimum Cost to Make Array Equalindromic · Medium
+ * 配套笔记  ../LT_2967_二分查找_使数组成为等数数组的最小代价.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 6
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1803
  * https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/
  * 预处理 + 排序 + 二分查找
@@ -38,24 +41,27 @@ public class LT2967MinimumCostToMakeArrayEqualindromic {
             static {
                 ps = new long[2 * (int) 1e5];
                 for (int i = 1; i <= 1e5; i++) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  "1" → "2" → "3" → "4"。
                     String s = Integer.toString(i);
                     String t1 = new StringBuilder(s).reverse().toString();
                     String t2 = new StringBuilder(s.substring(0, s.length() - 1)).reverse().toString();
                     ps[2 * i - 2] = Long.parseLong(s + t1);
                     ps[2 * i - 1] = Long.parseLong(s + t2);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先使 ps 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(ps);
             }
 
             public long minimumCost(int[] nums) {
                 this.nums = nums;
+                // 3. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int i = Arrays.binarySearch(ps, nums[nums.length / 2]);
                 i = i < 0 ? -i - 1 : i;
                 long ans = 1L << 60;
                 for (int j = i - 1; j <= i + 1; j++) {
                     if (0 <= j && j < ps.length) {
+                        // 4. ans 是滚动维护的历史最小值。新候选 f(ps[j]) 不能改进时保留原值。
                         ans = Math.min(ans, f(ps[j]));
                     }
                 }
@@ -75,14 +81,13 @@ public class LT2967MinimumCostToMakeArrayEqualindromic {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2967.%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic
      */
     public static class Method2 {
         public static class Solution {
           public long minimumCost(int[] nums) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(nums);
             final int median = nums[nums.length / 2];
             final int nextPalindrome = getPalindrome(median, 1);
@@ -113,14 +118,13 @@ public class LT2967MinimumCostToMakeArrayEqualindromic {
 
     /**
      * 解法 3 · 乘除取位实现
-     * 代码使用乘除取位。与首解相比，省去二分定位、位集合、反转顺序。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2967_minimum_cost_to_make_array_equalindromic/Solution.java
      */
     public static class Method3 {
         public static class Solution {
             public long minimumCost(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int len = nums.length;
                 int m = len % 2 != 0 ? len / 2 : len / 2 - 1;
@@ -129,6 +133,7 @@ public class LT2967MinimumCostToMakeArrayEqualindromic {
                 long ans1 = 0;
                 long ans2 = 0;
                 for (int num : nums) {
+                    // 2. 样例 1 中，观察本行执行后 ans1 的变化（节选）  2 → 3 → 3 → 4。
                     ans1 += Math.abs(previousPalindrome - num);
                     ans2 += Math.abs(nextPalindrome - num);
                 }

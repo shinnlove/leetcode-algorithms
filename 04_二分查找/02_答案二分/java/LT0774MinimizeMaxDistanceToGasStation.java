@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 774 · 最小化去加油站的最大距离 / Minimize Max Distance to Gas Station · Hard
+ * 配套笔记  ../LT_0774_二分查找_最小化去加油站的最大距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10],9] → 0.5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1570
  * https://leetcode.cn/problems/minimize-max-distance-to-gas-station/
  * 二分查找（浮点数二分）
@@ -34,8 +37,10 @@ public class LT0774MinimizeMaxDistanceToGasStation {
             public double minmaxGasDist(int[] stations, int k) {
                 double left = 0, right = 1e8;
                 while (right - left > 1e-6) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     double mid = (left + right) / 2.0;
                     if (check(mid, stations, k)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;

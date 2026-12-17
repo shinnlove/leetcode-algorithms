@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2239 · 找到最接近 0 的数字 / Find Closest Number to Zero · Easy
+ * 配套笔记  ../LT_2239_数组与哈希_找到最接近_0_的数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-4,-2,1,4,8]] → 1
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #1041
  * https://leetcode.cn/problems/find-closest-number-to-zero/
  * 一次遍历、排序
@@ -41,6 +44,7 @@ public class LT2239FindClosestNumberToZero {
                 for (int x : nums) {
                     int y = Math.abs(x);
                     if (y < d || (y == d && x > ans)) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  -4 → -2 → 1。
                         ans = x;
                         d = y;
                     }
@@ -52,7 +56,6 @@ public class LT2239FindClosestNumberToZero {
 
     /**
      * 解法 2 · 排序
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2239.%20Find%20Closest%20Number%20to%20Zero
      */
@@ -60,10 +63,12 @@ public class LT2239FindClosestNumberToZero {
         public static class Solution {
           public int findClosestNumber(int[] nums) {
             int ans = 0;
+            // 1. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int mn = Integer.MAX_VALUE;
 
             for (final int num : nums)
               if (Math.abs(num) < mn) {
+                // 2. 样例 1 中，观察本行执行后 mn 的变化（节选）  4 → 2 → 1。
                 mn = Math.abs(num);
                 ans = num;
               } else if (Math.abs(num) == mn && num > ans) {

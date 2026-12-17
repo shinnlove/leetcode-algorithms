@@ -1,4 +1,7 @@
 // LeetCode 2654 · 使数组所有元素变成 1 的最少操作次数 / Minimum Number of Operations to Make All Array Elements Equal to 1 · Medium
+// 配套笔记  ../LT_2654_数学与数论_使数组所有元素变成_1_的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,6,3,4]] → 4
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1491
 // https://leetcode.cn/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/
 // 数学
@@ -30,6 +33,7 @@ public:
             for (int j = i; j < n; ++j) {
                 g = gcd(g, nums[j]);
                 if (g == 1) {
+                    // mi 是滚动维护的历史最小值。新候选 j - i + 1 不能改进时保留原值。
                     mi = min(mi, j - i + 1);
                 }
             }

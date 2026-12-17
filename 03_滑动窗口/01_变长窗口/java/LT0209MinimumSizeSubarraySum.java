@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 209 · 长度最小的子数组 / Minimum Size Subarray Sum · Medium
+ * 配套笔记  ../LT_0209_滑动窗口_长度最小的子数组.md
+ * 正整数保证窗口和随扩展单调，求最短达标窗口。
+ * 手算样例 1（参数列表 → 参考结果）  [7,[2,3,1,2,4,3]] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #60
  * https://leetcode.cn/problems/minimum-size-subarray-sum/
  * 前缀和 + 二分查找、双指针、滑动窗口
@@ -51,6 +55,7 @@ public class LT0209MinimumSizeSubarraySum {
                 for (int i = 0; i <= n; ++i) {
                     int j = search(s, s[i] + target);
                     if (j <= n) {
+                        // 1. ans 是滚动维护的历史最小值。新候选 j - i 不能改进时保留原值。
                         ans = Math.min(ans, j - i);
                     }
                 }
@@ -60,6 +65,7 @@ public class LT0209MinimumSizeSubarraySum {
             private int search(long[] nums, long x) {
                 int l = 0, r = nums.length;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 5 → 4 → 3。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -86,8 +92,10 @@ public class LT0209MinimumSizeSubarraySum {
                 long s = 0;
                 int ans = n + 1;
                 for (int r = 0; r < n; ++r) {
+                    // 1. 本轮对 s 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[r];
                     while (s >= target) {
+                        // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                         ans = Math.min(ans, r - l + 1);
                         s -= nums[l++];
                     }
@@ -107,13 +115,17 @@ public class LT0209MinimumSizeSubarraySum {
         public static class Solution {
             public int minSubArrayLen(int target, int[] nums) {
                 int l = 0, total = 0;
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
 
                 for (int r = 0; r < nums.length; r++) {
+                    // 2. 本轮对 total 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
                     total += nums[r];
                     while (total >= target) {
+                        // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                         res = Math.min(r - l + 1, res);
                         total -= nums[l];
+                        // 4. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                         l++;
                     }
                 }

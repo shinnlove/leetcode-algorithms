@@ -1,4 +1,7 @@
 // LeetCode 1387 · 将整数按权重排序 / Sort Integers by The Power Value · Medium
+// 配套笔记  ../LT_1387_动态规划_将整数按权重排序.md
+// 手算样例 1（参数列表 → 参考结果）  [12,15,2] → 13
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1947
 // https://leetcode.cn/problems/sort-integers-by-the-power-value/
 // 自定义排序、动态规划、排序
@@ -30,7 +33,6 @@ public:
         for (int i = lo; i <= hi; ++i) {
             nums.push_back(i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(nums.begin(), nums.end(), [&](int x, int y) {
             int fx = f(x), fy = f(y);
             if (fx != fy) {
@@ -39,13 +41,13 @@ public:
                 return x < y;
             }
         });
+        // 需要交出的状态是 nums[k - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return nums[k - 1];
     }
 };
 }
 
 // 解法 2 · 动态规划、排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-integers-by-the-power-value.cpp
 namespace method2 {
@@ -56,7 +58,6 @@ public:
         for (int i = lo; i <= hi; ++i) {
             arr.emplace_back(power_value(i), i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(arr), end(arr));
         return arr[k - 1].second;
     }
@@ -81,7 +82,6 @@ private:
 }
 
 // 解法 3 · 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return 1 + (n % 2 == 0 ? getPow(n / 2) : getPow(n * 3 + 1))` 给出了这一版最终取值的位置。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1387.%20Sort%20Integers%20by%20The%20Power%20Value
 namespace method3 {

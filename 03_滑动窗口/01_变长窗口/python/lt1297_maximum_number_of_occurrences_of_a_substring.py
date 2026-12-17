@@ -1,4 +1,7 @@
 # LeetCode 1297 · 子串的最大出现次数 / Maximum Number of Occurrences of a Substring · Medium
+# 配套笔记  ../LT_1297_滑动窗口_子串的最大出现次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["aababcaab",2,3,4] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1084
 # https://leetcode.cn/problems/maximum-number-of-occurrences-of-a-substring/
 # 哈希表 + 枚举、滑动窗口 + 字符串哈希
@@ -28,6 +31,7 @@ class SolutionV1:
             t = s[i : i + minSize]
             ss = set(t)
             if len(ss) <= maxLetters:
+                # cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[t] += 1
                 ans = max(ans, cnt[t])
         return ans
@@ -50,6 +54,7 @@ class HashingV2:
             self.p[i] = (self.p[i - 1] * base) % mod
 
     def query(self, l: int, r: int) -> int:
+        # 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         return (self.h[r] - self.h[l - 1] * self.p[r - l + 1]) % self.mod
 
 
@@ -60,12 +65,14 @@ class SolutionV2:
         cnt = Counter()
         ans = k = 0
         for i, c in enumerate(s, 1):
+            # 2. freq 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freq[c] += 1
             if freq[c] == 1:
                 k += 1
             if i >= minSize:
                 if k <= maxLetters:
                     x = hashing.query(i - minSize + 1, i)
+                    # 3. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[x] += 1
                     ans = max(ans, cnt[x])
                 j = i - minSize
@@ -97,10 +104,12 @@ class SolutionV3:
 
             # 2. 更新统计量
             if len(char_cnt) <= maxLetters:
+                # 1. str_cnt 以 s[left: i + 1] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 str_cnt[s[left: i + 1]] += 1
 
             # 3. 离开窗口，为下一个循环做准备
             out = s[left]
+            # 2. char_cnt 以 out 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             char_cnt[out] -= 1
             if char_cnt[out] == 0:
                 del char_cnt[out]

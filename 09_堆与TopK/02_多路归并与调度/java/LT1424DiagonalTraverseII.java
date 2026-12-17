@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1424 · 对角线遍历 II / Diagonal Traverse II · Medium
+ * 配套笔记  ../LT_1424_堆与TopK_对角线遍历_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,4,2,7,5,3,8,6,9]
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #764
  * https://leetcode.cn/problems/diagonal-traverse-ii/
  * 排序
@@ -44,7 +47,6 @@ public class LT1424DiagonalTraverseII {
                         arr.add(new int[] {i + j, j, nums.get(i).get(j)});
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 arr.sort((a, b) -> a[0] == b[0] ? a[1] - b[1] : a[0] - b[0]);
                 int[] ans = new int[arr.size()];
                 for (int i = 0; i < arr.size(); ++i) {
@@ -58,7 +60,6 @@ public class LT1424DiagonalTraverseII {
 
     /**
      * 解法 2 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 令 N 为输入格子或存储元素总数。每个状态处理常数个方向，时间 O(N)，辅助队列、DP 表或显式缓冲上界 O(N)，滚动行可更低。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1424_diagonal_traverse_ii/Solution.java
      */
@@ -69,12 +70,13 @@ public class LT1424DiagonalTraverseII {
                 ArrayDeque<Iterator<Integer>> queue = new ArrayDeque<>();
                 int pos = 0;
                 do {
+                    // 1. 边界自测  令 pos 恰好等于 nums.size()，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (pos < nums.size()) {
                         queue.offerFirst(nums.get(pos).iterator());
                     }
+                    // 2. 样例 1 中，观察本行执行后 sz 的变化（节选）  1 → 2 → 3 → 2。
                     int sz = queue.size();
                     while (--sz >= 0) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         Iterator<Integer> cur = queue.poll();
                         ans.add(Objects.requireNonNull(cur).next());
                         if (cur.hasNext()) {
@@ -90,7 +92,6 @@ public class LT1424DiagonalTraverseII {
 
     /**
      * 解法 3 · 哈希表
-     * 完整实现位于本题的 Java 文件。返回处 `return list.stream().mapToInt(Integer -> Integer).toArray()` 给出了这一版最终取值的位置。
      * 令 N 为输入格子或存储元素总数。每个状态处理常数个方向，时间 O(N)，辅助队列、DP 表或显式缓冲上界 O(N)，滚动行可更低。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1424.java
      */
@@ -105,6 +106,7 @@ public class LT1424DiagonalTraverseII {
             TreeMap<Integer, List<Integer>> map = new TreeMap<>();
             for (int i = 0; i < nums.size(); i++) {
                 for (int j = 0; j < nums.get(i).size(); j++) {
+                    // 样例 1 中，观察本行执行后 index 的变化（节选）  0 → 1 → 2 → 1。
                     int index = i + j;
                     List<Integer> list = map.getOrDefault(index, new ArrayList<>());
                     list.add(0, nums.get(i).get(j));

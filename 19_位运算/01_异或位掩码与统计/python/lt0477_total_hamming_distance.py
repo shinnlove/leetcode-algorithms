@@ -1,4 +1,7 @@
 # LeetCode 477 · 汉明距离总和 / Total Hamming Distance · Medium
+# 配套笔记  ../LT_0477_位运算_汉明距离总和.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,14,2]] → 6
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1972
 # https://leetcode.cn/problems/total-hamming-distance/
 # 位运算
@@ -24,8 +27,10 @@ class SolutionV1:
     def totalHammingDistance(self, nums: list[int]) -> int:
         ans, n = 0, len(nums)
         for i in range(32):
+            # 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             a = sum(x >> i & 1 for x in nums)
             b = n - a
+            # 2. 样例 1 中的一步  ans=0, a=0, b=3 → ans=0。
             ans += a * b
         return ans
 

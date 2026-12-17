@@ -1,4 +1,8 @@
 # LeetCode 38 · 外观数列 / Count and Say · Medium
+# 配套笔记  ../LT_0038_字符串专项_外观数列.md
+# 对上一项按连续段计数后编码。
+# 手算样例 1（参数列表 → 参考结果）  [4] → "1211"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #324
 # https://leetcode.cn/problems/count-and-say/
 # 题解实现
@@ -29,6 +33,7 @@ class SolutionV1:
             while i < len(s):
                 j = i
                 while j < len(s) and s[j] == s[i]:
+                    # 样例 1 中的一步  j=0 → j=1。
                     j += 1
                 t.append(str(j - i))
                 t.append(str(s[i]))
@@ -41,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return next_seq` 给出了这一版最终取值的位置。
 # 时间 O(n * 2^n)，空间 O(2^n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-and-say.cpp
 # Time:  O(n * 2^n)

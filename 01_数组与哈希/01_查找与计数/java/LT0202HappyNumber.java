@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 202 · 快乐数 / Happy Number · Easy
+ * 配套笔记  ../LT_0202_数组与哈希_快乐数.md
+ * 状态是各位平方和，快慢指针判断最终到一还是进入其他环。
+ * 手算样例 1（参数列表 → 参考结果）  [19] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #98
  * https://leetcode.cn/problems/happy-number/
  * 哈希表 + 模拟、快慢指针、十进制非幸福环的已知入口 4
@@ -41,6 +45,7 @@ public class LT0202HappyNumber {
             public boolean isHappy(int n) {
                 Set<Integer> vis = new HashSet<>();
                 while (n != 1 && !vis.contains(n)) {
+                    // 样例 1 中，观察本行执行后 vis 的变化（节选）  [19] → [82,19] → [82,19,68] → [82,19,68,100]。
                     vis.add(n);
                     int x = 0;
                     while (n != 0) {
@@ -65,6 +70,7 @@ public class LT0202HappyNumber {
             public boolean isHappy(int n) {
                 int slow = n, fast = next(n);
                 while (slow != fast) {
+                    // 样例 1 中，观察本行执行后 slow 的变化（节选）  82 → 68 → 100 → 1。
                     slow = next(slow);
                     fast = next(next(fast));
                 }

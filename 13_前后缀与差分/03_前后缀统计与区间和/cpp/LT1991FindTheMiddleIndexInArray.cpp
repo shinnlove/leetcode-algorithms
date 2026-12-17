@@ -1,4 +1,7 @@
 // LeetCode 1991 · 找到数组的中间位置 / Find the Middle Index in Array · Easy
+// 配套笔记  ../LT_1991_前后缀与差分_找到数组的中间位置.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,-1,8,4]] → 3
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1500
 // https://leetcode.cn/problems/find-the-middle-index-in-array/
 // 前缀和

@@ -1,4 +1,7 @@
 # LeetCode 3720 · 大于目标字符串的最小字典序排列 / Lexicographically Smallest Permutation Greater Than Target · Medium
+# 配套笔记  ../LT_3720_贪心_大于目标字符串的最小字典序排列.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc","bba"] → "bca"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1020
 # https://leetcode.cn/problems/lexicographically-smallest-permutation-greater-than-target/
 # 匹配前缀后选择最小较大字符、优化前
@@ -41,6 +44,7 @@ class SolutionV1(object):
 
         cnt = [0]*26
         for x in s:
+            # 1. cnt 以 ord(x)-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(x)-ord('a')] += 1
         tmp = cnt[:]
         j = -1
@@ -50,14 +54,17 @@ class SolutionV1(object):
                 j = i
             if not tmp[ord(x)-ord('a')]:
                 break
+            # 2. tmp 以 ord(x)-ord('a') 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             tmp[ord(x)-ord('a')] -= 1
         if j == -1:
             return ""
         result = []
         for i in range(j):
             result.append(target[i])
+            # 3. cnt 以 ord(target[i])-ord('a') 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[ord(target[i])-ord('a')] -= 1
         y = nxt(cnt, target[j])
+        # 4. 样例 1 中的一步  y="c", result=["b"] → result=["b","c"]。
         result.append(y)
         cnt[ord(y)-ord('a')] -= 1
         for i in range(len(cnt)):
@@ -118,6 +125,7 @@ class SolutionV3:
         for c in target:
             if cnt[c] == 0:
                 break
+            # 1. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             ans.append(c)
         for i in range(len(ans), -1, -1):
@@ -128,5 +136,6 @@ class SolutionV3:
                         rest = ''.join(x * cnt[x] for x in ascii_lowercase)
                         return ''.join(ans[:i]) + c + rest
             if i > 0:
+                # 2. cnt 以 ans[i - 1] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[ans[i - 1]] += 1
         return ''

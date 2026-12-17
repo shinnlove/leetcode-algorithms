@@ -1,4 +1,7 @@
 # LeetCode 2070 · 每一个查询的最大美丽值 / Most Beautiful Item for Each Query · Medium
+# 配套笔记  ../LT_2070_高级查询数据结构_每一个查询的最大美丽值.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,2],[2,4],[5,6],[3,5]],[1,2,3,4,5,6]] → [2,4,5,5,6,6]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1538
 # https://leetcode.cn/problems/most-beautiful-item-for-each-query/
 # 排序 + 离线查询、排序 + 二分查找
@@ -22,13 +25,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2070.Most%20Beautiful%20Item%20for%20Each%20Query/README.md
 class SolutionV1:
     def maximumBeauty(self, items: list[list[int]], queries: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 items 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         items.sort()
         n, m = len(items), len(queries)
+        # 2. 样例 1 中的一步  queries=[1,2,3,4,5,6] → ans=[0,0,0,0,0,0]。
         ans = [0] * len(queries)
         i = mx = 0
         for q, j in sorted(zip(queries, range(m))):
             while i < n and items[i][0] <= q:
+                # 3. mx 是滚动维护的历史最大值。新候选 items[i][1] 不能改进时保留原值。
                 mx = max(mx, items[i][1])
                 i += 1
             ans[j] = mx
@@ -40,7 +45,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2070.Most%20Beautiful%20Item%20for%20Each%20Query/README.md
 class SolutionV2:
     def maximumBeauty(self, items: list[list[int]], queries: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 items 有序，后面的二分才能根据中点判断整侧元素。
         items.sort()
         prices = [p for p, _ in items]
         n = len(items)

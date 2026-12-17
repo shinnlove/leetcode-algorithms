@@ -1,4 +1,7 @@
 // LeetCode 2780 · 合法分割的最小下标 / Minimum Index of a Valid Split · Medium
+// 配套笔记  ../LT_2780_数组与哈希_合法分割的最小下标.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,2]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1863
 // https://leetcode.cn/problems/minimum-index-of-a-valid-split/
 // 哈希表、Boyer-Moore Voting Algorithm、枚举所有候选
@@ -18,6 +21,7 @@ public:
         int x = 0, cnt = 0;
         unordered_map<int, int> freq;
         for (int v : nums) {
+            // freq 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++freq[v];
             if (freq[v] > cnt) {
                 cnt = freq[v];
@@ -88,9 +92,11 @@ public:
         for (int i = 0; i < n - 1; i++) {
             unordered_map<int, int> leftCnt, rightCnt;
             for (int l = 0; l <= i; l++) {
+                // 1. leftCnt 以 nums[l] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 leftCnt[nums[l]]++;
             }
             for (int r = i + 1; r < n; r++) {
+                // 2. rightCnt 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 rightCnt[nums[r]]++;
             }
 

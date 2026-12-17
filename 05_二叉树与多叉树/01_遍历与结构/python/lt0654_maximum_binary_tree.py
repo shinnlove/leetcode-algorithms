@@ -1,4 +1,7 @@
 # LeetCode 654 · 最大二叉树 / Maximum Binary Tree · Medium
+# 配套笔记  ../LT_0654_二叉树与多叉树_最大二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,1,6,0,5]] → [6,3,5,null,2,0,null,null,1]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1387
 # https://leetcode.cn/problems/maximum-binary-tree/
 # 递归、线段树、单调栈
@@ -31,9 +34,11 @@ class SolutionV1:
         def dfs(nums):
             if not nums:
                 return None
+            # 1. 样例 1 中的一步  nums=[3,2,1,6,0,5] → val=6。
             val = max(nums)
             i = nums.index(val)
             root = TreeNode(val)
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left = dfs(nums[:i])
             root.right = dfs(nums[i + 1 :])
             return root
@@ -57,6 +62,7 @@ class SolutionV2:
                 return None
             val = tree.query(1, l, r)
             root = TreeNode(val)
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left = dfs(l, d[val] - 1)
             root.right = dfs(d[val] + 1, r)
             return root
@@ -96,8 +102,10 @@ class SegmentTreeV2:
         mid = (self.tr[u].l + self.tr[u].r) >> 1
         v = 0
         if l <= mid:
+            # 2. v 是滚动维护的历史最大值。新候选 self.query(u << 1, l, r) 不能改进时保留原值。
             v = max(v, self.query(u << 1, l, r))
         if r > mid:
+            # 3. v 是滚动维护的历史最大值。新候选 self.query(u << 1 | 1, l, r) 不能改进时保留原值。
             v = max(v, self.query(u << 1 | 1, l, r))
         return v
 

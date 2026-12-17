@@ -1,4 +1,7 @@
 // LeetCode 500 · 键盘行 / Keyboard Row · Easy
+// 配套笔记  ../LT_0500_字符串专项_键盘行.md
+// 手算样例 1（参数列表 → 参考结果）  [["Hello","Alaska","Dad","Peace"]] → ["Alaska","Dad"]
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1369
 // https://leetcode.cn/problems/keyboard-row/
 // 字符映射、哈希集合
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/500.%20Keyboard%20Row
 namespace method2 {
@@ -63,7 +65,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合实现
-// 代码使用哈希集合。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/keyboard-row.cpp
 namespace method3 {

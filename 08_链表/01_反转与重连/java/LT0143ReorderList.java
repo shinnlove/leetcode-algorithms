@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 143 · 重排链表 / Reorder List · Medium
+ * 配套笔记  ../LT_0143_链表_重排链表.md
+ * 先断开前后半段，再反转后半段。交错拼接时先保存两条链的 next，最后检查尾节点是否指回中间节点。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [1,4,2,3]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #188
  * https://leetcode.cn/problems/reorder-list/
  * 快慢指针 + 反转链表 + 合并链表、枚举所有候选
@@ -31,19 +35,23 @@ public class LT0143ReorderList {
             public void reorderList(ListNode head) {
                 // 要把链表重排成 L_0\to L_n\to L_1\to L_{n-1}\cdots。放进数组按下标重接是 O(n) 空间。 n\le 5\times 10^4。 后半段需要倒序穿插到前半段：快慢指针找到中点并断开，反转后半，再与前半交替合并。三次线性扫描，原地完成。
                 ListNode fast = head, slow = head;
+                // 1. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
                 while (fast.next != null && fast.next.next != null) {
                     slow = slow.next;
                     fast = fast.next.next;
                 }
 
                 ListNode cur = slow.next;
+                // 2. 把 slow 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 slow.next = null;
 
                 ListNode pre = null;
                 while (cur != null) {
                     ListNode t = cur.next;
+                    // 3. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
                     cur.next = pre;
                     pre = cur;
+                    // 4. 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(4) → null。
                     cur = t;
                 }
                 cur = head;
@@ -79,6 +87,7 @@ public class LT0143ReorderList {
 
         public static class Solution {
             public void reorderList(ListNode head) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null) {
                     return;
                 }
@@ -87,9 +96,11 @@ public class LT0143ReorderList {
                 ListNode cur = head;
                 while (cur != null) {
                     nodes.add(cur);
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(2) → 链节点(3) → 链节点(4) → null。
                     cur = cur.next;
                 }
 
+                // 3. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = 0, j = nodes.size() - 1;
                 while (i < j) {
                     nodes.get(i).next = nodes.get(j);
@@ -109,7 +120,6 @@ public class LT0143ReorderList {
 
     /**
      * 解法 3 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0101_0200/s0143_reorder_list/Solution.java
      */
@@ -137,13 +147,17 @@ public class LT0143ReorderList {
                 if (node != null) {
                     dfs(node.next);
                     if (forward != null) {
+                        // 1. 样例 1 中，观察本行执行后 next 的变化（节选）  链节点(2) → 链节点(3)。
                         ListNode next = forward.next;
                         // even case: forward.next coincide with node
                         if (next == node) {
+                            // 2. 把 node 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                             node.next = null;
                         } else {
+                            // 3. 把 node 的后继改为 next。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                             node.next = next;
                         }
+                        // 4. 把 forward 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         forward.next = node;
                         forward = node.next;
                     }

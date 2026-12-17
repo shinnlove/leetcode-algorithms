@@ -1,4 +1,6 @@
 // LeetCode 3484 · 设计电子表格 / Design Spreadsheet · Medium
+// 配套笔记  ../LT_3484_数据结构设计_设计电子表格.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1816
 // https://leetcode.cn/problems/design-spreadsheet/
 // 哈希表

@@ -1,4 +1,7 @@
 # LeetCode 2 · 两数相加 / Add Two Numbers · Medium
+# 配套笔记  ../LT_0002_链表_两数相加.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,3],[5,6,4]] → [7,0,8]
+# 自测  两个链表长度可以不同。即使刚好同时走完，末尾仍可能有进位，例如 [9] 加 [1] 得 [0,1]。
 # 08_链表 / 02_合并与排序 · 全局 #29
 # https://leetcode.cn/problems/add-two-numbers/
 # 迭代逐位加法、携带进位的递归、按四位十进制分块加法
@@ -30,9 +33,11 @@ class SolutionV1:
     def addTwoNumbers(
         self, l1: Optional[ListNode], l2: Optional[ListNode]
     ) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode()
         carry, curr = 0, dummy
         while l1 or l2 or carry:
+            # 2. 样例 1 中的一步  l1=2→4→3, l1.val=2, l2=5→6→4 → s=7。
             s = (l1.val if l1 else 0) + (l2.val if l2 else 0) + carry
             carry, val = divmod(s, 10)
             curr.next = ListNode(val)
@@ -42,6 +47,7 @@ class SolutionV1:
         return dummy.next
 
 # 解法 2 · 携带进位的递归
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # We add the two linked lists exactly like adding two numbers on paper. Each node contains one digit, and since the lists are stored in reverse order, the head contains the ones place — making addition easy. At every step: 1. Take a digit from `l1` (or `0` if it's finished) 2. Take a digit from `l2` (or `0` if it's finished) 3. Add them with the incoming `carry` 4. Create a new node for the current digit (`sum % 10`) 5. Pass …
 # 时间: O(max(m, n)) 空间: O(max(m, n))
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/add-two-numbers.md
@@ -72,6 +78,7 @@ class SolutionV2:
         return self.add(l1, l2, 0)
 
 # 解法 3 · 按四位十进制分块加法
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # 把相邻四个逆序数字打包成一个万进制块。以 10000 为基数进位，拆回链表时每个非最高块必须输出四位，包括零。
 # 设较长链长为 n。三种实现均为 O(n) 时间、O(n) 辅助空间。
 # 本版依据题面条件独立编写
@@ -92,6 +99,7 @@ class SolutionV3:
             total = carry + (a[i] if i<len(a) else 0) + (b[i] if i<len(b) else 0)
             carry, val = divmod(total,10000); c.append(val)
         if carry: c.append(carry)
+        # 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = tail = ListNode(0)
         for i,val in enumerate(c):
             for j in range(4):

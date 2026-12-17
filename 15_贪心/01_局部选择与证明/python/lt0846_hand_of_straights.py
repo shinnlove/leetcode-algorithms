@@ -1,4 +1,7 @@
 # LeetCode 846 · 一手顺子 / Hand of Straights · Medium
+# 配套笔记  ../LT_0846_贪心_一手顺子.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6,2,3,4,7,8],3] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #520
 # https://leetcode.cn/problems/hand-of-straights/
 # 哈希表 + 排序、有序集合、堆
@@ -26,13 +29,14 @@ class SolutionV1:
     def isNStraightHand(self, hand: list[int], groupSize: int) -> bool:
         if len(hand) % groupSize:
             return False
+        # 1. 样例 1 中的一步  hand=[1,2,3,6,2,3,4,7,8] → cnt={1:1,2:2,3:2,6:1,4:1,7:1,8:1}。
         cnt = Counter(hand)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for x in sorted(hand):
             if cnt[x]:
                 for y in range(x, x + groupSize):
                     if cnt[y] == 0:
                         return False
+                    # 2. cnt 以 y 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[y] -= 1
         return True
 
@@ -54,6 +58,7 @@ class SolutionV2:
                 if sd[y] == 1:
                     del sd[y]
                 else:
+                    # sd 以 y 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     sd[y] -= 1
         return True
 
@@ -77,11 +82,11 @@ class SolutionV3:
             for i in range(first, first + groupSize):
                 if i not in count:
                     return False
+                # count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[i] -= 1
                 if count[i] == 0:
                     if i != minH[0]:
                         return False
-                    # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     heapq.heappop(minH)
         return True
 

@@ -1,4 +1,7 @@
 // LeetCode 3935 · 插入后第 K 大更新的幂 I / Power Update After K-th Largest Insertion I · Medium
+// 配套笔记  ../LT_3935_高级查询数据结构_插入后第_K_大更新的幂_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[2],4,[[3,1],[1,2]]] → [64,4096]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1805
 // https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-i/
 // 两个有序集合
@@ -71,6 +74,7 @@ public:
             add(l, v);
             ++sz1;
 
+            // 边界自测  令 sz2 恰好等于 k，不会进入循环体。若改变比较符号，最小反例是什么？
             while (sz2 < k) {
                 v = l.rbegin()->first;
 
@@ -132,6 +136,7 @@ public:
         auto mod_pow = [&](long long base, long long exp) -> long long {
             long long result = 1;
             base %= mod;
+            // 边界自测  令 exp 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
             while (exp > 0) {
                 if (exp & 1) result = (result * base) % mod;
                 base = (base * base) % mod;
@@ -159,7 +164,6 @@ public:
 }
 
 // 解法 3 · 排序, coordinate compression, fenwick 树, fast exponentiation
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O((n + q) * log(n * q) + q * logr)，空间 O(n + q)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/power-update-after-k-th-largest-insertion-i.cpp
 namespace method3 {
@@ -185,7 +189,7 @@ public:
         for (const auto& q : queries) {
             sorted_vals.emplace_back(q[0]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 sorted_vals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(sorted_vals);
         sorted_vals.erase(unique(begin(sorted_vals), end(sorted_vals)), end(sorted_vals));
         unordered_map<int, int> val_to_idx;
@@ -225,6 +229,7 @@ private:
             ++i;
             int total = 0;
             for (; i > 0; i -= lower_bit(i)) {
+                // 2. 本轮对 total 的贡献是 bit_[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += bit_[i];
             }
             return total;
@@ -244,6 +249,7 @@ private:
     
     private:
         int lower_bit(int i) const {
+            // 3. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             return i & -i;
         }
         

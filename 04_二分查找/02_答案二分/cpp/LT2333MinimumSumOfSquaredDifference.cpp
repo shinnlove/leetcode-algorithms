@@ -1,4 +1,7 @@
 // LeetCode 2333 · 最小差值平方和 / Minimum Sum of Squared Difference · Medium
+// 配套笔记  ../LT_2333_二分查找_最小差值平方和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,10,20,19],0,0] → 579
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #602
 // https://leetcode.cn/problems/minimum-sum-of-squared-difference/
 // 贪心 + 计数、贪心 + Max-堆 (Amortized)、贪心 + Max-堆 (Grouped by Count)
@@ -22,6 +25,7 @@ public:
         for (int i = 0; i < nums1.size(); ++i) {
             int v = abs(nums1[i] - nums2[i]);
             ++cnt[v];
+            // 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v;
             mx = max(mx, v);
         }
@@ -47,7 +51,6 @@ public:
 }
 
 // 解法 2 · 贪心 + Max-堆 (Amortized)
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间: O(n log V log n) (amortized) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
 namespace method2 {
@@ -56,17 +59,18 @@ public:
     long long minSumSquareDiff(vector<int>& nums1, vector<int>& nums2, int k1, int k2) {
         int n = nums1.size();
         long long K = (long long) k1 + k2;
+        // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> maxHeap;
         long long total = 0;
         for (int i = 0; i < n; i++) {
             int d = abs(nums1[i] - nums2[i]);
             maxHeap.push(d);
+            // 2. 本轮对 total 的贡献是 d。手推时保留累加前后的两个值，检查是否多算了一次。
             total += d;
         }
         if (K > total) return 0;
 
         while (K > 0) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int curr = maxHeap.top();
             maxHeap.pop();
             long long cycleGap = max(K / n, 1LL);
@@ -86,7 +90,6 @@ public:
 }
 
 // 解法 3 · 贪心 + Max-堆 (Grouped by Count)
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间: O(n log n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
 namespace method3 {
@@ -111,12 +114,12 @@ public:
         for (auto& [val, cnt] : count) maxHeap.push({val, cnt});
 
         while (k > 0 && !maxHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [val, cnt] = maxHeap.top();
             maxHeap.pop();
             int nxt = maxHeap.empty() ? 0 : maxHeap.top().first;
 
             long long reducible = cnt * (long long) (val - nxt);
+            // 边界自测  令 k 恰好等于 reducible，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (k >= reducible) {
                 k -= reducible;
                 if (!maxHeap.empty() && maxHeap.top().first == nxt) {

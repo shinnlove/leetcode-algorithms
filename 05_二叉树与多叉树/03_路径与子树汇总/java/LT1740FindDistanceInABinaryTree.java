@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1740 · 找到二叉树中的距离 / Find Distance in a Binary Tree · Medium
+ * 配套笔记  ../LT_1740_二叉树与多叉树_找到二叉树中的距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,0] → 3
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1625
  * https://leetcode.cn/problems/find-distance-in-a-binary-tree/
  * 题解实现、逐项迭代
@@ -49,12 +52,14 @@ public class LT1740FindDistanceInABinaryTree {
             }
 
             private int dfs(TreeNode root, int v) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return -1;
                 }
                 if (root.val == v) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int left = dfs(root.left, v);
                 int right = dfs(root.right, v);
                 if (left == -1 && right == -1) {
@@ -67,8 +72,10 @@ public class LT1740FindDistanceInABinaryTree {
                 if (root == null || root.val == p || root.val == q) {
                     return root;
                 }
+                // 3. 样例 1 中，观察本行执行后 left 的变化（节选）  树节点(5) → 树节点(0) → null。
                 TreeNode left = lca(root.left, p, q);
                 TreeNode right = lca(root.right, p, q);
+                // 4. 处理 left 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (left == null) {
                     return right;
                 }
@@ -82,7 +89,6 @@ public class LT1740FindDistanceInABinaryTree {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return 1 + Math.min(dist(lca.left, target), dist(lca.right, target))` 给出了这一版最终取值的位置。
      * 时间 O(h)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1740.%20Find%20Distance%20in%20a%20Binary%20Tree
      */
@@ -94,9 +100,11 @@ public class LT1740FindDistanceInABinaryTree {
           }
 
           private TreeNode getLCA(TreeNode root, int p, int q) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null || root.val == p || root.val == q)
               return root;
 
+            // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  树节点(5) → 树节点(0) → null。
             TreeNode l = getLCA(root.left, p, q);
             TreeNode r = getLCA(root.right, p, q);
 
@@ -106,6 +114,7 @@ public class LT1740FindDistanceInABinaryTree {
           }
 
           private int dist(TreeNode lca, int target) {
+            // 3. 处理 lca 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (lca == null)
               return 10000;
             if (lca.val == target)
@@ -118,7 +127,6 @@ public class LT1740FindDistanceInABinaryTree {
 
     /**
      * 解法 3 · 哈希表、哈希集合、递归、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1740.java
      */
@@ -142,8 +150,8 @@ public class LT1740FindDistanceInABinaryTree {
             while (!queue.isEmpty()) {
                 int size = queue.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode curr = queue.poll();
+                    // 1. 处理 curr 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (curr == null) {
                         continue;
                     }
@@ -172,6 +180,7 @@ public class LT1740FindDistanceInABinaryTree {
                 int q,
                 Queue<TreeNode> queue,
                 Map<TreeNode, TreeNode> childToParent) {
+            // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return;
             }
@@ -182,8 +191,10 @@ public class LT1740FindDistanceInABinaryTree {
             }
 
             if (root.left != null) {
+                // 3. 样例 1 中，观察本行执行后 childToParent 的变化（节选）  {树节点(5):树节点(3)} → {树节点(5):树节点(3),树节点(6):树节点(5)}。
                 childToParent.put(root.left, root);
             }
+            // 4. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, p, q, queue, childToParent);
 
             if (root.right != null) {

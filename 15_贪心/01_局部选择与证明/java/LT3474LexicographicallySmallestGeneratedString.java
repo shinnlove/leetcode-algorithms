@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3474 · 字典序最小的生成字符串 / Lexicographically Smallest Generated String · Hard
+ * 配套笔记  ../LT_3474_贪心_字典序最小的生成字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["TFTF","ab"] → "ababa"
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1666
  * https://leetcode.cn/problems/lexicographically-smallest-generated-string/
  * 贪心、暴力修改
@@ -156,7 +159,6 @@ public class LT3474LexicographicallySmallestGeneratedString {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return modifiablePos` 给出了这一版最终取值的位置。
      * 时间 O(nm)，空间 O(n + m)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3474.%20Lexicographically%20Smallest%20Generated%20String
      */

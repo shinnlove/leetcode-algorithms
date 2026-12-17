@@ -1,4 +1,7 @@
 # LeetCode 1559 · 二维网格图中探测环 / Detect Cycles in 2D Grid · Medium
+# 配套笔记  ../LT_1559_图与网格搜索_二维网格图中探测环.md
+# 手算样例 1（参数列表 → 参考结果）  [[["a","a","a","a"],["a","b","b","a"],["a","b","b","a"],["a","a","a","a"]]] → true
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #884
 # https://leetcode.cn/problems/detect-cycles-in-2d-grid/
 # BFS、DFS、并查集
@@ -25,11 +28,13 @@ class SolutionV1:
     def containsCycle(self, grid: list[list[str]]) -> bool:
         m, n = len(grid), len(grid[0])
         vis = [[False] * n for _ in range(m)]
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         for i, row in enumerate(grid):
             for j, x in enumerate(row):
                 if vis[i][j]:
                     continue
+                # 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i][j] = True
                 q = [(i, j, -1, -1)]
                 while q:
@@ -41,6 +46,7 @@ class SolutionV1:
                                 continue
                             if vis[nx][ny]:
                                 return True
+                            # 3. 记录已访问的位置 nx, ny。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[nx][ny] = True
                             q.append((nx, ny, x, y))
         return False
@@ -52,6 +58,7 @@ class SolutionV1:
 class SolutionV2:
     def containsCycle(self, grid: list[list[str]]) -> bool:
         def dfs(x: int, y: int, px: int, py: int) -> bool:
+            # 1. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
             vis[x][y] = True
             for dx, dy in pairwise(dirs):
                 nx, ny = x + dx, y + dy
@@ -64,6 +71,7 @@ class SolutionV2:
 
         m, n = len(grid), len(grid[0])
         vis = [[False] * n for _ in range(m)]
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         for i in range(m):
             for j in range(n):
@@ -74,7 +82,6 @@ class SolutionV2:
         return False
 
 # 解法 3 · 并查集
-# 先把关系映射到代表元，再对代表元做合并或比较。
 # 时间 O(m * n * α(n)) ~= O(m * n)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/detect-cycles-in-2d-grid.cpp
 # Time:  O(m * n * α(n)) ~= O(m * n)

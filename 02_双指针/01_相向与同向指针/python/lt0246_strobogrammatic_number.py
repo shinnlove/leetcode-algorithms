@@ -1,4 +1,8 @@
 # LeetCode 246 · 中心对称数 / Strobogrammatic Number · Easy
+# 配套笔记  ../LT_0246_双指针_中心对称数.md
+# 双指针模拟：中心对称要求旋转 180^\circ 后仍是原数，只有 0,1,8 不变， 6 与 9 互换。从两端向中间检查映射是否匹配。
+# 手算样例 1（参数列表 → 参考结果）  ["69"] → true
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #945
 # https://leetcode.cn/problems/strobogrammatic-number/
 # 双指针模拟、Reverse String、递归
@@ -25,6 +29,7 @@ class SolutionV1:
     def isStrobogrammatic(self, num: str) -> bool:
         d = [0, 1, -1, -1, -1, -1, 9, -1, 8, 6]
         i, j = 0, len(num) - 1
+        # 当 i 和 j 指向同一位置，仍要处理这个位置。
         while i <= j:
             a, b = int(num[i]), int(num[j])
             if d[a] != b:
@@ -33,7 +38,6 @@ class SolutionV1:
         return True
 
 # 解法 2 · Reverse String
-# 完整实现位于本题的 Python 文件。返回处 `return "".join(res) == num` 给出了这一版最终取值的位置。
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/strobogrammatic-number.md
 class SolutionV2:
@@ -47,7 +51,7 @@ class SolutionV2:
         return "".join(res) == num
 
 # 解法 3 · 递归
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(l, r) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间: O(n) 空间: O(n) for the recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/strobogrammatic-number.md
 class SolutionV3:

@@ -1,4 +1,7 @@
 // LeetCode 2966 · 划分数组并满足最大差限制 / Divide Array Into Arrays With Max Difference · Medium
+// 配套笔记  ../LT_2966_贪心_划分数组并满足最大差限制.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,4,8,7,9,3,5,1],2] → [[1,1,3],[3,4,5],[7,8,9]]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #823
 // https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/
 // 排序、计数 Sort
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> divideArray(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         vector<vector<int>> ans;
         int n = nums.size();
@@ -43,6 +46,7 @@ public:
         vector<int> count(maxNum + 1, 0);
 
         for (int& num : nums) {
+            // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 
@@ -52,6 +56,7 @@ public:
         for (int num = 0; num <= maxNum; num++) {
             while (count[num] > 0) {
                 group.push_back(num);
+                // 2. count 以 num 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[num]--;
 
                 if (group.size() == 3) {

@@ -16,6 +16,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 345 · 反转字符串中的元音字母 / Reverse Vowels of a String · Easy
+ * 配套笔记  ../LT_0345_双指针_反转字符串中的元音字母.md
+ * 仅交换两端元音。
+ * 手算样例 1（参数列表 → 参考结果）  ["IceCreAm"] → "AceCreIm"
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #155
  * https://leetcode.cn/problems/reverse-vowels-of-a-string/
  * 双指针
@@ -40,6 +44,7 @@ public class LT0345ReverseVowelsOfAString {
                     vowels[c] = true;
                 }
                 char[] cs = s.toCharArray();
+                // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = 0, j = cs.length - 1;
                 while (i < j) {
                     while (i < j && !vowels[cs[i]]) {
@@ -64,7 +69,6 @@ public class LT0345ReverseVowelsOfAString {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 每次在线性容器中查找可能遍历 n 项；若外层逐项扫描，保守时间 O(n²)，辅助 O(n)。使用散列索引时查询可降为期望常数。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_345.java
      */
@@ -76,8 +80,10 @@ public class LT0345ReverseVowelsOfAString {
                     new HashSet(Arrays.asList('a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U'));
             // use two pointers approach would be the fastest
             int i = 0;
+            // 1. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = s.length() - 1;
             while (i < j) {
+                // 2. 样例 1 中，观察本行执行后 left 的变化（节选）  I → c → C。
                 char left = s.charAt(i);
                 char right = s.charAt(j);
                 while (i < j && !vowels.contains(left)) {
@@ -103,7 +109,6 @@ public class LT0345ReverseVowelsOfAString {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去字符排序键、字符编码表。 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/345.%20Reverse%20Vowels%20of%20a%20String
      */
@@ -112,6 +117,7 @@ public class LT0345ReverseVowelsOfAString {
           public String reverseVowels(String s) {
             StringBuilder sb = new StringBuilder(s);
             int l = 0;
+            // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int r = s.length() - 1;
 
             while (l < r) {

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3439 · 重新安排会议得到最多空余时间 I / Reschedule Meetings for Maximum Free Time I · Medium
+ * 配套笔记  ../LT_3439_滑动窗口_重新安排会议得到最多空余时间_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,1,[1,3],[2,5]] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #773
  * https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-i/
  * 滑动窗口、滑动窗口（空间优化）
@@ -46,8 +49,10 @@ public class LT3439RescheduleMeetingsForMaximumFreeTimeI {
                 nums[n] = eventTime - endTime[n - 1];
                 int ans = 0, s = 0;
                 for (int i = 0; i <= n; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     if (i >= k) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s);
                         s -= nums[i - k];
                     }
@@ -79,8 +84,10 @@ public class LT3439RescheduleMeetingsForMaximumFreeTimeI {
                 };
                 int ans = 0, s = 0;
                 for (int i = 0; i <= n; i++) {
+                    // 1. 本轮对 s 的贡献是 f.applyAsInt(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += f.applyAsInt(i);
                     if (i >= k) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s);
                         s -= f.applyAsInt(i - k);
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3133 · 数组最后一个元素的最小值 / Minimum Array End · Medium
+ * 配套笔记  ../LT_3133_贪心_数组最后一个元素的最小值.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,4] → 6
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1657
  * https://leetcode.cn/problems/minimum-array-end/
  * 贪心 + 位运算、枚举所有候选
@@ -41,6 +44,7 @@ public class LT3133MinimumArrayEnd {
                 long ans = x;
                 for (int i = 0; i < 31; ++i) {
                     if ((x >> i & 1) == 0) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  4 → 6 → 6 → 6。
                         ans |= (n & 1) << i;
                         n >>= 1;
                     }
@@ -62,6 +66,7 @@ public class LT3133MinimumArrayEnd {
             public long minEnd(int n, int x) {
                 long res = x;
                 for (int i = 0; i < n - 1; i++) {
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  5 → 6。
                     res = (res + 1) | x;
                 }
                 return res;
@@ -92,11 +97,13 @@ public class LT3133MinimumArrayEnd {
 
                 int i_x = 0;
                 int i_n = 0;
+                // 1. 边界自测  令 i_x 恰好等于 63，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i_x < 63) {
                     while (i_x < 63 && x_bin[i_x] != 0) {
                         i_x++;
                     }
                     x_bin[i_x] = n_bin[i_n];
+                    // 2. 样例 1 中，观察本行执行后 i_x 的变化（节选）  1 → 2 → 4 → 5。
                     i_x++;
                     i_n++;
                 }

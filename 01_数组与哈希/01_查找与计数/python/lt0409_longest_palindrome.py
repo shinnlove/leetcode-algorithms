@@ -1,4 +1,8 @@
 # LeetCode 409 · 最长回文串 / Longest Palindrome · Easy
+# 配套笔记  ../LT_0409_数组与哈希_最长回文串.md
+# 从字符计数构造最长回文长度。
+# 手算样例 1（参数列表 → 参考结果）  ["abccccdd"] → 7
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #392
 # https://leetcode.cn/problems/longest-palindrome/
 # 计数、位运算 + 计数、哈希集合
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0409.Longest%20Palindrome/README.md
 class SolutionV1:
     def longestPalindrome(self, s: str) -> int:
+        # 样例 1 中的一步  s="abccccdd" → cnt={"a":1,"b":1,"c":4,"d":2}。
         cnt = Counter(s)
         ans = sum(v // 2 * 2 for v in cnt.values())
         ans += int(ans < len(s))
@@ -38,6 +43,7 @@ class SolutionV2:
         cnt = 0
         for c in s:
             odd[c] ^= 1
+            # 本轮对 cnt 的贡献是 1 if odd[c] else -1。手推时保留累加前后的两个值，检查是否多算了一次。
             cnt += 1 if odd[c] else -1
         return len(s) - cnt + 1 if cnt else len(s)
 
@@ -53,6 +59,7 @@ class SolutionV3:
         for c in s:
             if c in seen:
                 seen.remove(c)
+                # 本轮对 res 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 2
             else:
                 seen.add(c)

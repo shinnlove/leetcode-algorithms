@@ -1,4 +1,8 @@
 // LeetCode 905 · 按奇偶排序数组 / Sort Array By Parity · Easy
+// 配套笔记  ../LT_0905_双指针_按奇偶排序数组.md
+// 仅按奇偶分区，不要求稳定。
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,2,4]] → [2,4,3,1]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #378
 // https://leetcode.cn/problems/sort-array-by-parity/
 // 双指针、排序、Array
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> sortArrayByParity(vector<int>& nums) {
+        // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = 0, j = nums.size() - 1;
         while (i < j) {
             if (nums[i] % 2 == 0) {
@@ -38,7 +43,6 @@ namespace method2 {
 class Solution {
 public:
     vector<int> sortArrayByParity(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(nums.begin(), nums.end(), [&](int& a, int& b) {
             return (a & 1) < (b & 1);
         });

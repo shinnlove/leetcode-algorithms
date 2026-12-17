@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1383 · 最大的团队表现值 / Maximum Performance of a Team · Hard
+ * 配套笔记  ../LT_1383_堆与TopK_最大的团队表现值.md
+ * 手算样例 1（参数列表 → 参考结果）  [6,[2,10,3,1,5,8],[5,4,3,9,7,2],2] → 60
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1113
  * https://leetcode.cn/problems/maximum-performance-of-a-team/
  * 贪心 + 优先队列（小根堆）、枚举所有候选 (递归)
@@ -43,18 +46,18 @@ public class LT1383MaximumPerformanceOfATeam {
                 for (int i = 0; i < n; ++i) {
                     t[i] = new int[] {speed[i], efficiency[i]};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(t, (a, b) -> b[1] - a[1]);
                 PriorityQueue<Integer> q = new PriorityQueue<>();
                 long tot = 0;
                 long ans = 0;
                 for (var x : t) {
                     int s = x[0], e = x[1];
+                    // 1. 本轮对 tot 的贡献是 s。手推时保留累加前后的两个值，检查是否多算了一次。
                     tot += s;
                     ans = Math.max(ans, tot * e);
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,5] → [2,5] → [5,10]。
                     q.offer(s);
                     if (q.size() == k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         tot -= q.poll();
                     }
                 }
@@ -87,6 +90,7 @@ public class LT1383MaximumPerformanceOfATeam {
             }
 
             private void dfs(int i, int k, int minEff, long speedSum) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = Math.max(res, speedSum * minEff);
                 if (i == n || k == 0) return;
 

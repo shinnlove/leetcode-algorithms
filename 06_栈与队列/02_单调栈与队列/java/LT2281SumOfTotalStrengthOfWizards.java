@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2281 · 巫师的总力量和 / Sum of Total Strength of Wizards · Hard
+ * 配套笔记  ../LT_2281_栈与队列_巫师的总力量和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,1,2]] → 44
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1455
  * https://leetcode.cn/problems/sum-of-total-strength-of-wizards/
  * 单调栈 + 前缀和
@@ -41,12 +44,14 @@ public class LT2281SumOfTotalStrengthOfWizards {
                 Arrays.fill(right, n);
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && strength[stk.peek()] >= strength[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         left[i] = stk.peek();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1,0] → [2] → [3,2]。
                     stk.push(i);
                 }
                 stk.clear();
@@ -84,7 +89,6 @@ public class LT2281SumOfTotalStrengthOfWizards {
 
     /**
      * 解法 2 · 栈、前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2281.%20Sum%20of%20Total%20Strength%20of%20Wizards
      */
@@ -114,6 +118,7 @@ public class LT2281SumOfTotalStrengthOfWizards {
             for (int i = n - 1; i >= 0; --i) {
               while (!stack.isEmpty() && strength[stack.peek()] >= strength[i])
                 left[stack.pop()] = i;
+              // 样例 1 中，观察本行执行后 stack 的变化（节选）  [3] → [2] → [1,2] → [0]。
               stack.push(i);
             }
 
@@ -147,7 +152,6 @@ public class LT2281SumOfTotalStrengthOfWizards {
 
     /**
      * 解法 3 · 前后缀
-     * 代码使用前缀或后缀表、递归调用。与首解相比，省去显式栈。 完整实现位于本题的 Java 文件。返回处 `return (prefix[to + 1] - prefix[from] - cnt * (0 == from ? 0 : forward[from - 1]) % mod)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2281_sum_of_total_strength_of_wizards/Solution.java
      */
@@ -186,6 +190,7 @@ public class LT2281SumOfTotalStrengthOfWizards {
                                                         * nums[cur])
                                         % mod;
                     }
+                    // 样例 1 中，观察本行执行后 dq 的变化（节选）  [0] → [0,1] → [2] → [2,3]。
                     dq.add(i);
                 }
                 while (!dq.isEmpty()) {

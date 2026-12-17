@@ -16,6 +16,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 881 · 救生艇 / Boats to Save People · Medium
+ * 配套笔记  ../LT_0881_贪心_救生艇.md
+ * 最重者必须上船，能与最轻者同船则配对。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2],3] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #341
  * https://leetcode.cn/problems/boats-to-save-people/
  * 贪心 + 双指针、计数 Sort
@@ -41,8 +45,7 @@ public class LT0881BoatsToSavePeople {
         public static class Solution {
             public int numRescueBoats(int[] people, int limit) {
                 // 每艘船最多两人且体重和不超过 limit，求最少船数。 n\le 5\cdot 10^4，应让最重者尽量与最轻者同船。 排序后双指针：两端能同船则两人一起走，否则最重者独自走。每步消耗一艘船，直到指针交错。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 people 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(people);
                 int ans = 0;
                 for (int i = 0, j = people.length - 1; i <= j; --j) {
@@ -68,6 +71,7 @@ public class LT0881BoatsToSavePeople {
                 int m = Arrays.stream(people).max().getAsInt();
                 int[] count = new int[m + 1];
                 for (int p : people) {
+                    // 1. count 以 p 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[p]++;
                 }
 
@@ -77,9 +81,11 @@ public class LT0881BoatsToSavePeople {
                         i++;
                     }
                     people[idx++] = i;
+                    // 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     count[i]--;
                 }
 
+                // 3. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int res = 0, l = 0, r = people.length - 1;
                 while (l <= r) {
                     int remain = limit - people[r--];
@@ -96,7 +102,6 @@ public class LT0881BoatsToSavePeople {
 
     /**
      * 解法 3 · 双指针、哈希表
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_881.java
      */
@@ -105,11 +110,13 @@ public class LT0881BoatsToSavePeople {
         public int numRescueBoats(int[] people, int limit) {
             TreeMap<Integer, Integer> map = new TreeMap<>();
             for (int w : people) {
+                // 1. 查 map 时，键 w 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(w, map.getOrDefault(w, 0) + 1);
             }
             int boats = 0;
             List<Integer> uniqWeights = new ArrayList(map.keySet());
             int left = 0;
+            // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = uniqWeights.size() - 1;
             while (left < right) {
                 int heavierWeight = uniqWeights.get(right);

@@ -1,4 +1,8 @@
 # LeetCode 60 · 排列序列 / Permutation Sequence · Hard
+# 配套笔记  ../LT_0060_数学与数论_排列序列.md
+# 阶乘数表示定位字典序第 K 个排列。
+# 手算样例 1（参数列表 → 参考结果）  [3,3] → "213"
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #430
 # https://leetcode.cn/problems/permutation-sequence/
 # 枚举、枚举所有候选 (回溯)
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def getPermutation(self, n: int, k: int) -> str:
         ans = []
+        # 1. 样例 1 中的一步  n=3 → vis=[False,False,False,False]。
         vis = [False] * (n + 1)
         for i in range(n):
             fact = 1
@@ -31,6 +36,7 @@ class SolutionV1:
                 fact *= j
             for j in range(1, n + 1):
                 if not vis[j]:
+                    # 2. 边界自测  令 k 恰好等于 fact，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if k > fact:
                         k -= fact
                     else:
@@ -40,7 +46,6 @@ class SolutionV1:
         return ''.join(ans)
 
 # 解法 2 · 枚举所有候选 (回溯)
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间: O(n! * n) in the worst case (k = n!). 空间: O(n) for the recursion stack, the `used` array and the current path.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/permutation-sequence.md
 class SolutionV2:

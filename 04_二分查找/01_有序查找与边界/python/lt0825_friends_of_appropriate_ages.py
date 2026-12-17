@@ -1,4 +1,7 @@
 # LeetCode 825 · 适龄的朋友 / Friends Of Appropriate Ages · Medium
+# 配套笔记  ../LT_0825_二分查找_适龄的朋友.md
+# 手算样例 1（参数列表 → 参考结果）  [[16,16]] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1138
 # https://leetcode.cn/problems/friends-of-appropriate-ages/
 # 计数 + 枚举
@@ -24,6 +27,7 @@ class SolutionV1:
     def numFriendRequests(self, ages: list[int]) -> int:
         cnt = [0] * 121
         for x in ages:
+            # 样例 1 中的一步  cnt[16]=0, x=16 → cnt[16]=1。
             cnt[x] += 1
         ans = 0
         for ax, x in enumerate(cnt):
@@ -47,7 +51,6 @@ class SolutionV2(object):
         :rtype: int
         """
         count = collections.Counter(ages)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         ages = sorted(count.keys())
         N = len(ages)
         res = 0
@@ -59,7 +62,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 哈希计数
-# 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(a^2 + n), a is the number of ages,，空间 O(a)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/friends-of-appropriate-ages.cpp
 # Time:  O(a^2 + n), a is the number of ages,

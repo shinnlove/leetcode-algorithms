@@ -1,4 +1,7 @@
 // LeetCode 3948 · 字典序最大的 MEX 数组 / Lexicographically Maximum MEX Array · Hard
+// 配套笔记  ../LT_3948_贪心_字典序最大的_MEX_数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,0]] → [2,1]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1699
 // https://leetcode.cn/problems/lexicographically-maximum-mex-array/
 // 后缀 MEX 与最早切分、BFS
@@ -74,6 +77,7 @@ public:
         vector<queue<int>> pos(n + 1); // n 作为哨兵
         for (int i = 0; i < n; i++) {
             int x = nums[i];
+            // 边界自测  令 x 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x < n) {
                 pos[x].push(i);
             }
@@ -87,7 +91,6 @@ public:
             for (; ; mex++) {
                 // 清理在 start 之前的下标
                 auto& q = pos[mex];
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 while (!q.empty() && q.front() < start) {
                     q.pop();
                 }
@@ -117,6 +120,7 @@ public:
         vector<vector<int>> pos(n + 1); // n 作为哨兵
         for (int i = 0; i < n; i++) {
             int x = nums[i];
+            // 边界自测  令 x 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x < n) {
                 pos[x].push_back(i);
             }

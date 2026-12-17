@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2053 · 数组中第 K 个独一无二的字符串 / Kth Distinct String in an Array · Easy
+ * 配套笔记  ../LT_2053_数组与哈希_数组中第_K_个独一无二的字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  [["d","b","c","b","c","a"],2] → "a"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1449
  * https://leetcode.cn/problems/kth-distinct-string-in-an-array/
  * 哈希表 + 计数、哈希集合、枚举所有候选
@@ -43,6 +46,7 @@ public class LT2053KthDistinctStringInAnArray {
             public String kthDistinct(String[] arr, int k) {
                 Map<String, Integer> cnt = new HashMap<>();
                 for (String s : arr) {
+                    // cnt 用 s 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(s, 1, Integer::sum);
                 }
                 for (String s : arr) {
@@ -72,6 +76,7 @@ public class LT2053KthDistinctStringInAnArray {
                         distinct.remove(s);
                         seen.add(s);
                     } else if (!seen.contains(s)) {
+                        // 样例 1 中，观察本行执行后 distinct 的变化（节选）  ["d"] → ["b","d"] → ["b","c","d"] → ["a","d"]。
                         distinct.add(s);
                     }
                 }

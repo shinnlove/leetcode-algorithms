@@ -1,4 +1,7 @@
 // LeetCode 1807 · 替换字符串中的括号内容 / Evaluate the Bracket Pairs of a String · Medium
+// 配套笔记  ../LT_1807_数组与哈希_替换字符串中的括号内容.md
+// 手算样例 1（参数列表 → 参考结果）  ["(name)is(age)yearsold",[["name","bob"],["age","two"]]] → "bobistwoyearsold"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1939
 // https://leetcode.cn/problems/evaluate-the-bracket-pairs-of-a-string/
 // 哈希表 + 模拟、哈希计数
@@ -22,11 +25,13 @@ public:
         string ans;
         for (int i = 0; i < s.size(); ++i) {
             if (s[i] == '(') {
+                // 1. 在 s 中查找 "。用 find 查询可以避免下标访问在缺失时插入新键。
                 int j = s.find(")", i + 1);
                 auto t = s.substr(i + 1, j - i - 1);
                 ans += d.count(t) ? d[t] : "?";
                 i = j;
             } else {
+                // 2. 本轮对 ans 的贡献是 s[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += s[i];
             }
         }
@@ -59,6 +64,7 @@ public:
                 ans += it != mp.end() ? it->second : "?";
                 left = -1;
             } else if (left < 0) { // ch 不在左右括号之间
+                // 本轮对 ans 的贡献是 s[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += s[i];
             }
         }

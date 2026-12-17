@@ -1,4 +1,8 @@
 // LeetCode 1011 · 在 D 天内送达包裹的能力 / Capacity To Ship Packages Within D Days · Medium
+// 配套笔记  ../LT_1011_二分查找_在_D_天内送达包裹的能力.md
+// 容量越大运输所需天数越少。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10],5] → 15
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #298
 // https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/
 // 二分查找、Linear Search
@@ -17,6 +21,7 @@ public:
     int shipWithinDays(vector<int>& weights, int days) {
         int left = 0, right = 0;
         for (auto& w : weights) {
+            // 1. left 是滚动维护的历史最大值。新候选 w 不能改进时保留原值。
             left = max(left, w);
             right += w;
         }
@@ -32,8 +37,10 @@ public:
             return cnt <= days;
         };
         while (left < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (left + right) >> 1;
             if (check(mid)) {
+                // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             } else {
                 left = mid + 1;
@@ -62,6 +69,7 @@ public:
                 }
                 cap -= w;
             }
+            // 边界自测  令 ships 恰好等于 days，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (ships <= days) {
                 return res;
             }
@@ -86,6 +94,7 @@ public:
         while (l <= r) {
             int cap = (l + r) / 2;
             if (canShip(weights, days, cap)) {
+                // res 是滚动维护的历史最小值。新候选 cap 不能改进时保留原值。
                 res = min(res, cap);
                 r = cap - 1;
             } else {

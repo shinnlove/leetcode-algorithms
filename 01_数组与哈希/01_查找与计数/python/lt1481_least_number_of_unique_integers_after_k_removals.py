@@ -1,4 +1,7 @@
 # LeetCode 1481 · 不同整数的最少数目 / Least Number of Unique Integers after K Removals · Medium
+# 配套笔记  ../LT_1481_数组与哈希_不同整数的最少数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,5,4],1] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1350
 # https://leetcode.cn/problems/least-number-of-unique-integers-after-k-removals/
 # 哈希表 + 排序、Min-堆、Bucket Sort
@@ -23,10 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1481.Least%20Number%20of%20Unique%20Integers%20after%20K%20Removals/README.md
 class SolutionV1:
     def findLeastNumOfUniqueInts(self, arr: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  arr=[5,5,4] → cnt={5:2,4:1}。
         cnt = Counter(arr)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for i, v in enumerate(sorted(cnt.values())):
             k -= v
+            # 2. 边界自测  令 k 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if k < 0:
                 return len(cnt) - i
         return 0
@@ -43,8 +47,8 @@ class SolutionV2:
 
         res = len(heap)
         while k > 0 and heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             f = heapq.heappop(heap)
+            # 边界自测  令 k 恰好等于 f，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if k >= f:
                 k -= f
                 res -= 1
@@ -60,6 +64,7 @@ class SolutionV3:
         freq_list = [0] * (len(arr) + 1)
 
         for n, f in freq.items():
+            # freq_list 以 f 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freq_list[f] += 1
 
         res = len(freq)

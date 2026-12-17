@@ -1,4 +1,7 @@
 // LeetCode 3302 · 字典序最小的合法序列 / Find the Lexicographically Smallest Valid Sequence · Medium
+// 配套笔记  ../LT_3302_动态规划_字典序最小的合法序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["vbcca","abc"] → [0,1,2]
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #787
 // https://leetcode.cn/problems/find-the-lexicographically-smallest-valid-sequence/
 // 贪心 + 双指针、逐项迭代
@@ -53,7 +56,6 @@ public:
 }
 
 // 解法 2 · 状态递推
-// 完整实现位于本题的 C++ 文件。返回处 `return j == word2.length() ? ans : vector<int>()` 给出了这一版最终取值的位置。
 // 时间 O(／word1／ + ／word2／)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3302.%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence
 namespace method2 {
@@ -66,6 +68,7 @@ class Solution {
     vector<int> last(word2.length(), -1);
 
     int i = word1.length() - 1;
+    // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int j = word2.length() - 1;
     while (i >= 0 && j >= 0) {
       if (word1[i] == word2[j])

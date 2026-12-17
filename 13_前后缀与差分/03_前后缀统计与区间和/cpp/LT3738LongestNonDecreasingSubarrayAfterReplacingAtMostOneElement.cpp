@@ -1,4 +1,7 @@
 // LeetCode 3738 · 替换至多一个元素后最长非递减子数组 / Longest Non-Decreasing Subarray After Replacing at Most One Element · Medium
+// 配套笔记  ../LT_3738_前后缀与差分_替换至多一个元素后最长非递减子数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,2]] → 4
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1606
 // https://leetcode.cn/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/
 // 前后缀分解 + 枚举
@@ -37,6 +40,7 @@ public:
             if (i - 1 >= 0 && i + 1 < n && nums[i - 1] > nums[i + 1]) {
                 ans = max({ans, a + 1, b + 1});
             } else {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, a + b + 1);
             }
         }

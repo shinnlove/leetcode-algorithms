@@ -1,4 +1,8 @@
 # LeetCode 679 · 24 点游戏 / 24 Game · Hard
+# 配套笔记  ../LT_0679_回溯_24_点游戏.md
+# DFS：每次选有序两数并枚举四则运算，用结果替代它们递归。减法除法有顺序，除数不能为0；浮点结果用误差阈值比较24。
+# 手算样例 1（参数列表 → 参考结果）  [[4,1,8,7]] → true
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #844
 # https://leetcode.cn/problems/24-game/
 # DFS
@@ -17,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
+# 以 dfs(nums: list[float]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 每次选有序两数并枚举四则运算，用结果替代它们递归。减法除法有顺序，除数不能为0；浮点结果用误差阈值比较24。 我们设计一个函数 $dfs(nums)$，其中 $nums$ 表示当前的数字序列，函数返回一个布尔值，表示是否存在一种排列方式，使得这个数字序列可以得到 $24$。 如果 $nums$ 的长度为 $1$，那么只有当这个数字等于 $24$ 时，我们才返回 $true$，否则返回 $false$。 否则，我们可以枚举 $nums$ 中的任意两个数 $a$ 和 $b$ 作为左右两个操作数，枚举 $a$ 和 $b$ 之间的运算符 $op$，那么 $a\ op\ b$ 的结果就可以作为新的数字序列的一个元素，我们将其加入到新的数字序列中，并从 $nums$ 中移除 $a$ 和 $b$，然后递归地调用 $dfs$ 函数，如果返回 $true$，那么我们就找到了一种排列方式，使得这个数字序列可以得到 $24$，我们就返回 $true$。
 # 题面固定4张牌，时间和空间均O(1)。若推广N个数，搜索上界O(4^N·(N!)²·N)，当前递归列表累计辅助空间O(N²)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0679.24%20Game/README.md
@@ -50,6 +55,7 @@ class SolutionV1:
             return ok
 
         ops = ("+", "-", "*", "/")
+        # 样例 1 中的一步  cards=[4,1,8,7] → nums=[4.0,1.0,8.0,7.0]。
         nums = [float(x) for x in cards]
         return dfs(nums)
 
@@ -58,7 +64,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return False` 给出了这一版最终取值的位置。
 # 时间 O(n^3 * 4^n) = O(1), n = 4，空间 O(n^2) = O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/24-game.cpp
 # Time:  O(n^3 * 4^n) = O(1), n = 4
@@ -97,7 +102,7 @@ class SolutionV2(object):
 
 
 # 解法 3 · 深度优先搜索、回溯
-# 代码使用有穷排列枚举。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(nums: list[float]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(2^n), 其中 n = 4，空间 O(2^n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/679.%2024%20Game
 class SolutionV3:

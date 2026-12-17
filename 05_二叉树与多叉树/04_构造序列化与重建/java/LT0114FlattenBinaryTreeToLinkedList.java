@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 114 · 二叉树展开为链表 / Flatten Binary Tree to Linked List · Medium
+ * 配套笔记  ../LT_0114_二叉树与多叉树_二叉树展开为链表.md
+ * 前序次序重连为右链，原 left 要清空。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,5,3,4,null,6]] → [1,null,2,null,3,null,4,null,5,null,6]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #143
  * https://leetcode.cn/problems/flatten-binary-tree-to-linked-list/
  * 寻找前驱节点、递归
@@ -32,6 +36,7 @@ public class LT0114FlattenBinaryTreeToLinkedList {
                 // 先序展开可以用递归或栈先建出新链，但进阶要求 O(1) 额外空间且原地修改。 n \le 2000。 先序中，左子树走完后的下一个节点就是原右子树的根。左子树最右节点恰是这段的前驱：把它的右指针接到原右子树，再把左子树整体接到当前右指针上并清空左指针。沿右链继续，无需递归栈。
                 while (root != null) {
                     if (root.left != null) {
+                        // 样例 1 中，观察本行执行后 pre 的变化（节选）  树节点(2) → 树节点(3)。
                         TreeNode pre = root.left;
                         while (pre.right != null) {
                             pre = pre.right;
@@ -50,13 +55,13 @@ public class LT0114FlattenBinaryTreeToLinkedList {
 
     /**
      * 解法 2 · 递归
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/114.%20Flatten%20Binary%20Tree%20to%20Linked%20List
      */
     public static class Method2 {
         public static class Solution {
           public void flatten(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return;
 
@@ -64,6 +69,7 @@ public class LT0114FlattenBinaryTreeToLinkedList {
             stack.push(root);
 
             while (!stack.isEmpty()) {
+              // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3) → 树节点(4)。
               root = stack.pop();
               if (root.right != null)
                 stack.push(root.right);
@@ -80,13 +86,13 @@ public class LT0114FlattenBinaryTreeToLinkedList {
 
     /**
      * 解法 3 · Morris-like
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/114.%20Flatten%20Binary%20Tree%20to%20Linked%20List
      */
     public static class Method3 {
         public static class Solution {
           public void flatten(TreeNode root) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return;
 

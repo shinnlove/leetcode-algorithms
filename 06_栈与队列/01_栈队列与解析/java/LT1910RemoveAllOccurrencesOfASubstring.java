@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1910 · 删除一个字符串中所有出现的给定子字符串 / Remove All Occurrences of a Substring · Medium
+ * 配套笔记  ../LT_1910_栈与队列_删除一个字符串中所有出现的给定子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["daabcbaabcbc","abc"] → "dab"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #569
  * https://leetcode.cn/problems/remove-all-occurrences-of-a-substring/
  * 暴力替换、栈
@@ -38,6 +41,7 @@ public class LT1910RemoveAllOccurrencesOfASubstring {
             public String removeOccurrences(String s, String part) {
                 // s 与 part 长度分别不超过 10^3，反复寻找并删除一次出现的代价可接受，不必先构造自动机。 每次用库函数替换最左侧的 part，直到不再出现。删除后可能拼出新的 part，因此必须循环而非只扫一遍。 总长度每次至少缩短 |part|，循环次数有上界，实现与题意一致。
                 while (s.contains(part)) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "dabaabcbc" → "dababc" → "dab"。
                     s = s.replaceFirst(part, "");
                 }
                 return s;

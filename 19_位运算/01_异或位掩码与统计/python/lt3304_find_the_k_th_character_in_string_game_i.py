@@ -1,4 +1,7 @@
 # LeetCode 3304 · 找出第 K 个字符 I / Find the K-th Character in String Game I · Easy
+# 配套笔记  ../LT_3304_位运算_找出第_K_个字符_I.md
+# 手算样例 1（参数列表 → 参考结果）  [5] → "b"
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #674
 # https://leetcode.cn/problems/find-the-k-th-character-in-string-game-i/
 # 模拟、位运算
@@ -25,11 +28,11 @@ class SolutionV1:
     def kthCharacter(self, k: int) -> str:
         word = [0]
         while len(word) < k:
+            # 样例 1 中的一步  word=[0] → word=[0,1]。
             word.extend([(x + 1) % 26 for x in word])
         return chr(ord("a") + word[k - 1])
 
 # 解法 2 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return string.ascii_lowercase[(k - 1).bit_count()]` 给出了这一版最终取值的位置。
 # 时间 O(log k)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3304.%20Find%20the%20K-th%20Character%20in%20String%20Game%20I
 class SolutionV2:
@@ -41,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 状态压缩
-# 代码使用位集合、递归调用。 完整实现位于本题的 Python 文件。返回处 `return chr(ord('a')+popcount(k-1)%26)` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-k-th-character-in-string-game-i.cpp
 # Time:  O(1)

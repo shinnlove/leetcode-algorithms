@@ -1,4 +1,8 @@
 # LeetCode 459 · 重复的子字符串 / Repeated Substring Pattern · Easy
+# 配套笔记  ../LT_0459_字符串专项_重复的子字符串.md
+# 整个字符串能否由更短单元重复构成。
+# 手算样例 1（参数列表 → 参考结果）  ["abab"] → true
+# 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 # 17_字符串专项 / 04_模式匹配 · 全局 #380
 # https://leetcode.cn/problems/repeated-substring-pattern/
 # 双倍字符串
@@ -29,7 +33,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ss.find(str) != -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/repeated-substring-pattern.cpp
 # Time:  O(n)

@@ -1,4 +1,7 @@
 // LeetCode 1485 · 克隆含随机指针的二叉树 / Clone Binary Tree With Random Pointer · Medium
+// 配套笔记  ../LT_1485_二叉树与多叉树_克隆含随机指针的二叉树.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,null],null,[4,3],[7,0]]] → [[1,null],null,[4,3],[7,0]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1168
 // https://leetcode.cn/problems/clone-binary-tree-with-random-pointer/
 // 哈希表 + DFS、DFS、哈希计数、栈
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 哈希表 + DFS
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 除左右孩子外还有 $random$，可能指向任意已访问或未访问节点，朴素递归会在环上死循环或重复复制。 用哈希表记下原节点到副本的映射：先建副本并写入表，再递归左、右、 $random$。已复制的节点直接返回映射，保证同一原节点只生成一份。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是节点数量。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1485.Clone%20Binary%20Tree%20With%20Random%20Pointer/README.md
@@ -38,6 +42,7 @@ public:
             }
             NodeCopy* copy = new NodeCopy(root->val);
             seen[root] = copy;
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             copy->left = dfs(root->left);
             copy->right = dfs(root->right);
             copy->random = dfs(root->random);
@@ -49,7 +54,7 @@ public:
 }
 
 // 解法 2 · DFS、哈希计数、栈
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 以 dfs(root, &lookup) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/clone-binary-tree-with-random-pointer.cpp
 namespace method2 {
@@ -119,6 +124,7 @@ private:
         (*lookup)[node]->left = (*lookup)[node->left];
         (*lookup)[node]->right = (*lookup)[node->right];
         (*lookup)[node]->random = (*lookup)[node->random];
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->left, lookup);
         dfs(node->right, lookup);
     }
@@ -126,7 +132,7 @@ private:
 }
 
 // 解法 3 · 深度优先搜索、栈
-// 代码使用显式栈。与首解相比，省去散列表。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(root, merge) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/clone-binary-tree-with-random-pointer.cpp
 namespace method3 {
@@ -227,6 +233,7 @@ private:
         }
         const auto& [left_node, copy] = callback(node);
         dfs(left_node, callback);
+        // 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->right, callback);
         return copy;
     }

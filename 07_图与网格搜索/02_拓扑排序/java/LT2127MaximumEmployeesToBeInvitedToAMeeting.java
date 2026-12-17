@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2127 · 参加会议的最多员工数 / Maximum Employees to Be Invited to a Meeting · Hard
+ * 配套笔记  ../LT_2127_图与网格搜索_参加会议的最多员工数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,1,2]] → 3
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1410
  * https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/
  * 图的最大环 + 最长链
@@ -48,11 +51,13 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                     int j = i;
                     while (!vis[j]) {
                         cycle.add(j);
+                        // 1. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         j = fa[j];
                     }
                     for (int k = 0; k < cycle.size(); ++k) {
                         if (cycle.get(k) == j) {
+                            // 2. ans 是滚动维护的历史最大值。新候选 cycle.size() - k 不能改进时保留原值。
                             ans = Math.max(ans, cycle.size() - k);
                         }
                     }
@@ -71,6 +76,7 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                 Deque<Integer> q = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
                     if (indeg[i] == 0) {
+                        // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,3]。
                         q.offer(i);
                     }
                 }
@@ -78,6 +84,7 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                 while (!q.isEmpty()) {
                     int i = q.pollFirst();
                     dist[fa[i]] = Math.max(dist[fa[i]], dist[i] + 1);
+                    // 4. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (--indeg[fa[i]] == 0) {
                         q.offer(fa[i]);
                     }
@@ -95,7 +102,6 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
 
     /**
      * 解法 2 · 广度优先搜索、哈希集合
-     * 先把关系映射到代表元，再对代表元做合并或比较。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2127.%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting
      */
@@ -125,7 +131,6 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                                    .collect(Collectors.toCollection(ArrayDeque::new));
 
             while (!q.isEmpty()) {
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final int u = q.poll();
               for (final int v : graph[u]) {
                 if (--inDegrees[v] == 0)
@@ -155,6 +160,7 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
 
           private void findCycle(List<Integer>[] graph, int u, int[] parent, boolean[] seen,
                                  State[] states) {
+            // 1. 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
             seen[u] = true;
             states[u] = State.VISITING;
 
@@ -170,6 +176,7 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                   curr = parent[curr];
                   ++cycleLength;
                 }
+                // 2. maxCycleLength 是滚动维护的历史最大值。新候选 cycleLength 不能改进时保留原值。
                 maxCycleLength = Math.max(maxCycleLength, cycleLength);
               }
             }
@@ -199,11 +206,11 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                 ArrayDeque<Integer> q = new ArrayDeque<>();
                 for (int i = 0; i < len; i++) {
                     if (follow[i] == 0) {
+                        // 1. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,3]。
                         q.offer(i);
                     }
                 }
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     int j = fav[i];
                     visit[i] = true;
@@ -228,6 +235,7 @@ public class LT2127MaximumEmployeesToBeInvitedToAMeeting {
                     if (clen == 2) {
                         sumPath += pathlen[i] + pathlen[fav[i]] + 2;
                     } else {
+                        // 2. maxCycle 是滚动维护的历史最大值。新候选 clen 不能改进时保留原值。
                         maxCycle = Math.max(maxCycle, clen);
                     }
                     i++;

@@ -1,4 +1,8 @@
 # LeetCode 329 · 矩阵中的最长递增路径 / Longest Increasing Path in a Matrix · Hard
+# 配套笔记  ../LT_0329_图与网格搜索_矩阵中的最长递增路径.md
+# 严格递增保证无环，可记忆化搜索或按出度拓扑。
+# 手算样例 1（参数列表 → 参考结果）  [[[9,9,4],[6,6,8],[2,1,1]]] → 4
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #286
 # https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/
 # 记忆化搜索、动态规划 (自顶向下)、Topological Sort (Kahn's Algorithm)
@@ -23,13 +27,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0329.Longest%20Increasing%20Path%20in%20a%20Matrix/README.md
 class SolutionV1:
     def longestIncreasingPath(self, matrix: list[list[int]]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             ans = 0
             for a, b in pairwise((-1, 0, 1, 0, -1)):
                 x, y = i + a, j + b
                 if 0 <= x < m and 0 <= y < n and matrix[x][y] > matrix[i][j]:
+                    # 2. ans 是滚动维护的历史最大值。新候选 dfs(x, y) 不能改进时保留原值。
                     ans = max(ans, dfs(x, y))
             return ans + 1
 
@@ -54,11 +59,12 @@ class SolutionV2:
                 return dp[(r, c)]
 
             res = 1
+            # 1. res 是滚动维护的历史最大值。新候选 1 + dfs(r + 1, c, matrix[r][c]) 不能改进时保留原值。
             res = max(res, 1 + dfs(r + 1, c, matrix[r][c]))
             res = max(res, 1 + dfs(r - 1, c, matrix[r][c]))
+            # 2. res 是滚动维护的历史最大值。新候选 1 + dfs(r, c + 1, matrix[r][c]) 不能改进时保留原值。
             res = max(res, 1 + dfs(r, c + 1, matrix[r][c]))
             res = max(res, 1 + dfs(r, c - 1, matrix[r][c]))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(r, c)] = res
             return res
 
@@ -74,6 +80,7 @@ class SolutionV2:
 class SolutionV3:
     def longestIncreasingPath(self, matrix: List[List[int]]) -> int:
         ROWS, COLS = len(matrix), len(matrix[0])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [[-1, 0], [1, 0], [0, -1], [0, 1]]
         indegree = [[0] * COLS for _ in range(ROWS)]
 
@@ -95,13 +102,13 @@ class SolutionV3:
         LIS = 0
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 r, c = q.popleft()
                 for d in directions:
                     nr, nc = r + d[0], c + d[1]
                     if (0 <= nr < ROWS and 0 <= nc < COLS and
                         matrix[nr][nc] > matrix[r][c]
                     ):
+                        # 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         indegree[nr][nc] -= 1
                         if indegree[nr][nc] == 0:
                             q.append([nr, nc])

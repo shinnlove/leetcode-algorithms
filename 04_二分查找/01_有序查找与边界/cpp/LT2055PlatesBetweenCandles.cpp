@@ -1,4 +1,7 @@
 // LeetCode 2055 · 蜡烛之间的盘子 / Plates Between Candles · Medium
+// 配套笔记  ../LT_2055_二分查找_蜡烛之间的盘子.md
+// 手算样例 1（参数列表 → 参考结果）  ["**|**|***|",[[2,5],[5,9]]] → [2,3]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1443
 // https://leetcode.cn/problems/plates-between-candles/
 // 题解实现、二分查找、Linear
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n + qlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2055.%20Plates%20Between%20Candles
 namespace method2 {
@@ -92,7 +94,6 @@ class Solution {
 }
 
 // 解法 3 · Linear
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(n + q)，空间 O(n + q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2055.%20Plates%20Between%20Candles
 namespace method3 {
@@ -111,6 +112,7 @@ class Solution {
       const int right = query[1];
       // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
       const int l = ranges::lower_bound(indices, left) - indices.begin();
+      // 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
       const int r = ranges::upper_bound(indices, right) - indices.begin() - 1;
       if (l < r) {
         const int lengthBetweenCandles = indices[r] - indices[l] + 1;

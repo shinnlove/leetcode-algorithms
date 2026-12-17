@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1695 · 删除子数组的最大得分 / Maximum Erasure Value · Medium
+ * 配套笔记  ../LT_1695_滑动窗口_删除子数组的最大得分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,4,5,6]] → 17
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #675
  * https://leetcode.cn/problems/maximum-erasure-value/
  * 数组或哈希表 + 前缀和、双指针（滑动窗口）、哈希集合
@@ -51,6 +54,7 @@ public class LT1695MaximumErasureValue {
                 int ans = 0, j = 0;
                 for (int i = 1; i <= n; ++i) {
                     int v = nums[i - 1];
+                    // j 是滚动维护的历史最大值。新候选 d[v] 不能改进时保留原值。
                     j = Math.max(j, d[v]);
                     ans = Math.max(ans, s[i] - s[j]);
                     d[v] = i;
@@ -73,11 +77,13 @@ public class LT1695MaximumErasureValue {
                 Set<Integer> vis = new HashSet<>();
                 int ans = 0, s = 0, i = 0;
                 for (int x : nums) {
+                    // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (vis.contains(x)) {
                         s -= nums[i];
                         vis.remove(nums[i++]);
                     }
                     vis.add(x);
+                    // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     ans = Math.max(ans, s);
                 }
@@ -88,7 +94,6 @@ public class LT1695MaximumErasureValue {
 
     /**
      * 解法 3 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1695.%20Maximum%20Erasure%20Value
      */
@@ -105,6 +110,7 @@ public class LT1695MaximumErasureValue {
                 seen.remove(nums[l++]);
               }
               score += nums[r];
+              // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, score);
             }
 

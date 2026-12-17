@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 641 · 设计循环双端队列 / Design Circular Deque · Medium
+ * 配套笔记  ../LT_0641_数据结构设计_设计循环双端队列.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1764
  * https://leetcode.cn/problems/design-circular-deque/
  * 数组
@@ -56,6 +58,7 @@ public class LT0641DesignCircularDeque {
                 if (isFull()) {
                     return false;
                 }
+                // 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → 1。
                 int idx = (front + size) % capacity;
                 q[idx] = value;
                 ++size;

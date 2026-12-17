@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2218 · 从栈中取出 K 个硬币的最大面值和 / Maximum Value of K Coins From Piles · Hard
+ * 配套笔记  ../LT_2218_动态规划_从栈中取出_K_个硬币的最大面值和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,100,3],[7,8,9]],2] → 101
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #1988
  * https://leetcode.cn/problems/maximum-value-of-k-coins-from-piles/
  * 动态规划（分组背包）、动态规划（空间优化）、递归
@@ -52,10 +55,12 @@ public class LT2218MaximumValueOfKCoinsFromPiles {
                     }
                     for (int j = 0; j <= k; j++) {
                         for (int h = 0; h < s.length && h <= j; h++) {
+                            // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[i - 1][j - h] + s[h]);
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][k];
             }
         }
@@ -78,10 +83,12 @@ public class LT2218MaximumValueOfKCoinsFromPiles {
                     }
                     for (int j = k; j >= 0; --j) {
                         for (int h = 0; h < s.length && h <= j; ++h) {
+                            // 1. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[j] = Math.max(f[j], f[j - h] + s[h]);
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[k];
             }
         }
@@ -89,6 +96,7 @@ public class LT2218MaximumValueOfKCoinsFromPiles {
 
     /**
      * 解法 3 · 递归
+     * 以 dfs(0, k, piles) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * We need to pick exactly `k` coins from the tops of various piles to maximize total value. For each pile, we can take zero or more coins from the top, but once we move to the next pile, we cannot return. This naturally suggests a recursive approach: at each pile, try all possible numbers of coins to take (from zero up to the pile size or remaining coins), then recurse on the next pile with fewer coins left to pick. The answe…
      * 时间: O(k ^ n) 空间: O(n) for the recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-value-of-k-coins-from-piles.md
@@ -109,6 +117,7 @@ public class LT2218MaximumValueOfKCoinsFromPiles {
                 int curPile = 0;
                 for (int j = 0; j < Math.min(coins, piles[i].length); j++) {
                     curPile += piles[i][j];
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, curPile + dfs(i + 1, coins - (j + 1), piles));
                 }
                 return res;

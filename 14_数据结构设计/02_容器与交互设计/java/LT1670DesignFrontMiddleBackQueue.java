@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1670 · 设计前中后队列 / Design Front Middle Back Queue · Medium
+ * 配套笔记  ../LT_1670_数据结构设计_设计前中后队列.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1546
  * https://leetcode.cn/problems/design-front-middle-back-queue/
  * 两个双端队列
@@ -61,6 +63,7 @@ public class LT1670DesignFrontMiddleBackQueue {
                 if (q1.isEmpty() && q2.isEmpty()) {
                     return -1;
                 }
+                // 样例 1 中，观察本行执行后 val 的变化（节选）  3 → 4。
                 int val = q1.size() == q2.size() ? q1.pollLast() : q2.pollFirst();
                 rebalance();
                 return val;

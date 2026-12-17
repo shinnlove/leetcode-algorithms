@@ -1,4 +1,7 @@
 # LeetCode 3945 · 计算数字频率得分 / Digit Frequency Score · Easy
+# 配套笔记  ../LT_3945_数学与数论_计算数字频率得分.md
+# 手算样例 1（参数列表 → 参考结果）  [122] → 5
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1597
 # https://leetcode.cn/problems/digit-frequency-score/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = 0
         while n:
             n, x = divmod(n, 10)
+            # 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x
         return ans
 

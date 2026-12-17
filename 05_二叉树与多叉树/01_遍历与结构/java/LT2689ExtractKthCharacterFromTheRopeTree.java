@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2689 · 从 Rope 树中提取第 K 个字符 / Extract Kth Character From The Rope Tree · Easy
+ * 配套笔记  ../LT_2689_二叉树与多叉树_从_Rope_树中提取第_K_个字符.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,4,"abcpoe","g","rta"],6] → "b"
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1660
  * https://leetcode.cn/problems/extract-kth-character-from-the-rope-tree/
  * DFS、迭代
@@ -65,12 +68,14 @@ public class LT2689ExtractKthCharacterFromTheRopeTree {
             }
 
             private String dfs(RopeTreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return "";
                 }
                 if (root.val.length() > 0) {
                     return root.val;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 String left = dfs(root.left);
                 String right = dfs(root.right);
                 return left + right;
@@ -80,7 +85,6 @@ public class LT2689ExtractKthCharacterFromTheRopeTree {
 
     /**
      * 解法 2 · 迭代
-     * 完整实现位于本题的 Java 文件。返回处 `return leftLen >= k ? getKthCharacter(root.left, k) : getKthCharacter(root.right, k - leftLen)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2689.%20Extract%20Kth%20Character%20From%20The%20Rope%20Tree
      */

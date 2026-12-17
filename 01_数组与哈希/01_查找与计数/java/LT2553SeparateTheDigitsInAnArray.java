@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2553 · 分割数组中数字的数位 / Separate the Digits in an Array · Easy
+ * 配套笔记  ../LT_2553_数组与哈希_分割数组中数字的数位.md
+ * 手算样例 1（参数列表 → 参考结果）  [[13,25,83,77]] → [1,3,2,5,8,3,7,7]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1251
  * https://leetcode.cn/problems/separate-the-digits-in-an-array/
  * 模拟
@@ -53,7 +56,6 @@ public class LT2553SeparateTheDigitsInAnArray {
 
     /**
      * 解法 2 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去乘除取位、反转顺序。 完整实现位于本题的 Java 文件。返回处 `return ans.stream().mapToInt(Integer::intValue).toArray()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2553.%20Separate%20the%20Digits%20in%20an%20Array
      */

@@ -1,4 +1,7 @@
 // LeetCode 3454 · 分割正方形 II / Separate Squares II · Hard
+// 配套笔记  ../LT_3454_二分查找_分割正方形_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[2,2,1]]] → 1.0
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1467
 // https://leetcode.cn/problems/separate-squares-ii/
 // 扫描线
@@ -25,6 +28,7 @@ private:
         tr[u].l = l;
         tr[u].r = r;
         if (l != r) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             build(u << 1, l, mid);
             build(u << 1 | 1, mid + 1, r);
@@ -80,7 +84,6 @@ public:
             segs.push_back({y2, x1, x2, -1});
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(segs.begin(), segs.end(), [](const auto& a, const auto& b) {
             return a[0] < b[0];
         });
@@ -124,7 +127,6 @@ public:
 }
 
 // 解法 2 · 排序, line sweep, 线段树
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/separate-squares-ii.cpp
 namespace method2 {
@@ -143,7 +145,6 @@ public:
             x_set.emplace(s[0]);
             x_set.emplace(s[0] + s[2]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(events), end(events), [](const auto& a, const auto& b) {
             return get<0>(a) < get<0>(b);
         });

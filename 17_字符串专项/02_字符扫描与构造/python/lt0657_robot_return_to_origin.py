@@ -1,4 +1,8 @@
 # LeetCode 657 · 机器人能否返回原点 / Robot Return to Origin · Easy
+# 配套笔记  ../LT_0657_字符串专项_机器人能否返回原点.md
+# 维护坐标：判断移动序列是否回到原点，只需净位移为零。   维护坐标 (x,y)，按 `UDLR` 加减，最后看是否都为 0。
+# 手算样例 1（参数列表 → 参考结果）  ["UD"] → true
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1004
 # https://leetcode.cn/problems/robot-return-to-origin/
 # 维护坐标
@@ -26,6 +30,7 @@ class SolutionV1:
         for c in moves:
             match c:
                 case "U":
+                    # 样例 1 中的一步  y=0 → y=1。
                     y += 1
                 case "D":
                     y -= 1
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数
-# 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/robot-return-to-origin.cpp
 # Time:  O(n)

@@ -1,4 +1,7 @@
 // LeetCode 1444 · 切披萨的方案数 / Number of Ways of Cutting a Pizza · Hard
+// 配套笔记  ../LT_1444_动态规划_切披萨的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  [["A..","AAA","..."],3] → 3
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1887
 // https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/
 // 二维前缀和 + 记忆化搜索、记忆化、动态规划、前缀和
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 二维前缀和 + 记忆化搜索
+// 推演 f[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 每次横切或竖切，且切下的部分必须含苹果。 $rows,cols≤ 50$， $k≤ 10$，枚举切法树会重复计算同一剩余矩形与剩余刀数。 二维前缀和在 $O(1)$ 内判断一块是否含苹果。 $dfs(i,j,k)$ 表示左上角为 $(i,j)$ 的剩余披萨再切 $k$ 刀的方案：枚举合法水平/垂直切线，递归右下块。 $k=0$ 时剩余块有苹果则计 $1$。
 // 时间复杂度 O(mnk(m + n))，空间复杂度 O(mnk)。其中 m, n 分别是矩形的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1444.Number%20of%20Ways%20of%20Cutting%20a%20Pizza/README.md
@@ -30,6 +34,7 @@ public:
                 return s[m][n] - s[i][n] - s[m][j] + s[i][j] > 0 ? 1 : 0;
             }
             if (f[i][j][k] != -1) {
+                // 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][k];
             }
             int ans = 0;
@@ -51,7 +56,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划、前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return (prefix[row2][col2] - prefix[row1][col2] - //` 给出了这一版最终取值的位置。
 // 时间 O(MNk · (M + N))，空间 O(MNk)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1444.%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza
 namespace method2 {
@@ -82,6 +86,7 @@ class Solution {
     if (k == 0)
       return hasApple(prefix, m, M, n, N) ? 1 : 0;
     if (mem[m][n][k] != -1)
+      // 需要交出的状态是 mem[m][n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[m][n][k];
 
     mem[m][n][k] = 0;
@@ -111,7 +116,7 @@ class Solution {
 }
 
 // 解法 3 · 动态规划、前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[0][0][k - 1]` 给出了这一版最终取值的位置。
+// 推演 dp[i][j][m] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(m * n * k * (m + n))，空间 O(m * n * k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-of-cutting-a-pizza.cpp
 namespace method3 {
@@ -134,7 +139,6 @@ public:
                                             vector<uint64_t>(k)));
         for (int i = pizza.size() - 1; i >= 0; --i) {
             for (int j = pizza[0].size() - 1; j >= 0; --j) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][j][0] = 1;
                 for (int m = 1; m < k; ++m) {
                     for (int n = i + 1; n < pizza.size() && prefix[n][j]; ++n) {
@@ -152,6 +156,7 @@ public:
                 }
             }
         }
+        // 需要交出的状态是 dp[0][0][k - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][0][k - 1];
     }
 };

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 992 · K 个不同整数的子数组 / Subarrays with K Different Integers · Hard
+ * 配套笔记  ../LT_0992_滑动窗口_K_个不同整数的子数组.md
+ * 恰好 K 种元素转为 atMost(K)-atMost(K-1)。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,3],2] → 7
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #391
  * https://leetcode.cn/problems/subarrays-with-k-different-integers/
  * 双指针、滑动窗口、滑动窗口 (单次扫描) - I
@@ -46,6 +50,7 @@ public class LT0992SubarraysWithKDifferentIntegers {
                 int[] right = f(nums, k - 1);
                 int ans = 0;
                 for (int i = 0; i < nums.length; ++i) {
+                    // 本轮对 ans 的贡献是 right[i] - left[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += right[i] - left[i];
                 }
                 return ans;
@@ -89,19 +94,23 @@ public class LT0992SubarraysWithKDifferentIntegers {
                 int res = 0, l = 0;
 
                 for (int r = 0; r < nums.length; r++) {
+                    // 1. 查 count 时，键 nums[r] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(nums[r], count.getOrDefault(nums[r], 0) + 1);
                     if (count.get(nums[r]) == 1) {
                         k--;
                     }
 
+                    // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (k < 0) {
                         count.put(nums[l], count.get(nums[l]) - 1);
                         if (count.get(nums[l]) == 0) {
                             k++;
                         }
+                        // 3. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 1。
                         l++;
                     }
 
+                    // 4. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     res += (r - l + 1);
                 }
 
@@ -123,8 +132,10 @@ public class LT0992SubarraysWithKDifferentIntegers {
                 int res = 0, l_far = 0, l_near = 0;
 
                 for (int r = 0; r < nums.length; r++) {
+                    // 1. 查 count 时，键 nums[r] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(nums[r], count.getOrDefault(nums[r], 0) + 1);
 
+                    // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (count.size() > k) {
                         count.put(nums[l_near], count.get(nums[l_near]) - 1);
                         if (count.get(nums[l_near]) == 0) {
@@ -136,10 +147,12 @@ public class LT0992SubarraysWithKDifferentIntegers {
 
                     while (count.get(nums[l_near]) > 1) {
                         count.put(nums[l_near], count.get(nums[l_near]) - 1);
+                        // 3. 样例 1 中，观察本行执行后 l_near 的变化（节选）  1 → 2。
                         l_near++;
                     }
 
                     if (count.size() == k) {
+                        // 4. 本轮对 res 的贡献是 l_near - l_far + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += l_near - l_far + 1;
                     }
                 }

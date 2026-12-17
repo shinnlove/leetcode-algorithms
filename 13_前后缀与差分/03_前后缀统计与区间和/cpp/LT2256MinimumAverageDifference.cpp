@@ -1,4 +1,7 @@
 // LeetCode 2256 · 最小平均差 / Minimum Average Difference · Medium
+// 配套笔记  ../LT_2256_前后缀与差分_最小平均差.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,3,9,5,3]] → 3
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1433
 // https://leetcode.cn/problems/minimum-average-difference/
 // 遍历、前缀和
@@ -27,6 +30,7 @@ public:
             ll a = pre / (i + 1);
             ll b = n - i - 1 == 0 ? 0 : suf / (n - i - 1);
             ll t = abs(a - b);
+            // 边界自测  令 t 恰好等于 mi，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (t < mi) {
                 ans = i;
                 mi = t;
@@ -38,7 +42,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2256.%20Minimum%20Average%20Difference
 namespace method2 {
@@ -47,6 +50,7 @@ class Solution {
   int minimumAverageDifference(vector<int>& nums) {
     const int n = nums.size();
     int ans = 0;
+    // 给 minDiff 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int minDiff = INT_MAX;
     long prefix = 0;
     long suffix = accumulate(nums.begin(), nums.end(), 0L);
@@ -80,9 +84,11 @@ public:
         long long total = reduce(nums.begin(), nums.end(), 0LL);
 
         long long s = 0;
+        // 1. 给 min_diff 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long min_diff = LLONG_MAX;
         int ans = 0;
         for (int i = 0; i < n - 1; i++) {
+            // 2. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
             long long diff = abs(s / (i + 1) - (total - s) / (n - 1 - i));
             if (diff < min_diff) {

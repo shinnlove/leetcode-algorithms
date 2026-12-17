@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 530 · 二叉搜索树的最小绝对差 / Minimum Absolute Difference in BST · Easy
+ * 配套笔记  ../LT_0530_二叉树与多叉树_二叉搜索树的最小绝对差.md
+ * 最小差只需比较中序相邻值。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #249
  * https://leetcode.cn/problems/minimum-absolute-difference-in-bst/
  * 中序遍历、显式栈中序遍历
@@ -28,6 +32,7 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
     public static class Method1 {
         public static class Solution {
             private final int inf = 1 << 30;
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int ans = inf;
             private int pre = -inf;
 
@@ -37,11 +42,14 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
             }
 
             private void dfs(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 ans = Math.min(ans, root.val - pre);
+                // 4. 样例 1 中，观察本行执行后 pre 的变化（节选）  1 → 2 → 3 → 4。
                 pre = root.val;
                 dfs(root.right);
             }
@@ -68,8 +76,10 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
 
             public int getMinimumDifference(TreeNode root) {
                 final int inf = 1 << 30;
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = inf;
                 int pre = -inf;
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -77,6 +87,7 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
                 stk.push(new Frame(root, 0));
                 while (!stk.isEmpty()) {
                     Frame cur = stk.pop();
+                    // 3. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(4) → 树节点(2) → 树节点(1) → 树节点(1)。
                     TreeNode node = cur.node;
                     if (cur.state == 0) {
                         stk.push(new Frame(node, 1));
@@ -85,6 +96,7 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
                         }
                         continue;
                     }
+                    // 4. ans 是滚动维护的历史最小值。新候选 node.val - pre 不能改进时保留原值。
                     ans = Math.min(ans, node.val - pre);
                     pre = node.val;
                     if (node.right != null) {
@@ -99,7 +111,6 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0530_minimum_absolute_difference_in_bst/Solution.java
      */
@@ -120,14 +131,17 @@ public class LT0530MinimumAbsoluteDifferenceInBST {
          * }
          */
         public static class Solution {
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int ans = Integer.MAX_VALUE;
             private int prev = Integer.MAX_VALUE;
 
             public int getMinimumDifference(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
                 getMinimumDifference(root.left);
+                // 3. ans 是滚动维护的历史最小值。新候选 Math.abs(root.val - prev) 不能改进时保留原值。
                 ans = Math.min(ans, Math.abs(root.val - prev));
                 prev = root.val;
                 getMinimumDifference(root.right);

@@ -1,4 +1,7 @@
 // LeetCode 1966 · 未排序数组中的可被二分查找的数 / Binary Searchable Numbers in an Unsorted Array · Medium
+// 配套笔记  ../LT_1966_二分查找_未排序数组中的可被二分查找的数.md
+// 手算样例 1（参数列表 → 参考结果）  [[7]] → 1
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1740
 // https://leetcode.cn/problems/binary-searchable-numbers-in-an-unsorted-array/
 // 维护前缀最大值和后缀最小值
@@ -21,6 +24,7 @@ public:
             if (nums[i] < mx) {
                 ok[i] = 0;
             }
+            // 1. mx 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
             mx = max(mx, nums[i]);
         }
         int ans = 0;
@@ -28,6 +32,7 @@ public:
             if (nums[i] > mi) {
                 ok[i] = 0;
             }
+            // 2. mi 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
             mi = min(mi, nums[i]);
             ans += ok[i];
         }
@@ -37,7 +42,6 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1966.%20Binary%20Searchable%20Numbers%20in%20an%20Unsorted%20Array
 namespace method2 {
@@ -71,7 +75,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、哈希集合
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-searchable-numbers-in-an-unsorted-array.cpp
 namespace method3 {
@@ -91,6 +94,7 @@ public:
             if (left <= nums[i] && nums[i] <= right[i + 1]) {
                 result.emplace(nums[i]);
             }
+            // left 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
             left = max(left, nums[i]);
         }
         return size(result);

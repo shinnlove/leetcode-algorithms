@@ -1,4 +1,7 @@
 // LeetCode 2563 · 统计公平数对的数目 / Count the Number of Fair Pairs · Medium
+// 配套笔记  ../LT_2563_双指针_统计公平数对的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,7,4,4,5],3,6] → 6
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #598
 // https://leetcode.cn/problems/count-the-number-of-fair-pairs/
 // 排序 + 二分查找、两次相向双指针
@@ -16,11 +19,12 @@ class Solution {
 public:
     long long countFairPairs(vector<int>& nums, int lower, int upper) {
         long long ans = 0;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         for (int i = 0; i < nums.size(); ++i) {
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto j = lower_bound(nums.begin() + i + 1, nums.end(), lower - nums[i]);
+            // 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             auto k = lower_bound(nums.begin() + i + 1, nums.end(), upper - nums[i] + 1);
             ans += k - j;
         }
@@ -37,11 +41,12 @@ namespace method2 {
 class Solution {
 public:
     long long countFairPairs(vector<int>& nums, int lower, int upper) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         ranges::sort(nums);
 
         auto count = [&](int upper) {
             long long res = 0;
+            // 2. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = nums.size() - 1;
             for (int i = 0; i < nums.size(); i++) {
                 while (j > i && nums[j] > upper - nums[i]) {
@@ -50,6 +55,7 @@ public:
                 if (j == i) {
                     break;
                 }
+                // 3. 本轮对 res 的贡献是 j - i。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += j - i;
             }
             return res;
@@ -61,7 +67,6 @@ public:
 }
 
 // 解法 3 · 排序
-// 代码使用递归调用。与首解相比，省去二分定位、字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2563.%20Count%20the%20Number%20of%20Fair%20Pairs
 namespace method3 {
@@ -70,7 +75,7 @@ class Solution {
   long long countFairPairs(vector<int>& nums, int lower, int upper) {
     // nums[i] + nums[j] == nums[j] + nums[i], so the condition that i < j
     // degrades to i != j and we can sort the array.
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
     ranges::sort(nums);
     return countLess(nums, upper) - countLess(nums, lower - 1);
   }
@@ -81,6 +86,7 @@ class Solution {
     for (int i = 0, j = nums.size() - 1; i < j; ++i) {
       while (i < j && nums[i] + nums[j] > sum)
         --j;
+      // 2. 本轮对 res 的贡献是 j - i。手推时保留累加前后的两个值，检查是否多算了一次。
       res += j - i;
     }
     return res;

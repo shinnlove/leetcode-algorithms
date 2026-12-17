@@ -1,4 +1,7 @@
 // LeetCode 3440 · 重新安排会议得到最多空余时间 II / Reschedule Meetings for Maximum Free Time II · Medium
+// 配套笔记  ../LT_3440_贪心_重新安排会议得到最多空余时间_II.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[1,3],[2,5]] → 2
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1333
 // https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-ii/
 // 贪心
@@ -33,6 +36,7 @@ public:
             int l = (i == 0) ? 0 : endTime[i - 1];
             int r = (i == n - 1) ? eventTime : startTime[i + 1];
             int w = endTime[i] - startTime[i];
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, r - l - w);
 
             if (i > 0 && pre[i - 1] >= w) {

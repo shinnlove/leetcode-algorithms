@@ -1,4 +1,8 @@
 # LeetCode 399 · 除法求值 / Evaluate Division · Medium
+# 配套笔记  ../LT_0399_图与网格搜索_除法求值.md
+# 带权图记录比值，沿路径乘积。
+# 手算样例 3（参数列表 → 参考结果）  [[["a","b"]],[0.5],[["a","b"],["b","a"],["a","c"],["x","y"]]] → [0.5,2.0,-1.0,-1.0]
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #92
 # https://leetcode.cn/problems/evaluate-division/
 # 题解实现、广度优先搜索、深度优先搜索
@@ -28,6 +32,7 @@ class SolutionV1:
         def find(x):
             if p[x] != x:
                 origin = p[x]
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
                 w[x] *= w[origin]
             return p[x]
@@ -37,6 +42,7 @@ class SolutionV1:
         for a, b in equations:
             p[a], p[b] = a, b
         for i, v in enumerate(values):
+            # 2. 样例 1 中的一步  equations[0]=["a","b"], i=0 → a="a", b="b"。
             a, b = equations[i]
             pa, pb = find(a), find(b)
             if pa == pb:
@@ -68,7 +74,6 @@ class SolutionV2:
             visit.add(src)
 
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node, w = q.popleft()
                 if node == target:
                     return w
@@ -81,6 +86,7 @@ class SolutionV2:
         return [bfs(q[0], q[1]) for q in queries]
 
 # 解法 3 · 深度优先搜索
+# 以 dfs(src, target, visited) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Like BFS, DFS also explores paths through the graph, but it goes deep before backtracking. We recursively explore from the source, multiplying edge weights as we go. The first complete path we find from source to target gives us the answer. DFS is often simpler to implement recursively. At each step, we check if we have reached the target. If not, we try all unvisited neighbors, and if any recursive call succeeds (returns a…
 # 时间: O(e + m * (n + e)) 空间: O(n + e + m)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/evaluate-division.md

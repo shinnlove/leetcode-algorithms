@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3160 · 所有球里面不同颜色的数目 / Find the Number of Distinct Colors Among the Balls · Medium
+ * 配套笔记  ../LT_3160_数组与哈希_所有球里面不同颜色的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[1,4],[2,5],[1,3],[3,4]]] → [1,2,2,3]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1611
  * https://leetcode.cn/problems/find-the-number-of-distinct-colors-among-the-balls/
  * 双哈希表
@@ -38,10 +41,12 @@ public class LT3160FindTheNumberOfDistinctColorsAmongTheBalls {
                 int[] ans = new int[m];
                 for (int i = 0; i < m; ++i) {
                     int x = queries[i][0], y = queries[i][1];
+                    // 1. cnt 用 y 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(y, 1, Integer::sum);
                     if (g.containsKey(x) && cnt.merge(g.get(x), -1, Integer::sum) == 0) {
                         cnt.remove(g.get(x));
                     }
+                    // 2. 样例 1 中，观察本行执行后 g 的变化（节选）  {1:4} → {1:4,2:5} → {1:3,2:5} → {1:3,2:5,3:4}。
                     g.put(x, y);
                     ans[i] = cnt.size();
                 }

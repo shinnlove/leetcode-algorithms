@@ -1,4 +1,7 @@
 # LeetCode 809 · 情感丰富的文字 / Expressive Words · Medium
+# 配套笔记  ../LT_0809_双指针_情感丰富的文字.md
+# 手算样例 1（参数列表 → 参考结果）  ["heeellooo",["hello","hi","helo"]] → 1
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1923
 # https://leetcode.cn/problems/expressive-words/
 # 遍历计数 + 双指针、逐项迭代
@@ -25,6 +28,7 @@ class SolutionV1:
     def expressiveWords(self, s: str, words: list[str]) -> int:
         def check(s, t):
             m, n = len(s), len(t)
+            # 边界自测  令 n 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
             if n > m:
                 return False
             i = j = 0
@@ -47,7 +51,6 @@ class SolutionV1:
         return sum(check(s, t) for t in words)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return sum(isStretchy(word) for word in words)` 给出了这一版最终取值的位置。
 # 时间 O(／words／max(／words[i]／)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/809.%20Expressive%20Words
 class SolutionV2:
@@ -109,5 +112,6 @@ class SolutionV3(object):
                     word_list.append(word[pre_index:])
             if len(S_list) == len(word_list):
                 if all(S_list[i] == word_list[i] if len(S_list[i]) < 3 else len(S_list[i]) >= len(word_list[i]) for i in range(len(S_list))):
+                    # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans

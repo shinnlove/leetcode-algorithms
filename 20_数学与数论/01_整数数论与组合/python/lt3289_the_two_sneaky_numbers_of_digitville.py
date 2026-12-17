@@ -1,4 +1,7 @@
 # LeetCode 3289 · 数字小镇中的捣蛋鬼 / The Two Sneaky Numbers of Digitville · Easy
+# 配套笔记  ../LT_3289_数学与数论_数字小镇中的捣蛋鬼.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,1,0]] → [0,1]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1070
 # https://leetcode.cn/problems/the-two-sneaky-numbers-of-digitville/
 # 计数、位运算、状态遍历
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3200-3299/3289.The%20Two%20Sneaky%20Numbers%20of%20Digitville/README.md
 class SolutionV1:
     def getSneakyNumbers(self, nums: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums=[0,1,1,0] → cnt={0:2,1:2}。
         cnt = Counter(nums)
         return [x for x, v in cnt.items() if v == 2]
 

@@ -1,4 +1,7 @@
 # LeetCode 1925 · 统计平方和三元组的数目 / Count Square Sum Triples · Easy
+# 配套笔记  ../LT_1925_数学与数论_统计平方和三元组的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [5] → 2
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1272
 # https://leetcode.cn/problems/count-square-sum-triples/
 # 枚举、哈希集合
@@ -26,14 +29,15 @@ class SolutionV1:
         ans = 0
         for a in range(1, n):
             for b in range(1, n):
+                # 1. 样例 1 中的一步  a=1, b=1 → x=2。
                 x = a * a + b * b
                 c = int(sqrt(x))
                 if c <= n and c * c == x:
+                    # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1925.%20Count%20Square%20Sum%20Triples
 class SolutionV2:
@@ -47,6 +51,7 @@ class SolutionV2:
     for a in squared:
       for b in squared:
         if a + b in squared:
+          # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
           ans += 1
 
     return ans

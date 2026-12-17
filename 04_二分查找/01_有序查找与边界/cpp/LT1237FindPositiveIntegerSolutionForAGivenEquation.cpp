@@ -1,4 +1,7 @@
 // LeetCode 1237 · 找出给定方程的正整数解 / Find Positive Integer Solution for a Given Equation · Medium
+// 配套笔记  ../LT_1237_二分查找_找出给定方程的正整数解.md
+// 手算样例 1（参数列表 → 参考结果）  [1,5] → [[1,4],[2,3],[3,2],[4,1]]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1790
 // https://leetcode.cn/problems/find-positive-integer-solution-for-a-given-equation/
 // 枚举 + 二分查找、双指针、逐项迭代
@@ -31,10 +34,13 @@ public:
         for (int x = 1; x <= 1000; ++x) {
             int l = 1, r = 1000;
             while (l < r) {
+                // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 int mid = (l + r) >> 1;
                 if (customfunction.f(x, mid) >= z) {
+                    // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                     r = mid;
                 } else {
+                    // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     l = mid + 1;
                 }
             }
@@ -71,6 +77,7 @@ public:
         int x = 1, y = 1000;
         while (x <= 1000 && y) {
             int t = customfunction.f(x, y);
+            // 边界自测  令 t 恰好等于 z，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (t < z) {
                 x++;
             } else if (t > z) {
@@ -85,7 +92,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 坐标上限 M=1000。逐行二分最多 O(M log M) 次函数调用；阶梯走法 O(M) 次。除结果外辅助 O(1)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1237.%20Find%20Positive%20Integer%20Solution%20for%20a%20Given%20Equation
 namespace method3 {
@@ -98,6 +104,7 @@ class Solution {
 
     while (x <= 1000 && y >= 1) {
       int f = customfunction.f(x, y);
+      // 边界自测  令 f 恰好等于 z，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (f < z)
         ++x;
       else if (f > z)

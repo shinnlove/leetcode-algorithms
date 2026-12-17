@@ -1,4 +1,8 @@
 # LeetCode 637 · 二叉树的层平均值 / Average of Levels in Binary Tree · Easy
+# 配套笔记  ../LT_0637_二叉树与多叉树_二叉树的层平均值.md
+# 每层求平均，累计用足够宽的类型。
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [3.0,14.5,11.0]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #271
 # https://leetcode.cn/problems/average-of-levels-in-binary-tree/
 # BFS、DFS
@@ -28,13 +32,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def averageOfLevels(self, root: Optional[TreeNode]) -> list[float]:
+        # 1. 样例 1 中的一步  root=节点(3) → q=[节点(3)]。
         q = deque([root])
         ans = []
         while q:
             s, n = 0, len(q)
             for _ in range(n):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.popleft()
+                # 2. 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += root.val
                 if root.left:
                     q.append(root.left)
@@ -56,6 +61,7 @@ class SolutionV1:
 class SolutionV2:
     def averageOfLevels(self, root: Optional[TreeNode]) -> list[float]:
         def dfs(root, i):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if len(s) == i:
@@ -63,6 +69,7 @@ class SolutionV2:
             else:
                 s[i][0] += root.val
                 s[i][1] += 1
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, i + 1)
             dfs(root.right, i + 1)
 
@@ -75,7 +82,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/average-of-levels-in-binary-tree.cpp
 # Time:  O(n)
@@ -94,6 +100,7 @@ class SolutionV3(object):
             total, count = 0, 0
             next_q = []
             for n in q:
+                # 本轮对 total 的贡献是 n.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += n.val
                 count += 1
                 if n.left:

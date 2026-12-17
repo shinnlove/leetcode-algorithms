@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 23 · 合并 K 个升序链表 / Merge k Sorted Lists · Hard
+ * 配套笔记  ../LT_0023_堆与TopK_合并_K_个升序链表.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4,5],[1,3,4],[2,6]]] → [1,1,2,3,4,4,5,6]
+ * 自测  空链表没有候选头节点。相等值可能出现在多条链上，合并时必须逐个保留。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #28
  * https://leetcode.cn/problems/merge-k-sorted-lists/
  * 优先队列（小根堆）、Iteration、Merge Lists One By One
@@ -33,13 +36,13 @@ public class LT0023MergeKSortedLists {
                 PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> a.val - b.val);
                 for (ListNode head : lists) {
                     if (head != null) {
+                        // 样例 1 中，观察本行执行后 pq 的变化（节选）  [链节点(1)] → [链节点(1),链节点(1)] → [链节点(1),链节点(1),链节点(2)]。
                         pq.offer(head);
                     }
                 }
                 ListNode dummy = new ListNode();
                 ListNode cur = dummy;
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     ListNode node = pq.poll();
                     if (node.next != null) {
                         pq.offer(node.next);
@@ -82,6 +85,7 @@ public class LT0023MergeKSortedLists {
                             continue;
                         }
                         if (minNode == -1 || lists[minNode].val > lists[i].val) {
+                            // 样例 1 中，观察本行执行后 minNode 的变化（节选）  0 → 0 → 1 → 0。
                             minNode = i;
                         }
                     }
@@ -134,6 +138,7 @@ public class LT0023MergeKSortedLists {
                 while (l1 != null && l2 != null) {
                     if (l1.val <= l2.val) {
                         curr.next = l1;
+                        // 样例 1 中，观察本行执行后 l1 的变化（节选）  链节点(3) → 链节点(4) → null → 链节点(6)。
                         l1 = l1.next;
                     } else {
                         curr.next = l2;

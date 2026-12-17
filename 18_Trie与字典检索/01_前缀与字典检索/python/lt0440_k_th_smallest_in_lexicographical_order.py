@@ -1,4 +1,7 @@
 # LeetCode 440 · 字典序的第K小数字 / K-th Smallest in Lexicographical Order · Hard
+# 配套笔记  ../LT_0440_Trie与字典检索_字典序的第K小数字.md
+# 手算样例 1（参数列表 → 参考结果）  [13,2] → 10
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1103
 # https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/
 # 字典树计数 + 贪心构造、枚举所有候选
@@ -25,6 +28,7 @@ class SolutionV1:
     def findKthNumber(self, n: int, k: int) -> int:
         def count(curr):
             next, cnt = curr + 1, 0
+            # 1. 边界自测  令 curr 恰好等于 n，仍会进入循环体。若改变比较符号，最小反例是什么？
             while curr <= n:
                 cnt += min(n - curr + 1, next - curr)
                 next, curr = next * 10, curr * 10
@@ -33,6 +37,7 @@ class SolutionV1:
         curr = 1
         k -= 1
         while k:
+            # 2. 样例 1 中的一步  curr=1 → cnt=5。
             cnt = count(curr)
             if k >= cnt:
                 k -= cnt
@@ -52,7 +57,7 @@ class SolutionV2:
         for num in range(1, n + 1):
             nums.append(str(num))
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         return int(nums[k - 1])
 
@@ -61,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return findKthNumberHelper(n, k, 0, 0)[0]` 给出了这一版最终取值的位置。
 # 时间 O(logn * logn)，空间 O(logn)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/k-th-smallest-in-lexicographical-order.cpp
 
@@ -74,6 +78,7 @@ class SolutionV3(object):
         """
         def count(n, prefix):
             result, number = 0, 1
+            # 边界自测  令 prefix 恰好等于 n，仍会进入循环体。若改变比较符号，最小反例是什么？
             while prefix <= n:
                 result += number
                 prefix *= 10

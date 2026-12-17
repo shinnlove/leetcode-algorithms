@@ -1,4 +1,7 @@
 # LeetCode 1219 · 黄金矿工 / Path with Maximum Gold · Medium
+# 配套笔记  ../LT_1219_回溯_黄金矿工.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,6,0],[5,8,7],[0,9,0]]] → 24
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1384
 # https://leetcode.cn/problems/path-with-maximum-gold/
 # DFS、回溯 (BFS)
@@ -26,6 +29,7 @@ class SolutionV1:
         def dfs(i: int, j: int) -> int:
             if not (0 <= i < m and 0 <= j < n and grid[i][j]):
                 return 0
+            # 1. 样例 1 中的一步  grid[0][1]=6, i=0, j=1 → v=6。
             v = grid[i][j]
             grid[i][j] = 0
             ans = max(dfs(i + a, j + b) for a, b in pairwise(dirs)) + v
@@ -33,6 +37,7 @@ class SolutionV1:
             return ans
 
         m, n = len(grid), len(grid[0])
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         return max(dfs(i, j) for i in range(m) for j in range(n))
 
@@ -43,6 +48,7 @@ class SolutionV1:
 class SolutionV2:
     def getMaximumGold(self, grid: list[list[int]]) -> int:
         ROWS, COLS = len(grid), len(grid[0])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [1, 0, -1, 0, 1]
         index = [[0] * COLS for _ in range(ROWS)]
         idx = 0
@@ -59,8 +65,8 @@ class SolutionV2:
                 if grid[r][c] > 0:
                     q = deque([(r, c, grid[r][c], 1 << index[r][c])])
                     while q:
-                        # 从队首取出待扩展状态；新发现的状态从队尾加入。
                         row, col, gold, mask = q.popleft()
+                        # 2. res 是滚动维护的历史最大值。新候选 gold 不能改进时保留原值。
                         res = max(res, gold)
 
                         for i in range(4):
@@ -83,6 +89,7 @@ Solution = SolutionV1
 class SolutionV3:
     def getMaximumGold(self, grid: list[list[int]]) -> int:
         ROWS, COLS = len(grid), len(grid[0])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
         def dfs(r, c, visit):
@@ -102,5 +109,6 @@ class SolutionV3:
         for r in range(ROWS):
             for c in range(COLS):
                 if grid[r][c] != 0:
+                    # 2. res 是滚动维护的历史最大值。新候选 dfs(r, c, set()) 不能改进时保留原值。
                     res = max(res, dfs(r, c, set()))
         return res

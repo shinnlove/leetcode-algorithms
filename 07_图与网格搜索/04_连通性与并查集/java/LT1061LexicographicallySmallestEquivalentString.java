@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1061 · 按字典序排列最小的等效字符串 / Lexicographically Smallest Equivalent String · Medium
+ * 配套笔记  ../LT_1061_图与网格搜索_按字典序排列最小的等效字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["parker","morris","parser"] → "makkek"
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #939
  * https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/
  * 并查集
@@ -41,6 +44,7 @@ public class LT1061LexicographicallySmallestEquivalentString {
                 for (int i = 0; i < s1.length(); ++i) {
                     int x = s1.charAt(i) - 'a';
                     int y = s2.charAt(i) - 'a';
+                    // 1. 样例 1 中，观察本行执行后 px 的变化（节选）  15 → 0 → 17 → 10。
                     int px = find(x), py = find(y);
                     if (px < py) {
                         p[py] = px;
@@ -57,6 +61,7 @@ public class LT1061LexicographicallySmallestEquivalentString {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];

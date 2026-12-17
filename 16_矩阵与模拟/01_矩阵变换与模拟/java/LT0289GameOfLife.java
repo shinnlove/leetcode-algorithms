@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 289 · 生命游戏 / Game of Life · Medium
+ * 配套笔记  ../LT_0289_矩阵与模拟_生命游戏.md
+ * 同时更新需在单个整数中保留旧态与新态。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]] → [[0,0,0],[1,0,1],[0,1,1],[0,1,0]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #229
  * https://leetcode.cn/problems/game-of-life/
  * 原地标记、位运算
@@ -41,6 +45,7 @@ public class LT0289GameOfLife {
                 int m = board.length, n = board[0].length;
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
+                        // 样例 1 中，观察本行执行后 live 的变化（节选）  0 → -1 → 0 → 0。
                         int live = -board[i][j];
                         for (int x = i - 1; x <= i + 1; ++x) {
                             for (int y = j - 1; y <= j + 1; ++y) {
@@ -108,7 +113,6 @@ public class LT0289GameOfLife {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return lives` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0201_0300/s0289_game_of_life/Solution.java
      */
@@ -138,6 +142,7 @@ public class LT0289GameOfLife {
                 int lives = 0;
                 for (int r = Math.max(0, i - 1); r <= Math.min(m - 1, i + 1); r++) {
                     for (int c = Math.max(0, j - 1); c <= Math.min(n - 1, j + 1); c++) {
+                        // 样例 1 中，观察本行执行后 lives 的变化（节选）  0 → 1 → 1 → 1。
                         lives += board[r][c] & 1;
                     }
                 }

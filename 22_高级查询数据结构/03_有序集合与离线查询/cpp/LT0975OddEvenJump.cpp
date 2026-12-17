@@ -1,4 +1,7 @@
 // LeetCode 975 · 奇偶跳 / Odd Even Jump · Hard
+// 配套笔记  ../LT_0975_高级查询数据结构_奇偶跳.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,13,12,14,15]] → 2
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1141
 // https://leetcode.cn/problems/odd-even-jump/
 // 有序集合 + 记忆化搜索、有序集合 + 动态规划
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 有序集合 + 记忆化搜索
+// 以 dfs(g[i][k], k ^ 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 奇数跳去右侧不小于当前值的最小者，偶数跳去不大于当前值的最大者，问有多少起点能到终点。从每个位置模拟跳跃会重复经过同一状态。从右往左用有序集合记下已出现的值与下标，即可 $O(log n)$ 求出下一步 $g[i][0/1]$。能否到达只取决于 $(i,\text{奇偶})$，记忆化搜索即可。
 // 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为数组长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0975.Odd%20Even%20Jump/README.md
@@ -23,6 +27,7 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto it = d.lower_bound(arr[i]);
             g[i][1] = it == d.end() ? -1 : it->second;
+            // 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
             it = d.upper_bound(arr[i]);
             g[i][0] = it == d.begin() ? -1 : prev(it)->second;
             d[arr[i]] = i;
@@ -63,6 +68,7 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto it = d.lower_bound(arr[i]);
             g[i][1] = it == d.end() ? -1 : it->second;
+            // 1. 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
             it = d.upper_bound(arr[i]);
             g[i][0] = it == d.begin() ? -1 : prev(it)->second;
             d[arr[i]] = i;
@@ -80,6 +86,7 @@ public:
         }
         int ans = 0;
         for (int i = 0; i < n; ++i) {
+            // 2. 本轮对 ans 的贡献是 f[i][1]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f[i][1];
         }
         return ans;
@@ -88,7 +95,6 @@ public:
 }
 
 // 解法 3 · 排序、栈
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/odd-even-jump.cpp
 namespace method3 {
@@ -101,7 +107,6 @@ public:
         vector<int> idx(A.size());
         iota(idx.begin(), idx.end(), 0);
         
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(),
              [&](int a, int b) {
                  return A[a] != A[b] ? A[a] < A[b] : a < b;

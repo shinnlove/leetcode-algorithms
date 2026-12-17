@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1562 · 查找大小为 M 的最新分组 / Find Latest Group of Size M · Medium
+ * 配套笔记  ../LT_1562_图与网格搜索_查找大小为_M_的最新分组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,2,4],1] → 4
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1792
  * https://leetcode.cn/problems/find-latest-group-of-size-m/
  * 并查集、动态维护区间端点的长度
@@ -57,7 +60,6 @@ public class LT1562FindLatestGroupOfSizeM {
                         if (size[find(v - 1)] == m) {
                             ans = i;
                         }
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         union(v, v - 1);
                     }
                     if (v < n - 1 && vis[v + 1]) {
@@ -66,6 +68,7 @@ public class LT1562FindLatestGroupOfSizeM {
                         }
                         union(v, v + 1);
                     }
+                    // 1. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[v] = true;
                 }
                 return ans;
@@ -73,12 +76,14 @@ public class LT1562FindLatestGroupOfSizeM {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             private void union(int a, int b) {
+                // 3. 样例 1 中，观察本行执行后 pa 的变化（节选）  1 → 0 → 3 → 2。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return;
@@ -106,6 +111,7 @@ public class LT1562FindLatestGroupOfSizeM {
                 int ans = -1;
                 for (int i = 0; i < n; ++i) {
                     int v = arr[i];
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 0 → 0 → 1。
                     int l = cnt[v - 1], r = cnt[v + 1];
                     if (l == m || r == m) {
                         ans = i;

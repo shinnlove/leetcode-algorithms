@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1569 · 将子数组重新排列得到同一个二叉搜索树的方案数 / Number of Ways to Reorder Array to Get Same BST · Hard
+ * 配套笔记  ../LT_1569_二叉树与多叉树_将子数组重新排列得到同一个二叉搜索树的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → 1
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1983
  * https://leetcode.cn/problems/number-of-ways-to-reorder-array-to-get-same-bst/
  * 组合计数 + 递归、状态遍历
@@ -30,6 +33,7 @@ public class LT1569NumberOfWaysToReorderArrayToGetSameBst {
 
     /**
      * 解法 1 · 组合计数 + 递归
+     * 以 dfs(list) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 统计能建出与 $nums$ 相同 BST 的重排个数（不含原序列本身）。 $n≤ 1000$，枚举排列不可行。BST 的根必须是序列首位，左右子树元素集合由大小关系唯一确定，内部次序可递归计数。 左右子树的相对顺序可任意交错，方案数为 $C_{m+n}^{m}$ 乘上两侧各自的方案数。预处理组合数后递归求解，最后减一去掉原序列。
      * 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 是数组 nums 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1569.Number%20of%20Ways%20to%20Reorder%20Array%20to%20Get%20Same%20BST/README.md
@@ -51,6 +55,7 @@ public class LT1569NumberOfWaysToReorderArrayToGetSameBst {
                 }
                 List<Integer> list = new ArrayList<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 list 的变化（节选）  [2] → [2,1] → [2,1,3]。
                     list.add(x);
                 }
                 return (dfs(list) - 1 + mod) % mod;
@@ -101,6 +106,7 @@ public class LT1569NumberOfWaysToReorderArrayToGetSameBst {
 
                 // 自底向上，计算每棵子树的大小
                 for (int i = n - 1; i >= 0; i--) {
+                    // 样例 1 中，观察本行执行后 fac 的变化（节选）  3 → 6 → 6。
                     fac = fac * (i + 1) % MOD;
 
                     int x = nums[i];

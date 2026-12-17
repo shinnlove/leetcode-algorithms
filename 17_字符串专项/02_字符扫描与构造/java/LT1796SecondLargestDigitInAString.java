@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1796 · 字符串中第二大的数字 / Second Largest Digit in a String · Easy
+ * 配套笔记  ../LT_1796_字符串专项_字符串中第二大的数字.md
+ * 手算样例 1（参数列表 → 参考结果）  ["dfa12321afd"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1528
  * https://leetcode.cn/problems/second-largest-digit-in-a-string/
  * 一次遍历、位运算
@@ -44,6 +47,7 @@ public class LT1796SecondLargestDigitInAString {
                     char c = s.charAt(i);
                     if (Character.isDigit(c)) {
                         int v = c - '0';
+                        // 边界自测  令 v 恰好等于 a，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (v > a) {
                             b = a;
                             a = v;
@@ -70,6 +74,7 @@ public class LT1796SecondLargestDigitInAString {
                 for (int i = 0; i < s.length(); ++i) {
                     char c = s.charAt(i);
                     if (Character.isDigit(c)) {
+                        // 样例 1 中，观察本行执行后 mask 的变化（节选）  2 → 6 → 14 → 14。
                         mask |= 1 << (c - '0');
                     }
                 }
@@ -86,7 +91,6 @@ public class LT1796SecondLargestDigitInAString {
 
     /**
      * 解法 3 · 字符排序键、有序索引实现
-     * 代码使用字符排序键、有序索引。 完整实现位于本题的 Java 文件。返回处 `return list.get(list.size() - 2)` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1796.java
      */
@@ -96,6 +100,7 @@ public class LT1796SecondLargestDigitInAString {
             TreeSet<Integer> set = new TreeSet<>();
             for (char c : s.toCharArray()) {
                 if (Character.isDigit(c)) {
+                    // 样例 1 中，观察本行执行后 set 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3]。
                     set.add(Character.getNumericValue(c));
                 }
             }

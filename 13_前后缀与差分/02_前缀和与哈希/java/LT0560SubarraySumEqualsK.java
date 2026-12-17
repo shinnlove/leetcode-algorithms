@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 560 · 和为 K 的子数组 / Subarray Sum Equals K · Medium
+ * 配套笔记  ../LT_0560_前后缀与差分_和为_K_的子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1],2] → 2
+ * 自测  子数组非空且可含负数。前缀和若多次出现，每个出现位置都可能提供一个有效起点。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #46
  * https://leetcode.cn/problems/subarray-sum-equals-k/
  * 哈希表 + 前缀和、哈希表、枚举所有候选
@@ -46,8 +49,10 @@ public class LT0560SubarraySumEqualsK {
                 cnt.put(0, 1);
                 int ans = 0, s = 0;
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     ans += cnt.getOrDefault(s - k, 0);
+                    // 2. cnt 用 s 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(s, 1, Integer::sum);
                 }
                 return ans;
@@ -69,8 +74,10 @@ public class LT0560SubarraySumEqualsK {
                 prefixSums.put(0, 1);
 
                 for (int num : nums) {
+                    // 1. 样例 1 中，观察本行执行后 curSum 的变化（节选）  1 → 2 → 3。
                     curSum += num;
                     int diff = curSum - k;
+                    // 2. 查 prefixSums 时，键 diff 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     res += prefixSums.getOrDefault(diff, 0);
                     prefixSums.put(curSum, prefixSums.getOrDefault(curSum, 0) + 1);
                 }
@@ -93,6 +100,7 @@ public class LT0560SubarraySumEqualsK {
                 for (int i = 0; i < nums.length; i++) {
                     int sum = 0;
                     for (int j = i; j < nums.length; j++) {
+                        // 本轮对 sum 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += nums[j];
                         if (sum == k) res++;
                     }

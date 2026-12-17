@@ -1,4 +1,7 @@
 // LeetCode 1386 · 安排电影院座位 / Cinema Seat Allocation · Medium
+// 配套笔记  ../LT_1386_贪心_安排电影院座位.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]]] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #705
 // https://leetcode.cn/problems/cinema-seat-allocation/
 // 哈希表 + 状态压缩
@@ -35,7 +38,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cinema-seat-allocation.cpp
 namespace method2 {
@@ -74,14 +76,12 @@ public:
 }
 
 // 解法 3 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cinema-seat-allocation.cpp
 namespace method3 {
 class Solution {
 public:
     int maxNumberOfFamilies(int n, vector<vector<int>>& reservedSeats) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(reservedSeats), end(reservedSeats));
         int result = 2 * n;
         for (int i = 0; i < reservedSeats.size();) {

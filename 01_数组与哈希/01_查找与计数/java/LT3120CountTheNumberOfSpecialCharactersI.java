@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3120 · 统计特殊字母的数量 I / Count the Number of Special Characters I · Easy
+ * 配套笔记  ../LT_3120_数组与哈希_统计特殊字母的数量_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aaAbcBC"] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #998
  * https://leetcode.cn/problems/count-the-number-of-special-characters-i/
  * 哈希表或数组、哈希计数
@@ -54,7 +57,6 @@ public class LT3120CountTheNumberOfSpecialCharactersI {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(26) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3120.%20Count%20the%20Number%20of%20Special%20Characters%20I
      */

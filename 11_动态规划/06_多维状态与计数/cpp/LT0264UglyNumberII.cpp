@@ -1,4 +1,7 @@
 // LeetCode 264 · 丑数 II / Ugly Number II · Medium
+// 配套笔记  ../LT_0264_动态规划_丑数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [10] → 12
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #662
 // https://leetcode.cn/problems/ugly-number-ii/
 // 优先队列（最小堆）、动态规划、逐项迭代
@@ -15,13 +18,13 @@ namespace method1 {
 class Solution {
 public:
     int nthUglyNumber(int n) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<long, vector<long>, greater<long>> q;
         q.push(1l);
         unordered_set<long> vis{{1l}};
         long ans = 1;
         vector<int> f = {2, 3, 5};
         while (n--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ans = q.top();
             q.pop();
             for (int& v : f) {
@@ -45,24 +48,25 @@ namespace method2 {
 class Solution {
 public:
     int nthUglyNumber(int n) {
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(n);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1;
         int p2 = 0, p3 = 0, p5 = 0;
         for (int i = 1; i < n; ++i) {
             int next2 = dp[p2] * 2, next3 = dp[p3] * 3, next5 = dp[p5] * 5;
+            // 2. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i] = min(next2, min(next3, next5));
             if (dp[i] == next2) ++p2;
             if (dp[i] == next3) ++p3;
             if (dp[i] == next5) ++p5;
         }
+        // 3. 需要交出的状态是 dp[n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[n - 1];
     }
 };
 }
 
 // 解法 3 · 状态递推
-// 完整实现位于本题的 C++ 文件。返回处 `return uglyNums.back()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/264.%20Ugly%20Number%20II
 namespace method3 {
@@ -74,6 +78,7 @@ class Solution {
     int i3 = 0;
     int i5 = 0;
 
+    // 边界自测  令 uglyNums.size() 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
     while (uglyNums.size() < n) {
       const int next2 = uglyNums[i2] * 2;
       const int next3 = uglyNums[i3] * 3;

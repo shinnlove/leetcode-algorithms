@@ -1,4 +1,7 @@
 # LeetCode 462 · 最小操作次数使数组元素相等 II / Minimum Moves to Equal Array Elements II · Medium
+# 配套笔记  ../LT_0462_数学与数论_最小操作次数使数组元素相等_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 2
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1557
 # https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-ii/
 # 排序 + 中位数、逐项迭代
@@ -23,13 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0462.Minimum%20Moves%20to%20Equal%20Array%20Elements%20II/README.md
 class SolutionV1:
     def minMoves2(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         k = nums[len(nums) >> 1]
         return sum(abs(v - k) for v in nums)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return sum(abs(num - median) for num in nums)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/462.%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II
 import statistics
@@ -45,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序
-# 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n) on average，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-moves-to-equal-array-elements-ii.cpp
 # Time:  O(n) on average
@@ -66,6 +67,7 @@ class SolutionV3(object):
                 new_pivot_idx = left
                 nums[pivot_idx], nums[right] = nums[right], nums[pivot_idx]
                 for i in range(left, right):
+                    # 边界自测  令 nums[i] 恰好等于 pivot_value，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if nums[i] > pivot_value:
                         nums[i], nums[new_pivot_idx] = nums[new_pivot_idx], nums[i]
                         new_pivot_idx += 1
@@ -92,7 +94,6 @@ class SolutionV3(object):
         :type nums: List[int]
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         median = sorted(nums)[len(nums) / 2]
         return sum(abs(num - median) for num in nums)
 

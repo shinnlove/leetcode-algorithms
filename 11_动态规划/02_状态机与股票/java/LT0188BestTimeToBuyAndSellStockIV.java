@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 188 · 买卖股票的最佳时机 IV / Best Time to Buy and Sell Stock IV · Hard
+ * 配套笔记  ../LT_0188_动态规划_买卖股票的最佳时机_IV.md
+ * 推广到 K 次，K 足够大时退化无限次。
+ * 手算样例 1（参数列表 → 参考结果）  [2,[2,4,1]] → 2
+ * 自测  在同一天写入多个状态时，用表格分开昨日与今日。确认每个转移依赖的是哪一天。
  * 11_动态规划 / 02_状态机与股票 · 全局 #192
  * https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-iv/
  * 记忆化搜索、动态规划、动态规划（空间优化）
@@ -56,10 +60,13 @@ public class LT0188BestTimeToBuyAndSellStockIV {
                     return 0;
                 }
                 if (f[i][j][k] != null) {
+                    // 1. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 0 → 0。
                 int ans = dfs(i + 1, j, k);
                 if (k > 0) {
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, prices[i] + dfs(i + 1, j, 0));
                 } else if (j > 0) {
                     ans = Math.max(ans, -prices[i] + dfs(i + 1, j - 1, 1));
@@ -86,10 +93,12 @@ public class LT0188BestTimeToBuyAndSellStockIV {
                 }
                 for (int i = 1; i < n; ++i) {
                     for (int j = 1; j <= k; ++j) {
+                        // 1. 写入 f[i][j][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][0] = Math.max(f[i - 1][j][1] + prices[i], f[i - 1][j][0]);
                         f[i][j][1] = Math.max(f[i - 1][j - 1][0] - prices[i], f[i - 1][j][1]);
                     }
                 }
+                // 2. 需要交出的状态是 f[n - 1][k][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n - 1][k][0];
             }
         }
@@ -112,10 +121,12 @@ public class LT0188BestTimeToBuyAndSellStockIV {
                 }
                 for (int i = 1; i < n; ++i) {
                     for (int j = k; j > 0; --j) {
+                        // 1. 写入 f[j][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[j][0] = Math.max(f[j][1] + prices[i], f[j][0]);
                         f[j][1] = Math.max(f[j - 1][0] - prices[i], f[j][1]);
                     }
                 }
+                // 2. 需要交出的状态是 f[k][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[k][0];
             }
         }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 904 · 水果成篮 / Fruit Into Baskets · Medium
+ * 配套笔记  ../LT_0904_滑动窗口_水果成篮.md
+ * 最多保留两种水果。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #195
  * https://leetcode.cn/problems/fruit-into-baskets/
  * 哈希表 + 滑动窗口、单调变长滑动窗口、滑动窗口 - III
@@ -46,6 +50,7 @@ public class LT0904FruitIntoBaskets {
                 int ans = 0;
                 for (int i = 0, j = 0; i < fruits.length; ++i) {
                     int x = fruits[i];
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                     while (cnt.size() > 2) {
                         int y = fruits[j++];
@@ -53,6 +58,7 @@ public class LT0904FruitIntoBaskets {
                             cnt.remove(y);
                         }
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j + 1);
                 }
                 return ans;
@@ -73,6 +79,7 @@ public class LT0904FruitIntoBaskets {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 int j = 0, n = fruits.length;
                 for (int x : fruits) {
+                    // cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                     if (cnt.size() > 2) {
                         int y = fruits[j++];
@@ -99,6 +106,7 @@ public class LT0904FruitIntoBaskets {
                 int fruit1 = fruits[0], fruit2 = -1, total = 1, res = 1;
 
                 for (int r = 0; r < fruits.length; r++) {
+                    // 1. 样例 1 中，观察本行执行后 f 的变化（节选）  1 → 2 → 1。
                     int f = fruits[r];
                     if (f == fruit1) {
                         total++;
@@ -121,6 +129,7 @@ public class LT0904FruitIntoBaskets {
                         fruit1 = f;
                         fruit1_lastIdx = r;
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     res = Math.max(res, r - l + 1);
                 }
                 return res;

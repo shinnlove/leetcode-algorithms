@@ -1,4 +1,8 @@
 # LeetCode 494 · 目标和 / Target Sum · Medium
+# 配套笔记  ../LT_0494_动态规划_目标和.md
+# 正负号和转为子集和计数，先检查和与奇偶可行性。
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,1,1,1],3] → 5
+# 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 # 11_动态规划 / 04_背包与计数 · 全局 #321
 # https://leetcode.cn/problems/target-sum/
 # 动态规划、动态规划（空间优化）、递归
@@ -27,6 +31,7 @@ class SolutionV1:
         if s < target or (s - target) % 2:
             return 0
         m, n = len(nums), (s - target) // 2
+        # 1. 样例 1 中的一步  n=1, m=5 → f=[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]。
         f = [[0] * (n + 1) for _ in range(m + 1)]
         f[0][0] = 1
         for i, x in enumerate(nums, 1):
@@ -34,6 +39,7 @@ class SolutionV1:
                 f[i][j] = f[i - 1][j]
                 if j >= x:
                     f[i][j] += f[i - 1][j - x]
+        # 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n]
 
 # 解法 2 · 动态规划（空间优化）
@@ -51,6 +57,7 @@ class SolutionV2:
         for x in nums:
             for j in range(n, x - 1, -1):
                 f[j] += f[j - x]
+        # 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 # 解法 3 · 递归

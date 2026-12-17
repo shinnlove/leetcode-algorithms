@@ -1,4 +1,7 @@
 // LeetCode 1930 · 长度为 3 的不同回文子序列 / Unique Length-3 Palindromic Subsequences · Medium
+// 配套笔记  ../LT_1930_前后缀与差分_长度为_3_的不同回文子序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["aabca"] → 3
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #608
 // https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/
 // 枚举两端字符 + 哈希表、Sequential Matching for Each Palindrome、Iterate On Middle Characters
@@ -54,6 +57,7 @@ public:
                         }
                     }
                 }
+                // 本轮对 res 的贡献是 found。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += found;
             }
         }
@@ -75,10 +79,12 @@ public:
         vector<int> right(26, 0);
 
         for (char c : s) {
+            // 1. right 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             right[c - 'a']++;
         }
 
         for (int i = 0; i < s.length(); i++) {
+            // 2. right 以 s[i] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             right[s[i] - 'a']--;
             if (right[s[i] - 'a'] == 0) {
                 right[s[i] - 'a'] = -1;

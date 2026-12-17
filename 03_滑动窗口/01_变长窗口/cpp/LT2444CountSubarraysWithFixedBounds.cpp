@@ -1,4 +1,7 @@
 // LeetCode 2444 · 统计定界子数组的数目 / Count Subarrays With Fixed Bounds · Hard
+// 配套笔记  ../LT_2444_滑动窗口_统计定界子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,2,7,5],1,5] → 2
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1286
 // https://leetcode.cn/problems/count-subarrays-with-fixed-bounds/
 // 枚举右端点

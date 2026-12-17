@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 228 · 汇总区间 / Summary Ranges · Easy
+ * 配套笔记  ../LT_0228_区间与扫描线_汇总区间.md
+ * 整数连续段压缩为区间字符串。
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,2,4,5,7]] → ["0->2","4->5","7"]
+ * 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
  * 12_区间与扫描线 / 01_合并插入与交集 · 全局 #178
  * https://leetcode.cn/problems/summary-ranges/
  * 双指针、逐项迭代
@@ -43,6 +47,7 @@ public class LT0228SummaryRanges {
                     while (j + 1 < n && nums[j + 1] == nums[j] + 1) {
                         ++j;
                     }
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  ["0->2"] → ["0->2","4->5"] → ["0->2","4->5","7"]。
                     ans.add(f(nums, i, j));
                 }
                 return ans;
@@ -56,7 +61,6 @@ public class LT0228SummaryRanges {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/228.%20Summary%20Ranges
      */

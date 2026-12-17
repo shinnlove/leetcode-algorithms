@@ -1,4 +1,7 @@
 # LeetCode 2706 · 购买两块巧克力 / Buy Two Chocolates · Easy
+# 配套笔记  ../LT_2706_贪心_购买两块巧克力.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2],3] → 0
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1831
 # https://leetcode.cn/problems/buy-two-chocolates/
 # 排序、一次遍历、枚举所有候选
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2706.Buy%20Two%20Chocolates/README.md
 class SolutionV1:
     def buyChoco(self, prices: list[int], money: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 prices 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         prices.sort()
         cost = prices[0] + prices[1]
         return money if money < cost else money - cost
@@ -36,6 +39,7 @@ class SolutionV2:
     def buyChoco(self, prices: list[int], money: int) -> int:
         a = b = inf
         for x in prices:
+            # 边界自测  令 x 恰好等于 a，不会进入这一分支。若改变比较符号，最小反例是什么？
             if x < a:
                 a, b = x, a
             elif x < b:
@@ -51,8 +55,10 @@ class SolutionV3:
     def buyChoco(self, prices: List[int], money: int) -> int:
         res = -1
         for i in range(len(prices)):
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(prices)):
                 if prices[i] + prices[j] <= money:
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, money - prices[i] - prices[j])
         return res if res != -1 else money
 

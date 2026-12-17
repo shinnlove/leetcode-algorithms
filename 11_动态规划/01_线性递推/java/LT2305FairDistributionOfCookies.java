@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2305 · 公平分发饼干 / Fair Distribution of Cookies · Medium
+ * 配套笔记  ../LT_2305_动态规划_公平分发饼干.md
+ * 手算样例 1（参数列表 → 参考结果）  [[8,15,10,20,8],2] → 31
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1629
  * https://leetcode.cn/problems/fair-distribution-of-cookies/
  * 回溯 + 剪枝、位运算
@@ -45,7 +48,7 @@ public class LT2305FairDistributionOfCookies {
             public int distributeCookies(int[] cookies, int k) {
                 n = cookies.length;
                 cnt = new int[k];
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 cookies 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(cookies);
                 this.cookies = cookies;
                 this.k = k;
@@ -58,6 +61,7 @@ public class LT2305FairDistributionOfCookies {
                     // ans = Arrays.stream(cnt).max().getAsInt();
                     ans = 0;
                     for (int v : cnt) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, v);
                     }
                     return;
@@ -86,6 +90,7 @@ public class LT2305FairDistributionOfCookies {
                 int n = cookies.length;
                 int[] sum = new int[1 << n];
                 for (int i = 0; i < n; i++) {
+                    // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     for (int j = 0, bit = 1 << i; j < bit; j++) {
                         sum[bit | j] = sum[j] + cookies[i];
                     }
@@ -95,10 +100,12 @@ public class LT2305FairDistributionOfCookies {
                 for (int i = 1; i < k; i++) {
                     for (int j = (1 << n) - 1; j > 0; j--) {
                         for (int s = j; s > 0; s = (s - 1) & j) {
+                            // 2. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[j] = Math.min(f[j], Math.max(f[j ^ s], sum[s]));
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[(1 << n) - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[(1 << n) - 1];
             }
         }
@@ -107,7 +114,6 @@ public class LT2305FairDistributionOfCookies {
 
     /**
      * 解法 3 · 深度优先搜索
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(k^n)，空间 O(k + n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2305.%20Fair%20Distribution%20of%20Cookies
      */
@@ -118,10 +124,12 @@ public class LT2305FairDistributionOfCookies {
             return ans;
           }
 
+          // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
           private int ans = Integer.MAX_VALUE;
 
           private void dfs(int[] cookies, int s, int k, int[] children) {
             if (s == cookies.length) {
+              // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  61 → 53 → 41 → 33。
               ans = Math.min(ans, Arrays.stream(children).max().getAsInt());
               return;
             }

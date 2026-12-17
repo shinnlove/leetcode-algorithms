@@ -1,4 +1,7 @@
 // LeetCode 461 · 汉明距离 / Hamming Distance · Easy
+// 配套笔记  ../LT_0461_位运算_汉明距离.md
+// 手算样例 1（参数列表 → 参考结果）  [1,4] → 2
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #643
 // https://leetcode.cn/problems/hamming-distance/
 // 位运算、位异或
@@ -21,7 +24,6 @@ public:
 }
 
 // 解法 2 · 位异或
-// 完整实现位于本题的 C++ 文件。返回处 `return distance` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/hamming-distance.cpp
 namespace method2 {
@@ -32,6 +34,7 @@ class Solution {
 public:
     int hammingDistance(int x, int y) {
         int distance = 0;
+        // 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
         for (int z = x ^ y; z; z &= z - 1) {
             ++distance;
         }

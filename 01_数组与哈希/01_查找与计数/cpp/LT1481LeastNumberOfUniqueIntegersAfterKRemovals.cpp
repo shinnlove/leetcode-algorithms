@@ -1,4 +1,7 @@
 // LeetCode 1481 · 不同整数的最少数目 / Least Number of Unique Integers after K Removals · Medium
+// 配套笔记  ../LT_1481_数组与哈希_不同整数的最少数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,5,4],1] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1350
 // https://leetcode.cn/problems/least-number-of-unique-integers-after-k-removals/
 // 哈希表 + 排序、Min-堆、Bucket Sort
@@ -17,13 +20,14 @@ public:
     int findLeastNumOfUniqueInts(vector<int>& arr, int k) {
         unordered_map<int, int> cnt;
         for (int& x : arr) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         vector<int> nums;
         for (auto& [_, c] : cnt) {
             nums.push_back(c);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         for (int i = 0, m = nums.size(); i < m; ++i) {
             k -= nums[i];
@@ -46,9 +50,11 @@ public:
     int findLeastNumOfUniqueInts(vector<int>& arr, int k) {
         unordered_map<int, int> freqMap;
         for (int num : arr) {
+            // 1. freqMap 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freqMap[num]++;
         }
 
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> minHeap;
         for (auto& [_, count] : freqMap) {
             minHeap.push(count);
@@ -56,7 +62,6 @@ public:
 
         int res = minHeap.size();
         while (k > 0 && !minHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int f = minHeap.top();
             minHeap.pop();
             if (k >= f) {
@@ -79,11 +84,13 @@ public:
     int findLeastNumOfUniqueInts(vector<int>& arr, int k) {
         unordered_map<int, int> freqMap;
         for (int num : arr) {
+            // 1. freqMap 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freqMap[num]++;
         }
 
         vector<int> freqList(arr.size() + 1, 0);
         for (auto& [_, f] : freqMap) {
+            // 2. freqList 以 f 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freqList[f]++;
         }
 

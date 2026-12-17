@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 594 · 最长和谐子序列 / Longest Harmonious Subsequence · Easy
+ * 配套笔记  ../LT_0594_数组与哈希_最长和谐子序列.md
+ * 候选值只能相差一，比较相邻频次。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,2,5,2,3,7]] → 5
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #458
  * https://leetcode.cn/problems/longest-harmonious-subsequence/
  * 哈希表
@@ -35,12 +39,14 @@ public class LT0594LongestHarmoniousSubsequence {
             public int findLHS(int[] nums) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 int ans = 0;
                 for (Map.Entry<Integer, Integer> e : cnt.entrySet()) {
                     int x = e.getKey(), c = e.getValue();
                     if (cnt.containsKey(x + 1)) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 c + cnt.get(x + 1) 不能改进时保留原值。
                         ans = Math.max(ans, c + cnt.get(x + 1));
                     }
                 }
@@ -52,14 +58,13 @@ public class LT0594LongestHarmoniousSubsequence {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0594_longest_harmonious_subsequence/Solution.java
      */
     public static class Method2 {
         public static class Solution {
             public int findLHS(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int max = 0;
                 int lastN = 0;
@@ -73,6 +78,7 @@ public class LT0594LongestHarmoniousSubsequence {
                         // if diff more than 1, don't count
                         lastN = nums[i] - cur == 1 ? curN : 0;
                         curN = 1;
+                        // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  2 → 3 → 5 → 7。
                         cur = nums[i];
                     } else {
                         curN++;

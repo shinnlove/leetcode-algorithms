@@ -1,4 +1,8 @@
 // LeetCode 2352 · 相等行列对 / Equal Row and Column Pairs · Medium
+// 配套笔记  ../LT_2352_数组与哈希_相等行列对.md
+// 把整行作为键与列匹配。
+// 手算样例 1（参数列表 → 参考结果）  [[[3,2,1],[1,7,6],[2,7,7]]] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #478
 // https://leetcode.cn/problems/equal-row-and-column-pairs/
 // 模拟
@@ -25,6 +29,7 @@ public:
                         break;
                     }
                 }
+                // 本轮对 ans 的贡献是 ok。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += ok;
             }
         }
@@ -34,7 +39,6 @@ public:
 }
 
 // 解法 2 · 哈希表
-// 代码使用散列表、数位或集合异或。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，空间 O(n^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/equal-row-and-column-pairs.cpp
 namespace method2 {
@@ -47,6 +51,7 @@ public:
     int equalPairs(vector<vector<int>>& grid) {
         unordered_map<vector<int>, int, VectorHash<int>> cnt1;
         for (const auto& row : grid) {
+            // 1. cnt1 以 row 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[row];
         }
         unordered_map<vector<int>, int, VectorHash<int>> cnt2;
@@ -55,6 +60,7 @@ public:
             for (int i = 0; i < size(grid); ++i) {
                 col[i] = grid[i][j];
             }
+            // 2. cnt2 以 col 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[col];
         }
         int result = 0;

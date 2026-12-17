@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2789 · 合并后数组中的最大元素 / Largest Element in an Array after Merge Operations · Medium
+ * 配套笔记  ../LT_2789_贪心_合并后数组中的最大元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,7,9,3]] → 21
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1936
  * https://leetcode.cn/problems/largest-element-in-an-array-after-merge-operations/
  * 倒序合并、暴力思路
@@ -45,6 +48,7 @@ public class LT2789LargestElementInAnArrayAfterMergeOperations {
                     } else {
                         t = nums[i];
                     }
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, t);
                 }
                 return ans;
@@ -64,6 +68,7 @@ public class LT2789LargestElementInAnArrayAfterMergeOperations {
                 int n = nums.length;
                 long sum = nums[n - 1];
                 for (int i = n - 2; i >= 0; i--) {
+                    // 样例 1 中，观察本行执行后 sum 的变化（节选）  9 → 16 → 19 → 21。
                     sum = nums[i] <= sum ? sum + nums[i] : nums[i];
                 }
                 return sum;

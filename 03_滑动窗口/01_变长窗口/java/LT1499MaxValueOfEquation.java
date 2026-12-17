@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1499 · 满足不等式的最大值 / Max Value of Equation · Hard
+ * 配套笔记  ../LT_1499_滑动窗口_满足不等式的最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,0],[5,10],[6,-10]],1] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1916
  * https://leetcode.cn/problems/max-value-of-equation/
  * 优先队列（大根堆）、单调队列
@@ -41,10 +44,10 @@ public class LT1499MaxValueOfEquation {
                 for (var p : points) {
                     int x = p[0], y = p[1];
                     while (!pq.isEmpty() && x - pq.peek()[1] > k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         pq.poll();
                     }
                     if (!pq.isEmpty()) {
+                        // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, x + y + pq.peek()[0]);
                     }
                     pq.offer(new int[] {y - x, x});
@@ -71,6 +74,7 @@ public class LT1499MaxValueOfEquation {
                         q.pollFirst();
                     }
                     if (!q.isEmpty()) {
+                        // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, x + y + q.peekFirst()[1] - q.peekFirst()[0]);
                     }
                     while (!q.isEmpty() && y - x >= q.peekLast()[1] - q.peekLast()[0]) {
@@ -86,13 +90,13 @@ public class LT1499MaxValueOfEquation {
 
     /**
      * 解法 3 · 堆
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1499.%20Max%20Value%20of%20Equation
      */
     public static class Method3 {
         public static class Solution {
           public int findMaxValueOfEquation(int[][] points, int k) {
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MIN_VALUE;
             Deque<Pair<Integer, Integer>> maxQ = new ArrayDeque<>(); // (y - x, x)
 
@@ -103,6 +107,7 @@ public class LT1499MaxValueOfEquation {
               while (!maxQ.isEmpty() && x - maxQ.peekFirst().getValue() > k)
                 maxQ.pollFirst();
               if (!maxQ.isEmpty())
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, x + y + maxQ.peekFirst().getKey());
               // Remove the points that contribute less value and have a bigger x.
               while (!maxQ.isEmpty() && y - x >= maxQ.peekLast().getKey())

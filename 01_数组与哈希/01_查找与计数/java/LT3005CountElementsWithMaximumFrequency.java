@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3005 · 最大频率元素计数 / Count Elements With Maximum Frequency · Easy
+ * 配套笔记  ../LT_3005_数组与哈希_最大频率元素计数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,1,4]] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #841
  * https://leetcode.cn/problems/count-elements-with-maximum-frequency/
  * 计数
@@ -34,14 +37,17 @@ public class LT3005CountElementsWithMaximumFrequency {
             public int maxFrequencyElements(int[] nums) {
                 int[] cnt = new int[101];
                 for (int x : nums) {
+                    // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                 }
                 int ans = 0, mx = -1;
                 for (int x : cnt) {
                     if (mx < x) {
+                        // 2. 样例 1 中，观察本行执行后 mx 的变化（节选）  0 → 2。
                         mx = x;
                         ans = x;
                     } else if (mx == x) {
+                        // 3. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += x;
                     }
                 }
@@ -64,10 +70,13 @@ public class LT3005CountElementsWithMaximumFrequency {
                 int maxCnt = 0;
                 int ans = 0;
                 for (int x : nums) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     int c = cnt.merge(x, 1, Integer::sum); // c = ++cnt[x]
                     if (c > maxCnt) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                         ans = maxCnt = c;
                     } else if (c == maxCnt) {
+                        // 3. 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += c;
                     }
                 }

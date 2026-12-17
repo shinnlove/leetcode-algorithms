@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1547 · 切棍子的最小成本 / Minimum Cost to Cut a Stick · Hard
+ * 配套笔记  ../LT_1547_动态规划_切棍子的最小成本.md
+ * 手算样例 1（参数列表 → 参考结果）  [7,[1,3,4,5]] → 16
+ * 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
  * 11_动态规划 / 07_区间与树形DP · 全局 #733
  * https://leetcode.cn/problems/minimum-cost-to-cut-a-stick/
  * 动态规划（区间 DP）、动态规划（另一种枚举方式）、递归
@@ -44,24 +47,25 @@ public class LT1547MinimumCostToCutAStick {
                 // 在长度为 n 的木棍上按给定切点切割，每次代价等于当前这段的长度，求最小总代价。 n 可达 10^6，但切点至多 100，应在切点上 DP 而不是在木棍坐标上。 把 0 与 n 并入切点并排序。 f[i][j] 表示切完开区间 (cuts[i],cuts[j]) 内全部点的最小代价，最后一刀落在 cuts[k] 时转移为 f[i][k]+f[k][j]+cuts[j]-cuts[i]。按区间长度递增填表，保证子区间先算完。
                 List<Integer> nums = new ArrayList<>();
                 for (int x : cuts) {
+                    // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,3] → [1,3,4] → [1,3,4,5]。
                     nums.add(x);
                 }
                 nums.add(0);
                 nums.add(n);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(nums);
                 int m = nums.size();
                 int[][] f = new int[m][m];
                 for (int l = 2; l < m; ++l) {
                     for (int i = 0; i + l < m; ++i) {
                         int j = i + l;
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         f[i][j] = 1 << 30;
                         for (int k = i + 1; k < j; ++k) {
+                            // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.min(f[i][j], f[i][k] + f[k][j] + nums.get(j) - nums.get(i));
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[0][m - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0][m - 1];
             }
         }
@@ -79,11 +83,11 @@ public class LT1547MinimumCostToCutAStick {
                 // 方法一按长度分层枚举，只是为了满足「短区间先于长区间」。同一转移也可以先逆序枚举左端 i、再顺序枚举右端 j，同样保证 i<k<j 的子状态已算出。渐近复杂度不变，仅枚举次序不同。
                 List<Integer> nums = new ArrayList<>();
                 for (int x : cuts) {
+                    // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,3] → [1,3,4] → [1,3,4,5]。
                     nums.add(x);
                 }
                 nums.add(0);
                 nums.add(n);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(nums);
                 int m = nums.size();
                 int[][] f = new int[m][m];
@@ -91,10 +95,12 @@ public class LT1547MinimumCostToCutAStick {
                     for (int j = i + 2; j < m; ++j) {
                         f[i][j] = 1 << 30;
                         for (int k = i + 1; k < j; ++k) {
+                            // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.min(f[i][j], f[i][k] + f[k][j] + nums.get(j) - nums.get(i));
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[0][m - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0][m - 1];
             }
         }
@@ -116,9 +122,11 @@ public class LT1547MinimumCostToCutAStick {
                 if (r - l == 1) {
                     return 0;
                 }
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 for (int c : cuts) {
                     if (l < c && c < r) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 7 → 2 → 6。
                         res = Math.min(res, (r - l) + dfs(l, c, cuts) + dfs(c, r, cuts));
                     }
                 }

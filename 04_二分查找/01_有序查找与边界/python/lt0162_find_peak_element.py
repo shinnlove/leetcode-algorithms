@@ -1,4 +1,7 @@
 # LeetCode 162 · 寻找峰值 / Find Peak Element · Medium
+# 配套笔记  ../LT_0162_二分查找_寻找峰值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1]] → 2
+# 自测  相邻元素互不相等。走上坡时往右必能遇到峰顶，末尾也能成为峰顶。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #21
 # https://leetcode.cn/problems/find-peak-element/
 # 二分查找、递归 二分查找、枚举所有候选
@@ -26,6 +29,7 @@ class SolutionV1:
         left, right = 0, len(nums) - 1
         while left < right:
             mid = (left + right) >> 1
+            # 在下降边上可以保留 mid 及左侧。在上升边上 mid 一定不是峰顶。
             if nums[mid] > nums[mid + 1]:
                 right = mid
             else:

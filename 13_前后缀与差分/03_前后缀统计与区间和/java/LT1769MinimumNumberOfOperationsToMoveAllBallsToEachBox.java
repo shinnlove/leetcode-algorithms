@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1769 · 移动所有球到每个盒子所需的最小操作数 / Minimum Number of Operations to Move All Balls to Each Box · Medium
+ * 配套笔记  ../LT_1769_前后缀与差分_移动所有球到每个盒子所需的最小操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["110"] → [1,1,3]
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #650
  * https://leetcode.cn/problems/minimum-number-of-operations-to-move-all-balls-to-each-box/
  * 前缀和、前缀和（空间优化）、枚举所有候选
@@ -88,6 +91,7 @@ public class LT1769MinimumNumberOfOperationsToMoveAllBallsToEachBox {
                     if (boxes.charAt(i + 1) == '1') {
                         ++cnt;
                     }
+                    // 本轮对 s 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += cnt;
                     ans[i] += s;
                 }

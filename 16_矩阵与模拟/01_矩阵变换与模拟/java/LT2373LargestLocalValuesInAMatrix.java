@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2373 · 矩阵中的局部最大值 / Largest Local Values in a Matrix · Easy
+ * 配套笔记  ../LT_2373_矩阵与模拟_矩阵中的局部最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[9,9,8,1],[5,6,2,6],[8,2,6,4],[6,2,2,2]]] → [[9,9],[8,6]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1352
  * https://leetcode.cn/problems/largest-local-values-in-a-matrix/
  * 枚举、Generalized Approach (Sparse Table)

@@ -1,4 +1,7 @@
 // LeetCode 2460 · 对数组执行操作 / Apply Operations to an Array · Easy
+// 配套笔记  ../LT_2460_双指针_对数组执行操作.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1,1,0]] → [1,4,2,0,0,0]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #985
 // https://leetcode.cn/problems/apply-operations-to-an-array/
 // 模拟、模拟 (空间压缩)、双指针
@@ -35,7 +38,6 @@ public:
 }
 
 // 解法 2 · 模拟 (空间压缩)
-// 完整实现位于本题的 C++ 文件。返回处 `return nums` 给出了这一版最终取值的位置。
 // 时间: O(n) 空间: O(1)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/apply-operations-to-an-array.md
 namespace method2 {
@@ -57,6 +59,7 @@ public:
             }
         }
 
+        // 边界自测  令 l 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (l < n) {
             nums[l++] = 0;
         }
@@ -67,7 +70,6 @@ public:
 }
 
 // 解法 3 · 双指针
-// 完整实现位于本题的 C++ 文件。返回处 `return nums` 给出了这一版最终取值的位置。
 // 时间: O(n) 空间: O(1)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/apply-operations-to-an-array.md
 namespace method3 {

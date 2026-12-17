@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 865 · 具有所有最深节点的最小子树 / Smallest Subtree with all the Deepest Nodes · Medium
+ * 配套笔记  ../LT_0865_二叉树与多叉树_具有所有最深节点的最小子树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4]] → [2,7,4]
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #872
  * https://leetcode.cn/problems/smallest-subtree-with-all-the-deepest-nodes/
  * 递归
@@ -33,11 +36,14 @@ public class LT0865SmallestSubtreeWithAllTheDeepestNodes {
             }
 
             private Pair<TreeNode, Integer> dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new Pair<>(null, 0);
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 Pair<TreeNode,Integer> l = dfs(root.left);
                 Pair<TreeNode,Integer> r = dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 ld 的变化（节选）  0 → 0 → 0 → 1。
                 int ld = l.getValue(), rd = r.getValue();
                 if (ld > rd) {
                     return new Pair<>(l.getKey(), ld + 1);
@@ -62,7 +68,6 @@ public class LT0865SmallestSubtreeWithAllTheDeepestNodes {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0865_smallest_subtree_with_all_the_deepest_nodes/Solution.java
      */
@@ -88,10 +93,12 @@ public class LT0865SmallestSubtreeWithAllTheDeepestNodes {
             private TreeNode right = null;
 
             public TreeNode subtreeWithAllDeepest(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null || root.left == null && root.right == null) {
                     return root;
                 }
                 deep(root, 0);
+                // 2. 处理 right 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (right == null) {
                     return left;
                 } else {
@@ -127,6 +134,7 @@ public class LT0865SmallestSubtreeWithAllTheDeepestNodes {
                     left = root;
                     right = null;
                 } else if (deepLevel == level) {
+                    // 3. 样例 1 中，观察本行执行后 right 的变化（节选）  树节点(3) → 树节点(2) → 树节点(4)。
                     right = root;
                 }
                 deep(root.left, level + 1);

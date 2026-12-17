@@ -1,4 +1,7 @@
 # LeetCode 1432 · 改变一个整数能得到的最大差值 / Max Difference You Can Get From Changing an Integer · Medium
+# 配套笔记  ../LT_1432_贪心_改变一个整数能得到的最大差值.md
+# 手算样例 1（参数列表 → 参考结果）  [555] → 888
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1054
 # https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/
 # 贪心
@@ -41,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return int(a) - int(b)` 给出了这一版最终取值的位置。
 # 时间 O(lognum)，空间 O(lognum)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1432.%20Max%20Difference%20You%20Can%20Get%20From%20Changing%20an%20Integer
 class SolutionV2:

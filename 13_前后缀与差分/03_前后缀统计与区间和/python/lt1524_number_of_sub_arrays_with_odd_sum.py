@@ -1,4 +1,7 @@
 # LeetCode 1524 · 和为奇数的子数组数目 / Number of Sub-arrays With Odd Sum · Medium
+# 配套笔记  ../LT_1524_前后缀与差分_和为奇数的子数组数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5]] → 4
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #792
 # https://leetcode.cn/problems/number-of-sub-arrays-with-odd-sum/
 # 前缀和 + 计数器、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -27,8 +30,10 @@ class SolutionV1:
         ans = s = 0
         mod = 10**9 + 7
         for x in arr:
+            # 1. 样例 1 中的一步  s=0, x=1 → s=1。
             s = (s + x) % 2
             ans = (ans + cnt[s ^ 1]) % mod
+            # 2. cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s] += 1
         return ans
 
@@ -73,7 +78,6 @@ class SolutionV3:
         for i in range(n - 1, -1, -1):
             for parity in range(2):
                 new_parity = (parity + arr[i]) % 2
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][parity] = (new_parity + dp[i + 1][new_parity]) % mod
 
         res = 0

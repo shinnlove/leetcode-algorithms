@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2780 · 合法分割的最小下标 / Minimum Index of a Valid Split · Medium
+ * 配套笔记  ../LT_2780_数组与哈希_合法分割的最小下标.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,2]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1863
  * https://leetcode.cn/problems/minimum-index-of-a-valid-split/
  * 哈希表、Boyer-Moore Voting Algorithm、枚举所有候选
@@ -44,8 +47,10 @@ public class LT2780MinimumIndexOfAValidSplit {
                 int x = 0, cnt = 0;
                 Map<Integer, Integer> freq = new HashMap<>();
                 for (int v : nums) {
+                    // 1. freq 用 v 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     int t = freq.merge(v, 1, Integer::sum);
                     if (cnt < t) {
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 3。
                         cnt = t;
                         x = v;
                     }
@@ -76,6 +81,7 @@ public class LT2780MinimumIndexOfAValidSplit {
                 int majority = 0, count = 0;
                 for (int num : nums) {
                     if (count == 0) majority = num;
+                    // 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 0 → 1 → 2。
                     count += (majority == num) ? 1 : -1;
                 }
 
@@ -119,16 +125,19 @@ public class LT2780MinimumIndexOfAValidSplit {
                     Map<Integer, Integer> leftCnt = new HashMap<>();
                     for (int l = 0; l <= i; l++) {
                         int val = nums.get(l);
+                        // 1. 查 leftCnt 时，键 val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         leftCnt.put(val, leftCnt.getOrDefault(val, 0) + 1);
                     }
 
                     Map<Integer, Integer> rightCnt = new HashMap<>();
                     for (int r = i + 1; r < n; r++) {
                         int val = nums.get(r);
+                        // 2. 查 rightCnt 时，键 val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         rightCnt.put(val, rightCnt.getOrDefault(val, 0) + 1);
                     }
 
                     for (int num : leftCnt.keySet()) {
+                        // 3. 查 rightCnt 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         if (leftCnt.get(num) > (i + 1) / 2 && rightCnt.getOrDefault(num, 0) > (n - i - 1) / 2) {
                             return i;
                         }

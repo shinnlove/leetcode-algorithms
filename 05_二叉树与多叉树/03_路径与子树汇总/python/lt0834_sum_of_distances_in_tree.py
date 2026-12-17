@@ -1,4 +1,7 @@
 # LeetCode 834 · 树中距离之和 / Sum of Distances in Tree · Hard
+# 配套笔记  ../LT_0834_二叉树与多叉树_树中距离之和.md
+# 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[0,2],[2,3],[2,4],[2,5]]] → [8,12,6,10,10,10]
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #965
 # https://leetcode.cn/problems/sum-of-distances-in-tree/
 # 树形 DP（换根）、换根 DP + 显式栈、哈希集合
@@ -39,6 +42,7 @@ class SolutionV1:
 
         g = defaultdict(list)
         for a, b in edges:
+            # 样例 1 中的一步  b=1, g={}, a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
 
@@ -84,7 +88,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/834.%20Sum%20of%20Distances%20in%20Tree
 class SolutionV3:

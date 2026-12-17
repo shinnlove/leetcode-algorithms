@@ -1,4 +1,8 @@
 // LeetCode 329 · 矩阵中的最长递增路径 / Longest Increasing Path in a Matrix · Hard
+// 配套笔记  ../LT_0329_图与网格搜索_矩阵中的最长递增路径.md
+// 严格递增保证无环，可记忆化搜索或按出度拓扑。
+// 手算样例 1（参数列表 → 参考结果）  [[[9,9,4],[6,6,8],[2,1,1]]] → 4
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #286
 // https://leetcode.cn/problems/longest-increasing-path-in-a-matrix/
 // 记忆化搜索、动态规划 (自顶向下)、Topological Sort (Kahn's Algorithm)
@@ -19,6 +23,7 @@ public:
         int f[m][n];
         memset(f, 0, sizeof(f));
         int ans = 0;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
 
         function<int(int, int)> dfs = [&](int i, int j) -> int {
@@ -28,6 +33,7 @@ public:
             for (int k = 0; k < 4; ++k) {
                 int x = i + dirs[k], y = j + dirs[k + 1];
                 if (x >= 0 && x < m && y >= 0 && y < n && matrix[x][y] > matrix[i][j]) {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], dfs(x, y));
                 }
             }
@@ -36,6 +42,7 @@ public:
 
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
+                // 3. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                 ans = max(ans, dfs(i, j));
             }
         }
@@ -51,6 +58,7 @@ public:
 namespace method2 {
 class Solution {
 public:
+    // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<vector<int>> directions = {{-1, 0}, {1, 0},
                                       {0, -1}, {0, 1}};
     vector<vector<int>> dp;
@@ -68,7 +76,6 @@ public:
             res = max(res, 1 + dfs(matrix, r + d[0],
                                c + d[1], matrix[r][c]));
         }
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[r][c] = res;
         return res;
     }
@@ -80,6 +87,7 @@ public:
 
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
+                // 2. LIP 是滚动维护的历史最大值。新候选 dfs(matrix, r, c, INT_MIN) 不能改进时保留原值。
                 LIP = max(LIP, dfs(matrix, r, c, INT_MIN));
             }
         }
@@ -98,6 +106,7 @@ public:
     int longestIncreasingPath(vector<vector<int>>& matrix) {
         int ROWS = matrix.size(), COLS = matrix[0].size();
         vector<vector<int>> indegree(ROWS, vector<int>(COLS, 0));
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<vector<int>> directions = {{-1, 0}, {1, 0},
                                           {0, -1}, {0, 1}};
 
@@ -126,13 +135,13 @@ public:
         while (!q.empty()) {
             int size = q.size();
             for (int i = 0; i < size; ++i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [r, c] = q.front();
                 q.pop();
                 for (auto& d : directions) {
                     int nr = r + d[0], nc = c + d[1];
                     if (nr >= 0 && nr < ROWS && nc >= 0 &&
                         nc < COLS && matrix[nr][nc] > matrix[r][c]) {
+                        // 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         if (--indegree[nr][nc] == 0) {
                             q.push({nr, nc});
                         }

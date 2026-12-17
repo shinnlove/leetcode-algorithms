@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 521 · 最长特殊序列 Ⅰ / Longest Uncommon Subsequence I · Easy
+ * 配套笔记  ../LT_0521_字符串专项_最长特殊序列_Ⅰ.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aba","cdc"] → 3
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1428
  * https://leetcode.cn/problems/longest-uncommon-subsequence-i/
  * 脑筋急转弯

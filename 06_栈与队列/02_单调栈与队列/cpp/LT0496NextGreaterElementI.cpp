@@ -1,4 +1,8 @@
 // LeetCode 496 · 下一个更大元素 I / Next Greater Element I · Easy
+// 配套笔记  ../LT_0496_栈与队列_下一个更大元素_I.md
+// 预处理每个元素右侧第一个更大值。
+// 手算样例 1（参数列表 → 参考结果）  [[4,1,2],[1,3,4,2]] → [-1,3,-1]
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #199
 // https://leetcode.cn/problems/next-greater-element-i/
 // 单调栈、哈希表、枚举所有候选
@@ -15,10 +19,12 @@ namespace method1 {
 class Solution {
 public:
     vector<int> nextGreaterElement(vector<int>& nums1, vector<int>& nums2) {
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         unordered_map<int, int> d;
         ranges::reverse(nums2);
         for (int x : nums2) {
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && stk.top() < x) {
                 stk.pop();
             }
@@ -55,6 +61,7 @@ public:
             if (nums1Idx.find(nums2[i]) == nums1Idx.end()) {
                 continue;
             }
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < nums2.size(); j++) {
                 if (nums2[j] > nums2[i]) {
                     int idx = nums1Idx[nums2[i]];
@@ -81,6 +88,7 @@ public:
         for (int num : nums1) {
             int nextGreater = -1;
             for (int i = n - 1; i >= 0; i--) {
+                // 边界自测  令 nums2[i] 恰好等于 num，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (nums2[i] > num) {
                     nextGreater = nums2[i];
                 } else if (nums2[i] == num) {

@@ -1,4 +1,7 @@
 # LeetCode 2769 · 找出最大的可达成数字 / Find the Maximum Achievable Number · Easy
+# 配套笔记  ../LT_2769_数学与数论_找出最大的可达成数字.md
+# 手算样例 1（参数列表 → 参考结果）  [4,1] → 6
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1276
 # https://leetcode.cn/problems/find-the-maximum-achievable-number/
 # 数学

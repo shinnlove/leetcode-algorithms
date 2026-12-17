@@ -1,4 +1,7 @@
 # LeetCode 1840 · 最高建筑高度 / Maximum Building Height · Hard
+# 配套笔记  ../LT_1840_数学与数论_最高建筑高度.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[2,1],[4,1]]] → 2
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1206
 # https://leetcode.cn/problems/maximum-building-height/
 # 排序 + 数学
@@ -23,8 +26,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxBuilding(self, n: int, restrictions: list[list[int]]) -> int:
         r = restrictions
+        # 1. 样例 1 中的一步  r=[[2,1],[4,1]] → r=[[2,1],[4,1],[1,0]]。
         r.append([1, 0])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 r 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         r.sort()
         if r[-1][0] != n:
             r.append([n, n - 1])
@@ -36,6 +40,7 @@ class SolutionV1:
         ans = 0
         for i in range(m - 1):
             t = (r[i][1] + r[i + 1][1] + r[i + 1][0] - r[i][0]) // 2
+            # 3. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             ans = max(ans, t)
         return ans
 

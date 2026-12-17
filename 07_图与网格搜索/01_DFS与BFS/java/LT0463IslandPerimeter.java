@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 463 · 岛屿的周长 / Island Perimeter · Easy
+ * 配套笔记  ../LT_0463_图与网格搜索_岛屿的周长.md
+ * 改为计算陆地与水或边界接触的边数。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]] → 16
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #558
  * https://leetcode.cn/problems/island-perimeter/
  * 题解实现、深度优先搜索、广度优先搜索
@@ -47,8 +51,10 @@ public class LT0463IslandPerimeter {
                 for (int i = 0; i < m; i++) {
                     for (int j = 0; j < n; j++) {
                         if (grid[i][j] == 1) {
+                            // 1. 本轮对 ans 的贡献是 4。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += 4;
                             if (i < m - 1 && grid[i + 1][j] == 1) {
+                                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 6 → 10。
                                 ans -= 2;
                             }
                             if (j < n - 1 && grid[i][j + 1] == 1) {
@@ -64,6 +70,7 @@ public class LT0463IslandPerimeter {
 
     /**
      * 解法 2 · 深度优先搜索
+     * 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * The perimeter of an island comes from the edges of land cells that touch either water or the grid boundary. Using DFS, we can traverse all connected land cells starting from any land cell. Each time we step outside the grid or hit water, we've found one edge of the perimeter. By recursively exploring in all four directions and counting these boundary crossings, we accumulate the total perimeter.
      * 时间: O(m * n) 空间: O(m * n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/island-perimeter.md
@@ -99,6 +106,7 @@ public class LT0463IslandPerimeter {
                     return 0;
                 }
 
+                // 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[i][j] = true;
                 return dfs(i, j + 1) + dfs(i + 1, j) +
                        dfs(i, j - 1) + dfs(i - 1, j);
@@ -117,6 +125,7 @@ public class LT0463IslandPerimeter {
             public int islandPerimeter(int[][] grid) {
                 int rows = grid.length, cols = grid[0].length;
                 boolean[][] visited = new boolean[rows][cols];
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] directions = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 
                 for (int i = 0; i < rows; i++) {
@@ -124,20 +133,22 @@ public class LT0463IslandPerimeter {
                         if (grid[i][j] == 1) {
                             Queue<int[]> queue = new LinkedList<>();
                             queue.offer(new int[]{i, j});
+                            // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[i][j] = true;
                             int perimeter = 0;
 
                             while (!queue.isEmpty()) {
-                                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                                 int[] cell = queue.poll();
                                 int x = cell[0], y = cell[1];
 
                                 for (int[] dir : directions) {
+                                    // 3. 样例 1 中，观察本行执行后 nx 的变化（节选）  0 → 1 → 0 → -1。
                                     int nx = x + dir[0], ny = y + dir[1];
                                     if (nx < 0 || ny < 0 || nx >= rows ||
                                         ny >= cols || grid[nx][ny] == 0) {
                                         perimeter++;
                                     } else if (!visited[nx][ny]) {
+                                        // 4. 记录已访问的位置 nx, ny。若其他路径也能到达这里，需要判断标记的有效期。
                                         visited[nx][ny] = true;
                                         queue.offer(new int[]{nx, ny});
                                     }

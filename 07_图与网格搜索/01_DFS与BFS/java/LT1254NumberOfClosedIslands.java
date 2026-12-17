@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1254 · 统计封闭岛屿的数目 / Number of Closed Islands · Medium
+ * 配套笔记  ../LT_1254_图与网格搜索_统计封闭岛屿的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1,1,1,1,0],[1,0,0,0,0,1,1,0],[1,0,1,0,1,1,1,0],[1,0,0,0,0,1,0,1],[1,1,1,1,1,1,1,0]]] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #794
  * https://leetcode.cn/problems/number-of-closed-islands/
  * DFS、并查集、广度优先搜索
@@ -61,8 +64,10 @@ public class LT1254NumberOfClosedIslands {
             }
 
             private int dfs(int i, int j) {
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 0 → 0 → 1。
                 int res = i > 0 && i < m - 1 && j > 0 && j < n - 1 ? 1 : 0;
                 grid[i][j] = 1;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; ++k) {
                     int x = i + dirs[k], y = j + dirs[k + 1];
@@ -98,12 +103,14 @@ public class LT1254NumberOfClosedIslands {
             public int find(int x) {
                 // DFS 依赖递归栈与现场改图。并查集把相邻陆地连成块，边界格子再与虚拟节点相连；统计根等于自身且未连到虚拟点的陆地即可。迭代合并避免递归，语义仍是「不与边界连通的陆地块」。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public void union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 2 → 3。
                 int pa = find(a), pb = find(b);
                 if (pa != pb) {
                     if (size[pa] > size[pb]) {
@@ -124,7 +131,6 @@ public class LT1254NumberOfClosedIslands {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         if (i == 0 || i == m - 1 || j == 0 || j == n - 1) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             uf.union(i * n + j, m * n);
                         }
                         if (grid[i][j] == 0) {
@@ -158,6 +164,7 @@ public class LT1254NumberOfClosedIslands {
      */
     public static class Method3 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private int[][] directions = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
             private int ROWS, COLS;
             private boolean[][] visit;
@@ -185,11 +192,11 @@ public class LT1254NumberOfClosedIslands {
                 boolean isClosed = true;
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] cell = q.poll();
                     int x = cell[0], y = cell[1];
 
                     for (int[] d : directions) {
+                        // 2. 样例 1 中，观察本行执行后 nx 的变化（节选）  0 → 0 → 1 → -1。
                         int nx = x + d[0], ny = y + d[1];
                         if (nx < 0 || ny < 0 || nx >= ROWS || ny >= COLS) {
                             isClosed = false;

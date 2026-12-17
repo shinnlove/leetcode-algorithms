@@ -1,4 +1,7 @@
 # LeetCode 3158 · 求出出现两次数字的 XOR 值 / Find the XOR of Numbers Which Appear Twice · Easy
+# 配套笔记  ../LT_3158_位运算_求出出现两次数字的_XOR_值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3]] → 1
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1535
 # https://leetcode.cn/problems/find-the-xor-of-numbers-which-appear-twice/
 # 计数、位运算、哈希表
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3158.Find%20the%20XOR%20of%20Numbers%20Which%20Appear%20Twice/README.md
 class SolutionV1:
     def duplicateNumbersXOR(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[1,2,1,3] → cnt={1:2,2:1,3:1}。
         cnt = Counter(nums)
         return reduce(xor, [x for x, v in cnt.items() if v == 2], 0)
 
@@ -34,6 +38,7 @@ class SolutionV2:
     def duplicateNumbersXOR(self, nums: list[int]) -> int:
         ans = mask = 0
         for x in nums:
+            # 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             if mask >> x & 1:
                 ans ^= x
             else:
@@ -41,7 +46,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 哈希表
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-xor-of-numbers-which-appear-twice.cpp
 # Time:  O(n)

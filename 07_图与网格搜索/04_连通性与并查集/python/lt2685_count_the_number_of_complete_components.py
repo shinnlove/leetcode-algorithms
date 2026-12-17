@@ -1,4 +1,7 @@
 # LeetCode 2685 · 统计完全连通分量的数量 / Count the Number of Complete Components · Medium
+# 配套笔记  ../LT_2685_图与网格搜索_统计完全连通分量的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[0,2],[1,2],[3,4]]] → 3
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1056
 # https://leetcode.cn/problems/count-the-number-of-complete-components/
 # DFS、并查集、哈希集合
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countCompleteComponents(self, n: int, edges: list[list[int]]) -> int:
         def dfs(i: int) -> (int, int):
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             x, y = 1, len(g[i])
             for j in g[i]:
@@ -35,6 +39,7 @@ class SolutionV1:
 
         g = defaultdict(list)
         for a, b in edges:
+            # 2. 样例 1 中的一步  b=1, g={}, a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
         vis = [False] * n
@@ -46,7 +51,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 并查集、哈希集合
-# 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2685.%20Count%20the%20Number%20of%20Complete%20Components
 class UnionFindV2:
@@ -97,6 +101,7 @@ class SolutionV2:
     for i in range(n):
       parent = uf.find(i)
       if parent not in parents and uf.isComplete(parent):
+        # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
         parents.add(parent)
 
@@ -107,7 +112,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-the-number-of-complete-components.cpp
 # Time:  O(n)

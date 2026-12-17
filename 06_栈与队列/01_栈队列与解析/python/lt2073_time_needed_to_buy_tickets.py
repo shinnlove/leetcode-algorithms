@@ -1,4 +1,7 @@
 # LeetCode 2073 · 买票需要的时间 / Time Needed to Buy Tickets · Easy
+# 配套笔记  ../LT_2073_栈与队列_买票需要的时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,2],2] → 6
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #754
 # https://leetcode.cn/problems/time-needed-to-buy-tickets/
 # 一次遍历、Queue
@@ -25,6 +28,7 @@ class SolutionV1:
     def timeRequiredToBuy(self, tickets: list[int], k: int) -> int:
         ans = 0
         for i, x in enumerate(tickets):
+            # 样例 1 中的一步  ans=0, x=2, i=0 → ans=2。
             ans += min(x, tickets[k] if i <= k else tickets[k] - 1)
         return ans
 
@@ -43,7 +47,6 @@ class SolutionV2:
         time = 0
         while q:
             time += 1
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             cur = q.popleft()
             tickets[cur] -= 1
             if tickets[cur] == 0:

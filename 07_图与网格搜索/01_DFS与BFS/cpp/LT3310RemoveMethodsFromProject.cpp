@@ -1,4 +1,7 @@
 // LeetCode 3310 · 移除可疑的方法 / Remove Methods From Project · Medium
+// 配套笔记  ../LT_3310_图与网格搜索_移除可疑的方法.md
+// 手算样例 1（参数列表 → 参考结果）  [4,1,[[1,2],[0,1],[3,2]]] → [0,1,2,3]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1344
 // https://leetcode.cn/problems/remove-methods-from-project/
 // 两次 DFS、两次显式栈、BFS
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 两次 DFS
+// 以 dfs(j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 从 $k$ 沿调用边可达的方法是可疑的，但不能删除仍被干净方法调用的节点，否则会误伤整块可达代码。图规模允许线性遍历。 第一次沿有向边从 $k$ 标记可疑闭包。第二次从所有尚未标记的点出发，沿无向边把被干净方法触及的节点撤销标记。 两次遍历后仍保持可疑的方法才真正删除，其余下标即为答案。
 // 时间复杂度 O(n + m)，空间复杂度 O(n + m)。其中 n 和 m 分别表示方法数量和调用关系数量。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3310.Remove%20Methods%20From%20Project/README.md
@@ -35,6 +39,7 @@ public:
         };
         dfs(k);
         auto dfs2 = [&](this auto&& dfs2, int i) -> void {
+            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = true;
             for (int j : f[i]) {
                 if (!vis[j]) {
@@ -91,6 +96,7 @@ public:
             if (suspicious[i] || vis[i]) {
                 continue;
             }
+            // 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = 1;
             stk.push_back(i);
             while (!stk.empty()) {
@@ -99,6 +105,7 @@ public:
                 for (int j : f[u]) {
                     if (!vis[j]) {
                         suspicious[j] = 0;
+                        // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = 1;
                         stk.push_back(j);
                     }
@@ -117,7 +124,6 @@ public:
 }
 
 // 解法 3 · BFS
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3310.%20Remove%20Methods%20From%20Project
 namespace method3 {
@@ -135,16 +141,18 @@ class Solution {
 
     queue<int> q{{k}};
     vector<bool> seen(n);
+    // 1. 记录已访问的位置 k。若其他路径也能到达这里，需要判断标记的有效期。
     seen[k] = true;
 
     while (!q.empty())
+      // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
       for (int sz = q.size(); sz > 0; --sz) {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         const int u = q.front();
         q.pop();
         for (const int v : graph[u])
           if (!seen[v]) {
             q.push(v);
+            // 3. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
             seen[v] = true;
           }
       }

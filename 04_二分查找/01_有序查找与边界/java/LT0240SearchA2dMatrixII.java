@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 240 · 搜索二维矩阵 II / Search a 2D Matrix II · Medium
+ * 配套笔记  ../LT_0240_二分查找_搜索二维矩阵_II.md
+ * 仅行列各自有序，从角落一次排除一行或一列。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],5] → true
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #114
  * https://leetcode.cn/problems/search-a-2d-matrix-ii/
  * 二分查找、从左下角或右上角搜索
@@ -39,6 +43,7 @@ public class LT0240SearchA2dMatrixII {
                 // 每行、每列均递增，可对每一行二分查找 target。行数为 m、列为 n 时时间为 O(m \log n)，无需额外空间。
                 for (int[] row : matrix) {
                     int j = Arrays.binarySearch(row, target);
+                    // 边界自测  令 j 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (j >= 0) {
                         return true;
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1886 · 判断矩阵经轮转后是否一致 / Determine Whether Matrix Can Be Obtained By Rotation · Easy
+ * 配套笔记  ../LT_1886_矩阵与模拟_判断矩阵经轮转后是否一致.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]],[[1,0],[0,1]]] → true
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #786
  * https://leetcode.cn/problems/determine-whether-matrix-can-be-obtained-by-rotation/
  * 原地比较、直接比较
@@ -42,6 +45,7 @@ public class LT1886DetermineWhetherMatrixCanBeObtainedByRotation {
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < n; j++) {
                         if (mat[i][j] != target[i][j]) {
+                            // 样例 1 中，观察本行执行后 ok 的变化（节选）  14 → 10 → 10 → 10。
                             ok &= ~0b0001;
                         }
                         if (mat[j][n - 1 - i] != target[i][j]) {
@@ -102,7 +106,6 @@ public class LT1886DetermineWhetherMatrixCanBeObtainedByRotation {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1886.%20Determine%20Whether%20Matrix%20Can%20Be%20Obtained%20By%20Rotation
      */
@@ -124,6 +127,7 @@ public class LT1886DetermineWhetherMatrixCanBeObtainedByRotation {
               mat[j] = temp;
             }
             for (int i = 0; i < mat.length; ++i)
+              // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
               for (int j = i + 1; j < mat.length; ++j) {
                 final int temp = mat[i][j];
                 mat[i][j] = mat[j][i];

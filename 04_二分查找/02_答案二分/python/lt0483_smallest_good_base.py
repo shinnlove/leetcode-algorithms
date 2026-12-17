@@ -1,4 +1,7 @@
 # LeetCode 483 · 最小好进制 / Smallest Good Base · Hard
+# 配套笔记  ../LT_0483_二分查找_最小好进制.md
+# 手算样例 1（参数列表 → 参考结果）  ["13"] → "3"
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1634
 # https://leetcode.cn/problems/smallest-good-base/
 # 二分查找、逐项迭代
@@ -27,15 +30,19 @@ class SolutionV1:
             p = s = 1
             for i in range(m):
                 p *= k
+                # 1. 本轮对 s 的贡献是 p。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += p
             return s
 
+        # 2. 样例 1 中的一步  n="13" → num=13。
         num = int(n)
         for m in range(63, 1, -1):
             l, r = 2, num - 1
             while l < r:
+                # 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = (l + r) >> 1
                 if cal(mid, m) >= num:
+                    # 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                     r = mid
                 else:
                     l = mid + 1
@@ -44,7 +51,6 @@ class SolutionV1:
         return str(num - 1)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return str(n - 1)` 给出了这一版最终取值的位置。
 # 时间 O(log^2n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/483.%20Smallest%20Good%20Base
 class SolutionV2:

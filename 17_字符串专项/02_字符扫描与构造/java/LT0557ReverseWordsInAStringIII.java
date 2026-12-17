@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 557 · 反转字符串中的单词 III / Reverse Words in a String III · Easy
+ * 配套笔记  ../LT_0557_字符串专项_反转字符串中的单词_III.md
+ * 保持单词顺序，只反转单词内部。
+ * 手算样例 1（参数列表 → 参考结果）  ["Let's take LeetCode contest"] → "s'teL ekat edoCteeL tsetnoc"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #503
  * https://leetcode.cn/problems/reverse-words-in-a-string-iii/
  * 模拟、双指针 - I、双指针 - II
@@ -64,10 +68,12 @@ public class LT0557ReverseWordsInAStringIII {
                 for (int r = 0; r < chars.length; r++) {
                     if (chars[r] == ' ' || r == chars.length - 1) {
                         int tempL = l, tempR = (chars[r] == ' ') ? r - 1 : r;
+                        // 1. 边界自测  令 tempL 恰好等于 tempR，不会进入循环体。若改变比较符号，最小反例是什么？
                         while (tempL < tempR) {
                             char temp = chars[tempL];
                             chars[tempL] = chars[tempR];
                             chars[tempR] = temp;
+                            // 2. 样例 1 中，观察本行执行后 tempL 的变化（节选）  1 → 2 → 7 → 8。
                             tempL++;
                             tempR--;
                         }
@@ -105,6 +111,7 @@ public class LT0557ReverseWordsInAStringIII {
             }
 
             private void reverse(char[] arr, int i, int j) {
+                // 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (i < j) {
                     char temp = arr[i];
                     arr[i] = arr[j];

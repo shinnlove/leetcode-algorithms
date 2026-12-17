@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 795 · 区间子数组个数 / Number of Subarrays with Bounded Maximum · Medium
+ * 配套笔记  ../LT_0795_双指针_区间子数组个数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3],2,3] → 3
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1776
  * https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/
  * 区间计数、单调栈 + 枚举元素计算贡献
@@ -43,6 +46,7 @@ public class LT0795NumberOfSubarraysWithBoundedMaximum {
                 int cnt = 0, t = 0;
                 for (int v : nums) {
                     t = v > x ? 0 : t + 1;
+                    // 本轮对 cnt 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += t;
                 }
                 return cnt;
@@ -73,6 +77,7 @@ public class LT0795NumberOfSubarraysWithBoundedMaximum {
                     if (!stk.isEmpty()) {
                         l[i] = stk.peek();
                     }
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1,0] → [2] → [3,2]。
                     stk.push(i);
                 }
                 stk.clear();

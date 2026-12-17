@@ -1,4 +1,7 @@
 // LeetCode 371 · 两整数之和 / Sum of Two Integers · Medium
+// 配套笔记  ../LT_0371_位运算_两整数之和.md
+// 手算样例 1（参数列表 → 参考结果）  [1,2] → 3
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #512
 // https://leetcode.cn/problems/sum-of-two-integers/
 // 位运算、枚举所有候选
@@ -17,6 +20,7 @@ public:
     int getSum(int a, int b) {
         while (b) {
             unsigned int carry = (unsigned int) (a & b) << 1;
+            // 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
             a = a ^ b;
             b = carry;
         }

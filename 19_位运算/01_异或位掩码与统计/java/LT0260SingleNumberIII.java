@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 260 · 只出现一次的数字 III / Single Number III · Medium
+ * 配套笔记  ../LT_0260_位运算_只出现一次的数字_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3,2,5]] → [3,5]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #834
  * https://leetcode.cn/problems/single-number-iii/
  * 位运算、哈希集合、排序
@@ -44,6 +47,7 @@ public class LT0260SingleNumberIII {
                 // 除两个数各出现一次外其余均出现两次，全部异或得到的是这两个数之异或 xs。二者不等，故 xs 至少有一位为 1。 取 xs 的 lowbit 按该位分组，两个目标数落入不同组；对含该位的一组再异或得到 a，则 b=xs\oplus a。
                 int xs = 0;
                 for (int x : nums) {
+                    // 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
                     xs ^= x;
                 }
                 int lb = xs & -xs;
@@ -73,6 +77,7 @@ public class LT0260SingleNumberIII {
                     if (seen.contains(num)) {
                         seen.remove(num);
                     } else {
+                        // 样例 1 中，观察本行执行后 seen 的变化（节选）  [1] → [1,2] → [2,3] → [3,5]。
                         seen.add(num);
                     }
                 }
@@ -97,7 +102,7 @@ public class LT0260SingleNumberIII {
     public static class Method3 {
         public static class Solution {
             public int[] singleNumber(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 List<Integer> res = new ArrayList<>();
                 int n = nums.length;
@@ -107,6 +112,7 @@ public class LT0260SingleNumberIII {
                         (i + 1 < n && nums[i] == nums[i + 1])) {
                         continue;
                     }
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [3] → [3,5]。
                     res.add(nums[i]);
                 }
 

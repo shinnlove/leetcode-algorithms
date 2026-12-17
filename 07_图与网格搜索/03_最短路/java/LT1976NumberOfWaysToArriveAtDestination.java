@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1976 · 到达目的地的方案数 / Number of Ways to Arrive at Destination · Medium
+ * 配套笔记  ../LT_1976_图与网格搜索_到达目的地的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [7,[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]] → 4
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #597
  * https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/
  * 朴素 Dijkstra 算法、堆
@@ -68,11 +71,13 @@ public class LT1976NumberOfWaysToArriveAtDestination {
                             t = j;
                         }
                     }
+                    // 1. 记录已访问的位置 t。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[t] = true;
                     for (int j = 0; j < n; ++j) {
                         if (j == t) {
                             continue;
                         }
+                        // 2. 样例 1 中，观察本行执行后 ne 的变化（节选）  2 → 4611686018427387903 → 4611686018427387903 → 5。
                         long ne = dist[t] + g[t][j];
                         if (dist[j] > ne) {
                             dist[j] = ne;
@@ -89,7 +94,6 @@ public class LT1976NumberOfWaysToArriveAtDestination {
 
     /**
      * 解法 2 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1976.%20Number%20of%20Ways%20to%20Arrive%20at%20Destination
      */
@@ -128,8 +132,8 @@ public class LT1976NumberOfWaysToArriveAtDestination {
 
             while (!minHeap.isEmpty()) {
               final long d = minHeap.peek().getKey();
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int u = minHeap.poll().getValue();
+              // 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (d > dist[u])
                 continue;
               for (Pair<Integer, Integer> pair : graph[u]) {
@@ -154,7 +158,6 @@ public class LT1976NumberOfWaysToArriveAtDestination {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用优先队列、双端队列、递归调用。与首解相比，省去二维状态表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 堆序图搜索 O((V+E)log(V+E+1)) 时间，邻接与堆空间 O(V+E)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1901_2000/s1976_number_of_ways_to_arrive_at_destination/Solution.java
      */
@@ -181,6 +184,7 @@ public class LT1976NumberOfWaysToArriveAtDestination {
                 if (!pq.isEmpty()) {
                     while (!pq.isEmpty()) {
                         long[] ele = pq.remove();
+                        // 样例 1 中，观察本行执行后 dis 的变化（节选）  0 → 2 → 5 → 5。
                         long dis = ele[1];
                         long node = ele[0];
                         for (long[] e : graph[(int) node]) {

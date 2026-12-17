@@ -1,4 +1,8 @@
 // LeetCode 907 · 子数组的最小值之和 / Sum of Subarray Minimums · Medium
+// 配套笔记  ../LT_0907_栈与队列_子数组的最小值之和.md
+// 每个元素贡献由左右边界决定，重复值必须一严一宽。
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,2,4]] → 17
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #250
 // https://leetcode.cn/problems/sum-of-subarray-minimums/
 // 单调栈、动态规划 + 栈、枚举所有候选
@@ -18,8 +22,10 @@ public:
         int n = arr.size();
         vector<int> left(n, -1);
         vector<int> right(n, n);
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         for (int i = 0; i < n; ++i) {
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && arr[stk.top()] >= arr[i]) {
                 stk.pop();
             }
@@ -69,7 +75,6 @@ public:
             }
 
             int j = stack.empty() ? -1 : stack.top();
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = ((j != -1 ? dp[j] : 0) + arr[i] * (i - j)) % MOD;
             res = (res + dp[i]) % MOD;
             stack.push(i);
@@ -94,6 +99,7 @@ public:
         for (int i = 0; i < n; i++) {
             int minVal = arr[i];
             for (int j = i; j < n; j++) {
+                // minVal 是滚动维护的历史最小值。新候选 arr[j] 不能改进时保留原值。
                 minVal = min(minVal, arr[j]);
                 res = (res + minVal) % MOD;
             }

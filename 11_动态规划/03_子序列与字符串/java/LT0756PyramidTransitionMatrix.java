@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 756 · 金字塔转换矩阵 / Pyramid Transition Matrix · Medium
+ * 配套笔记  ../LT_0756_动态规划_金字塔转换矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  ["BCD",["BCC","CDE","CEA","FFF"]] → true
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1121
  * https://leetcode.cn/problems/pyramid-transition-matrix/
  * 记忆化搜索
@@ -29,6 +32,7 @@ public class LT0756PyramidTransitionMatrix {
 
     /**
      * 解法 1 · 记忆化搜索
+     * 以 dfs(s, t) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 底层长度不超过 $6$，允许的三元组有限。自底向上枚举每一层的所有合法顶，层短但分支仍会重复同一剩余串。 相邻两块决定上一层对应位置的候选字母，一层的全部候选做笛卡尔积，得到所有可能的上一层字符串。 记忆化 $dfs(s)$：长度为 $1$ 则成功；某对相邻无候选则失败；否则对 $product$ 出的每一层递归。
      * 底长 n，字母表 A。记忆化最多面对 Σ(A^k) 个不同行 k≤n，单行的上一层也可能有 A^(k−1) 个候选。保守时间 O(nA^(2n))，缓存 O(nA^n)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0756.Pyramid%20Transition%20Matrix/README.md
@@ -59,6 +63,7 @@ public class LT0756PyramidTransitionMatrix {
                     return res;
                 }
                 int a = s.charAt(t.length()) - 'A', b = s.charAt(t.length() + 1) - 'A';
+                // 样例 1 中，观察本行执行后 cs 的变化（节选）  4 → 16 → 1。
                 int cs = d[a][b];
                 for (int i = 0; i < 7; ++i) {
                     if (((cs >> i) & 1) == 1) {
@@ -79,7 +84,6 @@ public class LT0756PyramidTransitionMatrix {
 
     /**
      * 解法 2 · 深度优先搜索、哈希计数
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/756.%20Pyramid%20Transition%20Matrix
      */
@@ -118,7 +122,6 @@ public class LT0756PyramidTransitionMatrix {
 
     /**
      * 解法 3 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_756.java
      */
@@ -130,6 +133,7 @@ public class LT0756PyramidTransitionMatrix {
         public boolean pyramidTransition(String bottom, List<String> allowed) {
             Map<String, List<String>> map = new HashMap<>();
             for (String s : allowed) {
+                // 样例 1 中，观察本行执行后 key 的变化（节选）  "BC" → "CD" → "CE" → "FF"。
                 String key = s.substring(0, 2);
                 if (!map.containsKey(key)) {
                     map.put(key, new ArrayList<>());

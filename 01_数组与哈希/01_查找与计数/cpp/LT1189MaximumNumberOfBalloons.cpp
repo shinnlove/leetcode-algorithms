@@ -1,4 +1,7 @@
 // LeetCode 1189 · “气球” 的最大数量 / Maximum Number of Balloons · Easy
+// 配套笔记  ../LT_1189_数组与哈希_“气球”_的最大数量.md
+// 手算样例 1（参数列表 → 参考结果）  ["nlaebolko"] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #929
 // https://leetcode.cn/problems/maximum-number-of-balloons/
 // 计数、哈希表 - I、哈希表 - II
@@ -17,6 +20,7 @@ public:
     int maxNumberOfBalloons(string text) {
         int cnt[26]{};
         for (char c : text) {
+            // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         cnt['o' - 'a'] >>= 1;
@@ -24,6 +28,7 @@ public:
         int ans = 1 << 30;
         string t = "balon";
         for (char c : t) {
+            // 2. ans 是滚动维护的历史最小值。新候选 cnt[c - 'a'] 不能改进时保留原值。
             ans = min(ans, cnt[c - 'a']);
         }
         return ans;
@@ -41,6 +46,7 @@ public:
     int maxNumberOfBalloons(string text) {
         unordered_map<char, int> countText;
         for (char c : text) {
+            // countText 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             countText[c]++;
         }
 
@@ -67,6 +73,7 @@ public:
         unordered_map<char, int> mp;
         for (char c : text) {
             if (string("balon").find(c) != string::npos) {
+                // mp 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 mp[c]++;
             }
         }

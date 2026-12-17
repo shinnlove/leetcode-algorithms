@@ -1,4 +1,8 @@
 // LeetCode 843 · 猜猜这个单词 / Guess the Word · Hard
+// 配套笔记  ../LT_0843_字符串专项_猜猜这个单词.md
+// 启发式极小化极大：候选集合按一次猜测反馈的匹配字符数分组，选择最大分组最小的猜词，尽量减少最坏情况下的剩余候选。
+// 手算样例 2（参数列表 → 参考结果）  ["hamada",["hamada","khaled"],10] → {"unparsed":"You guessed the secret word correctly."}
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #695
 // https://leetcode.cn/problems/guess-the-word/
 // 逐项迭代

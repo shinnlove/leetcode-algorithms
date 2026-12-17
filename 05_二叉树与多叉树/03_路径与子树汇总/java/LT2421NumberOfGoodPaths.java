@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2421 · 好路径的数目 / Number of Good Paths · Hard
+ * 配套笔记  ../LT_2421_二叉树与多叉树_好路径的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,1,3],[[0,1],[0,2],[2,3],[2,4]]] → 6
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1198
  * https://leetcode.cn/problems/number-of-good-paths/
  * 排序 + 并查集、枚举所有候选 (DFS)、枚举所有候选 (BFS)
@@ -57,9 +60,9 @@ public class LT2421NumberOfGoodPaths {
                 for (int i = 0; i < n; ++i) {
                     p[i] = i;
                     arr[i] = new int[] {vals[i], i};
+                    // 1. 只有第一次遇到键 i 才创建并写入 size，后续操作都复用同一份值。
                     size.computeIfAbsent(i, k -> new HashMap<>()).put(vals[i], 1);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> a[0] - b[0]);
                 int ans = n;
                 for (var e : arr) {
@@ -68,6 +71,7 @@ public class LT2421NumberOfGoodPaths {
                         if (vals[b] > v) {
                             continue;
                         }
+                        // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  2 → 0 → 1 → 4。
                         int pa = find(a), pb = find(b);
                         if (pa != pb) {
                             ans += size.get(pa).getOrDefault(v, 0) * size.get(pb).getOrDefault(v, 0);
@@ -82,6 +86,7 @@ public class LT2421NumberOfGoodPaths {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 3. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -122,6 +127,7 @@ public class LT2421NumberOfGoodPaths {
 
                 int res = 0;
                 if (vals[node] == vals[startNode] && node >= startNode) {
+                    // 1. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1;
                 }
 
@@ -129,6 +135,7 @@ public class LT2421NumberOfGoodPaths {
                     if (child == parent) {
                         continue;
                     }
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 0 → 1。
                     res += dfs(child, startNode, node, vals, adj);
                 }
                 return res;
@@ -159,12 +166,12 @@ public class LT2421NumberOfGoodPaths {
                 for (int startNode = 0; startNode < n; startNode++) {
                     Queue<Integer> q = new LinkedList<>();
                     Set<Integer> visited = new HashSet<>();
+                    // 1. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [1] → [2] → [3]。
                     q.offer(startNode);
                     visited.add(startNode);
                     int count = 0;
 
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int node = q.poll();
                         if (vals[node] == vals[startNode] && node >= startNode) {
                             count++;
@@ -178,6 +185,7 @@ public class LT2421NumberOfGoodPaths {
                         }
                     }
 
+                    // 2. 本轮对 res 的贡献是 count。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += count;
                 }
                 return res;

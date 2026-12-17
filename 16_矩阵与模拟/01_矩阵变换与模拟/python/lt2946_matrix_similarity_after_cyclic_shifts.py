@@ -1,4 +1,7 @@
 # LeetCode 2946 · 循环移位后的矩阵相似检查 / Matrix Similarity After Cyclic Shifts · Easy
+# 配套笔记  ../LT_2946_矩阵与模拟_循环移位后的矩阵相似检查.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],4] → false
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1306
 # https://leetcode.cn/problems/matrix-similarity-after-cyclic-shifts/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2946.Matrix%20Similarity%20After%20Cyclic%20Shifts/README.md
 class SolutionV1:
     def areSimilar(self, mat: list[list[int]], k: int) -> bool:
+        # 样例 1 中的一步  mat[0]=[1,2,3] → n=3。
         n = len(mat[0])
         for i, row in enumerate(mat):
             for j, x in enumerate(row):

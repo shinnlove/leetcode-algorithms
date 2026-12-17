@@ -1,4 +1,7 @@
 # LeetCode 1055 · 形成字符串的最短路径 / Shortest Way to Form String · Medium
+# 配套笔记  ../LT_1055_图与网格搜索_形成字符串的最短路径.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc","abcbc"] → 2
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1784
 # https://leetcode.cn/problems/shortest-way-to-form-string/
 # 双指针、Concatenate until Subsequence、Inverted Index and 二分查找
@@ -26,6 +29,7 @@ class SolutionV1:
         def f(i, j):
             while i < m and j < n:
                 if source[i] == target[j]:
+                    # 1. 样例 1 中的一步  j=0 → j=1。
                     j += 1
                 i += 1
             return j
@@ -37,6 +41,7 @@ class SolutionV1:
             if k == j:
                 return -1
             j = k
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return ans
 
@@ -72,6 +77,7 @@ class SolutionV2:
         count = 1
         while not is_subsequence(target, concatenated_source):
             concatenated_source += source
+            # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             count += 1
 
         # Number of concatenations done
@@ -112,6 +118,7 @@ class SolutionV3:
             # If we have reached the end of the list, we need to iterate
             # through source again, hence first index of character in source.
             if index == len(indices):
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
                 source_iterator = indices[0] + 1
             else:

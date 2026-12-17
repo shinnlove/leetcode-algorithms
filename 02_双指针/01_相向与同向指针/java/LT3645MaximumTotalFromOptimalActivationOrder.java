@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3645 · 最优激活顺序得到的最大总和 / Maximum Total from Optimal Activation Order · Medium
+ * 配套笔记  ../LT_3645_双指针_最优激活顺序得到的最大总和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,8],[2,1,3]] → 16
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1215
  * https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/
  * 题解实现
@@ -41,11 +44,12 @@ public class LT3645MaximumTotalFromOptimalActivationOrder {
                 }
                 long ans = 0;
                 for (var e : g.entrySet()) {
+                    // 1. 样例 1 中，观察本行执行后 lim 的变化（节选）  1 → 2 → 3。
                     int lim = e.getKey();
                     var vs = e.getValue();
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     vs.sort((a, b) -> b - a);
                     for (int i = 0; i < Math.min(lim, vs.size()); ++i) {
+                        // 2. 本轮对 ans 的贡献是 vs.get(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += vs.get(i);
                     }
                 }
@@ -68,6 +72,7 @@ public class LT3645MaximumTotalFromOptimalActivationOrder {
                 int n = value.length;
                 List<Integer>[] groups = new ArrayList[n + 1];
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 1 → 3。
                     int l = limit[i];
                     if (groups[l] == null) {
                         groups[l] = new ArrayList<>();
@@ -80,10 +85,10 @@ public class LT3645MaximumTotalFromOptimalActivationOrder {
                     if (list == null) {
                         continue;
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     list.sort(Collections.reverseOrder());
                     int cap = Math.min(l, list.size());
                     for (int i = 0; i < cap; i++) {
+                        // 2. 本轮对 total 的贡献是 list.get(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                         total += list.get(i);
                     }
                 }

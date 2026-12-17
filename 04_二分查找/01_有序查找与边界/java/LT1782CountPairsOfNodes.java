@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1782 · 统计点对的数目 / Count Pairs Of Nodes · Hard
+ * 配套笔记  ../LT_1782_二分查找_统计点对的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[1,2],[2,4],[1,3],[2,3],[2,1]],[2,3]] → [6,5]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1959
  * https://leetcode.cn/problems/count-pairs-of-nodes/
  * 哈希表 + 排序 + 二分查找
@@ -41,10 +44,11 @@ public class LT1782CountPairsOfNodes {
                     ++cnt[a];
                     ++cnt[b];
                     int k = Math.min(a, b) * n + Math.max(a, b);
+                    // 1. g 用 k 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     g.merge(k, 1, Integer::sum);
                 }
                 int[] s = cnt.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先使 s 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(s);
                 int[] ans = new int[queries.length];
                 for (int i = 0; i < queries.length; ++i) {
@@ -66,8 +70,10 @@ public class LT1782CountPairsOfNodes {
             }
 
             private int search(int[] arr, int x, int i) {
+                // 3. 样例 1 中，观察本行执行后 left 的变化（节选）  1 → 2 → 3 → 4。
                 int left = i, right = arr.length;
                 while (left < right) {
+                    // 4. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (arr[mid] > x) {
                         right = mid;
@@ -83,7 +89,6 @@ public class LT1782CountPairsOfNodes {
 
     /**
      * 解法 2 · 排序、哈希计数
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(q(n + ／edges／))，空间 O(n + ／edges／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1782.%20Count%20Pairs%20Of%20Nodes
      */
@@ -110,7 +115,7 @@ public class LT1782CountPairsOfNodes {
             }
 
             int[] sortedCount = count.clone();
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 sortedCount 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(sortedCount);
 
             int k = 0;
@@ -158,11 +163,13 @@ public class LT1782CountPairsOfNodes {
                     degree[u]++;
                     degree[v]++;
                     int eId = Math.min(u, v) * n + Math.max(u, v);
+                    // 1. 查 edgeCount 时，键 eId 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     edgeCount.put(eId, edgeCount.getOrDefault(eId, 0) + 1);
                 }
                 Map<Integer, Integer> degreeCount = new HashMap<>();
                 int maxDegree = 0;
                 for (int d : degree) {
+                    // 2. 查 degreeCount 时，键 d 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     degreeCount.put(d, degreeCount.getOrDefault(d, 0) + 1);
                     maxDegree = Math.max(maxDegree, d);
                 }

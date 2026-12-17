@@ -1,4 +1,8 @@
 # LeetCode 274 · H 指数 / H-Index · Medium
+# 配套笔记  ../LT_0274_排序与分治_H_指数.md
+# 排序或桶计数后找满足数量阈值的 H 指数。
+# 手算样例 1（参数列表 → 参考结果）  [[3,0,6,1,5]] → 3
+# 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 # 21_排序与分治 / 01_排序实现与比较器 · 全局 #197
 # https://leetcode.cn/problems/h-index/
 # 排序、计数 + 求和、二分查找
@@ -22,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0274.H-Index/README.md
 class SolutionV1:
     def hIndex(self, citations: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  citations=[3,0,6,1,5] → citations=[6,5,3,1,0]。
         citations.sort(reverse=True)
         for h in range(len(citations), 0, -1):
             if citations[h - 1] >= h:
@@ -38,9 +42,11 @@ class SolutionV2:
         n = len(citations)
         cnt = [0] * (n + 1)
         for x in citations:
+            # 1. cnt 以 min(x, n) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[min(x, n)] += 1
         s = 0
         for h in range(n, -1, -1):
+            # 2. 本轮对 s 的贡献是 cnt[h]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += cnt[h]
             if s >= h:
                 return h
@@ -52,6 +58,7 @@ class SolutionV2:
 class SolutionV3:
     def hIndex(self, citations: list[int]) -> int:
         l, r = 0, len(citations)
+        # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while l < r:
             mid = (l + r + 1) >> 1
             if sum(x >= mid for x in citations) >= mid:

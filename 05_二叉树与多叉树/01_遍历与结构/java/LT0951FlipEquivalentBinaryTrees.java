@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 951 · 翻转等价二叉树 / Flip Equivalent Binary Trees · Medium
+ * 配套笔记  ../LT_0951_二叉树与多叉树_翻转等价二叉树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,null,null,null,7,8],[1,3,2,null,6,4,5,null,null,null,null,8,7]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1566
  * https://leetcode.cn/problems/flip-equivalent-binary-trees/
  * 题解实现、广度优先搜索、逐项迭代
@@ -52,9 +55,11 @@ public class LT0951FlipEquivalentBinaryTrees {
                 if (root1 == root2 || (root1 == null && root2 == null)) {
                     return true;
                 }
+                // 1. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root1 == null || root2 == null || root1.val != root2.val) {
                     return false;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return (dfs(root1.left, root2.left) && dfs(root1.right, root2.right))
                     || (dfs(root1.left, root2.right) && dfs(root1.right, root2.left));
             }
@@ -89,10 +94,11 @@ public class LT0951FlipEquivalentBinaryTrees {
                 q.offer(new TreeNode[]{root1, root2});
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode[] pair = q.poll();
+                    // 1. 样例 1 中，观察本行执行后 node1 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3) → 树节点(4)。
                     TreeNode node1 = pair[0], node2 = pair[1];
 
+                    // 2. 处理 node1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (node1 == null || node2 == null) {
                         if (node1 != node2) return false;
                         continue;
@@ -118,15 +124,16 @@ public class LT0951FlipEquivalentBinaryTrees {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return //` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/951.%20Flip%20Equivalent%20Binary%20Trees
      */
     public static class Method3 {
         public static class Solution {
           public boolean flipEquiv(TreeNode root1, TreeNode root2) {
+            // 1. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root1 == null)
               return root2 == null;
+            // 2. 处理 root2 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root2 == null)
               return root1 == null;
             if (root1.val != root2.val)

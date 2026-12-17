@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2037 · 使每位学生都有座位的最少移动次数 / Minimum Number of Moves to Seat Everyone · Easy
+ * 配套笔记  ../LT_2037_贪心_使每位学生都有座位的最少移动次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,5],[2,7,4]] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1305
  * https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/
  * 排序、计数 Sort、计数 Sort (优化)
@@ -41,11 +44,12 @@ public class LT2037MinimumNumberOfMovesToSeatEveryone {
     public static class Method1 {
         public static class Solution {
             public int minMovesToSeat(int[] seats, int[] students) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 seats 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(seats);
                 Arrays.sort(students);
                 int ans = 0;
                 for (int i = 0; i < seats.length; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 4。
                     ans += Math.abs(seats[i] - students[i]);
                 }
                 return ans;
@@ -63,6 +67,7 @@ public class LT2037MinimumNumberOfMovesToSeatEveryone {
         public static class Solution {
             public int minMovesToSeat(int[] seats, int[] students) {
                 int max_index = 0;
+                // 1. max_index 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                 for (int s : seats) max_index = Math.max(max_index, s);
                 for (int s : students) max_index = Math.max(max_index, s);
                 max_index++;
@@ -83,8 +88,10 @@ public class LT2037MinimumNumberOfMovesToSeatEveryone {
                         j++;
                         continue;
                     }
+                    // 2. 本轮对 res 的贡献是 Math.abs(i - j)。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += Math.abs(i - j);
                     count_seats[i]--;
+                    // 3. count_students 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     count_students[j]--;
                     remain--;
                 }
@@ -103,6 +110,7 @@ public class LT2037MinimumNumberOfMovesToSeatEveryone {
         public static class Solution {
             public int minMovesToSeat(int[] seats, int[] students) {
                 int maxSeat = 0, maxStudent = 0;
+                // 1. maxSeat 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                 for (int s : seats) maxSeat = Math.max(maxSeat, s);
                 for (int s : students) maxStudent = Math.max(maxStudent, s);
 
@@ -123,6 +131,7 @@ public class LT2037MinimumNumberOfMovesToSeatEveryone {
                         continue;
                     }
                     int tmp = Math.min(count_seats[i], count_students[j]);
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 4。
                     res += Math.abs(i - j) * tmp;
                     count_seats[i] -= tmp;
                     count_students[j] -= tmp;

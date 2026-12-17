@@ -1,4 +1,7 @@
 # LeetCode 256 · 粉刷房子 / Paint House · Medium
+# 配套笔记  ../LT_0256_动态规划_粉刷房子.md
+# 手算样例 1（参数列表 → 参考结果）  [[[17,2,17],[16,16,5],[14,3,19]]] → 10
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1694
 # https://leetcode.cn/problems/paint-house/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -29,6 +32,7 @@ class SolutionV1:
         return min(a, b, c)
 
 # 解法 2 · 递归
+# 以 dfs(i, prevColor) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We need to paint each house with one of three colors such that no two adjacent houses have the same color. The most natural way to approach this is to consider each house in order and try all valid color choices. For each house, we pick a color different from the previous house, add its cost, and recurse to the next house. By exploring all possible valid combinations, we can find the minimum total cost. This brute force app…
 # 时间: O(2 ^ n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/paint-house.md
@@ -44,6 +48,7 @@ class SolutionV2:
             for c in range(3):
                 if c == prevColor:
                     continue
+                # res 是滚动维护的历史最小值。新候选 costs[i][c] + dfs(i + 1, c) 不能改进时保留原值。
                 res = min(res, costs[i][c] + dfs(i + 1, c))
             return res
 
@@ -62,15 +67,16 @@ class SolutionV3:
             if i == n:
                 return 0
             if dp[i][prevColor + 1] != -1:
+                # 1. 需要交出的状态是 dp[i][prevColor + 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[i][prevColor + 1]
 
             res = float("inf")
             for c in range(3):
                 if c == prevColor:
                     continue
+                # 2. res 是滚动维护的历史最小值。新候选 costs[i][c] + dfs(i + 1, c) 不能改进时保留原值。
                 res = min(res, costs[i][c] + dfs(i + 1, c))
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][prevColor + 1] = res
             return res
 

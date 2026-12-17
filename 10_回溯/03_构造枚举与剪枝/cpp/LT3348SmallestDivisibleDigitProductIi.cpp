@@ -1,4 +1,7 @@
 // LeetCode 3348 · 最小可整除数位乘积 II / Smallest Divisible Digit Product II · Hard
+// 配套笔记  ../LT_3348_回溯_最小可整除数位乘积_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["1234",256] → "1488"
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1090
 // https://leetcode.cn/problems/smallest-divisible-digit-product-ii/
 // 题解实现、哈希计数、前缀和
@@ -41,6 +44,7 @@ public:
         for (int i = n - 1; i >= 0; --i) {
             subtractInPlace(prefix, DIGIT_PRIMES[num[i] - '0']);
             int space = n - 1 - i;
+            // 边界自测  令 i 恰好等于 firstZero，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (i > firstZero) {
                 continue;
             }
@@ -155,7 +159,6 @@ private:
 }
 
 // 解法 2 · 哈希计数、前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(num + log t)，空间 O(num)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3348.%20Smallest%20Divisible%20Digit%20Product%20II
 namespace method2 {
@@ -183,6 +186,7 @@ class Solution {
       // Remove the current digit's factors from primeCountPrefix.
       primeCountPrefix = substract(primeCountPrefix, kFactorCounts.at(d));
       const int spaceAfterThisDigit = num.length() - 1 - i;
+      // 边界自测  令 i 恰好等于 firstZeroIndex，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (i > firstZeroIndex)
         continue;
       for (int biggerDigit = d + 1; biggerDigit < 10; ++biggerDigit) {
@@ -302,7 +306,6 @@ class Solution {
 }
 
 // 解法 3 · 频数表, 贪心, 前缀和, 数论
-// 代码使用反转顺序。与首解相比，省去递归调用。 完整实现位于本题的 C++ 文件。返回处 `return format(candidates, max(size(num) + 1, size(candidates)))` 给出了这一版最终取值的位置。
 // 时间 O(nlogt)，空间 O(logt)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-divisible-digit-product-ii.cpp
 namespace method3 {

@@ -1,4 +1,7 @@
 // LeetCode 1162 · 地图分析 / As Far from Land as Possible · Medium
+// 配套笔记  ../LT_1162_动态规划_地图分析.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[0,0,0],[1,0,1]]] → 2
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1093
 // https://leetcode.cn/problems/as-far-from-land-as-possible/
 // BFS、动态规划 (Overwriting the Input)、动态规划
@@ -31,7 +34,6 @@ public:
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
             for (int m = q.size(); m; --m) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int k = 0; k < 4; ++k) {
@@ -74,6 +76,7 @@ public:
                 if (grid[r][c] == 1) continue;
                 if (r < N - 1) grid[r][c] = min(grid[r][c], grid[r + 1][c] + 1);
                 if (c < N - 1) grid[r][c] = min(grid[r][c], grid[r][c + 1] + 1);
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, grid[r][c]);
             }
         }
@@ -98,9 +101,9 @@ public:
         for (int r = 1; r <= N; r++) {
             for (int c = 1; c <= N; c++) {
                 if (grid[r - 1][c - 1] == 1) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[r][c] = 0;
                 } else {
+                    // 1. 写入 dp[r][c] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[r][c] = min(dp[r - 1][c], dp[r][c - 1]) + 1;
                 }
             }
@@ -110,6 +113,7 @@ public:
             for (int c = N; c > 0; c--) {
                 if (grid[r - 1][c - 1] == 0) {
                     dp[r][c] = min(dp[r][c], min(dp[r + 1][c], dp[r][c + 1]) + 1);
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, dp[r][c]);
                 }
             }

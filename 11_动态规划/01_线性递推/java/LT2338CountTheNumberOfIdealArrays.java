@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2338 · 统计理想数组的数目 / Count the Number of Ideal Arrays · Hard
+ * 配套笔记  ../LT_2338_动态规划_统计理想数组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,5] → 10
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1871
  * https://leetcode.cn/problems/count-the-number-of-ideal-arrays/
  * 动态规划
@@ -25,7 +28,7 @@ public class LT2338CountTheNumberOfIdealArrays {
 
     /**
      * 解法 1 · 动态规划
-     * 理想数组要求后项能整除前项。 $n$ 与 $maxValue$ 均可达 $10^4$，不能枚举数组。一条严格倍增链的长度不超过 $log maxValue$。 先统计以 $i$ 结尾、含 $j$ 个不同值的链数 $f[i][j]$，再把长度为 $j$ 的链用隔板法扩成 $n$ 位，乘组合数 $c_{n-1}^{j-1}$。组合数按行递推，链长上限取 $16$。
+     * 理想数组要求后项是前项的整数倍。 $n$ 与 $maxValue$ 均可达 $10^4$，不能枚举数组。一条严格倍增链的长度不超过 $log maxValue$。 先统计以 $i$ 结尾、含 $j$ 个不同值的链数 $f[i][j]$，再把长度为 $j$ 的链用隔板法扩成 $n$ 位，乘组合数 $c_{n-1}^{j-1}$。组合数按行递推，链长上限取 $16$。
      * 时间复杂度 O(m log^2 m)，空间复杂度 O(m log m)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2338.Count%20the%20Number%20of%20Ideal%20Arrays/README.md
      */
@@ -65,7 +68,6 @@ public class LT2338CountTheNumberOfIdealArrays {
 
     /**
      * 解法 2 · 预处理阶乘及其逆元（适用于更大的数据范围）
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return (int) (ans % MOD)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/301/d/README.md
      */
@@ -94,6 +96,7 @@ public class LT2338CountTheNumberOfIdealArrays {
                     for (int i = 2; i * i <= t; i++) {
                         int e = 0;
                         for (; t % i == 0; t /= i) {
+                            // 1. 样例 1 中，观察本行执行后 e 的变化（节选）  1 → 2 → 1 → 1。
                             e++;
                         }
                         if (e > 0) {
@@ -122,6 +125,7 @@ public class LT2338CountTheNumberOfIdealArrays {
                     for (int e : EXP[x]) {
                         mul = mul * C[n + e - 1][e] % MOD;
                     }
+                    // 2. 本轮对 ans 的贡献是 mul。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += mul;
                 }
                 return (int) (ans % MOD);

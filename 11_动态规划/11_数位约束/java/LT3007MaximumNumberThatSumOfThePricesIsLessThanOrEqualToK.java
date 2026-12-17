@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3007 · 价值和小于等于 K 的最大数字 / Maximum Number That Sum of the Prices Is Less Than or Equal to K · Medium
+ * 配套笔记  ../LT_3007_动态规划_价值和小于等于_K_的最大数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [9,1] → 6
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #1689
  * https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/
  * 二分查找 + 数位 DP、二分查找、位运算、试填法（逐位构造）
@@ -52,6 +55,7 @@ public class LT3007MaximumNumberThatSumOfThePricesIsLessThanOrEqualToK {
                     long mid = (l + r + 1) >>> 1;
                     num = mid;
                     f = new Long[65][65];
+                    // 1. 样例 1 中，观察本行执行后 pos 的变化（节选）  56 → 55 → 54 → 53。
                     int pos = 64 - Long.numberOfLeadingZeros(mid);
                     if (dfs(pos, 0, true) <= k) {
                         l = mid;
@@ -67,6 +71,7 @@ public class LT3007MaximumNumberThatSumOfThePricesIsLessThanOrEqualToK {
                     return cnt;
                 }
                 if (!limit && f[pos][cnt] != null) {
+                    // 2. 需要交出的状态是 f[pos][cnt]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[pos][cnt];
                 }
                 long ans = 0;
@@ -84,7 +89,6 @@ public class LT3007MaximumNumberThatSumOfThePricesIsLessThanOrEqualToK {
 
     /**
      * 解法 2 · 二分查找、位运算
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(log 10^5)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3007.%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K
      */
@@ -111,8 +115,10 @@ public class LT3007MaximumNumberThatSumOfThePricesIsLessThanOrEqualToK {
             ++num; // Increment `num` to account the 0-th row in the count of groups.
             for (int i = bitLength(num); i > 0; --i)
               if (i % x == 0) {
+                // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 final long groupSize = 1L << i;
                 final long halfGroupSize = 1L << i - 1;
+                // 2. 样例 1 中，观察本行执行后 sumPrices 的变化（节选）  0 → 359262511644674 → 648156279111684 → 901865674489862。
                 sumPrices += num / groupSize * halfGroupSize;
                 sumPrices += Math.max(0L, (num % groupSize) - halfGroupSize);
               }
@@ -137,11 +143,13 @@ public class LT3007MaximumNumberThatSumOfThePricesIsLessThanOrEqualToK {
                 long num = 0;
                 long pre1 = 0;
                 for (long i = 63 - Long.numberOfLeadingZeros((k + 1) << x); i >= 0; i--) {
+                    // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  32 → 12 → 4 → 3。
                     long cnt = (pre1 << i) + (i / x << i >> 1);
                     if (cnt > k) {
                         continue;
                     }
                     k -= cnt;
+                    // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     num |= 1L << i;
                     if ((i + 1) % x == 0) {
                         pre1++;

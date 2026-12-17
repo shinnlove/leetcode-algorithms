@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1136 · 并行课程 / Parallel Courses · Medium
+ * 配套笔记  ../LT_1136_图与网格搜索_并行课程.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,3]]] → 2
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #684
  * https://leetcode.cn/problems/parallel-courses/
  * 拓扑排序、深度优先搜索: Check for Cycles + Find Longest Path、深度优先搜索: Combine
@@ -46,6 +49,7 @@ public class LT1136ParallelCourses {
                 Arrays.setAll(g, k -> new ArrayList<>());
                 int[] indeg = new int[n];
                 for (int[] r : relations) {
+                    // 1. 样例 1 中，观察本行执行后 prev 的变化（节选）  0 → 1。
                     int prev = r[0] - 1, nxt = r[1] - 1;
                     g[prev].add(nxt);
                     ++indeg[nxt];
@@ -61,10 +65,10 @@ public class LT1136ParallelCourses {
                     ++ans;
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int i = q.poll();
                         --n;
                         for (int j : g[i]) {
+                            // 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                             if (--indeg[j] == 0) {
                                 q.offer(j);
                             }
@@ -87,6 +91,7 @@ public class LT1136ParallelCourses {
             public int minimumSemesters(int N, int[][] relations) {
                 List<List<Integer>> graph = new ArrayList<>(N + 1);
                 for (int i = 0; i < N + 1; ++i) {
+                    // 样例 1 中，观察本行执行后 graph 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     graph.add(new ArrayList<Integer>());
                 }
                 for (int[] relation : relations) {
@@ -150,6 +155,7 @@ public class LT1136ParallelCourses {
 
     /**
      * 解法 3 · 深度优先搜索: Combine
+     * 以 dfs(node, graph, visited) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * We can combine cycle detection and longest path computation into a single DFS. The key insight is that a node in the "visiting" state during DFS indicates a cycle. We use -1 as a sentinel value to indicate both "currently visiting" and "cycle detected." When we finish processing a node, we store its longest path length. If we ever encounter -1 from a recursive call, we propagate that cycle indicator upward. This eliminates …
      * 时间: O(N + E) 空间: O(N + E)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/parallel-courses.md
@@ -159,6 +165,7 @@ public class LT1136ParallelCourses {
             public int minimumSemesters(int N, int[][] relations) {
                 List<List<Integer>> graph = new ArrayList<>(N + 1);
                 for (int i = 0; i < N + 1; ++i) {
+                    // 样例 1 中，观察本行执行后 graph 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     graph.add(new ArrayList<Integer>());
                 }
                 for (int[] relation : relations) {

@@ -1,4 +1,7 @@
 // LeetCode 3419 · 图的最大边权的最小值 / Minimize the Maximum Edge Weight of Graph · Medium
+// 配套笔记  ../LT_3419_二分查找_图的最大边权的最小值.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,1],[2,0,2],[3,0,1],[4,3,1],[2,1,1]],2] → 1
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1873
 // https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/
 // 二分查找、哈希集合、双指针、二分答案 + DFS、Dijkstra
@@ -8,7 +11,6 @@
 using namespace std;
 
 // 解法 1 · 二分查找、哈希集合、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3419.%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph
 namespace method1 {
@@ -33,6 +35,7 @@ class Solution {
       if (dfs(reversedGraph, 0, m, vector<bool>(n)) == n)
         r = m;
       else
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 
@@ -72,6 +75,7 @@ public:
         for (auto& e : edges) {
             int x = e[0], y = e[1], w = e[2];
             g[y].emplace_back(x, w);
+            // 1. max_w 是滚动维护的历史最大值。新候选 w 不能改进时保留原值。
             max_w = max(max_w, w);
         }
 
@@ -93,6 +97,7 @@ public:
 
         int left = 0, right = max_w + 1;
         while (left + 1 < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + (right - left) / 2;
             (check(mid) ? right : left) = mid;
         }
@@ -121,10 +126,10 @@ public:
 
         vector<int> dis(n, INT_MAX);
         dis[0] = 0;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
         pq.emplace(0, 0); // (路径最大边权, 节点编号)
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [d, x] = pq.top();
             pq.pop();
             if (d > dis[x]) {

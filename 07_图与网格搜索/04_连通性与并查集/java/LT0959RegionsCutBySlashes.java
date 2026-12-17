@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 959 · 由斜杠划分区域 / Regions Cut By Slashes · Medium
+ * 配套笔记  ../LT_0959_图与网格搜索_由斜杠划分区域.md
+ * 手算样例 1（参数列表 → 参考结果）  [[" /","/ "]] → 2
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1071
  * https://leetcode.cn/problems/regions-cut-by-slashes/
  * 题解实现
@@ -45,7 +48,6 @@ public class LT0959RegionsCutBySlashes {
                     for (int j = 0; j < n; ++j) {
                         int k = i * n + j;
                         if (i < n - 1) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             union(4 * k + 2, (k + n) * 4);
                         }
                         if (j < n - 1) {
@@ -70,12 +72,14 @@ public class LT0959RegionsCutBySlashes {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             private void union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  2 → 1 → 0 → 7。
                 int pa = find(a);
                 int pb = find(b);
                 if (pa == pb) {
@@ -90,7 +94,6 @@ public class LT0959RegionsCutBySlashes {
 
     /**
      * 解法 2 · 并查集
-     * 代码使用不相交集、字符排序键。 先把关系映射到代表元，再对代表元做合并或比较。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/10-Union-Find/2-Advance/0959-regions-cut-by-slashes/src/Solution3.java
      */
@@ -105,12 +108,12 @@ public class LT0959RegionsCutBySlashes {
                 for (int i = 0; i < N; i++) {
                     char[] row = grid[i].toCharArray();
                     for (int j = 0; j < N; j++) {
+                        // 1. 样例 1 中，观察本行执行后 index 的变化（节选）  0 → 4 → 8 → 12。
                         int index = 4 * (i * N + j);
                         char c = row[j];
                         // 单元格内合并
                         if (c == '/') {
                             // 合并 0、3，合并 1、2
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             unionFind.union(index, index + 3);
                             unionFind.union(index + 1, index + 2);
                         } else if (c == '\\') {
@@ -157,6 +160,7 @@ public class LT0959RegionsCutBySlashes {
 
                 public int find(int x) {
                     if (x != parent[x]) {
+                        // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                         parent[x] = find(parent[x]);
                     }
                     return parent[x];

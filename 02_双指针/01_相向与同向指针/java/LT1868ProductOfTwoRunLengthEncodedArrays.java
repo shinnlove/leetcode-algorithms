@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1868 · 两个行程编码数组的积 / Product of Two Run-Length Encoded Arrays · Medium
+ * 配套笔记  ../LT_1868_双指针_两个行程编码数组的积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,3]],[[6,3],[3,3]]] → [[6,6]]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1823
  * https://leetcode.cn/problems/product-of-two-run-length-encoded-arrays/
  * 双指针、逐项迭代
@@ -44,6 +47,7 @@ public class LT1868ProductOfTwoRunLengthEncodedArrays {
                 int j = 0;
                 for (var e : encoded1) {
                     int vi = e[0], fi = e[1];
+                    // 边界自测  令 fi 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (fi > 0) {
                         int f = Math.min(fi, encoded2[j][1]);
                         int v = vi * encoded2[j][0];
@@ -67,7 +71,6 @@ public class LT1868ProductOfTwoRunLengthEncodedArrays {
 
     /**
      * 解法 2 · 哈希集合与位运算
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／encoded1／ + ／encoded2／)，空间 O(／encoded1／ + ／encoded2／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1868.%20Product%20of%20Two%20Run-Length%20Encoded%20Arrays
      */
@@ -101,7 +104,6 @@ public class LT1868ProductOfTwoRunLengthEncodedArrays {
 
     /**
      * 解法 3 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 时间 O(／encoded1／ + ／encoded2／)，空间 O(／encoded1／ + ／encoded2／)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1868.java
      */
@@ -132,6 +134,7 @@ public class LT1868ProductOfTwoRunLengthEncodedArrays {
 
                 int product = encoded1[index1][0] * encoded2[index2][0];
 
+                // 样例 1 中，观察本行执行后 size 的变化（节选）  0 → 1。
                 int size = result.size();
                 // if the current product is the same as the most recent one in the result,
                 // concatenate it

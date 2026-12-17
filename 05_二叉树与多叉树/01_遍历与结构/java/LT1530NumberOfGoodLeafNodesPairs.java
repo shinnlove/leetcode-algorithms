@@ -21,6 +21,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1530 · 好叶子节点对的数量 / Number of Good Leaf Nodes Pairs · Medium
+ * 配套笔记  ../LT_1530_二叉树与多叉树_好叶子节点对的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,4],3] → 1
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1169
  * https://leetcode.cn/problems/number-of-good-leaf-nodes-pairs/
  * 递归
@@ -51,12 +54,14 @@ public class LT1530NumberOfGoodLeafNodesPairs {
          */
         public static class Solution {
             public int countPairs(TreeNode root, int distance) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
                 int ans = countPairs(root.left, distance) + countPairs(root.right, distance);
                 int[] cnt1 = new int[distance];
                 int[] cnt2 = new int[distance];
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, cnt1, 1);
                 dfs(root.right, cnt2, 1);
                 for (int i = 0; i < distance; ++i) {
@@ -78,6 +83,7 @@ public class LT1530NumberOfGoodLeafNodesPairs {
                     return;
                 }
                 dfs(root.left, cnt, i + 1);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right, cnt, i + 1);
             }
         }
@@ -86,7 +92,6 @@ public class LT1530NumberOfGoodLeafNodesPairs {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return r` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1530_number_of_good_leaf_nodes_pairs/Solution.java
      */
@@ -101,6 +106,7 @@ public class LT1530NumberOfGoodLeafNodesPairs {
 
             private int[] pairsAndLeaves(TreeNode node, int distance) {
                 int[] r = new int[distance];
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return r;
                 }
@@ -116,6 +122,7 @@ public class LT1530NumberOfGoodLeafNodesPairs {
                 int pairs = rl[0] + rr[0];
                 for (int dist = 2; dist <= distance; dist++) {
                     for (int leftToNodeDist = 1; leftToNodeDist < dist; leftToNodeDist++) {
+                        // 2. 样例 1 中，观察本行执行后 pairs 的变化（节选）  0 → 0 → 0 → 0。
                         pairs += rl[leftToNodeDist] * rr[dist - leftToNodeDist];
                     }
                 }
@@ -127,7 +134,6 @@ public class LT1530NumberOfGoodLeafNodesPairs {
 
     /**
      * 解法 3 · 哈希表、哈希集合、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1530.java
      */
@@ -154,7 +160,6 @@ public class LT1530NumberOfGoodLeafNodesPairs {
             while (!q.isEmpty() && distance >= 0) {
                 int size = q.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode curr = q.poll();
                     if (leaf != curr && curr.left == null && curr.right == null) {
                         count++;
@@ -177,6 +182,7 @@ public class LT1530NumberOfGoodLeafNodesPairs {
 
         private void postOrderToFindAllLeavesAndBuildChildParentMap(
                 TreeNode node, Map<TreeNode, TreeNode> childToParentMap, List<TreeNode> leafNodes) {
+            // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (node == null) {
                 return;
             }
@@ -189,6 +195,7 @@ public class LT1530NumberOfGoodLeafNodesPairs {
             postOrderToFindAllLeavesAndBuildChildParentMap(node.left, childToParentMap, leafNodes);
             postOrderToFindAllLeavesAndBuildChildParentMap(node.right, childToParentMap, leafNodes);
             if (node.left == null && node.right == null) {
+                // 2. 样例 1 中，观察本行执行后 leafNodes 的变化（节选）  [树节点(4)] → [树节点(4),树节点(3)]。
                 leafNodes.add(node);
             }
         }

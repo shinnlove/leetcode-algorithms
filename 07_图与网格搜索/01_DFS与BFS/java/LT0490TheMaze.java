@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 490 · 迷宫 / The Maze · Medium
+ * 配套笔记  ../LT_0490_图与网格搜索_迷宫.md
+ * 滚动到墙后的状态搜索：状态只记录球停下的位置。从当前位置沿四方向滚动到墙，再把停点加入搜索。经过终点但不能停下不算成功；访问标记针对停点。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → true
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #578
  * https://leetcode.cn/problems/the-maze/
  * DFS、BFS
@@ -55,10 +59,12 @@ public class LT0490TheMaze {
                 if (vis[i][j]) {
                     return;
                 }
+                // 1. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i][j] = true;
                 if (i == d[0] && j == d[1]) {
                     return;
                 }
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; ++k) {
                     int x = i, y = j;
@@ -86,12 +92,13 @@ public class LT0490TheMaze {
                 int m = maze.length;
                 int n = maze[0].length;
                 boolean[][] vis = new boolean[m][n];
+                // 1. 记录已访问的位置 start[0], start[1]。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[start[0]][start[1]] = true;
                 Deque<int[]> q = new LinkedList<>();
                 q.offer(start);
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -106,6 +113,7 @@ public class LT0490TheMaze {
                             return true;
                         }
                         if (!vis[x][y]) {
+                            // 3. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[x][y] = true;
                             q.offer(new int[] {x, y});
                         }

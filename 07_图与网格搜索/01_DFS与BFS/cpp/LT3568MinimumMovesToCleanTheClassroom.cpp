@@ -1,4 +1,7 @@
 // LeetCode 3568 · 清理教室的最少移动 / Minimum Moves to Clean the Classroom · Medium
+// 配套笔记  ../LT_3568_图与网格搜索_清理教室的最少移动.md
+// 手算样例 1（参数列表 → 参考结果）  [["S.","XL"],2] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1152
 // https://leetcode.cn/problems/minimum-moves-to-clean-the-classroom/
 // BFS
@@ -37,12 +40,13 @@ public:
         queue<tuple<int, int, int, int>> q;
         q.emplace(x, y, energy, (1 << cnt) - 1);
         vis[x][y][energy][(1 << cnt) - 1] = true;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         int ans = 0;
         while (!q.empty()) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             int sz = q.size();
             while (sz--) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j, cur_energy, mask] = q.front();
                 q.pop();
                 if (mask == 0) {
@@ -74,7 +78,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索, 状态压缩
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n * 2^l)，空间 O(m * n * 2^l)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-moves-to-clean-the-classroom.cpp
 namespace method2 {

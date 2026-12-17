@@ -1,4 +1,7 @@
 # LeetCode 2178 · 拆分成最多数目的正偶数之和 / Maximum Split of Positive Even Integers · Medium
+# 配套笔记  ../LT_2178_回溯_拆分成最多数目的正偶数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [12] → [2,4,6]
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1533
 # https://leetcode.cn/problems/maximum-split-of-positive-even-integers/
 # 贪心
@@ -26,8 +29,10 @@ class SolutionV1:
             return []
         ans = []
         i = 2
+        # 1. 边界自测  令 i 恰好等于 finalSum，仍会进入循环体。若改变比较符号，最小反例是什么？
         while i <= finalSum:
             finalSum -= i
+            # 2. 样例 1 中的一步  i=2, ans=[] → ans=[2]。
             ans.append(i)
             i += 2
         ans[-1] += finalSum

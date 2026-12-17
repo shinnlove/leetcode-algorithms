@@ -1,4 +1,7 @@
 # LeetCode 2493 · 将节点分成尽可能多的组 / Divide Nodes Into the Maximum Number of Groups · Hard
+# 配套笔记  ../LT_2493_图与网格搜索_将节点分成尽可能多的组.md
+# 手算样例 1（参数列表 → 参考结果）  [6,[[1,2],[1,4],[1,5],[2,6],[2,3],[4,6]]] → 4
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1106
 # https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/
 # BFS + 枚举
@@ -24,6 +27,7 @@ class SolutionV1:
     def magnificentSets(self, n: int, edges: list[list[int]]) -> int:
         g = [[] for _ in range(n)]
         for a, b in edges:
+            # 1. 样例 1 中的一步  b=2, g[0]=[], a=1 → g[0]=[1]。
             g[a - 1].append(b - 1)
             g[b - 1].append(a - 1)
         d = defaultdict(int)
@@ -33,12 +37,13 @@ class SolutionV1:
             dist[i] = mx = 1
             root = i
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 a = q.popleft()
+                # 2. root 是滚动维护的历史最小值。新候选 a 不能改进时保留原值。
                 root = min(root, a)
                 for b in g[a]:
                     if dist[b] == 0:
                         dist[b] = dist[a] + 1
+                        # 3. mx 是滚动维护的历史最大值。新候选 dist[b] 不能改进时保留原值。
                         mx = max(mx, dist[b])
                         q.append(b)
                     elif abs(dist[b] - dist[a]) != 1:
@@ -101,7 +106,6 @@ class SolutionV2:
 
 
 # 解法 3 · 显式栈深搜, 广度优先搜索
-# 代码使用显式栈、递归调用。与首解相比，省去双端队列、散列表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-nodes-into-the-maximum-number-of-groups.cpp
 # Time:  O(n^2)

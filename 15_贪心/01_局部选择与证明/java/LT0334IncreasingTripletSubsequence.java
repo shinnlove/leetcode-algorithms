@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 334 · 递增的三元子序列 / Increasing Triplet Subsequence · Medium
+ * 配套笔记  ../LT_0334_贪心_递增的三元子序列.md
+ * 维护长度一和长度二的最小末尾，是 LIS 的特例。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #187
  * https://leetcode.cn/problems/increasing-triplet-subsequence/
  * 题解实现
@@ -34,6 +38,7 @@ public class LT0334IncreasingTripletSubsequence {
             public boolean increasingTriplet(int[] nums) {
                 int min = Integer.MAX_VALUE, mid = Integer.MAX_VALUE;
                 for (int num : nums) {
+                    // 边界自测  令 num 恰好等于 mid，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (num > mid) {
                         return true;
                     }

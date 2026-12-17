@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 80 · 删除有序数组中的重复项 II / Remove Duplicates from Sorted Array II · Medium
+ * 配套笔记  ../LT_0080_双指针_删除有序数组中的重复项_II.md
+ * 把保留上限改为两次，用写指针前两位判断。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,3]] → 5
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #117
  * https://leetcode.cn/problems/remove-duplicates-from-sorted-array-ii/
  * 一次遍历、哈希表、双指针
@@ -65,8 +69,10 @@ public class LT0080RemoveDuplicatesFromSortedArrayII {
                 Map<Integer, Integer> count = new HashMap<>();
                 List<Integer> arr = new ArrayList<>();
                 for (int num : nums) {
+                    // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                     if (count.get(num) == 1) {
+                        // 2. 样例 1 中，观察本行执行后 arr 的变化（节选）  [1] → [1,2] → [1,2,3]。
                         arr.add(num);
                     }
                 }
@@ -96,9 +102,11 @@ public class LT0080RemoveDuplicatesFromSortedArrayII {
             public int removeDuplicates(int[] nums) {
                 int l = 0, r = 0;
 
+                // 1. 边界自测  令 r 恰好等于 nums.length，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (r < nums.length) {
                     int count = 1;
                     while (r + 1 < nums.length && nums[r] == nums[r + 1]) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 2 → 4。
                         r++;
                         count++;
                     }

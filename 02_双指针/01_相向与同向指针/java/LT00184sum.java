@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 18 · 四数之和 / 4Sum · Medium
+ * 配套笔记  ../LT_0018_双指针_四数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,-1,0,-2,2],0] → [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #256
  * https://leetcode.cn/problems/4sum/
  * 排序 + 双指针、哈希表、枚举所有候选
@@ -47,13 +50,13 @@ public class LT00184sum {
                 if (n < 4) {
                     return ans;
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 for (int i = 0; i < n - 3; ++i) {
                     if (i > 0 && nums[i] == nums[i - 1]) {
                         continue;
                     }
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n - 2; ++j) {
                         if (j > i + 1 && nums[j] == nums[j - 1]) {
                             continue;
@@ -91,10 +94,11 @@ public class LT00184sum {
     public static class Method2 {
         public static class Solution {
             public List<List<Integer>> fourSum(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
+                    // 2. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
                 List<List<Integer>> res = new ArrayList<>();
@@ -103,6 +107,7 @@ public class LT00184sum {
                     count.put(nums[i], count.get(nums[i]) - 1);
                     if (i > 0 && nums[i] == nums[i - 1]) continue;
 
+                    // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < nums.length; j++) {
                         count.put(nums[j], count.get(nums[j]) - 1);
                         if (j > i + 1 && nums[j] == nums[j - 1]) continue;
@@ -111,6 +116,7 @@ public class LT00184sum {
                             count.put(nums[k], count.get(nums[k]) - 1);
                             if (k > j + 1 && nums[k] == nums[k - 1]) continue;
 
+                            // 4. 样例 1 中，观察本行执行后 fourth 的变化（节选）  3 → 2 → 1 → 2。
                             long fourth = target - (nums[i] + nums[j] + 0L + nums[k]);
                             if (fourth > Integer.MAX_VALUE || fourth < Integer.MIN_VALUE) {
                                 continue;
@@ -145,7 +151,7 @@ public class LT00184sum {
         public static class Solution {
             public List<List<Integer>> fourSum(int[] nums, int target) {
                 int n = nums.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 Set<List<Integer>> res = new HashSet<>();
 

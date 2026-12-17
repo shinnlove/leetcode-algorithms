@@ -1,4 +1,7 @@
 # LeetCode 2415 · 反转二叉树的奇数层 / Reverse Odd Levels of Binary Tree · Medium
+# 配套笔记  ../LT_2415_二叉树与多叉树_反转二叉树的奇数层.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,5,8,13,21,34]] → [2,5,3,8,13,21,34]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1897
 # https://leetcode.cn/problems/reverse-odd-levels-of-binary-tree/
 # BFS、DFS
@@ -29,6 +32,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def reverseOddLevels(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
+        # 1. 样例 1 中的一步  root=节点(2) → q=[节点(2)]。
         q = deque([root])
         i = 0
         while q:
@@ -37,8 +41,8 @@ class SolutionV1:
                 while l < r:
                     q[l].val, q[r].val = q[r].val, q[l].val
                     l, r = l + 1, r - 1
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if node.left:
                     q.append(node.left)
@@ -47,7 +51,6 @@ class SolutionV1:
         return root
 
 # 解法 2 · DFS
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2415.%20Reverse%20Odd%20Levels%20of%20Binary%20Tree
 class SolutionV2:
@@ -60,6 +63,7 @@ class SolutionV2:
       dfs(left.left, right.right, not isOddLevel)
       dfs(left.right, right.left, not isOddLevel)
 
+    # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
     dfs(root.left, root.right, True)
     return root
 
@@ -68,7 +72,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索
-# 代码使用数位或集合异或。与首解相比，省去双端队列。 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/reverse-odd-levels-of-binary-tree.cpp
 # Time:  O(n)
@@ -92,6 +95,7 @@ class SolutionV3(object):
         while q:
             if parity:
                 left, right = 0, len(q)-1
+                # 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while left < right:
                     q[left].val, q[right].val = q[right].val, q[left].val
                     left += 1

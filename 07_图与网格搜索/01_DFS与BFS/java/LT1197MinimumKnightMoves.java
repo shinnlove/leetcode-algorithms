@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1197 · 进击的骑士 / Minimum Knight Moves · Medium
+ * 配套笔记  ../LT_1197_图与网格搜索_进击的骑士.md
+ * 无穷棋盘最短路，利用对称性限制搜索。
+ * 手算样例 1（参数列表 → 参考结果）  [2,1] → 1
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #497
  * https://leetcode.cn/problems/minimum-knight-moves/
  * BFS、双向 BFS、DFS (深度优先搜索) with 记忆化
@@ -48,20 +52,22 @@ public class LT1197MinimumKnightMoves {
                 Queue<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {310, 310});
                 boolean[][] vis = new boolean[700][700];
+                // 1. 记录已访问的位置 310, 310。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[310][310] = true;
                 int[][] dirs = {{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}};
                 while (!q.isEmpty()) {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] p = q.poll();
                         if (p[0] == x && p[1] == y) {
                             return ans;
                         }
                         for (int[] dir : dirs) {
                             int c = p[0] + dir[0];
+                            // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  311 → 312 → 312 → 311。
                             int d = p[1] + dir[1];
                             if (c >= 0 && c < 700 && d >= 0 && d < 700 && !vis[c][d]) {
+                                // 3. 记录已访问的位置 c, d。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[c][d] = true;
                                 q.offer(new int[] {c, d});
                             }
@@ -112,7 +118,6 @@ public class LT1197MinimumKnightMoves {
                 int[][] dirs = {{-2, 1}, {-1, 2}, {1, 2}, {2, 1}, {2, -1}, {1, -2}, {-1, -2}, {-2, -1}};
                 // 固定本层节点数量，新入队的节点留到下一层处理。
                 for (int k = q.size(); k > 0; --k) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int step = m1.get(p[0] * n + p[1]);
                     for (int[] dir : dirs) {
@@ -145,6 +150,7 @@ public class LT1197MinimumKnightMoves {
             private Map<String, Integer> memo = new HashMap<>();
 
             private int dfs(int x, int y) {
+                // 样例 1 中，观察本行执行后 key 的变化（节选）  "2,1" → "1,1" → "0,0"。
                 String key = x + "," + y;
                 if (memo.containsKey(key)) {
                     return memo.get(key);

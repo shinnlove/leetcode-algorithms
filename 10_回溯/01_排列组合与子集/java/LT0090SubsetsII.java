@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 90 · 子集 II / Subsets II · Medium
+ * 配套笔记  ../LT_0090_回溯_子集_II.md
+ * 子集含重复值，同层去重。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → [[],[1],[1,2],[1,2,2],[2],[2,2]]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #288
  * https://leetcode.cn/problems/subsets-ii/
  * 排序 + DFS、排序 + 二进制枚举、枚举所有候选
@@ -46,8 +50,7 @@ public class LT0090SubsetsII {
 
             public List<List<Integer>> subsetsWithDup(int[] nums) {
                 // 与「子集」一样做选或不选的 DFS，可以直接收集全部子集。存在重复元素时，同一多重集（例如 [1, 2]）会出现多次。 n \le 10，子集个数本身不多，却不满足「解集不能包含重复子集」。 相同值的不同下标被当成了不同选择。先排序使相同值相邻；在「不选」的那条分支上跳过后续相等元素，每种多重集便只生成一次。 排序后的 DFS 先选 i，回溯后再跳过所有等于 nums[i] 的位置继续。选几个相同值由递归深度决定，不会并列出两份相同子集。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 this.nums = nums;
                 dfs(0);
@@ -56,6 +59,7 @@ public class LT0090SubsetsII {
 
             private void dfs(int i) {
                 if (i >= nums.length) {
+                    // 2. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
@@ -80,8 +84,7 @@ public class LT0090SubsetsII {
         public static class Solution {
             public List<List<Integer>> subsetsWithDup(int[] nums) {
                 // 方法一已经去重，但递归依赖调用栈，跳过相同值的逻辑也写在回溯里。 n \le 10，也可以直接枚举 2^n 个掩码。 将「选或不选」改成二进制位： mask 的第 i 位表示是否选 nums[i]。若选了 i 却没选 i-1、且两值相同，说明跳过了靠前的相同值，属于重复方案，应丢弃。时间同阶，写成一层循环即可。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int n = nums.length;
                 List<List<Integer>> ans = new ArrayList<>();
@@ -98,6 +101,7 @@ public class LT0090SubsetsII {
                         }
                     }
                     if (ok) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[]] → [[],[1]] → [[],[1],[2]] → [[],[1],[2],[1,2]]。
                         ans.add(t);
                     }
                 }
@@ -117,7 +121,7 @@ public class LT0090SubsetsII {
             Set<List<Integer>> res = new HashSet<>();
 
             public List<List<Integer>> subsetsWithDup(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 backtrack(nums, 0, new ArrayList<>());
                 return new ArrayList<>(res);
@@ -129,6 +133,7 @@ public class LT0090SubsetsII {
                     return;
                 }
 
+                // 2. 样例 1 中，观察本行执行后 subset 的变化（节选）  [1] → [1,2] → [1,2,2] → [1,2]。
                 subset.add(nums[i]);
                 backtrack(nums, i + 1, subset);
                 subset.remove(subset.size() - 1);

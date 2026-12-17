@@ -1,4 +1,7 @@
 // LeetCode 4012 · 统计每个班次结束后的未完成任务数 / Count of Unfinished Tasks After Each Shift · Medium
+// 配套笔记  ../LT_4012_二分查找_统计每个班次结束后的未完成任务数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,4],[9,1,4]] → [0,2,1]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1672
 // https://leetcode.cn/problems/count-of-unfinished-tasks-after-each-shift/
 // 前缀和 + 二分查找、二分查找
@@ -30,6 +33,7 @@ public:
 
         for (int j = 0; j < n; j++) {
             if (shifts[j] < tasks[i] - cur) {
+                // 1. 本轮对 cur 的贡献是 shifts[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cur += shifts[j];
                 ans[j] = m - i;
             } else {
@@ -42,8 +46,10 @@ public:
                     int l = i + 1, r = m;
 
                     while (l < r) {
+                        // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                         int mid = (l + r) >> 1;
                         if (t < s[mid + 1] - s[i + 1]) {
+                            // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                             r = mid;
                         } else {
                             l = mid + 1;

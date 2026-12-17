@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1032 · 字符流 / Stream of Characters · Hard
+ * 配套笔记  ../LT_1032_数据结构设计_字符流.md
+ * 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
  * 14_数据结构设计 / 03_数据流与限流 · 全局 #1124
  * https://leetcode.cn/problems/stream-of-characters/
  * 前缀树

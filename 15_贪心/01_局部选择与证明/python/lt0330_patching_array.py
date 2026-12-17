@@ -1,4 +1,7 @@
 # LeetCode 330 · 按要求补齐数组 / Patching Array · Hard
+# 配套笔记  ../LT_0330_贪心_按要求补齐数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3],6] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #934
 # https://leetcode.cn/problems/patching-array/
 # 贪心、逐项迭代
@@ -27,15 +30,16 @@ class SolutionV1:
         ans = i = 0
         while x <= n:
             if i < len(nums) and nums[i] <= x:
+                # 1. 样例 1 中的一步  x=1, nums[0]=1, i=0 → x=2。
                 x += nums[i]
                 i += 1
             else:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 x <<= 1
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/330.%20Patching%20Array
 class SolutionV2:
@@ -52,6 +56,7 @@ class SolutionV2:
         # Greedily add `miss` itself to increase the range from
         # [1, miss) to [1, 2 * miss).
         miss += miss
+        # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
 
     return ans

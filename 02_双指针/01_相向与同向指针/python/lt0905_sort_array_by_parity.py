@@ -1,4 +1,8 @@
 # LeetCode 905 · 按奇偶排序数组 / Sort Array By Parity · Easy
+# 配套笔记  ../LT_0905_双指针_按奇偶排序数组.md
+# 仅按奇偶分区，不要求稳定。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,2,4]] → [2,4,3,1]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #378
 # https://leetcode.cn/problems/sort-array-by-parity/
 # 双指针、排序、Array
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sortArrayByParity(self, nums: list[int]) -> list[int]:
         i, j = 0, len(nums) - 1
+        # 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while i < j:
             if nums[i] % 2 == 0:
                 i += 1
@@ -40,7 +45,6 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/sort-array-by-parity.md
 class SolutionV2:
     def sortArrayByParity(self, nums: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums.sort(key = lambda x: x & 1)
         return nums
 

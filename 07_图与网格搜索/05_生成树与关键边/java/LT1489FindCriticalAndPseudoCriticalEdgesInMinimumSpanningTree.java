@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1489 · 找到最小生成树里的关键边和伪关键边 / Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree · Hard
+ * 配套笔记  ../LT_1489_图与网格搜索_找到最小生成树里的关键边和伪关键边.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[0,1,1],[1,2,1],[2,3,2],[0,3,2],[0,4,3],[3,4,3],[1,4,6]]] → [[0,1],[2,3,4,5]]
+ * 自测  有多条等权边时，换用其中另一条边后，先检查是否仍然连通，再比较总权重。
  * 07_图与网格搜索 / 05_生成树与关键边 · 全局 #1073
  * https://leetcode.cn/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/
  * Kruskal 算法、Dijkstra's Algorithm、Kruskal's Algorithm + DFS
@@ -48,13 +51,12 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
                     t[3] = i;
                     edges[i] = t;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(edges, Comparator.comparingInt(a -> a[2]));
                 int v = 0;
                 UnionFind uf = new UnionFind(n);
                 for (int[] e : edges) {
+                    // 1. 样例 1 中，观察本行执行后 f 的变化（节选）  0 → 1 → 2 → 0。
                     int f = e[0], t = e[1], w = e[2];
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     if (uf.union(f, t)) {
                         v += w;
                     }
@@ -121,6 +123,7 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -178,8 +181,8 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
                 pq.offer(new int[]{0, src});
 
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] curr = pq.poll();
+                    // 1. 样例 1 中，观察本行执行后 maxW 的变化（节选）  0 → 2 → 2 → 2。
                     int maxW = curr[0], u = curr[1];
                     if (u == dst) return maxW;
 
@@ -187,6 +190,7 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
                         int v = neighbor[0], weight = neighbor[1], edgeIdx = neighbor[2];
                         if (edgeIdx == excludeIdx) continue;
                         int newW = Math.max(maxW, weight);
+                        // 2. 边界自测  令 newW 恰好等于 dist[v]，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (newW < dist[v]) {
                             dist[v] = newW;
                             pq.offer(new int[]{newW, v});
@@ -220,6 +224,7 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
 
             public int find(int node) {
                 if (parent[node] != node) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     parent[node] = find(parent[node]);
                 }
                 return parent[node];
@@ -255,6 +260,7 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
                 pseudoCriticalEdges = new HashSet<>();
 
                 for (int i = 0; i < n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 mst 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     mst.add(new ArrayList<>());
                 }
 
@@ -262,13 +268,11 @@ public class LT1489FindCriticalAndPseudoCriticalEdgesInMinimumSpanningTree {
                 for (int i = 0; i < edges.length; i++) {
                     edgeList.add(new int[]{edges[i][2], edges[i][0], edges[i][1], i});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 edgeList.sort(Comparator.comparingInt(a -> a[0]));
 
                 UnionFind uf = new UnionFind(n);
                 for (int[] edge : edgeList) {
                     int weight = edge[0], u = edge[1], v = edge[2], index = edge[3];
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     if (uf.union(u, v)) {
                         mst.get(u).add(index);
                         mst.get(v).add(index);

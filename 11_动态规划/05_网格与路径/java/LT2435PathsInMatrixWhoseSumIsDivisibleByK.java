@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2435 · 矩阵中和能被 K 整除的路径 / Paths in Matrix Whose Sum Is Divisible by K · Hard
+ * 配套笔记  ../LT_2435_动态规划_矩阵中和能被_K_整除的路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[5,2,4],[3,0,5],[0,7,2]],3] → 2
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #1603
  * https://leetcode.cn/problems/paths-in-matrix-whose-sum-is-divisible-by-k/
  * 动态规划、自顶向下、自底向上
@@ -48,6 +51,7 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         for (int k = 0; k < K; ++k) {
+                            // 1. 样例 1 中，观察本行执行后 k0 的变化（节选）  1 → 2 → 0 → 1。
                             int k0 = ((k - grid[i][j] % K) + K) % K;
                             if (i > 0) {
                                 f[i][j][k] = (f[i][j][k] + f[i - 1][j][k0]) % mod;
@@ -58,6 +62,7 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[m - 1][n - 1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m - 1][n - 1][0];
             }
         }
@@ -65,7 +70,6 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
 
     /**
      * 解法 2 · 自顶向下
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[m - 1][n - 1][0]` 给出了这一版最终取值的位置。
      * 时间 O(mnk)，空间 O(mnk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2435.%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K
      */
@@ -77,7 +81,6 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
             final int n = grid[0].length;
             // dp[i][j][sum] : = the number of paths to(i, j), where the sum / k == sum
             int[][][] dp = new int[m][n][k];
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0][0][grid[0][0] % k] = 1;
 
             for (int i = 0; i < m; ++i)
@@ -91,6 +94,7 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
                   dp[i][j][newSum] %= MOD;
                 }
 
+            // 需要交出的状态是 dp[m - 1][n - 1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[m - 1][n - 1][0];
           }
         }
@@ -98,7 +102,6 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
 
     /**
      * 解法 3 · 自底向上
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[i][j][sum] = (numberOfPaths(grid, i + 1, j, newSum, k, mem) +` 给出了这一版最终取值的位置。
      * 时间 O(mnk)，空间 O(mnk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2435.%20Paths%20in%20Matrix%20Whose%20Sum%20Is%20Divisible%20by%20K
      */
@@ -118,6 +121,7 @@ public class LT2435PathsInMatrixWhoseSumIsDivisibleByK {
             if (i == grid.length - 1 && j == grid[0].length - 1)
               return (sum + grid[i][j]) % k == 0 ? 1 : 0;
             if (mem[i][j][sum] != null)
+              // 需要交出的状态是 mem[i][j][sum]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][j][sum];
             final int newSum = (sum + grid[i][j]) % k;
             return mem[i][j][sum] = (numberOfPaths(grid, i + 1, j, newSum, k, mem) +

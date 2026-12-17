@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1662 · 检查两个字符串数组是否相等 / Check If Two String Arrays are Equivalent · Easy
+ * 配套笔记  ../LT_1662_字符串专项_检查两个字符串数组是否相等.md
+ * 手算样例 1（参数列表 → 参考结果）  [["ab","c"],["a","bc"]] → true
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1810
  * https://leetcode.cn/problems/check-if-two-string-arrays-are-equivalent/
  * 字符串拼接、直接遍历、双指针
@@ -101,6 +104,7 @@ public class LT1662CheckIfTwoStringArraysAreEquivalent {
                         i = 0;
                     }
                     if (j == word2[w2].length()) {
+                        // 样例 1 中，观察本行执行后 w2 的变化（节选）  1 → 2。
                         w2++;
                         j = 0;
                     }

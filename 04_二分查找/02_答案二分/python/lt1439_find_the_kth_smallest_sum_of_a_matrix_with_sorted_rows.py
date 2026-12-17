@@ -1,4 +1,7 @@
 # LeetCode 1439 · 有序矩阵中的第 k 个最小数组和 / Find the Kth Smallest Sum of a Matrix With Sorted Rows · Hard
+# 配套笔记  ../LT_1439_二分查找_有序矩阵中的第_k_个最小数组和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3,11],[2,4,6]],5] → 7
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1325
 # https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/
 # 逐行遍历 + 排序
@@ -24,7 +27,6 @@ class SolutionV1:
     def kthSmallest(self, mat: list[list[int]], k: int) -> int:
         pre = [0]
         for cur in mat:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             pre = sorted(a + b for a in pre for b in cur[:k])[:k]
         return pre[-1]
 
@@ -33,7 +35,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(m * klogk)，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows.cpp
 # Time:  O(m * klogk)
@@ -55,7 +56,6 @@ class SolutionV2(object):
                 heapq.heappush(min_heap, (nums1[c]+nums2[0], 0))
                 c += 1
             while len(result) != k and min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 total, c = heapq.heappop(min_heap)
                 result.append(total)
                 if c+1 == len(nums2):
@@ -71,7 +71,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 堆、二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((k + m) * log(m * MAX_NUM)) ~ O(k * m * log(m * MAX_NUM))，空间 O(m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows.cpp
 import heapq
@@ -100,11 +99,13 @@ class SolutionV3(object):
         max_num = max(x for row in mat for x in row)
         left, right = len(mat), len(mat)*max_num
         while left <= right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = left + (right-left)//2
             cnt = countArraysHaveSumLessOrEqual(mat, k, 0, mid)
             if cnt >= k:
                 right = mid-1
             else:
+                # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid+1
         return left
 

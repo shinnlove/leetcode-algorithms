@@ -1,4 +1,6 @@
 // LeetCode 1396 · 设计地铁系统 / Design Underground System · Medium
+// 配套笔记  ../LT_1396_数据结构设计_设计地铁系统.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1777
 // https://leetcode.cn/problems/design-underground-system/
 // 哈希表、Two 哈希表 + Hashing、哈希计数
@@ -96,7 +98,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(1)，空间 O(／passengers／ + ／stations／^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1396.%20Design%20Underground%20System
 namespace method3 {

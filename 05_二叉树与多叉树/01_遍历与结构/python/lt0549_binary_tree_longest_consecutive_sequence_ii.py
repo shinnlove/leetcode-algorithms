@@ -1,4 +1,7 @@
 # LeetCode 549 · 二叉树最长连续序列 II / Binary Tree Longest Consecutive Sequence II · Medium
+# 配套笔记  ../LT_0549_二叉树与多叉树_二叉树最长连续序列_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 2
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1187
 # https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence-ii/
 # 题解实现、Single traversal
@@ -30,10 +33,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def longestConsecutive(self, root: TreeNode) -> int:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return [0, 0]
             nonlocal ans
             incr = decr = 1
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             i1, d1 = dfs(root.left)
             i2, d2 = dfs(root.right)
             if root.left:
@@ -43,9 +48,11 @@ class SolutionV1:
                     decr = d1 + 1
             if root.right:
                 if root.right.val + 1 == root.val:
+                    # 3. incr 是滚动维护的历史最大值。新候选 i2 + 1 不能改进时保留原值。
                     incr = max(incr, i2 + 1)
                 if root.right.val - 1 == root.val:
                     decr = max(decr, d2 + 1)
+            # 4. 样例 1 中的一步  ans=0, incr=1, decr=1 → ans=1。
             ans = max(ans, incr + decr - 1)
             return [incr, decr]
 
@@ -77,10 +84,13 @@ class SolutionV2:
             if root.right:
                 right = longest_path(root.right)
                 if (root.val == root.right.val + 1):
+                    # 1. dcr 是滚动维护的历史最大值。新候选 right[1] + 1 不能改进时保留原值。
                     dcr = max(dcr, right[1] + 1)
                 elif (root.val == root.right.val - 1):
+                    # 2. inr 是滚动维护的历史最大值。新候选 right[0] + 1 不能改进时保留原值。
                     inr = max(inr, right[0] + 1)
 
+            # 3. maxval 是滚动维护的历史最大值。新候选 dcr + inr - 1 不能改进时保留原值。
             maxval = max(maxval, dcr + inr - 1)
             return [inr, dcr]
 

@@ -1,4 +1,7 @@
 // LeetCode 2926 · 平衡子序列的最大和 / Maximum Balanced Subsequence Sum · Hard
+// 配套笔记  ../LT_2926_高级查询数据结构_平衡子序列的最大和.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,3,5,6]] → 14
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1906
 // https://leetcode.cn/problems/maximum-balanced-subsequence-sum/
 // 动态规划 + 树状数组、排序
@@ -27,13 +30,16 @@ public:
     void update(int x, long long v) {
         while (x <= n) {
             c[x] = max(c[x], v);
+            // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x;
         }
     }
 
     long long query(int x) {
+        // 2. 给 mx 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long mx = -inf;
         while (x > 0) {
+            // 3. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
             mx = max(mx, c[x]);
             x -= x & -x;
         }
@@ -49,7 +55,6 @@ public:
         for (int i = 0; i < n; ++i) {
             arr[i] = nums[i] - i;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(arr.begin(), arr.end());
         arr.erase(unique(arr.begin(), arr.end()), arr.end());
         int m = arr.size();
@@ -86,6 +91,7 @@ class FenwickTree {
   long get(int i) const {
     long res = 0;
     while (i > 0) {
+      // 1. res 是滚动维护的历史最大值。新候选 vals[i] 不能改进时保留原值。
       res = max(res, vals[i]);
       i -= lowbit(i);
     }
@@ -96,6 +102,7 @@ class FenwickTree {
   vector<long> vals;
 
   static int lowbit(int i) {
+    // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
     return i & -i;
   }
 };
@@ -115,6 +122,7 @@ class Solution {
     for (const auto& [_, i] : getPairs(nums)) {
       const long subseqSum = tree.get(i) + nums[i];
       tree.maximize(i + 1, subseqSum);
+      // 3. ans 是滚动维护的历史最大值。新候选 subseqSum 不能改进时保留原值。
       ans = max(ans, subseqSum);
     }
 
@@ -126,7 +134,6 @@ class Solution {
     vector<pair<int, int>> pairs;
     for (int i = 0; i < nums.size(); ++i)
       pairs.emplace_back(nums[i] - i, i);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(pairs);
     return pairs;
   }
@@ -134,7 +141,6 @@ class Solution {
 }
 
 // 解法 3 · bst, 二分查找, 单调栈
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-balanced-subsequence-sum.cpp
 namespace method3 {
@@ -154,6 +160,7 @@ public:
         };
 
         const auto& update = [](auto& bst, const auto& k, const auto& v) {
+            // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             const auto it = bst.lower_bound(pair(k, 0));
             if (it != end(bst) && it->first == k) {
                 if (!(it->second < v)) {

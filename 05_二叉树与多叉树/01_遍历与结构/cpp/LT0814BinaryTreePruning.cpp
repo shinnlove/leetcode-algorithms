@@ -1,4 +1,7 @@
 // LeetCode 814 · 二叉树剪枝 / Binary Tree Pruning · Medium
+// 配套笔记  ../LT_0814_二叉树与多叉树_二叉树剪枝.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,0,0,1]] → [1,null,0,null,1]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #957
 // https://leetcode.cn/problems/binary-tree-pruning/
 // 递归

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1456 · 定长子串中元音的最大数目 / Maximum Number of Vowels in a Substring of Given Length · Medium
+ * 配套笔记  ../LT_1456_滑动窗口_定长子串中元音的最大数目.md
+ * 固定窗口统计元音。
+ * 手算样例 1（参数列表 → 参考结果）  ["abciiidef",3] → 3
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #213
  * https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/
  * 滑动窗口、Prefix Count、滑动窗口 (Bit Mask)
@@ -56,6 +60,7 @@ public class LT1456MaximumNumberOfVowelsInASubstringOfGivenLength {
                     if (isVowel(s.charAt(i - k))) {
                         --cnt;
                     }
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, cnt);
                 }
                 return ans;
@@ -85,6 +90,7 @@ public class LT1456MaximumNumberOfVowelsInASubstringOfGivenLength {
 
                 int res = 0;
                 for (int i = k; i <= s.length(); i++) {
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, prefix[i] - prefix[i - k]);
                 }
 
@@ -109,10 +115,13 @@ public class LT1456MaximumNumberOfVowelsInASubstringOfGivenLength {
                 int l = 0, cnt = 0, res = 0;
                 for (int r = 0; r < s.length(); r++) {
                     cnt += (mask >> (s.charAt(r) - 'a')) & 1;
+                    // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     if (r - l + 1 > k) {
                         cnt -= (mask >> (s.charAt(l) - 'a')) & 1;
+                        // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                         l++;
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, cnt);
                 }
 

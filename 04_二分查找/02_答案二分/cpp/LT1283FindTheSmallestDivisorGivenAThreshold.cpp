@@ -1,4 +1,8 @@
 // LeetCode 1283 · 使结果不超过阈值的最小除数 / Find the Smallest Divisor Given a Threshold · Medium
+// 配套笔记  ../LT_1283_二分查找_使结果不超过阈值的最小除数.md
+// 除数越大向上取整的总和越小。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,5,9],6] → 5
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #390
 // https://leetcode.cn/problems/find-the-smallest-divisor-given-a-threshold/
 // 二分查找
@@ -17,14 +21,17 @@ public:
         int l = 1;
         int r = *max_element(nums.begin(), nums.end());
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             int s = 0;
             for (int x : nums) {
                 s += (x + mid - 1) / mid;
             }
             if (s <= threshold) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -34,7 +41,6 @@ public:
 }
 
 // 解法 2 · 二分查找、双指针
-// 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlogmax(nums))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1283.%20Find%20the%20Smallest%20Divisor%20Given%20a%20Threshold
 namespace method2 {
@@ -49,6 +55,7 @@ class Solution {
       if (sumDivision(nums, m) <= threshold)
         r = m;
       else
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 

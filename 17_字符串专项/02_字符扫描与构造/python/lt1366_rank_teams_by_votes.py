@@ -1,4 +1,7 @@
 # LeetCode 1366 · 通过投票对团队排名 / Rank Teams by Votes · Medium
+# 配套笔记  ../LT_1366_字符串专项_通过投票对团队排名.md
+# 手算样例 1（参数列表 → 参考结果）  [["ABC","ACB","ABC","ACB","ACB"]] → "ACB"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1385
 # https://leetcode.cn/problems/rank-teams-by-votes/
 # 计数 + 自定义排序
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1366.Rank%20Teams%20by%20Votes/README.md
 class SolutionV1:
     def rankTeams(self, votes: list[str]) -> str:
+        # 1. 样例 1 中的一步  votes[0]="ABC" → m=3。
         m = len(votes[0])
         cnt = defaultdict(lambda: [0] * m)
         for vote in votes:
             for i, c in enumerate(vote):
+                # 2. cnt 以 c][i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[c][i] += 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return "".join(sorted(cnt, key=lambda c: (cnt[c], -ord(c)), reverse=True))
 
 Solution = SolutionV1
@@ -60,6 +64,5 @@ class SolutionV2:
       for i in range(teamSize):
         teams[ord(vote[i]) - ord('A')].rank[i] += 1
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     teams.sort(key=lambda x: (x.rank, -ord(x.name)), reverse=True)
     return ''.join(team.name for team in teams[:teamSize])

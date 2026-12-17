@@ -1,4 +1,7 @@
 # LeetCode 369 · 给单链表加一 / Plus One Linked List · Medium
+# 配套笔记  ../LT_0369_链表_给单链表加一.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,2,4]
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #1452
 # https://leetcode.cn/problems/plus-one-linked-list/
 # 链表遍历
@@ -27,11 +30,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def plusOne(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(0, head)
         target = dummy
         while head:
             if head.val != 9:
                 target = head
+            # 2. 样例 1 中的一步  head.next=2→3, head=1→2→3 → head=2→3。
             head = head.next
         target.val += 1
         target = target.next
@@ -45,7 +50,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 迭代
-# 代码使用乘除取位、递归调用。 完整实现位于本题的 Python 文件。返回处 `return summ // 10` 给出了这一版最终取值的位置。
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/369.%20Plus%20One%20Linked%20List
 class SolutionV2:

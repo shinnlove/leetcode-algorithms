@@ -1,4 +1,7 @@
 // LeetCode 2928 · 给小朋友们分糖果 I / Distribute Candies Among Children I · Easy
+// 配套笔记  ../LT_2928_数学与数论_给小朋友们分糖果_I.md
+// 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+// 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 // 20_数学与数论 / 03_组合计数与模运算 · 全局 #1965
 // https://leetcode.cn/problems/distribute-candies-among-children-i/
 // 组合数学 + 容斥原理
@@ -21,6 +24,7 @@ public:
             return 0;
         }
         long long ans = comb2(n + 2);
+        // 边界自测  令 n 恰好等于 limit，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (n > limit) {
             ans -= 3 * comb2(n - limit + 1);
         }
@@ -33,7 +37,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2928.%20Distribute%20Candies%20Among%20Children%20I
 namespace method2 {
@@ -53,6 +56,7 @@ class Solution {
  private:
   // Returns the number of ways to distribute n candies to 3 children.
   int ways(int n) {
+    // 边界自测  令 n 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (n < 0)
       return 0;
     // Stars and bars method:

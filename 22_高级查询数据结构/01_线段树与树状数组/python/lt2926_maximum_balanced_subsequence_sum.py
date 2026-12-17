@@ -1,4 +1,7 @@
 # LeetCode 2926 · 平衡子序列的最大和 / Maximum Balanced Subsequence Sum · Hard
+# 配套笔记  ../LT_2926_高级查询数据结构_平衡子序列的最大和.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,3,5,6]] → 14
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1906
 # https://leetcode.cn/problems/maximum-balanced-subsequence-sum/
 # 动态规划 + 树状数组、排序
@@ -29,11 +32,13 @@ class BinaryIndexedTreeV1:
     def update(self, x: int, v: int):
         while x <= self.n:
             self.c[x] = max(self.c[x], v)
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x
 
     def query(self, x: int) -> int:
         mx = -inf
         while x:
+            # 2. mx 是滚动维护的历史最大值。新候选 self.c[x] 不能改进时保留原值。
             mx = max(mx, self.c[x])
             x -= x & -x
         return mx
@@ -41,8 +46,8 @@ class BinaryIndexedTreeV1:
 
 class SolutionV1:
     def maxBalancedSubsequenceSum(self, nums: list[int]) -> int:
+        # 3. 样例 1 中的一步  nums=[3,3,5,6] → arr=[3,2,3,3]。
         arr = [x - i for i, x in enumerate(nums)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted(set(arr))
         tree = BinaryIndexedTreeV1(len(s))
         for i, x in enumerate(nums):
@@ -70,12 +75,14 @@ class FenwickTreeV2:
     """Returns the maximum sum of subsequence ending in (i - 1)."""
     res = 0
     while i > 0:
+      # 1. res 是滚动维护的历史最大值。新候选 self.vals[i] 不能改进时保留原值。
       res = max(res, self.vals[i])
       i -= FenwickTreeV2.lowbit(i)
     return res
 
   @staticmethod
   def lowbit(i: int) -> int:
+    # 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
     return i & -i
 
 
@@ -90,10 +97,10 @@ class SolutionV2:
     ans = -math.inf
     tree = FenwickTreeV2(len(nums))
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for _, i in sorted([(num - i, i) for i, num in enumerate(nums)]):
       subseqSum = tree.get(i) + nums[i]
       tree.maximize(i + 1, subseqSum)
+      # 3. ans 是滚动维护的历史最大值。新候选 subseqSum 不能改进时保留原值。
       ans = max(ans, subseqSum)
 
     return ans
@@ -103,7 +110,6 @@ Solution = SolutionV1
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 3 · bst, 二分查找, 单调栈
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-balanced-subsequence-sum.cpp
 # Time:  O(nlogn)
@@ -126,6 +132,7 @@ class SolutionV3(object):
             return sl[j-1][1] if j-1 >= 0 else NEG_INF
     
         def update(sl, k, v):
+            # 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             j = sl.bisect_left((k,))
             if j < len(sl) and sl[j][0] == k:
                 if not (sl[j][1] < v):

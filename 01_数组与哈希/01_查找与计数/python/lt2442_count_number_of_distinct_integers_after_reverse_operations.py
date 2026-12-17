@@ -1,4 +1,7 @@
 # LeetCode 2442 · 反转之后不同整数的数目 / Count Number of Distinct Integers After Reverse Operations · Medium
+# 配套笔记  ../LT_2442_数组与哈希_反转之后不同整数的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,13,10,12,31]] → 6
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1481
 # https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/
 # 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2442.Count%20Number%20of%20Distinct%20Integers%20After%20Reverse%20Operations/README.md
 class SolutionV1:
     def countDistinctIntegers(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[1,13,10,12,31] → s={1,10,12,13,31}。
         s = set(nums)
         for x in nums:
             y = int(str(x)[::-1])
@@ -33,7 +37,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 乘除取位、递归调用实现
-# 代码使用乘除取位、递归调用。与首解相比，省去哈希集合。 完整实现位于本题的 Python 文件。返回处 `return len({y for x in nums for y in (x, reverse(x))})` 给出了这一版最终取值的位置。
 # 时间 O(nlogr), r = max(nums)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-number-of-distinct-integers-after-reverse-operations.cpp
 # Time:  O(nlogr), r = max(nums)

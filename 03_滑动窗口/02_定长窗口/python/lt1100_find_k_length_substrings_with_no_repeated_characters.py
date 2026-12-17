@@ -1,4 +1,7 @@
 # LeetCode 1100 · 长度为 K 的无重复字符子串 / Find K-Length Substrings With No Repeated Characters · Medium
+# 配套笔记  ../LT_1100_滑动窗口_长度为_K_的无重复字符子串.md
+# 手算样例 1（参数列表 → 参考结果）  ["havefunonleetcode",5] → 6
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #1710
 # https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/
 # 滑动窗口 + 哈希表、枚举所有候选
@@ -23,9 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1100.Find%20K-Length%20Substrings%20With%20No%20Repeated%20Characters/README.md
 class SolutionV1:
     def numKLenSubstrNoRepeats(self, s: str, k: int) -> int:
+        # 1. 样例 1 中的一步  s="havefunonleetcode", k=5 → cnt={"h":1,"a":1,"v":1,"e":1,"f":1}。
         cnt = Counter(s[:k])
         ans = int(len(cnt) == k)
         for i in range(k, len(s)):
+            # 2. cnt 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s[i]] += 1
             cnt[s[i - k]] -= 1
             if cnt[s[i - k]] == 0:
@@ -39,6 +44,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-k-length-substrings-with-no-repeated-characters.md
 class SolutionV2:
     def numKLenSubstrNoRepeats(self, s: str, k: int) -> int:
+        # 边界自测  令 k 恰好等于 26，不会进入这一分支。若改变比较符号，最小反例是什么？
         if k > 26:
             return 0
         answer = 0
@@ -69,7 +75,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-k-length-substrings-with-no-repeated-characters.cpp
 # Time:  O(n)

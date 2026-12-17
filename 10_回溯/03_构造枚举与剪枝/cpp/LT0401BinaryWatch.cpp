@@ -1,4 +1,7 @@
 // LeetCode 401 · 二进制手表 / Binary Watch · Easy
+// 配套笔记  ../LT_0401_回溯_二进制手表.md
+// 手算样例 1（参数列表 → 参考结果）  [1] → ["0:01","0:02","0:04","0:08","0:16","0:32","1:00","2:00","4:00","8:00"]
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #713
 // https://leetcode.cn/problems/binary-watch/
 // 枚举组合、二进制枚举、深度优先搜索
@@ -49,7 +52,6 @@ public:
 }
 
 // 解法 3 · 深度优先搜索
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(2^{10})，空间 O(2^{10})
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/401.%20Binary%20Watch
 namespace method3 {

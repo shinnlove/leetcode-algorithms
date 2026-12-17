@@ -1,4 +1,7 @@
 // LeetCode 462 · 最小操作次数使数组元素相等 II / Minimum Moves to Equal Array Elements II · Medium
+// 配套笔记  ../LT_0462_数学与数论_最小操作次数使数组元素相等_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 2
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1557
 // https://leetcode.cn/problems/minimum-moves-to-equal-array-elements-ii/
 // 排序 + 中位数、逐项迭代
@@ -15,11 +18,12 @@ namespace method1 {
 class Solution {
 public:
     int minMoves2(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         int k = nums[nums.size() >> 1];
         int ans = 0;
         for (int& v : nums) {
+            // 2. 本轮对 ans 的贡献是 abs(v - k)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += abs(v - k);
         }
         return ans;
@@ -28,7 +32,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return acc + abs(num - median)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/462.%20Minimum%20Moves%20to%20Equal%20Array%20Elements%20II
 namespace method2 {
@@ -59,6 +62,7 @@ public:
 
         int ans = 0;
         for (int x : nums) {
+            // 本轮对 ans 的贡献是 abs(x - median)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += abs(x - median);
         }
         return ans;

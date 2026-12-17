@@ -1,4 +1,7 @@
 // LeetCode 3186 · 施咒的最大总伤害 / Maximum Total Damage With Spell Casting · Medium
+// 配套笔记  ../LT_3186_动态规划_施咒的最大总伤害.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,3,4]] → 6
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #973
 // https://leetcode.cn/problems/maximum-total-damage-with-spell-casting/
 // 二分查找 + 记忆化搜索、二分查找 + 动态规划、动态规划、排序、哈希计数
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     long long maximumTotalDamage(vector<int>& power) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 power 有序，后面的二分才能根据中点判断整侧元素。
         sort(power.begin(), power.end());
         this->power = power;
         n = power.size();
@@ -41,10 +44,12 @@ private:
             return 0;
         }
         if (f[i]) {
+            // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return f[i];
         }
         long long a = dfs(i + cnt[power[i]]);
         long long b = 1LL * power[i] * cnt[power[i]] + dfs(nxt[i]);
+        // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         return f[i] = max(a, b);
     }
 };
@@ -58,7 +63,7 @@ namespace method2 {
 class Solution {
 public:
     long long maximumTotalDamage(vector<int>& power) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 power 有序，后面的二分才能根据中点判断整侧元素。
         sort(power.begin(), power.end());
         int n = power.size();
         unordered_map<int, int> cnt;
@@ -68,11 +73,13 @@ public:
             // 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             nxt[i] = upper_bound(power.begin() + i + 1, power.end(), power[i] + 2) - power.begin();
         }
+        // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<long long> f(n + 1);
         for (int i = n - 1; i >= 0; --i) {
             int j = i + cnt[power[i]];
             long long a = j <= n ? f[j] : 0;
             long long b = 1LL * power[i] * cnt[power[i]] + f[nxt[i]];
+            // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(a, b);
         }
         return f[0];
@@ -81,7 +88,6 @@ public:
 }
 
 // 解法 3 · 动态规划、排序、哈希计数
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3186.%20Maximum%20Total%20Damage%20With%20Spell%20Casting
 namespace method3 {
@@ -102,11 +108,11 @@ class Solution {
     for (int i = 0; i < n; ++i) {
       const long damage = uniqueDamages[i];
       if (i == 0) {
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0][0] = 0;
         dp[0][1] = damage * count[damage];
         continue;
       }
+      // 1. 写入 dp[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i][0] = ranges::max(dp[i - 1]);
       dp[i][1] = damage * count[damage];
       if (i >= 1 && uniqueDamages[i - 1] != damage - 1 &&
@@ -127,7 +133,7 @@ class Solution {
     vector<int> uniqueDamages;
     for (const auto& [damage, _] : count)
       uniqueDamages.push_back(damage);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 2. 直接重排 uniqueDamages 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(uniqueDamages);
     return uniqueDamages;
   }

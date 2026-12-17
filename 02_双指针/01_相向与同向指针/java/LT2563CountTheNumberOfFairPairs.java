@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2563 · 统计公平数对的数目 / Count the Number of Fair Pairs · Medium
+ * 配套笔记  ../LT_2563_双指针_统计公平数对的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,7,4,4,5],3,6] → 6
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #598
  * https://leetcode.cn/problems/count-the-number-of-fair-pairs/
  * 排序 + 二分查找、两次相向双指针
@@ -38,14 +41,14 @@ public class LT2563CountTheNumberOfFairPairs {
         public static class Solution {
             public long countFairPairs(int[] nums, int lower, int upper) {
                 // 统计满足 lower\le nums[i]+nums[j]\le upper 的无序对。双重循环在 n\le 10^5 时不可行。 和只与取值有关，排序不改变答案。固定 x=nums[i] 后，另一侧落在 [lower-x,upper-x]，两次下界之差即个数，下标从 i+1 起以免重复。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 long ans = 0;
                 int n = nums.length;
                 for (int i = 0; i < n; ++i) {
                     int j = search(nums, lower - nums[i], i + 1);
                     int k = search(nums, upper - nums[i] + 1, i + 1);
+                    // 2. 本轮对 ans 的贡献是 k - j。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += k - j;
                 }
                 return ans;
@@ -54,6 +57,7 @@ public class LT2563CountTheNumberOfFairPairs {
             private int search(int[] nums, int x, int left) {
                 int right = nums.length;
                 while (left < right) {
+                    // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 2 → 1 → 3。
                     int mid = (left + right) >> 1;
                     if (nums[mid] >= x) {
                         right = mid;
@@ -75,13 +79,14 @@ public class LT2563CountTheNumberOfFairPairs {
     public static class Method2 {
         public static class Solution {
             public long countFairPairs(int[] nums, int lower, int upper) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 return count(nums, upper) - count(nums, lower - 1);
             }
 
             private long count(int[] nums, int upper) {
                 long res = 0;
+                // 2. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int j = nums.length - 1;
                 for (int i = 0; i < nums.length; i++) {
                     while (j > i && nums[j] > upper - nums[i]) {
@@ -90,6 +95,7 @@ public class LT2563CountTheNumberOfFairPairs {
                     if (j == i) {
                         break;
                     }
+                    // 3. 本轮对 res 的贡献是 j - i。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += j - i;
                 }
                 return res;
@@ -107,13 +113,14 @@ public class LT2563CountTheNumberOfFairPairs {
     public static class Method3 {
         public static class Solution {
             public long countFairPairs(int[] nums, int lower, int upper) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 long ans = 0;
                 int l = nums.length;
                 int r = nums.length;
                 for (int j = 0; j < nums.length; j++) {
                     while (r > 0 && nums[r - 1] > upper - nums[j]) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  5 → 4 → 3 → 2。
                         r--;
                     }
                     while (l > 0 && nums[l - 1] >= lower - nums[j]) {

@@ -1,4 +1,7 @@
 // LeetCode 3546 · 等和矩阵分割 I / Equal Sum Grid Partition I · Medium
+// 配套笔记  ../LT_3546_前后缀与差分_等和矩阵分割_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3]]] → true
+// 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 // 13_前后缀与差分 / 05_二维前缀和 · 全局 #1761
 // https://leetcode.cn/problems/equal-sum-grid-partition-i/
 // 枚举 + 前缀和
@@ -17,6 +20,7 @@ public:
         long long s = 0;
         for (const auto& row : grid) {
             for (int x : row) {
+                // 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x;
             }
         }
@@ -48,7 +52,6 @@ public:
 }
 
 // 解法 2 · 前缀和与位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3546.%20Equal%20Sum%20Grid%20Partition%20I
 namespace method2 {

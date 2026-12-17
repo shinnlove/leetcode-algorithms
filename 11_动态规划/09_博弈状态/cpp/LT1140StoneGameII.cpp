@@ -1,4 +1,7 @@
 // LeetCode 1140 · 石子游戏 II / Stone Game II · Medium
+// 配套笔记  ../LT_1140_动态规划_石子游戏_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,7,9,4,4]] → 10
+// 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 // 11_动态规划 / 09_博弈状态 · 全局 #634
 // https://leetcode.cn/problems/stone-game-ii/
 // 前缀和 + 记忆化搜索、动态规划 (自顶向下)、动态规划 (自顶向下) + 后缀 Sum
@@ -21,13 +24,16 @@ public:
         for (int i = 0; i < n; ++i) {
             s[i + 1] = s[i] + piles[i];
         }
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n + 1];
         memset(f, 0, sizeof f);
         function<int(int, int)> dfs = [&](int i, int m) -> int {
             if (m * 2 >= n - i) {
+                // 2. 需要交出的状态是 s[n] - s[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return s[n] - s[i];
             }
             if (f[i][m]) {
+                // 3. 需要交出的状态是 f[i][m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][m];
             }
             int res = 0;
@@ -67,15 +73,17 @@ private:
 
         for (int X = 1; X <= 2 * M; X++) {
             if (i + X > piles.size()) break;
+            // 1. 本轮对 total 的贡献是 piles[i + X - 1]。手推时保留累加前后的两个值，检查是否多算了一次。
             total += piles[i + X - 1];
             if (alice == 1) {
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, total + dfs(0, i + X, max(M, X), piles));
             } else {
+                // 3. res 是滚动维护的历史最小值。新候选 dfs(1, i + X, max(M, X), piles) 不能改进时保留原值。
                 res = min(res, dfs(1, i + X, max(M, X), piles));
             }
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[alice][i][M] = res;
         return dp[alice][i][M];
     }
@@ -83,6 +91,7 @@ private:
 }
 
 // 解法 3 · 动态规划 (自顶向下) + 后缀 Sum
+// 以 dfs(0, 1, piles) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Instead of tracking both players separately, we can simplify by focusing on a single player's perspective. At each position, the current player wants to maximize their own score. The trick is that whatever stones remain after the current player's turn will be split optimally by the opponent. Using suffix sums, if the current player takes some stones, their score equals those stones plus whatever remains minus the opponent's…
 // 时间: O(n ^ 3) 空间: O(n ^ 2)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/stone-game-ii.md
@@ -114,10 +123,10 @@ private:
         int res = 0;
         for (int X = 1; X <= 2 * M; X++) {
             if (i + X > suffixSum.size()) break;
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, suffixSum[i] - dfs(i + X, max(M, X), piles));
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         return dp[i][M] = res;
     }
 };

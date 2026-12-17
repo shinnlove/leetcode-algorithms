@@ -1,7 +1,10 @@
 # LeetCode 336 · 回文对 / Palindrome Pairs · Hard
+# 配套笔记  ../LT_0336_数组与哈希_回文对.md
+# 手算样例 1（参数列表 → 参考结果）  [["abcd","dcba","lls","s","sssll"]] → [[0,1],[1,0],[3,2],[2,4]]
+# 自测  单词 s 和 lls 按哪种次序拼接才是回文？如果一个词为空串，两种次序可能都要保留。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1160
 # https://leetcode.cn/problems/palindrome-pairs/
-# 逐项迭代
+# 逆串哈希与回文切分、按词长分组查找逆串、哈希表与正逆串配对
 # https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
 from __future__ import annotations
 import bisect, collections, functools, heapq, itertools, math, operator, random, re, string, sys, typing
@@ -16,9 +19,9 @@ from math import inf, gcd, lcm, sqrt, isqrt, ceil, floor, log, log2, log10, fact
 from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
-# 解法 1 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
-# 时间 O(nk^2), 其中 n = ／words／ and k = ／words[i]，空间 O(nk)
+# 解法 1 · 逆串哈希与回文切分
+# 1. 反转每个词并保存原下标。2. 枚举切点。3. 一侧为回文时，查另一侧能否接上逆串，注意拼接次序。
+# 设 n 为词数、k 为最大词长。期望时间 O(nk² + n)，额外空间 O(nk + n)，不计输出。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
 class SolutionV1:
   def palindromePairs(self, words: list[str]) -> list[list[int]]:
@@ -30,6 +33,7 @@ class SolutionV1:
         ans.append([i, dict[""]])
 
       for j in range(1, len(word) + 1):
+        # 样例 1 中的一步  word="abcd", j=1 → l="a"。
         l = word[:j]
         r = word[j:]
         if l in dict and dict[l] != i and r == r[::-1]:
@@ -43,9 +47,8 @@ Solution = SolutionV1
 
 
 
-# 解法 2 · 字典树、哈希计数、前缀和
-# 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
-# 时间 O(n * k^2), n is the number of the words, k is the max length of the words.，空间 O(n * k)
+# 解法 2 · 按词长分组查找逆串
+# 设 n 为词数、k 为最大词长。期望时间 O(nk² + n)，额外空间 O(nk + n)，不计输出。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/palindrome-pairs.cpp
 # Time:  O(n * k^2), n is the number of the words, k is the max length of the words.
 # Space: O(n * k)
@@ -115,6 +118,7 @@ class Solution_TLEV2(object):
                 else:
                     P[i] = 0
                 while T[i + 1 + P[i]] == T[i - 1 - P[i]]:
+                    # 1. P 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     P[i] += 1
                 if i + P[i] > right:
                     center, right = i, i + P[i]
@@ -187,12 +191,13 @@ class Solution_MLEV2(object):
             trie.insert(words[i], i)
 
         for i in range(len(words)):
+            # 2. 沿字典树匹配当前单词，找到合法配对后把两个下标写入 res。
             trie.find(words[i], i, res)
 
         return res
 
 
-# 解法 3 · HashTable
+# 解法 3 · 哈希表与正逆串配对
 # 这个题暴力求解会超时，优秀的解法还真不是容易想出来。不愧是Hard题啊，这个也是我做的第600个题。我就照搬大神的解法了[\[LeetCode\]Palindrome Pairs][1] 。 O(k * n ^2)解法 其中k为单词个数，n为单词的长度： 利用字典wmap保存单词 -> 下标的键值对 遍历单词列表words，记当前单词为word，下标为idx： 1). 若当前单词word本身为回文，且words中存在空串，则将空串下标bidx与idx加入答案 2). 若当前单词的逆序串在words中，则将逆序串下标ridx与idx加入答案 3). 将当前单词word拆分为左右两半left，right。 3.1) 若left为回文，并且right的逆序串在words中，则将right的逆序串下标rridx与idx加入答案 3.2) 若right为回文，并且left的逆序串在words中，则将left的逆序串下标idx与rlidx加入答案
 # 时间复杂度是O(k * n ^2)，空间复杂度是O(kN).
 # 参考 https://github.com/fuxuemingzhu/Leetcode-Solution-All/blob/075470321987a7ed2f3bbd167e70d0b2fe888f6d/300-399/336.%20Palindrome%20Pairs%20%E5%9B%9E%E6%96%87%E5%AF%B9.md

@@ -1,4 +1,7 @@
 # LeetCode 2182 · 构造限制重复的字符串 / Construct String With Repeat Limit · Medium
+# 配套笔记  ../LT_2182_贪心_构造限制重复的字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["cczazcc",3] → "zzcccac"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1896
 # https://leetcode.cn/problems/construct-string-with-repeat-limit/
 # 贪心、哈希计数
@@ -25,6 +28,7 @@ class SolutionV1:
     def repeatLimitedString(self, s: str, repeatLimit: int) -> str:
         cnt = [0] * 26
         for c in s:
+            # 1. cnt 以 ord(c) - ord("a") 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(c) - ord("a")] += 1
         ans = []
         j = 24
@@ -33,6 +37,7 @@ class SolutionV1:
             while 1:
                 x = min(repeatLimit, cnt[i])
                 cnt[i] -= x
+                # 2. 样例 1 中的一步  i=21, x=0, ans=["zz","","",""] → ans=["zz","","","",""]。
                 ans.append(ascii_lowercase[i] * x)
                 if cnt[i] == 0:
                     break
@@ -40,12 +45,12 @@ class SolutionV1:
                     j -= 1
                 if j < 0:
                     break
+                # 3. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[j] -= 1
                 ans.append(ascii_lowercase[j])
         return "".join(ans)
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／s／)，空间 O(／s／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2182.%20Construct%20String%20With%20Repeat%20Limit
 class SolutionV2:

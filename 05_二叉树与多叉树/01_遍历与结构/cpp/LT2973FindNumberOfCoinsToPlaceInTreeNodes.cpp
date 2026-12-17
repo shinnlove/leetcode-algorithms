@@ -1,4 +1,7 @@
 // LeetCode 2973 · 树中每个节点放置的金币数目 / Find Number of Coins to Place in Tree Nodes · Hard
+// 配套笔记  ../LT_2973_二叉树与多叉树_树中每个节点放置的金币数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[0,3],[0,4],[0,5]],[1,2,3,4,5,6]] → [120,1,1,1,1,1]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1907
 // https://leetcode.cn/problems/find-number-of-coins-to-place-in-tree-nodes/
 // DFS + 排序、显式栈 + 排序
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS + 排序
+// 以 dfs(b, a) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 子树不足三个节点则放 $1$；否则放三个 $cost$ 乘积的最大值（若为负则 $0$）。乘积最大只可能来自三个最大正数，或两个最小负数配一个最大正数。子树节点可达 $n$，不能把全部 $cost$ 上传。 DFS 返回排序后的值，只保留最小两个与最大三个。合并儿子后排序截断，再算当前节点的答案。
 // 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 是节点的数目。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2973.Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes/README.md
@@ -30,7 +34,7 @@ public:
                     res.insert(res.end(), t.begin(), t.end());
                 }
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 res 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(res.begin(), res.end());
             int m = res.size();
             if (m >= 3) {
@@ -84,7 +88,7 @@ public:
                         res.insert(res.end(), sub[b].begin(), sub[b].end());
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 res 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 sort(res.begin(), res.end());
                 int m = res.size();
                 if (m >= 3) {
@@ -104,7 +108,7 @@ public:
 }
 
 // 解法 3 · 深度优先搜索、排序
-// 代码使用二维状态表、递归调用。与首解相比，省去字符排序键。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+// 以 dfs(tree, v, u, cost, ans) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2973.%20Find%20Number%20of%20Coins%20to%20Place%20in%20Tree%20Nodes
 namespace method3 {
@@ -122,8 +126,8 @@ class ChildCost {
     numNodes += childCost.numNodes;
     ranges::copy(childCost.maxPosCosts, back_inserter(maxPosCosts));
     ranges::copy(childCost.minNegCosts, back_inserter(minNegCosts));
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(maxPosCosts, greater<int>());
+    // 直接重排 minNegCosts 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(minNegCosts);
     maxPosCosts.resize(min(static_cast<int>(maxPosCosts.size()), 3));
     minNegCosts.resize(min(static_cast<int>(minNegCosts.size()), 2));

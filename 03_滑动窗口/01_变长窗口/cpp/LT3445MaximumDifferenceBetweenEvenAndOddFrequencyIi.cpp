@@ -1,4 +1,7 @@
 // LeetCode 3445 · 奇偶频次间的最大差值 II / Maximum Difference Between Even and Odd Frequency II · Hard
+// 配套笔记  ../LT_3445_滑动窗口_奇偶频次间的最大差值_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["12233",4] → -1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1108
 // https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-ii/
 // 枚举字符对 + 滑动窗口 + 前缀状态压缩、哈希计数
@@ -17,6 +20,7 @@ public:
     int maxDifference(string s, int k) {
         const int n = s.size();
         const int inf = INT_MAX / 2;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = -inf;
 
         for (int a = 0; a < 5; ++a) {
@@ -33,12 +37,14 @@ public:
                 for (int r = 0; r < n; ++r) {
                     curA += (s[r] == '0' + a);
                     curB += (s[r] == '0' + b);
+                    // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (r - l >= k && curB - preB >= 2) {
                         t[preA & 1][preB & 1] = min(t[preA & 1][preB & 1], preA - preB);
                         ++l;
                         preA += (s[l] == '0' + a);
                         preB += (s[l] == '0' + b);
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, curA - curB - t[(curA & 1) ^ 1][curB & 1]);
                 }
             }
@@ -50,13 +56,13 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return permutations` 给出了这一版最终取值的位置。
 // 时间 O(20n) = O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3445.%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20II
 namespace method2 {
 class Solution {
  public:
   int maxDifference(string s, int k) {
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MIN;
 
     for (const auto& [a, b] : getPermutations()) {
@@ -68,6 +74,7 @@ class Solution {
       for (int l = 0, r = 0; r < s.length(); ++r) {
         prefixA.push_back(prefixA.back() + (s[r] == a ? 1 : 0));
         prefixB.push_back(prefixB.back() + (s[r] == b ? 1 : 0));
+        // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         while (r - l + 1 >= k &&               // the window size >= k
                prefixA[l] < prefixA.back() &&  // the number of 'a's > 0
                prefixB[l] < prefixB.back()) {  // the number of 'b's > 0
@@ -75,6 +82,7 @@ class Solution {
               minDiff[prefixA[l] % 2][prefixB[l] % 2], prefixA[l] - prefixB[l]);
           ++l;
         }
+        // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, (prefixA.back() - prefixB.back()) -
                            minDiff[1 - prefixA.back() % 2][prefixB.back() % 2]);
       }
@@ -96,7 +104,6 @@ class Solution {
 }
 
 // 解法 3 · 前缀和, 双指针, 滑动窗口
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(d^2 * n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-difference-between-even-and-odd-frequency-ii.cpp
 namespace method3 {
@@ -120,6 +127,7 @@ public:
             int result = NEG_INF;
             vector<vector<int>> mn(2, vector<int>(2, POS_INF));
             for (int right = k - 1, left = 0; right < size(s); ++right) {
+                // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 for (; k <= right - left + 1 && prefix1[right + 1] - prefix1[left] && prefix2[right + 1] - prefix2[left]; ++left) {
                     const int i = prefix1[left] % 2;
                     const int j = prefix2[left] % 2;
@@ -128,6 +136,7 @@ public:
                 const int i = prefix1[right + 1] % 2;
                 const int j = prefix2[right + 1] % 2;
                 if (mn[i ^ 1][j] != POS_INF) {
+                    // 2. result 是滚动维护的历史最大值。新候选 prefix[right + 1] - mn[i ^ 1][j] 不能改进时保留原值。
                     result = max(result, prefix[right + 1] - mn[i ^ 1][j]);
                 }
             }
@@ -139,6 +148,7 @@ public:
         for (const auto& x : lookup) {
             for (const auto& y : lookup) {
                 if (x != y) {
+                    // 3. result 是滚动维护的历史最大值。新候选 diff(x, y) 不能改进时保留原值。
                     result = max(result, diff(x, y));
                 }
             }

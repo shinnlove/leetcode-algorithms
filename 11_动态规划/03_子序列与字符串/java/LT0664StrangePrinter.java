@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 664 · 奇怪的打印机 / Strange Printer · Hard
+ * 配套笔记  ../LT_0664_动态规划_奇怪的打印机.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aaabbb"] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1705
  * https://leetcode.cn/problems/strange-printer/
  * 动态规划
@@ -40,16 +43,19 @@ public class LT0664StrangePrinter {
                 }
                 for (int i = n - 1; i >= 0; --i) {
                     f[i][i] = 1;
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (s.charAt(i) == s.charAt(j)) {
                             f[i][j] = f[i][j - 1];
                         } else {
                             for (int k = i; k < j; ++k) {
+                                // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[i][j] = Math.min(f[i][j], f[i][k] + f[k + 1][j]);
                             }
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[0][n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0][n - 1];
             }
         }

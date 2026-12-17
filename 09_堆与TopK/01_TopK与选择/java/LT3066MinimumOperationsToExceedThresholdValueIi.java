@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3066 · 超过阈值的最少操作数 II / Minimum Operations to Exceed Threshold Value II · Medium
+ * 配套笔记  ../LT_3066_堆与TopK_超过阈值的最少操作数_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,11,10,1,3],10] → 2
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1253
  * https://leetcode.cn/problems/minimum-operations-to-exceed-threshold-value-ii/
  * 优先队列（小根堆）
@@ -37,11 +40,11 @@ public class LT3066MinimumOperationsToExceedThresholdValueIi {
             public int minOperations(int[] nums, int k) {
                 PriorityQueue<Long> pq = new PriorityQueue<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 pq 的变化（节选）  [2] → [2,11] → [2,11,10] → [1,2,10,11]。
                     pq.offer((long) x);
                 }
                 int ans = 0;
                 for (; pq.size() > 1 && pq.peek() < k; ++ans) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     long x = pq.poll(), y = pq.poll();
                     pq.offer(x * 2 + y);
                 }
@@ -53,7 +56,6 @@ public class LT3066MinimumOperationsToExceedThresholdValueIi {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3001_3100/s3066_minimum_operations_to_exceed_threshold_value_ii/Solution.java
      */
@@ -62,7 +64,7 @@ public class LT3066MinimumOperationsToExceedThresholdValueIi {
             public int minOperations(int[] nums, int k) {
                 int n = nums.length;
                 int steps = 0;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 List<Integer> extra = new ArrayList<>();
                 int i = 0;
@@ -71,6 +73,7 @@ public class LT3066MinimumOperationsToExceedThresholdValueIi {
                     int min;
                     int max;
                     if (i < n && (j >= extra.size() || extra.get(j) > nums[i])) {
+                        // 2. 样例 1 中，观察本行执行后 min 的变化（节选）  1 → 3。
                         min = nums[i++];
                     } else {
                         min = extra.get(j++);

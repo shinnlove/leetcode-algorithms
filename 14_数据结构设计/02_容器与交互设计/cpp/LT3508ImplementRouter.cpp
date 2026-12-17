@@ -1,4 +1,6 @@
 // LeetCode 3508 · 设计路由器 / Implement Router · Medium
+// 配套笔记  ../LT_3508_数据结构设计_设计路由器.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1485
 // https://leetcode.cn/problems/implement-router/
 // 哈希表 + 队列 + 二分查找
@@ -59,6 +61,7 @@ public:
         int k = idx[destination];
         // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         auto i = lower_bound(ls.begin() + k, ls.end(), startTime);
+        // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
         auto j = lower_bound(ls.begin() + k, ls.end(), endTime + 1);
         return j - i;
     }
@@ -74,7 +77,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索、二分查找、哈希计数
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 Constructor: O(1) addPacket(source: int, destination: int, timestamp: int): O(1) forwardPacket(): O(1) getCount(destination: int, startTime: int, endTime: int): O(log n)，空间 O(／addPacket(source: int, destination: int, timestamp: int)／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3508.%20Implement%20Router
 namespace method2 {
@@ -110,7 +112,6 @@ class Router {
   vector<int> forwardPacket() {
     if (packetQueue.empty())
       return {};
-    // 从队首取出待扩展状态；新发现的状态从队尾加入。
     const Packet nextPacket = packetQueue.front();
     packetQueue.pop();
     uniquePackets.erase(nextPacket);
@@ -127,6 +128,7 @@ class Router {
     const auto lowerBound = lower_bound(timestamps.begin() + startIndex,
                                         timestamps.end(), startTime);
     const auto upperBound =
+        // 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
         upper_bound(timestamps.begin() + startIndex, timestamps.end(), endTime);
     return upperBound - lowerBound;
   }

@@ -1,4 +1,7 @@
 // LeetCode 980 · 不同路径 III / Unique Paths III · Hard
+// 配套笔记  ../LT_0980_回溯_不同路径_III.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0],[0,0,0,0],[0,0,2,-1]]] → 2
+// 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 // 10_回溯 / 02_约束搜索与剪枝 · 全局 #671
 // https://leetcode.cn/problems/unique-paths-iii/
 // 回溯
@@ -21,6 +24,7 @@ public:
                 cnt += x == 0;
             }
         }
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         bool vis[m][n];
         memset(vis, false, sizeof vis);
@@ -32,6 +36,7 @@ public:
             for (int h = 0; h < 4; ++h) {
                 int x = i + dirs[h], y = j + dirs[h + 1];
                 if (x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] && grid[x][y] != -1) {
+                    // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[x][y] = true;
                     ans += dfs(x, y, k + 1);
                     vis[x][y] = false;
@@ -42,6 +47,7 @@ public:
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
                 if (grid[i][j] == 1) {
+                    // 3. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = true;
                     return dfs(i, j, 0);
                 }
@@ -53,7 +59,6 @@ public:
 }
 
 // 解法 2 · 动态规划、位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n * 2^(m * n))，空间 O(m * n * 2^(m * n))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/unique-paths-iii.cpp
 namespace method2 {
@@ -180,6 +185,7 @@ public:
         grid[x][y] = pre;
     }
 private:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<pair<int, int>> dirs = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 };
 }

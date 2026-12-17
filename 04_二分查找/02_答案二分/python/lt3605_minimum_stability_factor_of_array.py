@@ -1,4 +1,7 @@
 # LeetCode 3605 · 数组的最小稳定性因子 / Minimum Stability Factor of Array · Hard
+# 配套笔记  ../LT_3605_二分查找_数组的最小稳定性因子.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,10],1] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1881
 # https://leetcode.cn/problems/minimum-stability-factor-of-array/
 # 二分答案与区间 GCD
@@ -38,10 +41,12 @@ class SolutionV1(object):
 
         def binary_search_right(left, right, check):
             while left <= right:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = left + (right-left)//2
                 if not check(mid):
                     right = mid-1
                 else:
+                    # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid+1
             return right
 
@@ -73,6 +78,7 @@ class SolutionV1(object):
             i = 0
             while i+l-1 < len(nums):
                 if rmq.query(i, i+l-1) >= 2:
+                    # 3. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     i += l
                 else:

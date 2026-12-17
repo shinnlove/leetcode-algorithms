@@ -1,4 +1,7 @@
 # LeetCode 2801 · 统计范围内的步进数字数目 / Count Stepping Numbers in Range · Hard
+# 配套笔记  ../LT_2801_动态规划_统计范围内的步进数字数目.md
+# 手算样例 1（参数列表 → 参考结果）  ["1","11"] → 10
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #1505
 # https://leetcode.cn/problems/count-stepping-numbers-in-range/
 # 数位 DP、记忆化、动态规划
@@ -23,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2801.Count%20Stepping%20Numbers%20in%20Range/README.md
 class SolutionV1:
     def countSteppingNumbers(self, low: str, high: str) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(pos: int, pre: int, lead: bool, limit: bool) -> int:
             if pos >= len(num):
                 return int(not lead)
+            # 2. 样例 1 中的一步  limit=True, num[0]="1", pos=0 → up=1。
             up = int(num[pos]) if limit else 9
             ans = 0
             for i in range(up + 1):
@@ -46,7 +50,6 @@ class SolutionV1:
         return (a - b) % mod
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(／high／ · 10 · 2^2 · 10)，空间 O(／high／ · 10 · 2^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2801.%20Count%20Stepping%20Numbers%20in%20Range
 class SolutionV2:
@@ -102,7 +105,7 @@ class SolutionV3:
     def countSteppingNumbers(self, low: str, high: str) -> int:
         MOD = 10 ** 9 + 7
         def calc(s: str) -> int:
-            # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+            # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
             @cache  # 记忆化搜索
             def f(i: int, pre: int, is_limit: bool, is_num: bool) -> int:
                 if i == len(s):

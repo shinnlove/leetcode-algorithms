@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1100 · 长度为 K 的无重复字符子串 / Find K-Length Substrings With No Repeated Characters · Medium
+ * 配套笔记  ../LT_1100_滑动窗口_长度为_K_的无重复字符子串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["havefunonleetcode",5] → 6
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #1710
  * https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/
  * 滑动窗口 + 哈希表、枚举所有候选
@@ -43,6 +46,7 @@ public class LT1100FindKLengthSubstringsWithNoRepeatedCharacters {
                 }
                 Map<Character, Integer> cnt = new HashMap<>(k);
                 for (int i = 0; i < k; ++i) {
+                    // 1. cnt 用 s.charAt(i) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(s.charAt(i), 1, Integer::sum);
                 }
                 int ans = cnt.size() == k ? 1 : 0;
@@ -51,6 +55,7 @@ public class LT1100FindKLengthSubstringsWithNoRepeatedCharacters {
                     if (cnt.merge(s.charAt(i - k), -1, Integer::sum) == 0) {
                         cnt.remove(s.charAt(i - k));
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 3 → 4 → 4。
                     ans += cnt.size() == k ? 1 : 0;
                 }
                 return ans;
@@ -77,6 +82,7 @@ public class LT1100FindKLengthSubstringsWithNoRepeatedCharacters {
                     boolean isUnique = true;
 
                     for (int j = i; j < i + k; j++) {
+                        // 样例 1 中，观察本行执行后 ch 的变化（节选）  h → a → v → e。
                         char ch = s.charAt(j);
 
                         // Incrementing the frequency of current character
@@ -123,6 +129,7 @@ public class LT1100FindKLengthSubstringsWithNoRepeatedCharacters {
                 // Initializing an empty frequency array
                 int freq[] = new int[26];
 
+                // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while (right < n) {
                     // Add the current character in the frequency array
                     freq[s.charAt(right) - 'a']++;
@@ -131,12 +138,14 @@ public class LT1100FindKLengthSubstringsWithNoRepeatedCharacters {
                     // keep contracting the window and removing characters from the
                     // frequency array till the frequency of the current character becomes 1.
                     while (freq[s.charAt(right) - 'a'] > 1) {
+                        // 2. freq 以 s.charAt(left) - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         freq[s.charAt(left) - 'a']--;
                         left++;
                     }
 
                     // Check if the length of the current unique substring is equal to k
                     if (right - left + 1 == k) {
+                        // 3. 样例 1 中，观察本行执行后 answer 的变化（节选）  1 → 2 → 3 → 4。
                         answer++;
 
                         // Contract the window and remove the leftmost character from the

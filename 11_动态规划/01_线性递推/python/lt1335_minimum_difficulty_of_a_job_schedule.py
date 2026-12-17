@@ -1,4 +1,7 @@
 # LeetCode 1335 · 工作计划的最低难度 / Minimum Difficulty of a Job Schedule · Hard
+# 配套笔记  ../LT_1335_动态规划_工作计划的最低难度.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,5,4,3,2,1],2] → 7
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1495
 # https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/
 # 动态规划、动态规划 (自顶向下)、动态规划 (自顶向下 Optimized)
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1335.Minimum%20Difficulty%20of%20a%20Job%20Schedule/README.md
 class SolutionV1:
     def minDifficulty(self, jobDifficulty: list[int], d: int) -> int:
+        # 1. 样例 1 中的一步  jobDifficulty=[6,5,4,3,2,1] → n=6。
         n = len(jobDifficulty)
         f = [[inf] * (d + 1) for _ in range(n + 1)]
         f[0][0] = 0
@@ -30,6 +34,7 @@ class SolutionV1:
             for j in range(1, min(d + 1, i + 1)):
                 mx = 0
                 for k in range(i, 0, -1):
+                    # 2. mx 是滚动维护的历史最大值。新候选 jobDifficulty[k - 1] 不能改进时保留原值。
                     mx = max(mx, jobDifficulty[k - 1])
                     f[i][j] = min(f[i][j], f[k - 1][j - 1] + mx)
         return -1 if f[n][d] >= inf else f[n][d]
@@ -52,14 +57,15 @@ class SolutionV2:
             if d == 0:
                 return float("inf")
             if (i, d, cur_max) in dp:
+                # 1. 需要交出的状态是 dp[(i, d, cur_max)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, d, cur_max)]
 
+            # 2. cur_max 是滚动维护的历史最大值。新候选 jobDifficulty[i] 不能改进时保留原值。
             cur_max = max(cur_max, jobDifficulty[i])
             res = min(
                 dfs(i + 1, d, cur_max),
                 cur_max + dfs(i + 1, d - 1, -1)
             )
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(i, d, cur_max)] = res
             return res
 
@@ -79,19 +85,21 @@ class SolutionV3:
 
         def dfs(i, d):
             if (i, d) in dp:
+                # 1. 需要交出的状态是 dp[(i, d)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, d)]
 
             maxi = jobDifficulty[i]
             if d == 1:
                 idx = i
                 while i < n:
+                    # 2. maxi 是滚动维护的历史最大值。新候选 jobDifficulty[i] 不能改进时保留原值。
                     maxi = max(maxi, jobDifficulty[i])
                     i += 1
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[(idx, d)] = maxi
                 return maxi
 
             res = float("inf")
+            # 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 res = min(res, maxi + dfs(j, d - 1))
                 maxi = max(maxi, jobDifficulty[j])

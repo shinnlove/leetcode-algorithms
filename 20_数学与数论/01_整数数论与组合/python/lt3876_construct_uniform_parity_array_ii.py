@@ -1,4 +1,7 @@
 # LeetCode 3876 · 构造奇偶一致的数组 II / Construct Uniform Parity Array II · Medium
+# 配套笔记  ../LT_3876_数学与数论_构造奇偶一致的数组_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,7]] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1368
 # https://leetcode.cn/problems/construct-uniform-parity-array-ii/
 # 脑筋急转弯
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3800-3899/3876.Construct%20Uniform%20Parity%20Array%20II/README.md
 class SolutionV1:
     def uniformArray(self, nums1: list[int]) -> bool:
+        # 样例 1 中的一步  nums1=[1,4,7] → mn=1。
         mn = min((x for x in nums1 if x & 1), default=None)
         return mn is None or all(x >= mn for x in nums1 if x & 1 == 0)
 

@@ -1,4 +1,7 @@
 # LeetCode 1877 · 数组中最大数对和的最小值 / Minimize Maximum Pair Sum in Array · Medium
+# 配套笔记  ../LT_1877_双指针_数组中最大数对和的最小值.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,2,3]] → 7
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #613
 # https://leetcode.cn/problems/minimize-maximum-pair-sum-in-array/
 # 贪心
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1877.Minimize%20Maximum%20Pair%20Sum%20in%20Array/README.md
 class SolutionV1:
     def minPairSum(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         return max(x + nums[-i - 1] for i, x in enumerate(nums[: len(nums) >> 1]))
 

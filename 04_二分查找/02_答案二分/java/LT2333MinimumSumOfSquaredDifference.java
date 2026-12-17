@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2333 · 最小差值平方和 / Minimum Sum of Squared Difference · Medium
+ * 配套笔记  ../LT_2333_二分查找_最小差值平方和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,10,20,19],0,0] → 579
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #602
  * https://leetcode.cn/problems/minimum-sum-of-squared-difference/
  * 贪心 + 计数、贪心 + Max-堆 (Amortized)、贪心 + Max-堆 (Grouped by Count)
@@ -49,6 +52,7 @@ public class LT2333MinimumSumOfSquaredDifference {
                 for (int i = 0; i < nums1.length; ++i) {
                     int v = Math.abs(nums1[i] - nums2[i]);
                     ++cnt[v];
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                     mx = Math.max(mx, v);
                 }
@@ -66,6 +70,7 @@ public class LT2333MinimumSumOfSquaredDifference {
                 }
                 long ans = 0;
                 for (int v = 0; v <= mx; ++v) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 1 → 1 → 1。
                     ans += (long) v * v * cnt[v];
                 }
                 return ans;
@@ -75,7 +80,6 @@ public class LT2333MinimumSumOfSquaredDifference {
 
     /**
      * 解法 2 · 贪心 + Max-堆 (Amortized)
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间: O(n log V log n) (amortized) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
      */
@@ -87,14 +91,15 @@ public class LT2333MinimumSumOfSquaredDifference {
                 PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
                 long total = 0;
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 8 → 17 → 15。
                     int d = Math.abs(nums1[i] - nums2[i]);
                     maxHeap.add(d);
+                    // 2. 本轮对 total 的贡献是 d。手推时保留累加前后的两个值，检查是否多算了一次。
                     total += d;
                 }
                 if (K > total) return 0;
 
                 while (K > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int curr = maxHeap.poll();
                     long cycleGap = Math.max(K / n, 1);
                     maxHeap.add((int) (curr - cycleGap));
@@ -110,7 +115,6 @@ public class LT2333MinimumSumOfSquaredDifference {
 
     /**
      * 解法 3 · 贪心 + Max-堆 (Grouped by Count)
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间: O(n log n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
      */
@@ -122,6 +126,7 @@ public class LT2333MinimumSumOfSquaredDifference {
                 long sumSq = 0;
                 for (int i = 0; i < n; i++) {
                     diffs[i] = Math.abs(nums1[i] - nums2[i]);
+                    // 1. 样例 1 中，观察本行执行后 sumSq 的变化（节选）  1 → 65 → 354 → 579。
                     sumSq += (long) diffs[i] * diffs[i];
                 }
 
@@ -129,6 +134,7 @@ public class LT2333MinimumSumOfSquaredDifference {
                 if (sumSq <= k) return 0;
 
                 Map<Integer, Integer> count = new HashMap<>();
+                // 2. count 用 d 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 for (int d : diffs) count.merge(d, 1, Integer::sum);
 
                 PriorityQueue<int[]> maxHeap = new PriorityQueue<>((a, b) -> b[0] - a[0]);
@@ -137,7 +143,6 @@ public class LT2333MinimumSumOfSquaredDifference {
                 }
 
                 while (k > 0 && !maxHeap.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] top = maxHeap.poll();
                     int val = top[0], cnt = top[1];
                     int nxt = maxHeap.isEmpty() ? 0 : maxHeap.peek()[0];
@@ -146,7 +151,6 @@ public class LT2333MinimumSumOfSquaredDifference {
                     if (k >= reducible) {
                         k -= reducible;
                         if (!maxHeap.isEmpty() && maxHeap.peek()[0] == nxt) {
-                            // 从队首取出待扩展状态；新发现的状态从队尾加入。
                             int[] nxtGroup = maxHeap.poll();
                             maxHeap.add(new int[]{nxt, nxtGroup[1] + cnt});
                         } else if (nxt > 0) {

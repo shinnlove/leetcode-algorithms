@@ -1,4 +1,8 @@
 // LeetCode 662 · 二叉树最大宽度 / Maximum Width of Binary Tree · Medium
+// 配套笔记  ../LT_0662_二叉树与多叉树_二叉树最大宽度.md
+// 用完全二叉树编号求宽度，每层归一化避免溢出。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,5,3,null,9]] → 4
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #260
 // https://leetcode.cn/problems/maximum-width-of-binary-tree/
 // BFS、DFS
@@ -29,9 +33,9 @@ public:
         q.push({root, 1});
         int ans = 0;
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             ans = max(ans, q.back().second - q.front().second + 1);
             int i = q.front().second;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
                 auto p = q.front();
                 q.pop();
@@ -78,8 +82,10 @@ public:
         if (t.size() == depth) {
             t.push_back(i);
         } else {
+            // 1. ans 是滚动维护的历史最大值。新候选 (int) (i - t[depth] + 1) 不能改进时保留原值。
             ans = max(ans, (int) (i - t[depth] + 1));
         }
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, depth + 1, i << 1);
         dfs(root->right, depth + 1, i << 1 | 1);
     }

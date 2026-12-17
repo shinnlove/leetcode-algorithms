@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1446 · 连续字符 / Consecutive Characters · Easy
+ * 配套笔记  ../LT_1446_字符串专项_连续字符.md
+ * 手算样例 1（参数列表 → 参考结果）  ["leetcode"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1468
  * https://leetcode.cn/problems/consecutive-characters/
  * 遍历计数
@@ -35,6 +38,7 @@ public class LT1446ConsecutiveCharacters {
                 int ans = 1, t = 1;
                 for (int i = 1; i < s.length(); ++i) {
                     if (s.charAt(i) == s.charAt(i - 1)) {
+                        // ans 是滚动维护的历史最大值。新候选 ++t 不能改进时保留原值。
                         ans = Math.max(ans, ++t);
                     } else {
                         t = 1;

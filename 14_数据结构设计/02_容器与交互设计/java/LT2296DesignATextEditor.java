@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2296 · 设计一个文本编辑器 / Design a Text Editor · Hard
+ * 配套笔记  ../LT_2296_数据结构设计_设计一个文本编辑器.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #811
  * https://leetcode.cn/problems/design-a-text-editor/
  * 左右栈
@@ -39,6 +41,7 @@ public class LT2296DesignATextEditor {
             }
 
             public int deleteText(int k) {
+                // 1. k 是滚动维护的历史最小值。新候选 left.length() 不能改进时保留原值。
                 k = Math.min(k, left.length());
                 left.setLength(left.length() - k);
                 return k;
@@ -54,6 +57,7 @@ public class LT2296DesignATextEditor {
             }
 
             public String cursorRight(int k) {
+                // 2. k 是滚动维护的历史最小值。新候选 right.length() 不能改进时保留原值。
                 k = Math.min(k, right.length());
                 for (int i = 0; i < k; ++i) {
                     left.append(right.charAt(right.length() - 1));

@@ -1,4 +1,7 @@
 # LeetCode 975 · 奇偶跳 / Odd Even Jump · Hard
+# 配套笔记  ../LT_0975_高级查询数据结构_奇偶跳.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,13,12,14,15]] → 2
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1141
 # https://leetcode.cn/problems/odd-even-jump/
 # 有序集合 + 记忆化搜索、有序集合 + 动态规划
@@ -23,7 +26,7 @@ from sortedcontainers import SortedList, SortedDict, SortedSet
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0975.Odd%20Even%20Jump/README.md
 class SolutionV1:
     def oddEvenJumps(self, arr: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, k: int) -> bool:
             if i == n - 1:
@@ -33,12 +36,14 @@ class SolutionV1:
             return dfs(g[i][k], k ^ 1)
 
         n = len(arr)
+        # 2. 样例 1 中的一步  n=5 → g=[[0,0],[0,0],[0,0],[0,0],[0,0]]。
         g = [[0] * 2 for _ in range(n)]
         sd = SortedDict()
         for i in range(n - 1, -1, -1):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = sd.bisect_left(arr[i])
             g[i][1] = sd.values()[j] if j < len(sd) else -1
+            # 3. 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
             j = sd.bisect_right(arr[i]) - 1
             g[i][0] = sd.values()[j] if j >= 0 else -1
             sd[arr[i]] = i
@@ -57,6 +62,7 @@ class SolutionV2:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = sd.bisect_left(arr[i])
             g[i][1] = sd.values()[j] if j < len(sd) else -1
+            # 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
             j = sd.bisect_right(arr[i]) - 1
             g[i][0] = sd.values()[j] if j >= 0 else -1
             sd[arr[i]] = i
@@ -74,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序、栈
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/odd-even-jump.cpp
 # Time:  O(nlogn)
@@ -95,7 +100,6 @@ class SolutionV3(object):
                 stack.append(i)
             return result
         
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx = sorted(range(len(A)), key = lambda i: A[i])
         next_higher = findNext(idx)
         idx.sort(key = lambda i: -A[i])

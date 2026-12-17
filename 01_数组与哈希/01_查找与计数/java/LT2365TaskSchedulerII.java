@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2365 · 任务调度器 II / Task Scheduler II · Medium
+ * 配套笔记  ../LT_2365_数组与哈希_任务调度器_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,3,1],3] → 9
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #932
  * https://leetcode.cn/problems/task-scheduler-ii/
  * 哈希表 + 模拟
@@ -37,6 +40,7 @@ public class LT2365TaskSchedulerII {
                 long ans = 0;
                 for (int task : tasks) {
                     ++ans;
+                    // ans 是滚动维护的历史最大值。新候选 day.getOrDefault(task, 0L) 不能改进时保留原值。
                     ans = Math.max(ans, day.getOrDefault(task, 0L));
                     day.put(task, ans + space + 1);
                 }

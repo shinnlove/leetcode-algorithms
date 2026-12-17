@@ -1,4 +1,7 @@
 # LeetCode 833 · 字符串中的查找与替换 / Find And Replace in String · Medium
+# 配套笔记  ../LT_0833_字符串专项_字符串中的查找与替换.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd",[0,2],["a","cd"],["eee","ffff"]] → "eeebffff"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1768
 # https://leetcode.cn/problems/find-and-replace-in-string/
 # 模拟、排序
@@ -26,12 +29,14 @@ class SolutionV1:
         self, s: str, indices: list[int], sources: list[str], targets: list[str]
     ) -> str:
         n = len(s)
+        # 1. 样例 1 中的一步  n=4 → d=[-1,-1,-1,-1]。
         d = [-1] * n
         for k, (i, src) in enumerate(zip(indices, sources)):
             if s.startswith(src, i):
                 d[i] = k
         ans = []
         i = 0
+        # 2. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             if ~d[i]:
                 ans.append(targets[d[i]])
@@ -42,7 +47,6 @@ class SolutionV1:
         return "".join(ans)
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlog n + n／s／), 其中 n = ／indices／，空间 O(n + ／s／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/833.%20Find%20And%20Replace%20in%20String
 class SolutionV2:
@@ -53,7 +57,6 @@ class SolutionV2:
       sources: list[str],
       targets: list[str]
   ) -> str:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for index, source, target in sorted(zip(indices, sources, targets),
                                         reverse=True):
       if s[index:index + len(source)] == source:

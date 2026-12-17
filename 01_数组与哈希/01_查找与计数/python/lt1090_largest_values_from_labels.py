@@ -1,4 +1,7 @@
 # LeetCode 1090 · 受标签影响的最大值 / Largest Values From Labels · Medium
+# 配套笔记  ../LT_1090_数组与哈希_受标签影响的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[1,1,2,2,3],3,1] → 9
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1787
 # https://leetcode.cn/problems/largest-values-from-labels/
 # 贪心 + 排序 + 哈希表
@@ -26,11 +29,12 @@ class SolutionV1:
     ) -> int:
         ans = num = 0
         cnt = Counter()
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for v, l in sorted(zip(values, labels), reverse=True):
             if cnt[l] < useLimit:
+                # 1. cnt 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[l] += 1
                 num += 1
+                # 2. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += v
                 if num == numWanted:
                     break
@@ -41,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/largest-values-from-labels.cpp
 # Time:  O(nlogn)
@@ -61,13 +64,13 @@ class SolutionV2(object):
         """
         counts = collections.defaultdict(int)
         val_labs = list(zip(values,labels))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         val_labs.sort(reverse=True)
         result = 0
         for val, lab in val_labs:
             if counts[lab] >= use_limit:
                 continue
             result += val
+            # counts 以 lab 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             counts[lab] += 1
             num_wanted -= 1
             if num_wanted == 0:

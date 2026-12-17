@@ -1,4 +1,7 @@
 // LeetCode 539 · 最小时间差 / Minimum Time Difference · Medium
+// 配套笔记  ../LT_0539_字符串专项_最小时间差.md
+// 手算样例 1（参数列表 → 参考结果）  [["23:59","00:00"]] → 1
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1355
 // https://leetcode.cn/problems/minimum-time-difference/
 // 排序
@@ -24,11 +27,12 @@ public:
             int minutes = stoi(timePoints[i].substr(3, 2));
             nums[i] = hours * 60 + minutes;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(nums.begin(), nums.begin() + n);
         nums[n] = nums[0] + 1440;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 1; i <= n; ++i) {
+            // 2. ans 是滚动维护的历史最小值。新候选 nums[i] - nums[i - 1] 不能改进时保留原值。
             ans = min(ans, nums[i] - nums[i - 1]);
         }
         return ans;

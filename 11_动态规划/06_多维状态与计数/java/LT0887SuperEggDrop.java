@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 887 · 鸡蛋掉落 / Super Egg Drop · Hard
+ * 配套笔记  ../LT_0887_动态规划_鸡蛋掉落.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,2] → 2
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #751
  * https://leetcode.cn/problems/super-egg-drop/
  * 记忆化搜索 + 二分查找、动态规划 + 二分查找、Naive 动态规划 (TLE)
@@ -56,6 +59,7 @@ public class LT0887SuperEggDrop {
                     return i;
                 }
                 if (f[i][j] != 0) {
+                    // 1. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j];
                 }
                 int l = 1, r = i;
@@ -69,6 +73,7 @@ public class LT0887SuperEggDrop {
                         r = mid - 1;
                     }
                 }
+                // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 return f[i][j] = Math.max(dfs(l - 1, j - 1), dfs(i - l, j)) + 1;
             }
         }
@@ -101,9 +106,11 @@ public class LT0887SuperEggDrop {
                                 r = mid - 1;
                             }
                         }
+                        // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[l - 1][j - 1], f[i - l][j]) + 1;
                     }
                 }
+                // 2. 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][k];
             }
         }
@@ -111,7 +118,6 @@ public class LT0887SuperEggDrop {
 
     /**
      * 解法 3 · Naive 动态规划 (TLE)
-     * 完整实现位于本题的 Java 文件。返回处 `return moves` 给出了这一版最终取值的位置。
      * 时间 O(kn^2)，空间 O(kn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/887.%20Super%20Egg%20Drop
      */

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 691 · 贴纸拼词 / Stickers to Spell Word · Hard
+ * 配套笔记  ../LT_0691_动态规划_贴纸拼词.md
+ * 手算样例 1（参数列表 → 参考结果）  [["with","example","science"],"thehat"] → 3
+ * 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
  * 11_动态规划 / 12_状态压缩 · 全局 #1424
  * https://leetcode.cn/problems/stickers-to-spell-word/
  * BFS + 状态压缩、动态规划 (自顶向下) - I、动态规划 (自顶向下) - II
@@ -48,13 +51,13 @@ public class LT0691StickersToSpellWord {
                 vis[0] = true;
                 for (int ans = 0; !q.isEmpty(); ++ans) {
                     for (int m = q.size(); m > 0; --m) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int cur = q.poll();
                         if (cur == (1 << n) - 1) {
                             return ans;
                         }
                         for (String s : stickers) {
                             int[] cnt = new int[26];
+                            // 1. 样例 1 中，观察本行执行后 nxt 的变化（节选）  0 → 0 → 0 → 3。
                             int nxt = cur;
                             for (char c : s.toCharArray()) {
                                 ++cnt[c - 'a'];
@@ -63,6 +66,7 @@ public class LT0691StickersToSpellWord {
                                 int j = target.charAt(i) - 'a';
                                 if ((cur >> i & 1) == 0 && cnt[j] > 0) {
                                     --cnt[j];
+                                    // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                                     nxt |= 1 << i;
                                 }
                             }
@@ -96,6 +100,7 @@ public class LT0691StickersToSpellWord {
                 for (String s : stickers) {
                     Map<Character, Integer> countMap = new HashMap<>();
                     for (char c : s.toCharArray()) {
+                        // 1. 查 countMap 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         countMap.put(c, countMap.getOrDefault(c, 0) + 1);
                     }
                     stickCount.add(countMap);
@@ -109,6 +114,7 @@ public class LT0691StickersToSpellWord {
                 if (t.isEmpty()) return 0;
                 if (dp.containsKey(t)) return dp.get(t);
 
+                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 1 → 1。
                 int res = stick.isEmpty() ? 0 : 1;
                 StringBuilder remainT = new StringBuilder();
 
@@ -121,11 +127,13 @@ public class LT0691StickersToSpellWord {
                 }
 
                 if (remainT.length() > 0) {
+                    // 3. 给 used 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                     int used = Integer.MAX_VALUE;
                     for (Map<Character, Integer> s : stickCount) {
                         if (!s.containsKey(remainT.charAt(0))) continue;
                         int curr = dfs(remainT.toString(), new HashMap<>(s));
                         if (curr != Integer.MAX_VALUE) {
+                            // 4. used 是滚动维护的历史最小值。新候选 curr 不能改进时保留原值。
                             used = Math.min(used, curr);
                         }
                     }
@@ -158,12 +166,13 @@ public class LT0691StickersToSpellWord {
                 for (String s : stickers) {
                     Map<Character, Integer> counter = new HashMap<>();
                     for (char c : s.toCharArray()) {
+                        // 1. 查 counter 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         counter.put(c, counter.getOrDefault(c, 0) + 1);
                     }
                     stickCount.add(counter);
                 }
                 char[] targetArray = target.toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 targetArray 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(targetArray);
                 target = new String(targetArray);
 
@@ -178,6 +187,7 @@ public class LT0691StickersToSpellWord {
 
                 Map<Character, Integer> tarMp = new HashMap<>();
                 for (char c : t.toCharArray()) {
+                    // 3. 查 tarMp 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     tarMp.put(c, tarMp.getOrDefault(c, 0) + 1);
                 }
 
@@ -190,6 +200,7 @@ public class LT0691StickersToSpellWord {
                     StringBuilder remainT = new StringBuilder();
                     for (Map.Entry<Character, Integer> entry : tarMp.entrySet()) {
                         char c = entry.getKey();
+                        // 4. 样例 1 中，观察本行执行后 need 的变化（节选）  0 → 2 → -1 → 2。
                         int need = entry.getValue() - s.getOrDefault(c, 0);
                         for (int i = 0; i < Math.max(0, need); i++) {
                             remainT.append(c);

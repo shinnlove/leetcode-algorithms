@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 581 · 最短无序连续子数组 / Shortest Unsorted Continuous Subarray · Medium
+ * 配套笔记  ../LT_0581_双指针_最短无序连续子数组.md
+ * 找必须排序的最小边界。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,6,4,8,10,9,15]] → 5
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #304
  * https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/
  * 排序、维护左侧最大值和右侧最小值
@@ -38,8 +42,7 @@ public class LT0581ShortestUnsortedContinuousSubarray {
             public int findUnsortedSubarray(int[] nums) {
                 // 最短无序子数组排序后应使整个数组有序。把数组排序再与原数组比较，两端第一个不同的位置就是要排序的区间。 n \le 10^4，排序可以接受。若两端从未错位则数组已有序，长度为 0。
                 int[] arr = nums.clone();
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 arr 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(arr);
                 int l = 0, r = arr.length - 1;
                 while (l <= r && nums[l] == arr[l]) {
@@ -68,9 +71,11 @@ public class LT0581ShortestUnsortedContinuousSubarray {
                 int l = -1, r = -1;
                 int mi = inf, mx = -inf;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 边界自测  令 mx 恰好等于 nums[i]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (mx > nums[i]) {
                         r = i;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 mx 的变化（节选）  2 → 6 → 8 → 10。
                         mx = nums[i];
                     }
                     if (mi < nums[n - i - 1]) {
@@ -87,7 +92,6 @@ public class LT0581ShortestUnsortedContinuousSubarray {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return l > r ? 0 : r - l + 1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/581.%20Shortest%20Unsorted%20Continuous%20Subarray
      */
@@ -95,6 +99,7 @@ public class LT0581ShortestUnsortedContinuousSubarray {
         public static class Solution {
           public int findUnsortedSubarray(int[] nums) {
             final int n = nums.length;
+            // 1. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int mn = Integer.MAX_VALUE;
             int mx = Integer.MIN_VALUE;
             boolean meetDecrease = false;
@@ -104,6 +109,7 @@ public class LT0581ShortestUnsortedContinuousSubarray {
               if (nums[i] < nums[i - 1])
                 meetDecrease = true;
               if (meetDecrease)
+                // 2. mn 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
                 mn = Math.min(mn, nums[i]);
             }
 
@@ -111,6 +117,7 @@ public class LT0581ShortestUnsortedContinuousSubarray {
               if (nums[i] > nums[i + 1])
                 meetIncrease = true;
               if (meetIncrease)
+                // 3. mx 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
                 mx = Math.max(mx, nums[i]);
             }
 

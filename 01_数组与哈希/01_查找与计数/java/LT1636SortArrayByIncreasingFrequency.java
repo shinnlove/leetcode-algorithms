@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1636 · 按照频率将数组升序排序 / Sort Array by Increasing Frequency · Easy
+ * 配套笔记  ../LT_1636_数组与哈希_按照频率将数组升序排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,2,3]] → [3,1,1,2,2,2]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #735
  * https://leetcode.cn/problems/sort-array-by-increasing-frequency/
  * 数组或哈希表计数、堆、哈希计数
@@ -41,10 +44,10 @@ public class LT1636SortArrayByIncreasingFrequency {
                 List<Integer> t = new ArrayList<>();
                 for (int v : nums) {
                     v += 100;
+                    // cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[v];
                     t.add(v);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 t.sort((a, b) -> cnt[a] == cnt[b] ? b - a : cnt[a] - cnt[b]);
                 int[] ans = new int[nums.length];
                 int i = 0;
@@ -58,7 +61,6 @@ public class LT1636SortArrayByIncreasingFrequency {
 
     /**
      * 解法 2 · 堆、哈希计数
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 统计 n 项频数再按频数和数值排序，O(n log n) 时间，辅助 O(n)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1636.%20Sort%20Array%20by%20Increasing%20Frequency
      */
@@ -73,6 +75,7 @@ public class LT1636SortArrayByIncreasingFrequency {
                 Comparator.comparingInt(T::freq).thenComparing(T::num, Comparator.reverseOrder()));
 
             for (final int num : nums)
+              // count 用 num 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(num, 1, Integer::sum);
 
             for (Map.Entry<Integer, Integer> entry : count.entrySet())
@@ -80,7 +83,6 @@ public class LT1636SortArrayByIncreasingFrequency {
 
             while (!heap.isEmpty()) {
               final int num = heap.peek().num;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int freq = heap.poll().freq;
               for (int i = 0; i < freq; ++i)
                 ans[ansIndex++] = num;
@@ -103,12 +105,13 @@ public class LT1636SortArrayByIncreasingFrequency {
             public int[] frequencySort(int[] nums) {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
+                    // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
 
                 Integer[] arr = Arrays.stream(nums).boxed().toArray(Integer[]::new);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> {
+                    // 2. 样例 1 中，观察本行执行后 freqA 的变化（节选）  2 → 3 → 3 → 3。
                     int freqA = count.get(a), freqB = count.get(b);
                     if (freqA != freqB) return Integer.compare(freqA, freqB);
                     return Integer.compare(b, a);

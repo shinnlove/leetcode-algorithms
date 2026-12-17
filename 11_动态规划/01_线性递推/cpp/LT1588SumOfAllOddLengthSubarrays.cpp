@@ -1,4 +1,7 @@
 // LeetCode 1588 · 所有奇数长度子数组的和 / Sum of All Odd Length Subarrays · Easy
+// 配套笔记  ../LT_1588_动态规划_所有奇数长度子数组的和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,2,5,3]] → 58
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1751
 // https://leetcode.cn/problems/sum-of-all-odd-length-subarrays/
 // 动态规划、动态规划（空间优化）
@@ -15,12 +18,14 @@ class Solution {
 public:
     int sumOddLengthSubarrays(vector<int>& arr) {
         int n = arr.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, arr[0]);
         vector<int> g(n);
         int ans = f[0];
         for (int i = 1; i < n; ++i) {
             f[i] = g[i - 1] + arr[i] * (i / 2 + 1);
             g[i] = f[i - 1] + arr[i] * ((i + 1) / 2);
+            // 2. 本轮对 ans 的贡献是 f[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f[i];
         }
         return ans;
@@ -42,6 +47,7 @@ public:
             int gg = f + arr[i] * ((i + 1) / 2);
             f = ff;
             g = gg;
+            // 本轮对 ans 的贡献是 f。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f;
         }
         return ans;
@@ -50,7 +56,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return (a + (b - 1)) / b` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-all-odd-length-subarrays.cpp
 namespace method3 {

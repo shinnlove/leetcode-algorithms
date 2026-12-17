@@ -1,4 +1,7 @@
 // LeetCode 1932 · 合并多棵二叉搜索树 / Merge BSTs to Create Single BST · Hard
+// 配套笔记  ../LT_1932_二叉树与多叉树_合并多棵二叉搜索树.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,1],[3,2,5],[5,4]]] → [3,2,5,1,null,4]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1636
 // https://leetcode.cn/problems/merge-bsts-to-create-single-bst/
 // 哈希计数
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1932.%20Merge%20BSTs%20to%20Create%20Single%20BST
 namespace method1 {
@@ -40,6 +42,7 @@ class Solution {
  private:
   bool isValidBST(TreeNode* tree, TreeNode* minNode, TreeNode* maxNode,
                   unordered_map<int, TreeNode*>& valToNode) {
+    // 处理 tree 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (tree == nullptr)
       return true;
     if (minNode && tree->val <= minNode->val)
@@ -60,7 +63,6 @@ class Solution {
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/merge-bsts-to-create-single-bst.cpp
 namespace method2 {

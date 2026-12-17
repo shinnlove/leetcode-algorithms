@@ -1,4 +1,7 @@
 # LeetCode 845 · 数组中的最长山脉 / Longest Mountain in Array · Medium
+# 配套笔记  ../LT_0845_动态规划_数组中的最长山脉.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,4,7,3,2,5]] → 5
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #573
 # https://leetcode.cn/problems/longest-mountain-in-array/
 # 预处理 + 枚举、一次遍历（枚举左侧山脚）
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def longestMountain(self, arr: list[int]) -> int:
         n = len(arr)
+        # 1. 样例 1 中的一步  n=7 → f=[1,1,1,1,1,1,1]。
         f = [1] * n
         g = [1] * n
         for i in range(1, n):
@@ -33,6 +37,7 @@ class SolutionV1:
             if arr[i] > arr[i + 1]:
                 g[i] = g[i + 1] + 1
                 if f[i] > 1:
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, f[i] + g[i] - 1)
         return ans
 
@@ -52,6 +57,7 @@ class SolutionV2:
                 if r < n - 1 and arr[r] > arr[r + 1]:
                     while r < n - 1 and arr[r] > arr[r + 1]:
                         r += 1
+                    # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, r - l + 1)
                 else:
                     r += 1

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 347 · 前 K 个高频元素 / Top K Frequent Elements · Medium
+ * 配套笔记  ../LT_0347_堆与TopK_前_K_个高频元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,3],2] → [1,2]
+ * 自测  比较的是出现次数。元素值越大不代表越热门，本题也不要求结果按频率排好。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #15
  * https://leetcode.cn/problems/top-k-frequent-elements/
  * 哈希表 + 优先队列（小根堆）、按出现次数分桶、按频次全量排序
@@ -34,8 +37,8 @@ public class LT0347TopKFrequentElements {
 
     /**
      * 解法 1 · 哈希表 + 优先队列（小根堆）
-     * 前 $k$ 个高频元素。全排序为 $O(n log n)$。只需前 $k$，用频次堆或选择即可。 先计数，再取频次最高的 $k$ 个。Python 中 `Counter.most_common(k)` 即小根堆/堆选择，时间 $O(n log k)$。
-     * 时间复杂度 O(n log k)，空间复杂度 O(k)。其中 n 是数组的长度。
+     * 前 $k$ 个高频元素。全排序为 $O(n log n)$。只需前 $k$，用频次堆或选择即可。 先计数，再取频次最高的 $k$ 个。Python 直接调用 `Counter.most_common(k)`，Java 和 C++ 用大小受限的小根堆选择候选。
+     * 设 m 为不同元素数。平均时间 O(n + m log(k+1))，频率表和候选合计占 O(m) 空间。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0347.Top%20K%20Frequent%20Elements/README.md
      */
     public static class Method1 {
@@ -45,12 +48,13 @@ public class LT0347TopKFrequentElements {
                 for (int x : nums) {
                     cnt.merge(x, 1, Integer::sum);
                 }
+                // 1. 堆顶要放入选者中频率最低的一项，超过 k 个候选时才能立即淘汰它。
                 PriorityQueue<Map.Entry<Integer, Integer>> pq
                     = new PriorityQueue<>(Comparator.comparingInt(Map.Entry::getValue));
                 for (var e : cnt.entrySet()) {
                     pq.offer(e);
+                    // 2. 加入后再检查容量，新候选也可能立刻淘汰自己。
                     if (pq.size() > k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         pq.poll();
                     }
                 }
@@ -76,6 +80,7 @@ public class LT0347TopKFrequentElements {
                 }
 
                 for (int n : nums) {
+                    // 查 count 时，键 n 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(n, count.getOrDefault(n, 0) + 1);
                 }
                 for (Map.Entry<Integer, Integer> entry : count.entrySet()) {
@@ -108,6 +113,7 @@ public class LT0347TopKFrequentElements {
             public int[] topKFrequent(int[] nums, int k) {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int num : nums) {
+                    // 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
 
@@ -115,7 +121,6 @@ public class LT0347TopKFrequentElements {
                 for (Map.Entry<Integer, Integer> entry : count.entrySet()) {
                     arr.add(new int[] {entry.getValue(), entry.getKey()});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 arr.sort((a, b) -> b[0] - a[0]);
 
                 int[] res = new int[k];

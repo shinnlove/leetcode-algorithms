@@ -1,4 +1,6 @@
 # LeetCode 707 · 设计链表 / Design Linked List · Medium
+# 配套笔记  ../LT_0707_链表_设计链表.md
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #538
 # https://leetcode.cn/problems/design-linked-list/
 # 指针引用实现单链表、静态数组实现单链表
@@ -22,6 +24,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0707.Design%20Linked%20List/README.md
 class MyLinkedListV1:
     def __init__(self):
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         self.dummy = ListNode()
         self.cnt = 0
 
@@ -56,6 +59,7 @@ class MyLinkedListV1:
             pre = pre.next
         t = pre.next
         pre.next = t.next
+        # 2. 把 t 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         t.next = None
         self.cnt -= 1
 
@@ -101,6 +105,7 @@ class MyLinkedListV2:
     def addAtIndex(self, index: int, val: int) -> None:
         if index > self.cnt:
             return
+        # 边界自测  令 index 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if index <= 0:
             self.addAtHead(val)
             return

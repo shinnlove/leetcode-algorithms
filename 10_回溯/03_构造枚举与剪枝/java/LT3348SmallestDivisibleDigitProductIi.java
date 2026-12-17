@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3348 · 最小可整除数位乘积 II / Smallest Divisible Digit Product II · Hard
+ * 配套笔记  ../LT_3348_回溯_最小可整除数位乘积_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1234",256] → "1488"
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1090
  * https://leetcode.cn/problems/smallest-divisible-digit-product-ii/
  * 题解实现、哈希计数、前缀和
@@ -75,6 +78,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
                 for (int i = n - 1; i >= 0; --i) {
                     subtractInPlace(prefix, DIGIT_PRIMES[num.charAt(i) - '0']);
                     int space = n - 1 - i;
+                    // 1. 边界自测  令 i 恰好等于 firstZero，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (i > firstZero) {
                         continue;
                     }
@@ -106,6 +110,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
             }
 
             private int[] toDigits(int[] primes) {
+                // 2. 样例 1 中，观察本行执行后 count8 的变化（节选）  2 → 2 → 2 → 2。
                 int count8 = primes[0] / 3;
                 int remaining2 = primes[0] % 3;
                 int count9 = primes[1] / 2;
@@ -177,7 +182,6 @@ public class LT3348SmallestDivisibleDigitProductIi {
 
     /**
      * 解法 2 · 哈希计数、前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(num + log t)，空间 O(num)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3348.%20Smallest%20Divisible%20Digit%20Product%20II
      */
@@ -207,6 +211,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
               // Remove the current digit's factors from primeCountPrefix.
               primeCountPrefix = subtract(primeCountPrefix, FACTOR_COUNTS.get(d));
               final int spaceAfterThisDigit = num.length() - 1 - i;
+              // 1. 边界自测  令 i 恰好等于 firstZeroIndex，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (i > firstZeroIndex)
                 continue;
               for (int biggerDigit = d + 1; biggerDigit < 10; ++biggerDigit) {
@@ -271,6 +276,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
             int count3 = count.get(3) % 2;
             // 2^2 = 4
             int count4 = remaining2 / 2;
+            // 2. 样例 1 中，观察本行执行后 count2 的变化（节选）  0 → 1 → 0 → 1。
             int count2 = remaining2 % 2;
             // Combine 2 and 3 to 6 if both are present
             int count6 = 0;
@@ -326,7 +332,6 @@ public class LT3348SmallestDivisibleDigitProductIi {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return b` 给出了这一版最终取值的位置。
      * n 为原数位数，a 为满足因子需求所需的附加位数。对每个候选字符试常数个质因子，若重复构造后缀，保守 O((n+a)²) 时间，O(n+a) 空间。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3301_3400/s3348_smallest_divisible_digit_product_ii/Solution.java
      */
@@ -339,6 +344,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
                         tmp /= i;
                     }
                 }
+                // 1. 边界自测  令 tmp 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (tmp > 1) {
                     return "-1";
                 }
@@ -360,6 +366,7 @@ public class LT3348SmallestDivisibleDigitProductIi {
                 }
                 for (int i = i0; i >= 0; i--) {
                     while (++s[i] <= '9') {
+                        // 2. 样例 1 中，观察本行执行后 tt 的变化（节选）  128 → 64 → 128 → 16。
                         long tt = leftT[i] / gcd(leftT[i], (long) s[i] - '0');
                         for (int j = n - 1; j > i; j--) {
                             if (tt == 1) {

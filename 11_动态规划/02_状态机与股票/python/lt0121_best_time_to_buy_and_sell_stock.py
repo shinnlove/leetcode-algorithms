@@ -1,4 +1,7 @@
 # LeetCode 121 · 买卖股票的最佳时机 / Best Time to Buy and Sell Stock · Easy
+# 配套笔记  ../LT_0121_动态规划_买卖股票的最佳时机.md
+# 手算样例 1（参数列表 → 参考结果）  [[7,1,5,3,6,4]] → 5
+# 自测  价格只跌时答案为 0。每个卖出日都只能使用此前的买入价。
 # 11_动态规划 / 02_状态机与股票 · 全局 #23
 # https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/
 # 枚举 + 维护前缀最小值、相邻日收益上的最大子数组、分治合并最低买价与最高卖价
@@ -25,6 +28,7 @@ class SolutionV1:
     def maxProfit(self, prices: list[int]) -> int:
         ans, mi = 0, inf
         for v in prices:
+            # 把今天当作卖出日，历史最低买入价能给出截至今天的最佳买卖差额。
             ans = max(ans, v - mi)
             mi = min(mi, v)
         return ans
@@ -39,6 +43,7 @@ class SolutionV2:
         for i in range(1, len(prices)):
             a, b = prices[i-1], prices[i]
             ending = max(0, ending + b - a)
+            # best 是滚动维护的历史最大值。新候选 ending 不能改进时保留原值。
             best = max(best, ending)
         return best
 

@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1439 · 有序矩阵中的第 k 个最小数组和 / Find the Kth Smallest Sum of a Matrix With Sorted Rows · Hard
+ * 配套笔记  ../LT_1439_二分查找_有序矩阵中的第_k_个最小数组和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3,11],[2,4,6]],5] → 7
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1325
  * https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/
  * 逐行遍历 + 排序
@@ -43,10 +46,10 @@ public class LT1439FindTheKthSmallestSumOfAMatrixWithSortedRows {
                     cur.clear();
                     for (int a : pre) {
                         for (int b : row) {
+                            // 样例 1 中，观察本行执行后 cur 的变化（节选）  [1] → [1,3] → [1,3,11] → [3]。
                             cur.add(a + b);
                         }
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(cur);
                     pre.clear();
                     for (int i = 0; i < Math.min(k, cur.size()); ++i) {
@@ -61,7 +64,6 @@ public class LT1439FindTheKthSmallestSumOfAMatrixWithSortedRows {
 
     /**
      * 解法 2 · 有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1439_find_the_kth_smallest_sum_of_a_matrix_with_sorted_rows/Solution.java
      */
@@ -87,6 +89,7 @@ public class LT1439FindTheKthSmallestSumOfAMatrixWithSortedRows {
                 int sum = 0;
                 int[] entry = new int[m + 1];
                 for (int[] ints : mat) {
+                    // 1. 本轮对 sum 的贡献是 ints[0]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += ints[0];
                 }
                 entry[0] = sum;
@@ -94,6 +97,7 @@ public class LT1439FindTheKthSmallestSumOfAMatrixWithSortedRows {
                 int count = 0;
                 while (count < k) {
                     int[] curr = treeSet.pollFirst();
+                    // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2 → 3 → 4。
                     count++;
                     if (count == k) {
                         return Objects.requireNonNull(curr)[0];

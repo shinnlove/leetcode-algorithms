@@ -1,4 +1,7 @@
 # LeetCode 411 · 最短独占单词缩写 / Minimum Unique Word Abbreviation · Hard
+# 配套笔记  ../LT_0411_回溯_最短独占单词缩写.md
+# 手算样例 1（参数列表 → 参考结果）  ["apple",["blade"]] → "a4"
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1843
 # https://leetcode.cn/problems/minimum-unique-word-abbreviation/
 # 位运算
@@ -17,7 +20,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return min(abbrs, key=lambda x: getAbbrLen(x))` 给出了这一版最终取值的位置。
 # 时间 O(2^m · nm)，空间 O(2^m · m)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/411.%20Minimum%20Unique%20Word%20Abbreviation
 class SolutionV1:
@@ -54,6 +56,7 @@ class SolutionV1:
           replacedCount = 0
         else:
           # If cand[i] = 0, `abbr` can be replaced.
+          # 样例 1 中的一步  replacedCount=1 → replacedCount=2。
           replacedCount += 1
       if replacedCount:
         abbr.append(str(replacedCount))

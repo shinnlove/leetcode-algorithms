@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1182 · 与目标颜色间的最短距离 / Shortest Distance to Target Color · Medium
+ * 配套笔记  ../LT_1182_二分查找_与目标颜色间的最短距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2,1,3,2,2,3,3],[[1,3],[2,2],[6,1]]] → [3,0,3]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1789
  * https://leetcode.cn/problems/shortest-distance-to-target-color/
  * 预处理
@@ -57,6 +60,7 @@ public class LT1182ShortestDistanceToTargetColor {
                 List<Integer> ans = new ArrayList<>();
                 for (int[] q : queries) {
                     int i = q[0], c = q[1] - 1;
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  3 → 0 → 3。
                     int d = Math.min(i - left[i + 1][c], right[i][c] - i);
                     ans.add(d > n ? -1 : d);
                 }
@@ -68,7 +72,6 @@ public class LT1182ShortestDistanceToTargetColor {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1182.%20Shortest%20Distance%20to%20Target%20Color
      */
@@ -103,6 +106,7 @@ public class LT1182ShortestDistanceToTargetColor {
               final int leftDist = left[i][c] == -1 ? Integer.MAX_VALUE : i - left[i][c];
               final int rightDist = right[i][c] == -1 ? Integer.MAX_VALUE : right[i][c] - i;
               final int minDist = Math.min(leftDist, rightDist);
+              // 样例 1 中，观察本行执行后 ans 的变化（节选）  [3] → [3,0] → [3,0,3]。
               ans.add(minDist == Integer.MAX_VALUE ? -1 : minDist);
             }
 
@@ -113,7 +117,6 @@ public class LT1182ShortestDistanceToTargetColor {
 
     /**
      * 解法 3 · 二分查找、哈希表
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1182.java
      */
@@ -133,13 +136,16 @@ public class LT1182ShortestDistanceToTargetColor {
                 return -1;
             }
             int left = 0;
+            // 1. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = indices.size() - 1;
             int minDistance = Integer.MAX_VALUE;
             while (left <= right) {
+                // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 int mid = left + (right - left) / 2;
                 if (indices.get(mid) == index) {
                     return 0;
                 } else if (indices.get(mid) > index) {
+                    // 3. minDistance 是滚动维护的历史最小值。新候选 indices.get(mid) - index 不能改进时保留原值。
                     minDistance = Math.min(minDistance, indices.get(mid) - index);
                     right = mid - 1;
                 } else {
@@ -154,6 +160,7 @@ public class LT1182ShortestDistanceToTargetColor {
             Map<Integer, List<Integer>> map = new HashMap<>();
             for (int i = 0; i < colors.length; i++) {
                 if (!map.containsKey(colors[i])) {
+                    // 4. 样例 1 中，观察本行执行后 map 的变化（节选）  {1:[]} → {1:[0,1],2:[]} → {1:[0,1,3],2:[2],3:[]}。
                     map.put(colors[i], new ArrayList<>());
                 }
                 map.get(colors[i]).add(i);

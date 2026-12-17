@@ -1,4 +1,7 @@
 # LeetCode 305 · 岛屿数量 II / Number of Islands II · Hard
+# 配套笔记  ../LT_0305_图与网格搜索_岛屿数量_II.md
+# 手算样例 1（参数列表 → 参考结果）  [3,3,[[0,0],[0,1],[1,2],[2,1]]] → [1,1,2,3]
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #730
 # https://leetcode.cn/problems/number-of-islands-ii/
 # 并查集
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n: int):
         self.p = list(range(n))
+        # 1. 样例 1 中的一步  n=9 → self.size=[1,1,1,1,1,1,1,1,1]。
         self.size = [1] * n
 
     def find(self, x: int):
@@ -48,6 +52,7 @@ class SolutionV1:
         uf = UnionFindV1(m * n)
         grid = [[0] * n for _ in range(m)]
         ans = []
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         cnt = 0
         for i, j in positions:
@@ -55,6 +60,7 @@ class SolutionV1:
                 ans.append(cnt)
                 continue
             grid[i][j] = 1
+            # 3. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cnt += 1
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -62,7 +68,6 @@ class SolutionV1:
                     0 <= x < m
                     and 0 <= y < n
                     and grid[x][y]
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     and uf.union(i * n + j, x * n + y)
                 ):
                     cnt -= 1
@@ -74,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return numbers` 给出了这一版最终取值的位置。
 # 时间 O(klog*k) ~= O(k), k is the length of the positions，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-islands-ii.cpp
 # Time:  O(klog*k) ~= O(k), k is the length of the positions
@@ -102,6 +106,7 @@ class SolutionV2(object):
 
         numbers = []
         number = 0
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, -1), (0, 1), (-1, 0), (1, 0)]
         set = {}
         for position in positions:
@@ -125,7 +130,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 动态规划、并查集
-# 先把关系映射到代表元，再对代表元做合并或比较。
 # 设 V 个节点、E 条关系。建索引并并查集合并，无秩信息时用 O((V+E)log(V+1)) 的保守摊还界，空间 O(V+E)。
 # 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/python/305_Number_of_Islands_II.py
 class SolutionV3(object):
@@ -144,8 +148,8 @@ class SolutionV3(object):
             for dp in (0, 1), (0, -1), (1, 0), (-1, 0):
                 q = (p[0] + dp[0], p[1] + dp[1])
                 if q in islands.id:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     islands.unite(p, q)
+            # 本轮对 ans 的贡献是 [islands.count]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += [islands.count]
         return ans
 

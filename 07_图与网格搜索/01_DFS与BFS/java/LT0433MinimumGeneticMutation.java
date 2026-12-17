@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 433 · 最小基因变化 / Minimum Genetic Mutation · Medium
+ * 配套笔记  ../LT_0433_图与网格搜索_最小基因变化.md
+ * 字符集缩为基因碱基，仍是变换图最短路。
+ * 手算样例 1（参数列表 → 参考结果）  ["AACCGGTT","AACCGGTA",["AACCGGTA"]] → 1
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #254
  * https://leetcode.cn/problems/minimum-genetic-mutation/
  * BFS
@@ -45,7 +49,6 @@ public class LT0433MinimumGeneticMutation {
                 while (!q.isEmpty()) {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int m = q.size(); m > 0; --m) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         String gene = q.poll();
                         if (gene.equals(endGene)) {
                             return depth;
@@ -73,7 +76,6 @@ public class LT0433MinimumGeneticMutation {
 
     /**
      * 解法 2 · 哈希集合、队列
-     * 代码使用递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_433.java
      */
@@ -100,7 +102,6 @@ public class LT0433MinimumGeneticMutation {
             while (!q.isEmpty()) {
                 int size = q.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String curr = q.poll();
                     if (curr.equals(endGene)) {
                         return mutations;

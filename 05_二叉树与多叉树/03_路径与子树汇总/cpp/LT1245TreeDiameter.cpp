@@ -1,4 +1,7 @@
 // LeetCode 1245 · 树的直径 / Tree Diameter · Medium
+// 配套笔记  ../LT_1245_二叉树与多叉树_树的直径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2]]] → 2
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #614
 // https://leetcode.cn/problems/tree-diameter/
 // 两次 DFS、两次显式栈
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 两次 DFS
+// 以 dfs(j, i, t + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 树的直径是最长简单路径。 $n ≤ 10^4$，枚举所有端点对过慢。树上任意点出发的最远点必为某条直径的一端，再从该端走最远即得直径。 两次 DFS：第一次从 $0$ 找到最远点 $a$，第二次从 $a$ 得到距离即为直径长度。树无环，DFS 与 BFS 等价于求最远点。 我们首先任选一个节点，从该节点开始进行深度优先搜索，找到距离该节点最远的节点，记为节点 $a$。然后从节点 $a$ 开始进行深度优先搜索，找到距离节点 $a$ 最远的节点，记为节点 $b$。可以证明，节点 $a$ 和节点 $b$ 之间的路径即为树的直径。 相似题目： - 1522. N 叉树的直径 🔒
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1245.Tree%20Diameter/README.md
@@ -61,6 +65,7 @@ public:
             while (!stk.empty()) {
                 auto [i, fa, t] = stk.back();
                 stk.pop_back();
+                // 边界自测  令 ans 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (ans < t) {
                     ans = t;
                     node = i;
@@ -80,7 +85,6 @@ public:
 }
 
 // 解法 3 · 广度优先搜索, 树 动态规划
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／V／ + ／E／)，空间 O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/tree-diameter.cpp
 namespace method3 {
@@ -115,8 +119,9 @@ public:
                         if (degree[v] == 0) {
                             continue;
                         }
+                        // 1. result 是滚动维护的历史最大值。新候选 dp[v] + (dp[u] + 1) 不能改进时保留原值。
                         result = max(result, dp[v] + (dp[u] + 1));
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        // 2. 写入 dp[v] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[v] = max(dp[v], dp[u] + 1);
                         if (--degree[v] == 1) {
                             new_q.emplace_back(v);

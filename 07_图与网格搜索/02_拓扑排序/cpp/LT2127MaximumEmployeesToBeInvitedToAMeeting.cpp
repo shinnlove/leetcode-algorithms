@@ -1,4 +1,7 @@
 // LeetCode 2127 · 参加会议的最多员工数 / Maximum Employees to Be Invited to a Meeting · Hard
+// 配套笔记  ../LT_2127_图与网格搜索_参加会议的最多员工数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,1,2]] → 3
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1410
 // https://leetcode.cn/problems/maximum-employees-to-be-invited-to-a-meeting/
 // 图的最大环 + 最长链
@@ -27,11 +30,13 @@ public:
             int j = i;
             while (!vis[j]) {
                 cycle.push_back(j);
+                // 1. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[j] = true;
                 j = fa[j];
             }
             for (int k = 0; k < cycle.size(); ++k) {
                 if (cycle[k] == j) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 (int) cycle.size() - k 不能改进时保留原值。
                     ans = max(ans, (int) cycle.size() - k);
                     break;
                 }
@@ -49,10 +54,10 @@ public:
         for (int i = 0; i < n; ++i)
             if (indeg[i] == 0) q.push(i);
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             dist[fa[i]] = max(dist[fa[i]], dist[i] + 1);
+            // 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
             if (--indeg[fa[i]] == 0) q.push(fa[i]);
         }
         int ans = 0;
@@ -64,7 +69,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索、哈希集合
-// 先把关系映射到代表元，再对代表元做合并或比较。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2127.%20Maximum%20Employees%20to%20Be%20Invited%20to%20a%20Meeting
 namespace method2 {
@@ -92,7 +96,6 @@ class Solution {
         q.push(i);
 
     while (!q.empty()) {
-      // 从队首取出待扩展状态；新发现的状态从队尾加入。
       const int u = q.front();
       q.pop();
       for (const int v : graph[u]) {
@@ -123,6 +126,7 @@ class Solution {
   void findCycle(const vector<vector<int>>& graph, int u, vector<int>& parent,
                  vector<bool>& seen, vector<State>& states,
                  int& maxCycleLength) {
+    // 1. 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
     seen[u] = true;
     states[u] = State::kVisiting;
 
@@ -138,6 +142,7 @@ class Solution {
           curr = parent[curr];
           ++cycleLength;
         }
+        // 2. maxCycleLength 是滚动维护的历史最大值。新候选 cycleLength 不能改进时保留原值。
         maxCycleLength = max(maxCycleLength, cycleLength);
       }
     }
@@ -148,7 +153,6 @@ class Solution {
 }
 
 // 解法 3 · 广度优先搜索、哈希计数
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-employees-to-be-invited-to-a-meeting.cpp
 namespace method3 {
@@ -165,6 +169,7 @@ public:
         int result = 0, cycle_2s = 0;
         for (const auto& [u, l] : find_cycles(favorite)) {
             if (l > 2) {
+                // result 是滚动维护的历史最大值。新候选 l 不能改进时保留原值。
                 result = max(result, l);
                 continue;
             }

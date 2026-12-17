@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3501 · 操作后最大活跃区段数 II / Maximize Active Section with Trade II · Hard
+ * 配套笔记  ../LT_3501_二分查找_操作后最大活跃区段数_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["01",[[0,1]]] → [1]
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1822
  * https://leetcode.cn/problems/maximize-active-section-with-trade-ii/
  * ST 表
@@ -89,12 +92,15 @@ public class LT3501MaximizeActiveSectionWithTradeIi {
                         best = Math.max(best, active + query(st, m, start, end - 1));
                     }
                     if (s.charAt(L) == '0' && s.charAt(R) == '0' && iL + 1 == iR) {
+                        // 1. best 是滚动维护的历史最大值。新候选 active + cntL + cntR 不能改进时保留原值。
                         best = Math.max(best, active + cntL + cntR);
                     }
                     if (s.charAt(L) == '0' && iL + 1 < iR + (s.charAt(R) == '1' ? 1 : 0)) {
+                        // 2. best 是滚动维护的历史最大值。新候选 active + cntL + zeros[iL + 1][1] 不能改进时保留原值。
                         best = Math.max(best, active + cntL + zeros[iL + 1][1]);
                     }
                     if (s.charAt(R) == '0' && iL < iR - 1) {
+                        // 3. best 是滚动维护的历史最大值。新候选 active + cntR + zeros[iR - 1][1] 不能改进时保留原值。
                         best = Math.max(best, active + cntR + zeros[iR - 1][1]);
                     }
                     ans.add(best);
@@ -115,7 +121,6 @@ public class LT3501MaximizeActiveSectionWithTradeIi {
 
     /**
      * 解法 2 · 二分查找、位掩码、双指针
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3501_maximize_active_section_with_trade_ii/Solution.java
      */
@@ -137,6 +142,7 @@ public class LT3501MaximizeActiveSectionWithTradeIi {
                 for (int i = 0; i < n; i++) {
                     if (i == n - 1 || s.charAt(i) != s.charAt(i + 1)) {
                         segments.add(new int[] {start, i - start + 1});
+                        // 1. 样例 1 中，观察本行执行后 start 的变化（节选）  1 → 2。
                         start = i + 1;
                     }
                 }
@@ -192,10 +198,13 @@ public class LT3501MaximizeActiveSectionWithTradeIi {
                 int lo = 0;
                 int hi = segments.size();
                 while (lo < hi) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = lo + (hi - lo) / 2;
                     if (segments.get(mid)[0] > key) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         hi = mid;
                     } else {
+                        // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         lo = mid + 1;
                     }
                 }

@@ -1,4 +1,7 @@
 # LeetCode 632 · 最小区间 / Smallest Range Covering Elements from K Lists · Hard
+# 配套笔记  ../LT_0632_堆与TopK_最小区间.md
+# 手算样例 1（参数列表 → 参考结果）  [[[4,10,15,24,26],[0,9,12,20],[5,18,22,30]]] → [20,24]
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #581
 # https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/
 # 排序 + 滑动窗口、堆
@@ -24,19 +27,22 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def smallestRange(self, nums: list[list[int]]) -> list[int]:
         t = [(x, i) for i, v in enumerate(nums) for x in v]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         t.sort()
         cnt = Counter()
         ans = [-inf, inf]
         j = 0
         for i, (b, v) in enumerate(t):
+            # 2. cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[v] += 1
             while len(cnt) == len(nums):
                 a = t[j][0]
                 x = b - a - (ans[1] - ans[0])
                 if x < 0 or (x == 0 and a < ans[0]):
+                    # 3. 样例 1 中的一步  a=0, b=5 → ans=[0,5]。
                     ans = [a, b]
                 w = t[j][1]
+                # 4. cnt 以 w 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[w] -= 1
                 if cnt[w] == 0:
                     cnt.pop(w)
@@ -44,7 +50,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(n^2log k), 其中 n = ／nums／，空间 O(k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/632.%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists
 class SolutionV2:
@@ -57,10 +62,10 @@ class SolutionV2:
     ans = [minRange, maxRange]
 
     while len(minHeap) == len(nums):
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       num, r, c = heapq.heappop(minHeap)
       if c + 1 < len(nums[r]):
         heapq.heappush(minHeap, (nums[r][c + 1], r, c + 1))
+        # maxRange 是滚动维护的历史最大值。新候选 nums[r][c + 1] 不能改进时保留原值。
         maxRange = max(maxRange, nums[r][c + 1])
         minRange = heapq.nsmallest(1, minHeap)[0][0]
         if maxRange - minRange < ans[1] - ans[0]:
@@ -86,7 +91,7 @@ class SolutionV3(object):
         for i in range(len(nums)):
             for num in nums[i]:
                 v.append((num, i))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 v 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         v.sort()
         l, r, n = 0, 0, len(v)
         d = collections.defaultdict(int)
@@ -96,12 +101,14 @@ class SolutionV3(object):
         diff = float('inf')
         while r < n:
             if d[v[r][1]] == 0:
+                # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             d[v[r][1]] += 1
             while l <= r and cnt == k:
                 if v[r][0] - v[l][0] < diff:
                     diff = v[r][0] - v[l][0]
                     res = [v[l][0], v[r][0]]
+                # 3. d 以 v[l][1] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 d[v[l][1]] -= 1
                 if d[v[l][1]] == 0:
                     del d[v[l][1]]

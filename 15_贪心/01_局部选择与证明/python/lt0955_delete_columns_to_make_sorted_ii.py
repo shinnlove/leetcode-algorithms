@@ -1,4 +1,7 @@
 # LeetCode 955 · 删列造序 II / Delete Columns to Make Sorted II · Medium
+# 配套笔记  ../LT_0955_贪心_删列造序_II.md
+# 手算样例 1（参数列表 → 参考结果）  [["ca","bb","ac"]] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1362
 # https://leetcode.cn/problems/delete-columns-to-make-sorted-ii/
 # 贪心
@@ -24,6 +27,7 @@ class SolutionV1:
     def minDeletionSize(self, strs: list[str]) -> int:
         n = len(strs)
         m = len(strs[0])
+        # 1. 样例 1 中的一步  n=3 → st=[False,False]。
         st = [False] * (n - 1)
         ans = 0
         for j in range(m):
@@ -33,6 +37,7 @@ class SolutionV1:
                     must_del = True
                     break
             if must_del:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             else:
                 for i in range(n - 1):
@@ -45,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * l)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-columns-to-make-sorted-ii.cpp
 # Time:  O(n * l)

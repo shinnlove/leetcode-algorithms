@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 954 · 二倍数对数组 / Array of Doubled Pairs · Medium
+ * 配套笔记  ../LT_0954_数组与哈希_二倍数对数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,3,6]] → false
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1783
  * https://leetcode.cn/problems/array-of-doubled-pairs/
  * 哈希表 + 排序
@@ -35,15 +38,17 @@ public class LT0954ArrayOfDoubledPairs {
             public boolean canReorderDoubled(int[] arr) {
                 Map<Integer, Integer> freq = new HashMap<>();
                 for (int v : arr) {
+                    // 1. 查 freq 时，键 v 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     freq.put(v, freq.getOrDefault(v, 0) + 1);
                 }
+                // 2. 查 freq 时，键 0 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 if ((freq.getOrDefault(0, 0) & 1) != 0) {
                     return false;
                 }
                 List<Integer> keys = new ArrayList<>(freq.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 keys.sort(Comparator.comparingInt(Math::abs));
                 for (int k : keys) {
+                    // 3. 查 freq 时，键 k << 1 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (freq.getOrDefault(k << 1, 0) < freq.get(k)) {
                         return false;
                     }
@@ -57,7 +62,6 @@ public class LT0954ArrayOfDoubledPairs {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0954_array_of_doubled_pairs/Solution.java
      */
@@ -70,8 +74,10 @@ public class LT0954ArrayOfDoubledPairs {
                 int[] negative = new int[-min + 1];
                 for (int a : arr) {
                     if (a < 0) {
+                        // 1. negative 以 -a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         negative[-a]++;
                     } else {
+                        // 2. positive 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         positive[a]++;
                     }
                 }

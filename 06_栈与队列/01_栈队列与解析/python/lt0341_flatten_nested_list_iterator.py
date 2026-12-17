@@ -1,4 +1,8 @@
 # LeetCode 341 · 扁平化嵌套列表迭代器 / Flatten Nested List Iterator · Medium
+# 配套笔记  ../LT_0341_栈与队列_扁平化嵌套列表迭代器.md
+# 惰性展开嵌套列表，hasNext 不得消费元素。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],2,[1,1]]] → [1,1,2,1,1]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #416
 # https://leetcode.cn/problems/flatten-nested-list-iterator/
 # 递归、栈
@@ -18,6 +22,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 递归
+# 以 dfs(ls) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 把嵌套整数摊平成迭代器。每次 `next` 再搜索下一叶子会把查找摊到调用上，且实现更绕。嵌套深度有限，可在构造时一次展开。 DFS 遇整数则写入数组，遇列表则递归。`next`/`hasNext` 只移动下标。空间换取每次调用 $O(1)$。 根据题意要求可以将 NestedInteger 数据结构视作一个 N 叉树，当元素为一个整数时，该节点是 N 叉树的叶子节点，当元素为一个整数数组时，该节点是 N 叉树的非叶子节点，数组中的每一个元素包含子树的所有节点。故直接递归遍历 N 叉树并记录所有的叶子节点即可。
 # 构造 O(N)，next/hasNext O(1)，缓存 O(M)，递归栈 O(D)；N 为含列表在内总元素数，M 为整数数，D 为嵌套深度。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0341.Flatten%20Nested%20List%20Iterator/README.md
@@ -40,6 +45,7 @@ class NestedIteratorV1:
         def dfs(ls):
             for x in ls:
                 if x.isInteger():
+                    # 样例 1 中的一步  x=2, self.nums=[1,1] → self.nums=[1,1,2]。
                     self.nums.append(x.getInteger())
                 else:
                     dfs(x.getList())

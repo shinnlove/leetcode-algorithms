@@ -1,4 +1,7 @@
 # LeetCode 1031 · 两个无重叠子数组的最大和 / Maximum Sum of Two Non-Overlapping Subarrays · Medium
+# 配套笔记  ../LT_1031_滑动窗口_两个无重叠子数组的最大和.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,6,5,2,2,5,1,9,4],1,2] → 20
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1349
 # https://leetcode.cn/problems/maximum-sum-of-two-non-overlapping-subarrays/
 # 前缀和 + 枚举、逐项迭代
@@ -28,19 +31,20 @@ class SolutionV1:
         ans = t = 0
         i = firstLen
         while i + secondLen - 1 < n:
+            # 1. t 是滚动维护的历史最大值。新候选 s[i] - s[i - firstLen] 不能改进时保留原值。
             t = max(t, s[i] - s[i - firstLen])
             ans = max(ans, t + s[i + secondLen] - s[i])
             i += 1
         t = 0
         i = secondLen
         while i + firstLen - 1 < n:
+            # 2. t 是滚动维护的历史最大值。新候选 s[i] - s[i - secondLen] 不能改进时保留原值。
             t = max(t, s[i] - s[i - secondLen])
             ans = max(ans, t + s[i + firstLen] - s[i])
             i += 1
         return ans
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return max(helper(firstLen, secondLen), helper(secondLen, firstLen))` 给出了这一版最终取值的位置。
 # 前缀或分组累计使每个元素只处理常数次。总时间 O(n)，数组型预处理 O(n) 空间，若滚动保存可更低。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1031.%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays
 class SolutionV2:
@@ -57,6 +61,7 @@ class SolutionV2:
 
       for i in range(n):
         summ += nums[i]
+        # 边界自测  令 i 恰好等于 l，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if i >= l:
           summ -= nums[i - l]
         if i >= l - 1:

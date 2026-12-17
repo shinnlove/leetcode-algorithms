@@ -1,4 +1,7 @@
 // LeetCode 871 · 最低加油次数 / Minimum Number of Refueling Stops · Hard
+// 配套笔记  ../LT_0871_堆与TopK_最低加油次数.md
+// 手算样例 1（参数列表 → 参考结果）  [1,1,[]] → 0
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1094
 // https://leetcode.cn/problems/minimum-number-of-refueling-stops/
 // 贪心 + 优先队列（大根堆）、堆
@@ -15,6 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int minRefuelStops(int target, int startFuel, vector<vector<int>>& stations) {
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> pq;
         stations.push_back({target, 0});
         int ans = 0, pre = 0;
@@ -23,7 +27,6 @@ public:
             int dist = pos - pre;
             startFuel -= dist;
             while (startFuel < 0 && !pq.empty()) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 startFuel += pq.top();
                 pq.pop();
                 ++ans;
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return -1` 给出了这一版最终取值的位置。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/871.%20Minimum%20Number%20of%20Refueling%20Stops
 namespace method2 {
@@ -49,12 +51,12 @@ class Solution {
   int minRefuelStops(int target, int startFuel, vector<vector<int>>& stations) {
     // dp[i] := the farthest position we can reach with i refuels
     vector<long> dp(stations.size() + 1);
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = startFuel;
 
     for (int i = 0; i < stations.size(); ++i)
       for (int j = i + 1; j > 0; --j)
         if (dp[j - 1] >= stations[i][0])
+          // 写入 dp[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
           dp[j] = max(dp[j], dp[j - 1] + stations[i][1]);
 
     for (int i = 0; i < dp.size(); ++i)

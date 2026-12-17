@@ -1,4 +1,8 @@
 # LeetCode 29 · 两数相除 / Divide Two Integers · Medium
+# 配套笔记  ../LT_0029_数学与数论_两数相除.md
+# 用倍增加速减法，唯一溢出组合需处理。
+# 手算样例 1（参数列表 → 参考结果）  [10,3] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #289
 # https://leetcode.cn/problems/divide-two-integers/
 # 模拟 + 快速幂
@@ -28,6 +32,7 @@ class SolutionV1:
             return 2**31 - 1
         sign = (a > 0 and b > 0) or (a < 0 and b < 0)
         a = -a if a > 0 else a
+        # 1. 样例 1 中的一步  b=3 → b=-3。
         b = -b if b > 0 else b
         ans = 0
         while a <= b:
@@ -37,6 +42,7 @@ class SolutionV1:
                 x <<= 1
                 cnt <<= 1
             a -= x
+            # 2. 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt
         return ans if sign else -ans
 
@@ -45,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return min(max(-2147483648, res), 2147483647)` 给出了这一版最终取值的位置。
 # 时间 O(logn) = O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-two-integers.cpp
 # Time:  O(logn) = O(1)
@@ -85,6 +90,7 @@ class SolutionV2(object):
             temp, i = divisor, 1
             while dividend >= temp:
                 dividend -= temp
+                # 本轮对 res 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += i
                 i <<= 1
                 temp <<= 1

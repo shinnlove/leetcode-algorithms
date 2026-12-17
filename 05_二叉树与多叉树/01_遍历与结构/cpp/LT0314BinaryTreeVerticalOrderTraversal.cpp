@@ -1,4 +1,8 @@
 // LeetCode 314 · 二叉树的垂直遍历 / Binary Tree Vertical Order Traversal · Medium
+// 配套笔记  ../LT_0314_二叉树与多叉树_二叉树的垂直遍历.md
+// 同列按层序访问顺序输出。
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[9],[3,15],[20],[7]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #493
 // https://leetcode.cn/problems/binary-tree-vertical-order-traversal/
 // DFS、BFS
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(root, 0, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 竖直遍历按列从左到右、列内从上到下输出。DFS 访问顺序并非层序，同一列可能先深后浅。 为此在递归中记录深度与横向偏移，按列分桶后再按深度排序。列键排序保证从左到右。 DFS 遍历二叉树，记录每个节点的值、深度，以及横向的偏移量。然后对所有节点按照横向偏移量从小到大排序，再按照深度从小到大排序，最后按照横向偏移量分组。
 // 时间复杂度 O(n log log n)，空间复杂度 O(n)。其中 n 为二叉树的节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0314.Binary%20Tree%20Vertical%20Order%20Traversal/README.md
@@ -32,7 +37,6 @@ public:
         dfs(root, 0, 0);
         vector<vector<int>> ans;
         for (auto& [_, v] : d) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(v.begin(), v.end(), [&](pii& a, pii& b) {
                 return a.first < b.first;
             });
@@ -48,6 +52,7 @@ public:
     void dfs(TreeNode* root, int depth, int offset) {
         if (!root) return;
         d[offset].push_back({depth, root->val});
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, depth + 1, offset - 1);
         dfs(root->right, depth + 1, offset + 1);
     }
@@ -78,8 +83,8 @@ public:
         map<int, vector<int>> d;
         queue<pair<TreeNode*, int>> q{{{root, 0}}};
         while (!q.empty()) {
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto p = q.front();
                 q.pop();
                 root = p.first;
@@ -98,6 +103,7 @@ public:
 }
 
 // 解法 3 · 深度优先搜索 + 排序
+// 以 dfs(root, 0, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // DFS can also solve this problem, but we need to track each node's row to maintain the correct vertical order within columns. Since DFS doesn't naturally visit nodes in level order, we store both the row and value for each node. After traversal, we sort each column by row index to ensure nodes appear in top-to-bottom order.
 // 时间: O(n log n) 空间: O(n log n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/binary-tree-vertical-order-traversal.md
@@ -119,6 +125,7 @@ class Solution {
     void dfs(TreeNode* node, int row, int col) {
         if (!node) return;
         cols[col].push_back({row, node->val});
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->left, row + 1, col - 1);
         dfs(node->right, row + 1, col + 1);
     }

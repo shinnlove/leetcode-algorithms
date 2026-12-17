@@ -1,4 +1,7 @@
 # LeetCode 2558 · 从数量最多的堆取走礼物 / Take Gifts From the Richest Pile · Easy
+# 配套笔记  ../LT_2558_堆与TopK_从数量最多的堆取走礼物.md
+# 手算样例 1（参数列表 → 参考结果）  [[25,64,9,4,100],4] → 29
+# 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 # 09_堆与TopK / 05_优先队列模拟 · 全局 #1012
 # https://leetcode.cn/problems/take-gifts-from-the-richest-pile/
 # 优先队列（大根堆）、模拟
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2558.Take%20Gifts%20From%20the%20Richest%20Pile/README.md
 class SolutionV1:
     def pickGifts(self, gifts: list[int], k: int) -> int:
+        # 样例 1 中的一步  gifts=[25,64,9,4,100] → h=[-25,-64,-9,-4,-100]。
         h = [-v for v in gifts]
         heapify(h)
         for _ in range(k):

@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1632 · 矩阵转换后的排名 / Rank Transform of a Matrix · Hard
+ * 配套笔记  ../LT_1632_图与网格搜索_矩阵转换后的排名.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [[1,2],[2,3]]
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1218
  * https://leetcode.cn/problems/rank-transform-of-a-matrix/
  * 排序 + 并查集
@@ -46,12 +49,14 @@ public class LT1632RankTransformOfAMatrix {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public void union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 0 → 1 → 1。
                 int pa = find(a), pb = find(b);
                 if (pa != pb) {
                     if (size[pa] > size[pb]) {
@@ -86,7 +91,6 @@ public class LT1632RankTransformOfAMatrix {
                 int[] rank = new int[m + n];
                 for (var ps : d.values()) {
                     for (var p : ps) {
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         uf.union(p[0], p[1] + m);
                     }
                     for (var p : ps) {
@@ -112,7 +116,6 @@ public class LT1632RankTransformOfAMatrix {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1632_rank_transform_of_a_matrix/Solution.java
      */
@@ -131,10 +134,11 @@ public class LT1632RankTransformOfAMatrix {
                         nums[numsIdx++] = ((long) matrix[r][c] << 32) | ((long) r << 16) | c;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int nIdx = 0;
                 while (nIdx < numsIdx) {
+                    // 2. 样例 1 中，观察本行执行后 num 的变化（节选）  4294967296 → 8589934592 → 12884901888 → 17179869184。
                     long num = nums[nIdx] & 0xFFFFFFFF00000000L;
                     int endIdx = nIdx + 1;
                     while (endIdx < numsIdx && ((nums[endIdx] & 0xFFFFFFFF00000000L) == num)) {
@@ -191,7 +195,6 @@ public class LT1632RankTransformOfAMatrix {
 
     /**
      * 解法 3 · 并查集、排序、哈希计数
-     * 代码使用散列表。 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1632.%20Rank%20Transform%20of%20a%20Matrix
      */
@@ -249,13 +252,13 @@ public class LT1632RankTransformOfAMatrix {
                 final int i = grid.getKey();
                 final int j = grid.getValue();
                 // Union i-th row with j-th col.
-                // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 uf.union(i, j + m);
               }
               for (List<Integer> values : uf.getGroupIdToValues().values()) {
                 // Get the maximum rank of all the included rows and columns.
                 int maxRank = 0;
                 for (final int i : values)
+                  // maxRank 是滚动维护的历史最大值。新候选 maxRankSoFar[i] 不能改进时保留原值。
                   maxRank = Math.max(maxRank, maxRankSoFar[i]);
                 // Update all the rows and columns to maxRank + 1.
                 for (final int i : values)

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 973 · 最接近原点的 K 个点 / K Closest Points to Origin · Medium
+ * 配套笔记  ../LT_0973_堆与TopK_最接近原点的_K_个点.md
+ * 按平方距离选 K 个点，不必开根号。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[-2,2]],1] → [[-2,2]]
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #363
  * https://leetcode.cn/problems/k-closest-points-to-origin/
  * 自定义排序、优先队列（大根堆）、二分查找
@@ -41,7 +45,6 @@ public class LT0973KClosestPointsToOrigin {
         public static class Solution {
             public int[][] kClosest(int[][] points, int k) {
                 // 求距原点最近的 k 个点。按欧氏距离排序后取前 k 个即可， n\le 10^4 时 O(n \log n) 可接受。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(
                     points, (p1, p2) -> Double.compare(Math.hypot(p1[0], p1[1]), Math.hypot(p2[0], p2[1])));
                 return Arrays.copyOfRange(points, 0, k);
@@ -63,14 +66,13 @@ public class LT0973KClosestPointsToOrigin {
                 for (int i = 0; i < points.length; ++i) {
                     int x = points[i][0], y = points[i][1];
                     maxQ.offer(new int[] {x * x + y * y, i});
+                    // 边界自测  令 maxQ.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (maxQ.size() > k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         maxQ.poll();
                     }
                 }
                 int[][] ans = new int[k][2];
                 for (int i = 0; i < k; ++i) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     ans[i] = points[maxQ.poll()[1]];
                 }
                 return ans;
@@ -94,10 +96,12 @@ public class LT0973KClosestPointsToOrigin {
                 for (int i = 0; i < n; ++i) {
                     int x = points[i][0], y = points[i][1];
                     dist[i] = x * x + y * y;
+                    // 1. r 是滚动维护的历史最大值。新候选 dist[i] 不能改进时保留原值。
                     r = Math.max(r, dist[i]);
                 }
                 int l = 0;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  5 → 8 → 7。
                     int mid = (l + r) >> 1;
                     int cnt = 0;
                     for (int d : dist) {

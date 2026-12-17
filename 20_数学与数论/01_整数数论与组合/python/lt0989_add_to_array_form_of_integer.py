@@ -1,4 +1,7 @@
 # LeetCode 989 · 数组形式的整数加法 / Add to Array-Form of Integer · Easy
+# 配套笔记  ../LT_0989_数学与数论_数组形式的整数加法.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,0,0],34] → [1,2,3,4]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #829
 # https://leetcode.cn/problems/add-to-array-form-of-integer/
 # 模拟、Without Reverse()
@@ -26,6 +29,7 @@ class SolutionV1:
         ans = []
         i = len(num) - 1
         while i >= 0 or k:
+            # 样例 1 中的一步  k=34, i=3, num[3]=0 → k=34。
             k += 0 if i < 0 else num[i]
             k, x = divmod(k, 10)
             ans.append(x)

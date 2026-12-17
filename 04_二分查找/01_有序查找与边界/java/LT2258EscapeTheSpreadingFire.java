@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2258 · 逃离火灾 / Escape the Spreading Fire · Hard
+ * 配套笔记  ../LT_2258_二分查找_逃离火灾.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,2,0,0,0,0,0],[0,0,0,2,2,1,0],[0,2,0,0,1,2,0],[0,0,2,2,2,0,2],[0,0,0,0,0,0,0]]] → 3
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1457
  * https://leetcode.cn/problems/escape-the-spreading-fire/
  * 二分查找 + BFS、BFS、二分查找、二分答案
@@ -56,10 +59,12 @@ public class LT2258EscapeTheSpreadingFire {
                 vis = new boolean[m][n];
                 int l = -1, r = m * n;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r + 1) >> 1;
                     if (check(mid)) {
                         l = mid;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  16 → 7 → 4 → 3。
                         r = mid - 1;
                     }
                 }
@@ -91,7 +96,6 @@ public class LT2258EscapeTheSpreadingFire {
                 vis[0][0] = true;
                 for (; !q2.isEmpty(); q1 = spread(q1)) {
                     for (int d = q2.size(); d > 0; --d) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] p = q2.poll();
                         if (fire[p[0]][p[1]]) {
                             continue;
@@ -131,7 +135,6 @@ public class LT2258EscapeTheSpreadingFire {
 
     /**
      * 解法 2 · BFS、二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2258.%20Escape%20the%20Spreading%20Fire
      */
@@ -151,8 +154,10 @@ public class LT2258EscapeTheSpreadingFire {
               final int m = (l + r) / 2;
               if (canStayFor(grid, fireMinute, m)) {
                 ans = m;
+                // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
               } else {
+                // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  16 → 7 → 4 → 3。
                 r = m - 1;
               }
             }
@@ -175,7 +180,6 @@ public class LT2258EscapeTheSpreadingFire {
             for (int minuteFromFire = 1; !q.isEmpty(); ++minuteFromFire)
               for (int sz = q.size(); sz > 0; --sz) {
                 final int i = q.peek().getKey();
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int j = q.poll().getValue();
                 for (int[] dir : DIRS) {
                   final int x = i + dir[0];
@@ -245,10 +249,12 @@ public class LT2258EscapeTheSpreadingFire {
                 // 这里我用开区间二分（其它写法也可以）
                 int left = -1, right = m * n + 1;
                 while (left + 1 < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (check(grid, mid)) {
                         left = mid;
                     } else {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     }
                 }

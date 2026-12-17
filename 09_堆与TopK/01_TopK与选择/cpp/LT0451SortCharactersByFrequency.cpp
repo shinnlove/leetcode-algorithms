@@ -1,4 +1,8 @@
 // LeetCode 451 · 根据字符出现频率排序 / Sort Characters By Frequency · Medium
+// 配套笔记  ../LT_0451_堆与TopK_根据字符出现频率排序.md
+// 输出对象改为完整频率排序字符串。
+// 手算样例 1（参数列表 → 参考结果）  ["tree"] → "eert"
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #315
 // https://leetcode.cn/problems/sort-characters-by-frequency/
 // 哈希表 + 排序、Bucket Sort
@@ -17,13 +21,13 @@ public:
     string frequencySort(string s) {
         unordered_map<char, int> cnt;
         for (char& c : s) {
+            // cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c];
         }
         vector<char> cs;
         for (auto& [c, _] : cnt) {
             cs.push_back(c);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(cs.begin(), cs.end(), [&](char& a, char& b) {
             return cnt[a] > cnt[b];
         });
@@ -46,6 +50,7 @@ public:
     string frequencySort(string s) {
         unordered_map<char, int> count;
         for (char c : s) {
+            // count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[c]++;
         }
 
@@ -80,7 +85,6 @@ public:
         priority_queue<pair<int, char>> q;
         for (auto a : count) q.push({a.second, a.first});
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto t = q.top(); q.pop();
             res.append(t.first, t.second);
         }

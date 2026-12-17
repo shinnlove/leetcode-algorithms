@@ -1,4 +1,7 @@
 # LeetCode 801 · 使序列递增的最小交换次数 / Minimum Swaps To Make Sequences Increasing · Hard
+# 配套笔记  ../LT_0801_动态规划_使序列递增的最小交换次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4],[1,2,3,7]] → 1
+# 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 # 11_动态规划 / 06_多维状态与计数 · 全局 #770
 # https://leetcode.cn/problems/minimum-swaps-to-make-sequences-increasing/
 # 动态规划
@@ -28,6 +31,7 @@ class SolutionV1:
             if nums1[i - 1] >= nums1[i] or nums2[i - 1] >= nums2[i]:
                 a, b = y, x + 1
             else:
+                # 样例 1 中的一步  y=1 → b=2。
                 b = y + 1
                 if nums1[i - 1] < nums2[i] and nums2[i - 1] < nums1[i]:
                     a, b = min(a, y), min(b, x + 1)

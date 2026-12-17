@@ -1,4 +1,7 @@
 # LeetCode 3669 · K 因数分解 / Balanced K-Factor Decomposition · Medium
+# 配套笔记  ../LT_3669_回溯_K_因数分解.md
+# 手算样例 1（参数列表 → 参考结果）  [100,2] → [10,10]
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1937
 # https://leetcode.cn/problems/balanced-k-factor-decomposition/
 # 题解实现
@@ -36,6 +39,7 @@ class SolutionV1:
                 if d < cur:
                     cur = d
                     path[i] = x
+                    # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans = path[:]
                 return
             for y in gV1[x]:
@@ -43,6 +47,7 @@ class SolutionV1:
                 dfs(i - 1, x // y, min(mi, y), max(mxV1, y))
 
         ans = None
+        # 2. 样例 1 中的一步  k=2 → path=[0,0]。
         path = [0] * k
         cur = inf
         dfs(k - 1, n, inf, 0)
@@ -53,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找、回溯
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/balanced-k-factor-decomposition.cpp
 # Time:  precompute: O(rlogr)
@@ -87,6 +91,7 @@ class SolutionV2(object):
                 curr.append(remain)
                 if not result or result[-1]-result[0] > curr[-1]-curr[0]:
                     result[:] = curr
+                # 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 curr.pop()
                 return
             factorsV2 = FACTORSV2[remain]
@@ -103,7 +108,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 回溯, 数论
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(k * (n^(1/2) * n^(1/4) * n^(1/8) * n^(1/6) + n^(1/2) * n^(1/4) * n^(1/8) + n^(1/2) * n^(1/4) + n^(1/2))) <= O(k^2 * n)，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/balanced-k-factor-decomposition.cpp
 import bisect
@@ -130,6 +134,7 @@ class SolutionV3(object):
                 curr.append(remain)
                 if not result or result[-1]-result[0] > curr[-1]-curr[0]:
                     result[:] = curr
+                # 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 curr.pop()
                 return
             for i in factors(remain):

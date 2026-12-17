@@ -1,4 +1,7 @@
 # LeetCode 3488 · 距离最小相等元素查询 / Closest Equal Element Queries · Medium
+# 配套笔记  ../LT_3488_二分查找_距离最小相等元素查询.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,1,4,1,3,2],[0,3,5]] → [2,-1,3]
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1381
 # https://leetcode.cn/problems/closest-equal-element-queries/
 # 环形数组 + 哈希表、逐项迭代、二分查找
@@ -32,6 +35,7 @@ class SolutionV1:
             x = nums[i % n]
             if x in left:
                 d[i] = min(d[i], i - left[x])
+            # 样例 1 中的一步  x=2, i=6 → left[2]=6。
             left[x] = i
         right = {}
         for i in range(m - 1, -1, -1):
@@ -44,7 +48,6 @@ class SolutionV1:
         return [-1 if d[i] >= n else d[i] for i in queries]
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return [-1 if minDist[query] == n` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3488.%20Closest%20Equal%20Element%20Queries
 class SolutionV2:

@@ -1,4 +1,7 @@
 // LeetCode 1072 · 按列翻转得到最大值等行数 / Flip Columns For Maximum Number of Equal Rows · Medium
+// 配套笔记  ../LT_1072_数组与哈希_按列翻转得到最大值等行数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,1]]] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1655
 // https://leetcode.cn/problems/flip-columns-for-maximum-number-of-equal-rows/
 // 哈希表
@@ -21,6 +24,7 @@ public:
             for (int x : row) {
                 s.push_back('0' + (row[0] == 0 ? x : x ^ 1));
             }
+            // ans 是滚动维护的历史最大值。新候选 ++cnt[s] 不能改进时保留原值。
             ans = max(ans, ++cnt[s]);
         }
         return ans;
@@ -29,7 +33,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1072.%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows
 namespace method2 {
@@ -53,6 +56,7 @@ class Solution {
           seen.insert(k);
           ++count;
         }
+      // ans 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
       ans = max(ans, count);
     }
 
@@ -62,7 +66,6 @@ class Solution {
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/flip-columns-for-maximum-number-of-equal-rows.cpp
 namespace method3 {
@@ -74,6 +77,7 @@ public:
     int maxEqualRowsAfterFlips(vector<vector<int>>& matrix) {
         unordered_map<string,int> count;
         for (const auto& row : matrix){
+            // count 以 encode(row) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++count[encode(row)]; 
         }
         

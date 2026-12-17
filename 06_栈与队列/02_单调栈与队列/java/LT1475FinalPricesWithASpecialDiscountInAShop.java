@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1475 · 商品折扣后的最终价格 / Final Prices With a Special Discount in a Shop · Easy
+ * 配套笔记  ../LT_1475_栈与队列_商品折扣后的最终价格.md
+ * 手算样例 1（参数列表 → 参考结果）  [[8,4,6,2,3]] → [4,2,4,2,3]
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #587
  * https://leetcode.cn/problems/final-prices-with-a-special-discount-in-a-shop/
  * 单调栈、状态遍历
@@ -41,12 +44,14 @@ public class LT1475FinalPricesWithASpecialDiscountInAShop {
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = n - 1; i >= 0; --i) {
                     int x = prices[i];
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && stk.peek() > x) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         prices[i] -= stk.peek();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [3] → [2] → [6,2] → [4,2]。
                     stk.push(x);
                 }
                 return prices;
@@ -68,6 +73,7 @@ public class LT1475FinalPricesWithASpecialDiscountInAShop {
                 Deque<Integer> st = new ArrayDeque<>();
                 st.push(0); // 哨兵，作为没有折扣时的栈顶值
                 for (int i = n - 1; i >= 0; i--) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  3 → 2 → 6 → 4。
                     int p = prices[i];
                     while (st.peek() > p) {
                         st.pop(); // p 比栈顶小，比栈顶更能成为左侧元素的折扣值

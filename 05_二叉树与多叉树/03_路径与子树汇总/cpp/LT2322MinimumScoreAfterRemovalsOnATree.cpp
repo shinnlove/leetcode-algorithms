@@ -1,4 +1,7 @@
 // LeetCode 2322 · 从树中删除边的最小分数 / Minimum Score After Removals on a Tree · Hard
+// 配套笔记  ../LT_2322_二叉树与多叉树_从树中删除边的最小分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,5,5,4,11],[[0,1],[1,2],[1,3],[3,4]]] → 9
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1266
 // https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/
 // DFS + 子树异或和、显式栈 + 子树异或和
@@ -22,6 +25,7 @@ public:
             g[b].push_back(a);
         }
         int s = 0, s1 = 0;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int x : nums) {
             s ^= x;
@@ -43,6 +47,7 @@ public:
                     res ^= s2;
                     int mx = max({s ^ s1, s2, s1 ^ s2});
                     int mn = min({s ^ s1, s2, s1 ^ s2});
+                    // 2. ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                     ans = min(ans, mx - mn);
                 }
             }
@@ -78,10 +83,12 @@ public:
         for (int x : nums) {
             s ^= x;
         }
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 0; i < n; ++i) {
             for (int j : g[i]) {
                 int s1 = componentXor(nums, g, i, j);
+                // 2. ans 是滚动维护的历史最小值。新候选 collect(nums, g, i, j, s, s1) 不能改进时保留原值。
                 ans = min(ans, collect(nums, g, i, j, s, s1));
             }
         }
@@ -139,6 +146,7 @@ private:
                         res ^= s2;
                         int mx = max({s ^ s1, s2, s1 ^ s2});
                         int mn = min({s ^ s1, s2, s1 ^ s2});
+                        // 3. ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                         ans = min(ans, mx - mn);
                     }
                 }
@@ -151,7 +159,7 @@ private:
 }
 
 // 解法 3 · 深度优先搜索 with 递归
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(v, u, result) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-score-after-removals-on-a-tree.cpp
 namespace method3 {
@@ -188,6 +196,7 @@ public:
                 const int total2 = candidates.back(); candidates.pop_back();
                 for (const auto& x : candidates) {
                     const auto& [a, b, c] = tuple(total ^ total2, x, total2 ^ x);
+                    // result 是滚动维护的历史最小值。新候选 max({a, b, c}) - min({a, b, c}) 不能改进时保留原值。
                     result = min(result, max({a, b, c}) - min({a, b, c}));
                 }
             }

@@ -1,4 +1,7 @@
 # LeetCode 482 · 密钥格式化 / License Key Formatting · Easy
+# 配套笔记  ../LT_0482_字符串专项_密钥格式化.md
+# 手算样例 1（参数列表 → 参考结果）  ["5F3Z-2e-9-w",4] → "5F3Z-2E9W"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1883
 # https://leetcode.cn/problems/license-key-formatting/
 # 模拟
@@ -28,6 +31,7 @@ class SolutionV1:
         for i, c in enumerate(s):
             if c == "-":
                 continue
+            # 样例 1 中的一步  c="5", ans=[] → ans=["5"]。
             ans.append(c.upper())
             cnt -= 1
             if cnt == 0:

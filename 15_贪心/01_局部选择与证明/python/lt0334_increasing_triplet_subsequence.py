@@ -1,4 +1,8 @@
 # LeetCode 334 · 递增的三元子序列 / Increasing Triplet Subsequence · Medium
+# 配套笔记  ../LT_0334_贪心_递增的三元子序列.md
+# 维护长度一和长度二的最小末尾，是 LIS 的特例。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #187
 # https://leetcode.cn/problems/increasing-triplet-subsequence/
 # 题解实现
@@ -24,9 +28,11 @@ class SolutionV1:
     def increasingTriplet(self, nums: list[int]) -> bool:
         mi, mid = inf, inf
         for num in nums:
+            # 1. 边界自测  令 num 恰好等于 mid，不会进入这一分支。若改变比较符号，最小反例是什么？
             if num > mid:
                 return True
             if num <= mi:
+                # 2. 样例 1 中的一步  num=1 → mi=1。
                 mi = num
             else:
                 mid = num
@@ -37,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/increasing-triplet-subsequence.cpp
 # Time:  O(n)
@@ -54,6 +59,7 @@ class SolutionV2(object):
         """
         min_num, a, b = float("inf"), float("inf"), float("inf")
         for c in nums:
+            # 边界自测  令 min_num 恰好等于 c，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if min_num >= c:
                 min_num = c
             elif b >= c:

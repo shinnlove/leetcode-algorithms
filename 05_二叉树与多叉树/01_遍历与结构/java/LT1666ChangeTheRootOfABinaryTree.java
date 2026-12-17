@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1666 · 改变二叉树的根节点 / Change the Root of a Binary Tree · Medium
+ * 配套笔记  ../LT_1666_二叉树与多叉树_改变二叉树的根节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],7] → [7,2,null,5,4,3,6,null,null,null,1,null,null,0,8]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1796
  * https://leetcode.cn/problems/change-the-root-of-a-binary-tree/
  * 自底向上模拟
@@ -64,7 +67,6 @@ public class LT1666ChangeTheRootOfABinaryTree {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1666.java
      */
@@ -77,12 +79,14 @@ public class LT1666ChangeTheRootOfABinaryTree {
         }
 
         private boolean postorderDfs(Node curr, Node leaf) {
+            // 1. 处理 curr 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (curr == null) {
                 return false;
             }
             if (curr == leaf) {
                 return true;
             }
+            // 2. 样例 1 中，观察本行执行后 foundInLeft 的变化（节选）  false → false → true → false。
             boolean foundInLeft = postorderDfs(curr.left, leaf);
             boolean foundInRight = postorderDfs(curr.right, leaf);
             if (foundInLeft || foundInRight) {

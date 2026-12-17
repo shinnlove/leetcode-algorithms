@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 249 · 移位字符串分组 / Group Shifted Strings · Medium
+ * 配套笔记  ../LT_0249_数组与哈希_移位字符串分组.md
+ * 哈希表：同一移位组的字符串，相邻字母差值序列相同。把每个串平移到以 a 开头，即可作为分组键。   哈希表按该规范串归类，最后输出各组。
+ * 手算样例 2（参数列表 → 参考结果）  [["a"]] → [["a"]]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #739
  * https://leetcode.cn/problems/group-shifted-strings/
  * 哈希表
@@ -36,6 +40,7 @@ public class LT0249GroupShiftedStrings {
                 Map<String, List<String>> g = new HashMap<>();
                 for (String s : strings) {
                     char[] t = s.toCharArray();
+                    // 样例 1 中，观察本行执行后 diff 的变化（节选）  0 → 1 → 0 → 23。
                     int diff = t[0] - 'a';
                     for (int i = 0; i < t.length; ++i) {
                         t[i] = (char) (t[i] - diff);
@@ -76,6 +81,7 @@ public class LT0249GroupShiftedStrings {
                 // Create a hash_value (hashKey) for each string and append the string
                 // to the list of hash values i.e. mapHashToList["cd"] = ["acf", "gil", "xzc"]
                 for (String str : strings ) {
+                    // 样例 1 中，观察本行执行后 hashKey 的变化（节选）  "bb" → "bb" → "ccb" → "bb"。
                     String hashKey = getHash(str);
                     if (mapHashToList.get(hashKey) == null) {
                         mapHashToList.put(hashKey, new ArrayList<>());

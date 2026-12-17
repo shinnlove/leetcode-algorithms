@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3567 · 子矩阵的最小绝对差 / Minimum Absolute Difference in Sliding Submatrix · Medium
+ * 配套笔记  ../LT_3567_矩阵与模拟_子矩阵的最小绝对差.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,8],[3,-2]],2] → [[2]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1817
  * https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/
  * 枚举
@@ -39,16 +42,18 @@ public class LT3567MinimumAbsoluteDifferenceInSlidingSubmatrix {
                         List<Integer> nums = new ArrayList<>();
                         for (int x = i; x < i + k; x++) {
                             for (int y = j; y < j + k; y++) {
+                                // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,8] → [1,8,3] → [1,8,3,-2]。
                                 nums.add(grid[x][y]);
                             }
                         }
-                        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                         Collections.sort(nums);
+                        // 2. 给 d 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                         int d = Integer.MAX_VALUE;
                         for (int t = 1; t < nums.size(); t++) {
                             int a = nums.get(t - 1);
                             int b = nums.get(t);
                             if (a != b) {
+                                // 3. d 是滚动维护的历史最小值。新候选 Math.abs(a - b) 不能改进时保留原值。
                                 d = Math.min(d, Math.abs(a - b));
                             }
                         }

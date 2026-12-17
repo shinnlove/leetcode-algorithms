@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2184 · 建造坚实的砖墙的方法数 / Number of Ways to Build Sturdy Brick Wall · Medium
+ * 配套笔记  ../LT_2184_动态规划_建造坚实的砖墙的方法数.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,3,[1,2]] → 2
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1924
  * https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/
  * DFS + 动态规划、动态规划、位运算
@@ -53,6 +56,7 @@ public class LT2184NumberOfWaysToBuildSturdyBrickWall {
                     if (check(res.get(i), res.get(i))) {
                         g[i].add(i);
                     }
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (check(res.get(i), res.get(j))) {
                             g[i].add(j);
@@ -62,7 +66,6 @@ public class LT2184NumberOfWaysToBuildSturdyBrickWall {
                 }
                 int[][] dp = new int[height][n];
                 for (int j = 0; j < n; ++j) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[0][j] = 1;
                 }
                 for (int i = 1; i < height; ++i) {
@@ -101,6 +104,7 @@ public class LT2184NumberOfWaysToBuildSturdyBrickWall {
                     return;
                 }
                 if (v == width) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [[1,1,1]] → [[1,1,1],[1,2]] → [[1,1,1],[1,2],[2,1]]。
                     res.add(new ArrayList<>(t));
                     return;
                 }
@@ -115,7 +119,6 @@ public class LT2184NumberOfWaysToBuildSturdyBrickWall {
 
     /**
      * 解法 2 · 动态规划、位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) (Arrays.stream(dp).sum() % MOD)` 给出了这一版最终取值的位置。
      * 时间 O(n · height), 其中 n = ／rows／，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2184.%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall
      */

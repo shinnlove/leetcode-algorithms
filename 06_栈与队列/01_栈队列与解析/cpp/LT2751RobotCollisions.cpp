@@ -1,4 +1,7 @@
 // LeetCode 2751 · 机器人碰撞 / Robot Collisions · Hard
+// 配套笔记  ../LT_2751_栈与队列_机器人碰撞.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[2,17,9,15,10],"RRRRR"] → [2,17,9,15,10]
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1480
 // https://leetcode.cn/problems/robot-collisions/
 // 栈模拟
@@ -18,7 +21,6 @@ public:
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int a, int b) {
             return positions[a] < positions[b];
         });
@@ -51,6 +53,7 @@ public:
 
         vector<int> ans;
         for (int h : healths) {
+            // 边界自测  令 h 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (h > 0) {
                 ans.push_back(h);
             }

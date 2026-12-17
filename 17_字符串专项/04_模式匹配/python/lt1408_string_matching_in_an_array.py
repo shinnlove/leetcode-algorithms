@@ -1,4 +1,7 @@
 # LeetCode 1408 · 数组中的字符串匹配 / String Matching in an Array · Easy
+# 配套笔记  ../LT_1408_字符串专项_数组中的字符串匹配.md
+# 手算样例 1（参数列表 → 参考结果）  [["mass","as","hero","superhero"]] → ["as","hero"]
+# 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 # 17_字符串专项 / 04_模式匹配 · 全局 #827
 # https://leetcode.cn/problems/string-matching-in-an-array/
 # 暴力枚举、排序、Knuth-Morris-Pratt (KMP) Algorithm
@@ -26,6 +29,7 @@ class SolutionV1:
         ans = []
         for i, s in enumerate(words):
             if any(i != j and s in t for j, t in enumerate(words)):
+                # 样例 1 中的一步  s="as", ans=[] → ans=["as"]。
                 ans.append(s)
         return ans
 
@@ -36,10 +40,10 @@ class SolutionV1:
 class SolutionV2:
     def stringMatching(self, words: List[str]) -> List[str]:
         res = []
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words.sort(key=len)
 
         for i in range(len(words)):
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(words)):
                 if words[i] in words[j]:
                     res.append(words[i])
@@ -85,10 +89,10 @@ class SolutionV3:
             return -1
 
         res = []
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words.sort(key=len)
 
         for i in range(len(words)):
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(words)):
                 if kmp(words[j], words[i]) != -1:
                     res.append(words[i])

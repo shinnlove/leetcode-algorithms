@@ -1,4 +1,7 @@
 // LeetCode 3691 · 最大子数组总值 II / Maximum Total Subarray Value II · Hard
+// 配套笔记  ../LT_3691_堆与TopK_最大子数组总值_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2],2] → 4
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1745
 // https://leetcode.cn/problems/maximum-total-subarray-value-ii/
 // ST 表 + 优先队列
@@ -71,12 +74,12 @@ public:
 
         long long ans = 0;
         for (int i = 0; i < k; i++) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto curr = pq.top();
             pq.pop();
             long long val = get<0>(curr);
             int l = get<1>(curr);
             int r = get<2>(curr);
+            // 本轮对 ans 的贡献是 val。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += val;
             if (r > l) {
                 long long nextVal = st.queryMax(l, r - 1) - st.queryMin(l, r - 1);
@@ -89,7 +92,6 @@ public:
 }
 
 // 解法 2 · 堆, 排序, 双指针
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O((n + k) * logn)，空间 O(n + k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-total-subarray-value-ii.cpp
 namespace method2 {
@@ -115,7 +117,6 @@ public:
     long long maxTotalValue(vector<int>& nums, int k) {
         vector<int> idxs(size(nums));
         iota(begin(idxs), end(idxs), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(idxs), end(idxs), [&](const auto& a, const auto& b) {
             return nums[a] != nums[b] ? nums[a] < nums[b] : a < b;
         });
@@ -128,11 +129,11 @@ public:
         unordered_map<tuple<int, int>, tuple<int, int>, TupleHash> lookup;
         lookup[{0, size(idxs) - 1}] = {0, size(idxs) - 1};
         using P = pair<int, pair<int, int>>;
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<P> max_heap;
         max_heap.push({nums[idxs[size(idxs) - 1]] - nums[idxs[0]], {0, size(idxs) - 1}});
         int64_t result = 0;
         while (k) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [v, l_r] = max_heap.top();  max_heap.pop();
             const auto& [l, r] = l_r;
             const auto& [i, j] = lookup[{l, r}];
@@ -179,7 +180,6 @@ public:
         priority_queue<P> max_heap(cbegin(arr), cend(arr));
         int64_t result = 0;
         for (int _ = 0; _ < k; ++_) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [v, i_j] = max_heap.top(); max_heap.pop();
             const auto& [i, j] = i_j;
             result += v;

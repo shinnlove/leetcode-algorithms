@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 711 · 不同岛屿的数量 II / Number of Distinct Islands II · Hard
+ * 配套笔记  ../LT_0711_图与网格搜索_不同岛屿的数量_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,0,0,0],[1,0,0,0,0],[0,0,0,0,1],[0,0,0,1,1]]] → 1
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1358
  * https://leetcode.cn/problems/number-of-distinct-islands-ii/
  * 题解实现
@@ -70,7 +73,6 @@ public class LT0711NumberOfDistinctIslandsIi {
                     shapes[7].add(new int[] {-j, -i});
                 }
                 for (List<int[]> e : shapes) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     e.sort((a, b) -> {
                         int i1 = a[0];
                         int j1 = a[1];
@@ -112,8 +114,10 @@ public class LT0711NumberOfDistinctIslandsIi {
             }
 
             private void dfs(int i, int j, List<Integer> shape) {
+                // 1. 样例 1 中，观察本行执行后 shape 的变化（节选）  [0] → [0,1] → [0,1,5] → [14]。
                 shape.add(i * n + j);
                 grid[i][j] = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; ++k) {
                     int x = i + dirs[k];

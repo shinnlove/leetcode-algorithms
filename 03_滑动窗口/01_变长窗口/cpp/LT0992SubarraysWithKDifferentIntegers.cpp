@@ -1,4 +1,8 @@
 // LeetCode 992 · K 个不同整数的子数组 / Subarrays with K Different Integers · Hard
+// 配套笔记  ../LT_0992_滑动窗口_K_个不同整数的子数组.md
+// 恰好 K 种元素转为 atMost(K)-atMost(K-1)。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,3],2] → 7
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #391
 // https://leetcode.cn/problems/subarrays-with-k-different-integers/
 // 双指针、滑动窗口、滑动窗口 (单次扫描) - I
@@ -19,6 +23,7 @@ public:
         vector<int> right = f(nums, k - 1);
         int ans = 0;
         for (int i = 0; i < nums.size(); ++i) {
+            // 本轮对 ans 的贡献是 right[i] - left[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += right[i] - left[i];
         }
         return ans;
@@ -63,11 +68,13 @@ private:
         int res = 0, l = 0;
 
         for (int r = 0; r < nums.size(); r++) {
+            // 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[nums[r]]++;
             if (count[nums[r]] == 1) {
                 k--;
             }
 
+            // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (k < 0) {
                 count[nums[l]]--;
                 if (count[nums[l]] == 0) {
@@ -76,6 +83,7 @@ private:
                 l++;
             }
 
+            // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             res += (r - l + 1);
         }
 
@@ -96,8 +104,10 @@ public:
         int res = 0, l_far = 0, l_near = 0;
 
         for (int r = 0; r < nums.size(); r++) {
+            // 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[nums[r]]++;
 
+            // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (count.size() > k) {
                 count[nums[l_near]]--;
                 if (count[nums[l_near]] == 0) {
@@ -108,6 +118,7 @@ public:
             }
 
             while (count[nums[l_near]] > 1) {
+                // 3. count 以 nums[l_near] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[nums[l_near]]--;
                 l_near++;
             }

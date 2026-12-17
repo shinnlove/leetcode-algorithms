@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3761 · 镜像对之间最小绝对距离 / Minimum Absolute Distance Between Mirror Pairs · Medium
+ * 配套笔记  ../LT_3761_数组与哈希_镜像对之间最小绝对距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[12,21,45,33,54]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #974
  * https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/
  * 哈希表
@@ -38,8 +41,10 @@ public class LT3761MinimumAbsoluteDistanceBetweenMirrorPairs {
                 int ans = n + 1;
                 for (int i = 0; i < n; ++i) {
                     if (pos.containsKey(nums[i])) {
+                        // 1. ans 是滚动维护的历史最小值。新候选 i - pos.get(nums[i]) 不能改进时保留原值。
                         ans = Math.min(ans, i - pos.get(nums[i]));
                     }
+                    // 2. 样例 1 中，观察本行执行后 pos 的变化（节选）  {21:0} → {12:1,21:0} → {12:1,21:0,54:2} → {33:3,12:1,21:0,54:2}。
                     pos.put(reverse(nums[i]), i);
                 }
                 return ans > n ? -1 : ans;
@@ -73,12 +78,14 @@ public class LT3761MinimumAbsoluteDistanceBetweenMirrorPairs {
                     int x = nums[j];
                     Integer i = lastIndex.get(x);
                     if (i != null) {
+                        // 1. ans 是滚动维护的历史最小值。新候选 j - i 不能改进时保留原值。
                         ans = Math.min(ans, j - i);
                     }
 
                     // 计算 reverse(x)，不用字符串
                     int rev = 0;
                     for (; x > 0; x /= 10) {
+                        // 2. 样例 1 中，观察本行执行后 rev 的变化（节选）  2 → 21 → 1 → 12。
                         rev = rev * 10 + x % 10;
                     }
                     lastIndex.put(rev, j);

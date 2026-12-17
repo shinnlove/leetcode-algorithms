@@ -1,4 +1,7 @@
 # LeetCode 3721 · 最长平衡子数组 II / Longest Balanced Subarray II · Hard
+# 配套笔记  ../LT_3721_高级查询数据结构_最长平衡子数组_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,4,3]] → 4
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1315
 # https://leetcode.cn/problems/longest-balanced-subarray-ii/
 # 线段树 + 前缀和 + 哈希表
@@ -90,8 +93,10 @@ class SolutionV1:
                 now -= det
             last[x] = i
             modify(1, i, n, det)
+            # 1. 样例 1 中的一步  now=0, det=-1 → now=-1。
             now += det
             pos = query(1, now)
+            # 2. ans 是滚动维护的历史最大值。新候选 i - pos 不能改进时保留原值。
             ans = max(ans, i - pos)
 
         return ans
@@ -101,7 +106,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 线段树, 二分查找, 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-subarray-ii.cpp
 # Time:  O(nlogn)
@@ -137,6 +141,7 @@ class SolutionV2(object):
 
             def update(self, L, R, h):  # Time: O(logN), Space: O(N)
                 def pull(x):
+                    # 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
                     while x > 1:
                         x >>= 1
                         self.min[x] = self.min[x<<1] if self.min[x<<1] < self.min[(x<<1)|1] else self.min[(x<<1)|1]

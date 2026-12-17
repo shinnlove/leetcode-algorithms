@@ -1,4 +1,8 @@
 # LeetCode 708 · 循环有序列表的插入 / Insert into a Sorted Circular Linked List · Medium
+# 配套笔记  ../LT_0708_链表_循环有序列表的插入.md
+# 循环链表插入边界：普通升序边可插入夹在两端的值；从最大到最小的断点可插入新最大或新最小。整圈未匹配时所有值可能相等，任选边插入即可。
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,1],2] → [3,4,1,2]
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #669
 # https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/
 # 题解实现
@@ -32,6 +36,7 @@ class Node:
 class SolutionV1:
     def insert(self, head: 'Optional[Node]', insertVal: int) -> 'Node':
         node = Node(insertVal)
+        # 2. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if head is None:
             node.next = node
             return node
@@ -42,6 +47,7 @@ class SolutionV1:
             ):
                 break
             prev, curr = curr, curr.next
+        # 3. 把 prev 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         prev.next = node
         node.next = curr
         return head
@@ -51,7 +57,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return head` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/insert-into-a-sorted-circular-linked-list.cpp
 # Time:  O(n)
@@ -60,6 +65,7 @@ Solution = SolutionV1
 class NodeV2(object):
     def __init__(self, val, next):
         self.val = val
+        # 1. 把 self 的后继改为 next。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         self.next = next
 
 
@@ -75,6 +81,7 @@ class SolutionV2(object):
         
         if not head:
             node = NodeV2(insertVal, None)
+            # 2. 把 node 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             node.next = node
             return node
 

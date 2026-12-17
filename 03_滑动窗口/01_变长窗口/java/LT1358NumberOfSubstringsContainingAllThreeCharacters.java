@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1358 · 包含所有三种字符的子字符串数目 / Number of Substrings Containing All Three Characters · Medium
+ * 配套笔记  ../LT_1358_滑动窗口_包含所有三种字符的子字符串数目.md
+ * 每个合法右端点累计所有可行左端点。
+ * 手算样例 1（参数列表 → 参考结果）  ["abcabc"] → 10
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #467
  * https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/
  * 一次遍历、滑动窗口
@@ -42,6 +46,7 @@ public class LT1358NumberOfSubstringsContainingAllThreeCharacters {
                 for (int i = 0; i < s.length(); ++i) {
                     char c = s.charAt(i);
                     d[c - 'a'] = i;
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 1 → 3。
                     ans += Math.min(d[0], Math.min(d[1], d[2])) + 1;
                 }
                 return ans;
@@ -63,11 +68,14 @@ public class LT1358NumberOfSubstringsContainingAllThreeCharacters {
                 int[] cnt = new int[3];
                 for (int r = 0; r < s.length(); r++) {
                     char c = s.charAt(r);
+                    // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[c - 'a']++;
                     while (cnt[0] > 0 && cnt[1] > 0 && cnt[2] > 0) {
+                        // 2. cnt 以 s.charAt(l) - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         cnt[s.charAt(l) - 'a']--;
                         l++;
                     }
+                    // 3. 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += l;
                 }
                 return ans;

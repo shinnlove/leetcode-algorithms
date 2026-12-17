@@ -1,4 +1,8 @@
 # LeetCode 1235 · 规划兼职工作 / Maximum Profit in Job Scheduling · Hard
+# 配套笔记  ../LT_1235_动态规划_规划兼职工作.md
+# 工作按结束时间排序，用二分找到可衔接前驱。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3],[3,4,5,6],[50,10,40,70]] → 120
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #325
 # https://leetcode.cn/problems/maximum-profit-in-job-scheduling/
 # 记忆化搜索 + 二分查找、动态规划 + 二分查找、动态规划 (自顶向下)
@@ -25,17 +29,17 @@ class SolutionV1:
     def jobScheduling(
         self, startTime: list[int], endTime: list[int], profit: list[int]
     ) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i):
             if i >= n:
                 return 0
+            # 2. 样例 1 中的一步  jobs[0]=(1,3,50), i=0 → e=3, p=50。
             _, e, p = jobs[i]
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(jobs, e, lo=i + 1, key=lambda x: x[0])
             return max(dfs(i + 1), p + dfs(j))
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         jobs = sorted(zip(startTime, endTime, profit))
         n = len(profit)
         return dfs(0)
@@ -48,14 +52,13 @@ class SolutionV2:
     def jobScheduling(
         self, startTime: list[int], endTime: list[int], profit: list[int]
     ) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         jobs = sorted(zip(endTime, startTime, profit))
         n = len(profit)
         dp = [0] * (n + 1)
         for i, (_, s, p) in enumerate(jobs):
             # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             j = bisect_right(jobs, s, hi=i, key=lambda x: x[0])
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            # 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i + 1] = max(dp[i], dp[j] + p)
         return dp[n]
 
@@ -65,7 +68,6 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-profit-in-job-scheduling.md
 class SolutionV3:
     def jobScheduling(self, startTime: List[int], endTime: List[int], profit: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         intervals = sorted(zip(startTime, endTime, profit))
         cache = {}
 
@@ -73,6 +75,7 @@ class SolutionV3:
             if i == len(intervals):
                 return 0
             if i in cache:
+                # 1. 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[i]
 
             # don't include
@@ -85,6 +88,7 @@ class SolutionV3:
                     break
                 j += 1
 
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             cache[i] = res = max(res, intervals[i][2] + dfs(j))
             return res
 

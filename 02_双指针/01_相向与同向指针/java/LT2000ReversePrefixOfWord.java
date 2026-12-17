@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2000 · 反转单词前缀 / Reverse Prefix of Word · Easy
+ * 配套笔记  ../LT_2000_双指针_反转单词前缀.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcdefd","d"] → "dcbaefd"
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1129
  * https://leetcode.cn/problems/reverse-prefix-of-word/
  * 模拟
@@ -50,7 +53,6 @@ public class LT2000ReversePrefixOfWord {
 
     /**
      * 解法 2 · 反转顺序实现
-     * 代码使用反转顺序。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return new StringBuilder(word.substring(0, i)) //` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2000.%20Reverse%20Prefix%20of%20Word
      */

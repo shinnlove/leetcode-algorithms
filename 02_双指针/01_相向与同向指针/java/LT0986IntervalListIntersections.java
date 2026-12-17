@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 986 · 区间列表的交集 / Interval List Intersections · Medium
+ * 配套笔记  ../LT_0986_双指针_区间列表的交集.md
+ * 两个有序不相交列表，用双指针求交集。
+ * 手算样例 2（参数列表 → 参考结果）  [[[1,3],[5,9]],[]] → []
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #370
  * https://leetcode.cn/problems/interval-list-intersections/
  * 双指针、Line Sweep、枚举所有候选
@@ -45,8 +49,10 @@ public class LT0986IntervalListIntersections {
                 List<int[]> ans = new ArrayList<>();
                 int m = firstList.length, n = secondList.length;
                 for (int i = 0, j = 0; i < m && j < n;) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 5 → 8 → 13。
                     int l = Math.max(firstList[i][0], secondList[j][0]);
                     int r = Math.min(firstList[i][1], secondList[j][1]);
+                    // 2. 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (l <= r) {
                         ans.add(new int[] {l, r});
                     }
@@ -72,10 +78,12 @@ public class LT0986IntervalListIntersections {
             public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
                 TreeMap<Integer, Integer> mp = new TreeMap<>();
                 for (int[] f : firstList) {
+                    // 1. 查 mp 时，键 f[0] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     mp.put(f[0], mp.getOrDefault(f[0], 0) + 1);
                     mp.put(f[1] + 1, mp.getOrDefault(f[1] + 1, 0) - 1);
                 }
                 for (int[] s : secondList) {
+                    // 2. 查 mp 时，键 s[0] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     mp.put(s[0], mp.getOrDefault(s[0], 0) + 1);
                     mp.put(s[1] + 1, mp.getOrDefault(s[1] + 1, 0) - 1);
                 }
@@ -87,6 +95,7 @@ public class LT0986IntervalListIntersections {
                     if (active == 2) {
                         res.add(new int[]{prev, x - 1});
                     }
+                    // 3. 样例 1 中，观察本行执行后 active 的变化（节选）  1 → 2 → 1 → 2。
                     active += mp.get(x);
                     prev = x;
                 }
@@ -106,6 +115,7 @@ public class LT0986IntervalListIntersections {
             public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
                 List<int[]> res = new ArrayList<>();
                 for (int i = 0; i < firstList.length; i++) {
+                    // 样例 1 中，观察本行执行后 startA 的变化（节选）  0 → 5 → 13 → 24。
                     int startA = firstList[i][0], endA = firstList[i][1];
                     for (int j = 0; j < secondList.length; j++) {
                         int startB = secondList[j][0], endB = secondList[j][1];

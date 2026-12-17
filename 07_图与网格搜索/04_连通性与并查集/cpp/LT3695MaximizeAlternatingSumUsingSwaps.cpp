@@ -1,4 +1,7 @@
 // LeetCode 3695 · 交换元素后的最大交替和 / Maximize Alternating Sum Using Swaps · Hard
+// 配套笔记  ../LT_3695_图与网格搜索_交换元素后的最大交替和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[0,2],[1,2]]] → 4
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1994
 // https://leetcode.cn/problems/maximize-alternating-sum-using-swaps/
 // 连通分量内分配正负位置

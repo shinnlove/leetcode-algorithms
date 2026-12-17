@@ -1,4 +1,7 @@
 // LeetCode 2233 · K 次增加后的最大乘积 / Maximum Product After K Increments · Medium
+// 配套笔记  ../LT_2233_堆与TopK_K_次增加后的最大乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,4],5] → 20
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1504
 // https://leetcode.cn/problems/maximum-product-after-k-increments/
 // 贪心 + 优先队列（小根堆）
@@ -14,12 +17,12 @@ namespace method1 {
 class Solution {
 public:
     int maximumProduct(vector<int>& nums, int k) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> pq;
         for (int x : nums) {
             pq.push(x);
         }
         while (k-- > 0) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int smallest = pq.top();
             pq.pop();
             pq.push(smallest + 1);
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 数学, 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-after-k-increments.cpp
 namespace method2 {
@@ -48,7 +50,6 @@ class Solution {
 public:
     int maximumProduct(vector<int>& nums, int k) {
         static const int MOD = 1e9 + 7;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(nums), end(nums));
         auto total = accumulate(cbegin(nums), cend(nums), 0ll);
         int i = size(nums) - 1;
@@ -84,7 +85,6 @@ private:
 }
 
 // 解法 3 · 频数表
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + k)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-after-k-increments.cpp
 namespace method3 {
@@ -95,6 +95,7 @@ public:
         unordered_map<int, int> cnt;
         int min_num = numeric_limits<int>::max();
         for (const auto& x : nums) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
             min_num = min(min_num, x);
         }

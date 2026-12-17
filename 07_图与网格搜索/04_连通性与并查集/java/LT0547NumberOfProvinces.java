@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 547 · 省份数量 / Number of Provinces · Medium
+ * 配套笔记  ../LT_0547_图与网格搜索_省份数量.md
+ * 邻接矩阵表示连通关系。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[1,1,0],[0,0,1]]] → 2
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #167
  * https://leetcode.cn/problems/number-of-provinces/
  * DFS、并查集、广度优先搜索
@@ -34,6 +38,7 @@ public class LT0547NumberOfProvinces {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 省份是连通块。邻接矩阵给出城市之间是否直接相连，从每个未访问城市 DFS/BFS 即可染完一块。 扫一遍城市，遇到未访问的起点就开一次 DFS 并把答案加一。访问数组保证每个城市只进入一次。 我们创建一个数组 $vis$，用于记录每个城市是否被访问过。 接下来，遍历每个城市 $i$，如果该城市未被访问过，则从该城市开始深度优先搜索，通过矩阵 $isConnected$ 得到与该城市直接相连的城市有哪些，这些城市和该城市属于同一个省，然后对这些城市继续深度优先搜索，直到同一个省的所有城市都被访问到，即可得到一个省，将答案 $ans$ 加 $1$，然后遍历下一个未被访问过的城市，直到遍历完所有的城市。 最后返回答案即可。
      * 时间复杂度 O(n^2)，空间复杂度 O(n)。其中 n 是城市的数量。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0547.Number%20of%20Provinces/README.md
@@ -59,6 +64,7 @@ public class LT0547NumberOfProvinces {
             }
 
             private void dfs(int i) {
+                // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i] = true;
                 for (int j = 0; j < g.length; ++j) {
                     if (!vis[j] && g[i][j] == 1) {
@@ -88,6 +94,7 @@ public class LT0547NumberOfProvinces {
                 }
                 int ans = n;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (isConnected[i][j] == 1) {
                             int pa = find(i), pb = find(j);
@@ -103,6 +110,7 @@ public class LT0547NumberOfProvinces {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -127,13 +135,14 @@ public class LT0547NumberOfProvinces {
                 for (int i = 0; i < n; i++) {
                     if (!visited[i]) {
                         res++;
+                        // 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[i] = true;
                         q.add(i);
                         while (!q.isEmpty()) {
-                            // 从队首取出待扩展状态；新发现的状态从队尾加入。
                             int node = q.poll();
                             for (int nei = 0; nei < n; nei++) {
                                 if (isConnected[node][nei] == 1 && !visited[nei]) {
+                                    // 2. 记录已访问的位置 nei。若其他路径也能到达这里，需要判断标记的有效期。
                                     visited[nei] = true;
                                     q.add(nei);
                                 }

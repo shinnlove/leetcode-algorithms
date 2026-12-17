@@ -1,4 +1,7 @@
 # LeetCode 665 · 非递减数列 / Non-decreasing Array · Medium
+# 配套笔记  ../LT_0665_数组与哈希_非递减数列.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,3]] → true
+# 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 # 01_数组与哈希 / 02_数组原地处理 · 全局 #948
 # https://leetcode.cn/problems/non-decreasing-array/
 # 两次遍历、贪心
@@ -26,9 +29,11 @@ class SolutionV1:
         def is_sorted(nums: list[int]) -> bool:
             return all(a <= b for a, b in pairwise(nums))
 
+        # 1. 样例 1 中的一步  nums=[4,2,3] → n=3。
         n = len(nums)
         for i in range(n - 1):
             a, b = nums[i], nums[i + 1]
+            # 2. 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
             if a > b:
                 nums[i] = b
                 if is_sorted(nums):

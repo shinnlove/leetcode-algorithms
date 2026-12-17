@@ -1,4 +1,7 @@
 # LeetCode 2028 · 找出缺失的观测数据 / Find Missing Observations · Medium
+# 配套笔记  ../LT_2028_数学与数论_找出缺失的观测数据.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,4,3],4,2] → [6,6]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1466
 # https://leetcode.cn/problems/find-missing-observations/
 # 构造
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2028.Find%20Missing%20Observations/README.md
 class SolutionV1:
     def missingRolls(self, rolls: list[int], mean: int, n: int) -> list[int]:
+        # 样例 1 中的一步  rolls=[3,2,4,3] → m=4。
         m = len(rolls)
         s = (n + m) * mean - sum(rolls)
         if s > n * 6 or s < n:

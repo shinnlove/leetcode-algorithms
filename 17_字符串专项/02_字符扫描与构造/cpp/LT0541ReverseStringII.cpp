@@ -1,4 +1,8 @@
 // LeetCode 541 · 反转字符串 II / Reverse String II · Easy
+// 配套笔记  ../LT_0541_字符串专项_反转字符串_II.md
+// 每 2k 个字符反转前 k 个。
+// 手算样例 1（参数列表 → 参考结果）  ["abcdefg",2] → "bacdfeg"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #402
 // https://leetcode.cn/problems/reverse-string-ii/
 // 双指针、逐项迭代
@@ -25,7 +29,6 @@ public:
 }
 
 // 解法 2 · 双指针
-// 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(／s／k)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/541.%20Reverse%20String%20II
 namespace method2 {
@@ -35,6 +38,7 @@ class Solution {
     for (size_t i = 0; i < s.length(); i += 2 * k) {
       int l = i;
       int r = min(i + k - 1, s.length() - 1);
+      // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
       while (l < r)
         swap(s[l++], s[r--]);
     }

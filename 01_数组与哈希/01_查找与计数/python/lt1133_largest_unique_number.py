@@ -1,4 +1,7 @@
 # LeetCode 1133 · 最大唯一数 / Largest Unique Number · Easy
+# 配套笔记  ../LT_1133_数组与哈希_最大唯一数.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,7,3,9,4,9,8,3,1]] → 8
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1953
 # https://leetcode.cn/problems/largest-unique-number/
 # 计数 + 倒序遍历、排序、Sorted Map
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1133.Largest%20Unique%20Number/README.md
 class SolutionV1:
     def largestUniqueNumber(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[5,7,3,9,4,9,8,3,1] → cnt={5:1,7:1,3:2,9:2,4:1,8:1,1:1}。
         cnt = Counter(nums)
         return max((x for x, v in cnt.items() if v == 1), default=-1)
 
@@ -38,12 +42,12 @@ class SolutionV2:
         if n == 1:
             return nums[0]
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums.sort(reverse=True)
 
         # Start from the beginning (largest numbers)
         currentIndex = 0
 
+        # 边界自测  令 currentIndex 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while currentIndex < n:
             # If it's the first element or different from the next one, it's unique
             if (
@@ -74,7 +78,6 @@ class SolutionV3:
             frequency_map[num] = frequency_map.get(num, 0) + 1
 
         # Create a sorted OrderedDict
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sorted_map = OrderedDict(sorted(frequency_map.items(), reverse=True))
 
         # Find the largest unique number

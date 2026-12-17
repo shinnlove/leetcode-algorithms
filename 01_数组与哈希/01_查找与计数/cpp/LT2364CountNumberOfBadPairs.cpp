@@ -1,4 +1,7 @@
 // LeetCode 2364 · 统计坏数对的数目 / Count Number of Bad Pairs · Medium
+// 配套笔记  ../LT_2364_数组与哈希_统计坏数对的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,1,3,3]] → 5
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1059
 // https://leetcode.cn/problems/count-number-of-bad-pairs/
 // 式子转换 + 哈希表、枚举所有候选
@@ -19,6 +22,7 @@ public:
         long long ans = 0;
         for (int i = 0; i < nums.size(); ++i) {
             int x = i - nums[i];
+            // 本轮对 ans 的贡献是 i - cnt[x]++。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i - cnt[x]++;
         }
         return ans;
@@ -37,6 +41,7 @@ public:
         int n = nums.size();
         long long res = 0;
         for (int i = 0; i < n - 1; i++) {
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; j++) {
                 if (j - i != nums[j] - nums[i]) {
                     res++;

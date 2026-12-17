@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 604 · 迭代压缩字符串 / Design Compressed String Iterator · Easy
+ * 配套笔记  ../LT_0604_数据结构设计_迭代压缩字符串.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1910
  * https://leetcode.cn/problems/design-compressed-string-iterator/
  * 解析存储、Demand-Computation
@@ -34,6 +36,7 @@ public class LT0604DesignCompressedStringIterator {
             public StringIterator(String compressedString) {
                 int n = compressedString.length();
                 int i = 0;
+                // 1. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < n) {
                     char c = compressedString.charAt(i);
                     int x = 0;
@@ -48,6 +51,7 @@ public class LT0604DesignCompressedStringIterator {
                 if (!hasNext()) {
                     return ' ';
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  L → e → e → t。
                 char ans = d.get(p).c;
                 if (--d.get(p).x == 0) {
                     ++p;
@@ -80,7 +84,6 @@ public class LT0604DesignCompressedStringIterator {
 
     /**
      * 解法 2 · Demand-Computation
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 Constructor: O(／compressedString／) next(): O(1) hasNext(): O(1)，空间 O(／compressedString／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/604.%20Design%20Compressed%20String%20Iterator
      */
@@ -88,6 +91,7 @@ public class LT0604DesignCompressedStringIterator {
         public static class StringIterator {
           public StringIterator(String compressedString) {
             int i = 0; // compressedString's index
+            // 边界自测  令 i 恰好等于 compressedString.length()，不会进入循环体。若改变比较符号，最小反例是什么？
             while (i < compressedString.length()) {
               final char c = compressedString.charAt(i++);
               int num = 0;
@@ -101,7 +105,6 @@ public class LT0604DesignCompressedStringIterator {
             if (!hasNext())
               return ' ';
             final char c = q.peek().getKey();
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             final int num = q.poll().getValue();
             if (num > 1)
               q.addFirst(new Pair<>(c, num - 1));

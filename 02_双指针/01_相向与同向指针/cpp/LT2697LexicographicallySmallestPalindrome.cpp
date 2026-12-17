@@ -1,4 +1,7 @@
 // LeetCode 2697 · 字典序最小回文串 / Lexicographically Smallest Palindrome · Easy
+// 配套笔记  ../LT_2697_双指针_字典序最小回文串.md
+// 手算样例 1（参数列表 → 参考结果）  ["egcfe"] → "efcfe"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1397
 // https://leetcode.cn/problems/lexicographically-smallest-palindrome/
 // 贪心 + 双指针、逐项迭代
@@ -24,7 +27,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return s` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2697.%20Lexicographically%20Smallest%20Palindrome
 namespace method2 {

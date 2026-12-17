@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1319 · 连通网络的操作次数 / Number of Operations to Make Network Connected · Medium
+ * 配套笔记  ../LT_1319_图与网格搜索_连通网络的操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[0,1],[0,2],[1,2]]] → 1
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #547
  * https://leetcode.cn/problems/number-of-operations-to-make-network-connected/
  * 并查集
@@ -45,6 +48,7 @@ public class LT1319NumberOfOperationsToMakeNetworkConnected {
                 }
                 int cnt = 0;
                 for (int[] e : connections) {
+                    // 1. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 2。
                     int pa = find(e[0]), pb = find(e[1]);
                     if (pa == pb) {
                         ++cnt;
@@ -58,6 +62,7 @@ public class LT1319NumberOfOperationsToMakeNetworkConnected {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -67,7 +72,6 @@ public class LT1319NumberOfOperationsToMakeNetworkConnected {
 
     /**
      * 解法 2 · 哈希集合、并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 V 个节点、E 条关系。建索引并并查集合并，无秩信息时用 O((V+E)log(V+1)) 的保守摊还界，空间 O(V+E)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1319.java
      */
@@ -88,7 +92,6 @@ public class LT1319NumberOfOperationsToMakeNetworkConnected {
             for (int[] connection : connections) {
                 int a = connection[0];
                 int b = connection[1];
-                // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 uf.union(a, b);
             }
 
@@ -99,6 +102,7 @@ public class LT1319NumberOfOperationsToMakeNetworkConnected {
 
             Set<Integer> heads = new HashSet<>();
             for (int id : uf.ids) {
+                // 样例 1 中，观察本行执行后 heads 的变化（节选）  [2] → [2] → [2] → [2,3]。
                 heads.add(id);
             }
             return heads.size() - 1;

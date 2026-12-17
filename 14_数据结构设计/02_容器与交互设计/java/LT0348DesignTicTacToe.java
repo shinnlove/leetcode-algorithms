@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 348 · 设计井字棋 / Design Tic-Tac-Toe · Medium
+ * 配套笔记  ../LT_0348_数据结构设计_设计井字棋.md
+ * 每次只更新所在行列和两条对角线计数。
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #303
  * https://leetcode.cn/problems/design-tic-tac-toe/
  * 计数、Optimized Approach、Optimized 枚举所有候选
@@ -75,6 +78,7 @@ public class LT0348DesignTicTacToe {
             }
 
             public int move(int row, int col, int player) {
+                // 样例 1 中，观察本行执行后 currentPlayer 的变化（节选）  1 → -1 → 1 → -1。
                 int currentPlayer = (player == 1) ? 1 : -1;
 
                 // update currentPlayer in rows and cols arrays

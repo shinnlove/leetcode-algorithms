@@ -1,4 +1,7 @@
 // LeetCode 1700 · 无法吃午餐的学生数量 / Number of Students Unable to Eat Lunch · Easy
+// 配套笔记  ../LT_1700_栈与队列_无法吃午餐的学生数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,0,0],[0,1,0,1]] → 0
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #589
 // https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/
 // 计数、Queue、Iteration
@@ -45,7 +48,6 @@ public:
         int res = n;
         for (int sandwich : sandwiches) {
             int cnt = 0;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             while (cnt < n && q.front() != sandwich) {
                 q.push(q.front());
                 q.pop();

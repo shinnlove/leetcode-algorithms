@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 187 · 重复的DNA序列 / Repeated DNA Sequences · Medium
+ * 配套笔记  ../LT_0187_滑动窗口_重复的DNA序列.md
+ * 固定 10 字符窗口，记录重复编码。
+ * 手算样例 1（参数列表 → 参考结果）  ["AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT"] → ["AAAAACCCCC","CCCCCAAAAA"]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #445
  * https://leetcode.cn/problems/repeated-dna-sequences/
  * 哈希表、哈希集合、Rabin-Karp Algorithm (Double Hashing)
@@ -46,6 +50,7 @@ public class LT0187RepeatedDNASequences {
                 List<String> ans = new ArrayList<>();
                 for (int i = 0; i < s.length() - 10 + 1; ++i) {
                     String t = s.substring(i, i + 10);
+                    // cnt 用 t 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     if (cnt.merge(t, 1, Integer::sum) == 2) {
                         ans.add(t);
                     }
@@ -68,6 +73,7 @@ public class LT0187RepeatedDNASequences {
                 Set<String> res = new HashSet<>();
 
                 for (int l = 0; l < s.length() - 9; l++) {
+                    // 样例 1 中，观察本行执行后 cur 的变化（节选）  "AAAAACCCCC" → "AAAACCCCCA" → "AAACCCCCAA" → "AACCCCCAAA"。
                     String cur = s.substring(l, l + 10);
                     if (seen.contains(cur)) {
                         res.add(cur);
@@ -98,6 +104,7 @@ public class LT0187RepeatedDNASequences {
                 int MOD1 = 685683731, MOD2 = 768258391;
 
                 for (int i = 0; i < 9; i++) {
+                    // 1. 样例 1 中，观察本行执行后 power1 的变化（节选）  31 → 961 → 29791 → 923521。
                     power1 = (power1 * base1) % MOD1;
                     power2 = (power2 * base2) % MOD2;
                 }
@@ -108,6 +115,7 @@ public class LT0187RepeatedDNASequences {
 
                     if (i >= 9) {
                         long key = (hash1 << 31) | hash2;
+                        // 2. 查 cnt 时，键 key 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         cnt.put(key, cnt.getOrDefault(key, 0) + 1);
                         if (cnt.get(key) == 2) {
                             res.add(s.substring(i - 9, i + 1));

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2928 · 给小朋友们分糖果 I / Distribute Candies Among Children I · Easy
+ * 配套笔记  ../LT_2928_数学与数论_给小朋友们分糖果_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+ * 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
  * 20_数学与数论 / 03_组合计数与模运算 · 全局 #1965
  * https://leetcode.cn/problems/distribute-candies-among-children-i/
  * 组合数学 + 容斥原理
@@ -36,6 +39,7 @@ public class LT2928DistributeCandiesAmongChildrenI {
                     return 0;
                 }
                 long ans = comb2(n + 2);
+                // 边界自测  令 n 恰好等于 limit，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n > limit) {
                     ans -= 3 * comb2(n - limit + 1);
                 }

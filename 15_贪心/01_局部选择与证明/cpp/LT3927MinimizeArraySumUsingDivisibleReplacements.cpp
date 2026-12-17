@@ -1,4 +1,7 @@
 // LeetCode 3927 · 可整除替换后的数组最小元素和 / Minimize Array Sum Using Divisible Replacements · Medium
+// 配套笔记  ../LT_3927_贪心_可整除替换后的数组最小元素和.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,2]] → 7
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1632
 // https://leetcode.cn/problems/minimize-array-sum-using-divisible-replacements/
 // 按倍数筛最小可替代值

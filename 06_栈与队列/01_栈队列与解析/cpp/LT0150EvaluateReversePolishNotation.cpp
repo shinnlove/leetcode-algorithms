@@ -1,4 +1,8 @@
 // LeetCode 150 · 逆波兰表达式求值 / Evaluate Reverse Polish Notation · Medium
+// 配套笔记  ../LT_0150_栈与队列_逆波兰表达式求值.md
+// 逆波兰表达式直接用数值栈，注意减除操作数顺序。
+// 手算样例 1（参数列表 → 参考结果）  [["2","1","+","3","*"]] → 9
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #158
 // https://leetcode.cn/problems/evaluate-reverse-polish-notation/
 // 题解实现、递归、栈
@@ -40,6 +44,7 @@ public:
 }
 
 // 解法 2 · 递归
+// 以 dfs(tokens) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Reverse Polish Notation works naturally with recursion because every operator applies to the two most recent values that come before it. If we process the expression from the end, every time we see: - a number → it is simply returned as a value - an operator → we recursively evaluate the two values that belong to it This creates a natural evaluation tree: - Each operator becomes a recursive call, - Each number becomes a bas…
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/evaluate-reverse-polish-notation.md

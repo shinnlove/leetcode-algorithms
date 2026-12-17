@@ -1,4 +1,7 @@
 # LeetCode 923 · 三数之和的多种可能 / 3Sum With Multiplicity · Medium
+# 配套笔记  ../LT_0923_双指针_三数之和的多种可能.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,3,3,4,4,5,5],8] → 20
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1078
 # https://leetcode.cn/problems/3sum-with-multiplicity/
 # 计数 + 枚举
@@ -26,9 +29,11 @@ class SolutionV1:
         cnt = Counter(arr)
         ans = 0
         for j, b in enumerate(arr):
+            # 1. cnt 以 b 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[b] -= 1
             for a in arr[:j]:
                 c = target - a - b
+                # 2. 样例 1 中的一步  ans=10, cnt[4]=2, c=4 → ans=12。
                 ans = (ans + cnt[c]) % mod
         return ans
 
@@ -50,7 +55,7 @@ class SolutionV2(object):
         count = collections.Counter(A)
         Aset = set(A)
         Alist = list(Aset)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 Alist 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         Alist.sort()
         _lenA = len(Alist)
         res = 0

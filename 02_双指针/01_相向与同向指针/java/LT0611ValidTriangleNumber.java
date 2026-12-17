@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 611 · 有效三角形的个数 / Valid Triangle Number · Medium
+ * 配套笔记  ../LT_0611_双指针_有效三角形的个数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 3
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #561
  * https://leetcode.cn/problems/valid-triangle-number/
  * 排序 + 二分查找、枚举最短边 + 同向双指针
@@ -38,14 +41,15 @@ public class LT0611ValidTriangleNumber {
         public static class Solution {
             public int triangleNumber(int[] nums) {
                 // 三重循环枚举边在 n\le 10^3 时尚可，但可压到 O(n^2 \log n)。排序后 a\le b\le c 只需 a+b>c。 固定较小两边 i,j，在右侧二分第一处 \ge nums[i]+nums[j] 的位置，其间下标都可作为第三边。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int ans = 0;
                 for (int i = 0, n = nums.length; i < n - 2; ++i) {
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n - 1; ++j) {
                         int left = j + 1, right = n;
                         while (left < right) {
+                            // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 2 → 3 → 3。
                             int mid = (left + right) >> 1;
                             if (nums[mid] >= nums[i] + nums[j]) {
                                 right = mid;
@@ -53,6 +57,7 @@ public class LT0611ValidTriangleNumber {
                                 left = mid + 1;
                             }
                         }
+                        // 4. 本轮对 ans 的贡献是 left - j - 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += left - j - 1;
                     }
                 }
@@ -70,7 +75,7 @@ public class LT0611ValidTriangleNumber {
     public static class Method2 {
         public static class Solution {
             public int triangleNumber(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int n = nums.length;
                 int ans = 0;
@@ -97,7 +102,6 @@ public class LT0611ValidTriangleNumber {
 
     /**
      * 解法 3 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return r` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0611_valid_triangle_number/Solution.java
      */
@@ -108,6 +112,7 @@ public class LT0611ValidTriangleNumber {
                 int max = 0;
                 int[] count = new int[1001];
                 for (int i : nums) {
+                    // 1. count 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[i]++;
                     max = Math.max(max, i);
                 }
@@ -122,8 +127,10 @@ public class LT0611ValidTriangleNumber {
                 n = idx;
                 int r = 0;
                 for (int i = 0; i < n - 2; ++i) {
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n - 1; ++j) {
                         if (nums[i] + nums[j] > max) {
+                            // 3. 样例 1 中，观察本行执行后 r 的变化（节选）  2 → 3。
                             r += (n - j) * (n - j - 1) / 2;
                             break;
                         }

@@ -1,4 +1,7 @@
 // LeetCode 453 · 最小操作次数使数组元素相等 / Minimum Moves to Equal Array Elements · Medium
+// 配套笔记  ../LT_0453_数学与数论_最小操作次数使数组元素相等.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 3
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1077
 // https://leetcode.cn/problems/minimum-moves-to-equal-array-elements/
 // 数学
@@ -18,6 +21,7 @@ public:
         int mi = nums[0];
         int n = nums.size();
         for (int x : nums) {
+            // 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x;
             mi = min(mi, x);
         }
@@ -27,7 +31,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `& { return acc + (num - mn); })` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/453.%20Minimum%20Moves%20to%20Equal%20Array%20Elements
 namespace method2 {

@@ -1,4 +1,7 @@
 # LeetCode 2606 · 找到最大开销的子字符串 / Find the Substring With Maximum Cost · Medium
+# 配套笔记  ../LT_2606_前后缀与差分_找到最大开销的子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["adaa","d",[-1000]] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1668
 # https://leetcode.cn/problems/find-the-substring-with-maximum-cost/
 # 前缀和 + 维护前缀和的最小值、转化为最大子数组和问题、哈希计数
@@ -23,12 +26,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2606.Find%20the%20Substring%20With%20Maximum%20Cost/README.md
 class SolutionV1:
     def maximumCostSubstring(self, s: str, chars: str, vals: list[int]) -> int:
+        # 1. 样例 1 中的一步  chars="d", vals=[-1000] → d={"d":-1000}。
         d = {c: v for c, v in zip(chars, vals)}
         ans = tot = mi = 0
         for c in s:
             v = d.get(c, ord(c) - ord('a') + 1)
+            # 2. 本轮对 tot 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             tot += v
             ans = max(ans, tot - mi)
+            # 3. mi 是滚动维护的历史最小值。新候选 tot 不能改进时保留原值。
             mi = min(mi, tot)
         return ans
 
@@ -43,11 +49,11 @@ class SolutionV2:
         for c in s:
             v = d.get(c, ord(c) - ord('a') + 1)
             f = max(f, 0) + v
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f)
         return ans
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间复杂度：O(n+／\Sigma／)，其中 n 为 nums 的长度，／\Sigma／ 为字符集合的大小，本题中字符均为小写字母，所以 ／\Sigma／=26。 空间复杂度：O(／\Sigma／)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/101/b/README.md
 class SolutionV3:
@@ -56,6 +62,7 @@ class SolutionV3:
         ans = f = 0
         for c in s:
             f = max(f, 0) + mapping[c]
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f)
         return ans
 

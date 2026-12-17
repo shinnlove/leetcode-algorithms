@@ -1,4 +1,7 @@
 # LeetCode 2267 · 检查是否有合法括号字符串路径 /  Check if There Is a Valid Parentheses String Path · Hard
+# 配套笔记  ../LT_2267_动态规划_检查是否有合法括号字符串路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[["(","(","("],[")","(",")"],["(","(",")"],["(","(",")"]]] → true
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1602
 # https://leetcode.cn/problems/check-if-there-is-a-valid-parentheses-string-path/
 # DFS + 剪枝、记忆化、动态规划
@@ -23,10 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2267.Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path/README.md
 class SolutionV1:
     def hasValidPath(self, grid: list[list[str]]) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> bool:
             d = 1 if grid[i][j] == "(" else -1
+            # 2. 样例 1 中的一步  k=2, d=-1 → k=1。
             k += d
             if k < 0 or k > m - i + n - j:
                 return False
@@ -44,7 +48,6 @@ class SolutionV1:
         return dfs(0, 0, 0)
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(mn(m + n))，空间 O(mn(m + n))
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2267.%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path
 class SolutionV2:
@@ -58,6 +61,7 @@ class SolutionV2:
       if i == len(grid) or j == len(grid[0]):
         return False
       k += 1 if grid[i][j] == '(' else -1
+      # 边界自测  令 k 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if k < 0:
         return False
       if i == len(grid) - 1 and j == len(grid[0]) - 1:
@@ -71,7 +75,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 动态规划 with bitsets
-# 完整实现位于本题的 Python 文件。返回处 `return dp[-1][0] == 0` 给出了这一版最终取值的位置。
 # 时间 O((m * n) * (m + n) / 32)，空间 O(n * (m + n) / 32)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-if-there-is-a-valid-parentheses-string-path.cpp
 # Time:  O((m * n) * (m + n) / 32)
@@ -88,7 +91,6 @@ class SolutionV3(object):
             return False
         dp = [0]*(len(grid[0])+1)
         for i in range(len(grid)):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = int(not i)
             for j in range(len(grid[0])):
                 dp[j+1] = (dp[j]|dp[j+1])<<1 if grid[i][j] == '(' else (dp[j]|dp[j+1])>>1
@@ -111,10 +113,12 @@ class Solution_WAV3(object):
             dp[0] = [0, 0] if not i else [float("inf"), float("-inf")]
             for j in range(len(grid[0])):
                 d = 1 if grid[i][j] == '(' else -1
+                # 1. 写入 dp[j+1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[j+1] = [min(dp[j+1][0], dp[j][0])+d, max(dp[j+1][1], dp[j][1])+d]
                 # bitset pattern is like xxx1010101xxxx (in fact, it is not always true in this problem where some paths are invalid)
                 if dp[j+1][1] < 0:
                     dp[j+1] = [float("inf"), float("-inf")]
                 else:
+                    # 2. 写入 dp[j+1][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[j+1][0] = max(dp[j+1][0], dp[j+1][1]%2)
         return dp[-1][0] == 0

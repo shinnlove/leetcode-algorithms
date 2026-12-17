@@ -1,4 +1,8 @@
 # LeetCode 678 · 有效的括号字符串 / Valid Parenthesis String · Medium
+# 配套笔记  ../LT_0678_贪心_有效的括号字符串.md
+# 星号可变，维护未匹配左括号数量范围。
+# 手算样例 1（参数列表 → 参考结果）  ["()"] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #183
 # https://leetcode.cn/problems/valid-parenthesis-string/
 # 动态规划、贪心 + 两遍扫描、递归
@@ -24,11 +28,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def checkValidString(self, s: str) -> bool:
         n = len(s)
+        # 1. 样例 1 中的一步  n=2 → dp=[[False,False],[False,False]]。
         dp = [[False] * n for _ in range(n)]
         for i, c in enumerate(s):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][i] = c == '*'
         for i in range(n - 2, -1, -1):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 dp[i][j] = (
                     s[i] in '(*' and s[j] in '*)' and (i + 1 == j or dp[i + 1][j - 1])
@@ -63,6 +68,7 @@ class SolutionV2:
         return True
 
 # 解法 3 · 递归
+# 以 dfs(i, open) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem asks whether a string containing `'('`, `')'`, and `'*'` can be interpreted as a valid parentheses string. The tricky part is `'*'`, because it can represent: - `'('` - `')'` - an empty string `''` Using recursion, we try all valid interpretations of the string while keeping track of how many opening parentheses are currently unmatched. The recursive function answers: "Is it possible to make the substring start…
 # 时间: O(3 ^ n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/valid-parenthesis-string.md

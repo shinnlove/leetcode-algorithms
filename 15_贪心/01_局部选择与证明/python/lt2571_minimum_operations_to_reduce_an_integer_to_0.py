@@ -1,4 +1,7 @@
 # LeetCode 2571 · 将整数减少到零需要的最少操作数 / Minimum Operations to Reduce an Integer to 0 · Medium
+# 配套笔记  ../LT_2571_贪心_将整数减少到零需要的最少操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [39] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1426
 # https://leetcode.cn/problems/minimum-operations-to-reduce-an-integer-to-0/
 # 贪心 + 位运算
@@ -25,14 +28,18 @@ class SolutionV1:
         ans = cnt = 0
         while n:
             if n & 1:
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             elif cnt:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 cnt = 0 if cnt == 1 else 1
+            # 3. 样例 1 中的一步  n=19 → n=9。
             n >>= 1
         if cnt == 1:
             ans += 1
         elif cnt > 1:
+            # 4. 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 2
         return ans
 
@@ -41,7 +48,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 贪心, trick
-# 代码使用位集合、递归调用。 完整实现位于本题的 Python 文件。返回处 `return popcount(n^(n*0b11))` 给出了这一版最终取值的位置。
 # 时间 O(logn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-reduce-an-integer-to-0.cpp
 # Time:  O(logn)

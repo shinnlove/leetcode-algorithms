@@ -1,4 +1,7 @@
 # LeetCode 1152 · 用户网站访问行为分析 / Analyze User Website Visit Pattern · Medium
+# 配套笔记  ../LT_1152_数组与哈希_用户网站访问行为分析.md
+# 手算样例 2（参数列表 → 参考结果）  [["ua","ua","ua","ub","ub","ub"],[1,2,3,4,5,6],["a","b","a","a","b","c"]] → ["a","b","a"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1042
 # https://leetcode.cn/problems/analyze-user-website-visit-pattern/
 # 哈希表 + 排序
@@ -25,10 +28,10 @@ class SolutionV1:
         self, username: list[str], timestamp: list[int], website: list[str]
     ) -> list[str]:
         d = defaultdict(list)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for user, _, site in sorted(
             zip(username, timestamp, website), key=lambda x: x[1]
         ):
+            # 1. 样例 1 中的一步  site="home", d={}, user="joe" → d["joe"]=["home"]。
             d[user].append(site)
 
         cnt = Counter()
@@ -37,10 +40,12 @@ class SolutionV1:
             s = set()
             if m > 2:
                 for i in range(m - 2):
+                    # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for j in range(i + 1, m - 1):
                         for k in range(j + 1, m):
                             s.add((sites[i], sites[j], sites[k]))
             for t in s:
+                # 3. cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[t] += 1
         return list(sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[0][0])
 
@@ -49,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数、哈希集合
-# 代码使用有穷排列枚举。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^3)，空间 O(n^3)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1152.%20Analyze%20User%20Website%20Visit%20Pattern
 class SolutionV2:
@@ -62,7 +66,6 @@ class SolutionV2:
     userToSites = collections.defaultdict(list)
 
     # Sort websites of each user by timestamp.
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for user, _, site in sorted(
             zip(username, timestamp, website),
             key=lambda x: x[1]):

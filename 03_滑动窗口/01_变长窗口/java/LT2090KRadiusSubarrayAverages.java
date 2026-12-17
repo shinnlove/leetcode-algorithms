@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2090 · 半径为 k 的子数组平均值 / K Radius Subarray Averages · Medium
+ * 配套笔记  ../LT_2090_滑动窗口_半径为_k_的子数组平均值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[7,4,3,9,1,8,5,2,6],3] → [-1,-1,-1,5,4,4,-1,-1,-1]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1582
  * https://leetcode.cn/problems/k-radius-subarray-averages/
  * 滑动窗口
@@ -37,9 +40,11 @@ public class LT2090KRadiusSubarrayAverages {
                 Arrays.fill(ans, -1);
                 long s = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     if (i >= k * 2) {
                         ans[i - k] = (int) (s / (k * 2 + 1));
+                        // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  30 → 28 → 31。
                         s -= nums[i - k * 2];
                     }
                 }
@@ -51,7 +56,6 @@ public class LT2090KRadiusSubarrayAverages {
 
     /**
      * 解法 2 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2090.java
      */

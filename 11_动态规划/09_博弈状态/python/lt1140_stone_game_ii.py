@@ -1,4 +1,7 @@
 # LeetCode 1140 · 石子游戏 II / Stone Game II · Medium
+# 配套笔记  ../LT_1140_动态规划_石子游戏_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,7,9,4,4]] → 10
+# 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 # 11_动态规划 / 09_博弈状态 · 全局 #634
 # https://leetcode.cn/problems/stone-game-ii/
 # 前缀和 + 记忆化搜索、动态规划 (自顶向下)、动态规划 (自顶向下) + 后缀 Sum
@@ -23,16 +26,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1140.Stone%20Game%20II/README.md
 class SolutionV1:
     def stoneGameII(self, piles: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i, m):
             if m * 2 >= n - i:
+                # 2. 需要交出的状态是 s[n] - s[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return s[n] - s[i]
             return max(
                 s[n] - s[i] - dfs(i + x, max(m, x)) for x in range(1, m << 1 | 1)
             )
 
         n = len(piles)
+        # 3. 样例 1 中的一步  piles=[2,7,9,4,4] → s=[0,2,9,18,22,26]。
         s = list(accumulate(piles, initial=0))
         return dfs(0, 1)
 
@@ -48,6 +53,7 @@ class SolutionV2:
             if i == len(piles):
                 return 0
             if (alice, i, M) in dp:
+                # 1. 需要交出的状态是 dp[(alice, i, M)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(alice, i, M)]
 
             res = 0 if alice else float("inf")
@@ -55,13 +61,14 @@ class SolutionV2:
             for X in range(1, 2 * M + 1):
                 if i + X > len(piles):
                     break
+                # 2. 本轮对 total 的贡献是 piles[i + X - 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += piles[i + X - 1]
                 if alice:
+                    # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, total + dfs(not alice, i + X, max(M, X)))
                 else:
                     res = min(res, dfs(not alice, i + X, max(M, X)))
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(alice, i, M)] = res
             return res
 
@@ -84,14 +91,15 @@ class SolutionV3:
             if i == n:
                 return 0
             if dp[i][M] is not None:
+                # 1. 需要交出的状态是 dp[i][M]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[i][M]
 
             res = 0
             for X in range(1, 2 * M + 1):
                 if i + X > n:
                     break
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, suffix_sum[i] - dfs(i + X, max(M, X)))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][M] = res
             return res
 

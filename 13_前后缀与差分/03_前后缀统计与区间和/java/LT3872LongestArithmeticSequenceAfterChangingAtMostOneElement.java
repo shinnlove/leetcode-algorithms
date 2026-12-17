@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3872 · 替换最多一个元素后的最长等差子数组 / Longest Arithmetic Sequence After Changing At Most One Element · Medium
+ * 配套笔记  ../LT_3872_前后缀与差分_替换最多一个元素后的最长等差子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,7,5,10,1]] → 5
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1757
  * https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/
  * 前后缀分解 + 枚举
@@ -59,11 +62,13 @@ public class LT3872LongestArithmeticSequenceAfterChangingAtMostOneElement {
 
                 int ans = 3;
                 for (int i = 0; i < n; i++) {
+                    // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, Math.max(f[i], g[i]));
                     if (i > 0) {
                         ans = Math.max(ans, f[i - 1] + 1);
                     }
                     if (i + 1 < n) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  3 → 3 → 3 → 4。
                         ans = Math.max(ans, g[i + 1] + 1);
                     }
                     if (i > 0 && i < n - 1) {
@@ -99,6 +104,7 @@ public class LT3872LongestArithmeticSequenceAfterChangingAtMostOneElement {
                 int[] pre = calc(nums);
                 int ans = 0;
                 for (int x : pre) {
+                    // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, x);
                 }
                 ans++;
@@ -121,6 +127,7 @@ public class LT3872LongestArithmeticSequenceAfterChangingAtMostOneElement {
                         continue;
                     }
 
+                    // 2. 样例 1 中，观察本行执行后 okLeft 的变化（节选）  false → true。
                     boolean okLeft = i > 1 && nums[i - 1] - nums[i - 2] == d2 / 2;
                     boolean okRight = i + 2 < n && nums[i + 2] - nums[i + 1] == d2 / 2;
 

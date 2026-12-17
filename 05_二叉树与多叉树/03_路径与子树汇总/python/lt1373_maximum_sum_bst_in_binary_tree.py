@@ -1,4 +1,7 @@
 # LeetCode 1373 · 二叉搜索子树的最大键值和 / Maximum Sum BST in Binary Tree · Hard
+# 配套笔记  ../LT_1373_二叉树与多叉树_二叉搜索子树的最大键值和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2,4,2,5,null,null,null,null,null,null,4,6]] → 20
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #637
 # https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/
 # DFS
@@ -29,13 +32,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxSumBST(self, root: Optional[TreeNode]) -> int:
         def dfs(root: Optional[TreeNode]) -> tuple:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 1, inf, -inf, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             lbst, lmi, lmx, ls = dfs(root.left)
             rbst, rmi, rmx, rs = dfs(root.right)
             if lbst and rbst and lmx < root.val < rmi:
                 nonlocal ans
                 s = ls + rs + root.val
+                # 3. ans 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                 ans = max(ans, s)
                 return 1, min(lmi, root.val), max(rmx, root.val), s
             return 0, 0, 0, 0
@@ -49,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索 solution with 栈
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-sum-bst-in-binary-tree.cpp
 # Time:  O(n)
@@ -79,6 +84,7 @@ class SolutionV2(object):
                 rvalid, rsum, rmin, rmax = tmp[1]
                 if lvalid and rvalid and lmax < node.val < rmin:
                     total = lsum + node.val + rsum
+                    # result 是滚动维护的历史最大值。新候选 total 不能改进时保留原值。
                     result = max(result, total)
                     ret[:] = [True, total, min(lmin, node.val), max(node.val, rmax)]
                     continue

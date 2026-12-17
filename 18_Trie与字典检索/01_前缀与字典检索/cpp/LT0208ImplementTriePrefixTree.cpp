@@ -1,4 +1,7 @@
 // LeetCode 208 · 实现 Trie (前缀树) / Implement Trie (Prefix Tree) · Medium
+// 配套笔记  ../LT_0208_Trie与字典检索_实现_Trie_(前缀树).md
+// 插入查找前缀，终止标记区分完整词与前缀。
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #76
 // https://leetcode.cn/problems/implement-trie-prefix-tree/
 // 按字符建 Trie 节点、分别保存完整词与所有非空前缀、对有序词表查询前缀下界

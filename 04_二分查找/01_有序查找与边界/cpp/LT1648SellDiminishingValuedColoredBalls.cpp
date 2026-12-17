@@ -1,4 +1,7 @@
 // LeetCode 1648 · 销售价值减少的颜色球 / Sell Diminishing-Valued Colored Balls · Medium
+// 配套笔记  ../LT_1648_二分查找_销售价值减少的颜色球.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5],4] → 14
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1446
 // https://leetcode.cn/problems/sell-diminishing-valued-colored-balls/
 // 贪心 + 优化模拟
@@ -16,8 +19,8 @@ public:
     int maxProfit(vector<int>& inventory, int orders) {
         long ans = 0, mod = 1e9 + 7;
         int i = 0, n = inventory.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(inventory.rbegin(), inventory.rend());
+        // 边界自测  令 orders 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while (orders > 0) {
             while (i < n && inventory[i] >= inventory[0]) {
                 ++i;
@@ -49,7 +52,6 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlogm), m is the max of inventory, n is the size of inventory，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sell-diminishing-valued-colored-balls.cpp
 namespace method2 {
@@ -63,10 +65,12 @@ public:
 
         int left = 1, right = *max_element(cbegin(inventory), cend(inventory));
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             const auto mid = left + (right - left) / 2;
             if (!check(inventory, orders, mid)) {
                 right = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }
@@ -104,7 +108,6 @@ private:
 }
 
 // 解法 3 · 排序
-// 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1648.%20Sell%20Diminishing-Valued%20Colored%20Balls
 namespace method3 {
@@ -115,7 +118,6 @@ class Solution {
     long ans = 0;
     long largestCount = 1;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(inventory, greater<>());
 
     for (int i = 0; i < inventory.size(); ++i, ++largestCount)

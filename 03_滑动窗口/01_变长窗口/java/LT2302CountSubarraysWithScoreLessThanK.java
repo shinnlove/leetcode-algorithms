@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2302 · 统计得分小于 K 的子数组数目 / Count Subarrays With Score Less Than K · Hard
+ * 配套笔记  ../LT_2302_滑动窗口_统计得分小于_K_的子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3,5],10] → 6
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #902
  * https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/
  * 前缀和 + 二分查找、双指针、逐项迭代
@@ -51,6 +54,7 @@ public class LT2302CountSubarraysWithScoreLessThanK {
                 for (int i = 1; i <= n; ++i) {
                     int l = 0, r = i;
                     while (l < r) {
+                        // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 1 → 2 → 2。
                         int mid = (l + r + 1) >> 1;
                         if ((s[i] - s[i - mid]) * mid < k) {
                             l = mid;
@@ -58,6 +62,7 @@ public class LT2302CountSubarraysWithScoreLessThanK {
                             r = mid - 1;
                         }
                     }
+                    // 2. 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += l;
                 }
                 return ans;
@@ -77,10 +82,13 @@ public class LT2302CountSubarraysWithScoreLessThanK {
                 // 方法一额外需要前缀数组，且每个右端点付出对数代价。正数保证积分随左端右移单调下降，因此左指针只需前进、不必回退。维护窗口和，一次扫过即可在线性时间内统计合法子数组。
                 long ans = 0, s = 0;
                 for (int i = 0, j = 0; i < nums.length; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     while (s * (i - j + 1) >= k) {
+                        // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  5 → 4 → 3 → 5。
                         s -= nums[j++];
                     }
+                    // 3. 本轮对 ans 的贡献是 i - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += i - j + 1;
                 }
                 return ans;
@@ -90,7 +98,6 @@ public class LT2302CountSubarraysWithScoreLessThanK {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2302.%20Count%20Subarrays%20With%20Score%20Less%20Than%20K
      */
@@ -101,9 +108,11 @@ public class LT2302CountSubarraysWithScoreLessThanK {
             long sum = 0;
 
             for (int l = 0, r = 0; r < nums.length; ++r) {
+              // 1. 本轮对 sum 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += nums[r];
               while (sum * (r - l + 1) >= k)
                 sum -= nums[l++];
+              // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
               ans += r - l + 1;
             }
 

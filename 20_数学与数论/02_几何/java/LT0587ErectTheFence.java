@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 587 · 安装栅栏 / Erect the Fence · Hard
+ * 配套笔记  ../LT_0587_数学与数论_安装栅栏.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[2,0],[2,4],[3,3],[4,2]]] → [[1,1],[2,0],[3,3],[2,4],[4,2]]
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #1635
  * https://leetcode.cn/problems/erect-the-fence/
  * Andrew 算法、排序、哈希集合、栈
@@ -39,10 +42,10 @@ public class LT0587ErectTheFence {
         public static class Solution {
             public int[][] outerTrees(int[][] trees) {
                 int n = trees.length;
+                // 边界自测  令 n 恰好等于 4，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n < 4) {
                     return trees;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(trees, (a, b) -> { return a[0] == b[0] ? a[1] - b[1] : a[0] - b[0]; });
                 boolean[] vis = new boolean[n];
                 int[] stk = new int[n + 10];
@@ -79,7 +82,6 @@ public class LT0587ErectTheFence {
 
     /**
      * 解法 2 · 排序、哈希集合、栈
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/587.%20Erect%20the%20Fence
      */
@@ -89,7 +91,6 @@ public class LT0587ErectTheFence {
           public int[][] outerTrees(int[][] trees) {
             Stack<int[]> hull = new Stack<>();
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(
                 trees,
                 Comparator.comparingInt((int[] tree) -> tree[0]).thenComparingInt((int[] tree) -> tree[1]));
@@ -98,6 +99,7 @@ public class LT0587ErectTheFence {
             for (int[] tree : trees) {
               while (hull.size() > 1 && cross(hull.peek(), hull.get(hull.size() - 2), tree) > 0)
                 hull.pop();
+              // 样例 1 中，观察本行执行后 hull 的变化（节选）  [[1,1]] → [[1,1],[2,0]] → [[1,1],[2,2]] → [[1,1],[2,4]]。
               hull.push(tree);
             }
             hull.pop();
@@ -122,7 +124,6 @@ public class LT0587ErectTheFence {
 
     /**
      * 解法 3 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0])` 给出了这一版最终取值的位置。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0587_erect_the_fence/Solution.java
      */
@@ -132,6 +133,7 @@ public class LT0587ErectTheFence {
 
             public int[][] outerTrees(int[][] trees) {
                 int n = trees.length;
+                // 1. 边界自测  令 n 恰好等于 2，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n <= 2) {
                     return trees;
                 }
@@ -140,6 +142,7 @@ public class LT0587ErectTheFence {
                 int idx = 0;
                 for (int[] t : trees) {
                     while (idx > 1 && polarOrder(st[idx - 2], st[idx - 1], t) < 0) {
+                        // 2. 样例 1 中，观察本行执行后 idx 的变化（节选）  3 → 2 → 2。
                         idx--;
                     }
                     st[idx++] = t;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3217 · 从链表中移除在数组中存在的节点 / Delete Nodes From Linked List Present in Array · Medium
+ * 配套笔记  ../LT_3217_链表_从链表中移除在数组中存在的节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[1,2,3,4,5]] → [4,5]
+ * 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
  * 08_链表 / 03_删除复制与其他重连 · 全局 #732
  * https://leetcode.cn/problems/delete-nodes-from-linked-list-present-in-array/
  * 哈希表
@@ -31,11 +34,14 @@ public class LT3217DeleteNodesFromLinkedListPresentInArray {
                 // 要从链表中删去值落在 nums 中的节点。 n,m\le 10^5，对每个节点扫描数组判断则平方。 先把 nums 放入哈希集合，查询期望 O(1)。虚拟头指向 head，扫描时若后继值在集合中则跳过该后继，否则指针前进。一遍即可处理头节点被删的情况。
                 Set<Integer> s = new HashSet<>();
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,2] → [1,2,3]。
                     s.add(x);
                 }
+                // 2. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy = new ListNode(0, head);
                 for (ListNode pre = dummy; pre.next != null;) {
                     if (s.contains(pre.next.val)) {
+                        // 3. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
                         pre.next = pre.next.next;
                     } else {
                         pre = pre.next;
@@ -49,13 +55,14 @@ public class LT3217DeleteNodesFromLinkedListPresentInArray {
 
     /**
      * 解法 2 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return dummy.next` 给出了这一版最终取值的位置。
+     * 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
      * 时间 O(／nums／ + ／head／)，空间 O(／nums／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3217.%20Delete%20Nodes%20From%20Linked%20List%20Present%20in%20Array
      */
     public static class Method2 {
         public static class Solution {
           public ListNode modifiedList(int[] nums, ListNode head) {
+            // 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
             ListNode dummy = new ListNode(0, head);
             Set<Integer> numsSet = Arrays.stream(nums).boxed().collect(Collectors.toSet());
 

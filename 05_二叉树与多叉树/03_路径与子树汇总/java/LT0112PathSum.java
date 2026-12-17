@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 112 · 路径总和 / Path Sum · Easy
+ * 配套笔记  ../LT_0112_二叉树与多叉树_路径总和.md
+ * 只认可根到叶路径的目标和。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,8,11,null,13,4,7,2,null,null,null,1],22] → true
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #209
  * https://leetcode.cn/problems/path-sum/
  * 递归、广度优先搜索、逐项迭代
@@ -34,13 +38,16 @@ public class LT0112PathSum {
             }
 
             private boolean dfs(TreeNode root, int s) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return false;
                 }
+                // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  17 → 13 → 2 → -5。
                 s -= root.val;
                 if (root.left == null && root.right == null && s == 0) {
                     return true;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.left, s) || dfs(root.right, s);
             }
         }
@@ -70,6 +77,7 @@ public class LT0112PathSum {
          */
         public static class Solution {
             public boolean hasPathSum(TreeNode root, int targetSum) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return false;
 
                 Queue<TreeNode> nodeQueue = new LinkedList<>();
@@ -78,8 +86,8 @@ public class LT0112PathSum {
                 sumQueue.add(targetSum - root.val);
 
                 while (!nodeQueue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = nodeQueue.poll();
+                    // 2. 样例 1 中，观察本行执行后 currSum 的变化（节选）  17 → 13 → 9 → 2。
                     int currSum = sumQueue.poll();
 
                     if (node.left == null && node.right == null && currSum == 0) {
@@ -104,13 +112,13 @@ public class LT0112PathSum {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return //` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/112.%20Path%20Sum
      */
     public static class Method3 {
         public static class Solution {
           public boolean hasPathSum(TreeNode root, int sum) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return false;
             if (root.val == sum && root.left == null && root.right == null)

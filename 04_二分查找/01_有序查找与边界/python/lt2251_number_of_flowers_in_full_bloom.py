@@ -1,4 +1,7 @@
 # LeetCode 2251 · 花期内花的数目 / Number of Flowers in Full Bloom · Hard
+# 配套笔记  ../LT_2251_二分查找_花期内花的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,6],[3,7],[9,12],[4,13]],[2,3,7,11]] → [1,2,2,2]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1845
 # https://leetcode.cn/problems/number-of-flowers-in-full-bloom/
 # 排序 + 二分查找、差分 + 排序 + 离线查询、Two Min-Heaps
@@ -25,7 +28,6 @@ class SolutionV1:
     def fullBloomFlowers(
         self, flowers: list[list[int]], people: list[int]
     ) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         start, end = sorted(a for a, _ in flowers), sorted(b for _, b in flowers)
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         return [bisect_right(start, p) - bisect_left(end, p) for p in people]
@@ -42,13 +44,13 @@ class SolutionV2:
         for st, ed in flowers:
             d[st] += 1
             d[ed + 1] -= 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         ts = sorted(d)
         s = i = 0
         m = len(people)
         ans = [0] * m
         for t, j in sorted(zip(people, range(m))):
             while i < len(ts) and ts[i] <= t:
+                # 本轮对 s 的贡献是 d[ts[i]]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += d[ts[i]]
                 i += 1
             ans[j] = s
@@ -60,7 +62,6 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-flowers-in-full-bloom.md
 class SolutionV3:
     def fullBloomFlowers(self, flowers: List[List[int]], people: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         people = sorted((p, i) for i, p in enumerate(people))
         res = [0] * len(people)
         count = 0
@@ -73,8 +74,8 @@ class SolutionV3:
 
         for p, i in people:
             while start and start[0] <= p:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heapq.heappop(start)
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
             while end and end[0] < p:
                 heapq.heappop(end)

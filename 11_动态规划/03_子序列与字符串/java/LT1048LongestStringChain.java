@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1048 · 最长字符串链 / Longest String Chain · Medium
+ * 配套笔记  ../LT_1048_动态规划_最长字符串链.md
+ * 手算样例 1（参数列表 → 参考结果）  [["a","b","ba","bca","bda","bdca"]] → 4
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #568
  * https://leetcode.cn/problems/longest-string-chain/
  * 动态规划、动态规划 + 哈希表、动态规划 (自顶向下)
@@ -42,20 +45,19 @@ public class LT1048LongestStringChain {
         public static class Solution {
             public int longestStrChain(String[] words) {
                 // 词链要求每次只多一个字符， n\le 1000、串长 \le 16，可按长度排序后做序列 DP。以 i 结尾的最长链，来自某个长度恰少 1 且为前身的 j。 双指针判断 a 能否通过插入一个字符得到 b。对每个 i 枚举更短的 j，满足前身则用 f[j]+1 更新 f[i]。 答案为 f 的最大值。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(words, (a, b) -> a.length() - b.length());
                 int n = words.length;
                 int[] f = new int[n];
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     f[i] = 1;
                     for (int j = 0; j < i; ++j) {
                         if (check(words[j], words[i])) {
+                            // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.max(f[i], f[j] + 1);
                         }
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, f[i]);
                 }
                 return ans;
@@ -86,8 +88,6 @@ public class LT1048LongestStringChain {
         public static class Solution {
             public int longestStrChain(String[] words) {
                 // 方法一对每个 i 扫描全部更短单词，即使长度差不是 1。前身由删去 w 的一个字符唯一确定，至多 L 个候选，可用哈希表按单词取值。 仍按长度排序，对当前 w 枚举删除一位得到的 p，用 f[p]+1 更新 f[w]。时间降为 O(n \times L^2)。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(words, (a, b) -> a.length() - b.length());
                 Map<String, Integer> f = new HashMap<>();
                 int ans = 0;
@@ -95,9 +95,11 @@ public class LT1048LongestStringChain {
                     int x = 1;
                     for (int i = 0; i < w.length(); ++i) {
                         String pred = w.substring(0, i) + w.substring(i + 1);
+                        // 1. 查 f 时，键 pred 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         x = Math.max(x, f.getOrDefault(pred, 0) + 1);
                     }
                     f.put(w, x);
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, x);
                 }
                 return ans;
@@ -114,7 +116,6 @@ public class LT1048LongestStringChain {
     public static class Method3 {
         public static class Solution {
             public int longestStrChain(String[] words) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(words, (a, b) -> Integer.compare(b.length(), a.length()));
                 Map<String, Integer> wordIndex = new HashMap<>();
                 for (int i = 0; i < words.length; i++) {
@@ -126,6 +127,7 @@ public class LT1048LongestStringChain {
 
                 int maxChain = 1;
                 for (int i = 0; i < words.length; i++) {
+                    // 1. maxChain 是滚动维护的历史最大值。新候选 dfs(i, words, wordIndex, dp) 不能改进时保留原值。
                     maxChain = Math.max(maxChain, dfs(i, words, wordIndex, dp));
                 }
                 return maxChain;
@@ -133,18 +135,20 @@ public class LT1048LongestStringChain {
 
             private int dfs(int i, String[] words, Map<String, Integer> wordIndex, int[] dp) {
                 if (dp[i] != -1) {
+                    // 2. 需要交出的状态是 dp[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i];
                 }
 
                 int res = 1;
+                // 3. 样例 1 中，观察本行执行后 w 的变化（节选）  "bdca" → "bca" → "ba" → "a"。
                 String w = words[i];
                 for (int j = 0; j < w.length(); j++) {
                     String pred = w.substring(0, j) + w.substring(j + 1);
                     if (wordIndex.containsKey(pred)) {
+                        // 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, 1 + dfs(wordIndex.get(pred), words, wordIndex, dp));
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = res;
                 return res;
             }

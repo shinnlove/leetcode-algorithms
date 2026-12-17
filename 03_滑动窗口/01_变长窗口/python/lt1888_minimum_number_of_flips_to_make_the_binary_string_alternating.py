@@ -1,4 +1,7 @@
 # LeetCode 1888 · 使二进制字符串字符交替的最少反转次数 / Minimum Number of Flips to Make the Binary String Alternating · Medium
+# 配套笔记  ../LT_1888_滑动窗口_使二进制字符串字符交替的最少反转次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["111000"] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #789
 # https://leetcode.cn/problems/minimum-number-of-flips-to-make-the-binary-string-alternating/
 # 滑动窗口、动态规划、枚举所有候选
@@ -26,10 +29,12 @@ class SolutionV1:
         n = len(s)
         target = "01"
         cnt = sum(c != target[i & 1] for i, c in enumerate(s))
+        # 1. 样例 1 中的一步  cnt=4, n=6 → ans=2。
         ans = min(cnt, n - cnt)
         for i in range(n):
             cnt -= s[i] != target[i & 1]
             cnt += s[i] != target[(i + n) & 1]
+            # 2. ans 是滚动维护的历史最小值。新候选 cnt, n - cnt 不能改进时保留原值。
             ans = min(ans, cnt, n - cnt)
         return ans
 

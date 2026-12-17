@@ -1,4 +1,7 @@
 # LeetCode 1229 · 安排会议日程 / Meeting Scheduler · Medium
+# 配套笔记  ../LT_1229_区间与扫描线_安排会议日程.md
+# 手算样例 1（参数列表 → 参考结果）  [[[10,50],[60,120],[140,210]],[[0,15],[60,70]],8] → [60,68]
+# 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 # 12_区间与扫描线 / 02_调度与资源占用 · 全局 #738
 # https://leetcode.cn/problems/meeting-scheduler/
 # 排序 + 双指针
@@ -24,12 +27,13 @@ class SolutionV1:
     def minAvailableDuration(
         self, slots1: list[list[int]], slots2: list[list[int]], duration: int
     ) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 slots1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         slots1.sort()
         slots2.sort()
         m, n = len(slots1), len(slots2)
         i = j = 0
         while i < m and j < n:
+            # 2. 样例 1 中的一步  slots1[0][0]=10, i=0, slots2[0][0]=0 → start=10。
             start = max(slots1[i][0], slots2[j][0])
             end = min(slots1[i][1], slots2[j][1])
             if end - start >= duration:
@@ -45,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(n) ~ O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/meeting-scheduler.cpp
 # Time:  O(n) ~ O(nlogn)
@@ -65,7 +68,6 @@ class SolutionV2(object):
         min_heap = list(filter(lambda slot: slot[1] - slot[0] >= duration, slots1 + slots2))
         heapq.heapify(min_heap)  # Time: O(n)
         while len(min_heap) > 1:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             left = heapq.heappop(min_heap)  # Time: O(logn)
             right = min_heap[0]
             if left[1]-right[0] >= duration:
@@ -75,7 +77,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 堆、排序
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/meeting-scheduler.cpp
 import heapq
@@ -87,7 +88,6 @@ class SolutionV3(object):
         :type duration: int
         :rtype: List[int]
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         slots1.sort(key = lambda x: x[0])
         slots2.sort(key = lambda x: x[0])
         i, j = 0, 0

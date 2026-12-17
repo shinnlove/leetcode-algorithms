@@ -1,4 +1,7 @@
 # LeetCode 783 · 二叉搜索树节点最小距离 / Minimum Distance Between BST Nodes · Easy
+# 配套笔记  ../LT_0783_二叉树与多叉树_二叉搜索树节点最小距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #624
 # https://leetcode.cn/problems/minimum-distance-between-bst-nodes/
 # 中序遍历、Morris Traversal
@@ -30,10 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minDiffInBST(self, root: Optional[TreeNode]) -> int:
         def dfs(root: Optional[TreeNode]):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             nonlocal pre, ans
+            # 3. ans 是滚动维护的历史最小值。新候选 root.val - pre 不能改进时保留原值。
             ans = min(ans, root.val - pre)
             pre = root.val
             dfs(root.right)
@@ -61,6 +67,7 @@ class SolutionV2:
         while cur:
             if not cur.left:
                 if prevVal != float("inf"):
+                    # res 是滚动维护的历史最小值。新候选 cur.val - prevVal 不能改进时保留原值。
                     res = min(res, cur.val - prevVal)
                 prevVal = cur.val
                 cur = cur.right
@@ -107,6 +114,7 @@ class SolutionV3:
 
             cur = stack.pop()
             if prev:
+                # res 是滚动维护的历史最小值。新候选 cur.val - prev.val 不能改进时保留原值。
                 res = min(res, cur.val - prev.val)
             prev = cur
             cur = cur.right

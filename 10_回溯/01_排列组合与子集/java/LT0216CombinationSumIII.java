@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 216 · 组合总和 III / Combination Sum III · Medium
+ * 配套笔记  ../LT_0216_回溯_组合总和_III.md
+ * 限定 1..9 且恰好 K 个数。
+ * 手算样例 1（参数列表 → 参考结果）  [3,7] → [[1,2,4]]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #362
  * https://leetcode.cn/problems/combination-sum-iii/
  * 剪枝 + 回溯（两种方式）、二进制枚举
@@ -31,6 +35,7 @@ public class LT0216CombinationSumIII {
 
     /**
      * 解法 1 · 剪枝 + 回溯（两种方式）
+     * 以 dfs(1, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 从 $1$ 到 $9$ 中选 $k$ 个数使其和为 $n$，全集很小，可以全部枚举。按数字递增决策“选或不选”，并在剩余和、已选个数或数字越界时剪枝。 函数 $dfs(i,s)$ 表示当前考虑到 $i$、剩余和为 $s$，选 $i$ 则递归 $dfs(i+1,s-i)$，否则 $dfs(i+1,s)$。 我们设计一个函数 $dfs(i, s)$，表示当前枚举到数字 $i$，还剩下和为 $s$ 的数字需要枚举，当前搜索路径为 $t$，答案为 $ans$。 函数 $dfs(i, s)$ 的执行逻辑如下： 方式一： - 如果 $s = 0$，且当前搜索路径 $t$ 的长度为 $k$，说明找到了一组答案，将 $t$ 加入 $ans$ 中，然后返回。 - 如果 $i \gt 9$ 或者 $i \gt s$ 或者当前搜索路径 $t$ 的长度大于 $k$，说明当前搜索路径不可能是答案，直接返回。
      * 时间复杂度 O(2^9 · 9)，空间复杂度 O(k)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0216.Combination%20Sum%20III/README.md
@@ -51,6 +56,7 @@ public class LT0216CombinationSumIII {
             private void dfs(int i, int s) {
                 if (s == 0) {
                     if (t.size() == k) {
+                        // 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                         ans.add(new ArrayList<>(t));
                     }
                     return;
@@ -83,6 +89,7 @@ public class LT0216CombinationSumIII {
                         int s = 0;
                         for (int i = 0; i < 9; ++i) {
                             if ((mask >> i & 1) == 1) {
+                                // 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 3 → 6 → 1。
                                 s += (i + 1);
                                 t.add(i + 1);
                             }
@@ -100,7 +107,6 @@ public class LT0216CombinationSumIII {
 
     /**
      * 解法 3 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0201_0300/s0216_combination_sum_iii/Solution.java
      */
@@ -119,6 +125,7 @@ public class LT0216CombinationSumIII {
                     res.add(new ArrayList<>(temp));
                     return;
                 }
+                // 边界自测  令 temp.size() 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (temp.size() >= k) {
                     return;
                 }

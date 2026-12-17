@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1399 · 统计最大组的数目 / Count Largest Group · Easy
+ * 配套笔记  ../LT_1399_数组与哈希_统计最大组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [13] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #838
  * https://leetcode.cn/problems/count-largest-group/
  * 哈希表或数组、逐项迭代、暴力枚举
@@ -47,8 +50,10 @@ public class LT1399CountLargestGroup {
                 for (int i = 1; i <= n; ++i) {
                     int s = 0;
                     for (int x = i; x > 0; x /= 10) {
+                        // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 2 → 3 → 4。
                         s += x % 10;
                     }
+                    // 2. cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s];
                     if (mx < cnt[s]) {
                         mx = cnt[s];
@@ -64,7 +69,6 @@ public class LT1399CountLargestGroup {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return digitSum` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1399.%20Count%20Largest%20Group
      */
@@ -73,6 +77,7 @@ public class LT1399CountLargestGroup {
           public int countLargestGroup(int n) {
             int[] count = new int[9 * 4 + 1];
             for (int i = 1; i <= n; ++i)
+              // 1. count 以 getDigitSum(i) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[getDigitSum(i)];
             final int mx = Arrays.stream(count).max().getAsInt();
             return (int) Arrays.stream(count).filter(c -> c == mx).count();
@@ -81,6 +86,7 @@ public class LT1399CountLargestGroup {
           private int getDigitSum(int num) {
             int digitSum = 0;
             while (num > 0) {
+              // 2. 样例 1 中，观察本行执行后 digitSum 的变化（节选）  1 → 2 → 3 → 4。
               digitSum += num % 10;
               num /= 10;
             }
@@ -91,7 +97,6 @@ public class LT1399CountLargestGroup {
 
     /**
      * 解法 3 · 暴力枚举
-     * 完整实现位于本题的 Java 文件。返回处 `return ds` 给出了这一版最终取值的位置。
      * n 个整数逐位处理，设最大值 M。时间 O(n log₁₀(M+1))，散列表空间 O(n)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/23/a/1399.md
      */
@@ -104,6 +109,7 @@ public class LT1399CountLargestGroup {
                 int ans = 0;
                 for (int i = 1; i <= n; i++) {
                     int ds = calcDigitSum(i);
+                    // 1. cnt 以 ds 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[ds]++;
                     // 维护 maxCnt 以及 maxCnt 的出现次数
                     if (cnt[ds] > maxCnt) {
@@ -119,6 +125,7 @@ public class LT1399CountLargestGroup {
             private int calcDigitSum(int num) {
                 int ds = 0;
                 while (num > 0) {
+                    // 2. 样例 1 中，观察本行执行后 ds 的变化（节选）  1 → 2 → 3 → 4。
                     ds += num % 10;
                     num /= 10;
                 }

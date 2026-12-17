@@ -1,4 +1,7 @@
 // LeetCode 2110 · 股票平滑下跌阶段的数目 / Number of Smooth Descent Periods of a Stock · Medium
+// 配套笔记  ../LT_2110_滑动窗口_股票平滑下跌阶段的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,1,4]] → 7
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1145
 // https://leetcode.cn/problems/number-of-smooth-descent-periods-of-a-stock/
 // 双指针、动态规划、状态遍历
@@ -32,7 +35,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2110.%20Number%20of%20Smooth%20Descent%20Periods%20of%20a%20Stock
 namespace method2 {
@@ -47,6 +49,7 @@ class Solution {
         ++dp;
       else
         dp = 1;
+      // 本轮对 ans 的贡献是 dp。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += dp;
     }
 

@@ -1,4 +1,7 @@
 # LeetCode 2929 · 给小朋友们分糖果 II / Distribute Candies Among Children II · Medium
+# 配套笔记  ../LT_2929_数学与数论_给小朋友们分糖果_II.md
+# 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #858
 # https://leetcode.cn/problems/distribute-candies-among-children-ii/
 # 组合数学 + 容斥原理、枚举所有候选
@@ -26,6 +29,7 @@ class SolutionV1:
         if n > 3 * limit:
             return 0
         ans = comb(n + 2, 2)
+        # 边界自测  令 n 恰好等于 limit，不会进入这一分支。若改变比较符号，最小反例是什么？
         if n > limit:
             ans -= 3 * comb(n - limit + 1, 2)
         if n - 2 >= 2 * limit:
@@ -43,6 +47,7 @@ class SolutionV2:
             for b in range(limit + 1):
                 for c in range(limit + 1):
                     if a + b + c == n:
+                        # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += 1
         return res
 
@@ -51,13 +56,13 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return (ways(n)` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2929.%20Distribute%20Candies%20Among%20Children%20II
 class SolutionV3:
   def distributeCandies(self, n: int, limit: int) -> int:
     def ways(n: int) -> int:
       """Returns the number of ways to distribute n candies to 3 children."""
+      # 边界自测  令 n 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if n < 0:
         return 0
       # Stars and bars method:

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 669 · 修剪二叉搜索树 / Trim a Binary Search Tree · Medium
+ * 配套笔记  ../LT_0669_二叉树与多叉树_修剪二叉搜索树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,2],1,2] → [1,null,2]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1200
  * https://leetcode.cn/problems/trim-a-binary-search-tree/
  * 递归、迭代
@@ -43,6 +46,7 @@ public class LT0669TrimABinarySearchTree {
          */
         public static class Solution {
             public TreeNode trimBST(TreeNode root, int low, int high) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return root;
                 }
@@ -86,6 +90,7 @@ public class LT0669TrimABinarySearchTree {
                 while (root != null && (root.val < low || root.val > high)) {
                     root = root.val < low ? root.right : root.left;
                 }
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
@@ -144,8 +149,10 @@ public class LT0669TrimABinarySearchTree {
 
                 while (!stack.isEmpty()) {
                     TreeNode node = stack.pop();
+                    // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (node == null) continue;
 
+                    // 2. 样例 1 中，观察本行执行后 leftOut 的变化（节选）  true → false → false。
                     boolean leftOut = (node.left != null && node.left.val < low);
                     boolean rightOut = (node.right != null && node.right.val > high);
 

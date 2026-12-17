@@ -1,4 +1,7 @@
 // LeetCode 3455 · 最短匹配子字符串 / Shortest Matching Substring · Hard
+// 配套笔记  ../LT_3455_二分查找_最短匹配子字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["abaacbaecebce","ba*c*ce"] → 8
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1880
 // https://leetcode.cn/problems/shortest-matching-substring/
 // 题解实现、前缀和
@@ -36,6 +39,7 @@ public:
             if (k == (int) C.size()) {
                 break;
             }
+            // ans 是滚动维护的历史最小值。新候选 C[k] + (int) c.size() - i 不能改进时保留原值。
             ans = min(ans, C[k] + (int) c.size() - i);
         }
         return ans > (int) s.size() ? -1 : ans;
@@ -81,7 +85,6 @@ private:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return {p.substr(0, i), p.substr(i + 1, j - i - 1), p.substr(j + 1)}` 给出了这一版最终取值的位置。
 // 时间 O(／s／ + ／p／)，空间 O(／s／ + ／p／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3455.%20Shortest%20Matching%20Substring
 namespace method2 {
@@ -96,6 +99,7 @@ class Solution {
     const vector<int> lpsA = getLPS(a + '#' + s);
     const vector<int> lpsB = getLPS(b + '#' + s);
     const vector<int> lpsC = getLPS(c + '#' + s);
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MAX;
 
     for (int i = 0, j = 0, k = 0; i + nb + nc < ns; ++i) {
@@ -107,6 +111,7 @@ class Solution {
         ++k;
       if (k == ns)
         break;
+      // 2. ans 是滚动维护的历史最小值。新候选 k - i + na 不能改进时保留原值。
       ans = min(ans, k - i + na);
     }
 

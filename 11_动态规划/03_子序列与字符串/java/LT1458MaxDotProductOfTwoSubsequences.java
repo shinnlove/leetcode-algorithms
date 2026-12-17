@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1458 · 两个子序列的最大点积 / Max Dot Product of Two Subsequences · Hard
+ * 配套笔记  ../LT_1458_动态规划_两个子序列的最大点积.md
+ * 动态规划：子序列须非空，元素可正可负， m,n\le 500。若按 LCS 只取正贡献会漏掉「只能选一对负数乘积」的情形。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,-2,5],[3,0,-6]] → 18
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #791
  * https://leetcode.cn/problems/max-dot-product-of-two-subsequences/
  * 动态规划、三、递归搜索 + 保存递归返回值 = 记忆化搜索
@@ -46,10 +50,12 @@ public class LT1458MaxDotProductOfTwoSubsequences {
                 for (int i = 1; i <= m; ++i) {
                     for (int j = 1; j <= n; ++j) {
                         int v = nums1[i - 1] * nums2[j - 1];
+                        // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[i - 1][j], f[i][j - 1]);
                         f[i][j] = Math.max(f[i][j], Math.max(f[i - 1][j - 1], 0) + v);
                     }
                 }
+                // 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m][n];
             }
         }
@@ -83,6 +89,7 @@ public class LT1458MaxDotProductOfTwoSubsequences {
                 }
 
                 if (memo[i][j] != Integer.MAX_VALUE) { // 之前计算过
+                    // 1. 需要交出的状态是 memo[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][j];
                 }
 
@@ -96,6 +103,7 @@ public class LT1458MaxDotProductOfTwoSubsequences {
                 // 不选 nums2[j]
                 int res3 = dfs(i, j - 1, nums1, nums2, memo);
 
+                // 2. 写入 memo[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 memo[i][j] = Math.max(res1, Math.max(res2, res3)); // 记忆化
                 return memo[i][j];
             }

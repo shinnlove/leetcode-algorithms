@@ -1,4 +1,8 @@
 // LeetCode 317 · 离建筑物最近的距离 / Shortest Distance from All Buildings · Hard
+// 配套笔记  ../LT_0317_图与网格搜索_离建筑物最近的距离.md
+// 从每栋建筑分别 BFS，要求累计可达次数等于建筑数。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,2,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 7
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #484
 // https://leetcode.cn/problems/shortest-distance-from-all-buildings/
 // 题解实现
@@ -21,6 +25,7 @@ public:
         int total = 0;
         vector<vector<int>> cnt(m, vector<int>(n));
         vector<vector<int>> dist(m, vector<int>(n));
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
@@ -32,7 +37,6 @@ public:
                     while (!q.empty()) {
                         ++d;
                         for (int k = q.size(); k > 0; --k) {
-                            // 从队首取出待扩展状态；新发现的状态从队尾加入。
                             auto p = q.front();
                             q.pop();
                             for (int l = 0; l < 4; ++l) {
@@ -42,6 +46,7 @@ public:
                                     ++cnt[x][y];
                                     dist[x][y] += d;
                                     q.push({x, y});
+                                    // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                                     vis[x][y] = true;
                                 }
                             }
@@ -50,6 +55,7 @@ public:
                 }
             }
         }
+        // 3. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 0; i < m; ++i)
             for (int j = 0; j < n; ++j)
@@ -82,13 +88,13 @@ private:
 
         // Keep track of visited cells
         vector<vector<bool>> vis(rows, vector<bool> (cols, false));
+        // 1. 记录已访问的位置 row, col。若其他路径也能到达这里，需要判断标记的有效期。
         vis[row][col] = true;
 
         int steps = 0;
 
         while (!q.empty() && housesReached != totalHouses) {
             for (int i = q.size(); i > 0; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto curr = q.front();
                 q.pop();
 
@@ -110,6 +116,7 @@ private:
 
                     if (nextRow >= 0 && nextCol >= 0 && nextRow < rows && nextCol < cols) {
                         if (!vis[nextRow][nextCol] && grid[nextRow][nextCol] != 2) {
+                            // 2. 记录已访问的位置 nextRow, nextCol。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[nextRow][nextCol] = true;
                             q.push({nextRow, nextCol});
                         }
@@ -139,6 +146,7 @@ private:
 
 public:
     int shortestDistance(vector<vector<int>>& grid) {
+        // 3. 给 minDistance 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int minDistance = INT_MAX;
         int rows = grid.size();
         int cols = grid[0].size();
@@ -171,7 +179,6 @@ public:
 }
 
 // 解法 3 · 广度优先搜索
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(k * m * n), k is the number of the buildings，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-distance-from-all-buildings.cpp
 namespace method3 {
@@ -210,6 +217,7 @@ public:
         vector<vector<bool>> visited(m, vector<bool>(n));
 
         vector<pair<int, int>> pre_level{{x, y}}, cur_level;
+        // 1. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
         visited[x][y] = true;
         while (!pre_level.empty()) {
             ++dist;
@@ -217,6 +225,7 @@ public:
             for (const auto& p : pre_level) {
                 int i, j;
                 tie(i, j) = p;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 const vector<pair<int, int>> directions{{0, -1}, {0, 1},
                                                         {-1, 0}, {1, 0}};
                 for (const auto& d : directions) {
@@ -226,6 +235,7 @@ public:
                         (*dists)[I][J] += dist;
                         ++(*cnts)[I][J];
                         cur_level.push_back({I, J});
+                        // 3. 记录已访问的位置 I, J。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[I][J] = true;
                     }
                 }

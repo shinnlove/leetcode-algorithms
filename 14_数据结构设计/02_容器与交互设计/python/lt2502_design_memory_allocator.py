@@ -1,4 +1,6 @@
 # LeetCode 2502 · 设计内存分配器 / Design Memory Allocator · Medium
+# 配套笔记  ../LT_2502_数据结构设计_设计内存分配器.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #514
 # https://leetcode.cn/problems/design-memory-allocator/
 # 模拟、哈希表 + 有序集合

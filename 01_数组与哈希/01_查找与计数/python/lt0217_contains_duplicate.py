@@ -1,4 +1,8 @@
 # LeetCode 217 · 存在重复元素 / Contains Duplicate · Easy
+# 配套笔记  ../LT_0217_数组与哈希_存在重复元素.md
+# 判断是否有重复。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1]] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #236
 # https://leetcode.cn/problems/contains-duplicate/
 # 排序、哈希表
@@ -22,7 +26,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0217.Contains%20Duplicate/README.md
 class SolutionV1:
     def containsDuplicate(self, nums: list[int]) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return any(a == b for a, b in pairwise(sorted(nums)))
 
 # 解法 2 · 哈希表

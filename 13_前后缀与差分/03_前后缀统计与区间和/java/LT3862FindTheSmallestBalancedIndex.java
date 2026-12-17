@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3862 · 找出最小平衡下标 / Find the Smallest Balanced Index · Medium
+ * 配套笔记  ../LT_3862_前后缀与差分_找出最小平衡下标.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,2]] → 1
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1498
  * https://leetcode.cn/problems/find-the-smallest-balanced-index/
  * 枚举、优化前、相向双指针
@@ -43,9 +46,11 @@ public class LT3862FindTheSmallestBalancedIndex {
             public int smallestBalancedIndex(int[] nums) {
                 long s = 0, p = 1;
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 for (int i = nums.length - 1; i >= 0; --i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  3 → 2。
                     s -= nums[i];
                     if (s == p) {
                         return i;
@@ -105,9 +110,11 @@ public class LT3862FindTheSmallestBalancedIndex {
         public static class Solution {
             public int smallestBalancedIndex(int[] nums) {
                 long sum = 0, mul = 1;
+                // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int l = 0, r = nums.length - 1;
                 while (l < r) {
                     if (sum < mul) {
+                        // 2. 本轮对 sum 的贡献是 nums[l++]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += nums[l++];
                     } else {
                         if (mul > (long) 1e14 / nums[r]) {

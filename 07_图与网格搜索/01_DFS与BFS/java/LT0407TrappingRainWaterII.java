@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 407 · 接雨水 II / Trapping Rain Water II · Hard
+ * 配套笔记  ../LT_0407_图与网格搜索_接雨水_II.md
+ * 二维无法独立预处理两侧，最小堆维护外边界。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4,3,1,3,2],[3,2,1,3,2,4],[2,3,3,2,3,1]]] → 4
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #506
  * https://leetcode.cn/problems/trapping-rain-water-ii/
  * 优先队列（小根堆）
@@ -42,19 +46,21 @@ public class LT0407TrappingRainWaterII {
                     for (int j = 0; j < n; ++j) {
                         if (i == 0 || i == m - 1 || j == 0 || j == n - 1) {
                             pq.offer(new int[] {heightMap[i][j], i, j});
+                            // 1. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[i][j] = true;
                         }
                     }
                 }
                 int ans = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
                     for (int k = 0; k < 4; ++k) {
                         int x = p[1] + dirs[k], y = p[2] + dirs[k + 1];
                         if (x >= 0 && x < m && y >= 0 && y < n && !vis[x][y]) {
                             ans += Math.max(0, p[0] - heightMap[x][y]);
+                            // 3. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[x][y] = true;
                             pq.offer(new int[] {Math.max(p[0], heightMap[x][y]), x, y});
                         }
@@ -68,7 +74,6 @@ public class LT0407TrappingRainWaterII {
 
     /**
      * 解法 2 · 堆、哈希集合
-     * 代码使用双端队列、显式栈。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/407.%20Trapping%20Rain%20Water%20II
      */
@@ -87,6 +92,7 @@ public class LT0407TrappingRainWaterII {
             for (int i = 0; i < m; ++i) {
               minHeap.offer(new T(i, 0, heightMap[i][0]));
               minHeap.offer(new T(i, n - 1, heightMap[i][n - 1]));
+              // 1. 记录已访问的位置 i, 0。若其他路径也能到达这里，需要判断标记的有效期。
               seen[i][0] = true;
               seen[i][n - 1] = true;
             }
@@ -94,6 +100,7 @@ public class LT0407TrappingRainWaterII {
             for (int j = 1; j < n - 1; ++j) {
               minHeap.offer(new T(0, j, heightMap[0][j]));
               minHeap.offer(new T(m - 1, j, heightMap[m - 1][j]));
+              // 2. 记录已访问的位置 0, j。若其他路径也能到达这里，需要判断标记的有效期。
               seen[0][j] = true;
               seen[m - 1][j] = true;
             }
@@ -101,7 +108,6 @@ public class LT0407TrappingRainWaterII {
             while (!minHeap.isEmpty()) {
               final int i = minHeap.peek().i;
               final int j = minHeap.peek().j;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int h = minHeap.poll().h;
               for (int[] dir : DIRS) {
                 final int x = i + dir[0];
@@ -111,6 +117,7 @@ public class LT0407TrappingRainWaterII {
                 if (seen[x][y])
                   continue;
                 if (heightMap[x][y] < h) {
+                  // 3. 本轮对 ans 的贡献是 h - heightMap[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                   ans += h - heightMap[x][y];
                   minHeap.offer(new T(x, y, h)); // Fill water in grid[x][y].
                 } else {
@@ -128,7 +135,6 @@ public class LT0407TrappingRainWaterII {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * N 个格子按最低边界从堆中推进，O(N log N) 时间、O(N) 辅助。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0401_0500/s0407_trapping_rain_water_ii/Solution.java
      */
@@ -195,7 +201,6 @@ public class LT0407TrappingRainWaterII {
                 }
                 // end build wall
                 while (!walls.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Cell min = walls.poll();
                     visit(heightMap, min, walls);
                 }
@@ -216,6 +221,7 @@ public class LT0407TrappingRainWaterII {
                         walls.add(new Cell(row, col, height[row][col]));
                         visited1[row][col] = true;
                     } else {
+                        // 样例 1 中，观察本行执行后 water 的变化（节选）  2 → 3 → 4。
                         water += min - height[row][col];
                         visited1[row][col] = true;
                         fill(height, row + 1, col, walls, min);

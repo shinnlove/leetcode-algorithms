@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1373 · 二叉搜索子树的最大键值和 / Maximum Sum BST in Binary Tree · Hard
+ * 配套笔记  ../LT_1373_二叉树与多叉树_二叉搜索子树的最大键值和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2,4,2,5,null,null,null,null,null,null,4,6]] → 20
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #637
  * https://leetcode.cn/problems/maximum-sum-bst-in-binary-tree/
  * DFS
@@ -37,14 +40,17 @@ public class LT1373MaximumSumBSTInBinaryTree {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[] {1, inf, -inf, 0};
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] l = dfs(root.left);
                 int[] r = dfs(root.right);
                 int v = root.val;
                 if (l[0] == 1 && r[0] == 1 && l[2] < v && r[1] > v) {
                     int s = v + l[3] + r[3];
+                    // 3. ans 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                     ans = Math.max(ans, s);
                     return new int[] {1, Math.min(l[1], v), Math.max(r[2], v), s};
                 }
@@ -56,7 +62,6 @@ public class LT1373MaximumSumBSTInBinaryTree {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return mp` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1373_maximum_sum_bst_in_binary_tree/Solution.java
      */
@@ -84,14 +89,17 @@ public class LT1373MaximumSumBSTInBinaryTree {
             }
 
             private static class IsBST {
+                // 1. 给 max 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int max = Integer.MIN_VALUE;
                 int min = Integer.MAX_VALUE;
                 boolean isBst = true;
                 int sum = 0;
+                // 2. 给 maxSum 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int maxSum = Integer.MIN_VALUE;
             }
 
             private IsBST checkBST(TreeNode root) {
+                // 3. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new IsBST();
                 }

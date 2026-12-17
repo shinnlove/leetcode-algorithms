@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2583 · 二叉树中的第 K 大层和 / Kth Largest Sum in a Binary Tree · Medium
+ * 配套笔记  ../LT_2583_二叉树与多叉树_二叉树中的第_K_大层和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,8,9,2,1,3,7,4,6],2] → 13
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1189
  * https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/
  * BFS + 排序、DFS + 排序、排序
@@ -49,6 +52,7 @@ public class LT2583KthLargestSumInABinaryTree {
                 q.offer(root);
                 while (!q.isEmpty()) {
                     long t = 0;
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int n = q.size(); n > 0; --n) {
                         root = q.pollFirst();
                         t += root.val;
@@ -59,12 +63,12 @@ public class LT2583KthLargestSumInABinaryTree {
                             q.offer(root.right);
                         }
                     }
+                    // 2. 样例 1 中，观察本行执行后 arr 的变化（节选）  [5] → [5,17] → [5,17,13] → [5,17,13,10]。
                     arr.add(t);
                 }
                 if (arr.size() < k) {
                     return -1;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(arr, Collections.reverseOrder());
                 return arr.get(k - 1);
             }
@@ -101,19 +105,21 @@ public class LT2583KthLargestSumInABinaryTree {
                 if (arr.size() < k) {
                     return -1;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(arr, Collections.reverseOrder());
                 return arr.get(k - 1);
             }
 
             private void dfs(TreeNode root, int d) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (arr.size() <= d) {
+                    // 2. 样例 1 中，观察本行执行后 arr 的变化（节选）  [0] → [5,0] → [5,8,0] → [5,8,2,0]。
                     arr.add(0L);
                 }
                 arr.set(d, arr.get(d) + root.val);
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, d + 1);
                 dfs(root.right, d + 1);
             }
@@ -136,6 +142,7 @@ public class LT2583KthLargestSumInABinaryTree {
                     List<TreeNode> tmp = q;
                     q = new ArrayList<>();
                     for (TreeNode node : tmp) {
+                        // 本轮对 sum 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += node.val;
                         if (node.left != null)  q.add(node.left);
                         if (node.right != null) q.add(node.right);
@@ -146,7 +153,6 @@ public class LT2583KthLargestSumInABinaryTree {
                 if (k > n) {
                     return -1;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(a);
                 return a.get(n - k);
             }

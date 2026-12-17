@@ -20,6 +20,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 815 · 公交路线 / Bus Routes · Hard
+ * 配套笔记  ../LT_0815_图与网格搜索_公交路线.md
+ * 按公交线路扩展，距离表示换乘次数。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,7],[3,6,7]],1,6] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #335
  * https://leetcode.cn/problems/bus-routes/
  * BFS
@@ -47,6 +51,7 @@ public class LT0815BusRoutes {
                 Map<Integer, List<Integer>> g = new HashMap<>();
                 for (int i = 0; i < routes.length; i++) {
                     for (int stop : routes[i]) {
+                        // 1. 只有第一次遇到键 stop 才创建并写入 g，后续操作都复用同一份值。
                         g.computeIfAbsent(stop, k -> new ArrayList<>()).add(i);
                     }
                 }
@@ -62,8 +67,8 @@ public class LT0815BusRoutes {
                 visStop.add(source);
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] current = q.poll();
+                    // 2. 样例 1 中，观察本行执行后 stop 的变化（节选）  1 → 2 → 7 → 3。
                     int stop = current[0], busCount = current[1];
 
                     if (stop == target) {
@@ -88,7 +93,6 @@ public class LT0815BusRoutes {
 
     /**
      * 解法 2 · 二分查找、哈希集合、排序、队列
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0815_bus_routes/Solution.java
      */
@@ -110,7 +114,6 @@ public class LT0815BusRoutes {
                 while (!queue.isEmpty()) {
                     int size = queue.size();
                     for (int i = 0; i < size; i++) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int route = queue.poll();
                         if (targetRoutes.contains(route)) {
                             return bus;
@@ -137,9 +140,9 @@ public class LT0815BusRoutes {
                 int len = routes.length;
                 ArrayList[] graph = new ArrayList[len];
                 for (int i = 0; i < len; i++) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Arrays.sort(routes[i]);
                     graph[i] = new ArrayList<Integer>();
+                    // 1. 样例 1 中，观察本行执行后 id 的变化（节选）  0 → -1。
                     int id = Arrays.binarySearch(routes[i], source);
                     if (id >= 0) {
                         queue.offer(i);
@@ -151,6 +154,7 @@ public class LT0815BusRoutes {
                     }
                 }
                 for (int i = 0; i < len; i++) {
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < len; j++) {
                         if (commonStop(routes[i], routes[j])) {
                             graph[i].add(j);
@@ -197,6 +201,7 @@ public class LT0815BusRoutes {
 
                 for (int bus = 0; bus < n; bus++) {
                     for (int stop : routes[bus]) {
+                        // 1. 只有第一次遇到键 stop 才创建并写入 stopToRoutes，后续操作都复用同一份值。
                         stopToRoutes.computeIfAbsent(stop, k -> new ArrayList<>()).add(bus);
                     }
                 }
@@ -208,6 +213,7 @@ public class LT0815BusRoutes {
                 boolean[][] hasEdge = new boolean[n][n];
                 for (List<Integer> buses : stopToRoutes.values()) {
                     for (int i = 0; i < buses.size(); i++) {
+                        // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                         for (int j = i + 1; j < buses.size(); j++) {
                             int b1 = buses.get(i), b2 = buses.get(j);
                             if (!hasEdge[b1][b2]) {
@@ -226,7 +232,6 @@ public class LT0815BusRoutes {
                 int res = 1;
                 while (!q.isEmpty()) {
                     for (int k = q.size(); k >= 1; k--) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int node = q.poll();
                         if (stopToRoutes.get(target).contains(node)) return res;
                         while (!adjList.get(node).isEmpty()) {

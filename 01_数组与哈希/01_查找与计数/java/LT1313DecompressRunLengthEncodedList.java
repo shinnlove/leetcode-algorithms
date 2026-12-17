@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1313 · 解压缩编码列表 / Decompress Run-Length Encoded List · Easy
+ * 配套笔记  ../LT_1313_数组与哈希_解压缩编码列表.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [2,4,4,4]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1886
  * https://leetcode.cn/problems/decompress-run-length-encoded-list/
  * 模拟
@@ -35,6 +38,7 @@ public class LT1313DecompressRunLengthEncodedList {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 0; i < nums.length; i += 2) {
                     for (int j = 0; j < nums[i]; ++j) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [2] → [2,4] → [2,4,4] → [2,4,4,4]。
                         ans.add(nums[i + 1]);
                     }
                 }

@@ -1,4 +1,7 @@
 // LeetCode 1590 · 使数组和能被 P 整除 / Make Sum Divisible by P · Medium
+// 配套笔记  ../LT_1590_前后缀与差分_使数组和能被_P_整除.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,4,2],6] → 1
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #659
 // https://leetcode.cn/problems/make-sum-divisible-by-p/
 // 前缀和 + 哈希表、枚举所有候选
@@ -31,6 +34,7 @@ public:
             cur = (cur + nums[i]) % p;
             int target = (cur - k + p) % p;
             if (last.count(target)) {
+                // ans 是滚动维护的历史最小值。新候选 i - last[target] 不能改进时保留原值。
                 ans = min(ans, i - last[target]);
             }
             last[cur] = i;
@@ -92,6 +96,7 @@ public:
             curSum = (curSum + nums[i]) % p;
             int prefix = (curSum - remain + p) % p;
             if (map.count(prefix)) {
+                // res 是滚动维护的历史最小值。新候选 i - map[prefix] 不能改进时保留原值。
                 res = min(res, i - map[prefix]);
             }
             map[curSum] = i;

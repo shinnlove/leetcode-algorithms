@@ -1,4 +1,7 @@
 # LeetCode 3314 · 构造最小位运算数组 I / Construct the Minimum Bitwise Array I · Easy
+# 配套笔记  ../LT_3314_位运算_构造最小位运算数组_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,5,7]] → [-1,1,4,3]
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1552
 # https://leetcode.cn/problems/construct-the-minimum-bitwise-array-i/
 # 位运算
@@ -25,9 +28,11 @@ class SolutionV1:
         ans = []
         for x in nums:
             if x == 2:
+                # 1. 样例 1 中的一步  ans=[] → ans=[-1]。
                 ans.append(-1)
             else:
                 for i in range(1, 32):
+                    # 2. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                     if x >> i & 1 ^ 1:
                         ans.append(x ^ 1 << (i - 1))
                         break
@@ -38,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 枚举
-# 完整实现位于本题的 Python 文件。返回处 `return [next((i for i in range(x) if i|(i+1) == x), -1) for x in nums]` 给出了这一版最终取值的位置。
 # 时间 O(n * r)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/construct-the-minimum-bitwise-array-i.cpp
 
@@ -53,7 +57,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。与首解相比，省去位集合、数位或集合异或。 完整实现位于本题的 Python 文件。返回处 `return leadingOne >> 1` 给出了这一版最终取值的位置。
 # 时间 O(\Sigma lognums[i]) \approx O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3314.%20Construct%20the%20Minimum%20Bitwise%20Array%20I
 class SolutionV3:

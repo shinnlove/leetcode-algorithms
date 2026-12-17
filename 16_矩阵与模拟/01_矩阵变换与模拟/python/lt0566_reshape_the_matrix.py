@@ -1,4 +1,7 @@
 # LeetCode 566 · 重塑矩阵 / Reshape the Matrix · Easy
+# 配套笔记  ../LT_0566_矩阵与模拟_重塑矩阵.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]],1,4] → [[1,2,3,4]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #596
 # https://leetcode.cn/problems/reshape-the-matrix/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         m, n = len(mat), len(mat[0])
         if m * n != r * c:
             return mat
+        # 样例 1 中的一步  c=4, r=1 → ans=[[0,0,0,0]]。
         ans = [[0] * c for _ in range(r)]
         for i in range(m * n):
             ans[i // c][i % c] = mat[i // n][i % n]

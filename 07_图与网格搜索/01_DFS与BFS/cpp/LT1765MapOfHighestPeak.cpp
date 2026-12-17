@@ -1,4 +1,7 @@
 // LeetCode 1765 · 地图中的最高点 / Map of Highest Peak · Medium
+// 配套笔记  ../LT_1765_图与网格搜索_地图中的最高点.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,0]]] → [[1,0],[2,1]]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #980
 // https://leetcode.cn/problems/map-of-highest-peak/
 // BFS、题解实现
@@ -13,6 +16,7 @@ using namespace std;
 namespace method1 {
 class Solution {
 public:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     const int dirs[5] = {-1, 0, 1, 0, -1};
 
     vector<vector<int>> highestPeak(vector<vector<int>>& isWater) {
@@ -28,7 +32,6 @@ public:
             }
         }
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [i, j] = q.front();
             q.pop();
             for (int k = 0; k < 4; ++k) {
@@ -51,6 +54,7 @@ public:
 namespace method2 {
 class Solution {
 public:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     const int dirs[5] = {-1, 0, 1, 0, -1};
 
     vector<vector<int>> highestPeak(vector<vector<int>>& isWater) {
@@ -67,7 +71,6 @@ public:
         }
         while (!q.empty()) {
             for (int t = q.size(); t; --t) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int k = 0; k < 4; ++k) {
@@ -85,7 +88,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return isWater` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/map-of-highest-peak.cpp
 namespace method3 {
@@ -95,6 +97,7 @@ namespace method3 {
 class Solution {
 public:
     vector<vector<int>> highestPeak(vector<vector<int>>& isWater) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         
         vector<pair<int, int>> q;

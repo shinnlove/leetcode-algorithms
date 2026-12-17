@@ -1,4 +1,7 @@
 # LeetCode 480 · 滑动窗口中位数 / Sliding Window Median · Hard
+# 配套笔记  ../LT_0480_滑动窗口_滑动窗口中位数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,-1,-3,5,3,6,7],3] → [1.0,-1.0,-1.0,3.0,5.0,6.0]
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #524
 # https://leetcode.cn/problems/sliding-window-median/
 # 双优先队列（大小根堆） + 延迟删除、有序集合、枚举所有候选 (排序)
@@ -24,6 +27,7 @@ from sortedcontainers import SortedList, SortedDict, SortedSet
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0480.Sliding%20Window%20Median/README.md
 class MedianFinderV1:
     def __init__(self, k: int):
+        # 样例 1 中的一步  k=3 → self.k=3。
         self.k = k
         self.small = []
         self.large = []
@@ -61,7 +65,6 @@ class MedianFinderV1:
             self.delayed[sign * pq[0]] -= 1
             if self.delayed[sign * pq[0]] == 0:
                 self.delayed.pop(sign * pq[0])
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             heappop(pq)
 
     def rebalance(self):
@@ -104,6 +107,7 @@ class SolutionV2:
             while len(l) - len(r) > 1:
                 r.add(l.pop())
             j = i - k + 1
+            # 边界自测  令 j 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if j >= 0:
                 ans.append(l[-1] if k & 1 else (l[-1] + r[0]) / 2)
                 if nums[j] in l:
@@ -121,7 +125,7 @@ class SolutionV3:
         res = []
         for i in range(len(nums) - k + 1):
             tmp = nums[i:i + k][:]
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 tmp 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             tmp.sort()
             if k & 1:
                 res.append(tmp[k // 2])

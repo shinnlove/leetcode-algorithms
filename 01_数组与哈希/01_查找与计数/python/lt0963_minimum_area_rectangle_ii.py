@@ -1,4 +1,7 @@
 # LeetCode 963 · 最小面积矩形 II / Minimum Area Rectangle II · Medium
+# 配套笔记  ../LT_0963_数组与哈希_最小面积矩形_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[1,0],[0,1]]] → 2.0
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1633
 # https://leetcode.cn/problems/minimum-area-rectangle-ii/
 # 哈希表 + 枚举、哈希计数
@@ -27,6 +30,7 @@ class SolutionV1:
         n = len(points)
         ans = inf
         for i in range(n):
+            # 1. 样例 1 中的一步  points[0]=[1,2], i=0 → x1=1, y1=2。
             x1, y1 = points[i]
             for j in range(n):
                 if j != i:
@@ -42,11 +46,11 @@ class SolutionV1:
                                 if v21[0] * v31[0] + v21[1] * v31[1] == 0:
                                     w = sqrt(v21[0] ** 2 + v21[1] ** 2)
                                     h = sqrt(v31[0] ** 2 + v31[1] ** 2)
+                                    # 2. ans 是滚动维护的历史最小值。新候选 w * h 不能改进时保留原值。
                                     ans = min(ans, w * h)
         return 0 if ans == inf else ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^6)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/963.%20Minimum%20Area%20Rectangle%20II
 class SolutionV2:
@@ -72,6 +76,7 @@ class SolutionV2:
           if (cx - ax) * (dx - ax) + (cy - ay) * (dy - ay) == 0:
             squaredArea = dist(ax, ay, cx, cy) * dist(ax, ay, dx, dy)
             if squaredArea > 0:
+              # ans 是滚动维护的历史最小值。新候选 squaredArea 不能改进时保留原值。
               ans = min(ans, squaredArea)
 
     return 0 if ans == math.inf else math.sqrt(ans)
@@ -81,7 +86,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序、哈希计数、回溯
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2) ~ O(n^3)，空间 O(n^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-area-rectangle-ii.cpp
 # Time:  O(n^2) ~ O(n^3)
@@ -97,7 +101,7 @@ class SolutionV3(object):
         :type points: List[List[int]]
         :rtype: float
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 points 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         points.sort()
         points = [complex(*z) for z in points]
         lookup = collections.defaultdict(list)
@@ -108,5 +112,6 @@ class SolutionV3(object):
         for A, candidates in lookup.items():
             for P, Q in itertools.combinations(candidates, 2):
                 if A.real * (P-Q).real + A.imag * (P-Q).imag == 0.0:
+                    # 2. result 是滚动维护的历史最小值。新候选 abs(A) * abs(P-Q) 不能改进时保留原值。
                     result = min(result, abs(A) * abs(P-Q))
         return result if result < float("inf") else 0.0

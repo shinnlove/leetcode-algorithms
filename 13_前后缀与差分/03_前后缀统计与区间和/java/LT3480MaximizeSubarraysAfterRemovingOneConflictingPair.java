@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3480 · 删除一个冲突对后最大子数组数目 / Maximize Subarrays After Removing One Conflicting Pair · Hard
+ * 配套笔记  ../LT_3480_前后缀与差分_删除一个冲突对后最大子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[2,3],[1,4]]] → 9
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1459
  * https://leetcode.cn/problems/maximize-subarrays-after-removing-one-conflicting-pair/
  * 枚举 + 维护最小与次小值、优化前
@@ -61,10 +64,13 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
                             b2 = b;
                         }
                     }
+                    // 1. 本轮对 ans 的贡献是 b1 - a。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += b1 - a;
                     cnt[b1] += b2 - b1;
+                    // 2. add 是滚动维护的历史最大值。新候选 cnt[b1] 不能改进时保留原值。
                     add = Math.max(add, cnt[b1]);
                 }
+                // 3. 本轮对 ans 的贡献是 add。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += add;
                 return ans;
             }
@@ -73,7 +79,6 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
 
     /**
      * 解法 2 · 优化前
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间复杂度：O(nlog n)。瓶颈在排序上。 空间复杂度：O(n)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/440/d/README.md
      */
@@ -98,13 +103,14 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
                 for (int i = n; i > 0; i--) {
                     // 维护最小 b 和次小 b
                     b.addAll(groups[i]);
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(b);
                     b.subList(2, b.size()).clear();
 
                     int b0 = b.get(0);
+                    // 1. 本轮对 ans 的贡献是 b0 - i。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += b0 - i;
                     extra[b0] += b.get(1) - b0;
+                    // 2. maxExtra 是滚动维护的历史最大值。新候选 extra[b0] 不能改进时保留原值。
                     maxExtra = Math.max(maxExtra, extra[b0]);
                 }
 
@@ -116,7 +122,6 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return x <= n ? (n - x + 1) : 0` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3401_3500/s3480_maximize_subarrays_after_removing_one_conflicting_pair/Solution.java
      */
@@ -147,6 +152,7 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
                 f[n + 1] = n + 1;
                 f[n] = h[n];
                 for (int i = n - 1; i >= 1; i--) {
+                    // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.min(h[i], f[i + 1]);
                 }
                 // forbiddenCount(x) returns (n - x + 1) if x <= n, else 0.
@@ -154,6 +160,7 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
                 long originalUnion = 0;
                 for (int i = 1; i <= n; i++) {
                     if (f[i] <= n) {
+                        // 2. 样例 1 中，观察本行执行后 originalUnion 的变化（节选）  2 → 4。
                         originalUnion += (n - f[i] + 1);
                     }
                 }
@@ -190,6 +197,7 @@ public class LT3480MaximizeSubarraysAfterRemovingOneConflictingPair {
                     }
                     long newUnion = originalUnion + delta;
                     long newValid = totalSubarrays - newUnion;
+                    // 3. best 是滚动维护的历史最大值。新候选 newValid 不能改进时保留原值。
                     best = Math.max(best, newValid);
                 }
                 return best;

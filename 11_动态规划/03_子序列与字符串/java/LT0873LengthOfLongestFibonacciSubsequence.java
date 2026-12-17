@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 873 · 最长的斐波那契子序列的长度 / Length of Longest Fibonacci Subsequence · Medium
+ * 配套笔记  ../LT_0873_动态规划_最长的斐波那契子序列的长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8]] → 5
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1088
  * https://leetcode.cn/problems/length-of-longest-fibonacci-subsequence/
  * 动态规划
@@ -36,6 +39,7 @@ public class LT0873LengthOfLongestFibonacciSubsequence {
                 int[][] f = new int[n][n];
                 Map<Integer, Integer> d = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {1:0} → {1:0,2:1} → {1:0,2:1,3:2} → {1:0,2:1,3:2,4:3}。
                     d.put(arr[i], i);
                     for (int j = 0; j < i; ++j) {
                         f[i][j] = 2;
@@ -47,6 +51,7 @@ public class LT0873LengthOfLongestFibonacciSubsequence {
                         int t = arr[i] - arr[j];
                         Integer k = d.get(t);
                         if (k != null && k < j) {
+                            // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[j][k] + 1);
                             ans = Math.max(ans, f[i][j]);
                         }
@@ -60,7 +65,6 @@ public class LT0873LengthOfLongestFibonacciSubsequence {
 
     /**
      * 解法 2 · 动态规划、双指针
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0873_length_of_longest_fibonacci_subsequence/Solution.java
      */
@@ -75,6 +79,7 @@ public class LT0873LengthOfLongestFibonacciSubsequence {
                 int ans = 0;
                 for (int i = 2; i < len; i++) {
                     int left = 0;
+                    // 1. 样例 1 中，观察本行执行后 right 的变化（节选）  1 → 2 → 3 → 4。
                     int right = i - 1;
                     while (left < right) {
                         if (arr[left] + arr[right] < arr[i]) {
@@ -83,8 +88,8 @@ public class LT0873LengthOfLongestFibonacciSubsequence {
                             right--;
                         } else {
                             // dp[right][i] = Math.max(dp[right][i], dp[left][right] + 1);
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                             dp[right][i] = dp[left][right] + 1;
+                            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, dp[right][i]);
                             left++;
                             right--;

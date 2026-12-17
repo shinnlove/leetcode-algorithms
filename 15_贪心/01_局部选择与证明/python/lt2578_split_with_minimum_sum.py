@@ -1,4 +1,7 @@
 # LeetCode 2578 · 最小和分割 / Split With Minimum Sum · Easy
+# 配套笔记  ../LT_2578_贪心_最小和分割.md
+# 手算样例 1（参数列表 → 参考结果）  [4325] → 59
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1418
 # https://leetcode.cn/problems/split-with-minimum-sum/
 # 计数 + 贪心、排序 + 贪心
@@ -25,14 +28,17 @@ class SolutionV1:
         cnt = Counter()
         n = 0
         while num:
+            # 1. cnt 以 num % 10 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[num % 10] += 1
             num //= 10
+            # 2. 样例 1 中的一步  n=0 → n=1。
             n += 1
         ans = [0] * 2
         j = 0
         for i in range(n):
             while cnt[j] == 0:
                 j += 1
+            # 3. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[j] -= 1
             ans[i & 1] = ans[i & 1] * 10 + j
         return sum(ans)
@@ -43,7 +49,6 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2578.Split%20With%20Minimum%20Sum/README.md
 class SolutionV2:
     def splitNum(self, num: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted(str(num))
         return int(''.join(s[::2])) + int(''.join(s[1::2]))
 

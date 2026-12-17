@@ -1,4 +1,7 @@
 # LeetCode 847 · 访问所有节点的最短路径 / Shortest Path Visiting All Nodes · Hard
+# 配套笔记  ../LT_0847_图与网格搜索_访问所有节点的最短路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0],[0],[0]]] → 4
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #762
 # https://leetcode.cn/problems/shortest-path-visiting-all-nodes/
 # 状态压缩 + BFS、BFS(A\* 算法)、BFS、动态规划、位运算
@@ -27,12 +30,13 @@ class SolutionV1:
         q = deque()
         vis = set()
         for i in range(n):
+            # 1. 样例 1 中的一步  i=0, q=[] → q=[(0,1)]。
             q.append((i, 1 << i))
             vis.add((i, 1 << i))
         ans = 0
         while 1:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, st = q.popleft()
                 if st == (1 << n) - 1:
                     return ans
@@ -41,6 +45,7 @@ class SolutionV1:
                     if (j, nst) not in vis:
                         vis.add((j, nst))
                         q.append((j, nst))
+            # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
 
 # 解法 2 · BFS(A\* 算法)
@@ -60,7 +65,6 @@ class SolutionV2:
             heappush(q, (f(1 << i), i, 1 << i))
             dist[i][1 << i] = 0
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _, u, state = heappop(q)
             if state == (1 << n) - 1:
                 return dist[u][state]
@@ -91,11 +95,9 @@ class SolutionV3(object):
               for _ in range(1 << len(graph))]
         q = collections.deque()
         for i in range(len(graph)):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[1 << i][i] = 0
             q.append((1 << i, i))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             state, node = q.popleft()
             steps = dp[state][node]
             for nei in graph[node]:

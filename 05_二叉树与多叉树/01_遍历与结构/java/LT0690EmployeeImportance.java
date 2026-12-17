@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 690 · 员工的重要性 / Employee Importance · Medium
+ * 配套笔记  ../LT_0690_二叉树与多叉树_员工的重要性.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,5,[2,3]],[2,3,[]],[3,3,[]]],1] → 11
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1201
  * https://leetcode.cn/problems/employee-importance/
  * 哈希表 + DFS
@@ -55,8 +58,10 @@ public class LT0690EmployeeImportance {
 
             private int dfs(int i) {
                 Employee e = d.get(i);
+                // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  5 → 3 → 3。
                 int s = e.importance;
                 for (int j : e.subordinates) {
+                    // 2. 本轮对 s 的贡献是 dfs(j)。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += dfs(j);
                 }
                 return s;
@@ -67,7 +72,6 @@ public class LT0690EmployeeImportance {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0690_employee_importance/Solution.java
      */
@@ -91,6 +95,7 @@ public class LT0690EmployeeImportance {
 
             private int calculateImportance(int id, Map<Integer, Employee> map) {
                 Employee employee = map.get(id);
+                // 样例 1 中，观察本行执行后 sum 的变化（节选）  5 → 3 → 3。
                 int sum = employee.importance;
                 for (int sub : employee.subordinates) {
                     sum += calculateImportance(sub, map);
@@ -115,6 +120,7 @@ public class LT0690EmployeeImportance {
         public int getImportance(List<Employee> employees, int id) {
             Employee manager =
                     employees.stream().filter(e -> e.id == id).collect(Collectors.toList()).get(0);
+            // 本轮对 total 的贡献是 manager.importance。手推时保留累加前后的两个值，检查是否多算了一次。
             total += manager.importance;
             manager.subordinates.forEach(subId -> getImportance(employees, subId));
 

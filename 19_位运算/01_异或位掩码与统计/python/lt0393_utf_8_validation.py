@@ -1,4 +1,7 @@
 # LeetCode 393 · UTF-8 编码验证 / UTF-8 Validation · Medium
+# 配套笔记  ../LT_0393_位运算_UTF-8_编码验证.md
+# 手算样例 1（参数列表 → 参考结果）  [[197,130,1]] → true
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1278
 # https://leetcode.cn/problems/utf-8-validation/
 # 一次遍历
@@ -24,9 +27,11 @@ class SolutionV1:
     def validUtf8(self, data: list[int]) -> bool:
         cnt = 0
         for v in data:
+            # 1. 边界自测  令 cnt 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if cnt > 0:
                 if v >> 6 != 0b10:
                     return False
+                # 2. 样例 1 中的一步  cnt=1 → cnt=0。
                 cnt -= 1
             elif v >> 7 == 0:
                 cnt = 0

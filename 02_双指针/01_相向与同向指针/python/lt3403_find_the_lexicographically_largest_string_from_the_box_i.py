@@ -1,4 +1,7 @@
 # LeetCode 3403 · 从盒子中找出字典序最大的字符串 I / Find the Lexicographically Largest String From the Box I · Medium
+# 配套笔记  ../LT_3403_双指针_从盒子中找出字典序最大的字符串_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["dbca",2] → "dbc"
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #925
 # https://leetcode.cn/problems/find-the-lexicographically-largest-string-from-the-box-i/
 # 枚举子串左端点
@@ -24,6 +27,7 @@ class SolutionV1:
     def answerString(self, word: str, numFriends: int) -> str:
         if numFriends == 1:
             return word
+        # 样例 1 中的一步  word="dbca" → n=4。
         n = len(word)
         return max(word[i : i + n - (numFriends - 1)] for i in range(n))
 
@@ -32,7 +36,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return s[i:]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3403.%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I
 class SolutionV2:

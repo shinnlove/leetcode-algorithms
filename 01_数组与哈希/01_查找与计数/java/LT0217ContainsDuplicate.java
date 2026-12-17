@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 217 · 存在重复元素 / Contains Duplicate · Easy
+ * 配套笔记  ../LT_0217_数组与哈希_存在重复元素.md
+ * 判断是否有重复。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #236
  * https://leetcode.cn/problems/contains-duplicate/
  * 排序、哈希表
@@ -36,7 +40,7 @@ public class LT0217ContainsDuplicate {
     public static class Method1 {
         public static class Solution {
             public boolean containsDuplicate(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length - 1; ++i) {
                     if (nums[i] == nums[i + 1]) {

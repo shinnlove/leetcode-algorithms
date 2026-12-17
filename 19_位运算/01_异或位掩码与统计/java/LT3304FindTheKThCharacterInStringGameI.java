@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3304 · 找出第 K 个字符 I / Find the K-th Character in String Game I · Easy
+ * 配套笔记  ../LT_3304_位运算_找出第_K_个字符_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [5] → "b"
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #674
  * https://leetcode.cn/problems/find-the-k-th-character-in-string-game-i/
  * 模拟、位运算
@@ -39,8 +42,10 @@ public class LT3304FindTheKThCharacterInStringGameI {
             public char kthCharacter(int k) {
                 List<Integer> word = new ArrayList<>();
                 word.add(0);
+                // 1. 边界自测  令 word.size() 恰好等于 k，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (word.size() < k) {
                     for (int i = 0, m = word.size(); i < m; ++i) {
+                        // 2. 样例 1 中，观察本行执行后 word 的变化（节选）  [0,1] → [0,1,1] → [0,1,1,2] → [0,1,1,2,1]。
                         word.add((word.get(i) + 1) % 26);
                     }
                 }
@@ -51,7 +56,6 @@ public class LT3304FindTheKThCharacterInStringGameI {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return (char) ('a' + Integer.bitCount(k - 1))` 给出了这一版最终取值的位置。
      * 时间 O(log k)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3304.%20Find%20the%20K-th%20Character%20in%20String%20Game%20I
      */

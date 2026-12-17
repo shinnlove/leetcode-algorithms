@@ -1,4 +1,7 @@
 # LeetCode 3300 · 替换为数位和以后的最小元素 / Minimum Element After Replacement With Digit Sum · Easy
+# 配套笔记  ../LT_3300_数学与数论_替换为数位和以后的最小元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,12,13,14]] → 1
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1361
 # https://leetcode.cn/problems/minimum-element-after-replacement-with-digit-sum/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · array
-# 代码使用乘除取位、递归调用。 完整实现位于本题的 Python 文件。返回处 `return min(f(x) for x in nums)` 给出了这一版最终取值的位置。
 # 时间 O(nlogr)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-element-after-replacement-with-digit-sum.cpp
 # Time:  O(nlogr)

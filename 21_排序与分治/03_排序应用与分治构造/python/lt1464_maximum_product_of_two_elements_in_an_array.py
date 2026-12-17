@@ -1,4 +1,7 @@
 # LeetCode 1464 · 数组中两元素的最大乘积 / Maximum Product of Two Elements in an Array · Easy
+# 配套笔记  ../LT_1464_排序与分治_数组中两元素的最大乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,5,2]] → 12
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #642
 # https://leetcode.cn/problems/maximum-product-of-two-elements-in-an-array/
 # 暴力枚举、排序、一次遍历
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = 0
         for i, a in enumerate(nums):
             for b in nums[i + 1 :]:
+                # ans 是滚动维护的历史最大值。新候选 (a - 1) * (b - 1) 不能改进时保留原值。
                 ans = max(ans, (a - 1) * (b - 1))
         return ans
 
@@ -34,7 +38,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1464.Maximum%20Product%20of%20Two%20Elements%20in%20an%20Array/README.md
 class SolutionV2:
     def maxProduct(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         return (nums[-1] - 1) * (nums[-2] - 1)
 
@@ -46,6 +50,7 @@ class SolutionV3:
     def maxProduct(self, nums: list[int]) -> int:
         a = b = 0
         for v in nums:
+            # 边界自测  令 v 恰好等于 a，不会进入这一分支。若改变比较符号，最小反例是什么？
             if v > a:
                 a, b = v, a
             elif v > b:

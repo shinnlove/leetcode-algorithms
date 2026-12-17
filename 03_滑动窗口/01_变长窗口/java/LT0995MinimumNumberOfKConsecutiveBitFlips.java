@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 995 · K 连续位的最小翻转次数 / Minimum Number of K Consecutive Bit Flips · Hard
+ * 配套笔记  ../LT_0995_滑动窗口_K_连续位的最小翻转次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0],1] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1082
  * https://leetcode.cn/problems/minimum-number-of-k-consecutive-bit-flips/
  * 差分数组、滑动窗口
@@ -40,11 +43,13 @@ public class LT0995MinimumNumberOfKConsecutiveBitFlips {
                 int[] d = new int[n + 1];
                 int ans = 0, s = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += d[i];
                     if (s % 2 == nums[i]) {
                         if (i + k > n) {
                             return -1;
                         }
+                        // 2. d 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++d[i];
                         --d[i + k];
                         ++s;

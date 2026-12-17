@@ -1,4 +1,8 @@
 // LeetCode 84 · 柱状图中最大的矩形 / Largest Rectangle in Histogram · Hard
+// 配套笔记  ../LT_0084_栈与队列_柱状图中最大的矩形.md
+// 单调栈确定每根柱子能扩展的范围。
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,5,6,2,3]] → 10
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #88
 // https://leetcode.cn/problems/largest-rectangle-in-histogram/
 // 单调栈、分治 (线段树)、枚举所有候选
@@ -16,10 +20,12 @@ class Solution {
 public:
     int largestRectangleArea(vector<int>& heights) {
         int res = 0, n = heights.size();
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         vector<int> left(n, -1);
         vector<int> right(n, n);
         for (int i = 0; i < n; ++i) {
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && heights[stk.top()] >= heights[i]) {
                 right[stk.top()] = i;
                 stk.pop();

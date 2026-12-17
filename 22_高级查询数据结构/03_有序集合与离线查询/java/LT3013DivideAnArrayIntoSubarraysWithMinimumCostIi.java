@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3013 · 将数组分成最小总代价的子数组 II / Divide an Array Into Subarrays With Minimum Cost II · Hard
+ * 配套笔记  ../LT_3013_高级查询数据结构_将数组分成最小总代价的子数组_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,6,4,2],3,3] → 5
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1639
  * https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-ii/
  * 有序集合
@@ -42,6 +45,7 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
                 --k;
                 s = nums[0];
                 for (int i = 1; i < dist + 2; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     l.merge(nums[i], 1, Integer::sum);
                 }
@@ -63,8 +67,10 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
                     }
                     int y = nums[i];
                     if (y < l.lastKey()) {
+                        // 2. l 用 y 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         l.merge(y, 1, Integer::sum);
                         ++size;
+                        // 3. 本轮对 s 的贡献是 y。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += y;
                     } else {
                         r.merge(y, 1, Integer::sum);
@@ -82,6 +88,7 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
 
             private void l2r() {
                 int x = l.lastKey();
+                // 4. 样例 1 中，观察本行执行后 s 的变化（节选）  10 → 6。
                 s -= x;
                 if (l.merge(x, -1, Integer::sum) == 0) {
                     l.remove(x);
@@ -126,10 +133,12 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
                 for (int currentWindow = 1;
                         currentWindow <= Math.min((long) dist + 1, n - 1);
                         currentWindow++) {
+                    // 1. 本轮对 sum 的贡献是 nums[currentWindow]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += nums[currentWindow];
                     used.add(currentWindow);
                 }
                 while (used.size() > k) {
+                    // 2. 样例 1 中，观察本行执行后 largeValueIndex 的变化（节选）  3 → 4。
                     int largeValueIndex = used.pollLast();
                     sum -= nums[largeValueIndex];
                     unused.add(largeValueIndex);
@@ -143,6 +152,7 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
                         sum -= nums[prevWindow];
                         used.remove(prevWindow);
                         int smallValueIndex = unused.pollFirst();
+                        // 3. 本轮对 sum 的贡献是 nums[smallValueIndex]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += nums[smallValueIndex];
                         used.add(smallValueIndex);
                     } else {
@@ -156,6 +166,7 @@ public class LT3013DivideAnArrayIntoSubarraysWithMinimumCostIi {
                             used.add(smallValueIndex);
                         }
                     }
+                    // 4. answer 是滚动维护的历史最小值。新候选 sum 不能改进时保留原值。
                     answer = Math.min(answer, sum);
                 }
                 return nums[0] + answer;

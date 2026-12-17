@@ -1,4 +1,8 @@
 # LeetCode 412 · Fizz Buzz / Fizz Buzz · Easy
+# 配套笔记  ../LT_0412_数学与数论_Fizz_Buzz.md
+# 先检查同时整除三与五的情况。
+# 手算样例 1（参数列表 → 参考结果）  [3] → ["1","2","Fizz"]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #326
 # https://leetcode.cn/problems/fizz-buzz/
 # 模拟
@@ -31,6 +35,7 @@ class SolutionV1:
             elif i % 5 == 0:
                 ans.append('Buzz')
             else:
+                # 样例 1 中的一步  i=1, ans=[] → ans=["1"]。
                 ans.append(str(i))
         return ans
 

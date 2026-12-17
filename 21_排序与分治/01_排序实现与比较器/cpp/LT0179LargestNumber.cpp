@@ -1,4 +1,8 @@
 // LeetCode 179 · 最大数 / Largest Number · Medium
+// 配套笔记  ../LT_0179_排序与分治_最大数.md
+// 字符串拼接比较 ab 和 ba，而非数值直接比较。
+// 手算样例 1（参数列表 → 参考结果）  [[10,2]] → "210"
+// 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 // 21_排序与分治 / 01_排序实现与比较器 · 全局 #223
 // https://leetcode.cn/problems/largest-number/
 // 自定义排序、枚举所有候选
@@ -17,7 +21,6 @@ public:
     string largestNumber(vector<int>& nums) {
         vector<string> vs;
         for (int v : nums) vs.push_back(to_string(v));
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(vs.begin(), vs.end(), [](string& a, string& b) {
             return a + b > b + a;
         });
@@ -50,6 +53,7 @@ public:
                     maxi = i;
                 }
             }
+            // 本轮对 res 的贡献是 arr[maxi]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += arr[maxi];
             arr.erase(arr.begin() + maxi);
         }

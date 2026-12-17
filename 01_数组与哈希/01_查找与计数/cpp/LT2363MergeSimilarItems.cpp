@@ -1,4 +1,7 @@
 // LeetCode 2363 · 合并相似的物品 / Merge Similar Items · Easy
+// 配套笔记  ../LT_2363_数组与哈希_合并相似的物品.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[4,5],[3,8]],[[3,1],[1,5]]] → [[1,6],[3,9],[4,5]]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1992
 // https://leetcode.cn/problems/merge-similar-items/
 // 哈希表或数组
@@ -33,7 +36,6 @@ public:
 }
 
 // 解法 2 · 频数表, 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O((m + n) * log(m + n))，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/merge-similar-items.cpp
 namespace method2 {
@@ -55,7 +57,6 @@ public:
         for (const auto& [k, v] : cnt) {
             result.push_back({k, v});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(result), end(result));
         return result;
     }

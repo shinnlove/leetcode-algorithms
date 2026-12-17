@@ -1,4 +1,7 @@
 # LeetCode 835 · 图像重叠 / Image Overlap · Medium
+# 配套笔记  ../LT_0835_矩阵与模拟_图像重叠.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,0],[0,1,0]],[[0,0,0],[0,1,1],[0,0,1]]] → 3
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #610
 # https://leetcode.cn/problems/image-overlap/
 # 枚举、暴力枚举
@@ -49,6 +52,7 @@ class SolutionV2:
                     for j in range(max(-dy, 0), min(n - dy, n)):
                         # 两个数都是 1，才能让 cnt1 增加 1
                         cnt1 += img1[i][j] * img2[i + dx][j + dy]
+                # ans 是滚动维护的历史最大值。新候选 cnt1 不能改进时保留原值。
                 ans = max(ans, cnt1)
         return ans
 

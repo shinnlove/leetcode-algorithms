@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 282 · 给表达式添加运算符 / Expression Add Operators · Hard
+ * 配套笔记  ../LT_0282_回溯_给表达式添加运算符.md
+ * 手算样例 1（参数列表 → 参考结果）  ["123",6] → ["1*2*3","1+2+3"]
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #511
  * https://leetcode.cn/problems/expression-add-operators/
  * DFS
@@ -25,7 +28,6 @@ public class LT0282ExpressionAddOperators {
 
     /**
      * 解法 1 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n4^{n - 1})，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/282.%20Expression%20Add%20Operators
      */

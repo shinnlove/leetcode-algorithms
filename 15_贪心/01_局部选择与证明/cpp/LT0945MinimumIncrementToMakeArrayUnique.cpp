@@ -1,4 +1,7 @@
 // LeetCode 945 · 使数组唯一的最小增量 / Minimum Increment to Make Array Unique · Medium
+// 配套笔记  ../LT_0945_贪心_使数组唯一的最小增量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1693
 // https://leetcode.cn/problems/minimum-increment-to-make-array-unique/
 // 排序 + 贪心、计数 + 贪心
@@ -14,11 +17,12 @@ namespace method1 {
 class Solution {
 public:
     int minIncrementForUnique(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(nums.begin(), nums.end());
         int ans = 0, y = -1;
         for (int x : nums) {
             y = max(y + 1, x);
+            // 2. 本轮对 ans 的贡献是 y - x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += y - x;
         }
         return ans;
@@ -38,6 +42,7 @@ public:
         int cnt[m];
         memset(cnt, 0, sizeof(cnt));
         for (int x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int ans = 0;
@@ -45,6 +50,7 @@ public:
             int diff = cnt[i] - 1;
             if (diff > 0) {
                 cnt[i + 1] += diff;
+                // 2. 本轮对 ans 的贡献是 diff。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += diff;
             }
         }

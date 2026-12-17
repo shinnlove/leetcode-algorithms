@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3296 · 移山所需的最少秒数 / Minimum Number of Seconds to Make Mountain Height Zero · Medium
+ * 配套笔记  ../LT_3296_二分查找_移山所需的最少秒数.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[2,1,1]] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1162
  * https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/
  * 二分查找、最小堆模拟
@@ -44,10 +47,13 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
                 this.workerTimes = workerTimes;
                 long l = 1, r = (long) 1e16;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (l + r) >> 1;
                     if (check(mid)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -57,6 +63,7 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
             private boolean check(long t) {
                 long h = 0;
                 for (int wt : workerTimes) {
+                    // 4. 样例 1 中，观察本行执行后 h 的变化（节选）  70710677 → 170710676 → 270710675 → 49999999。
                     h += (long) (Math.sqrt(t * 2.0 / wt + 0.25) - 0.5);
                 }
                 return h >= mountainHeight;
@@ -81,8 +88,8 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
                 long ans = 0;
                 while (mountainHeight-- > 0) {
                     // 工作后总用时，当前工作（山高度降低 1）用时，workerTimes[i]
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     long[] top = pq.poll();
+                    // 样例 1 中，观察本行执行后 total 的变化（节选）  1 → 1 → 2 → 3。
                     long total = top[0], cur = top[1], base = top[2];
                     ans = total; // 最后一个出堆的 total 即为答案
                     pq.offer(new long[]{total + cur + base, cur + base, base});
@@ -95,7 +102,6 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
 
     /**
      * 解法 3 · 二分答案
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/416/b/README.md
      */
@@ -104,14 +110,17 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
             public long minNumberOfSeconds(int mountainHeight, int[] workerTimes) {
                 int maxT = 0;
                 for (int t : workerTimes) {
+                    // 1. maxT 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                     maxT = Math.max(maxT, t);
                 }
                 int h = (mountainHeight - 1) / workerTimes.length + 1;
                 long left = 0;
                 long right = (long) maxT * h * (h + 1) / 2;
                 while (left + 1 < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (left + right) / 2;
                     if (check(mid, mountainHeight, workerTimes)) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;
@@ -122,6 +131,7 @@ public class LT3296MinimumNumberOfSecondsToMakeMountainHeightZero {
 
             private boolean check(long m, int leftH, int[] workerTimes) {
                 for (int t : workerTimes) {
+                    // 4. 样例 1 中，观察本行执行后 leftH 的变化（节选）  3 → 1 → -1 → 4。
                     leftH -= ((int) Math.sqrt(m / t * 8 + 1) - 1) / 2;
                     if (leftH <= 0) {
                         return true;

@@ -1,4 +1,8 @@
 # LeetCode 1028 · 从先序遍历还原二叉树 / Recover a Tree From Preorder Traversal · Hard
+# 配套笔记  ../LT_1028_二叉树与多叉树_从先序遍历还原二叉树.md
+# 深度栈重建前序树：连续短横线数表示深度。弹栈到该深度后，栈顶是父节点，先填左子再填右子；多位数字完整读取，不能按单字符当节点值。
+# 手算样例 1（参数列表 → 参考结果）  ["1-2--3--4-5--6--7"] → [1,2,5,3,4,6,7]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #765
 # https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/
 # 逐项迭代
@@ -17,7 +21,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return recoverFromPreorder(0)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1028.%20Recover%20a%20Tree%20From%20Preorder%20Traversal
 class SolutionV1:
@@ -35,6 +38,7 @@ class SolutionV1:
       i += depth
       start = i
       while i < len(traversal) and traversal[i].isdigit():
+        # 样例 1 中的一步  i=0 → i=1。
         i += 1
 
       return TreeNode(int(traversal[start:i]),
@@ -48,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 迭代 栈 solution
-# 代码使用显式栈。与首解相比，省去递归调用。 完整实现位于本题的 Python 文件。返回处 `return stack[0]` 给出了这一版最终取值的位置。
 # 逐节点栈解析为 O(n) 时间、O(n) 空间；若每次递归切分/搜索数组，偏斜输入可到 O(n²)。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/recover-a-tree-from-preorder-traversal.cpp
 # Time:  O(n)

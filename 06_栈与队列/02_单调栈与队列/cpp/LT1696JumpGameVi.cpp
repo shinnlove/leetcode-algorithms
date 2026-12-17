@@ -1,4 +1,7 @@
 // LeetCode 1696 · 跳跃游戏 VI / Jump Game VI · Medium
+// 配套笔记  ../LT_1696_栈与队列_跳跃游戏_VI.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,-1,-2,4,-7,3],2] → 7
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #1405
 // https://leetcode.cn/problems/jump-game-vi/
 // 动态规划 + 单调队列优化
@@ -23,6 +26,7 @@ public:
                 q.pop_front();
             }
             f[i] = nums[i] + f[q.front()];
+            // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!q.empty() && f[i] >= f[q.back()]) {
                 q.pop_back();
             }
@@ -34,7 +38,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1696.%20Jump%20Game%20VI
 namespace method2 {
@@ -45,7 +48,6 @@ class Solution {
     deque<int> maxQ{0};
     // dp[i] := the maximum score to consider nums[0..i]
     vector<int> dp(nums.size());
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = nums[0];
 
     for (int i = 1; i < nums.size(); ++i) {

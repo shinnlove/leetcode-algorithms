@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 281 · 锯齿迭代器 / Zigzag Iterator · Medium
+ * 配套笔记  ../LT_0281_数据结构设计_锯齿迭代器.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2],[3,4,5,6]] → [1,3,2,4,5,6]
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1490
  * https://leetcode.cn/problems/zigzag-iterator/
  * Two-Pointers、Queue of Pointers
@@ -51,6 +54,7 @@ public class LT0281ZigzagIterator {
                 while (iterNum < this.vectors.size()) {
                     List<Integer> currVec = this.vectors.get(this.pVec);
                     if (this.pElem < currVec.size()) {
+                        // 样例 1 中，观察本行执行后 ret 的变化（节选）  1 → 3 → 2 → 4。
                         ret = currVec.get(this.pElem);
                         this.outputCount += 1;
                     }
@@ -94,6 +98,7 @@ public class LT0281ZigzagIterator {
                     if (vec.size() > 0)
                         // <index_to_vec, index_to_element_within_vec>
                         this.queue.add(new Pair<Integer, Integer>(index, 0));
+                    // 样例 1 中，观察本行执行后 index 的变化（节选）  1 → 2。
                     index++;
                 }
             }

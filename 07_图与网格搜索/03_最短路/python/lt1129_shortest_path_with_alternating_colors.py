@@ -1,4 +1,7 @@
 # LeetCode 1129 · 颜色交替的最短路径 / Shortest Path with Alternating Colors · Medium
+# 配套笔记  ../LT_1129_图与网格搜索_颜色交替的最短路径.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2]],[]] → [0,1,-1]
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1142
 # https://leetcode.cn/problems/shortest-path-with-alternating-colors/
 # BFS、广度优先搜索 - II、深度优先搜索
@@ -27,6 +30,7 @@ class SolutionV1:
     ) -> list[int]:
         g = [defaultdict(list), defaultdict(list)]
         for i, j in redEdges:
+            # 1. 样例 1 中的一步  j=1, g[0]={}, i=0 → g[0][0]=[1]。
             g[0][i].append(j)
         for i, j in blueEdges:
             g[1][i].append(j)
@@ -35,8 +39,8 @@ class SolutionV1:
         q = deque([(0, 0), (0, 1)])
         d = 0
         while q:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, c = q.popleft()
                 if ans[i] == -1:
                     ans[i] = d
@@ -68,7 +72,6 @@ class SolutionV2:
 
         q = deque([(0, 0), (0, 1)])
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node, color = q.popleft()
             for nei in adj[color][node]:
                 if dist[nei][color ^ 1] > dist[node][color] + 1:
@@ -83,6 +86,7 @@ class SolutionV2:
         return answer
 
 # 解法 3 · 深度优先搜索
+# 以 dfs(node, color) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # While `BFS` is typically preferred for shortest path problems, `DFS` can also work here because we are tracking distances and only updating when we find a shorter path. The recursion naturally handles the alternating color constraint. We start `DFS` from node `0` twice: once beginning with red edges and once with blue. Whenever we find a shorter path to a node with a particular ending color, we update the distance and conti…
 # 时间: O(V + E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/shortest-path-with-alternating-colors.md

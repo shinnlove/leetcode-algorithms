@@ -1,4 +1,7 @@
 // LeetCode 721 · 账户合并 / Accounts Merge · Medium
+// 配套笔记  ../LT_0721_图与网格搜索_账户合并.md
+// 同邮箱触发账户合并，注意名字相同不代表同一人。
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #237
 // https://leetcode.cn/problems/accounts-merge/
 // 并查集 + 哈希表、深度优先搜索、广度优先搜索
@@ -20,7 +23,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -38,6 +40,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -134,7 +137,7 @@ public:
         // Build result
         vector<vector<string>> res;
         for (auto& [accId, group] : emailGroup) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 group 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(group.begin(), group.end());
             vector<string> merged;
             merged.push_back(accounts[accId][0]);
@@ -147,6 +150,7 @@ public:
 
 private:
     void dfs(int node, int& accId) {
+        // 2. 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
         visited[node] = true;
         emailGroup[accId].push_back(emails[node]);
         for (int& neighbor : adj[node]) {
@@ -213,7 +217,7 @@ public:
         // Build result
         vector<vector<string>> res;
         for (auto& [accId, group] : emailGroup) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 group 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(group.begin(), group.end());
             vector<string> merged;
             merged.push_back(accounts[accId][0]);
@@ -228,15 +232,16 @@ private:
     void bfs(int start, int accId) {
         queue<int> q;
         q.push(start);
+        // 2. 记录已访问的位置 start。若其他路径也能到达这里，需要判断标记的有效期。
         visited[start] = true;
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int node = q.front();
             q.pop();
             emailGroup[accId].push_back(emails[node]);
             for (int& neighbor : adj[node]) {
                 if (!visited[neighbor]) {
+                    // 3. 记录已访问的位置 neighbor。若其他路径也能到达这里，需要判断标记的有效期。
                     visited[neighbor] = true;
                     q.push(neighbor);
                 }

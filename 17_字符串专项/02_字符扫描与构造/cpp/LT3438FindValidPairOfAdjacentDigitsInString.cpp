@@ -1,4 +1,7 @@
 // LeetCode 3438 · 找到字符串中合法的相邻数字 / Find Valid Pair of Adjacent Digits in String · Easy
+// 配套笔记  ../LT_3438_字符串专项_找到字符串中合法的相邻数字.md
+// 手算样例 1（参数列表 → 参考结果）  ["2523533"] → "23"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1833
 // https://leetcode.cn/problems/find-valid-pair-of-adjacent-digits-in-string/
 // 计数
@@ -16,6 +19,7 @@ public:
     string findValidPair(string s) {
         int cnt[10]{};
         for (char c : s) {
+            // cnt 以 c - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - '0'];
         }
         for (int i = 1; i < s.size(); ++i) {

@@ -1,4 +1,7 @@
 // LeetCode 956 · 最高的广告牌 / Tallest Billboard · Hard
+// 配套笔记  ../LT_0956_动态规划_最高的广告牌.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6]] → 6
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1894
 // https://leetcode.cn/problems/tallest-billboard/
 // 记忆化搜索、动态规划
@@ -16,6 +19,7 @@ public:
     int tallestBillboard(vector<int>& rods) {
         int s = accumulate(rods.begin(), rods.end(), 0);
         int n = rods.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][s + 1];
         memset(f, -1, sizeof(f));
         function<int(int, int)> dfs = [&](int i, int j) -> int {
@@ -23,9 +27,11 @@ public:
                 return j == 0 ? 0 : -(1 << 30);
             }
             if (f[i][j] != -1) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
             int ans = max(dfs(i + 1, j), dfs(i + 1, j + rods[i]));
+            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, dfs(i + 1, abs(j - rods[i])) + min(j, rods[i]));
             return f[i][j] = ans;
         };
@@ -44,6 +50,7 @@ public:
     int tallestBillboard(vector<int>& rods) {
         int n = rods.size();
         int s = accumulate(rods.begin(), rods.end(), 0);
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1][s + 1];
         memset(f, -0x3f, sizeof(f));
         f[0][0] = 0;
@@ -53,6 +60,7 @@ public:
             for (int j = 0; j <= t; ++j) {
                 f[i][j] = f[i - 1][j];
                 if (j >= x) {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[i - 1][j - x]);
                 }
                 if (j + x <= t) {
@@ -63,13 +71,13 @@ public:
                 }
             }
         }
+        // 3. 需要交出的状态是 f[n][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][0];
     }
 };
 }
 
 // 解法 3 · 动态规划、哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * 3^(n/2))，空间 O(3^(n/2))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/tallest-billboard.cpp
 namespace method3 {

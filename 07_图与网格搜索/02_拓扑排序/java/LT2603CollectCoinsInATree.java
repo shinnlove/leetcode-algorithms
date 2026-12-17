@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2603 · 收集树中金币 / Collect Coins in a Tree · Hard
+ * 配套笔记  ../LT_2603_图与网格搜索_收集树中金币.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,0,0,0,1],[[0,1],[1,2],[2,3],[3,4],[4,5]]] → 2
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1137
  * https://leetcode.cn/problems/collect-coins-in-a-tree/
  * 拓扑排序、BFS、哈希集合、状态遍历
@@ -57,7 +60,6 @@ public class LT2603CollectCoinsInATree {
                     }
                 }
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     for (int j : g[i]) {
                         g[j].remove(i);
@@ -71,6 +73,7 @@ public class LT2603CollectCoinsInATree {
                 for (int k = 0; k < 2; ++k) {
                     for (int i = 0; i < n; ++i) {
                         if (g[i].size() == 1) {
+                            // 1. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,5] → [0,5,1] → [0,5,1,4]。
                             q.offer(i);
                         }
                     }
@@ -85,6 +88,7 @@ public class LT2603CollectCoinsInATree {
                 for (var e : edges) {
                     int a = e[0], b = e[1];
                     if (g[a].size() > 0 && g[b].size() > 0) {
+                        // 2. 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += 2;
                     }
                 }
@@ -95,7 +99,6 @@ public class LT2603CollectCoinsInATree {
 
     /**
      * 解法 2 · BFS、哈希集合
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2603.%20Collect%20Coins%20in%20a%20Tree
      */
@@ -135,7 +138,6 @@ public class LT2603CollectCoinsInATree {
             // the ones that must be visited.
             for (int i = 0; i < 2; ++i)
               for (int sz = leavesToBeRemoved.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int u = leavesToBeRemoved.poll();
                 if (!tree[u].isEmpty()) {
                   final int v = tree[u].iterator().next();
@@ -182,7 +184,6 @@ public class LT2603CollectCoinsInATree {
                 }
                 while (!q.isEmpty()) {
                     leftEdges--; // 删除节点到其父节点的边
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     for (int y : g[q.poll()]) {
                         if (--deg[y] == 1 && coins[y] == 0) { // 没有金币的叶子
                             q.add(y);

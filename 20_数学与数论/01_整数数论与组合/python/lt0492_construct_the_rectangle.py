@@ -1,4 +1,7 @@
 # LeetCode 492 · 构造矩形 / Construct the Rectangle · Easy
+# 配套笔记  ../LT_0492_数学与数论_构造矩形.md
+# 手算样例 1（参数列表 → 参考结果）  [4] → [2,2]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1520
 # https://leetcode.cn/problems/construct-the-rectangle/
 # 题解实现
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0492.Construct%20the%20Rectangle/README.md
 class SolutionV1:
     def constructRectangle(self, area: int) -> list[int]:
+        # 样例 3 中的一步  area=122122 → w=349。
         w = int(sqrt(area))
         while area % w != 0:
             w -= 1

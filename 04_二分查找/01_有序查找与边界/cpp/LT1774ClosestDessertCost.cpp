@@ -1,4 +1,7 @@
 // LeetCode 1774 · 最接近目标价格的甜点成本 / Closest Dessert Cost · Medium
+// 配套笔记  ../LT_1774_二分查找_最接近目标价格的甜点成本.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,7],[3,4],10] → 10
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1799
 // https://leetcode.cn/problems/closest-dessert-cost/
 // 枚举子集和 + 排序 + 二分查找
@@ -13,6 +16,7 @@ using namespace std;
 namespace method1 {
 class Solution {
 public:
+    // 1. 给 inf 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     const int inf = INT_MAX;
     int closestCost(vector<int>& baseCosts, vector<int>& toppingCosts, int target) {
         vector<int> arr;
@@ -25,7 +29,7 @@ public:
             dfs(i + 1, t + toppingCosts[i]);
         };
         dfs(0, 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         sort(arr.begin(), arr.end());
         int d = inf, ans = inf;
         for (int x : baseCosts) {
@@ -49,7 +53,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(m * max(max_base, target + max_topping / 2)) ~= O(m * t)，空间 O(max(max_base, target + max_topping / 2)) ~= O(t)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/closest-dessert-cost.cpp
 namespace method2 {
@@ -65,7 +68,6 @@ public:
         const auto max_topping = *max_element(cbegin(toppingCosts), cend(toppingCosts));
         vector<bool> dp(max(max_base, target + max_topping / 2) + 1);
         for (const auto& b : baseCosts) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[b] = true;
         }
         for (const auto& t : toppingCosts) {
@@ -85,6 +87,7 @@ public:
             if (abs(i - target) < abs(result - target)) {
                 result = i;
             }
+            // 边界自测  令 i 恰好等于 target，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (i >= target) {
                 break;
             }
@@ -95,7 +98,6 @@ public:
 }
 
 // 解法 3 · 哈希集合、回溯
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * 3^m)，空间 O(m * t)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/closest-dessert-cost.cpp
 namespace method3 {

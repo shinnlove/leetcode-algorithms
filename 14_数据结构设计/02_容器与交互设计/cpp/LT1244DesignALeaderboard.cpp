@@ -1,4 +1,6 @@
 // LeetCode 1244 · 力扣排行榜 / Design A Leaderboard · Medium
+// 配套笔记  ../LT_1244_数据结构设计_力扣排行榜.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1539
 // https://leetcode.cn/problems/design-a-leaderboard/
 // 哈希表 + 有序列表、堆 for top-K、Using a TreeMap / SortedMap
@@ -84,6 +86,7 @@ public:
 
         for (const auto& entry : scores) {
             heap.push(entry.second);
+            // 边界自测  令 heap.size() 恰好等于 K，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (heap.size() > K) {
                 heap.pop();
             }
@@ -91,7 +94,6 @@ public:
 
         int total = 0;
         while (!heap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             total += heap.top();
             heap.pop();
         }

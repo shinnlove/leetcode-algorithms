@@ -1,4 +1,7 @@
 # LeetCode 1221 · 分割平衡字符串 / Split a String in Balanced Strings · Easy
+# 配套笔记  ../LT_1221_贪心_分割平衡字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["RLRRLLRLRL"] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #950
 # https://leetcode.cn/problems/split-a-string-in-balanced-strings/
 # 贪心
@@ -27,8 +30,10 @@ class SolutionV1:
             if c == 'L':
                 l += 1
             else:
+                # 1. 样例 1 中的一步  l=0 → l=-1。
                 l -= 1
             if l == 0:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 

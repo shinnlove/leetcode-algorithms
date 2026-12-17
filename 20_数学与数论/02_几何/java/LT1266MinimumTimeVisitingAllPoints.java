@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1266 · 访问所有点的最小时间 / Minimum Time Visiting All Points · Easy
+ * 配套笔记  ../LT_1266_数学与数论_访问所有点的最小时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],[3,4],[-1,0]]] → 7
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #818
  * https://leetcode.cn/problems/minimum-time-visiting-all-points/
  * 模拟
@@ -34,6 +37,7 @@ public class LT1266MinimumTimeVisitingAllPoints {
             public int minTimeToVisitAllPoints(int[][] points) {
                 int ans = 0;
                 for (int i = 1; i < points.length; ++i) {
+                    // 样例 1 中，观察本行执行后 dx 的变化（节选）  2 → 4。
                     int dx = Math.abs(points[i][0] - points[i - 1][0]);
                     int dy = Math.abs(points[i][1] - points[i - 1][1]);
                     ans += Math.max(dx, dy);
@@ -46,7 +50,6 @@ public class LT1266MinimumTimeVisitingAllPoints {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return Math.max(Math.abs(pointA[0] - pointB[0]), Math.abs(pointA[1] - pointB[1]))` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1201_1300/s1266_minimum_time_visiting_all_points/Solution.java
      */
@@ -55,6 +58,7 @@ public class LT1266MinimumTimeVisitingAllPoints {
             public int minTimeToVisitAllPoints(int[][] points) {
                 int minTime = 0;
                 for (int i = 0; i < points.length - 1; i++) {
+                    // 样例 1 中，观察本行执行后 minTime 的变化（节选）  3 → 7。
                     minTime += chebyshevDistance(points[i], points[i + 1]);
                 }
                 return minTime;

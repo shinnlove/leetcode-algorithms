@@ -1,4 +1,7 @@
 # LeetCode 1168 · 水资源分配优化 / Optimize Water Distribution in a Village · Hard
+# 配套笔记  ../LT_1168_图与网格搜索_水资源分配优化.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[1,2,2],[[1,2,1],[2,3,1]]] → 3
+# 自测  有多条等权边时，换用其中另一条边后，先检查是否仍然连通，再比较总权重。
 # 07_图与网格搜索 / 05_生成树与关键边 · 全局 #1981
 # https://leetcode.cn/problems/optimize-water-distribution-in-a-village/
 # Kruskal 算法（最小生成树）、题解实现、堆
@@ -27,12 +30,13 @@ class SolutionV1:
     ) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         for i, w in enumerate(wells, 1):
+            # 2. 样例 1 中的一步  i=1, w=1, pipes=[[1,2,1],[2,3,1]] → pipes=[[1,2,1],[2,3,1],[0,1,1]]。
             pipes.append([0, i, w])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pipes.sort(key=lambda x: x[2])
         p = list(range(n + 1))
         ans = 0
@@ -41,6 +45,7 @@ class SolutionV1:
             if pa != pb:
                 p[pa] = pb
                 n -= 1
+                # 3. 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += c
                 if n == 0:
                     return ans
@@ -80,20 +85,18 @@ class SolutionV2:
     ) -> int:
         for i, w in enumerate(wells, 1):
             pipes.append([0, i, w])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pipes.sort(key=lambda x: x[2])
         uf = UnionFindV2(n + 1)
         ans = 0
         for a, b, c in pipes:
-            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             if uf.union(a, b):
+                # 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += c
                 n -= 1
                 if n == 0:
                     return ans
 
 # 解法 3 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((／V／ + ／E／)log (／V／ + ／E／))，空间 O(／V／ + ／E／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1168.%20Optimize%20Water%20Distribution%20in%20a%20Village
 class SolutionV3:
@@ -119,12 +122,12 @@ class SolutionV3:
     mst = {0}
 
     while len(mst) < n + 1:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, u = heapq.heappop(minHeap)
       if u in mst:
         continue
       # Add the new vertex.
       mst.add(u)
+      # 本轮对 ans 的贡献是 d。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += d
       # Expand if possible.
       for v, w in graph[u]:

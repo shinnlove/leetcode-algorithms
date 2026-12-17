@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1857 · 有向图中最大颜色值 / Largest Color Value in a Directed Graph · Hard
+ * 配套笔记  ../LT_1857_图与网格搜索_有向图中最大颜色值.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abaca",[[0,1],[0,2],[2,3],[3,4]]] → 3
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #952
  * https://leetcode.cn/problems/largest-color-value-in-a-directed-graph/
  * 拓扑排序 + 动态规划、深度优先搜索、Topological Sort (Kahn's Algorithm)
@@ -66,12 +69,13 @@ public class LT1857LargestColorValueInADirectedGraph {
                     int i = q.pollFirst();
                     ++cnt;
                     for (int j : g[i]) {
+                        // 1. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         if (--indeg[j] == 0) {
                             q.offer(j);
                         }
                         int c = colors.charAt(j) - 'a';
                         for (int k = 0; k < 26; ++k) {
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                            // 2. 写入 dp[j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[j][k] = Math.max(dp[j][k], dp[i][k] + (c == k ? 1 : 0));
                             ans = Math.max(ans, dp[j][k]);
                         }
@@ -113,6 +117,7 @@ public class LT1857LargestColorValueInADirectedGraph {
                 for (int i = 0; i < n; i++) {
                     if (dfs(i, colors) == Integer.MAX_VALUE) return -1;
                     for (int c = 0; c < 26; c++) {
+                        // 1. res 是滚动维护的历史最大值。新候选 count[i][c] 不能改进时保留原值。
                         res = Math.max(res, count[i][c]);
                     }
                 }
@@ -125,6 +130,7 @@ public class LT1857LargestColorValueInADirectedGraph {
 
                 visit[node] = true;
                 path[node] = true;
+                // 2. 样例 1 中，观察本行执行后 colorIndex 的变化（节选）  0 → 1 → 0 → 2。
                 int colorIndex = colors.charAt(node) - 'a';
                 count[node][colorIndex] = 1;
 
@@ -178,17 +184,19 @@ public class LT1857LargestColorValueInADirectedGraph {
 
                 int visit = 0, res = 0;
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int node = q.poll();
+                    // 1. 样例 1 中，观察本行执行后 visit 的变化（节选）  1 → 2 → 3 → 4。
                     visit++;
                     int colorIndex = colors.charAt(node) - 'a';
                     count[node][colorIndex]++;
+                    // 2. res 是滚动维护的历史最大值。新候选 count[node][colorIndex] 不能改进时保留原值。
                     res = Math.max(res, count[node][colorIndex]);
 
                     for (int nei : adj[node]) {
                         for (int c = 0; c < 26; c++) {
                             count[nei][c] = Math.max(count[nei][c], count[node][c]);
                         }
+                        // 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         if (--indegree[nei] == 0) {
                             q.add(nei);
                         }

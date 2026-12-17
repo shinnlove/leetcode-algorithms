@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 805 · 数组的均值分割 / Split Array With Same Average · Hard
+ * 配套笔记  ../LT_0805_位运算_数组的均值分割.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8]] → true
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1553
  * https://leetcode.cn/problems/split-array-with-same-average/
  * 折半查找 + 二进制枚举、回溯、记忆化 (优化)
@@ -54,6 +57,7 @@ public class LT0805SplitArrayWithSameAverage {
                 for (int i = 1; i < 1 << m; ++i) {
                     int t = 0;
                     for (int j = 0; j < m; ++j) {
+                        // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                         if (((i >> j) & 1) == 1) {
                             t += nums[j];
                         }
@@ -61,6 +65,7 @@ public class LT0805SplitArrayWithSameAverage {
                     if (t == 0) {
                         return true;
                     }
+                    // 2. 样例 1 中，观察本行执行后 vis 的变化（节选）  [-28] → [-20,-28] → [-20,-28,-48] → [-20,-28,-12,-48]。
                     vis.add(t);
                 }
                 for (int i = 1; i < 1 << (n - m); ++i) {
@@ -99,6 +104,7 @@ public class LT0805SplitArrayWithSameAverage {
                     return sumA * B.size() == sumB * A.size();
                 }
 
+                // 样例 1 中，观察本行执行后 A 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                 A.add(nums[i]);
                 if (backtrack(nums, i + 1, A, B)) return true;
                 A.remove(A.size() - 1);
@@ -114,6 +120,7 @@ public class LT0805SplitArrayWithSameAverage {
 
     /**
      * 解法 3 · 记忆化 (优化)
+     * 以 dfs(i + 1, a, s) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * For two groups to have the same average as the whole array, we need: `sum(A) / len(A) = total / n`. This means `sum(A) = len(A) * total / n`. We only need to find a subset `A` of size `a` (where `1 <= a <= n/2`) with sum exactly `a * total / n`. This sum must be an integer, so we only check sizes where `a * total` is divisible by `n`.
      * 时间: O(n ^ 2 * s) 空间: O(n ^ 2 * s)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/split-array-with-same-average.md
@@ -148,6 +155,7 @@ public class LT0805SplitArrayWithSameAverage {
             }
 
             private boolean dfs(int i, int a, int s) {
+                // 样例 1 中，观察本行执行后 key 的变化（节选）  "0,2,9" → "1,2,9" → "2,2,9" → "3,2,9"。
                 String key = i + "," + a + "," + s;
                 if (memo.containsKey(key)) return memo.get(key);
                 if (a == 0) return s == 0;

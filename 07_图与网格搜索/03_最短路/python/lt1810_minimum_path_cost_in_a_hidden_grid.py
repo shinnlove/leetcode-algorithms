@@ -1,4 +1,7 @@
 # LeetCode 1810 · 隐藏网格下的最小消耗路径 / Minimum Path Cost in a Hidden Grid · Medium
+# 配套笔记  ../LT_1810_图与网格搜索_隐藏网格下的最小消耗路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,3],[1,1]],0,1,1,0] → 2
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1072
 # https://leetcode.cn/problems/minimum-path-cost-in-a-hidden-grid/
 # DFS 建图 + 堆优化版 Dijkstra 算法
@@ -45,10 +48,12 @@ class SolutionV1(object):
                     and g[nx][ny] == -1
                     and master.canMove(s[k])
                 ):
+                    # 1. 样例 1 中的一步  ny=100, s[2]="D", k=2 → g[101][100]=1。
                     g[nx][ny] = master.move(s[k])
                     dfs(nx, ny)
                     master.move(s[(k + 2) % 4])
 
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         s = "URDL"
         m = n = 200
@@ -62,7 +67,6 @@ class SolutionV1(object):
         dist = [[inf] * n for _ in range(m)]
         dist[sx][sy] = 0
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             w, x, y = heappop(pq)
             if (x, y) == target:
                 return w
@@ -83,7 +87,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、深度优先搜索、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(m * n * log(m * n))，辅助 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-path-cost-in-a-hidden-grid.cpp
 # Time:  O(m * n * log(m * n))
@@ -110,6 +113,7 @@ class SolutionV2(object):
         :type master: GridMasterV2
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = {'L': (0, -1), 'R': (0, 1), 'U': (-1, 0), 'D': (1, 0)}
         rollback = {'L': 'R', 'R': 'L', 'U': 'D', 'D': 'U'}
 
@@ -132,7 +136,6 @@ class SolutionV2(object):
             dist = {start:0}
             min_heap = [(0, start)]
             while min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 curr, u = heapq.heappop(min_heap)
                 if dist[u] < curr:
                     continue

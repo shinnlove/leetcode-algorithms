@@ -1,4 +1,8 @@
 // LeetCode 1438 · 绝对差不超过限制的最长连续子数组 / Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit · Medium
+// 配套笔记  ../LT_1438_滑动窗口_绝对差不超过限制的最长连续子数组.md
+// 双单调队列维护窗口最大最小值。
+// 手算样例 1（参数列表 → 参考结果）  [[8,2,4,7],4] → 2
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #496
 // https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
 // 有序集合 + 滑动窗口、二分查找 + 滑动窗口、滑动窗口 + 双向队列
@@ -18,9 +22,11 @@ public:
         int ans = 0, j = 0;
         for (int i = 0; i < nums.size(); ++i) {
             s.insert(nums[i]);
+            // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (*s.rbegin() - *s.begin() > limit) {
                 s.erase(s.find(nums[j++]));
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1);
         }
         return ans;
@@ -46,6 +52,7 @@ public:
                 if (!max_q.empty() && i - max_q.front() + 1 > k) {
                     max_q.pop_front();
                 }
+                // 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while (!min_q.empty() && nums[min_q.back()] >= nums[i]) {
                     min_q.pop_back();
                 }
@@ -88,6 +95,7 @@ public:
         int l = 0;
 
         for (int r = 0; r < n; ++r) {
+            // 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (!max_q.empty() && nums[max_q.back()] < nums[r]) {
                 max_q.pop_back();
             }

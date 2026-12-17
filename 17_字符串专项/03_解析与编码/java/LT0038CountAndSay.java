@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 38 · 外观数列 / Count and Say · Medium
+ * 配套笔记  ../LT_0038_字符串专项_外观数列.md
+ * 对上一项按连续段计数后编码。
+ * 手算样例 1（参数列表 → 参考结果）  [4] → "1211"
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #324
  * https://leetcode.cn/problems/count-and-say/
  * 题解实现
@@ -44,6 +48,7 @@ public class LT0038CountAndSay {
                         t.append(s.charAt(i));
                         i = j;
                     }
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "11" → "21" → "1211"。
                     s = t.toString();
                 }
                 return s;
@@ -54,7 +59,6 @@ public class LT0038CountAndSay {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return res.toString()` 给出了这一版最终取值的位置。
      * Lⱼ 为第 j 项长度。逐项编码时间 O(Σ Lⱼ)，保存上一项和当前项 O(max Lⱼ)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0038_count_and_say/Solution.java
      */
@@ -65,6 +69,7 @@ public class LT0038CountAndSay {
                     return "1";
                 }
                 StringBuilder res = new StringBuilder();
+                // 样例 1 中，观察本行执行后 prev 的变化（节选）  "1" → "11" → "21"。
                 String prev = countAndSay(n - 1);
                 int count = 1;
                 for (int i = 1; i < prev.length(); i++) {

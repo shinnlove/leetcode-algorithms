@@ -1,4 +1,7 @@
 // LeetCode 685 · 冗余连接 II / Redundant Connection II · Hard
+// 配套笔记  ../LT_0685_图与网格搜索_冗余连接_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[1,3],[2,3]]] → [2,3]
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1884
 // https://leetcode.cn/problems/redundant-connection-ii/
 // 并查集、并查集（模板做法）
@@ -28,6 +31,7 @@ public:
         vector<int> p(n);
         iota(p.begin(), p.end(), 0);
         function<int(int)> find = [&](int x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             return x == p[x] ? x : p[x] = find(p[x]);
         };
         if (!dup.empty()) {
@@ -69,7 +73,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -87,6 +90,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];

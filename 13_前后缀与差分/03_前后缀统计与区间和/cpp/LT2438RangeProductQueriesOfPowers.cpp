@@ -1,4 +1,7 @@
 // LeetCode 2438 · 二的幂数组中查询范围内的乘积 / Range Product Queries of Powers · Medium
+// 配套笔记  ../LT_2438_前后缀与差分_二的幂数组中查询范围内的乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [15,[[0,1],[2,2],[0,3]]] → [2,4,64]
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1359
 // https://leetcode.cn/problems/range-product-queries-of-powers/
 // 位运算 + 模拟、暴力
@@ -70,7 +73,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(q)，空间 O(q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2438.%20Range%20Product%20Queries%20of%20Powers
 namespace method3 {

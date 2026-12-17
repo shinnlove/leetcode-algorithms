@@ -1,4 +1,7 @@
 # LeetCode 1900 · 最佳运动员的比拼回合 / The Earliest and Latest Rounds Where Players Compete · Hard
+# 配套笔记  ../LT_1900_动态规划_最佳运动员的比拼回合.md
+# 手算样例 1（参数列表 → 参考结果）  [11,2,4] → [3,4]
+# 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 # 11_动态规划 / 09_博弈状态 · 全局 #1014
 # https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/
 # 记忆化搜索 + 二进制枚举、记忆化、动态规划、优化前
@@ -49,6 +52,7 @@ def dfsV1(l: int, r: int, n: int):
                 c += 1
         x, y = dfsV1(a, b, c)
         res[0] = min(res[0], x + 1)
+        # 样例 1 中的一步  res[1]=-inf, y=1 → res[1]=2。
         res[1] = max(res[1], y + 1)
     return res
 
@@ -60,7 +64,6 @@ class SolutionV1:
         return dfsV1(firstPlayer - 1, secondPlayer - 1, n)
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(n^4)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1900.%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete
 class SolutionV2:
@@ -87,6 +90,7 @@ class SolutionV2:
           if not l + r - k // 2 <= i + j <= (k + 1) // 2:
             continue
           x, y = dp(i, j, (k + 1) // 2)
+          # a 是滚动维护的历史最小值。新候选 x + 1 不能改进时保留原值。
           a = min(a, x + 1)
           b = max(b, y + 1)
 
@@ -115,6 +119,7 @@ class SolutionV3:
             # 情况 5：AB 太靠左了
             if first + second <= (n + 1) // 2:
                 while first + second <= (n + 1) // 2:
+                    # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
                     n = (n + 1) // 2
 

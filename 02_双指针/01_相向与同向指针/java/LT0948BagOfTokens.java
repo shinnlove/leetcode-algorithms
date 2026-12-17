@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 948 · 令牌放置 / Bag of Tokens · Medium
+ * 配套笔记  ../LT_0948_双指针_令牌放置.md
+ * 手算样例 1（参数列表 → 参考结果）  [[100],50] → 0
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #870
  * https://leetcode.cn/problems/bag-of-tokens/
  * 贪心 + 排序 + 双指针、BFS、排序
@@ -38,13 +41,13 @@ public class LT0948BagOfTokens {
         public static class Solution {
             public int bagOfTokensScore(int[] tokens, int power) {
                 // 小令牌换分、大令牌换能量，求过程中分数最大值。应花最少能量换分、在必要时用分换回最多能量。排序后左指针买最便宜的，能量不够且仍有分时右指针卖掉最贵的，并持续记录分数峰值。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 tokens 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(tokens);
                 int ans = 0, score = 0;
                 for (int i = 0, j = tokens.length - 1; i <= j;) {
                     if (power >= tokens[i]) {
                         power -= tokens[i++];
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, ++score);
                     } else if (score > 0) {
                         power += tokens[j--];
@@ -60,7 +63,6 @@ public class LT0948BagOfTokens {
 
     /**
      * 解法 2 · BFS、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/948.%20Bag%20of%20Tokens
      */
@@ -72,7 +74,7 @@ public class LT0948BagOfTokens {
             int i = 0;                 // the index of the smallest token
             int j = tokens.length - 1; // the index of the largest token
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 先把 tokens 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
             Arrays.sort(tokens);
 
             while (i <= j && (power >= tokens[i] || score > 0)) {
@@ -81,6 +83,7 @@ public class LT0948BagOfTokens {
                 power -= tokens[i++];
                 ++score;
               }
+              // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, score);
               if (i <= j && score > 0) {
                 // Play the largest face down.

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 885 · 螺旋矩阵 III / Spiral Matrix III · Medium
+ * 配套笔记  ../LT_0885_矩阵与模拟_螺旋矩阵_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,4,0,0] → [[0,0],[0,1],[0,2],[0,3]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1692
  * https://leetcode.cn/problems/spiral-matrix-iii/
  * 题解实现
@@ -39,8 +42,10 @@ public class LT0885SpiralMatrixIii {
                     return ans;
                 }
                 for (int k = 1, idx = 1;; k += 2) {
+                    // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                     int[][] dirs = new int[][] {{0, 1, k}, {1, 0, k}, {0, -1, k + 1}, {-1, 0, k + 1}};
                     for (int[] dir : dirs) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  0 → 1 → 0 → -1。
                         int r = dir[0], c = dir[1], dk = dir[2];
                         while (dk-- > 0) {
                             rStart += r;
@@ -61,7 +66,6 @@ public class LT0885SpiralMatrixIii {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return localX` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0885_spiral_matrix_iii/Solution.java
      */
@@ -141,6 +145,7 @@ public class LT0885SpiralMatrixIii {
                     localY += moves[0];
                 } else {
                     for (int j = 0; j < moves[0]; j++) {
+                        // 样例 1 中，观察本行执行后 localY 的变化（节选）  1 → 0 → 1 → 2。
                         localY++;
                         if (localY >= 0 && localY < rows) {
                             result[i[0]][0] = localY;

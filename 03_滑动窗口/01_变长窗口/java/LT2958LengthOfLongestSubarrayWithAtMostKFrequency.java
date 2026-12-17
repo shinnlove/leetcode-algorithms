@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2958 · 最多 K 个重复元素的最长子数组 / Length of Longest Subarray With at Most K Frequency · Medium
+ * 配套笔记  ../LT_2958_滑动窗口_最多_K_个重复元素的最长子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,2,3,1,2],2] → 6
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1024
  * https://leetcode.cn/problems/length-of-longest-subarray-with-at-most-k-frequency/
  * 双指针、滑动窗口、滑动窗口 (优化)
@@ -45,10 +48,12 @@ public class LT2958LengthOfLongestSubarrayWithAtMostKFrequency {
                 int ans = 0;
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int l = 0, r = 0; r < nums.length; ++r) {
+                    // 1. cnt 用 nums[r] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(nums[r], 1, Integer::sum);
                     while (cnt.get(nums[r]) > k) {
                         cnt.merge(nums[l++], -1, Integer::sum);
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans = Math.max(ans, r - l + 1);
                 }
                 return ans;
@@ -70,11 +75,14 @@ public class LT2958LengthOfLongestSubarrayWithAtMostKFrequency {
                 int l = 0;
 
                 for (int r = 0; r < nums.length; r++) {
+                    // 1. 查 count 时，键 nums[r] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(nums[r], count.getOrDefault(nums[r], 0) + 1);
                     while (count.get(nums[r]) > k) {
                         count.put(nums[l], count.get(nums[l]) - 1);
+                        // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2。
                         l++;
                     }
+                    // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     res = Math.max(res, r - l + 1);
                 }
                 return res;
@@ -94,11 +102,13 @@ public class LT2958LengthOfLongestSubarrayWithAtMostKFrequency {
                 HashMap<Integer, Integer> count = new HashMap<>();
                 int l = 0, cnt = 0; // count of numbers with freq > k
                 for (int r = 0; r < nums.length; r++) {
+                    // 1. 查 count 时，键 nums[r] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(nums[r], count.getOrDefault(nums[r], 0) + 1);
                     if (count.get(nums[r]) > k) cnt++;
                     if (cnt > 0) {
                         if (count.get(nums[l]) > k) cnt--;
                         count.put(nums[l], count.get(nums[l]) - 1);
+                        // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2。
                         l++;
                     }
                 }

@@ -1,4 +1,8 @@
 # LeetCode 249 · 移位字符串分组 / Group Shifted Strings · Medium
+# 配套笔记  ../LT_0249_数组与哈希_移位字符串分组.md
+# 哈希表：同一移位组的字符串，相邻字母差值序列相同。把每个串平移到以 a 开头，即可作为分组键。   哈希表按该规范串归类，最后输出各组。
+# 手算样例 2（参数列表 → 参考结果）  [["a"]] → [["a"]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #739
 # https://leetcode.cn/problems/group-shifted-strings/
 # 哈希表
@@ -30,6 +34,7 @@ class SolutionV1:
                 c = ord(c) - diff
                 if c < ord("a"):
                     c += 26
+                # 样例 1 中的一步  c=97, t=[] → t=["a"]。
                 t.append(chr(c))
             g["".join(t)].append(s)
         return list(g.values())
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/group-shifted-strings.cpp
 # Time:  O(nlogn)
@@ -58,7 +62,6 @@ class SolutionV2(object):
 
         result = []
         for key, val in groups.items():
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             result.append(sorted(val))
 
         return result

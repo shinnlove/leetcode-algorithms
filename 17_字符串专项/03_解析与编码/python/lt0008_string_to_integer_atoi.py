@@ -1,4 +1,8 @@
 # LeetCode 8 · 字符串转换整数 (atoi) / String to Integer (atoi) · Medium
+# 配套笔记  ../LT_0008_字符串专项_字符串转换整数_(atoi).md
+# 跳空格符号后解析数字，溢出要在乘十之前判断。
+# 手算样例 1（参数列表 → 参考结果）  ["42"] → 42
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #274
 # https://leetcode.cn/problems/string-to-integer-atoi/
 # 遍历字符串
@@ -32,6 +36,7 @@ class SolutionV1:
             i += 1
             if i == n:
                 return 0
+        # 1. 样例 1 中的一步  s[0]="4", i=0 → sign=1。
         sign = -1 if s[i] == '-' else 1
         if s[i] in ['-', '+']:
             i += 1
@@ -42,6 +47,7 @@ class SolutionV1:
             c = int(s[i])
             if res > flag or (res == flag and c > 7):
                 return 2**31 - 1 if sign > 0 else -(2**31)
+            # 2. res 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             res = res * 10 + c
             i += 1
         return sign * res

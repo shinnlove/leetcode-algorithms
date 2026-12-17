@@ -1,4 +1,6 @@
 // LeetCode 1206 · 设计跳表 / Design Skiplist · Hard
+// 配套笔记  ../LT_1206_数据结构设计_设计跳表.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #709
 // https://leetcode.cn/problems/design-skiplist/
 // 数据结构
@@ -44,6 +46,7 @@ public:
         Node* curr = head;
         int lv = randomLevel();
         Node* node = new Node(num, lv);
+        // level 是滚动维护的历史最大值。新候选 lv 不能改进时保留原值。
         level = max(level, lv);
         for (int i = level - 1; ~i; --i) {
             curr = findClosest(curr, i, num);

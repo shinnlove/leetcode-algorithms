@@ -1,4 +1,8 @@
 // LeetCode 57 · 插入区间 / Insert Interval · Medium
+// 配套笔记  ../LT_0057_区间与扫描线_插入区间.md
+// 输入已排序且不重叠，只需处理插入区间相交段。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3],[6,9]],[2,5]] → [[1,5],[6,9]]
+// 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
 // 12_区间与扫描线 / 01_合并插入与交集 · 全局 #142
 // https://leetcode.cn/problems/insert-interval/
 // 排序 + 区间合并、一次遍历
@@ -19,7 +23,7 @@ public:
     }
 
     vector<vector<int>> merge(vector<vector<int>>& intervals) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(intervals.begin(), intervals.end());
         vector<vector<int>> ans;
         ans.emplace_back(intervals[0]);
@@ -57,6 +61,7 @@ public:
             } else if (e < st) {
                 ans.push_back(interval);
             } else {
+                // st 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                 st = min(st, s);
                 ed = max(ed, e);
             }

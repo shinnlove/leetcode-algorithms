@@ -1,4 +1,8 @@
 # LeetCode 271 · 字符串的编码与解码 / Encode and Decode Strings · Medium
+# 配套笔记  ../LT_0271_字符串专项_字符串的编码与解码.md
+# 编码需要可逆的边界协议，普通分隔符会与内容冲突。
+# 手算样例 1（参数列表 → 参考结果）  [["Hello","World"]] → ["Hello","World"]
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #422
 # https://leetcode.cn/problems/encode-and-decode-strings/
 # 编码字符串长度
@@ -32,8 +36,10 @@ class CodecV1:
         """Decodes a single string to a list of strings."""
         ans = []
         i, n = 0, len(s)
+        # 1. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             size = int(s[i : i + 4])
+            # 2. 样例 1 中的一步  i=0 → i=4。
             i += 4
             ans.append(s[i : i + size])
             i += size

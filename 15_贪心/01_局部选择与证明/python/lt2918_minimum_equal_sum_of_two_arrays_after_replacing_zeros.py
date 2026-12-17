@@ -1,4 +1,7 @@
 # LeetCode 2918 · 数组的最小相等和 / Minimum Equal Sum of Two Arrays After Replacing Zeros · Medium
+# 配套笔记  ../LT_2918_贪心_数组的最小相等和.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,0,1,0],[6,5,0]] → 12
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1409
 # https://leetcode.cn/problems/minimum-equal-sum-of-two-arrays-after-replacing-zeros/
 # 分情况讨论
@@ -22,8 +25,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2918.Minimum%20Equal%20Sum%20of%20Two%20Arrays%20After%20Replacing%20Zeros/README.md
 class SolutionV1:
     def minSum(self, nums1: list[int], nums2: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums1=[3,2,0,1,0] → s1=8。
         s1 = sum(nums1) + nums1.count(0)
         s2 = sum(nums2) + nums2.count(0)
+        # 2. 边界自测  令 s1 恰好等于 s2，不会进入这一分支。若改变比较符号，最小反例是什么？
         if s1 > s2:
             return self.minSum(nums2, nums1)
         if s1 == s2:

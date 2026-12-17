@@ -1,4 +1,8 @@
 # LeetCode 81 · 搜索旋转排序数组 II / Search in Rotated Sorted Array II · Medium
+# 配套笔记  ../LT_0081_二分查找_搜索旋转排序数组_II.md
+# 重复值可能使有序半边无法判断，最坏退化为线性。
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,6,0,0,1,2],0] → true
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #331
 # https://leetcode.cn/problems/search-in-rotated-sorted-array-ii/
 # 二分查找、枚举所有候选
@@ -26,11 +30,14 @@ class SolutionV1:
         n = len(nums)
         l, r = 0, n - 1
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             if nums[mid] > nums[r]:
                 if nums[l] <= target <= nums[mid]:
+                    # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                     r = mid
                 else:
+                    # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     l = mid + 1
             elif nums[mid] < nums[r]:
                 if nums[mid] < target <= nums[r]:

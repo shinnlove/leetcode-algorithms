@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 355 · 设计推特 / Design Twitter · Medium
+ * 配套笔记  ../LT_0355_堆与TopK_设计推特.md
+ * 用户时间线与堆合并：每条推文记录递增时间戳。取自己和关注者各自最近10条加入堆，弹出全局最近10条；任何人更早的推文不可能进入全局前10。
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #668
  * https://leetcode.cn/problems/design-twitter/
  * 堆、哈希计数
@@ -21,7 +24,6 @@ import java.util.stream.*;
 public class LT0355DesignTwitter {
     /**
      * 解法 1 · 堆、哈希计数
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n + klog k), 其中 n = ／tweets／ and k = min(10, ／tweets／))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/355.%20Design%20Twitter
      */
@@ -47,6 +49,7 @@ public class LT0355DesignTwitter {
           }
 
           public void follow(int followeeId) {
+            // 样例 1 中，观察本行执行后 followeeIds 的变化（节选）  [1] → [1] → [2] → [1,2]。
             followeeIds.add(followeeId);
           }
 
@@ -89,7 +92,6 @@ public class LT0355DesignTwitter {
 
             int count = 0;
             while (!maxHeap.isEmpty() && count++ < 10) {
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               Tweet tweet = maxHeap.poll();
               newsFeed.add(tweet.id);
               if (tweet.next != null)

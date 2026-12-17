@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 461 · 汉明距离 / Hamming Distance · Easy
+ * 配套笔记  ../LT_0461_位运算_汉明距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,4] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #643
  * https://leetcode.cn/problems/hamming-distance/
  * 位运算、位异或
@@ -44,16 +47,17 @@ public class LT0461HammingDistance {
 
     /**
      * 解法 2 · 位异或
-     * 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 时间 O(1)，空间 O(1)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_461.java
      */
     public static class Method2 {
         public static class Solution {
         public int hammingDistance(int x, int y) {
+            // 1. 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
             int n = x ^ y;
             int count = 0;
             while (n != 0) {
+                // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2。
                 count++;
                 n &= (n - 1);
             }

@@ -1,4 +1,8 @@
 # LeetCode 92 · 反转链表 II / Reverse Linked List II · Medium
+# 配套笔记  ../LT_0092_链表_反转链表_II.md
+# 只反转指定区间，要保存两端连接。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2,4] → [1,4,3,2,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #121
 # https://leetcode.cn/problems/reverse-linked-list-ii/
 # 模拟
@@ -31,17 +35,21 @@ class SolutionV1:
     ) -> Optional[ListNode]:
         if head.next is None or left == right:
             return head
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(0, head)
         pre = dummy
         for _ in range(left - 1):
+            # 2. 样例 1 中的一步  pre.next=1→2→3→4→5, pre=0→1→2→3→4→5 → pre=1→2→3→4→5。
             pre = pre.next
         p, q = pre, pre.next
         cur = q
         for _ in range(right - left + 1):
             t = cur.next
+            # 3. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
             cur.next = pre
             pre, cur = cur, t
         p.next = pre
+        # 4. 把 q 的后继改为 cur。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         q.next = cur
         return dummy.next
 
@@ -60,6 +68,7 @@ Solution = SolutionV1
 #         self.next = next
 class SolutionV2:
     def reverseBetween(self, head: Optional[ListNode], left: int, right: int) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(0)
         dummy.next = head
         prev = dummy
@@ -72,8 +81,10 @@ class SolutionV2:
             sublist_tail = sublist_tail.next
 
         next_node = sublist_tail.next
+        # 2. 把 sublist_tail 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         sublist_tail.next = None
         reversed_sublist = self.reverseList(sublist_head)
+        # 3. 把 prev 的后继改为 reversed_sublist。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         prev.next = reversed_sublist
         sublist_head.next = next_node
 

@@ -1,4 +1,7 @@
 // LeetCode 842 · 将数组拆分成斐波那契序列 / Split Array into Fibonacci Sequence · Medium
+// 配套笔记  ../LT_0842_回溯_将数组拆分成斐波那契序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["1101111"] → [11,0,11,11]
+// 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 // 10_回溯 / 02_约束搜索与剪枝 · 全局 #1509
 // https://leetcode.cn/problems/split-array-into-fibonacci-sequence/
 // 回溯 + 剪枝
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 回溯 + 剪枝
+// 以 dfs(j + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 把数字串拆成至少三项的斐波那契序列，且每项为 $32$ 位整数。串长 $≤ 200$，前两项确定后其余被完全决定，适合回溯。 枚举下一项的结束位置，禁止前导零，超上界或已大于前两项之和则剪枝。已有两项时必须恰好等于其和。搜到末尾且长度大于 $2$ 即成功。
 // 时间复杂度 O(n log^2 M)，空间复杂度 O(n)。其中 n 和 M 分别是字符串 num 的长度和整型数的最大值。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0842.Split%20Array%20into%20Fibonacci%20Sequence/README.md
@@ -34,6 +38,7 @@ public:
                     if (dfs(j + 1)) {
                         return true;
                     }
+                    // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                     ans.pop_back();
                 }
             }
@@ -46,7 +51,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return 0` 给出了这一版最终取值的位置。
 // 时间 O(n^3)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/split-array-into-fibonacci-sequence.cpp
 namespace method2 {
@@ -62,6 +66,7 @@ public:
                 b = 10 * b + S[j] - '0';
                 vector<int> fib = {a, b};
                 int k = j + 1;
+                // 边界自测  令 k 恰好等于 S.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k < S.length()) {
                     if (fib[fib.size() - 2] > numeric_limits<int>::max() - fib[fib.size() - 1]) {
                         break;

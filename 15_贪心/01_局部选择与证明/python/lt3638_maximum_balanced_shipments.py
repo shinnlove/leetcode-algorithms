@@ -1,4 +1,7 @@
 # LeetCode 3638 · 平衡装运的最大数量 / Maximum Balanced Shipments · Medium
+# 配套笔记  ../LT_3638_贪心_平衡装运的最大数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,1,4,3]] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1842
 # https://leetcode.cn/problems/maximum-balanced-shipments/
 # 贪心
@@ -24,8 +27,10 @@ class SolutionV1:
     def maxBalancedShipments(self, weight: list[int]) -> int:
         ans = mx = 0
         for x in weight:
+            # 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
             if x < mx:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 mx = 0
         return ans

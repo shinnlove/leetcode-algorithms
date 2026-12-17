@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2178 · 拆分成最多数目的正偶数之和 / Maximum Split of Positive Even Integers · Medium
+ * 配套笔记  ../LT_2178_回溯_拆分成最多数目的正偶数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [12] → [2,4,6]
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1533
  * https://leetcode.cn/problems/maximum-split-of-positive-even-integers/
  * 贪心
@@ -37,6 +40,7 @@ public class LT2178MaximumSplitOfPositiveEvenIntegers {
                     return ans;
                 }
                 for (long i = 2; i <= finalSum; i += 2) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [2] → [2,4] → [2,4,6]。
                     ans.add(i);
                     finalSum -= i;
                 }

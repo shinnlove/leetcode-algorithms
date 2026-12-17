@@ -18,6 +18,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 350 · 两个数组的交集 II / Intersection of Two Arrays II · Easy
+ * 配套笔记  ../LT_0350_数组与哈希_两个数组的交集_II.md
+ * 交集保留重复次数，用计数抵消。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],[2,2]] → [2,2]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #455
  * https://leetcode.cn/problems/intersection-of-two-arrays-ii/
  * 哈希表、排序
@@ -44,11 +48,13 @@ public class LT0350IntersectionOfTwoArraysII {
             public int[] intersect(int[] nums1, int[] nums2) {
                 int[] cnt = new int[1001];
                 for (int x : nums1) {
+                    // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                 }
                 List<Integer> ans = new ArrayList<>();
                 for (int x : nums2) {
                     if (cnt[x]-- > 0) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [2] → [2,2]。
                         ans.add(x);
                     }
                 }
@@ -59,14 +65,13 @@ public class LT0350IntersectionOfTwoArraysII {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(m + n)，空间 O(min(m, n))
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_350.java
      */
     public static class Method2 {
         public static class Solution {
         public int[] intersect(int[] nums1, int[] nums2) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(nums1);
             Arrays.sort(nums2);
             int i = 0;
@@ -74,6 +79,7 @@ public class LT0350IntersectionOfTwoArraysII {
             List<Integer> list = new ArrayList<>();
             while (i < nums1.length && j < nums2.length) {
                 if (nums1[i] == nums2[j]) {
+                    // 2. 样例 1 中，观察本行执行后 list 的变化（节选）  [2] → [2,2]。
                     list.add(nums1[i]);
                     i++;
                     j++;

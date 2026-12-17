@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1072 · 按列翻转得到最大值等行数 / Flip Columns For Maximum Number of Equal Rows · Medium
+ * 配套笔记  ../LT_1072_数组与哈希_按列翻转得到最大值等行数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,1]]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1655
  * https://leetcode.cn/problems/flip-columns-for-maximum-number-of-equal-rows/
  * 哈希表
@@ -39,6 +42,7 @@ public class LT1072FlipColumnsForMaximumNumberOfEqualRows {
                     for (int i = 0; i < n; ++i) {
                         cs[i] = (char) (row[0] ^ row[i]);
                     }
+                    // cnt 用 String.valueOf(cs) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     ans = Math.max(ans, cnt.merge(String.valueOf(cs), 1, Integer::sum));
                 }
                 return ans;
@@ -49,7 +53,6 @@ public class LT1072FlipColumnsForMaximumNumberOfEqualRows {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1072.%20Flip%20Columns%20For%20Maximum%20Number%20of%20Equal%20Rows
      */
@@ -70,9 +73,11 @@ public class LT1072FlipColumnsForMaximumNumberOfEqualRows {
                 flip[j] = 1 ^ matrix[i][j];
               for (int k = 0; k < m; ++k)
                 if (Arrays.equals(matrix[k], matrix[i]) || Arrays.equals(matrix[k], flip)) {
+                  // 1. 样例 1 中，观察本行执行后 seen 的变化（节选）  [0] → [0,1]。
                   seen.add(k);
                   ++count;
                 }
+              // 2. ans 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
               ans = Math.max(ans, count);
             }
 

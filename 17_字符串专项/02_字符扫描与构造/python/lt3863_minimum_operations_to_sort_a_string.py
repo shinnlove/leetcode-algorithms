@@ -1,4 +1,7 @@
 # LeetCode 3863 · 将一个字符串排序的最小操作次数 / Minimum Operations to Sort a String · Medium
+# 配套笔记  ../LT_3863_字符串专项_将一个字符串排序的最小操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["dog"] → 1
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1998
 # https://leetcode.cn/problems/minimum-operations-to-sort-a-string/
 # 分类讨论

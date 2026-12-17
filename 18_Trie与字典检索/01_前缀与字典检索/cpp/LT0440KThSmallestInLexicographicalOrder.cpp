@@ -1,4 +1,7 @@
 // LeetCode 440 · 字典序的第K小数字 / K-th Smallest in Lexicographical Order · Hard
+// 配套笔记  ../LT_0440_Trie与字典检索_字典序的第K小数字.md
+// 手算样例 1（参数列表 → 参考结果）  [13,2] → 10
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1103
 // https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/
 // 字典树计数 + 贪心构造、枚举所有候选
@@ -22,6 +25,7 @@ public:
         long long curr = 1;
         while (k) {
             int cnt = count(curr);
+            // 边界自测  令 k 恰好等于 cnt，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (k >= cnt) {
                 k -= cnt;
                 ++curr;
@@ -58,7 +62,7 @@ public:
         for (int num = 1; num <= n; ++num) {
             nums.push_back(to_string(num));
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         return stoi(nums[k - 1]);
     }
@@ -66,7 +70,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(logn * logn)，空间 O(logn)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/k-th-smallest-in-lexicographical-order.cpp
 namespace method3 {
@@ -105,6 +108,7 @@ private:
     int count(int n, long long prefix) {  // Time:  O(logn)
         int result = 0;
         int number = 1;
+        // 边界自测  令 prefix 恰好等于 n，仍会进入循环体。若改变比较符号，最小反例是什么？
         while (prefix <= n) {
             result += number;
             prefix *= 10;

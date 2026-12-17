@@ -1,4 +1,7 @@
 # LeetCode 2858 · 可以到达每一个节点的最少边反转次数 / Minimum Edge Reversals So Every Node Is Reachable · Hard
+# 配套笔记  ../LT_2858_动态规划_可以到达每一个节点的最少边反转次数.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[2,0],[2,1],[1,3]]] → [1,1,0,2]
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #1654
 # https://leetcode.cn/problems/minimum-edge-reversals-so-every-node-is-reachable/
 # 树形 DP、换根 + 显式栈、DFS、记忆化、动态规划
@@ -18,11 +21,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 树形 DP
+# 以 dfs(j, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 以每个结点为根，统计把整棵树定向为自己可达所需的最少翻边。先以 $0$ 为根 DFS，把逆边计入 $ans[0]$；换根时沿边走一步，答案增减 $1$ 或 $-1$，一次再 DFS 即可得到全部根的答案。
 # 时间复杂度 O(n)，空间复杂度 O(n)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2858.Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable/README.md
 class SolutionV1:
     def minEdgeReversals(self, n: int, edges: list[list[int]]) -> list[int]:
+        # 样例 1 中的一步  n=4 → ans=[0,0,0,0]。
         ans = [0] * n
         g = [[] for _ in range(n)]
         for x, y in edges:
@@ -62,6 +67,7 @@ class SolutionV2:
             i, fa = stk.pop()
             for j, k in g[i]:
                 if j != fa:
+                    # 边界自测  令 k 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if k < 0:
                         ans[0] += 1
                     stk.append((j, i))
@@ -75,7 +81,7 @@ class SolutionV2:
         return ans
 
 # 解法 3 · DFS、记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(v) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2858.%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable
 class SolutionV3:

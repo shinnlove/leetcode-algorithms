@@ -1,4 +1,7 @@
 # LeetCode 303 · 区域和检索 - 数组不可变 / Range Sum Query - Immutable · Easy
+# 配套笔记  ../LT_0303_前后缀与差分_区域和检索_-_数组不可变.md
+# 静态一维区间和，用两个前缀相减。
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #279
 # https://leetcode.cn/problems/range-sum-query-immutable/
 # 前缀和、线段树、枚举所有候选
@@ -52,10 +55,12 @@ class SegmentTreeV2:
         res = 0
         while left < right:
             if left % 2 == 1:
+                # 1. 本轮对 res 的贡献是 self.tree[left]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += self.tree[left]
                 left += 1
             if right % 2 == 1:
                 right -= 1
+                # 2. 本轮对 res 的贡献是 self.tree[right]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += self.tree[right]
             left //= 2
             right //= 2
@@ -79,6 +84,7 @@ class NumArrayV3:
     def sumRange(self, left, right):
         res = 0
         for i in range(left, right + 1):
+            # 本轮对 res 的贡献是 self.nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += self.nums[i]
         return res
 

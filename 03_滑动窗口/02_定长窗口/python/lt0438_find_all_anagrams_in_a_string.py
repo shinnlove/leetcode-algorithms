@@ -1,4 +1,8 @@
 # LeetCode 438 · 找到字符串中所有字母异位词 / Find All Anagrams in a String · Medium
+# 配套笔记  ../LT_0438_滑动窗口_找到字符串中所有字母异位词.md
+# 固定长度比较字符需求。
+# 手算样例 1（参数列表 → 参考结果）  ["cbaebabacd","abc"] → [0,6]
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #112
 # https://leetcode.cn/problems/find-all-anagrams-in-a-string/
 # 滑动窗口、双指针（滑动窗口优化）、Prefix Count + 滑动窗口
@@ -30,9 +34,11 @@ class SolutionV1:
         cnt1 = Counter(p)
         cnt2 = Counter(s[: n - 1])
         for i in range(n - 1, m):
+            # 1. cnt2 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt2[s[i]] += 1
             if cnt1 == cnt2:
                 ans.append(i - n + 1)
+            # 2. cnt2 以 s[i - n + 1] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt2[s[i - n + 1]] -= 1
         return ans
 
@@ -50,8 +56,10 @@ class SolutionV2:
         cnt2 = Counter()
         j = 0
         for i, c in enumerate(s):
+            # 1. cnt2 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt2[c] += 1
             while cnt2[c] > cnt1[c]:
+                # 2. cnt2 以 s[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt2[s[j]] -= 1
                 j += 1
             if i - j + 1 == n:
@@ -69,6 +77,7 @@ class SolutionV3:
             return []
         pCount = [0] * 26
         for c in p:
+            # 1. pCount 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             pCount[ord(c) - ord('a')] += 1
 
         prefix = [[0] * 26 for _ in range(n + 1)]
@@ -79,6 +88,7 @@ class SolutionV3:
 
         i, j = 0, m - 1
         res = []
+        # 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
         while j < n:
             isValid = True
             for c in range(26):

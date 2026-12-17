@@ -1,4 +1,7 @@
 // LeetCode 3583 · 统计特殊三元组 / Count Special Triplets · Medium
+// 配套笔记  ../LT_3583_数组与哈希_统计特殊三元组.md
+// 手算样例 1（参数列表 → 参考结果）  [[6,3,6]] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1473
 // https://leetcode.cn/problems/count-special-triplets/
 // 枚举中间数字 + 哈希表
@@ -16,13 +19,16 @@ public:
     int specialTriplets(vector<int>& nums) {
         unordered_map<int, int> left, right;
         for (int x : nums) {
+            // 1. right 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             right[x]++;
         }
         long long ans = 0;
         const int mod = 1e9 + 7;
         for (int x : nums) {
+            // 2. right 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             right[x]--;
             ans = (ans + 1LL * left[x * 2] * right[x * 2] % mod) % mod;
+            // 3. left 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             left[x]++;
         }
         return (int) ans;
@@ -31,7 +37,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-special-triplets.cpp
 namespace method2 {
@@ -51,7 +56,6 @@ public:
                 result = (result + dp[1][x / 2]) % MOD;
             }
             if (dp[0].count(2 * x)) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[1][x] = (dp[1][x] + dp[0][2 * x]) % MOD;
             }
             dp[0][x] = (dp[0][x] + 1) % MOD;

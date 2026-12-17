@@ -1,4 +1,7 @@
 // LeetCode 2996 · 大于等于顺序前缀和的最小缺失整数 / Smallest Missing Integer Greater Than Sequential Prefix Sum · Easy
+// 配套笔记  ../LT_2996_数组与哈希_大于等于顺序前缀和的最小缺失整数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,5]] → 6
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #946
 // https://leetcode.cn/problems/smallest-missing-integer-greater-than-sequential-prefix-sum/
 // 模拟
@@ -16,6 +19,7 @@ public:
     int missingInteger(vector<int>& nums) {
         int s = nums[0];
         for (int j = 1; j < nums.size() && nums[j] == nums[j - 1] + 1; ++j) {
+            // 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[j];
         }
 
@@ -34,7 +38,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2996.%20Smallest%20Missing%20Integer%20Greater%20Than%20Sequential%20Prefix%20Sum
 namespace method2 {
@@ -47,6 +50,7 @@ class Solution {
     for (int i = 1; i < nums.size(); ++i) {
       if (nums[i] != nums[i - 1] + 1)
         break;
+      // 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += nums[i];
     }
 

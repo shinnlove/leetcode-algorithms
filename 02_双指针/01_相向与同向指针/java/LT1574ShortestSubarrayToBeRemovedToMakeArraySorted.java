@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1574 · 删除最短的子数组使剩余数组有序 / Shortest Subarray to be Removed to Make Array Sorted · Medium
+ * 配套笔记  ../LT_1574_双指针_删除最短的子数组使剩余数组有序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,10,4,2,3,5]] → 3
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #697
  * https://leetcode.cn/problems/shortest-subarray-to-be-removed-to-make-array-sorted/
  * 双指针 + 二分查找、双指针、逐项迭代
@@ -56,6 +59,7 @@ public class LT1574ShortestSubarrayToBeRemovedToMakeArraySorted {
                 int ans = Math.min(n - i - 1, j);
                 for (int l = 0; l <= i; ++l) {
                     int r = search(arr, arr[l], j);
+                    // 1. ans 是滚动维护的历史最小值。新候选 r - l - 1 不能改进时保留原值。
                     ans = Math.min(ans, r - l - 1);
                 }
                 return ans;
@@ -64,6 +68,7 @@ public class LT1574ShortestSubarrayToBeRemovedToMakeArraySorted {
             private int search(int[] arr, int x, int left) {
                 int right = arr.length;
                 while (left < right) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  6 → 5 → 6 → 5。
                     int mid = (left + right) >> 1;
                     if (arr[mid] >= x) {
                         right = mid;
@@ -102,6 +107,7 @@ public class LT1574ShortestSubarrayToBeRemovedToMakeArraySorted {
                     while (r < n && arr[r] < arr[l]) {
                         ++r;
                     }
+                    // ans 是滚动维护的历史最小值。新候选 r - l - 1 不能改进时保留原值。
                     ans = Math.min(ans, r - l - 1);
                 }
                 return ans;
@@ -111,7 +117,6 @@ public class LT1574ShortestSubarrayToBeRemovedToMakeArraySorted {
 
     /**
      * 解法 3 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1574.%20Shortest%20Subarray%20to%20be%20Removed%20to%20Make%20Array%20Sorted
      */
@@ -142,6 +147,7 @@ public class LT1574ShortestSubarrayToBeRemovedToMakeArraySorted {
                 --j;
               else
                 --i;
+              // ans 是滚动维护的历史最小值。新候选 j - i 不能改进时保留原值。
               ans = Math.min(ans, j - i);
             }
 

@@ -1,4 +1,7 @@
 # LeetCode 1889 · 装包裹的最小浪费空间 / Minimum Space Wasted From Packaging · Hard
+# 配套笔记  ../LT_1889_二分查找_装包裹的最小浪费空间.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,5],[[4,8],[2,8]]] → 6
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1961
 # https://leetcode.cn/problems/minimum-space-wasted-from-packaging/
 # 排序 + 二分查找
@@ -24,9 +27,10 @@ class SolutionV1:
     def minWastedSpace(self, packages: list[int], boxes: list[list[int]]) -> int:
         mod = 10**9 + 7
         ans = inf
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 packages 有序，后面的二分才能根据中点判断整侧元素。
         packages.sort()
         for box in boxes:
+            # 2. 先使 box 有序，后面的二分才能根据中点判断整侧元素。
             box.sort()
             if packages[-1] > box[-1]:
                 continue
@@ -34,8 +38,10 @@ class SolutionV1:
             for b in box:
                 # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
                 j = bisect_right(packages, b, lo=i)
+                # 3. 样例 1 中的一步  s=0, j=2, i=0 → s=8。
                 s += (j - i) * b
                 i = j
+            # 4. ans 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             ans = min(ans, s)
         if ans == inf:
             return -1

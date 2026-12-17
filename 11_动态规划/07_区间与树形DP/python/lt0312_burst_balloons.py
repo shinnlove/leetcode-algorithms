@@ -1,4 +1,8 @@
 # LeetCode 312 · 戳气球 / Burst Balloons · Hard
+# 配套笔记  ../LT_0312_动态规划_戳气球.md
+# 把区间中最后戳破的气球作为分割点。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,5,8]] → 167
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #382
 # https://leetcode.cn/problems/burst-balloons/
 # 动态规划、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -24,11 +28,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxCoins(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  nums=[3,1,5,8] → arr=[1,3,1,5,8,1]。
         arr = [1] + nums + [1]
         f = [[0] * (n + 2) for _ in range(n + 2)]
         for i in range(n - 1, -1, -1):
             for j in range(i + 2, n + 2):
                 for k in range(i + 1, j):
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[i][k] + f[k][j] + arr[i] * arr[k] * arr[j])
         return f[0][-1]
 
@@ -44,13 +50,14 @@ class SolutionV2:
             if l > r:
                 return 0
             if (l, r) in dp:
+                # 1. 需要交出的状态是 dp[(l, r)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(l, r)]
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(l, r)] = 0
             for i in range(l, r + 1):
                 coins = nums[l - 1] * nums[i] * nums[r + 1]
                 coins += dfs(l, i - 1) + dfs(i + 1, r)
+                # 2. 写入 dp[(l, r)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[(l, r)] = max(dp[(l, r)], coins)
             return dp[(l, r)]
 
@@ -71,9 +78,10 @@ class SolutionV3:
                 for i in range(l, r + 1):
                     coins = new_nums[l - 1] * new_nums[i] * new_nums[r + 1]
                     coins += dp[l][i - 1] + dp[i + 1][r]
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    # 1. 写入 dp[l][r] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[l][r] = max(dp[l][r], coins)
 
+        # 2. 需要交出的状态是 dp[1][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[1][n]
 
 Solution = SolutionV1

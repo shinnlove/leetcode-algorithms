@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3518 · 最小回文排列 II / Smallest Palindromic Rearrangement II · Hard
+ * 配套笔记  ../LT_3518_数学与数论_最小回文排列_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abba",2] → "baab"
+ * 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
  * 20_数学与数论 / 03_组合计数与模运算 · 全局 #1659
  * https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/
  * 题解实现
@@ -47,6 +50,7 @@ public class LT3518SmallestPalindromicRearrangementIi {
                         mid = i;
                     }
                 }
+                // 1. 边界自测  令 odd 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (odd > 1) {
                     return "";
                 }
@@ -54,6 +58,7 @@ public class LT3518SmallestPalindromicRearrangementIi {
                 int halfLen = 0;
                 for (int i = 0; i < 26; ++i) {
                     half[i] = freq[i] / 2;
+                    // 2. 样例 1 中，观察本行执行后 halfLen 的变化（节选）  1 → 2 → 2 → 2。
                     halfLen += half[i];
                 }
                 if (k > countPermutations(half)) {
@@ -119,7 +124,6 @@ public class LT3518SmallestPalindromicRearrangementIi {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 半串长 h、字母表 A=26。试填至多 hA 个候选，每个重新计算多项式系数的保守代价 O(hA)，总 O(h²A²) 次限幅整数操作，辅助 O(h+A)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3518_smallest_palindromic_rearrangement_ii/Solution.java
      */
@@ -130,6 +134,7 @@ public class LT3518SmallestPalindromicRearrangementIi {
             public String smallestPalindrome(String inputStr, int k) {
                 int[] frequency = new int[26];
                 for (int i = 0; i < inputStr.length(); i++) {
+                    // 1. 样例 1 中，观察本行执行后 ch 的变化（节选）  a → b → b → a。
                     char ch = inputStr.charAt(i);
                     frequency[ch - 'a']++;
                 }
@@ -181,6 +186,7 @@ public class LT3518SmallestPalindromicRearrangementIi {
             private long multinomial(int[] counts) {
                 int tot = 0;
                 for (int cnt : counts) {
+                    // 2. 本轮对 tot 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                     tot += cnt;
                 }
                 long res = 1;

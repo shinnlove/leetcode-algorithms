@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 315 · 计算右侧小于当前元素的个数 / Count of Smaller Numbers After Self · Hard
+ * 配套笔记  ../LT_0315_排序与分治_计算右侧小于当前元素的个数.md
+ * 归并或树状数组统计右侧更小元素。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,2,6,1]] → [2,1,1,0]
+ * 自测  先画出左右两段，拆开计算段内与跨段贡献，避免在归并后又统计一遍段内贡献。
  * 21_排序与分治 / 02_归并与分治计数 · 全局 #419
  * https://leetcode.cn/problems/count-of-smaller-numbers-after-self/
  * 树状数组、线段树、Fenwick 树
@@ -44,10 +48,10 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
                 // 对每个位置统计右侧更小元素个数。若对每个 i 再扫一遍右侧，为 O(n^2)。该计数等价于动态维护已出现值的前缀频次。 自右向左遍历：离散化后把当前值插入树状数组，再查询秩小于它的个数。先插入再查 x-1 仍只统计严格更小者。最后将答案翻转回原序。
                 Set<Integer> s = new HashSet<>();
                 for (int v : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [5] → [2,5] → [2,5,6] → [1,2,5,6]。
                     s.add(v);
                 }
                 List<Integer> alls = new ArrayList<>(s);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 alls.sort(Comparator.comparingInt(a -> a));
                 int n = alls.size();
                 Map<Integer, Integer> m = new HashMap<>(n);
@@ -84,6 +88,7 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
             public int query(int x) {
                 int s = 0;
                 while (x > 0) {
+                    // 2. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= lowbit(x);
                 }
@@ -108,10 +113,10 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
                 // 树状数组维护的是值域前缀和。线段树按值域划分，单点加一、查询 [1,x-1] 同样在 O(\log n) 内完成，语义与方法一相同，结点改为显式区间和。
                 Set<Integer> s = new HashSet<>();
                 for (int v : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [5] → [2,5] → [2,5,6] → [1,2,5,6]。
                     s.add(v);
                 }
                 List<Integer> alls = new ArrayList<>(s);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 alls.sort(Comparator.comparingInt(a -> a));
                 int n = alls.size();
                 Map<Integer, Integer> m = new HashMap<>(n);
@@ -163,6 +168,7 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
                     return;
                 }
                 int mid = (tr[u].l + tr[u].r) >> 1;
+                // 2. 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x <= mid) {
                     modify(u << 1, x, v);
                 } else {
@@ -194,7 +200,6 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
 
     /**
      * 解法 3 · Fenwick 树
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/315.%20Count%20of%20Smaller%20Numbers%20After%20Self
      */
@@ -215,6 +220,7 @@ public class LT0315CountOfSmallerNumbersAfterSelf {
           private record Item(int num, int index) {}
 
           private void mergeSort(Item[] items, int l, int r, int[] ans) {
+            // 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (l >= r)
               return;
 

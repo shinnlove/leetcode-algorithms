@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 389 · 找不同 / Find the Difference · Easy
+ * 配套笔记  ../LT_0389_位运算_找不同.md
+ * 多出的一个字符可异或抵消求得。
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd","abcde"] → "e"
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #386
  * https://leetcode.cn/problems/find-the-difference/
  * 计数、求和、排序
@@ -65,6 +69,7 @@ public class LT0389FindTheDifference {
             public char findTheDifference(String s, String t) {
                 int ss = 0;
                 for (int i = 0; i < t.length(); ++i) {
+                    // 样例 1 中，观察本行执行后 ss 的变化（节选）  97 → 195 → 294 → 394。
                     ss += t.charAt(i);
                 }
                 for (int i = 0; i < s.length(); ++i) {
@@ -86,7 +91,7 @@ public class LT0389FindTheDifference {
             public char findTheDifference(String s, String t) {
                 char[] sArr = s.toCharArray();
                 char[] tArr = t.toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 sArr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(sArr);
                 Arrays.sort(tArr);
                 for (int i = 0; i < sArr.length; i++) {

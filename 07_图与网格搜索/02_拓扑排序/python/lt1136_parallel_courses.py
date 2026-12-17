@@ -1,4 +1,7 @@
 # LeetCode 1136 · 并行课程 / Parallel Courses · Medium
+# 配套笔记  ../LT_1136_图与网格搜索_并行课程.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,3]]] → 2
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #684
 # https://leetcode.cn/problems/parallel-courses/
 # 拓扑排序、深度优先搜索: Check for Cycles + Find Longest Path、深度优先搜索: Combine
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minimumSemesters(self, n: int, relations: list[list[int]]) -> int:
         g = defaultdict(list)
+        # 1. 样例 1 中的一步  n=3 → indeg=[0,0,0]。
         indeg = [0] * n
         for prev, nxt in relations:
             prev, nxt = prev - 1, nxt - 1
@@ -32,12 +36,13 @@ class SolutionV1:
         q = deque(i for i, v in enumerate(indeg) if v == 0)
         ans = 0
         while q:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 n -= 1
                 for j in g[i]:
+                    # 3. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     indeg[j] -= 1
                     if indeg[j] == 0:
                         q.append(j)
@@ -94,6 +99,7 @@ class SolutionV2:
         return max(dfs_max_path(node)for node in graph.keys())
 
 # 解法 3 · 深度优先搜索: Combine
+# 以 dfs(end_node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We can combine cycle detection and longest path computation into a single DFS. The key insight is that a node in the "visiting" state during DFS indicates a cycle. We use -1 as a sentinel value to indicate both "currently visiting" and "cycle detected." When we finish processing a node, we store its longest path length. If we ever encounter -1 from a recursive call, we propagate that cycle indicator upward. This eliminates …
 # 时间: O(N + E) 空间: O(N + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/parallel-courses.md

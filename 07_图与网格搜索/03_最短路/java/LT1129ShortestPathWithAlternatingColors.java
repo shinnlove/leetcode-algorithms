@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1129 · 颜色交替的最短路径 / Shortest Path with Alternating Colors · Medium
+ * 配套笔记  ../LT_1129_图与网格搜索_颜色交替的最短路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2]],[]] → [0,1,-1]
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1142
  * https://leetcode.cn/problems/shortest-path-with-alternating-colors/
  * BFS、广度优先搜索 - II、深度优先搜索
@@ -59,13 +62,14 @@ public class LT1129ShortestPathWithAlternatingColors {
                 Arrays.fill(ans, -1);
                 int d = 0;
                 while (!q.isEmpty()) {
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var p = q.poll();
                         int i = p[0], c = p[1];
                         if (ans[i] == -1) {
                             ans[i] = d;
                         }
+                        // 2. 记录已访问的位置 i, c。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[i][c] = true;
                         c ^= 1;
                         for (int j : g[c][i]) {
@@ -94,6 +98,7 @@ public class LT1129ShortestPathWithAlternatingColors {
                 adj[0] = buildGraph(n, redEdges);
                 adj[1] = buildGraph(n, blueEdges);
 
+                // 1. 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int INF = Integer.MAX_VALUE;
                 int[][] dist = new int[n][2];
 
@@ -105,8 +110,8 @@ public class LT1129ShortestPathWithAlternatingColors {
                 q.offer(new int[]{0, 1});
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] cur = q.poll();
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  0 → 0 → 1。
                     int node = cur[0], color = cur[1];
 
                     for (int nei : adj[color][node]) {
@@ -140,6 +145,7 @@ public class LT1129ShortestPathWithAlternatingColors {
 
     /**
      * 解法 3 · 深度优先搜索
+     * 以 dfs(0, 0, adj, dist) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * While `BFS` is typically preferred for shortest path problems, `DFS` can also work here because we are tracking distances and only updating when we find a shorter path. The recursion naturally handles the alternating color constraint. We start `DFS` from node `0` twice: once beginning with red edges and once with blue. Whenever we find a shorter path to a node with a particular ending color, we update the distance and conti…
      * 时间: O(V + E) 空间: O(V + E)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/shortest-path-with-alternating-colors.md
@@ -151,6 +157,7 @@ public class LT1129ShortestPathWithAlternatingColors {
                 adj[0] = buildGraph(n, redEdges);
                 adj[1] = buildGraph(n, blueEdges);
 
+                // 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int INF = Integer.MAX_VALUE;
                 int[][] dist = new int[n][2];
                 for (int i = 0; i < n; i++) Arrays.fill(dist[i], INF);

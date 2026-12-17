@@ -1,4 +1,7 @@
 // LeetCode 2008 · 出租车的最大盈利 / Maximum Earnings From Taxi · Medium
+// 配套笔记  ../LT_2008_二分查找_出租车的最大盈利.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[2,5,4],[1,5,1]]] → 7
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1839
 // https://leetcode.cn/problems/maximum-earnings-from-taxi/
 // 记忆化搜索 + 二分查找、动态规划 + 二分查找、Iterate start
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     long long maxTaxiEarnings(int n, vector<vector<int>>& rides) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 rides 有序，后面的二分才能根据中点判断整侧元素。
         sort(rides.begin(), rides.end());
         int m = rides.size();
         long long f[m];
@@ -31,6 +34,7 @@ public:
             int st = r[0], ed = r[1], tip = r[2];
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int j = lower_bound(rides.begin() + i + 1, rides.end(), ed, [](auto& a, int val) { return a[0] < val; }) - rides.begin();
+            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             return f[i] = max(dfs(i + 1), dfs(j) + ed - st + tip);
         };
         return dfs(0);
@@ -46,7 +50,6 @@ namespace method2 {
 class Solution {
 public:
     long long maxTaxiEarnings(int n, vector<vector<int>>& rides) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(rides.begin(), rides.end(), [](const vector<int>& a, const vector<int>& b) { return a[1] < b[1]; });
         int m = rides.size();
         vector<long long> f(m + 1);
@@ -56,6 +59,7 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto it = lower_bound(rides.begin(), rides.begin() + i, st + 1, [](auto& a, int val) { return a[1] < val; });
             int j = distance(rides.begin(), it);
+            // 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i - 1], f[j] + ed - st + tip);
         }
         return f.back();
@@ -64,7 +68,6 @@ public:
 }
 
 // 解法 3 · Iterate start
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
 // 时间 O(n + ／rides／)，空间 O(n + ／rides／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2008.%20Maximum%20Earnings%20From%20Taxi
 namespace method3 {
@@ -84,9 +87,9 @@ class Solution {
     }
 
     for (int i = 1; i <= n; ++i) {
-      // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[i] = dp[i - 1];
       for (const auto& [start, earn] : endToStartAndEarns[i])
+        // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[i] = max(dp[i], dp[start] + earn);
     }
 

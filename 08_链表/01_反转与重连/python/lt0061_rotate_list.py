@@ -1,4 +1,8 @@
 # LeetCode 61 · 旋转链表 / Rotate List · Medium
+# 配套笔记  ../LT_0061_链表_旋转链表.md
+# 首尾成环后按长度取新断点。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [4,5,1,2,3]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #154
 # https://leetcode.cn/problems/rotate-list/
 # 快慢指针 + 链表拼接
@@ -27,10 +31,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def rotateRight(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
+        # 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if head is None or head.next is None:
             return head
         cur, n = head, 0
         while cur:
+            # 2. 样例 1 中的一步  n=0 → n=1。
             n += 1
             cur = cur.next
         k %= n
@@ -43,6 +49,7 @@ class SolutionV1:
             fast, slow = fast.next, slow.next
 
         ans = slow.next
+        # 3. 把 slow 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         slow.next = None
         fast.next = head
         return ans

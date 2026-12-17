@@ -1,4 +1,7 @@
 # LeetCode 616 · 给字符串添加加粗标签 / Add Bold Tag in String · Medium
+# 配套笔记  ../LT_0616_Trie与字典检索_给字符串添加加粗标签.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcxyz123",["abc","123"]] → "<b>abc</b>xyz<b>123</b>"
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #975
 # https://leetcode.cn/problems/add-bold-tag-in-string/
 # 前缀树 + 区间合并、Mark Bold Characters
@@ -29,6 +32,7 @@ class TrieV1:
     def insert(self, word):
         node = self
         for c in word:
+            # 1. 样例 1 中的一步  c="a" → idx=97。
             idx = ord(c)
             if node.children[idx] is None:
                 node.children[idx] = TrieV1()
@@ -61,6 +65,7 @@ class SolutionV1:
                 t.append([st, ed])
                 st, ed = a, b
             else:
+                # 2. ed 是滚动维护的历史最大值。新候选 b 不能改进时保留原值。
                 ed = max(ed, b)
         t.append([st, ed])
 
@@ -118,7 +123,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 散列表实现
-# 代码使用散列表。与首解相比，省去递归调用。 完整实现位于本题的 Python 文件。返回处 `return "".join(result)` 给出了这一版最终取值的位置。
 # 时间 O(n * d * l), l is the average string length，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/add-bold-tag-in-string.cpp
 # Time:  O(n * d * l), l is the average string length

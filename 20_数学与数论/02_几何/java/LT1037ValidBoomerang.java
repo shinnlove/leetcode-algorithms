@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1037 · 有效的回旋镖 / Valid Boomerang · Easy
+ * 配套笔记  ../LT_1037_数学与数论_有效的回旋镖.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,3],[3,2]]] → true
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #1914
  * https://leetcode.cn/problems/valid-boomerang/
  * 斜率比较

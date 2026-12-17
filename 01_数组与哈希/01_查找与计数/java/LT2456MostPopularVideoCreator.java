@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2456 · 最流行的视频创作者 / Most Popular Video Creator · Medium
+ * 配套笔记  ../LT_2456_数组与哈希_最流行的视频创作者.md
+ * 手算样例 2（参数列表 → 参考结果）  [["alice","alice","alice"],["a","b","c"],[1,2,2]] → [["alice","b"]]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1770
  * https://leetcode.cn/problems/most-popular-video-creator/
  * 哈希表、逐项迭代
@@ -46,11 +49,13 @@ public class LT2456MostPopularVideoCreator {
                     cnt.merge(c, v, Long::sum);
                     if (!d.containsKey(c) || views[d.get(c)] < v
                         || (views[d.get(c)] == v && ids[d.get(c)].compareTo(i) > 0)) {
+                        // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {"alice":0} → {"bob":1,"alice":0} → {"bob":1,"alice":0,"chris":3}。
                         d.put(c, k);
                     }
                 }
                 long mx = 0;
                 for (long x : cnt.values()) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
                 List<List<String>> ans = new ArrayList<>();
@@ -67,7 +72,6 @@ public class LT2456MostPopularVideoCreator {
 
     /**
      * 解法 2 · 哈希计数与位运算
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2456.%20Most%20Popular%20Video%20Creator
      */
@@ -92,11 +96,13 @@ public class LT2456MostPopularVideoCreator {
             for (int i = 0; i < creators.length; ++i) {
               if (!nameToCreator.containsKey(creators[i])) {
                 nameToCreator.put(creators[i], new Creator(views[i], ids[i], views[i]));
+                // 1. maxPopularity 是滚动维护的历史最大值。新候选 (long) views[i] 不能改进时保留原值。
                 maxPopularity = Math.max(maxPopularity, (long) views[i]);
                 continue;
               }
               Creator creator = nameToCreator.get(creators[i]);
               creator.popularity += views[i];
+              // 2. maxPopularity 是滚动维护的历史最大值。新候选 (long) creator.popularity 不能改进时保留原值。
               maxPopularity = Math.max(maxPopularity, (long) creator.popularity);
               if (creator.maxView < views[i] ||
                   creator.maxView == views[i] && creator.videoId.compareTo(ids[i]) > 0) {

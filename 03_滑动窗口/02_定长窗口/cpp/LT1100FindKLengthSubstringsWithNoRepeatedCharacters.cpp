@@ -1,4 +1,7 @@
 // LeetCode 1100 · 长度为 K 的无重复字符子串 / Find K-Length Substrings With No Repeated Characters · Medium
+// 配套笔记  ../LT_1100_滑动窗口_长度为_K_的无重复字符子串.md
+// 手算样例 1（参数列表 → 参考结果）  ["havefunonleetcode",5] → 6
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #1710
 // https://leetcode.cn/problems/find-k-length-substrings-with-no-repeated-characters/
 // 滑动窗口 + 哈希表、枚举所有候选
@@ -21,6 +24,7 @@ public:
         }
         unordered_map<char, int> cnt;
         for (int i = 0; i < k; ++i) {
+            // cnt 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[s[i]];
         }
         int ans = cnt.size() == k;
@@ -78,7 +82,6 @@ public:
 }
 
 // 解法 3 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-k-length-substrings-with-no-repeated-characters.cpp
 namespace method3 {

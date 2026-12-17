@@ -1,4 +1,6 @@
 // LeetCode 1845 · 座位预约管理系统 / Seat Reservation Manager · Medium
+// 配套笔记  ../LT_1845_数据结构设计_座位预约管理系统.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1750
 // https://leetcode.cn/problems/seat-reservation-manager/
 // 优先队列（小根堆）、Ordered Set、枚举所有候选
@@ -21,7 +23,6 @@ public:
     }
 
     int reserve() {
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         int seat = q.top();
         q.pop();
         return seat;
@@ -32,6 +33,7 @@ public:
     }
 
 private:
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<int, vector<int>, greater<int>> q;
 };
 

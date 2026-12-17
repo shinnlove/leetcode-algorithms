@@ -1,4 +1,7 @@
 # LeetCode 1345 · 跳跃游戏 IV / Jump Game IV · Hard
+# 配套笔记  ../LT_1345_图与网格搜索_跳跃游戏_IV.md
+# 手算样例 1（参数列表 → 参考结果）  [[100,-23,-23,404,100,23,23,23,3,404]] → 3
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #508
 # https://leetcode.cn/problems/jump-game-iv/
 # 题解实现、哈希计数
@@ -25,13 +28,13 @@ class SolutionV1:
     def minJumps(self, arr: list[int]) -> int:
         g = defaultdict(list)
         for i, x in enumerate(arr):
+            # 1. 样例 1 中的一步  i=0, g={}, x=100 → g[100]=[0]。
             g[x].append(i)
         q = deque([0])
         vis = {0}
         ans = 0
         while 1:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 if i == len(arr) - 1:
                     return ans
@@ -39,6 +42,7 @@ class SolutionV1:
                     if 0 <= j < len(arr) and j not in vis:
                         q.append(j)
                         vis.add(j)
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
 
 # 解法 2 · 哈希计数
@@ -53,6 +57,7 @@ class SolutionV2:
 
         n = len(arr)
         vis = [False] * n
+        # 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
         vis[0] = True
         q = [0]  # 起点
 
@@ -65,11 +70,13 @@ class SolutionV2:
 
                 # 往右
                 if not vis[i + 1]:
+                    # 2. 记录已访问的位置 i + 1。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i + 1] = True
                     q.append(i + 1)
 
                 # 往左
                 if i > 0 and not vis[i - 1]:
+                    # 3. 记录已访问的位置 i - 1。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i - 1] = True
                     q.append(i - 1)
 
@@ -88,7 +95,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索、哈希计数、哈希集合
-# 代码使用哈希集合。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/jump-game-iv.cpp
 # Time:  O(n)
@@ -109,7 +115,6 @@ class SolutionV3(object):
         q = collections.deque([(0, 0)])
         lookup = set([0])
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             pos, step = q.popleft()
             if pos == len(arr)-1:
                 break

@@ -1,4 +1,7 @@
 # LeetCode 3161 · 物块放置查询 / Block Placement Queries · Hard
+# 配套笔记  ../LT_3161_高级查询数据结构_物块放置查询.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3,3],[2,3,1],[2,2,2]]] → [false,true,true]
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #559
 # https://leetcode.cn/problems/block-placement-queries/
 # 树状数组 + 有序集合、倒序回答询问+并查集+树状数组
@@ -30,11 +33,13 @@ class BinaryIndexedTreeV1:
     def update(self, x: int, v: int):
         while x <= self.n:
             self.c[x] = max(self.c[x], v)
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x
 
     def query(self, x: int) -> int:
         mx = 0
         while x:
+            # 2. mx 是滚动维护的历史最大值。新候选 self.c[x] 不能改进时保留原值。
             mx = max(mx, self.c[x])
             x -= x & -x
         return mx
@@ -46,6 +51,7 @@ class SolutionV1:
         sl = SortedList([0, m + 1])
         for q in queries:
             if q[0] == 1:
+                # 3. 样例 1 中的一步  q[1]=2, sl=[0,4] → sl=[0,2,4]。
                 sl.add(q[1])
         tree = BinaryIndexedTreeV1(m + 1)
         for x1, x2 in pairwise(sl):
@@ -76,11 +82,13 @@ class SolutionV2:
         def update(i: int, val: int) -> None:
             while i < m:
                 t[i] = max(t[i], val)
+                # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                 i += i & -i
 
         def pre_max(i: int) -> int:
             res = 0
             while i:
+                # 2. res 是滚动维护的历史最大值。新候选 t[i] 不能改进时保留原值。
                 res = max(res, t[i])
                 i &= i - 1
             return res
@@ -90,10 +98,10 @@ class SolutionV2:
 
         def find(fa: List[int], x: int) -> int:
             if fa[x] != x:
+                # 3. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 fa[x] = find(fa, fa[x])
             return fa[x]
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pos = [0] + sorted(q[1] for q in queries if q[0] == 1)
         for p, q in pairwise(pos):
             update(q, q - p)
@@ -140,6 +148,7 @@ class SolutionV3:
                 t[o] = val
                 return
             m = (l + r) // 2
+            # 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if i <= m:
                 update(o * 2, l, m, i, val)
             else:

@@ -1,4 +1,8 @@
 // LeetCode 1679 · K 和数对的最大数目 / Max Number of K-Sum Pairs · Medium
+// 配套笔记  ../LT_1679_双指针_K_和数对的最大数目.md
+// 每个数只能使用一次，匹配后扣减频次。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],5] → 2
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #224
 // https://leetcode.cn/problems/max-number-of-k-sum-pairs/
 // 排序、哈希表
@@ -14,9 +18,10 @@ namespace method1 {
 class Solution {
 public:
     int maxOperations(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int cnt = 0;
+        // 2. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = 0, j = nums.size() - 1;
         while (i < j) {
             if (nums[i] + nums[j] == k) {
@@ -46,9 +51,11 @@ public:
         int ans = 0;
         for (int& x : nums) {
             if (cnt[k - x]) {
+                // 1. cnt 以 k - x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[k - x];
                 ++ans;
             } else {
+                // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[x];
             }
         }

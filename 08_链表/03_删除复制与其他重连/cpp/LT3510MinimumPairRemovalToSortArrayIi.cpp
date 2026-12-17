@@ -1,4 +1,7 @@
 // LeetCode 3510 · 移除最小数对使数组有序 II / Minimum Pair Removal to Sort Array II · Hard
+// 配套笔记  ../LT_3510_链表_移除最小数对使数组有序_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → 2
+// 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 // 08_链表 / 03_删除复制与其他重连 · 全局 #1537
 // https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/
 // 有序集合
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 有序集合
+// 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 // 上一题 $O(n^2)$ 模拟在 $n ≤ 10^5$ 下不可行。仍须反复合并相邻和最小的一对，但每次扫描全数组过慢。 用有序集合按 $(sum, i)$ 取最小对，另一有序集合维护存活下标以便 $O(log n)$ 定位左右邻居；再用 $inv$ 统计当前逆序相邻对数，只在受影响的两三处更新。当 $inv=0$ 时停止。
 // 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为数组的长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3510.Minimum%20Pair%20Removal%20to%20Sort%20Array%20II/README.md
@@ -88,7 +92,6 @@ public:
 }
 
 // 解法 2 · 模拟, doubly 链表, bst
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-pair-removal-to-sort-array-ii.cpp
 namespace method2 {

@@ -1,4 +1,7 @@
 // LeetCode 1996 · 游戏中弱角色的数量 / The Number of Weak Characters in the Game · Medium
+// 配套笔记  ../LT_1996_贪心_游戏中弱角色的数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[[5,5],[6,3],[3,6]]] → 0
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1644
 // https://leetcode.cn/problems/the-number-of-weak-characters-in-the-game/
 // 排序 + 遍历
@@ -14,11 +17,11 @@ namespace method1 {
 class Solution {
 public:
     int numberOfWeakCharacters(vector<vector<int>>& properties) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(properties.begin(), properties.end(), [&](auto& a, auto& b) { return a[0] == b[0] ? a[1] < b[1] : a[0] > b[0]; });
         int ans = 0, mx = 0;
         for (auto& x : properties) {
             ans += x[1] < mx;
+            // mx 是滚动维护的历史最大值。新候选 x[1] 不能改进时保留原值。
             mx = max(mx, x[1]);
         }
         return ans;
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1996.%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game
 namespace method2 {

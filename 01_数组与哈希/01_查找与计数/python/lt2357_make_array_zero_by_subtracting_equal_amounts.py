@@ -1,4 +1,7 @@
 # LeetCode 2357 · 使数组中所有元素都等于零 / Make Array Zero by Subtracting Equal Amounts · Easy
+# 配套笔记  ../LT_2357_数组与哈希_使数组中所有元素都等于零.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,0,3,5]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1102
 # https://leetcode.cn/problems/make-array-zero-by-subtracting-equal-amounts/
 # 哈希表或数组、哈希集合
@@ -26,7 +29,6 @@ class SolutionV1:
         return len({x for x in nums if x})
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2357.%20Make%20Array%20Zero%20by%20Subtracting%20Equal%20Amounts
 class SolutionV2:

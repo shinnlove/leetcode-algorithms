@@ -1,4 +1,7 @@
 // LeetCode 2742 · 给墙壁刷油漆 / Painting the Walls · Hard
+// 配套笔记  ../LT_2742_动态规划_给墙壁刷油漆.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2],[1,2,3,2]] → 3
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1225
 // https://leetcode.cn/problems/painting-the-walls/
 // 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -16,6 +19,7 @@ class Solution {
 public:
     int paintWalls(vector<int>& cost, vector<int>& time) {
         int n = cost.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n << 1 | 1];
         memset(f, -1, sizeof(f));
         function<int(int, int)> dfs = [&](int i, int j) -> int {
@@ -26,8 +30,10 @@ public:
                 return 1 << 30;
             }
             if (f[i][j] == -1) {
+                // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = min(dfs(i + 1, j + time[i]) + cost[i], dfs(i + 1, j - 1));
             }
+            // 3. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return f[i][j];
         };
         return dfs(0, n);
@@ -58,6 +64,7 @@ private:
             return INT_MAX;
         }
         if (dp[i][remain] != -1) {
+            // 1. 需要交出的状态是 dp[i][remain]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[i][remain];
         }
 
@@ -65,7 +72,7 @@ private:
         if (paint != INT_MAX) paint += cost[i];
 
         int skip = dfs(cost, time, i + 1, remain);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        // 2. 写入 dp[i][remain] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         return dp[i][remain] = min(paint, skip);
     }
 };
@@ -83,7 +90,6 @@ public:
         vector<vector<int>> dp(n + 1, vector<int>(n + 2, 0));
 
         for (int remain = 1; remain <= n; remain++) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[n][remain] = INT_MAX;
         }
 
@@ -93,10 +99,12 @@ public:
                 if (paint !=  INT_MAX) paint += cost[i];
 
                 int skip = dp[i + 1][remain];
+                // 1. 写入 dp[i][remain] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][remain] = min(paint, skip);
             }
         }
 
+        // 2. 需要交出的状态是 dp[0][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][n];
     }
 };

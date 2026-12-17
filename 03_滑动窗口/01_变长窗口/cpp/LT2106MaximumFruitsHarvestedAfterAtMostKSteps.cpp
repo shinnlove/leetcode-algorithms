@@ -1,4 +1,7 @@
 // LeetCode 2106 · 摘水果 / Maximum Fruits Harvested After at Most K Steps · Hard
+// 配套笔记  ../LT_2106_滑动窗口_摘水果.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,8],[6,3],[8,6]],5,4] → 9
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1487
 // https://leetcode.cn/problems/maximum-fruits-harvested-after-at-most-k-steps/
 // 双指针、前缀和、二分查找
@@ -19,10 +22,12 @@ public:
         int ans = 0, s = 0;
         for (int i = 0, j = 0; j < fruits.size(); ++j) {
             int pj = fruits[j][0], fj = fruits[j][1];
+            // 1. 本轮对 s 的贡献是 fj。手推时保留累加前后的两个值，检查是否多算了一次。
             s += fj;
             while (i <= j && pj - fruits[i][0] + min(abs(startPos - fruits[i][0]), abs(startPos - pj)) > k) {
                 s -= fruits[i++][1];
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, s);
         }
         return ans;
@@ -31,7 +36,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2106.%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps
 namespace method2 {
@@ -58,6 +62,7 @@ class Solution {
     const int maxRightSteps = min(maxRight - startPos, k);
     for (int rightSteps = 0; rightSteps <= maxRightSteps; ++rightSteps) {
       const int leftSteps = max(0, k - 2 * rightSteps);  // Turn left
+      // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, getFruits(leftSteps, rightSteps));
     }
 
@@ -88,6 +93,7 @@ public:
         int right = left, s = 0, n = fruits.size();
         // 从 fruits[left][0] 到 startPos 的水果数
         for (; right < n && fruits[right][0] <= startPos; right++) {
+            // 1. 本轮对 s 的贡献是 fruits[right][1]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += fruits[right][1];
         }
 
@@ -100,6 +106,7 @@ public:
                 s -= fruits[left][1]; // fruits[left][0] 太远了
                 left++;
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, s); // 更新答案最大值
         }
         return ans;

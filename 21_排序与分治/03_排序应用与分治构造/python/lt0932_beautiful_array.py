@@ -1,4 +1,7 @@
 # LeetCode 932 · 漂亮数组 / Beautiful Array · Medium
+# 配套笔记  ../LT_0932_排序与分治_漂亮数组.md
+# 手算样例 1（参数列表 → 参考结果）  [4] → [2,1,4,3]
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #896
 # https://leetcode.cn/problems/beautiful-array/
 # 分治
@@ -25,6 +28,7 @@ class SolutionV1:
         if n == 1:
             return [1]
         left = self.beautifulArray((n + 1) >> 1)
+        # 样例 1 中的一步  n=2 → right=[1]。
         right = self.beautifulArray(n >> 1)
         left = [x * 2 - 1 for x in left]
         right = [x * 2 for x in right]
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return arr` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/932.%20Beautiful%20Array
 class SolutionV2:
@@ -51,6 +54,7 @@ class SolutionV2:
       return nextSwapped - 1
 
     def divide(l: int, r: int, mask: int) -> None:
+      # 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if l >= r:
         return
       m = partition(l, r, mask)

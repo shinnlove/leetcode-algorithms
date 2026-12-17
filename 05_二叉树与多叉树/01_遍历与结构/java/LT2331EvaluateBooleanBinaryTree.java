@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2331 · 计算布尔二叉树的值 / Evaluate Boolean Binary Tree · Easy
+ * 配套笔记  ../LT_2331_二叉树与多叉树_计算布尔二叉树的值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3,null,null,0,1]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1516
  * https://leetcode.cn/problems/evaluate-boolean-binary-tree/
  * 递归、深度优先搜索、迭代 DFS
@@ -125,6 +128,7 @@ public class LT2331EvaluateBooleanBinaryTree {
                 stack.push(root);
 
                 while (!stack.isEmpty()) {
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(2) → 树节点(1) → 树节点(3) → 树节点(0)。
                     TreeNode node = stack.pop();
 
                     if (node.left == null) {

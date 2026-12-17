@@ -1,4 +1,7 @@
 # LeetCode 1387 · 将整数按权重排序 / Sort Integers by The Power Value · Medium
+# 配套笔记  ../LT_1387_动态规划_将整数按权重排序.md
+# 手算样例 1（参数列表 → 参考结果）  [12,15,2] → 13
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1947
 # https://leetcode.cn/problems/sort-integers-by-the-power-value/
 # 自定义排序、动态规划、排序
@@ -26,20 +29,21 @@ def fV1(x: int) -> int:
     ans = 0
     while x != 1:
         if x % 2 == 0:
+            # 1. 样例 1 中的一步  x=46 → x=23。
             x //= 2
         else:
             x = 3 * x + 1
+        # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
     return ans
 
 
 class SolutionV1:
     def getKth(self, lo: int, hi: int, k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(range(lo, hi + 1), key=fV1)[k - 1]
 
 # 解法 2 · 动态规划、排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+# 推演 dp[y] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-integers-by-the-power-value.cpp
 import random
@@ -61,11 +65,9 @@ class SolutionV2(object):
                     x = 3*x + 1
                 else:
                     x //= 2
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             SolutionV2.dp[y] = result + (SolutionV2.dp[x] if x > 1 else 0)
             return SolutionV2.dp[y], y
         
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(range(lo, hi+1), key=power_value)[k-1]
 
 Solution = SolutionV1
@@ -73,12 +75,10 @@ Solution = SolutionV1
 
 
 # 解法 3 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1387.%20Sort%20Integers%20by%20The%20Power%20Value
 class SolutionV3:
   def getKth(self, lo: int, hi: int, k: int) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     return sorted([(self._getPow(i), i) for i in range(lo, hi + 1)])[k - 1][1]
 
   def _getPow(self, n: int) -> int:

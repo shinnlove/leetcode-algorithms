@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1582 · 二进制矩阵中的特殊位置 / Special Positions in a Binary Matrix · Easy
+ * 配套笔记  ../LT_1582_矩阵与模拟_二进制矩阵中的特殊位置.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[0,0,1],[1,0,0]]] → 1
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1299
  * https://leetcode.cn/problems/special-positions-in-a-binary-matrix/
  * 计数
@@ -60,7 +63,6 @@ public class LT1582SpecialPositionsInABinaryMatrix {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1501_1600/s1582_special_positions_in_a_binary_matrix/Solution.java
      */

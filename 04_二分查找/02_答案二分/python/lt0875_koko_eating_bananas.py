@@ -1,4 +1,8 @@
 # LeetCode 875 · 爱吃香蕉的珂珂 / Koko Eating Bananas · Medium
+# 配套笔记  ../LT_0875_二分查找_爱吃香蕉的珂珂.md
+# 速度越大越容易按时吃完，求最小可行速度。
+# 手算样例 1（参数列表 → 参考结果）  [[3,6,7,11],8] → 4
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #82
 # https://leetcode.cn/problems/koko-eating-bananas/
 # 二分查找、枚举所有候选、反向分配小时数，用堆降低当前最大速度
@@ -41,6 +45,7 @@ class SolutionV2:
             for pile in piles:
                 totalTime += math.ceil(pile / speed)
 
+            # 边界自测  令 totalTime 恰好等于 h，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if totalTime <= h:
                 return speed
             speed += 1
@@ -55,7 +60,6 @@ class SolutionV3:
         heap=[(-p,p,1) for p in piles];heapify(heap)
         for _ in range(h-len(piles)):
             if heap[0][0]==-1: break
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _,p,t=heappop(heap);t+=1
             heappush(heap,(-((p+t-1)//t),p,t))
         return -heap[0][0]

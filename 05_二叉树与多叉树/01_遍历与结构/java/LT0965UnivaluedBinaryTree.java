@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 965 · 单值二叉树 / Univalued Binary Tree · Easy
+ * 配套笔记  ../LT_0965_二叉树与多叉树_单值二叉树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1,1,1,null,1]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1263
  * https://leetcode.cn/problems/univalued-binary-tree/
  * DFS、逐项迭代
@@ -52,9 +55,11 @@ public class LT0965UnivaluedBinaryTree {
             }
 
             private boolean dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return true;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return root.val == x && dfs(root.left) && dfs(root.right);
             }
         }
@@ -62,13 +67,13 @@ public class LT0965UnivaluedBinaryTree {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return isUnivalTree(root.left) && isUnivalTree(root.right)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/965.%20Univalued%20Binary%20Tree
      */
     public static class Method2 {
         public static class Solution {
           public boolean isUnivalTree(TreeNode root) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return true;
             if (root.left != null && root.left.val != root.val)
@@ -83,7 +88,6 @@ public class LT0965UnivaluedBinaryTree {
 
     /**
      * 解法 3 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0965_univalued_binary_tree/Solution.java
      */
@@ -109,12 +113,12 @@ public class LT0965UnivaluedBinaryTree {
                 LinkedList<TreeNode> queue = new LinkedList<>();
                 queue.add(root);
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = queue.poll();
                     if (node.val != val) {
                         return false;
                     }
                     if (node.left != null) {
+                        // 样例 1 中，观察本行执行后 queue 的变化（节选）  [树节点(1)] → [树节点(1),树节点(1)]。
                         queue.add(node.left);
                     }
                     if (node.right != null) {

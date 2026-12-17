@@ -1,4 +1,7 @@
 # LeetCode 1085 · 最小元素各数位之和 / Sum of Digits in the Minimum Number · Easy
+# 配套笔记  ../LT_1085_数学与数论_最小元素各数位之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[34,23,1,24,75,33,54,8]] → 0
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1950
 # https://leetcode.cn/problems/sum-of-digits-in-the-minimum-number/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1085.Sum%20of%20Digits%20in%20the%20Minimum%20Number/README.md
 class SolutionV1:
     def sumOfDigits(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[34,23,1,24,75,33,54,8] → x=1。
         x = min(nums)
         s = 0
         while x:

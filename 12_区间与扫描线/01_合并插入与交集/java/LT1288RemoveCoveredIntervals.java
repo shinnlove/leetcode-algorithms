@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1288 · 删除被覆盖区间 / Remove Covered Intervals · Medium
+ * 配套笔记  ../LT_1288_区间与扫描线_删除被覆盖区间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4],[3,6],[2,8]]] → 2
+ * 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
  * 12_区间与扫描线 / 01_合并插入与交集 · 全局 #522
  * https://leetcode.cn/problems/remove-covered-intervals/
  * 排序、枚举所有候选
@@ -40,14 +43,14 @@ public class LT1288RemoveCoveredIntervals {
         public static class Solution {
             public int removeCoveredIntervals(int[][] intervals) {
                 // 判断区间是否被另一个完全覆盖。按左端升序、左端相同时右端降序排序后，靠前的区间不可能被后面更窄的区间盖住。只需维护已见最大右端：当前右端更大则不被覆盖。排序把二维包含变成一维右端比较。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 int ans = 0, pre = Integer.MIN_VALUE;
                 for (int[] e : intervals) {
                     int cur = e[1];
+                    // 1. 边界自测  令 cur 恰好等于 pre，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cur > pre) {
                         ++ans;
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  4 → 8。
                         pre = cur;
                     }
                 }
@@ -85,7 +88,6 @@ public class LT1288RemoveCoveredIntervals {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1201_1300/s1288_remove_covered_intervals/Solution.java
      */
@@ -94,13 +96,12 @@ public class LT1288RemoveCoveredIntervals {
             public int removeCoveredIntervals(int[][] intervals) {
                 Queue<int[]> q = new PriorityQueue<>((a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 for (int[] interval : intervals) {
+                    // 样例 1 中，观察本行执行后 q 的变化（节选）  [[1,4]] → [[1,4],[3,6]] → [[1,4],[3,6],[2,8]]。
                     q.offer(interval);
                 }
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 int[] prev = q.poll();
                 int count = 0;
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] curr = q.poll();
                     if (curr[0] >= prev[0] && curr[1] <= prev[1]) {
                         count++;

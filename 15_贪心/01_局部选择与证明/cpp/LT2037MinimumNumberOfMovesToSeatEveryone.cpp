@@ -1,4 +1,7 @@
 // LeetCode 2037 · 使每位学生都有座位的最少移动次数 / Minimum Number of Moves to Seat Everyone · Easy
+// 配套笔记  ../LT_2037_贪心_使每位学生都有座位的最少移动次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,5],[2,7,4]] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1305
 // https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/
 // 排序、计数 Sort、计数 Sort (优化)
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int minMovesToSeat(vector<int>& seats, vector<int>& students) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 seats 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(seats.begin(), seats.end());
         sort(students.begin(), students.end());
         int ans = 0;
@@ -36,6 +39,7 @@ class Solution {
 public:
     int minMovesToSeat(vector<int>& seats, vector<int>& students) {
         int max_index = 0;
+        // 1. max_index 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
         for (int s : seats) max_index = max(max_index, s);
         for (int s : students) max_index = max(max_index, s);
         max_index++;
@@ -56,8 +60,10 @@ public:
                 j++;
                 continue;
             }
+            // 2. 本轮对 res 的贡献是 abs(i - j)。手推时保留累加前后的两个值，检查是否多算了一次。
             res += abs(i - j);
             count_seats[i]--;
+            // 3. count_students 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count_students[j]--;
             remain--;
         }
@@ -84,6 +90,7 @@ public:
         for (int s : students) count_students[s]++;
 
         int remain = seats.size(), i = 0, j = 0, res = 0;
+        // 边界自测  令 remain 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while (remain > 0) {
             if (count_seats[i] == 0) {
                 i++;

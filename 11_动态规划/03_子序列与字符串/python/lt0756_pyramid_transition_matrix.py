@@ -1,4 +1,7 @@
 # LeetCode 756 · 金字塔转换矩阵 / Pyramid Transition Matrix · Medium
+# 配套笔记  ../LT_0756_动态规划_金字塔转换矩阵.md
+# 手算样例 1（参数列表 → 参考结果）  ["BCD",["BCC","CDE","CEA","FFF"]] → true
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1121
 # https://leetcode.cn/problems/pyramid-transition-matrix/
 # 记忆化搜索
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0756.Pyramid%20Transition%20Matrix/README.md
 class SolutionV1:
     def pyramidTransition(self, bottom: str, allowed: list[str]) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(s: str) -> bool:
             if len(s) == 1:
@@ -37,6 +40,7 @@ class SolutionV1:
 
         d = defaultdict(list)
         for a, b, c in allowed:
+            # 2. 样例 1 中的一步  c="C", d={}, a="B" → d[("B","C")]=["C"]。
             d[a, b].append(c)
         return dfs(bottom)
 
@@ -45,7 +49,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、哈希计数
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(nextRow, '', 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/756.%20Pyramid%20Transition%20Matrix
 class SolutionV2:
@@ -70,7 +74,6 @@ class SolutionV2:
     return dfs(bottom, '', 0)
 
 # 解法 3 · 深度优先搜索 solution
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O((a^(b+1)-a)/(a-1)) = O(a^b) , a is the size of allowed,，空间 O((a^(b+1)-a)/(a-1)) = O(a^b)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/pyramid-transition-matrix.cpp
 # Time:  O((a^(b+1)-a)/(a-1)) = O(a^b) , a is the size of allowed,

@@ -1,4 +1,8 @@
 // LeetCode 581 · 最短无序连续子数组 / Shortest Unsorted Continuous Subarray · Medium
+// 配套笔记  ../LT_0581_双指针_最短无序连续子数组.md
+// 找必须排序的最小边界。
+// 手算样例 1（参数列表 → 参考结果）  [[2,6,4,8,10,9,15]] → 5
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #304
 // https://leetcode.cn/problems/shortest-unsorted-continuous-subarray/
 // 排序、维护左侧最大值和右侧最小值
@@ -15,7 +19,7 @@ class Solution {
 public:
     int findUnsortedSubarray(vector<int>& nums) {
         vector<int> arr = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 arr 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(arr.begin(), arr.end());
         int l = 0, r = arr.size() - 1;
         while (l <= r && arr[l] == nums[l]) {
@@ -42,6 +46,7 @@ public:
         int l = -1, r = -1;
         int mi = inf, mx = -inf;
         for (int i = 0; i < n; ++i) {
+            // 边界自测  令 mx 恰好等于 nums[i]，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (mx > nums[i]) {
                 r = i;
             } else {

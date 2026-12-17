@@ -19,6 +19,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 269 · 火星词典 / Alien Dictionary · Hard
+ * 配套笔记  ../LT_0269_图与网格搜索_火星词典.md
+ * 从相邻单词首个不同字符建边，还要检查非法前缀。
+ * 手算样例 1（参数列表 → 参考结果）  [["wrt","wrf","er","ett","rftt"]] → "wertf"
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #228
  * https://leetcode.cn/problems/alien-dictionary/
  * 拓扑排序 + BFS、哈希集合
@@ -65,6 +69,7 @@ public class LT0269AlienDictionary {
                         if (j >= words[i + 1].length()) {
                             return "";
                         }
+                        // 1. 样例 1 中，观察本行执行后 c1 的变化（节选）  w → r → t → w。
                         char c1 = words[i].charAt(j), c2 = words[i + 1].charAt(j);
                         if (c1 == c2) {
                             continue;
@@ -107,6 +112,7 @@ public class LT0269AlienDictionary {
                     ans.append((char) (t + 'a'));
                     for (int i = 0; i < 26; ++i) {
                         if (i != t && s[i] && g[t][i]) {
+                            // 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                             if (--indegree[i] == 0) {
                                 q.offerLast(i);
                             }
@@ -120,7 +126,6 @@ public class LT0269AlienDictionary {
 
     /**
      * 解法 2 · 哈希集合
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * ；时间 O(26 + n)，空间 O(26 + n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/269.%20Alien%20Dictionary
      */
@@ -170,7 +175,6 @@ public class LT0269AlienDictionary {
                                      .collect(Collectors.toCollection(ArrayDeque::new));
 
             while (!q.isEmpty()) {
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final char u = q.poll();
               sb.append(u);
               for (final char v : graph.get(u))
@@ -187,7 +191,6 @@ public class LT0269AlienDictionary {
 
     /**
      * 解法 3 · 哈希表、哈希集合、队列
-     * 代码使用哈希集合、散列表。与首解相比，省去二维状态表、字符编码表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 遍历每个顶点、每条边常数次，含构图 O(V+E) 时间与 O(V+E) 空间；复制邻居列表与输出也在此界内。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_269.java
      */
@@ -216,6 +219,7 @@ public class LT0269AlienDictionary {
                 }
             }
             for (int i = 0; i < words.length - 1; i++) {
+                // 样例 1 中，观察本行执行后 curr 的变化（节选）  "wrt" → "wrf" → "er" → "ett"。
                 String curr = words[i];
                 String next = words[i + 1];
                 if (curr.length() > next.length() && curr.startsWith(next)) {
@@ -249,7 +253,6 @@ public class LT0269AlienDictionary {
                 }
             }
             while (!queue.isEmpty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 char curr = queue.poll();
                 result.append(curr);
                 if (charToSmallerCharsMap.containsKey(curr)) {

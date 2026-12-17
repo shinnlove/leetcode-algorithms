@@ -1,4 +1,8 @@
 # LeetCode 1438 · 绝对差不超过限制的最长连续子数组 / Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit · Medium
+# 配套笔记  ../LT_1438_滑动窗口_绝对差不超过限制的最长连续子数组.md
+# 双单调队列维护窗口最大最小值。
+# 手算样例 1（参数列表 → 参考结果）  [[8,2,4,7],4] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #496
 # https://leetcode.cn/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
 # 有序集合 + 滑动窗口、二分查找 + 滑动窗口、滑动窗口 + 双向队列
@@ -27,9 +31,11 @@ class SolutionV1:
         ans = j = 0
         for i, x in enumerate(nums):
             sl.add(x)
+            # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while sl[-1] - sl[0] > limit:
                 sl.remove(nums[j])
                 j += 1
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1)
         return ans
 
@@ -44,10 +50,10 @@ class SolutionV2:
             max_q = deque()
             for i, x in enumerate(nums):
                 if min_q and i - min_q[0] + 1 > k:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     min_q.popleft()
                 if max_q and i - max_q[0] + 1 > k:
                     max_q.popleft()
+                # 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while min_q and nums[min_q[-1]] >= x:
                     min_q.pop()
                 while max_q and nums[max_q[-1]] <= x:
@@ -77,6 +83,7 @@ class SolutionV3:
         minq = deque()
         l, n = 0, len(nums)
         for r, x in enumerate(nums):
+            # 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while maxq and nums[maxq[-1]] < x:
                 maxq.pop()
             while minq and nums[minq[-1]] > x:
@@ -86,7 +93,6 @@ class SolutionV3:
             if nums[maxq[0]] - nums[minq[0]] > limit:
                 l += 1
                 if maxq[0] < l:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     maxq.popleft()
                 if minq[0] < l:
                     minq.popleft()

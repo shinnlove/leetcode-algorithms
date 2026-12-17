@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2100 · 适合野炊的日子 / Find Good Days to Rob the Bank · Medium
+ * 配套笔记  ../LT_2100_动态规划_适合野炊的日子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,3,3,3,5,6,2],2] → [2,3]
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1217
  * https://leetcode.cn/problems/find-good-days-to-rob-the-bank/
  * 题解实现
@@ -51,6 +54,7 @@ public class LT2100FindGoodDaysToRobTheBank {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = time; i < n - time; ++i) {
                     if (time <= Math.min(left[i], right[i])) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [2] → [2,3]。
                         ans.add(i);
                     }
                 }

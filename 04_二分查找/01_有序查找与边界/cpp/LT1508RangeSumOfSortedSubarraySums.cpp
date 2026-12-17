@@ -1,4 +1,7 @@
 // LeetCode 1508 · 子数组和排序后的区间和 / Range Sum of Sorted Subarray Sums · Medium
+// 配套笔记  ../LT_1508_二分查找_子数组和排序后的区间和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],4,1,5] → 13
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1737
 // https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/
 // 模拟
@@ -18,11 +21,12 @@ public:
         for (int i = 0, k = 0; i < n; ++i) {
             int s = 0;
             for (int j = i; j < n; ++j) {
+                // 1. 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += nums[j];
                 arr[k++] = s;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         sort(arr, arr + n * (n + 1) / 2);
         int ans = 0;
         const int mod = 1e9 + 7;
@@ -35,7 +39,6 @@ public:
 }
 
 // 解法 2 · 堆、二分查找、前缀和
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlog(sum(nums)))，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/range-sum-of-sorted-subarray-sums.cpp
 namespace method2 {
@@ -63,10 +66,12 @@ private:
                               uint64_t left, uint64_t right,
                               uint64_t target) {
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             const auto mid = left + (right - left) / 2;
             if (countUntil(nums, mid) >= target) {
                 right = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }
@@ -105,7 +110,6 @@ private:
 }
 
 // 解法 3 · 堆 solution
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(rlogr), worst: O(n^2 * logn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/range-sum-of-sorted-subarray-sums.cpp
 namespace method3 {
@@ -113,13 +117,13 @@ class Solution {
 public:
     int rangeSum(vector<int>& nums, int n, int left, int right) {
         static const int MOD = 1e9 + 7;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
         for (int i = 0; i < n; ++i) {
             min_heap.emplace(nums[i], i + 1);
         }
         int result = 0;
         for (int i = 1; i <= right; ++i) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [total, j] = min_heap.top(); min_heap.pop();
             if (i >= left) {
                 result = (result + total) % MOD;

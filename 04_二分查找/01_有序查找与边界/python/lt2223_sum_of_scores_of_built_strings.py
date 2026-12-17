@@ -1,4 +1,7 @@
 # LeetCode 2223 · 构造字符串的总得分和 / Sum of Scores of Built Strings · Hard
+# 配套笔记  ../LT_2223_二分查找_构造字符串的总得分和.md
+# 手算样例 1（参数列表 → 参考结果）  ["babab"] → 9
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1819
 # https://leetcode.cn/problems/sum-of-scores-of-built-strings/
 # 题解实现
@@ -23,9 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sumScores(self, s: str) -> int:
         n = len(s)
+        # 1. 样例 1 中的一步  n=5 → z=[0,0,0,0,0]。
         z = [0] * n
         l = r = 0
         for i in range(1, n):
+            # 2. 边界自测  令 i 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if i <= r:
                 z[i] = min(r - i + 1, z[i - l])
             while i + z[i] < n and s[z[i]] == s[i + z[i]]:

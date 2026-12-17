@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 173 · 二叉搜索树迭代器 / Binary Search Tree Iterator · Medium
+ * 配套笔记  ../LT_0173_二叉树与多叉树_二叉搜索树迭代器.md
+ * 用受控栈实现按需中序迭代。
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #194
  * https://leetcode.cn/problems/binary-search-tree-iterator/
  * 递归、栈迭代、Flattening the BST (DFS)
@@ -47,6 +50,7 @@ public class LT0173BinarySearchTreeIterator {
             private void inorder(TreeNode root) {
                 if (root != null) {
                     inorder(root.left);
+                    // 样例 1 中，观察本行执行后 vals 的变化（节选）  [3] → [3,7] → [3,7,9] → [3,7,9,15]。
                     vals.add(root.val);
                     inorder(root.right);
                 }
@@ -118,11 +122,14 @@ public class LT0173BinarySearchTreeIterator {
             }
 
             private void dfs(TreeNode node) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left);
                 arr.add(node.val);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.right);
             }
 

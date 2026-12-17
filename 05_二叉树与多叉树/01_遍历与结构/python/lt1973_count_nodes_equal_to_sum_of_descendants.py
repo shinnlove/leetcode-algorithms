@@ -1,4 +1,7 @@
 # LeetCode 1973 · 值等于子节点值之和的节点数量 / Count Nodes Equal to Sum of Descendants · Medium
+# 配套笔记  ../LT_1973_二叉树与多叉树_值等于子节点值之和的节点数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,3,4,2,1]] → 2
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1662
 # https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/
 # 递归、显式栈
@@ -29,11 +32,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def equalToDescendants(self, root: Optional[TreeNode]) -> int:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, r = dfs(root.left), dfs(root.right)
             if l + r == root.val:
                 nonlocal ans
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             return root.val + l + r
 
@@ -58,6 +64,7 @@ class SolutionV2:
         sub = {}
         while stk:
             node, state = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:
@@ -70,6 +77,7 @@ class SolutionV2:
             l = sub[id(node.left)] if node.left is not None else 0
             r = sub[id(node.right)] if node.right is not None else 0
             if l + r == node.val:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             sub[id(node)] = node.val + l + r
         return ans
@@ -79,7 +87,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 栈
-# 代码使用显式栈。 完整实现位于本题的 Python 文件。返回处 `return iter_dfs(root)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-nodes-equal-to-sum-of-descendants.cpp
 # Time:  O(n)

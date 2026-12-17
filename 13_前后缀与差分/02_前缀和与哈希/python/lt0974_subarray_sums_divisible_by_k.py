@@ -1,4 +1,8 @@
 # LeetCode 974 · 和可被 K 整除的子数组 / Subarray Sums Divisible by K · Medium
+# 配套笔记  ../LT_0974_前后缀与差分_和可被_K_整除的子数组.md
+# 同余前缀相减能被 K 整除，负余数需归一。
+# 手算样例 1（参数列表 → 参考结果）  [[4,5,0,-2,-3,1],5] → 7
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #222
 # https://leetcode.cn/problems/subarray-sums-divisible-by-k/
 # 哈希表 + 前缀和、前缀和 + Array、枚举所有候选
@@ -27,6 +31,7 @@ class SolutionV1:
         ans = s = 0
         for x in nums:
             s = (s + x) % k
+            # 本轮对 ans 的贡献是 cnt[s]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[s]
             cnt[s] += 1
         return ans
@@ -43,6 +48,7 @@ class SolutionV2:
 
         for num in nums:
             prefix = (prefix + num + k) % k
+            # 本轮对 res 的贡献是 count[prefix]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += count[prefix]
             count[prefix] += 1
 
@@ -61,6 +67,7 @@ class SolutionV3:
             for j in range(i, n):
                 curSum += nums[j]
                 if curSum % k == 0:
+                    # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
 
         return res

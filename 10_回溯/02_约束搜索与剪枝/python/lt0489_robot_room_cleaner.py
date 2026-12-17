@@ -1,4 +1,8 @@
 # LeetCode 489 · 扫地机器人 / Robot Room Cleaner · Hard
+# 配套笔记  ../LT_0489_回溯_扫地机器人.md
+# 地图不可见，DFS 返回时要恢复机器人位置与朝向。
+# 手算样例 2（参数列表 → 参考结果）  [[[1]],0,0] → {"unparsed":"Robot cleaned all rooms."}
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #486
 # https://leetcode.cn/problems/robot-room-cleaner/
 # DFS
@@ -50,6 +54,7 @@ class SolutionV1:
         """
 
         def dfs(i, j, d):
+            # 1. 样例 1 中的一步  i=0, j=0, vis=set() → vis={(0,0)}。
             vis.add((i, j))
             robot.clean()
             for k in range(4):
@@ -64,6 +69,7 @@ class SolutionV1:
                     robot.turnRight()
                 robot.turnRight()
 
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         vis = set()
         dfs(0, 0, 0)

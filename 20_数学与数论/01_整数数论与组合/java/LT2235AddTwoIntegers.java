@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2235 · 两整数相加 / Add Two Integers · Easy
+ * 配套笔记  ../LT_2235_数学与数论_两整数相加.md
+ * 手算样例 1（参数列表 → 参考结果）  [12,5] → 17
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #290
  * https://leetcode.cn/problems/add-two-integers/
  * 使用加法运算符、位运算（不使用加法运算符）
@@ -51,6 +54,7 @@ public class LT2235AddTwoIntegers {
         public static class Solution {
             public int sum(int num1, int num2) {
                 while (num2 != 0) {
+                    // 样例 1 中，观察本行执行后 carry 的变化（节选）  8 → 16 → 0。
                     int carry = (num1 & num2) << 1;
                     num1 ^= num2;
                     num2 = carry;

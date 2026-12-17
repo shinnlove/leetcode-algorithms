@@ -1,4 +1,8 @@
 # LeetCode 452 · 用最少数量的箭引爆气球 / Minimum Number of Arrows to Burst Balloons · Medium
+# 配套笔记  ../LT_0452_区间与扫描线_用最少数量的箭引爆气球.md
+# 气球共享射击点，边界接触仍可同箭。
+# 手算样例 1（参数列表 → 参考结果）  [[[10,16],[2,8],[1,6],[7,12]]] → 2
+# 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 # 12_区间与扫描线 / 02_调度与资源占用 · 全局 #191
 # https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/
 # 排序 + 贪心
@@ -23,9 +27,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMinArrowShots(self, points: list[list[int]]) -> int:
         ans, last = 0, -inf
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for a, b in sorted(points, key=lambda x: x[1]):
             if a > last:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 last = b
         return ans

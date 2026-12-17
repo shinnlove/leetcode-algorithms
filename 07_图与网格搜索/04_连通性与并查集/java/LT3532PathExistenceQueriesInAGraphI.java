@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3532 · 针对图的路径存在性查询 I / Path Existence Queries in a Graph I · Medium
+ * 配套笔记  ../LT_3532_图与网格搜索_针对图的路径存在性查询_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[1,3],1,[[0,0],[0,1]]] → [true,false]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #632
  * https://leetcode.cn/problems/path-existence-queries-in-a-graph-i/
  * 分组、并查集
@@ -61,7 +64,6 @@ public class LT3532PathExistenceQueriesInAGraphI {
 
     /**
      * 解法 2 · 并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 时间 O(nlog^* n + q)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3532.%20Path%20Existence%20Queries%20in%20a%20Graph%20I
      */

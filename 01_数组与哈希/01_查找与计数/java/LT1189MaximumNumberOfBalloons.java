@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1189 · “气球” 的最大数量 / Maximum Number of Balloons · Easy
+ * 配套笔记  ../LT_1189_数组与哈希_“气球”_的最大数量.md
+ * 手算样例 1（参数列表 → 参考结果）  ["nlaebolko"] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #929
  * https://leetcode.cn/problems/maximum-number-of-balloons/
  * 计数、哈希表 - I、哈希表 - II
@@ -43,12 +46,14 @@ public class LT1189MaximumNumberOfBalloons {
             public int maxNumberOfBalloons(String text) {
                 int[] cnt = new int[26];
                 for (int i = 0; i < text.length(); ++i) {
+                    // 1. cnt 以 text.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[text.charAt(i) - 'a'];
                 }
                 cnt['l' - 'a'] >>= 1;
                 cnt['o' - 'a'] >>= 1;
                 int ans = 1 << 30;
                 for (char c : "balon".toCharArray()) {
+                    // 2. ans 是滚动维护的历史最小值。新候选 cnt[c - 'a'] 不能改进时保留原值。
                     ans = Math.min(ans, cnt[c - 'a']);
                 }
                 return ans;
@@ -67,11 +72,13 @@ public class LT1189MaximumNumberOfBalloons {
             public int maxNumberOfBalloons(String text) {
                 Map<Character, Integer> countText = new HashMap<>();
                 for (char c : text.toCharArray()) {
+                    // 1. 查 countText 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     countText.put(c, countText.getOrDefault(c, 0) + 1);
                 }
 
                 Map<Character, Integer> balloon = new HashMap<>();
                 for (char c : "balloon".toCharArray()) {
+                    // 2. 查 balloon 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     balloon.put(c, balloon.getOrDefault(c, 0) + 1);
                 }
 
@@ -96,6 +103,7 @@ public class LT1189MaximumNumberOfBalloons {
                 Map<Character, Integer> mp = new HashMap<>();
                 for (char c : text.toCharArray()) {
                     if ("balon".indexOf(c) != -1) {
+                        // 查 mp 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         mp.put(c, mp.getOrDefault(c, 0) + 1);
                     }
                 }

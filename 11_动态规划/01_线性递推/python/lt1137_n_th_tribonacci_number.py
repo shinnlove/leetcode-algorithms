@@ -1,4 +1,8 @@
 # LeetCode 1137 · 第 N 个泰波那契数 / N-th Tribonacci Number · Easy
+# 配套笔记  ../LT_1137_动态规划_第_N_个泰波那契数.md
+# 状态扩展为前三项。
+# 手算样例 1（参数列表 → 参考结果）  [4] → 4
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #239
 # https://leetcode.cn/problems/n-th-tribonacci-number/
 # 动态规划、矩阵快速幂加速递推、动态规划 (自顶向下)
@@ -39,6 +43,7 @@ class SolutionV2:
     def tribonacci(self, n: int) -> int:
         if n == 0:
             return 0
+        # 边界自测  令 n 恰好等于 3，不会进入这一分支。若改变比较符号，最小反例是什么？
         if n < 3:
             return 1
         factor = np.asmatrix([(1, 1, 0), (1, 0, 1), (1, 0, 0)], np.dtype("O"))
@@ -52,6 +57,7 @@ class SolutionV2:
         return res.sum()
 
 # 解法 3 · 动态规划 (自顶向下)
+# 推演 dp[n] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # The recursive solution wastes time by recomputing the same values over and over. We can fix this with memoization: store each computed result in a cache. Before computing T(n), check if it already exists in the cache. If so, return the cached value immediately. This transforms our exponential algorithm into a linear one, since each unique subproblem is solved only once.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/n-th-tribonacci-number.md
@@ -65,7 +71,6 @@ class SolutionV3:
         if n in self.dp:
             return self.dp[n]
 
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         self.dp[n] = self.tribonacci(n - 1) + self.tribonacci(n - 2) + self.tribonacci(n - 3)
         return self.dp[n]
 

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 864 · 获取所有钥匙的最短路径 / Shortest Path to Get All Keys · Hard
+ * 配套笔记  ../LT_0864_图与网格搜索_获取所有钥匙的最短路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [["@.a..","###.#","b.A.B"]] → 8
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1605
  * https://leetcode.cn/problems/shortest-path-to-get-all-keys/
  * 状态压缩 + BFS
@@ -33,6 +36,7 @@ public class LT0864ShortestPathToGetAllKeys {
      */
     public static class Method1 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private int[] dirs = {-1, 0, 1, 0, -1};
 
             public int shortestPathAllKeys(String[] grid) {
@@ -53,11 +57,11 @@ public class LT0864ShortestPathToGetAllKeys {
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {si, sj, 0});
                 boolean[][][] vis = new boolean[m][n][1 << k];
+                // 2. 记录已访问的位置 si, sj, 0。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[si][sj][0] = true;
                 int ans = 0;
                 while (!q.isEmpty()) {
                     for (int t = q.size(); t > 0; --t) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var p = q.poll();
                         int i = p[0], j = p[1], state = p[2];
                         if (state == (1 << k) - 1) {
@@ -71,11 +75,13 @@ public class LT0864ShortestPathToGetAllKeys {
                                     || (Character.isUpperCase(c) && ((state >> (c - 'A')) & 1) == 0)) {
                                     continue;
                                 }
+                                // 3. 样例 1 中，观察本行执行后 nxt 的变化（节选）  0 → 0 → 0 → 1。
                                 int nxt = state;
                                 if (Character.isLowerCase(c)) {
                                     nxt |= 1 << (c - 'a');
                                 }
                                 if (!vis[x][y][nxt]) {
+                                    // 4. 记录已访问的位置 x, y, nxt。若其他路径也能到达这里，需要判断标记的有效期。
                                     vis[x][y][nxt] = true;
                                     q.offer(new int[] {x, y, nxt});
                                 }
@@ -92,7 +98,6 @@ public class LT0864ShortestPathToGetAllKeys {
 
     /**
      * 解法 2 · 位掩码、队列
-     * 代码使用字符排序键、显式栈、递归调用。与首解相比，省去字符编码表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0864_shortest_path_to_get_all_keys/Solution.java
      */
@@ -122,6 +127,7 @@ public class LT0864ShortestPathToGetAllKeys {
                         }
                         // count number of keys
                         if ('a' <= grid[i][j] && grid[i][j] <= 'f') {
+                            // 1. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2。
                             count++;
                         }
                     }
@@ -139,7 +145,6 @@ public class LT0864ShortestPathToGetAllKeys {
                     // use size to make sure everything is on one level
                     int size = q.size();
                     while (--size >= 0) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] curr = q.poll();
                         int x = curr[0];
                         int y = curr[1];
@@ -173,6 +178,7 @@ public class LT0864ShortestPathToGetAllKeys {
                                             || ((nState & (1 << (grid[nx][ny] - 'A'))) != 0))
                                     && !visited[nx][ny][nState]) {
                                 q.add(new int[] {nx, ny, nState});
+                                // 2. 记录已访问的位置 nx, ny, nState。若其他路径也能到达这里，需要判断标记的有效期。
                                 visited[nx][ny][nState] = true;
                             }
                         }

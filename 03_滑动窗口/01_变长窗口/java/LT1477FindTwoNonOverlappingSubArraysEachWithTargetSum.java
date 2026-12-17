@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1477 · 找两个和为目标值且不重叠的子数组 / Find Two Non-overlapping Sub-arrays Each With Target Sum · Medium
+ * 配套笔记  ../LT_1477_滑动窗口_找两个和为目标值且不重叠的子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,2,4,3],3] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #777
  * https://leetcode.cn/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/
  * 哈希表 + 前缀和 + 动态规划
@@ -42,13 +45,16 @@ public class LT1477FindTwoNonOverlappingSubArraysEachWithTargetSum {
                 int s = 0, ans = inf;
                 for (int i = 1; i <= n; ++i) {
                     int v = arr[i - 1];
+                    // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                     f[i] = f[i - 1];
                     if (d.containsKey(s - target)) {
                         int j = d.get(s - target);
+                        // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i] = Math.min(f[i], i - j);
                         ans = Math.min(ans, f[j] + i - j);
                     }
+                    // 3. 样例 1 中，观察本行执行后 d 的变化（节选）  {0:0,3:1} → {0:0,3:1,5:2} → {0:0,3:1,5:2,7:3}。
                     d.put(s, i);
                 }
                 return ans > n ? -1 : ans;
@@ -74,12 +80,15 @@ public class LT1477FindTwoNonOverlappingSubArraysEachWithTargetSum {
                 int sum = 0;
                 int r = n - 1;
                 for (int l = n - 1; l > 0; l--) {
+                    // 1. 本轮对 sum 的贡献是 arr[l]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += arr[l];
                     while (sum > target) {
+                        // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  4 → 0 → 2。
                         sum -= arr[r];
                         r--;
                     }
                     if (sum == target) {
+                        // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                         minLen = Math.min(minLen, r - l + 1); // 维护遍历过的和为 target 的子数组的最短长度
                     }
                     sufMin[l] = minLen; // 保存此时此刻的 minLen
@@ -89,6 +98,7 @@ public class LT1477FindTwoNonOverlappingSubArraysEachWithTargetSum {
                 sum = 0;
                 int l = 0;
                 for (r = 0; r < n - 1; r++) {
+                    // 4. 本轮对 sum 的贡献是 arr[r]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += arr[r];
                     while (sum > target) {
                         sum -= arr[l];

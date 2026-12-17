@@ -1,4 +1,8 @@
 # LeetCode 1044 · 最长重复子串 / Longest Duplicate Substring · Hard
+# 配套笔记  ../LT_1044_滑动窗口_最长重复子串.md
+# 答案长度二分，配合滚动哈希并处理碰撞。
+# 手算样例 1（参数列表 → 参考结果）  ["banana"] → "ana"
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #477
 # https://leetcode.cn/problems/longest-duplicate-substring/
 # 字符串哈希 + 二分查找、二分查找、哈希计数、双指针
@@ -38,10 +42,12 @@ class SolutionV1:
         h = [0] * (n + 10)
         p[0] = 1
         for i, c in enumerate(s):
+            # 1. 样例 1 中的一步  i=0, p[0]=1, base=131 → p[1]=131。
             p[i + 1] = p[i] * base
             h[i + 1] = h[i] * base + ord(c)
         left, right = 0, n
         ans = ''
+        # 2. 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while left < right:
             mid = (left + right + 1) >> 1
             t = check(mid)
@@ -53,7 +59,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 二分查找、哈希计数、双指针
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1044.%20Longest%20Duplicate%20Substring
 class SolutionV2:
@@ -90,6 +95,7 @@ class SolutionV2:
               return startIndex
         hashToStart[h].append(startIndex)
 
+    # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while l < r:
       m = (l + r) // 2
       start: int | None = getStart(m)

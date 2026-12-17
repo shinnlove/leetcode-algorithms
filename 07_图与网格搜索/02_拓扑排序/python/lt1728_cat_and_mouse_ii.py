@@ -1,4 +1,7 @@
 # LeetCode 1728 · 猫和老鼠 II / Cat and Mouse II · Hard
+# 配套笔记  ../LT_1728_图与网格搜索_猫和老鼠_II.md
+# 手算样例 1（参数列表 → 参考结果）  [["####F","#C...","M...."],1,2] → true
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1888
 # https://leetcode.cn/problems/cat-and-mouse-ii/
 # 拓扑排序、记忆化、动态规划
@@ -25,6 +28,7 @@ class SolutionV1:
     def canMouseWin(self, grid: list[str], catJump: int, mouseJump: int) -> bool:
         m, n = len(grid), len(grid[0])
         cat_start = mouse_start = food = 0
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         g_mouse = [[] for _ in range(m * n)]
         g_cat = [[] for _ in range(m * n)]
@@ -45,6 +49,7 @@ class SolutionV1:
                         x, y = i + k * a, j + k * b
                         if not (0 <= x < m and 0 <= y < n and grid[x][y] != "#"):
                             break
+                        # 2. 样例 1 中的一步  x=1, n=5, y=4 → g_mouse[9]=[9,4,9,9]。
                         g_mouse[v].append(x * n + y)
                     for k in range(catJump + 1):
                         x, y = i + k * a, j + k * b
@@ -93,7 +98,6 @@ class SolutionV1:
             q.append((i, i, 0))
             q.append((i, i, 1))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             state = q.popleft()
             t = ans[state[0]][state[1]][state[2]]
             for prev_state in get_prev_states(state):
@@ -109,7 +113,6 @@ class SolutionV1:
         return ans[mouse_start][cat_start][0]
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(m^3n^3 · (m + n))，空间 O(m^3n^3)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1728.%20Cat%20and%20Mouse%20II
 class SolutionV2:
@@ -193,7 +196,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索、哈希计数、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O((m * n)^2 * (m + n))，空间 O((m * n)^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cat-and-mouse-ii.cpp
 # Time:  O((m * n)^2 * (m + n))
@@ -210,6 +212,7 @@ class SolutionV3(object):
         :type mouseJump: int
         :rtype: bool
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
         DRAW, MOUSE, CAT = range(3)
         def parents(m, c, t):
@@ -268,7 +271,6 @@ class SolutionV3(object):
                 color[i, i, t] = CAT
                 q.append((i, i, t, CAT))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j, t, c = q.popleft()
             for ni, nj, nt in parents(i, j, t):
                 if color[ni, nj, nt] != DRAW:

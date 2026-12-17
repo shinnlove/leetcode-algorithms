@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2332 · 坐上公交的最晚时间 / The Latest Time to Catch a Bus · Medium
+ * 配套笔记  ../LT_2332_二分查找_坐上公交的最晚时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,20],[2,17,18,19],2] → 16
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1411
  * https://leetcode.cn/problems/the-latest-time-to-catch-a-bus/
  * 模拟
@@ -32,7 +35,7 @@ public class LT2332TheLatestTimeToCatchABus {
     public static class Method1 {
         public static class Solution {
             public int latestTimeCatchTheBus(int[] buses, int[] passengers, int capacity) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先使 buses 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(buses);
                 Arrays.sort(passengers);
                 int j = 0, c = 0;

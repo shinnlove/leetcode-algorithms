@@ -1,4 +1,7 @@
 # LeetCode 2596 · 检查骑士巡视方案 / Check Knight Tour Configuration · Medium
+# 配套笔记  ../LT_2596_图与网格搜索_检查骑士巡视方案.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,11,16,5,20],[17,4,19,10,15],[12,1,8,21,6],[3,18,23,14,9],[24,13,2,7,22]]] → true
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1025
 # https://leetcode.cn/problems/check-knight-tour-configuration/
 # 模拟
@@ -28,6 +31,7 @@ class SolutionV1:
         pos = [None] * (n * n)
         for i in range(n):
             for j in range(n):
+                # 样例 1 中的一步  grid[0][0]=0, i=0, j=0 → pos[0]=(0,0)。
                 pos[grid[i][j]] = (i, j)
         for (x1, y1), (x2, y2) in pairwise(pos):
             dx, dy = abs(x1 - x2), abs(y1 - y2)
@@ -41,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希表, 模拟
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(m * n)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-knight-tour-configuration.cpp
 # Time:  O(m * n)
@@ -60,7 +63,6 @@ class SolutionV2(object):
         for i in range(len(grid)):
             for j in range(len(grid[0])):
                 lookup[grid[i][j]] = (i, j)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return all(sorted([abs(lookup[i+1][0]-lookup[i][0]), abs(lookup[i+1][1]-lookup[i][1])]) == [1, 2] for i in range(len(lookup)-1))
 
     
@@ -68,7 +70,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return True` 给出了这一版最终取值的位置。
 # 时间 O(8n^2) = O(n^2)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2596.%20Check%20Knight%20Tour%20Configuration
 class SolutionV3:

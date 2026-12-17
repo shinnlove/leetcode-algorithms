@@ -1,4 +1,7 @@
 # LeetCode 2658 · 网格图中鱼的最大数目 / Maximum Number of Fish in a Grid · Medium
+# 配套笔记  ../LT_2658_图与网格搜索_网格图中鱼的最大数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,2,1,0],[4,0,0,3],[1,0,0,4],[0,3,2,0]]] → 7
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1125
 # https://leetcode.cn/problems/maximum-number-of-fish-in-a-grid/
 # DFS
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMaxFish(self, grid: list[list[int]]) -> int:
         def dfs(i: int, j: int) -> int:
+            # 1. 样例 1 中的一步  grid[0][1]=2, i=0, j=1 → cnt=2。
             cnt = grid[i][j]
             grid[i][j] = 0
             for a, b in pairwise((-1, 0, 1, 0, -1)):
@@ -36,6 +40,7 @@ class SolutionV1:
         for i in range(m):
             for j in range(n):
                 if grid[i][j]:
+                    # 2. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                     ans = max(ans, dfs(i, j))
         return ans
 
@@ -44,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(m * n)，空间 O(m + n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-fish-in-a-grid.cpp
 # Time:  O(m * n)
@@ -81,6 +85,7 @@ class SolutionV2(object):
         for i in range(len(grid)):
             for j in range(len(grid[0])):
                 if grid[i][j]:
+                    # result 是滚动维护的历史最大值。新候选 bfs(i, j) 不能改进时保留原值。
                     result = max(result, bfs(i, j))
         return result
 

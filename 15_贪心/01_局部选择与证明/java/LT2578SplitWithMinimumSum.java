@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2578 · 最小和分割 / Split With Minimum Sum · Easy
+ * 配套笔记  ../LT_2578_贪心_最小和分割.md
+ * 手算样例 1（参数列表 → 参考结果）  [4325] → 59
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1418
  * https://leetcode.cn/problems/split-with-minimum-sum/
  * 计数 + 贪心、排序 + 贪心
@@ -42,6 +45,7 @@ public class LT2578SplitWithMinimumSum {
                 int[] cnt = new int[10];
                 int n = 0;
                 for (; num > 0; num /= 10) {
+                    // 1. cnt 以 num % 10 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[num % 10];
                     ++n;
                 }
@@ -50,6 +54,7 @@ public class LT2578SplitWithMinimumSum {
                     while (cnt[j] == 0) {
                         ++j;
                     }
+                    // 2. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     --cnt[j];
                     ans[i & 1] = ans[i & 1] * 10 + j;
                 }
@@ -68,7 +73,7 @@ public class LT2578SplitWithMinimumSum {
         public static class Solution {
             public int splitNum(int num) {
                 char[] s = (num + "").toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先确定 s 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(s);
                 int[] ans = new int[2];
                 for (int i = 0; i < s.length; ++i) {
@@ -82,7 +87,6 @@ public class LT2578SplitWithMinimumSum {
 
     /**
      * 解法 3 · 排序
-     * 代码使用排序。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2578.java
      */
@@ -91,10 +95,10 @@ public class LT2578SplitWithMinimumSum {
         public int splitNum(int num) {
             List<Integer> digits = new ArrayList<>();
             while (num != 0) {
+                // 样例 1 中，观察本行执行后 digits 的变化（节选）  [5] → [5,2] → [5,2,3] → [5,2,3,4]。
                 digits.add(num % 10);
                 num /= 10;
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(digits);
             StringBuilder nums1 = new StringBuilder();
             StringBuilder nums2 = new StringBuilder();

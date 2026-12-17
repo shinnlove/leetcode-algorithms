@@ -1,4 +1,7 @@
 // LeetCode 1562 · 查找大小为 M 的最新分组 / Find Latest Group of Size M · Medium
+// 配套笔记  ../LT_1562_图与网格搜索_查找大小为_M_的最新分组.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,1,2,4],1] → 4
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1792
 // https://leetcode.cn/problems/find-latest-group-of-size-m/
 // 并查集、动态维护区间端点的长度
@@ -34,12 +37,14 @@ public:
                 if (size[find(v + 1)] == m) ans = i;
                 unite(v, v + 1);
             }
+            // 1. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
             vis[v] = true;
         }
         return ans;
     }
 
     int find(int x) {
+        // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
         if (p[x] != x) p[x] = find(p[x]);
         return p[x];
     }

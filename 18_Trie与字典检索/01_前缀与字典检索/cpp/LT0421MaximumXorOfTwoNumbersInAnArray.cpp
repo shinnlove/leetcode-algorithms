@@ -1,4 +1,8 @@
 // LeetCode 421 · 数组中两个数的最大异或值 / Maximum XOR of Two Numbers in an Array · Medium
+// 配套笔记  ../LT_0421_Trie与字典检索_数组中两个数的最大异或值.md
+// 二进制 Trie 每位优先走相反位以增大异或值。
+// 手算样例 1（参数列表 → 参考结果）  [[3,10,5,25,2,8]] → 28
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #489
 // https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/
 // 前缀树、Bit 字典树
@@ -53,6 +57,7 @@ public:
         int ans = 0;
         for (int x : nums) {
             trie->insert(x);
+            // ans 是滚动维护的历史最大值。新候选 trie->search(x) 不能改进时保留原值。
             ans = max(ans, trie->search(x));
         }
         return ans;
@@ -61,7 +66,6 @@ public:
 }
 
 // 解法 2 · Bit 字典树
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlog_2(max(nums)))，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/421.%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array
 namespace method2 {
@@ -103,7 +107,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合、位运算
-// 代码使用前缀或后缀表、哈希集合。与首解相比，省去位集合。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogr), r = max(nums)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-xor-of-two-numbers-in-an-array.cpp
 namespace method3 {

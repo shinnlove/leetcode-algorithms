@@ -1,4 +1,7 @@
 # LeetCode 3366 · 最小数组和 / Minimum Array Sum · Medium
+# 配套笔记  ../LT_3366_动态规划_最小数组和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,8,3,19,3],3,1,1] → 23
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1441
 # https://leetcode.cn/problems/minimum-array-sum/
 # 动态规划、自顶向下、自底向上
@@ -29,8 +32,10 @@ class SolutionV1:
         for i, x in enumerate(nums, 1):
             for j in range(op1 + 1):
                 for k in range(op2 + 1):
+                    # 1. 样例 1 中的一步  k=0, f[0][0][0]=0, i=1 → f[1][0][0]=2。
                     f[i][j][k] = f[i - 1][j][k] + x
                     if j > 0:
+                        # 2. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = min(f[i][j][k], f[i - 1][j - 1][k] + (x + 1) // 2)
                     if k > 0 and x >= d:
                         f[i][j][k] = min(f[i][j][k], f[i - 1][j][k - 1] + (x - d))
@@ -45,11 +50,12 @@ class SolutionV1:
         ans = inf
         for j in range(op1 + 1):
             for k in range(op2 + 1):
+                # 3. ans 是滚动维护的历史最小值。新候选 f[n][j][k] 不能改进时保留原值。
                 ans = min(ans, f[n][j][k])
         return ans
 
 # 解法 2 · 自顶向下
-# 完整实现位于本题的 Python 文件。返回处 `return dp[0][op1][op2]` 给出了这一版最终取值的位置。
+# 推演 dp[n][i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(k · op1 · op2)，空间 O(k · op1 · op2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3366.%20Minimum%20Array%20Sum
 class SolutionV2:
@@ -64,7 +70,6 @@ class SolutionV2:
     # Base case: When index reaches the end of the array, the result is 0.
     for i in range(op1 + 1):
       for j in range(op2 + 1):
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[n][i][j] = 0
 
     for i in range(n - 1, -1, -1):
@@ -84,10 +89,10 @@ class SolutionV2:
                          (nums[i] - k + 1) // 2 + dp[i + 1][o1 - 1][o2 - 1])
           dp[i][o1][o2] = summ
 
+    # 需要交出的状态是 dp[0][op1][op2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0][op1][op2]
 
 # 解法 3 · 自底向上
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(k · op1 · op2)，空间 O(k · op1 · op2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3366.%20Minimum%20Array%20Sum
 class SolutionV3:
@@ -101,6 +106,7 @@ class SolutionV3:
       if i == len(nums):
         return 0
       res = nums[i] + dp(i + 1, op1, op2)
+      # 边界自测  令 op1 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if op1 > 0:
         res = min(res, (nums[i] + 1) // 2 + dp(i + 1, op1 - 1, op2))
       if op2 > 0 and nums[i] >= k:

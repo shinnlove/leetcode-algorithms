@@ -1,4 +1,8 @@
 // LeetCode 516 · 最长回文子序列 / Longest Palindromic Subsequence · Medium
+// 配套笔记  ../LT_0516_动态规划_最长回文子序列.md
+// 允许跳过字符，求回文子序列而非子串。
+// 手算样例 1（参数列表 → 参考结果）  ["bbbab"] → 4
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #385
 // https://leetcode.cn/problems/longest-palindromic-subsequence/
 // 动态规划、动态规划 (Top Down)、动态规划 (自顶向下 Optimized)
@@ -16,16 +20,19 @@ class Solution {
 public:
     int longestPalindromeSubseq(string s) {
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, 0, sizeof(f));
         for (int i = 0; i < n; ++i) {
             f[i][i] = 1;
         }
         for (int i = n - 1; ~i; --i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (s[i] == s[j]) {
                     f[i][j] = f[i + 1][j - 1] + 2;
                 } else {
+                    // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i + 1][j], f[i][j - 1]);
                 }
             }
@@ -57,6 +64,7 @@ public:
         int maxLength = 0;
         for (const auto& row : dp) {
             for (int val : row) {
+                // 1. maxLength 是滚动维护的历史最大值。新候选 val 不能改进时保留原值。
                 maxLength = max(maxLength, val);
             }
         }
@@ -70,14 +78,15 @@ private:
             return 0;
         }
         if (dp[i][j] != -1) {
+            // 2. 需要交出的状态是 dp[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[i][j];
         }
 
         if (s[i] == s[j]) {
             int length = (i == j) ? 1 : 2;
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][j] = length + dfs(i - 1, j + 1, s);
         } else {
+            // 3. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i][j] = max(dfs(i - 1, j, s), dfs(i, j + 1, s));
         }
 
@@ -111,13 +120,14 @@ private:
             return 1;
         }
         if (dp[i][j] != -1) {
+            // 1. 需要交出的状态是 dp[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[i][j];
         }
 
         if (s[i] == s[j]) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][j] = dfs(i + 1, j - 1, s) + 2;
         } else {
+            // 2. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i][j] = max(dfs(i + 1, j, s), dfs(i, j - 1, s));
         }
 

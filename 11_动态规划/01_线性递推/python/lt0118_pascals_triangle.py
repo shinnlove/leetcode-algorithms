@@ -1,4 +1,8 @@
 # LeetCode 118 · 杨辉三角 / Pascal's Triangle · Easy
+# 配套笔记  ../LT_0118_动态规划_杨辉三角.md
+# 生成杨辉三角所有行。
+# 手算样例 1（参数列表 → 参考结果）  [5] → [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #132
 # https://leetcode.cn/problems/pascals-triangle/
 # 模拟
@@ -24,6 +28,7 @@ class SolutionV1:
     def generate(self, numRows: int) -> list[list[int]]:
         f = [[1]]
         for i in range(numRows - 1):
+            # 样例 1 中的一步  f[-1]=[1] → g=[1,1]。
             g = [1] + [a + b for a, b in pairwise(f[-1])] + [1]
             f.append(g)
         return f

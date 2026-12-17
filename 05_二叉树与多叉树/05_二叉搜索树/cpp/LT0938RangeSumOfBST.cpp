@@ -1,4 +1,8 @@
 // LeetCode 938 · 二叉搜索树的范围和 / Range Sum of BST · Easy
+// 配套笔记  ../LT_0938_二叉树与多叉树_二叉搜索树的范围和.md
+// 范围外子树可剪枝。
+// 手算样例 1（参数列表 → 参考结果）  [[10,5,15,3,7,null,18],7,15] → 32
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #462
 // https://leetcode.cn/problems/range-sum-of-bst/
 // DFS
@@ -32,9 +36,11 @@ public:
             int x = root->val;
             int ans = low <= x && x <= high ? x : 0;
             if (x > low) {
+                // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 ans += dfs(root->left);
             }
             if (x < high) {
+                // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 ans += dfs(root->right);
             }
             return ans;

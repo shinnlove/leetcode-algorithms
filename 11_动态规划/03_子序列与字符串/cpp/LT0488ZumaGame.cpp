@@ -1,4 +1,7 @@
 // LeetCode 488 · 祖玛游戏 / Zuma Game · Hard
+// 配套笔记  ../LT_0488_动态规划_祖玛游戏.md
+// 手算样例 1（参数列表 → 参考结果）  ["WRRBBW","RB"] → -1
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1448
 // https://leetcode.cn/problems/zuma-game/
 // DFS、记忆化、哈希集合
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · DFS、记忆化、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m^2n^2), 其中 m = ／board／ and n = ／hand／，空间 O(m^2n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/488.%20Zuma%20Game
 namespace method1 {
@@ -37,6 +39,7 @@ class Solution {
     if (hs.empty())  // infeasible
       return INT_MAX;
 
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MAX;
 
     for (int i = 0; i < board.size(); ++i)
@@ -46,6 +49,7 @@ class Solution {
         string newBoard = board.substr(0, i) + hs[j] + board.substr(i);
         const int res = dfs(std::move(newBoard), newHand, std::move(mem));
         if (res < INT_MAX)
+          // 2. ans 是滚动维护的历史最小值。新候选 1 + res 不能改进时保留原值。
           ans = min(ans, 1 + res);
       }
 
@@ -66,7 +70,6 @@ class Solution {
 }
 
 // 解法 2 · 枚举 solution with worse complexity but pass
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O((b+h)^2 * h!*(b+h-1)!/(b-1)!)，空间 O((b+h) * h!*(b+h-1)!/(b-1)!)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/zuma-game.cpp
 namespace method2 {
@@ -194,7 +197,7 @@ class Solution_GREEDY_ACCEPT_BUT_NOT_PROVED {
 public:
     int findMinStep(string board, string hand) {
         unordered_map<string, unordered_map<string, int>> lookup;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 hand 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(hand.begin(), hand.end()); 
         int result = findMinStepHelper(board, hand, &lookup);
         if (result == MAX_STEP) {

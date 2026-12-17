@@ -1,4 +1,7 @@
 // LeetCode 3349 · 检测相邻递增子数组 I / Adjacent Increasing Subarrays Detection I · Easy
+// 配套笔记  ../LT_3349_数组与哈希_检测相邻递增子数组_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,7,8,9,2,3,4,3,1],3] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1223
 // https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-i/
 // 一次遍历

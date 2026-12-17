@@ -1,4 +1,7 @@
 // LeetCode 465 · 最优账单平衡 / Optimal Account Balancing · Hard
+// 配套笔记  ../LT_0465_动态规划_最优账单平衡.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1,10],[2,0,5]]] → 2
+// 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 // 11_动态规划 / 12_状态压缩 · 全局 #1105
 // https://leetcode.cn/problems/optimal-account-balancing/
 // 状态压缩动态规划 + 子集枚举、DFS、回溯
@@ -27,6 +30,7 @@ public:
             }
         }
         int m = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[1 << m];
         memset(f, 0x3f, sizeof(f));
         f[0] = 0;
@@ -34,12 +38,14 @@ public:
             int s = 0;
             for (int j = 0; j < m; ++j) {
                 if (i >> j & 1) {
+                    // 2. 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[j];
                 }
             }
             if (s == 0) {
                 f[i] = __builtin_popcount(i) - 1;
                 for (int j = (i - 1) & i; j; j = (j - 1) & i) {
+                    // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[j] + f[i ^ j]);
                 }
             }
@@ -50,7 +56,6 @@ public:
 }
 
 // 解法 2 · 动态规划、哈希计数、位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * 2^n), n is the size of debts.，空间 O(2^n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/optimal-account-balancing.cpp
 namespace method2 {
@@ -72,6 +77,7 @@ public:
             }
         }
 
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(1 << debts.size());
         vector<int> sums(1 << debts.size());
         for (int i = 0; i < dp.size(); ++i) {
@@ -80,7 +86,7 @@ public:
                     auto nxt = i | bit;
                     sums[nxt] = sums[i] + debts[j];
                     if (sums[nxt] == 0) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        // 2. 写入 dp[nxt] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[nxt] = max(dp[nxt], dp[i] + 1);
                     } else {
                         dp[nxt] = max(dp[nxt], dp[i]);

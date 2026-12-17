@@ -1,4 +1,8 @@
 # LeetCode 1248 · 统计「优美子数组」 / Count Number of Nice Subarrays · Medium
+# 配套笔记  ../LT_1248_滑动窗口_统计「优美子数组」.md
+# 恰好 K 个奇数转为两个至多计数之差。
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2,1,1],3] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #266
 # https://leetcode.cn/problems/count-number-of-nice-subarrays/
 # 前缀和 + 数组或哈希表、逐项迭代
@@ -27,12 +31,12 @@ class SolutionV1:
         ans = t = 0
         for v in nums:
             t += v & 1
+            # 本轮对 ans 的贡献是 cnt[t - k]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[t - k]
             cnt[t] += 1
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return numberOfSubarraysAtMost(k) - numberOfSubarraysAtMost(k - 1)` 给出了这一版最终取值的位置。
 # 同一前缀奇数计数的频率在线维护，哈希版期望 O(n) 时间、O(n) 空间；双窗口版 O(n) 时间、O(1) 空间。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1248.%20Count%20Number%20of%20Nice%20Subarrays
 class SolutionV2:
@@ -44,6 +48,7 @@ class SolutionV2:
 
       while r <= len(nums):
         if k >= 0:
+          # 本轮对 ans 的贡献是 r - l。手推时保留累加前后的两个值，检查是否多算了一次。
           ans += r - l
           if r == len(nums):
             break
@@ -63,7 +68,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-number-of-nice-subarrays.cpp
 
@@ -80,7 +84,6 @@ class SolutionV3(object):
             if nums[i]%2:
                 dq.append(i)
             if len(dq) > k+1:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 dq.popleft()
             if len(dq) == k+1:
                 result += dq[1]-dq[0]

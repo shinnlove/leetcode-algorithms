@@ -1,4 +1,8 @@
 # LeetCode 328 · 奇偶链表 / Odd Even Linked List · Medium
+# 配套笔记  ../LT_0328_链表_奇偶链表.md
+# 奇偶按节点位置从 1 起算。保存偶链头供结尾拼接，更新两个尾指针时保持组内相对顺序。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → [1,3,5,2,4]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #163
 # https://leetcode.cn/problems/odd-even-linked-list/
 # 一次遍历
@@ -27,15 +31,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def oddEvenList(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if head is None:
             return None
         a = head
+        # 2. 样例 1 中的一步  head.next=2→3→4→5, head=1→2→3→4→5 → b=2→3→4→5, c=2→3→4→5。
         b = c = head.next
         while b and b.next:
             a.next = b.next
             a = a.next
             b.next = a.next
             b = b.next
+        # 3. 把 a 的后继改为 c。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         a.next = c
         return head
 

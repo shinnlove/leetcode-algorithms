@@ -1,4 +1,7 @@
 // LeetCode 1061 · 按字典序排列最小的等效字符串 / Lexicographically Smallest Equivalent String · Medium
+// 配套笔记  ../LT_1061_图与网格搜索_按字典序排列最小的等效字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["parker","morris","parser"] → "makkek"
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #939
 // https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/
 // 并查集
@@ -18,6 +21,7 @@ public:
         iota(p.begin(), p.end(), 0);
         auto find = [&](this auto&& find, int x) -> int {
             if (p[x] != x) {
+                // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x]);
             }
             return p[x];
@@ -42,7 +46,6 @@ public:
 }
 
 // 解法 2 · 不相交集、递归调用实现
-// 代码使用不相交集、递归调用。与首解相比，省去字符编码表。 先把关系映射到代表元，再对代表元做合并或比较。
 // 时间 O(nlog*n) ~= O(n), n is the length of S，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-equivalent-string.cpp
 namespace method2 {

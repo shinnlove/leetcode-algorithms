@@ -1,4 +1,7 @@
 # LeetCode 491 · 非递减子序列 / Non-decreasing Subsequences · Medium
+# 配套笔记  ../LT_0491_回溯_非递减子序列.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,6,7,7]] → [[4,6],[4,6,7],[4,6,7,7],[4,7],[4,7,7],[6,7],[6,7,7],[7,7]]
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1559
 # https://leetcode.cn/problems/non-decreasing-subsequences/
 # DFS
@@ -25,9 +28,11 @@ class SolutionV1:
         def dfs(u, last, t):
             if u == len(nums):
                 if len(t) > 1:
+                    # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.append(t[:])
                 return
             if nums[u] >= last:
+                # 2. 样例 1 中的一步  nums[0]=4, u=0, t=[] → t=[4]。
                 t.append(nums[u])
                 dfs(u + 1, nums[u], t)
                 t.pop()
@@ -43,7 +48,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(i + 1, path + [nums[i]]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n · 2^n)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/491.%20Increasing%20Subsequences
 class SolutionV2:

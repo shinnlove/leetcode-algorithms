@@ -1,4 +1,7 @@
 # LeetCode 1696 · 跳跃游戏 VI / Jump Game VI · Medium
+# 配套笔记  ../LT_1696_栈与队列_跳跃游戏_VI.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,-1,-2,4,-7,3],2] → 7
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1405
 # https://leetcode.cn/problems/jump-game-vi/
 # 动态规划 + 单调队列优化
@@ -23,13 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxResult(self, nums: list[int], k: int) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=6 → f=[0,0,0,0,0,0]。
         f = [0] * n
         q = deque([0])
         for i in range(n):
             if i - q[0] > k:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 q.popleft()
             f[i] = nums[i] + f[q[0]]
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while q and f[q[-1]] <= f[i]:
                 q.pop()
             q.append(i)
@@ -40,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、动态规划
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1696.%20Jump%20Game%20VI
 class SolutionV2:
@@ -49,13 +52,11 @@ class SolutionV2:
     maxQ = collections.deque([0])
     # dp[i] := the maximum score to consider nums[0..i]
     dp = [0] * len(nums)
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = nums[0]
 
     for i in range(1, len(nums)):
       # Pop the index if it's out-of-bounds.
       if maxQ[0] + k < i:
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         maxQ.popleft()
       dp[i] = dp[maxQ[0]] + nums[i]
       # Pop indices that won't be chosen in the future.

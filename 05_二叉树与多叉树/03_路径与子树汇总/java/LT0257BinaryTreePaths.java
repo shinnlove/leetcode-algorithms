@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 257 · 二叉树的所有路径 / Binary Tree Paths · Easy
+ * 配套笔记  ../LT_0257_二叉树与多叉树_二叉树的所有路径.md
+ * 输出所有根到叶路径。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,5]] → ["1->2->5","1->3"]
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #437
  * https://leetcode.cn/problems/binary-tree-paths/
  * DFS
@@ -38,6 +42,7 @@ public class LT0257BinaryTreePaths {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -45,6 +50,7 @@ public class LT0257BinaryTreePaths {
                 if (root.left == null && root.right == null) {
                     ans.add(String.join("->", t));
                 } else {
+                    // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     dfs(root.left);
                     dfs(root.right);
                 }
@@ -56,7 +62,6 @@ public class LT0257BinaryTreePaths {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 含路径复制时总时间 O(nh)，所有返回路径的总长另计。路径栈 O(h)，若保留多条路径或中间字符串，最多 O(nh)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0201_0300/s0257_binary_tree_paths/Solution.java
      */
@@ -82,6 +87,7 @@ public class LT0257BinaryTreePaths {
 
             public List<String> binaryTreePaths(TreeNode root) {
                 result = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return result;
                 }
@@ -92,6 +98,7 @@ public class LT0257BinaryTreePaths {
 
             private void walkThrough(TreeNode root) {
                 assert root != null;
+                // 2. 样例 1 中，观察本行执行后 length 的变化（节选）  0 → 3 → 6 → 3。
                 int length = sb.length();
                 sb.append(root.val);
                 length = sb.length() - length;

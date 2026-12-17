@@ -1,4 +1,7 @@
 // LeetCode 1288 · 删除被覆盖区间 / Remove Covered Intervals · Medium
+// 配套笔记  ../LT_1288_区间与扫描线_删除被覆盖区间.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4],[3,6],[2,8]]] → 2
+// 自测  分开考虑区间包含与端点恰好相等，只有确认相等点是否属于两段，才能决定能否拼接。
 // 12_区间与扫描线 / 01_合并插入与交集 · 全局 #522
 // https://leetcode.cn/problems/remove-covered-intervals/
 // 排序、枚举所有候选
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int removeCoveredIntervals(vector<vector<int>>& intervals) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(intervals, [](const vector<int>& a, const vector<int>& b) {
             return a[0] == b[0] ? a[1] > b[1] : a[0] < b[0];
         });

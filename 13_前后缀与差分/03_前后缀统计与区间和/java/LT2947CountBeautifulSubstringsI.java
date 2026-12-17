@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2947 · 统计美丽子字符串 I / Count Beautiful Substrings I · Medium
+ * 配套笔记  ../LT_2947_前后缀与差分_统计美丽子字符串_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["baeyh",2] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1670
  * https://leetcode.cn/problems/count-beautiful-substrings-i/
  * 枚举、哈希计数
@@ -46,6 +49,7 @@ public class LT2947CountBeautifulSubstringsI {
                 for (int i = 0; i < n; ++i) {
                     int vowels = 0;
                     for (int j = i; j < n; ++j) {
+                        // 样例 1 中，观察本行执行后 vowels 的变化（节选）  0 → 1 → 2 → 2。
                         vowels += vs[s.charAt(j) - 'a'];
                         int consonants = j - i + 1 - vowels;
                         if (vowels == consonants && vowels * consonants % k == 0) {
@@ -60,7 +64,6 @@ public class LT2947CountBeautifulSubstringsI {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／s／ + k)，空间 O(／s／ + k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2947.%20Count%20Beautiful%20Substrings%20I
      */
@@ -77,12 +80,14 @@ public class LT2947CountBeautifulSubstringsI {
 
             for (final char c : s.toCharArray()) {
               if (isVowel(c)) {
+                // 1. 样例 1 中，观察本行执行后 vowels 的变化（节选）  1 → 0。
                 vowels = (vowels + 1) % root;
                 ++vowelsMinusConsonants;
               } else {
                 --vowelsMinusConsonants;
               }
               Pair<Integer, Integer> prefix = new Pair<>(vowels, vowelsMinusConsonants);
+              // 2. 查 prefixCount 时，键 prefix 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               ans += prefixCount.getOrDefault(prefix, 0);
               prefixCount.merge(prefix, 1, Integer::sum);
             }

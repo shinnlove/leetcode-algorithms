@@ -1,4 +1,8 @@
 # LeetCode 326 · 3 的幂 / Power of Three · Easy
+# 配套笔记  ../LT_0326_数学与数论_3_的幂.md
+# 三的幂可反复整除或使用上限常量性质。
+# 手算样例 1（参数列表 → 参考结果）  [27] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #373
 # https://leetcode.cn/problems/power-of-three/
 # 试除法、数学
@@ -22,9 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0326.Power%20of%20Three/README.md
 class SolutionV1:
     def isPowerOfThree(self, n: int) -> bool:
+        # 1. 边界自测  令 n 恰好等于 2，不会进入循环体。若改变比较符号，最小反例是什么？
         while n > 2:
             if n % 3:
                 return False
+            # 2. 样例 1 中的一步  n=27 → n=9。
             n //= 3
         return n == 1
 

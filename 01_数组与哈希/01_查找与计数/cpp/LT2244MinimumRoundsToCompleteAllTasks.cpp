@@ -1,4 +1,7 @@
 // LeetCode 2244 · 完成所有任务需要的最少轮数 / Minimum Rounds to Complete All Tasks · Medium
+// 配套笔记  ../LT_2244_数组与哈希_完成所有任务需要的最少轮数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,3,3,2,4,4,4,4,4]] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1581
 // https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/
 // 哈希表
@@ -16,6 +19,7 @@ public:
     int minimumRounds(vector<int>& tasks) {
         unordered_map<int, int> cnt;
         for (auto& t : tasks) {
+            // cnt 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[t];
         }
         int ans = 0;

@@ -1,4 +1,7 @@
 # LeetCode 3871 · 统计范围内的逗号 II / Count Commas in Range II · Medium
+# 配套笔记  ../LT_3871_数学与数论_统计范围内的逗号_II.md
+# 手算样例 1（参数列表 → 参考结果）  [1002] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #960
 # https://leetcode.cn/problems/count-commas-in-range-ii/
 # 数学
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = 0
         x = 1000
         while x <= n:
+            # 本轮对 ans 的贡献是 n - x + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += n - x + 1
             x *= 1000
         return ans

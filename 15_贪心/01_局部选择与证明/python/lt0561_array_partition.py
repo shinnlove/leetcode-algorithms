@@ -1,4 +1,7 @@
 # LeetCode 561 · 数组拆分 / Array Partition · Easy
+# 配套笔记  ../LT_0561_贪心_数组拆分.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2]] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #605
 # https://leetcode.cn/problems/array-partition/
 # 排序
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0561.Array%20Partition/README.md
 class SolutionV1:
     def arrayPairSum(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         return sum(nums[::2])
 

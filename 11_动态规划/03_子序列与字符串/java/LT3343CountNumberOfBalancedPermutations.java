@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3343 · 统计平衡排列的数目 / Count Number of Balanced Permutations · Hard
+ * 配套笔记  ../LT_3343_动态规划_统计平衡排列的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  ["123"] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1747
  * https://leetcode.cn/problems/count-number-of-balanced-permutations/
  * 记忆化搜索 + 组合数学、记忆化、动态规划、排序、DFS、记忆化、前缀和
@@ -50,6 +53,7 @@ public class LT3343CountNumberOfBalancedPermutations {
                 int s = 0;
                 for (char c : num.toCharArray()) {
                     cnt[c - '0']++;
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 3 → 6。
                     s += c - '0';
                 }
                 if (s % 2 == 1) {
@@ -77,6 +81,7 @@ public class LT3343CountNumberOfBalancedPermutations {
                     return 0;
                 }
                 if (f[i][j][a][b] != null) {
+                    // 2. 需要交出的状态是 f[i][j][a][b]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][a][b];
                 }
                 int ans = 0;
@@ -94,7 +99,6 @@ public class LT3343CountNumberOfBalancedPermutations {
 
     /**
      * 解法 2 · 记忆化、动态规划、排序
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(n^3)，空间 O(n^3)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3343.%20Count%20Number%20of%20Balanced%20Permutations
      */
@@ -106,7 +110,7 @@ public class LT3343CountNumberOfBalancedPermutations {
             if (sum % 2 == 1)
               return 0;
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(nums);
             reverse(nums, 0, nums.length - 1);
 
@@ -203,7 +207,6 @@ public class LT3343CountNumberOfBalancedPermutations {
 
     /**
      * 解法 3 · DFS、记忆化、前缀和
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间复杂度：O(n^2S)，其中 n 为 num 的长度，S 为 num 的数字和的一半，这不超过 9n/2。注意本题要把状态 i 和枚举 k 结合起来看，这二者一起是 O(n) 的。 空间复杂度：O(DnS)，其中 D=10。保存多少状态，就需要多少空间。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/422/d/README.md
      */
@@ -258,6 +261,7 @@ public class LT3343CountNumberOfBalancedPermutations {
                     return leftS == 0 ? 1 : 0;
                 }
                 if (memo[i][left1][leftS] != -1) {
+                    // 1. 需要交出的状态是 memo[i][left1][leftS]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][left1][leftS];
                 }
                 long res = 0;
@@ -274,6 +278,7 @@ public class LT3343CountNumberOfBalancedPermutations {
                 long res = 1;
                 for (; n > 0; n /= 2) {
                     if (n % 2 > 0) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  799434881 → 602098752 → 211484535 → 110187474。
                         res = res * x % MOD;
                     }
                     x = x * x % MOD;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3075 · 幸福值最大化的选择方案 / Maximize Happiness of Selected Children · Medium
+ * 配套笔记  ../LT_3075_贪心_幸福值最大化的选择方案.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],2] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1461
  * https://leetcode.cn/problems/maximize-happiness-of-selected-children/
  * 贪心 + 排序
@@ -32,11 +35,12 @@ public class LT3075MaximizeHappinessOfSelectedChildren {
     public static class Method1 {
         public static class Solution {
             public long maximumHappinessSum(int[] happiness, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 happiness 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(happiness);
                 long ans = 0;
                 for (int i = 0, n = happiness.length; i < k; ++i) {
                     int x = happiness[n - i - 1] - i;
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  3 → 4。
                     ans += Math.max(x, 0);
                 }
                 return ans;

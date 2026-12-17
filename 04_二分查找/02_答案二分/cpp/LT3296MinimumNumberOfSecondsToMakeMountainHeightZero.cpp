@@ -1,4 +1,7 @@
 // LeetCode 3296 · 移山所需的最少秒数 / Minimum Number of Seconds to Make Mountain Height Zero · Medium
+// 配套笔记  ../LT_3296_二分查找_移山所需的最少秒数.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[2,1,1]] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1162
 // https://leetcode.cn/problems/minimum-number-of-seconds-to-make-mountain-height-zero/
 // 二分查找、最小堆模拟
@@ -25,10 +28,13 @@ public:
             return h >= mountainHeight;
         };
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             ll mid = (l + r) >> 1;
             if (check(mid)) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -45,6 +51,7 @@ namespace method2 {
 class Solution {
 public:
     long long minNumberOfSeconds(int mountainHeight, vector<int>& workerTimes) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<tuple<long long, long long, int>, vector<tuple<long long, long long, int>>, greater<>> pq;
         for (int t : workerTimes) {
             pq.emplace(t, t, t);
@@ -53,7 +60,6 @@ public:
         long long ans = 0;
         while (mountainHeight--) {
             // 工作后总用时，当前工作（山高度降低 1）用时，workerTimes[i]
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [total, cur, base] = pq.top(); pq.pop();
             ans = total; // 最后一个出堆的 total 即为答案
             pq.emplace(total + cur + base, cur + base, base);
@@ -64,7 +70,6 @@ public:
 }
 
 // 解法 3 · 二分答案
-// 完整实现位于本题的 C++ 文件。返回处 `return right` 给出了这一版最终取值的位置。
 // 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/416/b/README.md
 namespace method3 {
@@ -86,6 +91,7 @@ public:
         int h = (mountainHeight - 1) / workerTimes.size() + 1;
         long long left = 0, right = (long long) max_t * h * (h + 1) / 2;
         while (left + 1 < right) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             long long mid = (left + right) / 2;
             (check(mid) ? right : left) = mid;
         }

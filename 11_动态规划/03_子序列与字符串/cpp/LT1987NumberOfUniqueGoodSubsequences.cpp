@@ -1,4 +1,7 @@
 // LeetCode 1987 · 不同的好子序列数目 / Number of Unique Good Subsequences · Hard
+// 配套笔记  ../LT_1987_动态规划_不同的好子序列数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["001"] → 2
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1749
 // https://leetcode.cn/problems/number-of-unique-good-subsequences/
 // 动态规划

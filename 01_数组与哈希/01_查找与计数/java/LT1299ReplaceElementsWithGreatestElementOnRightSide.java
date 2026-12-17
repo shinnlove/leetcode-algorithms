@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1299 · 将每个元素替换为右侧最大元素 / Replace Elements with Greatest Element on Right Side · Easy
+ * 配套笔记  ../LT_1299_数组与哈希_将每个元素替换为右侧最大元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[17,18,5,4,6,1]] → [18,6,6,6,1,-1]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #722
  * https://leetcode.cn/problems/replace-elements-with-greatest-element-on-right-side/
  * 逆序遍历、枚举所有候选
@@ -41,6 +44,7 @@ public class LT1299ReplaceElementsWithGreatestElementOnRightSide {
                 for (int i = arr.length - 1, mx = -1; i >= 0; --i) {
                     int x = arr[i];
                     arr[i] = mx;
+                    // mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
                 return arr;
@@ -61,6 +65,7 @@ public class LT1299ReplaceElementsWithGreatestElementOnRightSide {
                 int[] ans = new int[n];
                 for (int i = 0; i < n; i++) {
                     int rightMax = -1;
+                    // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         rightMax = Math.max(rightMax, arr[j]);
                     }
@@ -74,7 +79,6 @@ public class LT1299ReplaceElementsWithGreatestElementOnRightSide {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1299.java
      */
@@ -83,6 +87,7 @@ public class LT1299ReplaceElementsWithGreatestElementOnRightSide {
         public int[] replaceElements(int[] arr) {
             PriorityQueue<Integer> heap = new PriorityQueue<>((a, b) -> b - a);
             for (int num : arr) {
+                // 样例 1 中，观察本行执行后 heap 的变化（节选）  [17] → [18,17] → [18,17,5] → [18,17,5,4]。
                 heap.offer(num);
             }
             int[] result = new int[arr.length];

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 221 · 最大正方形 / Maximal Square · Medium
+ * 配套笔记  ../LT_0221_动态规划_最大正方形.md
+ * 正方形边长是左上左上角三个状态最小值加一。
+ * 手算样例 1（参数列表 → 参考结果）  [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] → 4
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #90
  * https://leetcode.cn/problems/maximal-square/
  * 动态规划、动态规划 (自顶向下)、枚举所有候选
@@ -48,7 +52,7 @@ public class LT0221MaximalSquare {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         if (matrix[i][j] == '1') {
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                            // 写入 dp[i + 1][j + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[i + 1][j + 1] = Math.min(Math.min(dp[i][j + 1], dp[i + 1][j]), dp[i][j]) + 1;
                             mx = Math.max(mx, dp[i + 1][j + 1]);
                         }
@@ -74,7 +78,6 @@ public class LT0221MaximalSquare {
                 dp = new int[ROWS][COLS];
                 for (int i = 0; i < ROWS; i++) {
                     for (int j = 0; j < COLS; j++) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][j] = -1;
                     }
                 }
@@ -83,6 +86,7 @@ public class LT0221MaximalSquare {
                 int maxSquare = 0;
                 for (int i = 0; i < ROWS; i++) {
                     for (int j = 0; j < COLS; j++) {
+                        // 1. maxSquare 是滚动维护的历史最大值。新候选 dp[i][j] 不能改进时保留原值。
                         maxSquare = Math.max(maxSquare, dp[i][j]);
                     }
                 }
@@ -94,13 +98,16 @@ public class LT0221MaximalSquare {
                     return 0;
                 }
                 if (dp[r][c] != -1) {
+                    // 2. 需要交出的状态是 dp[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[r][c];
                 }
+                // 3. 样例 1 中，观察本行执行后 down 的变化（节选）  0 → 0 → 0 → 0。
                 int down = dfs(r + 1, c, matrix);
                 int right = dfs(r, c + 1, matrix);
                 int diag = dfs(r + 1, c + 1, matrix);
                 dp[r][c] = 0;
                 if (matrix[r][c] == '1') {
+                    // 4. 写入 dp[r][c] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[r][c] = 1 + Math.min(down, Math.min(right, diag));
                 }
                 return dp[r][c];
@@ -148,6 +155,7 @@ public class LT0221MaximalSquare {
                             if (!flag) {
                                 break;
                             }
+                            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             res = Math.max(res, k * k);
                             k++;
                         }

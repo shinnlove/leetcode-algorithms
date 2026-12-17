@@ -1,4 +1,8 @@
 # LeetCode 86 · 分隔链表 / Partition List · Medium
+# 配套笔记  ../LT_0086_链表_分隔链表.md
+# 按值分成两条稳定链后连接。
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2,5,2],3] → [1,2,2,4,3,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #177
 # https://leetcode.cn/problems/partition-list/
 # 模拟、双指针、枚举所有候选
@@ -33,12 +37,15 @@ class SolutionV1:
         tl, tr = l, r
         while head:
             if head.val < x:
+                # 1. 把 tl 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 tl.next = head
                 tl = tl.next
             else:
+                # 2. 把 tr 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 tr.next = head
                 tr = tr.next
             head = head.next
+        # 3. 把 tr 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         tr.next = None
         tl.next = r.next
         return l.next
@@ -59,18 +66,22 @@ class SolutionV2:
 
         while head:
             if head.val < x:
+                # 1. 把 ltail 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 ltail.next = head
                 ltail = ltail.next
             else:
+                # 2. 把 rtail 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 rtail.next = head
                 rtail = rtail.next
             head = head.next
 
         ltail.next = right.next
+        # 3. 把 rtail 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         rtail.next = None
         return left.next
 
 # 解法 3 · 枚举所有候选
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # We need to partition the linked list so that all nodes with values less than `x` come before nodes with values greater than or equal to `x`, while preserving the original relative order within each group. The brute force approach extracts all values into two separate lists based on the partition condition, then writes them back to the original nodes. This simplifies the logic but requires extra space proportional to the lis…
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/partition-list.md

@@ -1,4 +1,8 @@
 # LeetCode 40 · 组合总和 II / Combination Sum II · Medium
+# 配套笔记  ../LT_0040_回溯_组合总和_II.md
+# 每个位置只能用一次，且需要重复值去重。
+# 手算样例 1（参数列表 → 参考结果）  [[10,1,2,7,6,1,5],8] → [[1,1,6],[1,2,5],[1,7],[2,6]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #264
 # https://leetcode.cn/problems/combination-sum-ii/
 # 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）、回溯 (哈希表)
@@ -25,6 +29,7 @@ class SolutionV1:
     def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
         def dfs(i: int, s: int):
             if s == 0:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if i >= len(candidates) or s < candidates[i]:
@@ -32,11 +37,13 @@ class SolutionV1:
             for j in range(i, len(candidates)):
                 if j > i and candidates[j] == candidates[j - 1]:
                     continue
+                # 2. 样例 1 中的一步  candidates[0]=1, j=0, t=[] → t=[1]。
                 t.append(candidates[j])
                 dfs(j + 1, s - candidates[j])
+                # 3. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 t.pop()
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 4. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         candidates.sort()
         ans = []
         t = []
@@ -51,6 +58,7 @@ class SolutionV2:
     def combinationSum2(self, candidates: list[int], target: int) -> list[list[int]]:
         def dfs(i: int, s: int):
             if s == 0:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if i >= len(candidates) or s < candidates[i]:
@@ -58,12 +66,13 @@ class SolutionV2:
             x = candidates[i]
             t.append(x)
             dfs(i + 1, s - x)
+            # 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop()
             while i < len(candidates) and candidates[i] == x:
                 i += 1
             dfs(i, s)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         candidates.sort()
         ans = []
         t = []
@@ -90,6 +99,7 @@ class SolutionV3:
 
     def backtrack(self, nums, target, cur, i):
         if target == 0:
+            # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
             self.res.append(cur.copy())
             return
         if target < 0 or i >= len(nums):
@@ -100,6 +110,7 @@ class SolutionV3:
             self.count[nums[i]] -= 1
             self.backtrack(nums, target - nums[i], cur, i)
             self.count[nums[i]] += 1
+            # 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             cur.pop()
 
         self.backtrack(nums, target, cur, i + 1)

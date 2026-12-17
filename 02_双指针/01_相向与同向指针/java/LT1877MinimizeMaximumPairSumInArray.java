@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1877 · 数组中最大数对和的最小值 / Minimize Maximum Pair Sum in Array · Medium
+ * 配套笔记  ../LT_1877_双指针_数组中最大数对和的最小值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,2,3]] → 7
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #613
  * https://leetcode.cn/problems/minimize-maximum-pair-sum-in-array/
  * 贪心
@@ -33,11 +36,11 @@ public class LT1877MinimizeMaximumPairSumInArray {
         public static class Solution {
             public int minPairSum(int[] nums) {
                 // 把数组两两配对，使最大数对和尽量小。若两大数配对，该和必然偏大。 排序后最小与最大配对、次小与次大配对，取这些和的最大值。这样避免两个大数落在同一对。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int ans = 0, n = nums.length;
                 for (int i = 0; i < n >> 1; ++i) {
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, nums[i] + nums[n - i - 1]);
                 }
                 return ans;

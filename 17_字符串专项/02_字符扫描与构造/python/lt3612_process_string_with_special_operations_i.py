@@ -1,4 +1,7 @@
 # LeetCode 3612 · 用特殊操作处理字符串 I / Process String with Special Operations I · Medium
+# 配套笔记  ../LT_3612_字符串专项_用特殊操作处理字符串_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["a#b%*"] → "ba"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1341
 # https://leetcode.cn/problems/process-string-with-special-operations-i/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         result = []
         for c in s:
             if c.isalpha():
+                # 样例 1 中的一步  c="a", result=[] → result=["a"]。
                 result.append(c)
             elif c == "*" and result:
                 result.pop()
@@ -39,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 模拟, deque
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(r), r = len(result)，空间 O(r)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/process-string-with-special-operations-i.cpp
 # Time:  O(r), r = len(result)
@@ -64,7 +67,6 @@ class SolutionV2(object):
                 if right:
                     result.pop()
                 else:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     result.popleft()
             elif x == '#':
                 result.extend(result)

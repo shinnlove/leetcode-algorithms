@@ -1,4 +1,7 @@
 # LeetCode 754 · 到达终点数字 / Reach a Number · Medium
+# 配套笔记  ../LT_0754_二分查找_到达终点数字.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → 3
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1401
 # https://leetcode.cn/problems/reach-a-number/
 # 数学分析
@@ -28,6 +31,7 @@ class SolutionV1:
             if s >= target and (s - target) % 2 == 0:
                 return k
             k += 1
+            # 本轮对 s 的贡献是 k。手推时保留累加前后的两个值，检查是否多算了一次。
             s += k
 
 Solution = SolutionV1

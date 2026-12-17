@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 675 · 为高尔夫比赛砍树 / Cut Off Trees for Golf Event · Hard
+ * 配套笔记  ../LT_0675_堆与TopK_为高尔夫比赛砍树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0,0,4],[7,6,5]]] → 6
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1855
  * https://leetcode.cn/problems/cut-off-trees-for-golf-event/
  * BFS + 优先队列（A\* 算法）
@@ -53,16 +56,17 @@ public class LT0675CutOffTreesForGolfEvent {
                         }
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 trees.sort(Comparator.comparingInt(a -> a[0]));
                 int ans = 0;
                 int start = 0;
                 for (int[] tree : trees) {
+                    // 1. 样例 1 中，观察本行执行后 end 的变化（节选）  1 → 2 → 5 → 8。
                     int end = tree[1];
                     int t = bfs(start, end);
                     if (t == -1) {
                         return -1;
                     }
+                    // 2. 本轮对 ans 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += t;
                     start = end;
                 }
@@ -76,7 +80,6 @@ public class LT0675CutOffTreesForGolfEvent {
                 dist[start] = 0;
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int state = q.poll()[1];
                     if (state == end) {
                         return dist[state];
@@ -108,7 +111,6 @@ public class LT0675CutOffTreesForGolfEvent {
 
     /**
      * 解法 2 · 优先队列、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0675_cut_off_trees_for_golf_event/Solution.java
      */
@@ -122,6 +124,7 @@ public class LT0675CutOffTreesForGolfEvent {
 
                 for (List<Integer> integers : forest) {
                     for (int v : integers) {
+                        // 1. 边界自测  令 v 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (v > 1) {
                             pq.add(v);
                         }
@@ -129,7 +132,6 @@ public class LT0675CutOffTreesForGolfEvent {
                 }
                 int steps = 0;
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int count = minSteps(forest, pq.poll());
                     if (count == -1) {
                         return -1;
@@ -147,9 +149,9 @@ public class LT0675CutOffTreesForGolfEvent {
                 q.add(new int[] {this.r, this.c});
                 visited[r][c] = true;
                 while (!q.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 qsize 的变化（节选）  1 → 1 → 1 → 2。
                     int qsize = q.size();
                     for (int i = 0; i < qsize; i++) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] curr = q.poll();
                         if (forest.get(Objects.requireNonNull(curr)[0]).get(curr[1]) == target) {
                             this.r = curr[0];

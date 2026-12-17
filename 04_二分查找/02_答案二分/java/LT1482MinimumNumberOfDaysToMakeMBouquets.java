@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1482 · 制作 m 束花所需的最少天数 / Minimum Number of Days to Make m Bouquets · Medium
+ * 配套笔记  ../LT_1482_二分查找_制作_m_束花所需的最少天数.md
+ * 时间越晚可制作花束越多。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,10,3,10,2],3,1] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #332
  * https://leetcode.cn/problems/minimum-number-of-days-to-make-m-bouquets/
  * 二分查找
@@ -42,10 +46,13 @@ public class LT1482MinimumNumberOfDaysToMakeMBouquets {
                 final int mx = (int) 1e9;
                 int l = 1, r = mx + 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (check(mid)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -69,7 +76,6 @@ public class LT1482MinimumNumberOfDaysToMakeMBouquets {
 
     /**
      * 解法 2 · 双指针
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 参数二分最多 O(log(R+1)) 轮，R 是候选值域宽度。每轮线性检查 n 项，时间 O(n log(R+1))，计数变量 O(1)，若排序另有预处理。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1482_minimum_number_of_days_to_make_m_bouquets/Solution.java
      */
@@ -83,9 +89,11 @@ public class LT1482MinimumNumberOfDaysToMakeMBouquets {
                 int left = 1;
                 int right = 1;
                 for (int day : bloomDay) {
+                    // 1. right 是滚动维护的历史最大值。新候选 day 不能改进时保留原值。
                     right = Math.max(right, day);
                 }
                 while (left < right) {
+                    // 2. 样例 1 中，观察本行执行后 guess 的变化（节选）  5 → 3。
                     int guess = (left + right) / 2;
                     boolean judgeResult = judge(bloomDay, m, k, guess);
                     if (!judgeResult) {
@@ -136,11 +144,13 @@ public class LT1482MinimumNumberOfDaysToMakeMBouquets {
         public int minDays(int[] bloomDay, int m, int k) {
             int n = bloomDay.length;
             int left = 1;
+            // 1. 给 right 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int right = Integer.MAX_VALUE;
             if (m * k > n) {
                 return -1;
             }
             while (left < right) {
+                // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 int mid = left + (right - left) / 2;
                 int flower = 0;
                 int bouq = 0;
@@ -148,11 +158,13 @@ public class LT1482MinimumNumberOfDaysToMakeMBouquets {
                     if (bloomDay[j] > mid) {
                         flower = 0;
                     } else if (++flower >= k) {
+                        // 3. 样例 1 中，观察本行执行后 bouq 的变化（节选）  1 → 2 → 3 → 4。
                         bouq++;
                         flower = 0;
                     }
                 }
                 if (bouq < m) {
+                    // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid + 1;
                 } else {
                     right = mid;

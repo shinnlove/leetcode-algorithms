@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1871 · 跳跃游戏 VII / Jump Game VII · Medium
+ * 配套笔记  ../LT_1871_滑动窗口_跳跃游戏_VII.md
+ * 手算样例 1（参数列表 → 参考结果）  ["011010",2,3] → true
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #627
  * https://leetcode.cn/problems/jump-game-vii/
  * 前缀和 + 动态规划、广度优先搜索、动态规划 (滑动窗口)
@@ -49,6 +52,7 @@ public class LT1871JumpGameVII {
                 f[0] = true;
                 for (int i = 1; i < n; ++i) {
                     if (s.charAt(i) == '0') {
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 2。
                         int l = Math.max(0, i - maxJump);
                         int r = i - minJump;
                         f[i] = l <= r && pre[r + 1] - pre[l] > 0;
@@ -75,8 +79,8 @@ public class LT1871JumpGameVII {
                 int n = s.length();
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
+                    // 样例 1 中，观察本行执行后 start 的变化（节选）  2 → 5。
                     int start = Math.max(i + minJump, farthest + 1);
 
                     for (int j = start; j < Math.min(i + maxJump + 1, n); j++) {
@@ -110,7 +114,6 @@ public class LT1871JumpGameVII {
                 }
 
                 boolean[] dp = new boolean[n];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = true;
                 int cnt = 0;
 

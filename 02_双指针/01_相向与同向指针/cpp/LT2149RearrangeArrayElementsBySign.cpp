@@ -1,4 +1,8 @@
 // LeetCode 2149 · 按符号重排数组 / Rearrange Array Elements by Sign · Medium
+// 配套笔记  ../LT_2149_双指针_按符号重排数组.md
+// 正负交替且各自保持相对顺序。
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,-2,-5,2,-4]] → [3,-2,1,-5,2,-4]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #393
 // https://leetcode.cn/problems/rearrange-array-elements-by-sign/
 // 双指针、Group Numbers Into Two Arrays、枚举所有候选
@@ -18,6 +22,7 @@ public:
         vector<int> ans(nums.size());
         int i = 0, j = 1;
         for (int x : nums) {
+            // 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x > 0) {
                 ans[i] = x;
                 i += 2;
@@ -41,6 +46,7 @@ public:
     vector<int> rearrangeArray(vector<int>& nums) {
         vector<int> pos, neg;
         for (int num : nums) {
+            // 边界自测  令 num 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (num > 0) {
                 pos.push_back(num);
             } else {
@@ -79,6 +85,7 @@ public:
             }
 
             int temp = nums[j];
+            // 边界自测  令 j 恰好等于 i，不会进入循环体。若改变比较符号，最小反例是什么？
             while (j > i) {
                 nums[j] = nums[j - 1];
                 j--;

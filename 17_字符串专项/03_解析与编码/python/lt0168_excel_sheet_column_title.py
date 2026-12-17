@@ -1,4 +1,8 @@
 # LeetCode 168 · Excel 表列名称 / Excel Sheet Column Title · Easy
+# 配套笔记  ../LT_0168_字符串专项_Excel_表列名称.md
+# 列名是没有零位的二十六进制。
+# 手算样例 1（参数列表 → 参考结果）  [1] → "A"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #377
 # https://leetcode.cn/problems/excel-sheet-column-title/
 # 递归、Iteration
@@ -25,6 +29,7 @@ class SolutionV1:
         if columnNumber == 0:
             return ""
 
+        # 样例 1 中的一步  columnNumber=1 → n=0。
         n = columnNumber - 1
         return self.convertToTitle(n // 26) + chr(n % 26 + ord('A'))
 
@@ -35,6 +40,7 @@ class SolutionV1:
 class SolutionV2:
     def convertToTitle(self, columnNumber: int) -> str:
         res = []
+        # 边界自测  令 columnNumber 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while columnNumber > 0:
             columnNumber -= 1
             offset = columnNumber % 26

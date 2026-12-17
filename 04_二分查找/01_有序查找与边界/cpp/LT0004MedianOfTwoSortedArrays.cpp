@@ -1,4 +1,7 @@
 // LeetCode 4 · 寻找两个正序数组的中位数 / Median of Two Sorted Arrays · Hard
+// 配套笔记  ../LT_0004_二分查找_寻找两个正序数组的中位数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3],[2]] → 2.0
+// 自测  偶数个元素时要取中间两个数的平均数。一侧数组为空时也要保持这一约定。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #32
 // https://leetcode.cn/problems/median-of-two-sorted-arrays/
 // 分治、双指针、枚举所有候选
@@ -17,6 +20,7 @@ public:
     double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2) {
         int m = nums1.size(), n = nums2.size();
         function<int(int, int, int)> f = [&](int i, int j, int k) {
+            // 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (i >= m) {
                 return nums2[j + k - 1];
             }
@@ -91,7 +95,7 @@ public:
         vector<int> merged(len1 + len2);
         copy(nums1.begin(), nums1.end(), merged.begin());
         copy(nums2.begin(), nums2.end(), merged.begin() + len1);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 merged 有序，后面的二分才能根据中点判断整侧元素。
         sort(merged.begin(), merged.end());
 
         int totalLen = merged.size();

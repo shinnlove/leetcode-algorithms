@@ -1,4 +1,7 @@
 // LeetCode 524 · 通过删除字母匹配到字典里最长单词 / Longest Word in Dictionary through Deleting · Medium
+// 配套笔记  ../LT_0524_双指针_通过删除字母匹配到字典里最长单词.md
+// 手算样例 1（参数列表 → 参考结果）  ["abpcplea",["ale","apple","monkey","plea"]] → "apple"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1999
 // https://leetcode.cn/problems/longest-word-in-dictionary-through-deleting/
 // 判断子序列
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O((d * l) * logd), l is the average length of words，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-word-in-dictionary-through-deleting.cpp
 namespace method2 {
@@ -47,7 +49,6 @@ namespace method2 {
 class Solution {
 public:
     string findLongestWord(string s, vector<string>& d) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(d.begin(), d.end(), 
              [](const string& a, const string&b) {
                 return a.length() != b.length() ? a.length() > b.length() : a < b;
@@ -70,7 +71,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return i == a.length()` 给出了这一版最终取值的位置。
 // 时间 O(／d／／s／)，空间 O(／s／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/524.%20Longest%20Word%20in%20Dictionary%20through%20Deleting
 namespace method3 {

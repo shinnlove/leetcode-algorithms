@@ -1,4 +1,7 @@
 # LeetCode 861 · 翻转矩阵后的得分 / Score After Flipping Matrix · Medium
+# 配套笔记  ../LT_0861_贪心_翻转矩阵后的得分.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,1],[1,0,1,0],[1,1,0,0]]] → 39
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1620
 # https://leetcode.cn/problems/score-after-flipping-matrix/
 # 贪心、Heuristic
@@ -27,6 +30,7 @@ class SolutionV1:
         for i in range(m):
             if grid[i][0] == 0:
                 for j in range(n):
+                    # 样例 1 中的一步  grid[0][0]=0, j=0 → grid[0][0]=1。
                     grid[i][j] ^= 1
         ans = 0
         for j in range(n):
@@ -35,7 +39,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · Heuristic
-# 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/861.%20Score%20After%20Flipping%20Matrix
 class SolutionV2:

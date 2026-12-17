@@ -1,4 +1,7 @@
 // LeetCode 2470 · 最小公倍数等于 K 的子数组数目 / Number of Subarrays With LCM Equal to K · Medium
+// 配套笔记  ../LT_2470_数学与数论_最小公倍数等于_K_的子数组数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,2,7,1],6] → 4
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1935
 // https://leetcode.cn/problems/number-of-subarrays-with-lcm-equal-to-k/
 // 枚举
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * sqrt(k) * logk)，空间 O(sqrt(k))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-subarrays-with-lcm-equal-to-k.cpp
 namespace method2 {

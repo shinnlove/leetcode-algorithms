@@ -1,4 +1,7 @@
 // LeetCode 935 · 骑士拨号器 / Knight Dialer · Medium
+// 配套笔记  ../LT_0935_动态规划_骑士拨号器.md
+// 手算样例 1（参数列表 → 参考结果）  [1] → 10
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #850
 // https://leetcode.cn/problems/knight-dialer/
 // 递推、矩阵快速幂加速递推
@@ -15,6 +18,7 @@ class Solution {
 public:
     int knightDialer(int n) {
         const int mod = 1e9 + 7;
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<long long> f(10, 1);
         while (--n) {
             vector<long long> g(10);
@@ -75,6 +79,7 @@ private:
     vector<vector<int>> pow(vector<vector<int>>& a, int n, int mod) {
         int size = a.size();
         vector<vector<int>> res(1, vector<int>(size, 1));
+        // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while (n > 0) {
             if (n % 2 == 1) {
                 res = mul(res, a, mod);

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 339 · 嵌套列表加权和 / Nested List Weight Sum · Medium
+ * 配套笔记  ../LT_0339_图与网格搜索_嵌套列表加权和.md
+ * 携带深度的DFS：遇到整数累加整数×当前深度；遇到列表递归进入下一层。整数和列表使用同一遍历入口，空列表不产生贡献。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],2,[1,1]]] → 10
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #519
  * https://leetcode.cn/problems/nested-list-weight-sum/
  * 广度优先搜索
@@ -21,7 +25,7 @@ import java.util.stream.*;
 public class LT0339NestedListWeightSum {
     /**
      * 解法 1 · 广度优先搜索
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(nestedList, 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/339.%20Nested%20List%20Weight%20Sum
      */
@@ -47,7 +51,6 @@ public class LT0339NestedListWeightSum {
 
     /**
      * 解法 2 · 深度优先搜索
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/339.%20Nested%20List%20Weight%20Sum
      */
@@ -63,7 +66,6 @@ public class LT0339NestedListWeightSum {
             while (!q.isEmpty()) {
               ++depth;
               for (int sz = q.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final NestedInteger ni = q.poll();
                 if (ni.isInteger())
                   ans += ni.getInteger() * depth;

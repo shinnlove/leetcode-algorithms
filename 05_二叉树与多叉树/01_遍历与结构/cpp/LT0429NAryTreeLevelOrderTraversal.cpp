@@ -1,4 +1,7 @@
 // LeetCode 429 · N 叉树的层序遍历 / N-ary Tree Level Order Traversal · Medium
+// 配套笔记  ../LT_0429_二叉树与多叉树_N_叉树的层序遍历.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [[1],[3,2,4],[5,6]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1771
 // https://leetcode.cn/problems/n-ary-tree-level-order-traversal/
 // BFS、DFS
@@ -41,8 +44,8 @@ public:
         queue<Node*> q{{root}};
         while (!q.empty()) {
             vector<int> t;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.front();
                 q.pop();
                 t.push_back(root->val);
@@ -58,6 +61,7 @@ public:
 }
 
 // 解法 2 · DFS
+// 以 dfs(child, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 方法一依赖队列。若按深度递归，把节点值追加到 $ans[i]$，层数不足时先扩一层，同样能得到层序。 少一个队列，递归栈承担层信息；同一层仍按孩子从左到右的访问顺序写入。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为 N 叉树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0429.N-ary%20Tree%20Level%20Order%20Traversal/README.md
@@ -105,7 +109,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(w)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/n-ary-tree-level-order-traversal.cpp
 namespace method3 {

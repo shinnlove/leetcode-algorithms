@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1071 · 字符串的最大公因子 / Greatest Common Divisor of Strings · Easy
+ * 配套笔记  ../LT_1071_字符串专项_字符串的最大公因子.md
+ * 公共重复单元长度受最大公约数约束。
+ * 手算样例 1（参数列表 → 参考结果）  ["ABCABC","ABC"] → "ABC"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #169
  * https://leetcode.cn/problems/greatest-common-divisor-of-strings/
  * 数学、Iteration (空间压缩)、Greatest Common Divisor (空间压缩)
@@ -64,6 +68,7 @@ public class LT1071GreatestCommonDivisorOfStrings {
         public static class Solution {
             public String gcdOfStrings(String str1, String str2) {
                 int m = str1.length(), n = str2.length();
+                // 边界自测  令 m 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (m < n) {
                     String temp = str1;
                     str1 = str2;

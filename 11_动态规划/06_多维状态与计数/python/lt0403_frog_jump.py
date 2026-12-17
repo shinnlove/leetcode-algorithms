@@ -1,4 +1,7 @@
 # LeetCode 403 · 青蛙过河 / Frog Jump · Hard
+# 配套笔记  ../LT_0403_动态规划_青蛙过河.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,3,5,6,8,12,17]] → true
+# 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 # 11_动态规划 / 06_多维状态与计数 · 全局 #549
 # https://leetcode.cn/problems/frog-jump/
 # 哈希表 + 记忆化搜索、动态规划、Jump to
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0403.Frog%20Jump/README.md
 class SolutionV1:
     def canCross(self, stones: list[int]) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i, k):
             if i == n - 1:
@@ -34,10 +37,12 @@ class SolutionV1:
             return False
 
         n = len(stones)
+        # 2. 样例 1 中的一步  stones=[0,1,3,5,6,8,12,17] → pos={0:0,1:1,3:2,5:3,6:4,8:5,12:6,17:7}。
         pos = {s: i for i, s in enumerate(stones)}
         return dfs(0, 0)
 
 # 解法 2 · 动态规划
+# 推演 f[i][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 方法一的递归深度随路径增长。改为 $f[i][k]$ 表示能否以步长 $k$ 落到第 $i$ 块石子，由更早的 $j$ 转移， $k=stones[i]-stones[j]$。 若 $k-1>j$，更远的 $j$ 步长更大而中间石子更少，可以提前结束内层循环。自底向上填表，避免递归栈。 我们定义 $f[i][k]$ 表示青蛙能否达到「现在所处的石子编号」为 $i$，「上一次跳跃距离」为 $k$ 的状态。初始时 $f[0][0] = true$，其余均为 `false`。 考虑 $f[i]$，我们可以枚举上一块石子的编号 $j$，那么上一次跳跃的距离 $k=stones[i]-stones[j]$。如果 $k-1 \gt j$，那么青蛙无法从第 $j$ 块石子跳跃到第 $i$ 块石子，我们可以直接跳过这种情况。
 # 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 是石子的数量。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0403.Frog%20Jump/README.md
@@ -57,7 +62,7 @@ class SolutionV2:
         return False
 
 # 解法 3 · Jump to
-# 完整实现位于本题的 Python 文件。返回处 `return any(dp[-1])` 给出了这一版最终取值的位置。
+# 推演 dp[i][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(n^2)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/403.%20Frog%20Jump
 class SolutionV3:
@@ -65,7 +70,6 @@ class SolutionV3:
     n = len(stones)
     # dp[i][j] := True if a frog can make a size j jump from stones[i]
     dp = [[False] * (n + 1) for _ in range(n)]
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0][1] = True
 
     for i in range(1, n):

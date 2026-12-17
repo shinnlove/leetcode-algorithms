@@ -1,4 +1,8 @@
 // LeetCode 246 · 中心对称数 / Strobogrammatic Number · Easy
+// 配套笔记  ../LT_0246_双指针_中心对称数.md
+// 双指针模拟：中心对称要求旋转 180^\circ 后仍是原数，只有 0,1,8 不变， 6 与 9 互换。从两端向中间检查映射是否匹配。
+// 手算样例 1（参数列表 → 参考结果）  ["69"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #945
 // https://leetcode.cn/problems/strobogrammatic-number/
 // 双指针模拟、Reverse String、递归
@@ -28,7 +32,6 @@ public:
 }
 
 // 解法 2 · Reverse String
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/strobogrammatic-number.md
 namespace method2 {
@@ -43,6 +46,7 @@ public:
             if (!rotated.count(num[i])) {
                 return false;
             }
+            // 本轮对 res 的贡献是 rotated[num[i]]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += rotated[num[i]];
         }
         return res == num;
@@ -51,7 +55,7 @@ public:
 }
 
 // 解法 3 · 递归
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 以 dfs(num, l + 1, r - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间: O(n) 空间: O(n) for the recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/strobogrammatic-number.md
 namespace method3 {

@@ -1,4 +1,7 @@
 # LeetCode 3307 · 找出第 K 个字符 II / Find the K-th Character in String Game II · Hard
+# 配套笔记  ../LT_3307_动态规划_找出第_K_个字符_II.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[0,0,0]] → "a"
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1944
 # https://leetcode.cn/problems/find-the-k-th-character-in-string-game-ii/
 # 递推
@@ -23,8 +26,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def kthCharacter(self, k: int, operations: list[int]) -> str:
         n, i = 1, 0
+        # 1. 边界自测  令 n 恰好等于 k，不会进入循环体。若改变比较符号，最小反例是什么？
         while n < k:
             n *= 2
+            # 2. 样例 1 中的一步  i=0 → i=1。
             i += 1
         d = 0
         while n > 1:
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 状态压缩
-# 完整实现位于本题的 Python 文件。返回处 `return chr(ord('a')+result)` 给出了这一版最终取值的位置。
 # 时间 O(logr) = O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-k-th-character-in-string-game-ii.cpp
 # Time:  O(logr) = O(1)
@@ -57,6 +61,7 @@ class SolutionV2(object):
         result = 0
         k -= 1
         for i in range(min(len(operations), k.bit_length())):
+            # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
             if k&(1<<i):
                 result = (result+operations[i])%26
         return chr(ord('a')+result)

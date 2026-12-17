@@ -1,4 +1,7 @@
 // LeetCode 1074 · 元素和为目标值的子矩阵数量 / Number of Submatrices That Sum to Target · Hard
+// 配套笔记  ../LT_1074_前后缀与差分_元素和为目标值的子矩阵数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1,0],[1,1,1],[0,1,0]],0] → 4
+// 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 // 13_前后缀与差分 / 05_二维前缀和 · 全局 #774
 // https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/
 // 枚举上下边界 + 前缀和 + 哈希表、Two Dimensional 前缀和、枚举所有候选
@@ -33,10 +36,13 @@ public:
         unordered_map<int, int> d{{0, 1}};
         int cnt = 0, s = 0;
         for (int& x : nums) {
+            // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x;
             if (d.count(s - target)) {
+                // 2. 本轮对 cnt 的贡献是 d[s - target]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += d[s - target];
             }
+            // 3. d 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++d[s];
         }
         return cnt;

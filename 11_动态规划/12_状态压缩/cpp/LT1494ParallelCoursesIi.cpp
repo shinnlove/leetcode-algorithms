@@ -1,4 +1,7 @@
 // LeetCode 1494 · 并行课程 II / Parallel Courses II · Hard
+// 配套笔记  ../LT_1494_动态规划_并行课程_II.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[2,1],[3,1],[1,4]],2] → 3
+// 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 // 11_动态规划 / 12_状态压缩 · 全局 #1297
 // https://leetcode.cn/problems/parallel-courses-ii/
 // 状态压缩 + BFS + 子集枚举、动态规划、位运算
@@ -23,7 +26,6 @@ public:
         q.push({0, 0});
         unordered_set<int> vis{{0}};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [cur, t] = q.front();
             q.pop();
             if (cur == (1 << (n + 1)) - 2) {
@@ -32,6 +34,7 @@ public:
             int nxt = 0;
             for (int i = 1; i <= n; ++i) {
                 if ((cur & d[i]) == d[i]) {
+                    // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     nxt |= 1 << i;
                 }
             }
@@ -58,7 +61,6 @@ public:
 }
 
 // 解法 2 · 动态规划、位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()` 给出了这一版最终取值的位置。
 // 时间 O(2^n · n)，空间 O(2^n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1494.%20Parallel%20Courses%20II
 namespace method2 {
@@ -77,7 +79,6 @@ class Solution {
       prereq[nextCourse] |= 1 << prevCourse;
     }
 
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 0;  // Don't need time to finish 0 course.
 
     for (int i = 0; i < dp.size(); ++i) {
@@ -86,6 +87,7 @@ class Solution {
       // Can take the j-th course if i contains all of j's prerequisites.
       for (int j = 0; j < n; ++j)
         if ((i & prereq[j]) == prereq[j])
+          // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
           coursesCanBeTaken |= 1 << j;
       // Don't take any course which is already taken.
       // (i represents set of courses that are already taken)
@@ -105,7 +107,6 @@ class Solution {
 }
 
 // 解法 3 · concise 动态规划 solution
-// 代码使用前缀或后缀表、有穷排列枚举、递归调用。与首解相比，省去双端队列、哈希集合、数位或集合异或。 完整实现位于本题的 C++ 文件。返回处 `return i` 给出了这一版最终取值的位置。
 // 时间 O((n * C(c, min(c, k))) * 2^n)，空间 O(2^n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/parallel-courses-ii.cpp
 namespace method3 {
@@ -120,8 +121,8 @@ public:
         for (const auto& d : dependencies) {
             reqs[d[1] - 1] |= 1 << (d[0] - 1);
         }
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(1 << n, n);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 0;
         for (int mask = 0; mask < dp.size(); ++mask) {
             vector<int> candidates;
@@ -138,6 +139,7 @@ public:
                                                     [&candidates](const auto& a, const auto& b) {
                                                         return a | (1 << candidates[b]);
                                                     });
+                             // 2. 写入 dp[new_mask] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                              dp[new_mask] = min(dp[new_mask], dp[mask] + 1);
                          });
         }
@@ -162,6 +164,7 @@ private:
         callback(idxs);
         for (int i; (i = next_pos(n, k, idxs)) >= 0;) {
             ++idxs[i];
+            // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < k; ++j) {
                 idxs[j] = idxs[j - 1] + 1;
             }

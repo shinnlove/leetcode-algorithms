@@ -1,4 +1,6 @@
 # LeetCode 308 · 二维区域和检索 - 矩阵可修改 / Range Sum Query 2D - Mutable · Medium
+# 配套笔记  ../LT_0308_高级查询数据结构_二维区域和检索_-_矩阵可修改.md
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #962
 # https://leetcode.cn/problems/range-sum-query-2d-mutable/
 # 树状数组、线段树
@@ -27,6 +29,7 @@ class BinaryIndexedTreeV1:
 
     @staticmethod
     def lowbit(x):
+        # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
         return x & -x
 
     def update(self, x, delta):
@@ -37,6 +40,7 @@ class BinaryIndexedTreeV1:
     def query(self, x):
         s = 0
         while x > 0:
+            # 2. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= BinaryIndexedTreeV1.lowbit(x)
         return s
@@ -103,6 +107,7 @@ class SegmentTreeV2:
             self.tr[u].v = v
             return
         mid = (self.tr[u].l + self.tr[u].r) >> 1
+        # 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if x <= mid:
             self.modify(u << 1, x, v)
         else:

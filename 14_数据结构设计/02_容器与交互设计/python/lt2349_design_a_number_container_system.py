@@ -1,4 +1,6 @@
 # LeetCode 2349 · 设计数字容器系统 / Design a Number Container System · Medium
+# 配套笔记  ../LT_2349_数据结构设计_设计数字容器系统.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1489
 # https://leetcode.cn/problems/design-a-number-container-system/
 # 哈希表 + 有序集合

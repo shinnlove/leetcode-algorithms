@@ -1,4 +1,7 @@
 # LeetCode 2419 · 按位与最大的最长子数组 / Longest Subarray With Maximum Bitwise AND · Medium
+# 配套笔记  ../LT_2419_位运算_按位与最大的最长子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,2,2]] → 2
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1852
 # https://leetcode.cn/problems/longest-subarray-with-maximum-bitwise-and/
 # 脑筋急转弯
@@ -22,10 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2419.Longest%20Subarray%20With%20Maximum%20Bitwise%20AND/README.md
 class SolutionV1:
     def longestSubarray(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[1,2,3,3,2,2] → mx=3。
         mx = max(nums)
         ans = cnt = 0
         for x in nums:
             if x == mx:
+                # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 ans = max(ans, cnt)
             else:

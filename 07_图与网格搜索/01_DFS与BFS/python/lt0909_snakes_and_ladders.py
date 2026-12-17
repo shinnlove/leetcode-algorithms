@@ -1,4 +1,8 @@
 # LeetCode 909 · 蛇梯棋 / Snakes and Ladders · Medium
+# 配套笔记  ../LT_0909_图与网格搜索_蛇梯棋.md
+# 棋盘落点可能再跳转，注意只触发一次蛇梯。
+# 手算样例 2（参数列表 → 参考结果）  [[[-1,-1],[-1,3]]] → 1
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #171
 # https://leetcode.cn/problems/snakes-and-ladders/
 # BFS
@@ -26,10 +30,11 @@ class SolutionV1:
         q = deque([1])
         vis = {1}
         ans = 0
+        # 1. 样例 1 中的一步  n=6 → m=36。
         m = n * n
         while q:
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 x = q.popleft()
                 if x == m:
                     return ans
@@ -42,6 +47,7 @@ class SolutionV1:
                     if z not in vis:
                         vis.add(z)
                         q.append(z)
+            # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -69,7 +75,6 @@ class SolutionV2:
         visit = set()
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             square, moves = q.popleft()
 
             for i in range(1, 7):
@@ -110,7 +115,6 @@ class SolutionV3:
         dist[1] = 0
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             square = q.popleft()
 
             for i in range(1, 7):

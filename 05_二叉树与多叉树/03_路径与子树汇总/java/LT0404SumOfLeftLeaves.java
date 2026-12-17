@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 404 · 左叶子之和 / Sum of Left Leaves · Easy
+ * 配套笔记  ../LT_0404_二叉树与多叉树_左叶子之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 24
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #586
  * https://leetcode.cn/problems/sum-of-left-leaves/
  * 递归、栈
@@ -30,12 +33,15 @@ public class LT0404SumOfLeftLeaves {
     public static class Method1 {
         public static class Solution {
             public int sumOfLeftLeaves(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 15。
                 int ans = sumOfLeftLeaves(root.right);
                 if (root.left != null) {
                     if (root.left.left == root.left.right) {
+                        // 3. 本轮对 ans 的贡献是 root.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += root.left.val;
                     } else {
                         ans += sumOfLeftLeaves(root.left);
@@ -55,6 +61,7 @@ public class LT0404SumOfLeftLeaves {
     public static class Method2 {
         public static class Solution {
             public int sumOfLeftLeaves(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -62,9 +69,11 @@ public class LT0404SumOfLeftLeaves {
                 stk.push(root);
                 int ans = 0;
                 while (!stk.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(3) → 树节点(20) → 树节点(7)。
                     root = stk.pop();
                     if (root.left != null) {
                         if (root.left.left == root.left.right) {
+                            // 3. 本轮对 ans 的贡献是 root.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += root.left.val;
                         } else {
                             stk.push(root.left);
@@ -82,7 +91,6 @@ public class LT0404SumOfLeftLeaves {
 
     /**
      * 解法 3 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_404.java
      */
@@ -97,14 +105,16 @@ public class LT0404SumOfLeftLeaves {
             int level = 0;
             int sum = 0;
             while (!queue.isEmpty()) {
+                // 1. 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 2 → 4 → 4。
                 int size = queue.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode curr = queue.poll();
+                    // 2. 处理 curr 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (curr == null) {
                         continue;
                     }
                     if (level > 0 && curr.left == null && curr.right == null && i % 2 != 1) {
+                        // 3. 本轮对 sum 的贡献是 curr.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += curr.val;
                     }
                     queue.offer(curr.left);

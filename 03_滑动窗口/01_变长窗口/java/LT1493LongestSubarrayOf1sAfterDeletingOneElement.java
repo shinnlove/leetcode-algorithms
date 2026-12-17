@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1493 · 删掉一个元素以后全为 1 的最长子数组 / Longest Subarray of 1's After Deleting One Element · Medium
+ * 配套笔记  ../LT_1493_滑动窗口_删掉一个元素以后全为_1_的最长子数组.md
+ * 必须删除一个元素，答案要扣除删除位置。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,0,1]] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #221
  * https://leetcode.cn/problems/longest-subarray-of-1s-after-deleting-one-element/
  * 枚举、双指针、双指针（优化）
@@ -56,6 +60,7 @@ public class LT1493LongestSubarrayOf1sAfterDeletingOneElement {
                 }
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, left[i] + right[i + 1]);
                 }
                 return ans;
@@ -75,10 +80,12 @@ public class LT1493LongestSubarrayOf1sAfterDeletingOneElement {
                 // 方法一用了 O(n) 额外数组。问题等价于最长且至多一个 0 的窗口，删掉这个 0（或任意一个 1）后的长度。右端扩张、零的个数超过 1 时收缩左端，窗口长度减一即答案。
                 int ans = 0, n = nums.length;
                 for (int i = 0, j = 0, cnt = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 0 → 1 → 1。
                     cnt += nums[i] ^ 1;
                     while (cnt > 1) {
                         cnt -= nums[j++] ^ 1;
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j);
                 }
                 return ans;
@@ -99,6 +106,7 @@ public class LT1493LongestSubarrayOf1sAfterDeletingOneElement {
                 int cnt = 0, l = 0;
                 for (int x : nums) {
                     cnt += x ^ 1;
+                    // 边界自测  令 cnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cnt > 1) {
                         cnt -= nums[l++] ^ 1;
                     }

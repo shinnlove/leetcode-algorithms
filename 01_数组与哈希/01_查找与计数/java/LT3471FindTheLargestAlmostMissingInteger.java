@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3471 · 找出最大的几近缺失整数 / Find the Largest Almost Missing Integer · Easy
+ * 配套笔记  ../LT_3471_数组与哈希_找出最大的几近缺失整数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,2,1,7],3] → 7
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1259
  * https://leetcode.cn/problems/find-the-largest-almost-missing-integer/
  * 分情况讨论
@@ -40,11 +43,13 @@ public class LT3471FindTheLargestAlmostMissingInteger {
                 if (k == 1) {
                     Map<Integer, Integer> cnt = new HashMap<>();
                     for (int x : nums) {
+                        // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt.merge(x, 1, Integer::sum);
                     }
                     int ans = -1;
                     for (var e : cnt.entrySet()) {
                         if (e.getValue() == 1) {
+                            // 2. ans 是滚动维护的历史最大值。新候选 e.getKey() 不能改进时保留原值。
                             ans = Math.max(ans, e.getKey());
                         }
                     }
@@ -70,7 +75,6 @@ public class LT3471FindTheLargestAlmostMissingInteger {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(50) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3471.%20Find%20the%20Largest%20Almost%20Missing%20Integer
      */
@@ -95,6 +99,7 @@ public class LT3471FindTheLargestAlmostMissingInteger {
             final int MAX = 50;
             int[] count = new int[MAX + 1];
             for (final int num : nums)
+              // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[num];
             return count;
           }
@@ -103,7 +108,6 @@ public class LT3471FindTheLargestAlmostMissingInteger {
 
     /**
      * 解法 3 · 哈希集合、计数表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3401_3500/s3471_find_the_largest_almost_missing_integer/Solution.java
      */
@@ -114,9 +118,11 @@ public class LT3471FindTheLargestAlmostMissingInteger {
                 for (int i = 0; i <= nums.length - k; i++) {
                     Set<Integer> set = new HashSet<>();
                     for (int j = i; j < i + k; j++) {
+                        // 1. 样例 1 中，观察本行执行后 set 的变化（节选）  [3] → [3,9] → [2,3,9] → [9]。
                         set.add(nums[j]);
                     }
                     for (int key : set) {
+                        // 2. freq 以 key 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         freq[key]++;
                     }
                 }

@@ -1,4 +1,7 @@
 # LeetCode 514 · 自由之路 / Freedom Trail · Hard
+# 配套笔记  ../LT_0514_动态规划_自由之路.md
+# 手算样例 1（参数列表 → 参考结果）  ["godding","gd"] → 4
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1909
 # https://leetcode.cn/problems/freedom-trail/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -26,19 +29,23 @@ class SolutionV1:
         m, n = len(key), len(ring)
         pos = defaultdict(list)
         for i, c in enumerate(ring):
+            # 1. 样例 1 中的一步  i=0, pos={}, c="g" → pos["g"]=[0]。
             pos[c].append(i)
         f = [[inf] * n for _ in range(m)]
         for j in pos[key[0]]:
+            # 2. 写入 f[0][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[0][j] = min(j, n - j) + 1
         for i in range(1, m):
             for j in pos[key[i]]:
                 for k in pos[key[i - 1]]:
+                    # 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(
                         f[i][j], f[i - 1][k] + min(abs(j - k), n - abs(j - k)) + 1
                     )
         return min(f[-1][j] for j in pos[key[-1]])
 
 # 解法 2 · 递归
+# 以 dfs(r, k) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Imagine a circular dial with letters. To spell a word, we rotate the dial to align each required letter with the top position, then press a button. The challenge is finding the minimum total rotations. For each character in the key, we might have multiple positions on the ring that match. From our current position, we can rotate clockwise or counterclockwise to reach any matching position. We try all possibilities recursive…
 # 时间: O(n ^ m) 空间: O(m) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/freedom-trail.md
@@ -52,6 +59,7 @@ class SolutionV2:
             for i, c in enumerate(ring):
                 if c == key[k]:
                     min_dist = min(abs(r - i), len(ring) - abs(r - i))
+                    # res 是滚动维护的历史最小值。新候选 min_dist + 1 + dfs(i, k + 1) 不能改进时保留原值。
                     res = min(res, min_dist + 1 + dfs(i, k + 1))
             return res
 
@@ -71,14 +79,15 @@ class SolutionV3:
             if k == m:
                 return 0
             if (r, k) in dp:
+                # 1. 需要交出的状态是 dp[(r, k)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(r, k)]
 
             res = float("inf")
             for i, c in enumerate(ring):
                 if c == key[k]:
                     min_dist = min(abs(r - i), n - abs(r - i))
+                    # 2. res 是滚动维护的历史最小值。新候选 min_dist + 1 + dfs(i, k + 1) 不能改进时保留原值。
                     res = min(res, min_dist + 1 + dfs(i, k + 1))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(r, k)] = res
             return res
 

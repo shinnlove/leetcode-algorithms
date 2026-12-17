@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2418 · 按身高排序 / Sort the People · Easy
+ * 配套笔记  ../LT_2418_数组与哈希_按身高排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [["Mary","John","Emma"],[180,165,170]] → ["Mary","Emma","John"]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #927
  * https://leetcode.cn/problems/sort-the-people/
  * 排序、题解实现
@@ -39,7 +42,6 @@ public class LT2418SortThePeople {
                 int n = names.length;
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> heights[j] - heights[i]);
                 String[] ans = new String[n];
                 for (int i = 0; i < n; ++i) {
@@ -64,7 +66,6 @@ public class LT2418SortThePeople {
                 for (int i = 0; i < n; ++i) {
                     arr[i] = new int[] {heights[i], i};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> b[0] - a[0]);
                 String[] ans = new String[n];
                 for (int i = 0; i < n; ++i) {
@@ -78,7 +79,6 @@ public class LT2418SortThePeople {
 
     /**
      * 解法 3 · 双指针
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2418_sort_the_people/Solution.java
      */
@@ -90,10 +90,12 @@ public class LT2418SortThePeople {
             }
 
             private void quicksort(String[] names, int[] heights, int low, int high) {
+                // 1. 边界自测  令 low 恰好等于 high，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (low >= high) {
                     return;
                 }
                 int start = low;
+                // 2. 样例 1 中，观察本行执行后 end 的变化（节选）  2 → 1。
                 int end = high;
                 int mid = start + (end - start) / 2;
                 int pivot = heights[mid];

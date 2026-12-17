@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 413 · 等差数列划分 / Arithmetic Slices · Medium
+ * 配套笔记  ../LT_0413_动态规划_等差数列划分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 3
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #537
  * https://leetcode.cn/problems/arithmetic-slices/
  * 遍历计数、$O(n)$ space
@@ -47,6 +50,7 @@ public class LT0413ArithmeticSlices {
                         d = nums[i + 1] - nums[i];
                         cnt = 0;
                     }
+                    // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cnt;
                 }
                 return ans;
@@ -56,7 +60,6 @@ public class LT0413ArithmeticSlices {
 
     /**
      * 解法 2 · $O(n)$ space
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/413.%20Arithmetic%20Slices
      */
@@ -68,6 +71,7 @@ public class LT0413ArithmeticSlices {
 
             for (int i = 2; i < nums.length; ++i) {
               if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2])
+                // 本轮对 ans 的贡献是 ++dp。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += ++dp;
               else
                 dp = 0;
@@ -81,7 +85,6 @@ public class LT0413ArithmeticSlices {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return (len - 1) * (len - 2) / 2` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_413.java
      */
@@ -93,9 +96,11 @@ public class LT0413ArithmeticSlices {
             int len = 2;
             for (int i = 2; i < A.length; i++) {
                 if (A[i] - A[i - 1] == A[i - 1] - A[i - 2]) {
+                    // 1. 样例 1 中，观察本行执行后 len 的变化（节选）  3 → 4。
                     len++;
                 } else {
                     if (len > 2) {
+                        // 2. 本轮对 sum 的贡献是 calculateSlices(len)。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += calculateSlices(len);
                     }
                     len = 2; // reset it to 2

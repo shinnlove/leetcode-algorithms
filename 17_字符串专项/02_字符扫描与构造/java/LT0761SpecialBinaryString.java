@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 761 · 特殊的二进制字符串 / Special Binary String · Hard
+ * 配套笔记  ../LT_0761_字符串专项_特殊的二进制字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["11011000"] → "11100100"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1512
  * https://leetcode.cn/problems/special-binary-string/
  * 递归 + 排序
@@ -39,6 +42,7 @@ public class LT0761SpecialBinaryString {
                 List<String> ans = new ArrayList<>();
                 int cnt = 0;
                 for (int i = 0, j = 0; i < s.length(); ++i) {
+                    // 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 1 → 2。
                     cnt += s.charAt(i) == '1' ? 1 : -1;
                     if (cnt == 0) {
                         String t = "1" + makeLargestSpecial(s.substring(j + 1, i)) + "0";
@@ -46,7 +50,6 @@ public class LT0761SpecialBinaryString {
                         j = i + 1;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 ans.sort(Comparator.reverseOrder());
                 return String.join("", ans);
             }
@@ -56,7 +59,6 @@ public class LT0761SpecialBinaryString {
 
     /**
      * 解法 2 · 优先队列、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0761_special_binary_string/Solution.java
      */
@@ -80,6 +82,7 @@ public class LT0761SpecialBinaryString {
                         break;
                     }
                     if (s.charAt(i) == '1') {
+                        // 样例 1 中，观察本行执行后 acc 的变化（节选）  2 → 2 → 3 → 1。
                         acc++;
                     } else {
                         acc--;
@@ -87,7 +90,6 @@ public class LT0761SpecialBinaryString {
                 }
                 StringBuilder ans = new StringBuilder();
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     ans.append(pq.poll());
                 }
                 if (ans.isEmpty()) {

@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 5 · 最长回文子串 / Longest Palindromic Substring · Medium
+ * 配套笔记  ../LT_0005_字符串专项_最长回文子串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["babad"] → "bab"
+ * 自测  检查 aba 和 abba 两种中心。长度为 2 的子串没有内部字符，只比较两端即可。
  * 17_字符串专项 / 01_回文与中心扩展 · 全局 #7
  * https://leetcode.cn/problems/longest-palindromic-substring/
  * 动态规划、枚举回文中间点、Manacher 镜像复用回文半径
@@ -50,7 +53,9 @@ public class LT0005LongestPalindromicSubstring {
                     for (int j = i + 1; j < n; ++j) {
                         f[i][j] = false;
                         if (s.charAt(i) == s.charAt(j)) {
+                            // 1. 两端相等时只看内层。先算较大的左端 i+1，才能在这里复用已知结论。
                             f[i][j] = f[i + 1][j - 1];
+                            // 2. 区间包括两个端点。只有长度刷新纪录时才需要替换起点。
                             if (f[i][j] && mx < j - i + 1) {
                                 mx = j - i + 1;
                                 k = i;
@@ -83,6 +88,7 @@ public class LT0005LongestPalindromicSubstring {
                     int a = f(i, i);
                     int b = f(i, i + 1);
                     int t = Math.max(a, b);
+                    // 边界自测  令 mx 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (mx < t) {
                         mx = t;
                         start = i - ((t - 1) >> 1);
@@ -103,7 +109,6 @@ public class LT0005LongestPalindromicSubstring {
 
     /**
      * 解法 3 · Manacher 镜像复用回文半径
-     * 完整实现位于本题的 Java 文件。返回处 `return new int[] {i + 1, j - 1}` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/5.%20Longest%20Palindromic%20Substring
      */

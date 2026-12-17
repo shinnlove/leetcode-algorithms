@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3952 · 下标覆盖处的最大总和 / Maximum Total Value of Covered Indices · Medium
+ * 配套笔记  ../LT_3952_动态规划_下标覆盖处的最大总和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,2,6,1],"0101"] → 15
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1727
  * https://leetcode.cn/problems/maximum-total-value-of-covered-indices/
  * 连续段贪心
@@ -36,6 +39,7 @@ public class LT3952MaximumTotalValueOfCoveredIndices {
                     if(s.charAt(i)=='0'){i++;continue;}
                     int min=i>0?nums[i-1]:0;long sum=min;
                     while(i<nums.length && s.charAt(i)=='1'){sum+=nums[i];min=Math.min(min,nums[i++]);}
+                    // 本轮对 ans 的贡献是 sum-min。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans+=sum-min;
                 }return ans;
             }

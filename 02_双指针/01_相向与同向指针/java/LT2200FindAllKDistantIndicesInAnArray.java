@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2200 · 找出数组中的所有 K 近邻下标 / Find All K-Distant Indices in an Array · Easy
+ * 配套笔记  ../LT_2200_双指针_找出数组中的所有_K_近邻下标.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,9,1,3,9,5],9,1] → [1,2,3,4,5,6]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #845
  * https://leetcode.cn/problems/find-all-k-distant-indices-in-an-array/
  * 枚举、预处理 + 二分查找、双指针
@@ -45,6 +48,7 @@ public class LT2200FindAllKDistantIndicesInAnArray {
                 for (int i = 0; i < n; ++i) {
                     for (int j = 0; j < n; ++j) {
                         if (Math.abs(i - j) <= k && nums[j] == key) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                             ans.add(i);
                             break;
                         }
@@ -67,6 +71,7 @@ public class LT2200FindAllKDistantIndicesInAnArray {
                 List<Integer> idx = new ArrayList<>();
                 for (int i = 0; i < nums.length; i++) {
                     if (nums[i] == key) {
+                        // 1. 样例 1 中，观察本行执行后 idx 的变化（节选）  [2] → [2,5]。
                         idx.add(i);
                     }
                 }
@@ -76,6 +81,7 @@ public class LT2200FindAllKDistantIndicesInAnArray {
                     int r = Collections.binarySearch(idx, i + k + 1);
                     l = l < 0 ? -l - 1 : l;
                     r = r < 0 ? -r - 2 : r - 1;
+                    // 2. 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (l <= r) {
                         ans.add(i);
                     }
@@ -101,6 +107,7 @@ public class LT2200FindAllKDistantIndicesInAnArray {
                         ++j;
                     }
                     if (j < n && j <= i + k) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,2,3,4]。
                         ans.add(i);
                     }
                 }

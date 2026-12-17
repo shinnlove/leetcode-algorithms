@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1123 · 最深叶节点的最近公共祖先 / Lowest Common Ancestor of Deepest Leaves · Medium
+ * 配套笔记  ../LT_1123_二叉树与多叉树_最深叶节点的最近公共祖先.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4]] → [2,7,4]
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #667
  * https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/
  * DFS
@@ -33,11 +36,14 @@ public class LT1123LowestCommonAncestorOfDeepestLeaves {
             }
 
             private Pair<TreeNode, Integer> dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new Pair<>(null, 0);
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 Pair<TreeNode, Integer> l = dfs(root.left);
                 Pair<TreeNode, Integer> r = dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 d1 的变化（节选）  0 → 0 → 0 → 1。
                 int d1 = l.getValue(), d2 = r.getValue();
                 if (d1 > d2) {
                     return new Pair<>(l.getKey(), d1 + 1);
@@ -62,7 +68,6 @@ public class LT1123LowestCommonAncestorOfDeepestLeaves {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return 1 + Math.max(getDep(root.left), getDep(root.right))` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1101_1200/s1123_lowest_common_ancestor_of_deepest_leaves/Solution.java
      */
@@ -84,9 +89,11 @@ public class LT1123LowestCommonAncestorOfDeepestLeaves {
          */
         public static class Solution {
             public TreeNode lcaDeepestLeaves(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
+                // 2. 样例 1 中，观察本行执行后 leftDep 的变化（节选）  3 → 1 → 1。
                 int leftDep = getDep(root.left);
                 int rightDep = getDep(root.right);
                 if (leftDep == rightDep) {

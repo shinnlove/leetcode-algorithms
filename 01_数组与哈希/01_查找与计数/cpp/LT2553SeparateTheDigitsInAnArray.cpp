@@ -1,4 +1,7 @@
 // LeetCode 2553 · 分割数组中数字的数位 / Separate the Digits in an Array · Easy
+// 配套笔记  ../LT_2553_数组与哈希_分割数组中数字的数位.md
+// 手算样例 1（参数列表 → 参考结果）  [[13,25,83,77]] → [1,3,2,5,8,3,7,7]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1251
 // https://leetcode.cn/problems/separate-the-digits-in-an-array/
 // 模拟

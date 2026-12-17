@@ -1,4 +1,7 @@
 # LeetCode 2894 · 分类求和并作差 / Divisible and Non-divisible Sums Difference · Easy
+# 配套笔记  ../LT_2894_数学与数论_分类求和并作差.md
+# 手算样例 1（参数列表 → 参考结果）  [10,3] → 19
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #812
 # https://leetcode.cn/problems/divisible-and-non-divisible-sums-difference/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return (first + last) * count // 2` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2894.%20Divisible%20and%20Non-divisible%20Sums%20Difference
 class SolutionV2:

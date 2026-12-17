@@ -1,4 +1,7 @@
 // LeetCode 3350 · 检测相邻递增子数组 II / Adjacent Increasing Subarrays Detection II · Medium
+// 配套笔记  ../LT_3350_二分查找_检测相邻递增子数组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,7,8,9,2,3,4,3,1]] → 3
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1948
 // https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-ii/
 // 一次遍历

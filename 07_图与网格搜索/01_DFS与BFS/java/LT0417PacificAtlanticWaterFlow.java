@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 417 · 太平洋大西洋水流问题 / Pacific Atlantic Water Flow · Medium
+ * 配套笔记  ../LT_0417_图与网格搜索_太平洋大西洋水流问题.md
+ * 从两片海岸反向走向不低的格子，取两次可达集合的交集。
+ * 手算样例 2（参数列表 → 参考结果）  [[[1]]] → [[0,0]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #240
  * https://leetcode.cn/problems/pacific-atlantic-water-flow/
  * BFS、深度优先搜索、枚举所有候选 (回溯) (Time Limit Exceeded)
@@ -47,6 +51,7 @@ public class LT0417PacificAtlanticWaterFlow {
                 boolean[][] vis2 = new boolean[m][n];
                 Deque<int[]> q1 = new ArrayDeque<>();
                 Deque<int[]> q2 = new ArrayDeque<>();
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
 
                 for (int i = 0; i < m; ++i) {
@@ -64,13 +69,14 @@ public class LT0417PacificAtlanticWaterFlow {
 
                 BiConsumer<Deque<int[]>, boolean[][]> bfs = (q, vis) -> {
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] cell = q.poll();
                         int x = cell[0], y = cell[1];
                         for (int k = 0; k < 4; ++k) {
+                            // 2. 样例 1 中，观察本行执行后 nx 的变化（节选）  -1 → 0 → 1 → 0。
                             int nx = x + dirs[k], ny = y + dirs[k + 1];
                             if (nx >= 0 && nx < m && ny >= 0 && ny < n && !vis[nx][ny]
                                 && heights[nx][ny] >= heights[x][y]) {
+                                // 3. 记录已访问的位置 nx, ny。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[nx][ny] = true;
                                 q.offer(new int[] {nx, ny});
                             }
@@ -102,6 +108,7 @@ public class LT0417PacificAtlanticWaterFlow {
      */
     public static class Method2 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private int[][] directions = {{1, 0}, {-1, 0},
                                           {0, 1}, {0, -1}};
             public List<List<Integer>> pacificAtlantic(int[][] heights) {
@@ -132,6 +139,7 @@ public class LT0417PacificAtlanticWaterFlow {
             private void dfs(int r, int c, boolean[][] ocean, int[][] heights) {
                 ocean[r][c] = true;
                 for (int[] d : directions) {
+                    // 2. 样例 1 中，观察本行执行后 nr 的变化（节选）  1 → 2 → 0 → 1。
                     int nr = r + d[0], nc = c + d[1];
                     if (nr >= 0 && nr < heights.length &&
                         nc >= 0 && nc < heights[0].length &&
@@ -153,6 +161,7 @@ public class LT0417PacificAtlanticWaterFlow {
         public static class Solution {
             int ROWS, COLS;
             boolean pacific, atlantic;
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
             public List<List<Integer>> pacificAtlantic(int[][] heights) {
@@ -166,6 +175,7 @@ public class LT0417PacificAtlanticWaterFlow {
                         atlantic = false;
                         dfs(heights, r, c, Integer.MAX_VALUE);
                         if (pacific && atlantic) {
+                            // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [[0,4]] → [[0,4],[1,3]] → [[0,4],[1,3],[1,4]] → [[0,4],[1,3],[1,4],[2,2]]。
                             res.add(Arrays.asList(r, c));
                         }
                     }

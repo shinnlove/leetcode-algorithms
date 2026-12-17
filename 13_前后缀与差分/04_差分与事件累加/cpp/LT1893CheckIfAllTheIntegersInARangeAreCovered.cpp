@@ -1,4 +1,7 @@
 // LeetCode 1893 · 检查是否区域内所有整数都被覆盖 / Check if All the Integers in a Range Are Covered · Easy
+// 配套笔记  ../LT_1893_前后缀与差分_检查是否区域内所有整数都被覆盖.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4],[5,6]],2,5] → true
+// 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 // 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1997
 // https://leetcode.cn/problems/check-if-all-the-integers-in-a-range-are-covered/
 // 差分数组
@@ -17,11 +20,13 @@ public:
         vector<int> diff(52);
         for (auto& range : ranges) {
             int l = range[0], r = range[1];
+            // 1. diff 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++diff[l];
             --diff[r + 1];
         }
         int s = 0;
         for (int i = 0; i < diff.size(); ++i) {
+            // 2. 本轮对 s 的贡献是 diff[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += diff[i];
             if (s <= 0 && left <= i && i <= right) {
                 return false;
@@ -33,14 +38,12 @@ public:
 }
 
 // 解法 2 · if r is big, this is better
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-if-all-the-integers-in-a-range-are-covered.cpp
 namespace method2 {
 class Solution {
 public:
     bool isCovered(vector<vector<int>>& ranges, int left, int right) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(ranges), end(ranges));
         for (const auto& r : ranges) {
             if (r[0] <= left && left <= r[1]) {

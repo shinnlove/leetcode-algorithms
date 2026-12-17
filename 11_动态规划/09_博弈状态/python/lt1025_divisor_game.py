@@ -1,4 +1,7 @@
 # LeetCode 1025 · 除数博弈 / Divisor Game · Easy
+# 配套笔记  ../LT_1025_动态规划_除数博弈.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → true
+# 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 # 11_动态规划 / 09_博弈状态 · 全局 #599
 # https://leetcode.cn/problems/divisor-game/
 # 数学归纳法
@@ -29,7 +32,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划, 数论
-# 完整实现位于本题的 Python 文件。返回处 `return dp[-1]` 给出了这一版最终取值的位置。
+# 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(nlogn)，空间 O(nlogn)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divisor-game.cpp
 
@@ -49,8 +52,8 @@ class SolutionV2(object):
         FACTORS = factors(n)
         dp = [False]*(n+1)
         for i in range(2, n+1):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = any(not dp[i-j] for j in FACTORS[i] if j != i)
+        # 需要交出的状态是 dp[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[-1]
 
 

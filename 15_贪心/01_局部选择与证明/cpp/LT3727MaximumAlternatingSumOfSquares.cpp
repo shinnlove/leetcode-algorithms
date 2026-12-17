@@ -1,4 +1,7 @@
 // LeetCode 3727 · 最大交替平方和 / Maximum Alternating Sum of Squares · Medium
+// 配套笔记  ../LT_3727_贪心_最大交替平方和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 12
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #989
 // https://leetcode.cn/problems/maximum-alternating-sum-of-squares/
 // 排序
@@ -17,7 +20,7 @@ public:
         for (int& x : nums) {
             x = x * x;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(nums);
         long long ans = 0;
         int m = nums.size() >> 1;
@@ -30,7 +33,6 @@ public:
 }
 
 // 解法 2 · 贪心, 快速选择
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(cbegin(arr), cend(arr), 0ll) - 2 * accumulate(cbegin(arr), cbegin(arr) + (size(arr) / 2), 0ll)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-alternating-sum-of-squares.cpp
 namespace method2 {
@@ -52,7 +54,6 @@ public:
 }
 
 // 解法 3 · 贪心, 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-alternating-sum-of-squares.cpp
 namespace method3 {
@@ -63,7 +64,6 @@ public:
         for (int i = 0; i < size(arr); ++i) {
             arr[i] = nums[i] * nums[i];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(arr), end(arr));
         return accumulate(cbegin(arr), cend(arr), 0ll) - 2 * accumulate(cbegin(arr), cbegin(arr) + (size(arr) / 2), 0ll);
     }

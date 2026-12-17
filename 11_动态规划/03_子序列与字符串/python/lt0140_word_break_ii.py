@@ -1,4 +1,8 @@
 # LeetCode 140 · 单词拆分 II / Word Break II · Hard
+# 配套笔记  ../LT_0140_动态规划_单词拆分_II.md
+# 输出全部拆分，结合可达性剪枝与路径恢复。
+# 手算样例 1（参数列表 → 参考结果）  ["catsanddog",["cat","cats","and","sand","dog"]] → ["cats and dog","cat sand dog"]
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #296
 # https://leetcode.cn/problems/word-break-ii/
 # 回溯、回溯 + Trie、动态规划 (自顶向下)
@@ -32,6 +36,7 @@ class SolutionV1:
             for j in range(i, len(s)):
                 w = s[i:j + 1]
                 if w in wordDict:
+                    # 样例 1 中的一步  w="cat", cur=[] → cur=["cat"]。
                     cur.append(w)
                     backtrack(j + 1)
                     cur.pop()
@@ -93,6 +98,7 @@ class SolutionV2:
         return res
 
 # 解法 3 · 动态规划 (自顶向下)
+# 推演 cache[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # The pure backtracking approach may recompute results for the same suffix multiple times. By caching the list of all valid sentences that can be formed starting from each index, we avoid redundant computation. When we encounter a starting position we have already processed, we simply return the cached result.
 # 时间: O(m + n * 2 ^ n) 空间: O(m + n * 2 ^ n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/word-break-ii.md
@@ -105,6 +111,7 @@ class SolutionV3:
             if i == len(s):
                 return [""]
             if i in cache:
+                # 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[i]
 
             res = []

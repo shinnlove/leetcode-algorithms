@@ -1,4 +1,7 @@
 // LeetCode 1782 · 统计点对的数目 / Count Pairs Of Nodes · Hard
+// 配套笔记  ../LT_1782_二分查找_统计点对的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[1,2],[2,4],[1,3],[2,3],[2,1]],[2,3]] → [6,5]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1959
 // https://leetcode.cn/problems/count-pairs-of-nodes/
 // 哈希表 + 排序 + 二分查找
@@ -24,7 +27,7 @@ public:
             ++g[k];
         }
         vector<int> s = cnt;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 s 有序，后面的二分才能根据中点判断整侧元素。
         sort(s.begin(), s.end());
         vector<int> ans(queries.size());
         for (int i = 0; i < queries.size(); ++i) {
@@ -48,7 +51,6 @@ public:
 }
 
 // 解法 2 · pure 计数 solution
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + e + q)，空间 O(n + e)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-pairs-of-nodes.cpp
 namespace method2 {
@@ -84,6 +86,7 @@ public:
         }
         for (const auto& [i, count1] : count) {
             for (const auto& [j, count2] : count) {
+                // 边界自测  令 i 恰好等于 j，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i < j) {
                     cnt[i + j] += count1 * count2;
                 } else if (i == j) {
@@ -109,7 +112,6 @@ public:
 }
 
 // 解法 3 · 双指针 solution
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn + q * (n + e))，空间 O(n + e)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-pairs-of-nodes.cpp
 namespace method3 {
@@ -135,7 +137,6 @@ public:
             ++shared[pair(min(edge[0], edge[1]), max(edge[0], edge[1]))];
         }
         vector<int> sorted_degree(degree);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_degree), end(sorted_degree));
         vector<int> result;
         for (const auto& q : queries) {
@@ -143,6 +144,7 @@ public:
             int cnt = 0;
             while (left <= right) {
                 if (q < sorted_degree[left] + sorted_degree[right]) {
+                    // 本轮对 cnt 的贡献是 right - left。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += right - left;
                     --right;
                 } else {

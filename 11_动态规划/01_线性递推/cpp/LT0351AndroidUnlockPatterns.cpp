@@ -1,4 +1,7 @@
 // LeetCode 351 · 安卓系统手势解锁 / Android Unlock Patterns · Medium
+// 配套笔记  ../LT_0351_动态规划_安卓系统手势解锁.md
+// 手算样例 1（参数列表 → 参考结果）  [1,1] → 9
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1515
 // https://leetcode.cn/problems/android-unlock-patterns/
 // DFS
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(j, cnt + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 安卓九键解锁，长度在 $[m,n]$ 且骑士跳过的中间键必须已用。 $9$ 个键，状态 $9× 2^9$，可 DFS。 `cross[i][j]` 记下 $i$ 与 $j$ 之间必须经过的键。从当前键尝试未访问的 $j$，中间键为空或已用才合法。长度落入 $[m,n]$ 则计数。利用对称： $1$ 与 $2$ 各乘 $4$，再加中心 $5$。
 // 时间复杂度 O(n!)，空间复杂度 O(n)。其中 n 是手势的最大长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0351.Android%20Unlock%20Patterns/README.md
@@ -49,7 +53,6 @@ public:
 }
 
 // 解法 2 · 动态规划、位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return 3 * i + j` 给出了这一版最终取值的位置。
 // 时间 O(9^2 * 2^9)，空间 O(9 * 2^9)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/android-unlock-patterns.cpp
 namespace method2 {
@@ -64,7 +67,6 @@ public:
         //           dp[i][j] is the number of ways ending with the number j.
         vector<vector<int>> dp(1 << 9 , vector<int>(9, 0));
         for (int i = 0; i < 9; ++i) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[merge(0, i)][i] = 1;
         }
 
@@ -79,6 +81,7 @@ public:
                     continue;
                 }
                 if (m <= number && number <= n) {
+                    // 1. 本轮对 res 的贡献是 dp[used][i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += dp[used][i];
                 }
 
@@ -106,11 +109,13 @@ public:
 
 private:
     inline int merge(int i, int j) {
+        // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
         return i | (1 << j);
     }
 
     inline int number_of_keys(int i) {
         int number = 0;
+        // 3. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
         for (; i; i &= i - 1) {
             ++number;
         }
@@ -128,7 +133,7 @@ private:
 }
 
 // 解法 3 · 深度优先搜索、哈希集合
-// 代码使用二维状态表、递归调用。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(m, n, 1, 1, seen, across) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(n!)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/351.%20Android%20Unlock%20Patterns
 namespace method3 {

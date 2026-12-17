@@ -1,4 +1,7 @@
 # LeetCode 1214 · 查找两棵二叉搜索树之和 / Two Sum BSTs · Medium
+# 配套笔记  ../LT_1214_二叉树与多叉树_查找两棵二叉搜索树之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,4],[1,0,3],5] → true
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1624
 # https://leetcode.cn/problems/two-sum-bsts/
 # 中序遍历 + 双指针、二分查找、哈希集合
@@ -32,10 +35,13 @@ class SolutionV1:
         self, root1: Optional[TreeNode], root2: Optional[TreeNode], target: int
     ) -> bool:
         def dfs(root: Optional[TreeNode], i: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, i)
             nums[i].append(root.val)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right, i)
 
         nums = [[], []]
@@ -43,6 +49,7 @@ class SolutionV1:
         dfs(root2, 1)
         i, j = 0, len(nums[1]) - 1
         while i < len(nums[0]) and ~j:
+            # 4. 样例 1 中的一步  nums[0][0]=1, i=0, nums[1][2]=3 → x=4。
             x = nums[0][i] + nums[1][j]
             if x == target:
                 return True
@@ -53,6 +60,7 @@ class SolutionV1:
         return False
 
 # 解法 2 · 二分查找
+# 以 dfs(root, target) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Since the second tree is a BST, we can leverage its sorted structure. For each node in the first tree, we compute the complement (`target - node.val`) and use binary search to check if that complement exists in the second tree.
 # 时间: O(m · log n) 空间: O(log m + log n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/two-sum-bsts.md
@@ -73,6 +81,7 @@ class SolutionV2:
                 return False
             if binarySearch(root2, target - root.val):
                 return True
+            # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.left, target) or dfs(root.right, target)
 
         return dfs(root1, target)
@@ -86,8 +95,10 @@ class SolutionV3:
         def dfs(curr_node, node_set):
             if not curr_node:
                 return
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(curr_node.left, node_set)
             node_set.add(curr_node.val)
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(curr_node.right, node_set)
 
         node_set1, node_set2 = set(), set()

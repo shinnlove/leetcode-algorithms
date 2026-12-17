@@ -1,4 +1,8 @@
 // LeetCode 144 · 二叉树的前序遍历 / Binary Tree Preorder Traversal · Easy
+// 配套笔记  ../LT_0144_二叉树与多叉树_二叉树的前序遍历.md
+// 前序为根左右，可用栈模拟递归。
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [1,2,3]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #312
 // https://leetcode.cn/problems/binary-tree-preorder-traversal/
 // 递归遍历、栈实现非递归遍历、Morris 实现前序遍历
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 递归遍历
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 前序是「根、左、右」。树按递归定义，先记录根再递归左右即可。 $n≤ 100$，递归栈可以接受。进阶才要求改成迭代。 我们先访问根节点，然后递归左子树和右子树。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数，空间复杂度主要取决于递归调用的栈空间。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0144.Binary%20Tree%20Preorder%20Traversal/README.md
@@ -31,6 +36,7 @@ public:
                 return;
             }
             ans.push_back(root->val);
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             dfs(root->right);
         };

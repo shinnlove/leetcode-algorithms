@@ -1,4 +1,7 @@
 # LeetCode 2006 · 差的绝对值为 K 的数对数目 / Count Number of Pairs With Absolute Difference K · Easy
+# 配套笔记  ../LT_2006_数组与哈希_差的绝对值为_K_的数对数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],1] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1340
 # https://leetcode.cn/problems/count-number-of-pairs-with-absolute-difference-k/
 # 暴力枚举、哈希表或数组
@@ -22,8 +25,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2006.Count%20Number%20of%20Pairs%20With%20Absolute%20Difference%20K/README.md
 class SolutionV1:
     def countKDifference(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[1,2,2,1] → n=4。
         n = len(nums)
         return sum(
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             abs(nums[i] - nums[j]) == k for i in range(n) for j in range(i + 1, n)
         )
 
@@ -37,6 +42,7 @@ class SolutionV2:
         cnt = Counter()
         for num in nums:
             ans += cnt[num - k] + cnt[num + k]
+            # cnt 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[num] += 1
         return ans
 

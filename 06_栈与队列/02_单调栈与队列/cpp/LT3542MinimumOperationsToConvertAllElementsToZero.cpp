@@ -1,4 +1,7 @@
 // LeetCode 3542 · 将所有元素变为 0 的最少操作次数 / Minimum Operations to Convert All Elements to Zero · Medium
+// 配套笔记  ../LT_3542_栈与队列_将所有元素变为_0_的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,2]] → 1
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #1028
 // https://leetcode.cn/problems/minimum-operations-to-convert-all-elements-to-zero/
 // 单调栈
@@ -17,6 +20,7 @@ public:
         vector<int> stk;
         int ans = 0;
         for (int x : nums) {
+            // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && stk.back() > x) {
                 ++ans;
                 stk.pop_back();

@@ -1,4 +1,7 @@
 # LeetCode 2196 · 根据描述创建二叉树 / Create Binary Tree From Descriptions · Medium
+# 配套笔记  ../LT_2196_二叉树与多叉树_根据描述创建二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [[[20,15,1],[20,17,0],[50,20,1],[50,80,0],[80,19,1]]] → [50,20,80,15,17,19]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #628
 # https://leetcode.cn/problems/create-binary-tree-from-descriptions/
 # 哈希表、哈希集合、优化前
@@ -34,6 +37,7 @@ class SolutionV1:
         children = set()
         for parent, child, isLeft in descriptions:
             if parent not in nodes:
+                # 样例 1 中的一步  parent=20 → nodes[20]=节点(20)。
                 nodes[parent] = TreeNode(parent)
             if child not in nodes:
                 nodes[child] = TreeNode(child)
@@ -46,7 +50,6 @@ class SolutionV1:
         return nodes[root]
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2196.%20Create%20Binary%20Tree%20From%20Descriptions
 class SolutionV2:

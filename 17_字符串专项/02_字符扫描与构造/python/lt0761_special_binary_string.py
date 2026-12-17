@@ -1,4 +1,7 @@
 # LeetCode 761 · 特殊的二进制字符串 / Special Binary String · Hard
+# 配套笔记  ../LT_0761_字符串专项_特殊的二进制字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["11011000"] → "11100100"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1512
 # https://leetcode.cn/problems/special-binary-string/
 # 递归 + 排序
@@ -28,12 +31,12 @@ class SolutionV1:
         cnt = 0
         i = j = 0
         while i < len(s):
+            # 样例 1 中的一步  cnt=0, s[0]="1", i=0 → cnt=1。
             cnt += 1 if s[i] == '1' else -1
             if cnt == 0:
                 ans.append('1' + self.makeLargestSpecial(s[j + 1 : i]) + '0')
                 j = i + 1
             i += 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         ans.sort(reverse=True)
         return ''.join(ans)
 

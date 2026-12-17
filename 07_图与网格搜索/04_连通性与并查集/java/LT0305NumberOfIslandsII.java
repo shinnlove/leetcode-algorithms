@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 305 · 岛屿数量 II / Number of Islands II · Hard
+ * 配套笔记  ../LT_0305_图与网格搜索_岛屿数量_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,3,[[0,0],[0,1],[1,2],[2,1]]] → [1,1,2,3]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #730
  * https://leetcode.cn/problems/number-of-islands-ii/
  * 并查集
@@ -46,6 +49,7 @@ public class LT0305NumberOfIslandsII {
             public int find(int x) {
                 // 陆地按时间逐格加入，每次需报告当前岛屿数。若每步对整图重新 DFS/BFS，总代价与操作次数、网格规模的乘积成正比。 新陆地先自成一岛，再与四邻已有陆地合并。并查集维护连通分量：仅当邻格已是陆地且分属不同集合时合并，同时将计数减一。重复加入同一格不改变图。因此每次操作近似常数，整体随 k 线性增长。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -71,6 +75,7 @@ public class LT0305NumberOfIslandsII {
             public List<Integer> numIslands2(int m, int n, int[][] positions) {
                 int[][] grid = new int[m][n];
                 UnionFind uf = new UnionFind(m * n);
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 int cnt = 0;
                 List<Integer> ans = new ArrayList<>();
@@ -85,11 +90,11 @@ public class LT0305NumberOfIslandsII {
                     for (int k = 0; k < 4; ++k) {
                         int x = i + dirs[k], y = j + dirs[k + 1];
                         if (x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             && uf.union(i * n + j, x * n + y)) {
                             --cnt;
                         }
                     }
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,1] → [1,1,2] → [1,1,2,3]。
                     ans.add(cnt);
                 }
                 return ans;

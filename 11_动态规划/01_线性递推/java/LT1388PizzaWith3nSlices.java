@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1388 · 3n 块披萨 / Pizza With 3n Slices · Hard
+ * 配套笔记  ../LT_1388_动态规划_3n_块披萨.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6]] → 10
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1982
  * https://leetcode.cn/problems/pizza-with-3n-slices/
  * 动态规划、better optimized space
@@ -54,9 +57,11 @@ public class LT1388PizzaWith3nSlices {
                 int[][] f = new int[m + 1][n + 1];
                 for (int i = 1; i <= m; ++i) {
                     for (int j = 1; j <= n; ++j) {
+                        // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[i - 1][j], (i >= 2 ? f[i - 2][j - 1] : 0) + nums[i - 1]);
                     }
                 }
+                // 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m][n];
             }
         }
@@ -64,7 +69,6 @@ public class LT1388PizzaWith3nSlices {
 
     /**
      * 解法 2 · better optimized space
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1388.java
      */
@@ -81,7 +85,7 @@ public class LT1388PizzaWith3nSlices {
                 for (int i = 0; i + len - 1 < 2 * n; i++) {
                     int j = i + len - 1;
                     for (int k = i + 3; k <= j - 2; k += 3) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        // 1. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[i][j] = Math.max(dp[i][j], dp[i][k - 1] + dp[k][j]);
                     }
                     for (int k = i + 1; k < j; k += 3) {
@@ -96,6 +100,7 @@ public class LT1388PizzaWith3nSlices {
             }
             int ans = 0;
             for (int i = 0; i < n; i++) {
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, dp[i][i + n - 1]);
             }
             return ans;

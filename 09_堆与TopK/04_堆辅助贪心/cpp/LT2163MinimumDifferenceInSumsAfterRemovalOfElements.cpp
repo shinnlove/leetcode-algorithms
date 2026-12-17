@@ -1,4 +1,7 @@
 // LeetCode 2163 · 删除元素后和的最小差值 / Minimum Difference in Sums After Removal of Elements · Hard
+// 配套笔记  ../LT_2163_堆与TopK_删除元素后和的最小差值.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,2]] → -1
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #706
 // https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/
 // 优先队列（大小根堆）+ 前后缀和 + 枚举分割点
@@ -20,13 +23,14 @@ public:
         using ll = long long;
         ll s = 0;
         ll pre[m + 1];
+        // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> q1;
         for (int i = 1; i <= n * 2; ++i) {
             int x = nums[i - 1];
+            // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x;
             q1.push(x);
             if (q1.size() > n) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 s -= q1.top();
                 q1.pop();
             }
@@ -34,6 +38,7 @@ public:
         }
         s = 0;
         ll suf[m + 1];
+        // 3. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> q2;
         for (int i = m; i > n; --i) {
             int x = nums[i - 1];

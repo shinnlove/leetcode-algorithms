@@ -1,4 +1,8 @@
 # LeetCode 113 · 路径总和 II / Path Sum II · Medium
+# 配套笔记  ../LT_0113_二叉树与多叉树_路径总和_II.md
+# 要返回所有路径，回溯时恢复路径状态。
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,8,11,null,13,4,7,2,null,null,5,1],22] → [[5,4,11,2],[5,8,4,5]]
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #299
 # https://leetcode.cn/problems/path-sum-ii/
 # DFS
@@ -29,14 +33,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def pathSum(self, root: Optional[TreeNode], targetSum: int) -> list[list[int]]:
         def dfs(root, s):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
             s += root.val
             t.append(root.val)
             if root.left is None and root.right is None and s == targetSum:
                 ans.append(t[:])
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, s)
             dfs(root.right, s)
+            # 4. 样例 1 中的一步  t=[5,4,11,7] → t=[5,4,11]。
             t.pop()
 
         ans = []

@@ -1,4 +1,8 @@
 // LeetCode 103 · 二叉树的锯齿形层序遍历 / Binary Tree Zigzag Level Order Traversal · Medium
+// 配套笔记  ../LT_0103_二叉树与多叉树_二叉树的锯齿形层序遍历.md
+// 每层改变输出方向，队列访问顺序可不变。
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[3],[20,9],[15,7]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #115
 // https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/
 // BFS、深度优先搜索、迭代 DFS
@@ -34,8 +38,8 @@ public:
         int left = 1;
         while (!q.empty()) {
             vector<int> t;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto node = q.front();
                 q.pop();
                 t.emplace_back(node->val);
@@ -58,6 +62,7 @@ public:
 }
 
 // 解法 2 · 深度优先搜索
+// 以 dfs(root, 0, res) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // DFS can also solve this problem by tracking the depth during traversal. We recursively visit nodes in a standard preorder manner (root, left, right), appending values to the appropriate level's list. After the traversal completes, we reverse the odd-indexed levels to achieve the zigzag pattern.
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/binary-tree-zigzag-level-order-traversal.md
@@ -93,6 +98,7 @@ private:
             res.push_back({});
         }
         res[depth].push_back(node->val);
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(node->left, depth + 1, res);
         dfs(node->right, depth + 1, res);
     }

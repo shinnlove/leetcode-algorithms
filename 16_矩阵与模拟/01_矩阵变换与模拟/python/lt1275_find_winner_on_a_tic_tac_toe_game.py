@@ -1,4 +1,7 @@
 # LeetCode 1275 · 找出井字棋的获胜者 / Find Winner on a Tic Tac Toe Game · Easy
+# 配套笔记  ../LT_1275_矩阵与模拟_找出井字棋的获胜者.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,0],[1,1],[2,1],[2,2]]] → "A"
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #917
 # https://leetcode.cn/problems/find-winner-on-a-tic-tac-toe-game/
 # 判断最后一个落棋的人能否获胜
@@ -26,6 +29,7 @@ class SolutionV1:
         cnt = [0] * 8
         for k in range(n - 1, -1, -2):
             i, j = moves[k]
+            # 样例 1 中的一步  cnt[2]=0, i=2 → cnt[2]=1。
             cnt[i] += 1
             cnt[j + 3] += 1
             if i == j:
@@ -41,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return 'Draw' if len(moves) == 9 else 'Pending'` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1275.%20Find%20Winner%20on%20a%20Tic%20Tac%20Toe%20Game
 class SolutionV2:

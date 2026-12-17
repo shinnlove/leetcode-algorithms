@@ -1,4 +1,7 @@
 # LeetCode 508 · 出现次数最多的子树元素和 / Most Frequent Subtree Sum · Medium
+# 配套笔记  ../LT_0508_二叉树与多叉树_出现次数最多的子树元素和.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,-3]] → [2,-3,4]
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1580
 # https://leetcode.cn/problems/most-frequent-subtree-sum/
 # 哈希表 + DFS、哈希表 + 显式栈
@@ -29,10 +32,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findFrequentTreeSum(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(root: Optional[TreeNode]) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, r = dfs(root.left), dfs(root.right)
             s = l + r + root.val
+            # 3. 样例 1 中的一步  s=-3 → cnt[-3]=1。
             cnt[s] += 1
             return s
 
@@ -58,6 +64,7 @@ class SolutionV2:
         stk = [(root, 0)]
         while stk:
             node, state = stk.pop()
+            # 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:

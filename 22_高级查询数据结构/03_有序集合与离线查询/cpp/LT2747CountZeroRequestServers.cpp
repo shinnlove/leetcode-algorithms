@@ -1,4 +1,7 @@
 // LeetCode 2747 · 统计没有收到请求的服务器数目 / Count Zero Request Servers · Medium
+// 配套笔记  ../LT_2747_高级查询数据结构_统计没有收到请求的服务器数目.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,6],[1,5]],5,[10,11]] → [1,2]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1550
 // https://leetcode.cn/problems/count-zero-request-servers/
 // 离线查询 + 排序 + 双指针、排序
@@ -15,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     vector<int> countServers(int n, vector<vector<int>>& logs, int x, vector<int>& queries) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(logs.begin(), logs.end(), [](const auto& a, const auto& b) {
             return a[1] < b[1];
         });
@@ -24,6 +26,7 @@ public:
         for (int i = 0; i < m; ++i) {
             qs[i] = {queries[i], i};
         }
+        // 先把 qs 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(qs.begin(), qs.end());
         unordered_map<int, int> cnt;
         vector<int> ans(m);
@@ -47,7 +50,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort(n) + sort(q) + qlog n)，空间 O(n + q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2747.%20Count%20Zero%20Request%20Servers
 namespace method2 {
@@ -63,7 +65,6 @@ class Solution {
     vector<int> ans(queries.size());
     vector<int> count(n + 1);
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(logs, ranges::less{},
                  [](const vector<int>& log) { return log[1]; });
 

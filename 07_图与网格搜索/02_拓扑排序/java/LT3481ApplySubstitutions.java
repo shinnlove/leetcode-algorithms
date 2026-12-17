@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3481 · 应用替换 / Apply Substitutions · Medium
+ * 配套笔记  ../LT_3481_图与网格搜索_应用替换.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["A","abc"],["B","def"]],"%A%_%B%"] → "abc_def"
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1309
  * https://leetcode.cn/problems/apply-substitutions/
  * 哈希表 + 递归、逐项迭代、memoization
@@ -35,6 +38,7 @@ public class LT3481ApplySubstitutions {
 
     /**
      * 解法 1 · 哈希表 + 递归
+     * 以 dfs(text) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 占位符 $\%key\%$ 要换成映射值，而值里还可以再套占位符。替换键无环且至多 $10$ 个，递归展开即可。 若只做一层替换，嵌套占位符会留下百分号。先建哈希表，再对当前串找一对 $\%$。 $dfs$ 取出中间的键，先完全展开 $d[key]$，再拼回左右两侧并继续处理右段。题面保证每个占位符都有定义。
      * 时间复杂度 O(m + n × L)，空间复杂度 O(m + n × L)。其中 m 为替换映射的长度，而 n 和 L 分别为文本字符串的长度和占位符的平均长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3481.Apply%20Substitutions/README.md
@@ -45,6 +49,7 @@ public class LT3481ApplySubstitutions {
 
             public String applySubstitutions(List<List<String>> replacements, String text) {
                 for (List<String> e : replacements) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  {"A":"abc"} → {"A":"abc","B":"def"}。
                     d.put(e.get(0), e.get(1));
                 }
                 return dfs(text);
@@ -68,7 +73,6 @@ public class LT3481ApplySubstitutions {
 
     /**
      * 解法 2 · 哈希计数与位运算
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／text／^2)，空间 O(／replacements／ + ／text／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3481.%20Apply%20Substitutions
      */
@@ -80,6 +84,7 @@ public class LT3481ApplySubstitutions {
             for (List<String> replacement : replacements) {
               final String key = replacement.get(0);
               final String value = replacement.get(1);
+              // 1. 样例 1 中，观察本行执行后 replaceMap 的变化（节选）  {"A":"abc"} → {"A":"abc","B":"def"}。
               replaceMap.put(key, value);
             }
 
@@ -91,6 +96,7 @@ public class LT3481ApplySubstitutions {
           private String evaluate(final String text, Map<String, String> replaceMap) {
             StringBuilder sb = new StringBuilder();
             int i = 0;
+            // 2. 边界自测  令 i 恰好等于 text.length()，不会进入循环体。若改变比较符号，最小反例是什么？
             while (i < text.length())
               if (text.charAt(i) == '%') {
                 final int j = i + 1 + text.substring(i + 1).indexOf('%');
@@ -108,7 +114,7 @@ public class LT3481ApplySubstitutions {
 
     /**
      * 解法 3 · memoization
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(text, memo, rawMap) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 O(r * 2^r)，空间 O(r * 2^r)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3481.java
      */
@@ -117,6 +123,7 @@ public class LT3481ApplySubstitutions {
         public String applySubstitutions(List<List<String>> replacements, String text) {
             Map<String, String> rawMap = new HashMap<>();
             for (List<String> replacement : replacements) {
+                // 样例 1 中，观察本行执行后 rawMap 的变化（节选）  {"A":"abc"} → {"A":"abc","B":"def"}。
                 rawMap.put(replacement.get(0), replacement.get(1));
             }
             Map<String, String> memo = new HashMap<>();

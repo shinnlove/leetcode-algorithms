@@ -1,4 +1,7 @@
 // LeetCode 1935 · 可以输入的最大单词数 / Maximum Number of Words You Can Type · Easy
+// 配套笔记  ../LT_1935_数组与哈希_可以输入的最大单词数.md
+// 手算样例 1（参数列表 → 参考结果）  ["hello world","ad"] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1522
 // https://leetcode.cn/problems/maximum-number-of-words-you-can-type/
 // 数组或哈希表、优化前
@@ -58,7 +61,6 @@ public:
 }
 
 // 解法 3 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-words-you-can-type.cpp
 namespace method3 {

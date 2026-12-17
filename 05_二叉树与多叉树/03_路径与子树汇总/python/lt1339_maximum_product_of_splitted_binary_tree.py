@@ -1,4 +1,7 @@
 # LeetCode 1339 · 分裂二叉树的最大乘积 / Maximum Product of Splitted Binary Tree · Medium
+# 配套笔记  ../LT_1339_二叉树与多叉树_分裂二叉树的最大乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6]] → 110
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #629
 # https://leetcode.cn/problems/maximum-product-of-splitted-binary-tree/
 # 两次 DFS、状态遍历
@@ -30,6 +33,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxProduct(self, root: Optional[TreeNode]) -> int:
         def sum(root: Optional[TreeNode]) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
             return root.val + sum(root.left) + sum(root.right)
@@ -37,9 +41,11 @@ class SolutionV1:
         def dfs(root: Optional[TreeNode]) -> int:
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             t = root.val + dfs(root.left) + dfs(root.right)
             nonlocal ans, s
             if t < s:
+                # 3. ans 是滚动维护的历史最大值。新候选 t * (s - t) 不能改进时保留原值。
                 ans = max(ans, t * (s - t))
             return t
 
@@ -50,12 +56,12 @@ class SolutionV1:
         return ans % mod
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans % 1_000_000_007` 给出了这一版最终取值的位置。
 # 时间复杂度：O(n)，其中 n 是二叉树的节点个数。 空间复杂度：O(h)，其中 h 是二叉树的高度。递归需要消耗 O(h) 的栈空间。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/174/c/1339.md
 class SolutionV2:
     def maxProduct(self, root: Optional[TreeNode]) -> int:
         def dfs1(node: Optional[TreeNode]) -> int:
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return 0
             return node.val + dfs1(node.left) + dfs1(node.right)
@@ -65,6 +71,7 @@ class SolutionV2:
                 return 0
             s = node.val + dfs2(node.left) + dfs2(node.right)
             nonlocal ans
+            # 2. ans 是滚动维护的历史最大值。新候选 s * (total - s) 不能改进时保留原值。
             ans = max(ans, s * (total - s))
             return s
 

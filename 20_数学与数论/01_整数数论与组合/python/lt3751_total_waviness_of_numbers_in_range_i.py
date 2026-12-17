@@ -1,4 +1,7 @@
 # LeetCode 3751 · 范围内总波动值 I / Total Waviness of Numbers in Range I · Medium
+# 配套笔记  ../LT_3751_数学与数论_范围内总波动值_I.md
+# 手算样例 1（参数列表 → 参考结果）  [120,130] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1310
 # https://leetcode.cn/problems/total-waviness-of-numbers-in-range-i/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         def f(x: int) -> int:
             nums = []
             while x:
+                # 1. 样例 1 中的一步  x=120, nums=[] → nums=[0]。
                 nums.append(x % 10)
                 x //= 10
             m = len(nums)
@@ -33,6 +37,7 @@ class SolutionV1:
             s = 0
             for i in range(1, m - 1):
                 if nums[i] > nums[i - 1] and nums[i] > nums[i + 1]:
+                    # 2. 本轮对 s 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += 1
                 elif nums[i] < nums[i - 1] and nums[i] < nums[i + 1]:
                     s += 1

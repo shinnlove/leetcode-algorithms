@@ -1,4 +1,7 @@
 # LeetCode 1749 · 任意子数组和的绝对值的最大值 / Maximum Absolute Sum of Any Subarray · Medium
+# 配套笔记  ../LT_1749_动态规划_任意子数组和的绝对值的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,-3,2,3,-4]] → 5
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #670
 # https://leetcode.cn/problems/maximum-absolute-sum-of-any-subarray/
 # 动态规划
@@ -25,8 +28,10 @@ class SolutionV1:
         f = g = 0
         ans = 0
         for x in nums:
+            # 1. 样例 1 中的一步  f=0, x=1 → f=1。
             f = max(f, 0) + x
             g = min(g, 0) + x
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f, abs(g))
         return ans
 
@@ -35,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · Kadane's
-# 完整实现位于本题的 Python 文件。返回处 `return maxPrefix - minPrefix` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1749.%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray
 class SolutionV2:
@@ -46,6 +50,7 @@ class SolutionV2:
 
     for num in nums:
       summ += num
+      # maxPrefix 是滚动维护的历史最大值。新候选 summ 不能改进时保留原值。
       maxPrefix = max(maxPrefix, summ)
       minPrefix = min(minPrefix, summ)
 

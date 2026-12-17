@@ -1,4 +1,7 @@
 # LeetCode 136 · 只出现一次的数字 / Single Number · Easy
+# 配套笔记  ../LT_0136_位运算_只出现一次的数字.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,1]] → 1
+# 自测  同一个数异或两次抵消，0 与任何数异或都不改变它，因此只出现一次的数会保留下来。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #49
 # https://leetcode.cn/problems/single-number/
 # 位运算、哈希集合、排序
@@ -45,7 +48,7 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/single-number.md
 class SolutionV3:
     def singleNumber(self, nums: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         i = 0
         while i < len(nums) - 1:

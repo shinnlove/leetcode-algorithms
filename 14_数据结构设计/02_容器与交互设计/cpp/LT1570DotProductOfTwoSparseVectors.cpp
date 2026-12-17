@@ -1,4 +1,7 @@
 // LeetCode 1570 · 两个稀疏向量的点积 / Dot Product of Two Sparse Vectors · Medium
+// 配套笔记  ../LT_1570_数据结构设计_两个稀疏向量的点积.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,0,2,3],[0,3,0,4,0]] → 8
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #616
 // https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/
 // 哈希表

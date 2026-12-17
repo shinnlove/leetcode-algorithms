@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2031 · 1 比 0 多的子数组个数 / Count Subarrays With More Ones Than Zeros · Medium
+ * 配套笔记  ../LT_2031_高级查询数据结构_1_比_0_多的子数组个数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,1,0,1]] → 9
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1801
  * https://leetcode.cn/problems/count-subarrays-with-more-ones-than-zeros/
  * 前缀和 + 树状数组
@@ -40,6 +43,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
             }
 
             public void update(int x, int v) {
+                // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                 for (; x <= n; x += x & -x) {
                     c[x] += v;
                 }
@@ -48,6 +52,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
             public int query(int x) {
                 int s = 0;
                 for (; x > 0; x -= x & -x) {
+                    // 2. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                 }
                 return s;
@@ -64,6 +69,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
                 int ans = 0, s = 0;
                 for (int x : nums) {
                     s += x == 0 ? -1 : 1;
+                    // 3. 本轮对 ans 的贡献是 tree.query(s - 1 + base)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += tree.query(s - 1 + base);
                     ans %= mod;
                     tree.update(s + base, 1);
@@ -96,6 +102,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
           public int get(int i) {
             int sum = 0;
             while (i > 0) {
+              // 1. 本轮对 sum 的贡献是 sums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += sums[i];
               i -= lowbit(i);
             }
@@ -105,6 +112,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
           private int[] sums;
 
           private static int lowbit(int i) {
+            // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             return i & -i;
           }
         }
@@ -119,6 +127,7 @@ public class LT2031CountSubarraysWithMoreOnesThanZeros {
             tree.add(remap(0, n), 1);
 
             for (final int num : nums) {
+              // 3. 样例 1 中，观察本行执行后 prefix 的变化（节选）  -1 → 0 → 1 → 0。
               prefix += num == 0 ? -1 : 1;
               ans += tree.get(remap(prefix - 1, n));
               ans %= MOD;

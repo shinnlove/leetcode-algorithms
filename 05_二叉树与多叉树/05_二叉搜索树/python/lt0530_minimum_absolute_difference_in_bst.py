@@ -1,4 +1,8 @@
 # LeetCode 530 · 二叉搜索树的最小绝对差 / Minimum Absolute Difference in BST · Easy
+# 配套笔记  ../LT_0530_二叉树与多叉树_二叉搜索树的最小绝对差.md
+# 最小差只需比较中序相邻值。
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #249
 # https://leetcode.cn/problems/minimum-absolute-difference-in-bst/
 # 中序遍历、显式栈中序遍历
@@ -29,10 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def getMinimumDifference(self, root: Optional[TreeNode]) -> int:
         def dfs(root: Optional[TreeNode]):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             nonlocal pre, ans
+            # 3. ans 是滚动维护的历史最小值。新候选 root.val - pre 不能改进时保留原值。
             ans = min(ans, root.val - pre)
             pre = root.val
             dfs(root.right)
@@ -59,12 +66,14 @@ class SolutionV2:
         stk = [(root, 0)]
         while stk:
             node, state = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if state == 0:
                 stk.append((node, 1))
                 stk.append((node.left, 0))
                 continue
+            # 2. ans 是滚动维护的历史最小值。新候选 node.val - pre 不能改进时保留原值。
             ans = min(ans, node.val - pre)
             pre = node.val
             stk.append((node.right, 0))
@@ -75,7 +84,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return inorderTraversal(root, None, float("inf"))[0]` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-absolute-difference-in-bst.cpp
 # Time:  O(n)
@@ -92,6 +100,7 @@ class SolutionV3(object):
                 return (result, prev)
 
             result, prev = inorderTraversal(root.left, prev, result)
+            # result 是滚动维护的历史最小值。新候选 root.val - prev.val 不能改进时保留原值。
             if prev: result = min(result, root.val - prev.val)
             return inorderTraversal(root.right, root, result)
 

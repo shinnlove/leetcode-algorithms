@@ -1,4 +1,8 @@
 # LeetCode 931 · 下降路径最小和 / Minimum Falling Path Sum · Medium
+# 配套笔记  ../LT_0931_动态规划_下降路径最小和.md
+# 每步可走到下一行相邻三列。
+# 手算样例 1（参数列表 → 参考结果）  [[[2,1,3],[6,5,4],[7,8,9]]] → 13
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #412
 # https://leetcode.cn/problems/minimum-falling-path-sum/
 # 动态规划（滚动数组）、递归、动态规划 (自顶向下)
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minFallingPathSum(self, matrix: list[list[int]]) -> int:
         n = len(matrix)
+        # 样例 1 中的一步  n=3 → f=[0,0,0]。
         f = [0] * n
         for row in matrix:
             g = [0] * n
@@ -34,6 +39,7 @@ class SolutionV1:
         return min(f)
 
 # 解法 2 · 递归
+# 以 dfs(r, c) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A falling path starts at any cell in the first row and moves to an adjacent cell in the next row (directly below, diagonally left, or diagonally right). We want to find the path with the minimum sum. For each starting column in the first row, we recursively explore all valid paths and track the minimum total. This brute force approach considers all possible paths, leading to exponential time complexity.
 # 时间: O(3 ^ n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-falling-path-sum.md
@@ -54,6 +60,7 @@ class SolutionV2:
 
         res = float("inf")
         for c in range(N):
+            # res 是滚动维护的历史最小值。新候选 dfs(0, c) 不能改进时保留原值。
             res = min(res, dfs(0, c))
         return res
 
@@ -72,6 +79,7 @@ class SolutionV3:
             if c < 0 or c >= N:
                 return float("inf")
             if (r, c) in cache:
+                # 1. 需要交出的状态是 cache[(r, c)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[(r, c)]
             cache[(r, c)] = matrix[r][c] + min(
                 dfs(r + 1, c - 1),
@@ -82,6 +90,7 @@ class SolutionV3:
 
         res = float("inf")
         for c in range(N):
+            # 2. res 是滚动维护的历史最小值。新候选 dfs(0, c) 不能改进时保留原值。
             res = min(res, dfs(0, c))
         return res
 

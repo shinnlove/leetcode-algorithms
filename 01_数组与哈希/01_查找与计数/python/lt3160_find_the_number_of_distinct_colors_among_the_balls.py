@@ -1,4 +1,7 @@
 # LeetCode 3160 · 所有球里面不同颜色的数目 / Find the Number of Distinct Colors Among the Balls · Medium
+# 配套笔记  ../LT_3160_数组与哈希_所有球里面不同颜色的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[1,4],[2,5],[1,3],[3,4]]] → [1,2,2,3]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1611
 # https://leetcode.cn/problems/find-the-number-of-distinct-colors-among-the-balls/
 # 双哈希表
@@ -26,12 +29,15 @@ class SolutionV1:
         cnt = Counter()
         ans = []
         for x, y in queries:
+            # 1. cnt 以 y 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[y] += 1
             if x in g:
+                # 2. cnt 以 g[x] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[g[x]] -= 1
                 if cnt[g[x]] == 0:
                     cnt.pop(g[x])
             g[x] = y
+            # 3. 样例 1 中的一步  cnt={4:1}, ans=[] → ans=[1]。
             ans.append(len(cnt))
         return ans
 

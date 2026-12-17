@@ -1,4 +1,7 @@
 // LeetCode 1564 · 把箱子放进仓库里 I / Put Boxes Into the Warehouse I · Medium
+// 配套笔记  ../LT_1564_双指针_把箱子放进仓库里_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,4,1],[5,3,3,4,1]] → 3
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1593
 // https://leetcode.cn/problems/put-boxes-into-the-warehouse-i/
 // 预处理 + 排序 + 双指针
@@ -20,7 +23,7 @@ public:
         for (int i = 1; i < n; ++i) {
             left[i] = min(left[i - 1], warehouse[i]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 boxes 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(boxes.begin(), boxes.end());
         int i = 0, j = n - 1;
         while (i < boxes.size()) {

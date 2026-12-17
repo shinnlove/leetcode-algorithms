@@ -1,4 +1,7 @@
 // LeetCode 318 · 最大单词长度乘积 / Maximum Product of Word Lengths · Medium
+// 配套笔记  ../LT_0318_位运算_最大单词长度乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [["abcw","baz","foo","bar","xtfn","abcdef"]] → 16
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1035
 // https://leetcode.cn/problems/maximum-product-of-word-lengths/
 // 位运算、题解实现
@@ -51,6 +54,7 @@ public:
             }
             for (auto& [y, b] : mask) {
                 if ((x & y) == 0) {
+                    // ans 是滚动维护的历史最大值。新候选 a * b 不能改进时保留原值。
                     ans = max(ans, a * b);
                 }
             }
@@ -62,14 +66,12 @@ public:
 }
 
 // 解法 3 · 排序、位运算
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn) ~ O(n^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-of-word-lengths.cpp
 namespace method3 {
 class Solution {
 public:
     int maxProduct(vector<string>& words) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(words.begin(), words.end(), [](const string& a, const string& b) { return a.length() > b.length(); });
         vector<int> bits(words.size());
         for (int i = 0; i < words.size(); ++i) {
@@ -79,6 +81,7 @@ public:
         }
         int max_product = 0;
         for (int i = 0; i + 1 < words.size() && pow(words[i].length(), 2) > max_product; ++i) {
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < words.size() && words[i].length() * words[j].length() > max_product; ++j) {
                 if (!(bits[i] & bits[j])) {
                     max_product = words[i].length() * words[j].length();

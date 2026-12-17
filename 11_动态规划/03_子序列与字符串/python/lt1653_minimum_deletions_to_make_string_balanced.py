@@ -1,4 +1,7 @@
 # LeetCode 1653 · 使字符串平衡的最少删除次数 / Minimum Deletions to Make String Balanced · Medium
+# 配套笔记  ../LT_1653_动态规划_使字符串平衡的最少删除次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["aababbab"] → 2
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #851
 # https://leetcode.cn/problems/minimum-deletions-to-make-string-balanced/
 # 动态规划、枚举 + 前缀和
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minimumDeletions(self, s: str) -> int:
         n = len(s)
+        # 1. 样例 1 中的一步  n=8 → f=[0,0,0,0,0,0,0,0,0]。
         f = [0] * (n + 1)
         b = 0
         for i, c in enumerate(s, 1):
@@ -30,6 +34,7 @@ class SolutionV1:
                 f[i] = f[i - 1]
                 b += 1
             else:
+                # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = min(f[i - 1] + 1, b)
         return f[n]
 
@@ -43,6 +48,7 @@ class SolutionV2:
         ans = len(s)
         for c in s:
             ra -= c == 'a'
+            # ans 是滚动维护的历史最小值。新候选 lb + ra 不能改进时保留原值。
             ans = min(ans, lb + ra)
             lb += c == 'b'
         return ans

@@ -1,4 +1,7 @@
 // LeetCode 358 · K 距离间隔重排字符串 / Rearrange String k Distance Apart · Hard
+// 配套笔记  ../LT_0358_堆与TopK_K_距离间隔重排字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["aabbcc",3] → "abcabc"
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1356
 // https://leetcode.cn/problems/rearrange-string-k-distance-apart/
 // 贪心 + 哈希表 + 优先队列（大根堆）、贪心、哈希计数
@@ -18,6 +21,7 @@ public:
     string rearrangeString(string s, int k) {
         vector<int> cnt(26, 0);
         for (char c : s) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
 
@@ -31,14 +35,12 @@ public:
         queue<pair<int, int>> q;
         string ans;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto p = pq.top();
             pq.pop();
             p.first -= 1;
             ans.push_back('a' + p.second);
             q.push(p);
             if (q.size() >= k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 p = q.front();
                 q.pop();
                 if (p.first > 0) {
@@ -64,6 +66,7 @@ public:
         int maxFreq = 0;
         // Store the frequency, and find the highest frequency.
         for (char c : s) {
+            // 1. freqs 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freqs[c]++;
             maxFreq = max(maxFreq, freqs[c]);
         }
@@ -124,6 +127,7 @@ public:
         string ans;
         // Join all the segments and return them.
         for (string s : segments) {
+            // 2. 本轮对 ans 的贡献是 s。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += s;
         }
 
@@ -133,7 +137,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return bestLetter` 给出了这一版最终取值的位置。
 // 时间 O(26n) = O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/358.%20Rearrange%20String%20k%20Distance%20Apart
 namespace method3 {
@@ -147,12 +150,14 @@ class Solution {
     vector<int> valid(26);
 
     for (const char c : s)
+      // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c - 'a'];
 
     for (int i = 0; i < n; ++i) {
       const char c = getBestLetter(count, valid, i);
       if (c == '*')
         return "";
+      // 2. 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += c;
       --count[c - 'a'];
       valid[c - 'a'] = i + k;

@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 855 · 考场就座 / Exam Room · Medium
+ * 配套笔记  ../LT_0855_数据结构设计_考场就座.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1400
  * https://leetcode.cn/problems/exam-room/
  * 有序集合 + 哈希表
@@ -62,6 +64,7 @@ public class LT0855ExamRoom {
             }
 
             private int dist(int[] s) {
+                // 样例 1 中，观察本行执行后 l 的变化（节选）  -1 → -1 → -1 → -1。
                 int l = s[0], r = s[1];
                 return l == -1 || r == n ? r - l - 1 : (r - l) >> 1;
             }

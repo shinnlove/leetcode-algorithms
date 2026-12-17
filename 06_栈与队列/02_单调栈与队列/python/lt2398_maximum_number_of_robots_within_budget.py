@@ -1,4 +1,7 @@
 # LeetCode 2398 · 预算内的最多机器人数目 / Maximum Number of Robots Within Budget · Hard
+# 配套笔记  ../LT_2398_栈与队列_预算内的最多机器人数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,6,1,3,4],[2,1,3,4,5],25] → 3
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1858
 # https://leetcode.cn/problems/maximum-number-of-robots-within-budget/
 # 双指针 + 单调队列
@@ -28,15 +31,17 @@ class SolutionV1:
         ans = s = l = 0
         for r, (t, c) in enumerate(zip(chargeTimes, runningCosts)):
             s += c
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while q and chargeTimes[q[-1]] <= t:
                 q.pop()
             q.append(r)
             while q and (r - l + 1) * s + chargeTimes[q[0]] > budget:
                 if q[0] == l:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     q.popleft()
+                # 2. 样例 1 中的一步  s=10, runningCosts[0]=2, l=0 → s=8。
                 s -= runningCosts[l]
                 l += 1
+            # 3. ans 是滚动维护的历史最大值。新候选 r - l + 1 不能改进时保留原值。
             ans = max(ans, r - l + 1)
         return ans
 

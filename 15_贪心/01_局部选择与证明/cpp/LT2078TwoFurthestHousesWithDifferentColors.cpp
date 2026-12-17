@@ -1,4 +1,7 @@
 // LeetCode 2078 · 两栋颜色不同且距离最远的房子 / Two Furthest Houses With Different Colors · Easy
+// 配套笔记  ../LT_2078_贪心_两栋颜色不同且距离最远的房子.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,6,1,1,1]] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #904
 // https://leetcode.cn/problems/two-furthest-houses-with-different-colors/
 // 贪心

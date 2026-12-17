@@ -1,4 +1,7 @@
 # LeetCode 2455 · 可被三整除的偶数的平均值 / Average Value of Even Numbers That Are Divisible by Three · Easy
+# 配套笔记  ../LT_2455_数学与数论_可被三整除的偶数的平均值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,6,10,12,15]] → 9
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1766
 # https://leetcode.cn/problems/average-value-of-even-numbers-that-are-divisible-by-three/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         s = n = 0
         for x in nums:
             if x % 6 == 0:
+                # 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x
                 n += 1
         return 0 if n == 0 else s // n

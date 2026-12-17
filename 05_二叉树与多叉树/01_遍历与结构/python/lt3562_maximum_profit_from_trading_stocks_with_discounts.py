@@ -1,4 +1,7 @@
 # LeetCode 3562 · 折扣价交易股票的最大利润 / Maximum Profit from Trading Stocks with Discounts · Hard
+# 配套笔记  ../LT_3562_二叉树与多叉树_折扣价交易股票的最大利润.md
+# 手算样例 1（参数列表 → 参考结果）  [2,[1,2],[4,3],[[1,2]],3] → 5
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1678
 # https://leetcode.cn/problems/maximum-profit-from-trading-stocks-with-discounts/
 # 树形动态规划、深度优先搜索, 树 动态规划
@@ -33,6 +36,7 @@ class SolutionV1:
         max = lambda a, b: a if a > b else b
         g = [[] for _ in range(n + 1)]
         for u, v in hierarchy:
+            # 1. 样例 1 中的一步  v=2, g[1]=[], u=1 → g[1]=[2]。
             g[u].append(v)
 
         def dfs(u: int):
@@ -53,6 +57,7 @@ class SolutionV1:
                 for pre in (0, 1):
                     cost = present[u - 1] // (pre + 1)
                     if j >= cost:
+                        # 2. 写入 f[j][pre] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[j][pre] = max(nxt[j][0], nxt[j - cost][1] + (price - cost))
                     else:
                         f[j][pre] = nxt[j][0]
@@ -62,7 +67,6 @@ class SolutionV1:
         return dfs(1)[budget][0]
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(n · budget^2)，空间 O(n · budget)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3562.%20Maximum%20Profit%20from%20Trading%20Stocks%20with%20Discounts
 class SolutionV2:

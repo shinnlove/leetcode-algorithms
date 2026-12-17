@@ -1,4 +1,7 @@
 # LeetCode 358 · K 距离间隔重排字符串 / Rearrange String k Distance Apart · Hard
+# 配套笔记  ../LT_0358_堆与TopK_K_距离间隔重排字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["aabbcc",3] → "abcabc"
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1356
 # https://leetcode.cn/problems/rearrange-string-k-distance-apart/
 # 贪心 + 哈希表 + 优先队列（大根堆）、贪心、哈希计数
@@ -25,17 +28,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rearrangeString(self, s: str, k: int) -> str:
         cnt = Counter(s)
+        # 样例 1 中的一步  cnt={"a":2,"b":2,"c":2} → pq=[(-2,"a"),(-2,"b"),(-2,"c")]。
         pq = [(-v, c) for c, v in cnt.items()]
         heapify(pq)
         q = deque()
         ans = []
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             v, c = heappop(pq)
             ans.append(c)
             q.append((v + 1, c))
             if len(q) >= k:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 e = q.popleft()
                 if e[0]:
                     heappush(pq, e)
@@ -95,7 +97,6 @@ class SolutionV2:
         return ''.join(''.join(segment) for segment in segments)
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(26n) = O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/358.%20Rearrange%20String%20k%20Distance%20Apart
 class SolutionV3:
@@ -123,6 +124,7 @@ class SolutionV3:
       if c == '*':
         return ''
       ans.append(c)
+      # count 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
       count[c] -= 1
       valid[c] = i + k
 

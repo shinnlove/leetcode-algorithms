@@ -1,4 +1,6 @@
 # LeetCode 2296 · 设计一个文本编辑器 / Design a Text Editor · Hard
+# 配套笔记  ../LT_2296_数据结构设计_设计一个文本编辑器.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #811
 # https://leetcode.cn/problems/design-a-text-editor/
 # 左右栈
@@ -29,6 +31,7 @@ class TextEditorV1:
         self.left.extend(list(text))
 
     def deleteText(self, k: int) -> int:
+        # 1. k 是滚动维护的历史最小值。新候选 len(self.left) 不能改进时保留原值。
         k = min(k, len(self.left))
         for _ in range(k):
             self.left.pop()
@@ -41,6 +44,7 @@ class TextEditorV1:
         return ''.join(self.left[-10:])
 
     def cursorRight(self, k: int) -> str:
+        # 2. k 是滚动维护的历史最小值。新候选 len(self.right) 不能改进时保留原值。
         k = min(k, len(self.right))
         for _ in range(k):
             self.left.append(self.right.pop())

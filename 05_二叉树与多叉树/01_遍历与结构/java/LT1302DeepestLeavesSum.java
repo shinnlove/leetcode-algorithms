@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1302 · 层数最深叶子节点的和 / Deepest Leaves Sum · Medium
+ * 配套笔记  ../LT_1302_二叉树与多叉树_层数最深叶子节点的和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,null,6,7,null,null,null,null,8]] → 15
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1195
  * https://leetcode.cn/problems/deepest-leaves-sum/
  * BFS、DFS
@@ -50,11 +53,13 @@ public class LT1302DeepestLeavesSum {
                 int ans = 0;
                 while (!q.isEmpty()) {
                     ans = 0;
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
+                        // 2. 本轮对 ans 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += node.val;
                         if (node.left != null) {
+                            // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(2)] → [树节点(3),树节点(4)] → [树节点(5),树节点(6),树节点(7)]。
                             q.offer(node.left);
                         }
                         if (node.right != null) {
@@ -99,15 +104,19 @@ public class LT1302DeepestLeavesSum {
             }
 
             private void dfs(TreeNode root, int i) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (i > mx) {
+                    // 2. 样例 1 中，观察本行执行后 mx 的变化（节选）  1 → 2 → 3 → 4。
                     mx = i;
                     ans = root.val;
                 } else if (i == mx) {
+                    // 3. 本轮对 ans 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += root.val;
                 }
+                // 4. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, i + 1);
                 dfs(root.right, i + 1);
             }
@@ -117,7 +126,6 @@ public class LT1302DeepestLeavesSum {
 
     /**
      * 解法 3 · 层次、队列
-     * 代码使用递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1302.java
      */
@@ -134,15 +142,17 @@ public class LT1302DeepestLeavesSum {
             int currentLevel = 0;
             int sum = 0;
             while (!queue.isEmpty()) {
+                // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                 int size = queue.size();
                 currentLevel++;
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode currNode = queue.poll();
                     if (currentLevel == depth) {
+                        // 2. 本轮对 sum 的贡献是 currNode.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += currNode.val;
                     }
                     if (currNode.left != null) {
+                        // 3. 样例 1 中，观察本行执行后 queue 的变化（节选）  [树节点(2)] → [树节点(3),树节点(4)] → [树节点(5),树节点(6),树节点(7)]。
                         queue.offer(currNode.left);
                     }
                     if (currNode.right != null) {
@@ -154,6 +164,7 @@ public class LT1302DeepestLeavesSum {
         }
 
         private int maxDepth(TreeNode root) {
+            // 4. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return 0;
             }

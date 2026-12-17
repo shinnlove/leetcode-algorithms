@@ -1,4 +1,7 @@
 // LeetCode 1347 · 制造字母异位词的最小步骤数 / Minimum Number of Steps to Make Two Strings Anagram · Medium
+// 配套笔记  ../LT_1347_字符串专项_制造字母异位词的最小步骤数.md
+// 手算样例 1（参数列表 → 参考结果）  ["bab","aba"] → 1
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1759
 // https://leetcode.cn/problems/minimum-number-of-steps-to-make-two-strings-anagram/
 // 计数
@@ -16,6 +19,7 @@ public:
     int minSteps(string s, string t) {
         int cnt[26]{};
         for (char c : s) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         int ans = 0;
@@ -30,7 +34,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return acc + abs(c)` 给出了这一版最终取值的位置。
 // 时间 O(／s／ + ／t／)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1347.%20Minimum%20Number%20of%20Steps%20to%20Make%20Two%20Strings%20Anagram
 namespace method2 {
@@ -40,9 +43,11 @@ class Solution {
     vector<int> count(26);
 
     for (const char c : s)
+      // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c - 'a'];
 
     for (const char c : t)
+      // 2. count 以 c - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
       --count[c - 'a'];
 
     return accumulate(count.begin(), count.end(), 0, [](int acc, int c) {

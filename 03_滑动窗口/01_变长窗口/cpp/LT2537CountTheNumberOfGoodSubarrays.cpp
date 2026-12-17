@@ -1,4 +1,7 @@
 // LeetCode 2537 · 统计好子数组的数目 / Count the Number of Good Subarrays · Medium
+// 配套笔记  ../LT_2537_滑动窗口_统计好子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,1,1],10] → 1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #783
 // https://leetcode.cn/problems/count-the-number-of-good-subarrays/
 // 哈希表 + 双指针、哈希计数
@@ -20,11 +23,14 @@ public:
         long long cur = 0;
         int i = 0;
         for (int& x : nums) {
+            // 1. 本轮对 cur 的贡献是 cnt[x]++。手推时保留累加前后的两个值，检查是否多算了一次。
             cur += cnt[x]++;
             while (cur - cnt[nums[i]] + 1 >= k) {
+                // 2. cnt 以 nums[i++] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cur -= --cnt[nums[i++]];
             }
             if (cur >= k) {
+                // 3. 本轮对 ans 的贡献是 i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += i + 1;
             }
         }
@@ -47,9 +53,11 @@ public:
         for (int x : nums) {
             pairs += cnt[x]++;
             while (pairs >= k) {
+                // 1. cnt 以 nums[left] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 pairs -= --cnt[nums[left]];
                 left++;
             }
+            // 2. 本轮对 ans 的贡献是 left。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += left;
         }
         return ans;

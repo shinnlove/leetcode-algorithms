@@ -1,4 +1,7 @@
 # LeetCode 2272 · 最大波动的子字符串 / Substring With Largest Variance · Hard
+# 配套笔记  ../LT_2272_动态规划_最大波动的子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["aababbb"] → 3
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1616
 # https://leetcode.cn/problems/substring-with-largest-variance/
 # 枚举 + 动态规划、逐项迭代
@@ -32,14 +35,15 @@ class SolutionV1:
                 if c == a:
                     f[0], f[1] = f[0] + 1, f[1] + 1
                 elif c == b:
+                    # 1. 写入 f[1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[1] = max(f[1] - 1, f[0] - 1)
                     f[0] = 0
                 if ans < f[1]:
+                    # 2. 样例 1 中的一步  f[1]=1 → ans=1。
                     ans = f[1]
         return ans
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return max(kadane(a, b)` 给出了这一版最终取值的位置。
 # 时间 O(26^2n) = O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2272.%20Substring%20With%20Largest%20Variance
 class SolutionV2:
@@ -59,6 +63,7 @@ class SolutionV2:
           countA += 1
         else:
           countB += 1
+        # 边界自测  令 countB 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if countB > 0:
           # An interval should contain at least one b.
           ans = max(ans, countA - countB)
@@ -83,7 +88,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · kadane's algorithm
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(a^2 * n), a is the size of alphabets，空间 O(a)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/substring-with-largest-variance.cpp
 # Time:  O(a^2 * n), a is the size of alphabets

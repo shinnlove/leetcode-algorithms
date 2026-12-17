@@ -1,4 +1,7 @@
 // LeetCode 2170 · 使数组变成交替数组的最少操作数 / Minimum Operations to Make the Array Alternating · Medium
+// 配套笔记  ../LT_2170_贪心_使数组变成交替数组的最少操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,3,2,4,3]] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1527
 // https://leetcode.cn/problems/minimum-operations-to-make-the-array-alternating/
 // 维护奇偶位置的计数
@@ -18,6 +21,7 @@ public:
             int k1 = 0, k2 = 0;
             unordered_map<int, int> cnt;
             for (; i < nums.size(); i += 2) {
+                // cnt 以 nums[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[nums[i]]++;
             }
             for (auto& [k, v] : cnt) {

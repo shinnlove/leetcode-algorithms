@@ -1,4 +1,7 @@
 # LeetCode 1169 · 查询无效交易 / Invalid Transactions · Medium
+# 配套笔记  ../LT_1169_数组与哈希_查询无效交易.md
+# 手算样例 1（参数列表 → 参考结果）  [["alice,20,800,mtv","alice,50,100,beijing"]] → ["alice,20,800,mtv","alice,50,100,beijing"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1451
 # https://leetcode.cn/problems/invalid-transactions/
 # 哈希表 + 模拟、哈希计数
@@ -29,16 +32,17 @@ class SolutionV1:
             name, time, amount, city = x.split(",")
             time, amount = int(time), int(amount)
             d[name].append((time, city, i))
+            # 1. 边界自测  令 amount 恰好等于 1000，不会进入这一分支。若改变比较符号，最小反例是什么？
             if amount > 1000:
                 idx.add(i)
             for t, c, j in d[name]:
                 if c != city and abs(time - t) <= 60:
                     idx.add(i)
+                    # 2. 样例 1 中的一步  j=0, idx={1} → idx={0,1}。
                     idx.add(j)
         return [transactions[i] for i in idx]
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1169.%20Invalid%20Transactions
 class SolutionV2:
@@ -54,6 +58,7 @@ class SolutionV2:
     for t in transactions:
       name, time, amount, city = t.split(',')
       time, amount = int(time), int(amount)
+      # 边界自测  令 amount 恰好等于 1000，不会进入这一分支。若改变比较符号，最小反例是什么？
       if amount > 1000:
         ans.append(t)
       elif name in nameToTrans:

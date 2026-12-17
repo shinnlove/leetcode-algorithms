@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 330 · 按要求补齐数组 / Patching Array · Hard
+ * 配套笔记  ../LT_0330_贪心_按要求补齐数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3],6] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #934
  * https://leetcode.cn/problems/patching-array/
  * 贪心、逐项迭代
@@ -55,7 +58,6 @@ public class LT0330PatchingArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/330.%20Patching%20Array
      */
@@ -66,8 +68,10 @@ public class LT0330PatchingArray {
             int i = 0;     // nums' index
             long miss = 1; // the minimum sum in [1, n] we might miss
 
+            // 1. 边界自测  令 miss 恰好等于 n，仍会进入循环体。若改变比较符号，最小反例是什么？
             while (miss <= n)
               if (i < nums.length && nums[i] <= miss) {
+                // 2. 样例 1 中，观察本行执行后 miss 的变化（节选）  2 → 7。
                 miss += nums[i++];
               } else {
                 // Greedily add `miss` itself to increase the range from

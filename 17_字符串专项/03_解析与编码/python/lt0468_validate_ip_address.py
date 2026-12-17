@@ -1,4 +1,7 @@
 # LeetCode 468 · 验证IP地址 / Validate IP Address · Medium
+# 配套笔记  ../LT_0468_字符串专项_验证IP地址.md
+# 手算样例 1（参数列表 → 参考结果）  ["172.16.254.1"] → "IPv4"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #680
 # https://leetcode.cn/problems/validate-ip-address/
 # 模拟、哈希集合
@@ -52,7 +55,6 @@ class SolutionV1:
         return "Neither"
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/468.%20Validate%20IP%20Address
 class SolutionV2:

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1191 · K 次串联后最大子数组之和 / K-Concatenation Maximum Sum · Medium
+ * 配套笔记  ../LT_1191_前后缀与差分_K_次串联后最大子数组之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2],3] → 9
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1690
  * https://leetcode.cn/problems/k-concatenation-maximum-sum/
  * 前缀和 + 分类讨论
@@ -34,8 +37,10 @@ public class LT1191KConcatenationMaximumSum {
             public int kConcatenationMaxSum(int[] arr, int k) {
                 long s = 0, mxPre = 0, miPre = 0, mxSub = 0;
                 for (int x : arr) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     mxPre = Math.max(mxPre, s);
+                    // 2. miPre 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                     miPre = Math.min(miPre, s);
                     mxSub = Math.max(mxSub, s - miPre);
                 }
@@ -45,6 +50,7 @@ public class LT1191KConcatenationMaximumSum {
                     return (int) (ans % mod);
                 }
                 long mxSuf = s - miPre;
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, mxPre + mxSuf);
                 if (s > 0) {
                     ans = Math.max(ans, (k - 2) * s + mxPre + mxSuf);
@@ -57,7 +63,6 @@ public class LT1191KConcatenationMaximumSum {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1191.%20K-Concatenation%20Maximum%20Sum
      */
@@ -81,6 +86,7 @@ public class LT1191KConcatenationMaximumSum {
             for (int i = 0; i < sz; ++i) {
               final int a = arr[i % arr.length];
               sum = Math.max(a, sum + a);
+              // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, sum);
             }
             return ans;

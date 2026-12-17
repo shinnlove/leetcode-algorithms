@@ -1,4 +1,7 @@
 // LeetCode 3197 · 包含所有 1 的最小矩形面积 II / Find the Minimum Area to Cover All Ones II · Hard
+// 配套笔记  ../LT_3197_矩阵与模拟_包含所有_1_的最小矩形面积_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[1,1,1]]] → 5
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1730
 // https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-ii/
 // 枚举
@@ -24,8 +27,10 @@ public:
             for (int i = i1; i <= i2; i++) {
                 for (int j = j1; j <= j2; j++) {
                     if (grid[i][j] == 1) {
+                        // 1. x1 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
                         x1 = min(x1, i);
                         y1 = min(y1, j);
+                        // 2. x2 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
                         x2 = max(x2, i);
                         y2 = max(y2, j);
                     }
@@ -61,7 +66,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(max(n, m)^2)，空间 O(max(n, m)^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-minimum-area-to-cover-all-ones-ii.cpp
 namespace method2 {
@@ -90,13 +94,14 @@ public:
                         up[j] = min(up[j], i);
                         down[j] = max(down[j], i);
                     }
+                    // 1. u 是滚动维护的历史最小值。新候选 up[j] 不能改进时保留原值。
                     u = min(u, up[j]);
                     d = max(d, down[j]);
                     if (down[j] >= 0) {
+                        // 2. l 是滚动维护的历史最小值。新候选 j 不能改进时保留原值。
                         l = min(l, j);
                         r = max(r, j);
                     }
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][j] = r >= 0 ? (r - l + 1) * (d - u + 1) : 0;
                 }
             }
@@ -135,6 +140,7 @@ public:
                 int d = -1;
                 for (int j = i; j < size(dp[0]); ++j) {
                     if (right[j] != -1) {
+                        // 3. l 是滚动维护的历史最小值。新候选 left[j] 不能改进时保留原值。
                         l = min(l, left[j]);
                         r = max(r, right[j]);
                         u = min(u, j);
@@ -179,7 +185,6 @@ public:
 }
 
 // 解法 3 · sparse table
-// 完整实现位于本题的 C++ 文件。返回处 `return fn(st[i][L], st[i][R - (1 << i) + 1]); // Time: O(fn) = O(1)` 给出了这一版最终取值的位置。
 // 时间 O(n * m * log(max(n, m)) + max(n, m)^2)，空间 O(n * m * log(max(n, m)))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-minimum-area-to-cover-all-ones-ii.cpp
 namespace method3 {
@@ -238,6 +243,7 @@ public:
             for (int j = 0; j + 1 < size(grid[0]); ++j) {
                 const int b = minimumArea(0, i, 0, j);
                 const int c = minimumArea(0, i, j + 1, size(grid[0]) - 1);
+                // result 是滚动维护的历史最小值。新候选 a + b + c 不能改进时保留原值。
                 result = min(result, a + b + c);
             }
         }

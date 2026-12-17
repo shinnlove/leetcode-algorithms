@@ -1,4 +1,8 @@
 # LeetCode 433 · 最小基因变化 / Minimum Genetic Mutation · Medium
+# 配套笔记  ../LT_0433_图与网格搜索_最小基因变化.md
+# 字符集缩为基因碱基，仍是变换图最短路。
+# 手算样例 1（参数列表 → 参考结果）  ["AACCGGTT","AACCGGTA",["AACCGGTA"]] → 1
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #254
 # https://leetcode.cn/problems/minimum-genetic-mutation/
 # BFS
@@ -22,10 +26,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0433.Minimum%20Genetic%20Mutation/README.md
 class SolutionV1:
     def minMutation(self, startGene: str, endGene: str, bank: list[str]) -> int:
+        # 样例 1 中的一步  startGene="AACCGGTT" → q=[("AACCGGTT",0)]。
         q = deque([(startGene, 0)])
         vis = {startGene}
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             gene, depth = q.popleft()
             if gene == endGene:
                 return depth
@@ -41,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／bank／ · 4^{／word／})，空间 O(／bank／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/433.%20Minimum%20Genetic%20Mutation
 class SolutionV2:
@@ -56,7 +59,6 @@ class SolutionV2:
     step = 1
     while q:
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         wordList = list(q.popleft())
         for j, cache in enumerate(wordList):
           for c in GENES:

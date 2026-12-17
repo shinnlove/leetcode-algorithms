@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1054 · 距离相等的条形码 / Distant Barcodes · Medium
+ * 配套笔记  ../LT_1054_贪心_距离相等的条形码.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,2]] → [2,1,2,1,2,1]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1146
  * https://leetcode.cn/problems/distant-barcodes/
  * 计数 + 排序、哈希计数
@@ -46,13 +49,14 @@ public class LT1054DistantBarcodes {
                 int mx = 0;
                 for (int i = 0; i < n; ++i) {
                     t[i] = barcodes[i];
+                    // 1. mx 是滚动维护的历史最大值。新候选 barcodes[i] 不能改进时保留原值。
                     mx = Math.max(mx, barcodes[i]);
                 }
                 int[] cnt = new int[mx + 1];
                 for (int x : barcodes) {
+                    // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(t, (a, b) -> cnt[a] == cnt[b] ? a - b : cnt[b] - cnt[a]);
                 int[] ans = new int[n];
                 for (int k = 0, j = 0; k < 2; ++k) {
@@ -67,7 +71,6 @@ public class LT1054DistantBarcodes {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1054.%20Distant%20Barcodes
      */
@@ -80,6 +83,7 @@ public class LT1054DistantBarcodes {
             int maxNum = 0;
 
             for (final int b : barcodes)
+              // count 以 b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[b];
 
             for (int i = 1; i < 10001; ++i)
@@ -109,7 +113,6 @@ public class LT1054DistantBarcodes {
 
     /**
      * 解法 3 · 哈希表、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1001_1100/s1054_distant_barcodes/Solution.java
      */
@@ -118,10 +121,10 @@ public class LT1054DistantBarcodes {
             public int[] rearrangeBarcodes(int[] barcodes) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int i : barcodes) {
+                    // 查 cnt 时，键 i 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     cnt.put(i, cnt.getOrDefault(i, 0) + 1);
                 }
                 List<Map.Entry<Integer, Integer>> list = new ArrayList<>(cnt.entrySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 list.sort(Map.Entry.<Integer, Integer>comparingByValue().reversed());
                 int l = barcodes.length;
                 int i = 0;

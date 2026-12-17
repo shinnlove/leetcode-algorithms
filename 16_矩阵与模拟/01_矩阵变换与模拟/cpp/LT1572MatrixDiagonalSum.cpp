@@ -1,4 +1,7 @@
 // LeetCode 1572 · 矩阵对角线元素的和 / Matrix Diagonal Sum · Easy
+// 配套笔记  ../LT_1572_矩阵与模拟_矩阵对角线元素的和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → 25
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #798
 // https://leetcode.cn/problems/matrix-diagonal-sum/
 // 逐行遍历
@@ -43,6 +46,7 @@ private:
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 if (i == j) {
+                    // 本轮对 res 的贡献是 matrix[i][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += matrix[i][j];
                 }
             }

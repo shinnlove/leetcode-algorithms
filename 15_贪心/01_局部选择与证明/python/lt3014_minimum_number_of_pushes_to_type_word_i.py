@@ -1,4 +1,7 @@
 # LeetCode 3014 · 输入单词需要的最少按键次数 I / Minimum Number of Pushes to Type Word I · Easy
+# 配套笔记  ../LT_3014_贪心_输入单词需要的最少按键次数_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcde"] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #830
 # https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-i/
 # 贪心、排序、哈希计数
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3014.Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I/README.md
 class SolutionV1:
     def minimumPushes(self, word: str) -> int:
+        # 样例 1 中的一步  word="abcde" → n=5。
         n = len(word)
         ans, k = 0, 1
         for _ in range(n // 8):
@@ -32,12 +36,10 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 排序、哈希计数
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3014.%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I
 class SolutionV2:
   def minimumPushes(self, word: str) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     freqs = sorted(collections.Counter(word).values(), reverse=True)
     return sum(freq * (i // 8 + 1) for i, freq in enumerate(freqs))
 

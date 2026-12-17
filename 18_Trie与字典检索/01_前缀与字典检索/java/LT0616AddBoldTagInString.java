@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 616 · 给字符串添加加粗标签 / Add Bold Tag in String · Medium
+ * 配套笔记  ../LT_0616_Trie与字典检索_给字符串添加加粗标签.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcxyz123",["abc","123"]] → "<b>abc</b>xyz<b>123</b>"
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #975
  * https://leetcode.cn/problems/add-bold-tag-in-string/
  * 前缀树 + 区间合并、Mark Bold Characters
@@ -63,6 +66,7 @@ public class LT0616AddBoldTagInString {
                 for (int i = 0; i < n; ++i) {
                     Trie node = trie;
                     for (int j = i; j < n; ++j) {
+                        // 1. 样例 1 中，观察本行执行后 idx 的变化（节选）  97 → 98 → 99 → 120。
                         int idx = s.charAt(j);
                         if (node.children[idx] == null) {
                             break;
@@ -85,6 +89,7 @@ public class LT0616AddBoldTagInString {
                         st = a;
                         ed = b;
                     } else {
+                        // 2. ed 是滚动维护的历史最大值。新候选 b 不能改进时保留原值。
                         ed = Math.max(ed, b);
                     }
                 }
@@ -125,6 +130,7 @@ public class LT0616AddBoldTagInString {
                 boolean[] bold = new boolean[n];
 
                 for (String word: words) {
+                    // 样例 1 中，观察本行执行后 start 的变化（节选）  0 → 6。
                     int start = s.indexOf(word);
                     while (start != -1) {
                         for (int i = start; i < start + word.length(); i++) {
@@ -159,7 +165,6 @@ public class LT0616AddBoldTagInString {
 
     /**
      * 解法 3 · 散列表实现
-     * 代码使用散列表。与首解相比，省去字符排序键、字符编码表、递归调用。 完整实现位于本题的 Java 文件。返回处 `return stringBuilder.toString()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_616.java
      */
@@ -173,6 +178,7 @@ public class LT0616AddBoldTagInString {
             for (int i = 0, end = 0; i < s.length(); i++) {
                 for (String word : dict) {
                     if (s.startsWith(word, i)) {
+                        // end 是滚动维护的历史最大值。新候选 i + word.length() 不能改进时保留原值。
                         end = Math.max(end, i + word.length());
                     }
                 }

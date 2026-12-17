@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1492 · n 的第 k 个因子 / The kth Factor of n · Medium
+ * 配套笔记  ../LT_1492_数学与数论_n_的第_k_个因子.md
+ * 暴力枚举：n\le 1000，从 1 扫到 n，每遇到因子把 k 减一，减到 0 即第 k 小因子；扫完则不存在。
+ * 手算样例 1（参数列表 → 参考结果）  [12,3] → 3
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #527
  * https://leetcode.cn/problems/the-kth-factor-of-n/
  * 暴力枚举、枚举优化

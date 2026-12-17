@@ -1,4 +1,7 @@
 # LeetCode 1486 · 数组异或操作 / XOR Operation in an Array · Easy
+# 配套笔记  ../LT_1486_位运算_数组异或操作.md
+# 手算样例 1（参数列表 → 参考结果）  [5,0] → 8
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1658
 # https://leetcode.cn/problems/xor-operation-in-an-array/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return int(n%2 and start%2) + 2*xorNums(n, start//2)` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/xor-operation-in-an-array.cpp
 # Time:  O(1)

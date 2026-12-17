@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2762 · 不间断子数组 / Continuous Subarrays · Medium
+ * 配套笔记  ../LT_2762_滑动窗口_不间断子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,2,4]] → 8
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #683
  * https://leetcode.cn/problems/continuous-subarrays/
  * 有序列表 + 双指针、逐项迭代、滑动窗口+有序集合/哈希表
@@ -47,6 +50,7 @@ public class LT2762ContinuousSubarrays {
                 int i = 0, n = nums.length;
                 TreeMap<Integer, Integer> tm = new TreeMap<>();
                 for (int j = 0; j < n; ++j) {
+                    // 1. tm 用 nums[j] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     tm.merge(nums[j], 1, Integer::sum);
                     while (tm.lastEntry().getKey() - tm.firstEntry().getKey() > 2) {
                         tm.merge(nums[i], -1, Integer::sum);
@@ -55,6 +59,7 @@ public class LT2762ContinuousSubarrays {
                         }
                         ++i;
                     }
+                    // 2. 本轮对 ans 的贡献是 j - i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += j - i + 1;
                 }
                 return ans;
@@ -64,7 +69,6 @@ public class LT2762ContinuousSubarrays {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2762.%20Continuous%20Subarrays
      */
@@ -79,6 +83,7 @@ public class LT2762ContinuousSubarrays {
             // nums[l..r] is a valid window with range in [left, right].
             for (int r = 1; r < nums.length; r++) {
               if (left <= nums[r] && nums[r] <= right) {
+                // 1. left 是滚动维护的历史最大值。新候选 nums[r] - 2 不能改进时保留原值。
                 left = Math.max(left, nums[r] - 2);
                 right = Math.min(right, nums[r] + 2);
               } else {
@@ -92,6 +97,7 @@ public class LT2762ContinuousSubarrays {
                 // the code from reaching the final "else" condition. Instead, it stops
                 // at the "if" condition.
                 while (nums[r] - 2 <= nums[l] && nums[l] <= nums[r] + 2) {
+                  // 2. left 是滚动维护的历史最大值。新候选 nums[l] - 2 不能改进时保留原值。
                   left = Math.max(left, nums[l] - 2);
                   right = Math.min(right, nums[l] + 2);
                   --l;
@@ -120,6 +126,7 @@ public class LT2762ContinuousSubarrays {
                 TreeMap<Integer, Integer> t = new TreeMap<>();
                 int left = 0;
                 for (int right = 0; right < nums.length; right++) {
+                    // 1. t 用 nums[right] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     t.merge(nums[right], 1, Integer::sum); // t[nums[right]]++
                     while (t.lastKey() - t.firstKey() > 2) {
                         int out = nums[left];
@@ -131,6 +138,7 @@ public class LT2762ContinuousSubarrays {
                         }
                         left++;
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans += right - left + 1;
                 }
                 return ans;

@@ -1,4 +1,7 @@
 # LeetCode 2421 · 好路径的数目 / Number of Good Paths · Hard
+# 配套笔记  ../LT_2421_二叉树与多叉树_好路径的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,1,3],[[0,1],[0,2],[2,3],[2,4]]] → 6
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1198
 # https://leetcode.cn/problems/number-of-good-paths/
 # 排序 + 并查集、枚举所有候选 (DFS)、枚举所有候选 (BFS)
@@ -25,11 +28,13 @@ class SolutionV1:
     def numberOfGoodPaths(self, vals: list[int], edges: list[list[int]]) -> int:
         def find(x):
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         g = defaultdict(list)
         for a, b in edges:
+            # 2. 样例 1 中的一步  b=1, g={}, a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
 
@@ -40,7 +45,6 @@ class SolutionV1:
             size[i][v] = 1
 
         ans = n
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for v, a in sorted(zip(vals, range(n))):
             for b in g[a]:
                 if vals[b] > v:
@@ -53,6 +57,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 枚举所有候选 (DFS)
+# 以 dfs(node, startNode, parent) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A good path starts and ends with nodes having the same value, and all nodes along the path have values less than or equal to that value. For each node, we can run a `dfs` to explore all reachable nodes where path values stay at or below the starting node's value. We count nodes with the same value as valid endpoints.
 # 时间: O(n ^ 2) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-good-paths.md
@@ -70,6 +75,7 @@ class SolutionV2:
 
             res = 0
             if vals[node] == vals[startNode] and node >= startNode:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
 
             for child in adj[node]:
@@ -104,9 +110,9 @@ class SolutionV3:
             count = 0
 
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if vals[node] == vals[startNode] and node >= startNode:
+                    # 1. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 1
 
                 for child in adj[node]:
@@ -114,6 +120,7 @@ class SolutionV3:
                         visited.add(child)
                         q.append(child)
 
+            # 2. 本轮对 res 的贡献是 count。手推时保留累加前后的两个值，检查是否多算了一次。
             res += count
 
         return res

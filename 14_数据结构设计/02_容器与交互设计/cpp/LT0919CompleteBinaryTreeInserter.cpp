@@ -1,4 +1,7 @@
 // LeetCode 919 · 完全二叉树插入器 / Complete Binary Tree Inserter · Medium
+// 配套笔记  ../LT_0919_数据结构设计_完全二叉树插入器.md
+// 手算样例 1（参数列表 → 参考结果）  [["CBTInserter","insert","insert","get_root"],[[[1,2]],[3],[4],[]]] → [null,1,2,[1,2,3,4]]
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1283
 // https://leetcode.cn/problems/complete-binary-tree-inserter/
 // BFS、逐项迭代
@@ -29,7 +32,6 @@ public:
         queue<TreeNode*> q{{root}};
         while (q.size()) {
             for (int i = q.size(); i; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto node = q.front();
                 q.pop();
                 tree.push_back(node);
@@ -72,7 +74,6 @@ private:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return tree[0]` 给出了这一版最终取值的位置。
 // 时间 Constructor: O(n) insert(v: int) get_root(): O(1)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/919.%20Complete%20Binary%20Tree%20Inserter
 namespace method2 {

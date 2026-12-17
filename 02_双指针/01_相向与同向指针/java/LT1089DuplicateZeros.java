@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1089 · 复写零 / Duplicate Zeros · Easy
+ * 配套笔记  ../LT_1089_双指针_复写零.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,2,3,0,4,5,0]] → [1,0,0,2,3,0,0,4]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1186
  * https://leetcode.cn/problems/duplicate-zeros/
  * 双指针、逐项迭代
@@ -39,6 +42,7 @@ public class LT1089DuplicateZeros {
             public void duplicateZeros(int[] arr) {
                 int n = arr.length;
                 int i = -1, k = 0;
+                // 边界自测  令 k 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k < n) {
                     ++i;
                     k += arr[i] > 0 ? 1 : 2;
@@ -76,6 +80,7 @@ public class LT1089DuplicateZeros {
                 ++zeros;
 
             for (int i = arr.length - 1, j = arr.length + zeros - 1; i < j; --i, --j) {
+              // 边界自测  令 j 恰好等于 arr.length，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (j < arr.length)
                 arr[j] = arr[i];
               if (arr[i] == 0)

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2841 · 几乎唯一子数组的最大和 / Maximum Sum of Almost Unique Subarray · Medium
+ * 配套笔记  ../LT_2841_滑动窗口_几乎唯一子数组的最大和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,6,7,3,1,7],3,4] → 18
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1723
  * https://leetcode.cn/problems/maximum-sum-of-almost-unique-subarray/
  * 滑动窗口 + 哈希表
@@ -36,6 +39,7 @@ public class LT2841MaximumSumOfAlmostUniqueSubarray {
                 int n = nums.size();
                 long s = 0;
                 for (int i = 0; i < k; ++i) {
+                    // 1. cnt 用 nums.get(i) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(nums.get(i), 1, Integer::sum);
                     s += nums.get(i);
                 }
@@ -43,10 +47,12 @@ public class LT2841MaximumSumOfAlmostUniqueSubarray {
                 for (int i = k; i < n; ++i) {
                     cnt.merge(nums.get(i), 1, Integer::sum);
                     if (cnt.merge(nums.get(i - k), -1, Integer::sum) == 0) {
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {1:1,3:1,6:1,7:1} → {1:1,3:1,7:2}。
                         cnt.remove(nums.get(i - k));
                     }
                     s += nums.get(i) - nums.get(i - k);
                     if (cnt.size() >= m) {
+                        // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s);
                     }
                 }

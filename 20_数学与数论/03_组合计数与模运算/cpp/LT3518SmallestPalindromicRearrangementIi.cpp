@@ -1,4 +1,7 @@
 // LeetCode 3518 · 最小回文排列 II / Smallest Palindromic Rearrangement II · Hard
+// 配套笔记  ../LT_3518_数学与数论_最小回文排列_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["abba",2] → "baab"
+// 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 // 20_数学与数论 / 03_组合计数与模运算 · 全局 #1659
 // https://leetcode.cn/problems/smallest-palindromic-rearrangement-ii/
 // 题解实现
@@ -26,6 +29,7 @@ public:
                 mid = i;
             }
         }
+        // 边界自测  令 odd 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (odd > 1) {
             return "";
         }
@@ -99,7 +103,6 @@ private:
 }
 
 // 解法 2 · 频数表, 计数排序, 贪心, 组合计数
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(26 * n)，空间 O(26)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-palindromic-rearrangement-ii.cpp
 namespace method2 {
@@ -120,6 +123,7 @@ public:
             for (int c = 1; c <= cnt[i]; ++c) {
                 ++total;
                 count = count * total / c;
+                // 边界自测  令 count 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (count >= k) {
                     remain = cnt[i] - c;
                     break;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 958 · 二叉树的完全性检验 / Check Completeness of a Binary Tree · Medium
+ * 配套笔记  ../LT_0958_二叉树与多叉树_二叉树的完全性检验.md
+ * 层序遍历与空位标记：完全二叉树在层序序列中只能先出现所有真实节点，再出现空位。一旦见到空节点，后面再遇到真实节点即不合法。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #638
  * https://leetcode.cn/problems/check-completeness-of-a-binary-tree/
  * 题解实现、深度优先搜索 (两次扫描)、深度优先搜索 (优化)
@@ -47,7 +51,6 @@ public class LT0958CheckCompletenessOfABinaryTree {
                 Deque<TreeNode> q = new LinkedList<>();
                 q.offer(root);
                 while (q.peek() != null) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = q.poll();
                     q.offer(node.left);
                     q.offer(node.right);
@@ -84,13 +87,16 @@ public class LT0958CheckCompletenessOfABinaryTree {
          */
         public static class Solution {
             private int countNodes(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return 0;
                 return 1 + countNodes(root.left) + countNodes(root.right);
             }
 
             private boolean dfs(TreeNode node, int index, int n) {
+                // 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) return true;
                 if (index >= n) return false;
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(node.left, 2 * index + 1, n) && dfs(node.right, 2 * index + 2, n);
             }
 
@@ -128,6 +134,7 @@ public class LT0958CheckCompletenessOfABinaryTree {
             private boolean nullSeen = false;
 
             private boolean dfs(TreeNode node, int hgt) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     if (treeHgt == 0) {
                         treeHgt = hgt;
@@ -139,6 +146,7 @@ public class LT0958CheckCompletenessOfABinaryTree {
                     return !(hgt == treeHgt && nullSeen);
                 }
 
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(node.left, hgt + 1) && dfs(node.right, hgt + 1);
             }
 

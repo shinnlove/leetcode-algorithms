@@ -1,4 +1,8 @@
 # LeetCode 983 · 最低票价 / Minimum Cost For Tickets · Medium
+# 配套笔记  ../LT_0983_动态规划_最低票价.md
+# 按日期选择一日七日三十日票。
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,6,7,8,20],[2,7,15]] → 11
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #346
 # https://leetcode.cn/problems/minimum-cost-for-tickets/
 # 记忆化搜索 + 二分查找、动态规划、递归
@@ -23,7 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0983.Minimum%20Cost%20For%20Tickets/README.md
 class SolutionV1:
     def mincostTickets(self, days: list[int], costs: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int) -> int:
             if i >= n:
@@ -32,6 +36,7 @@ class SolutionV1:
             for c, v in zip(costs, valid):
                 # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 j = bisect_left(days, days[i] + v)
+                # 2. ans 是滚动维护的历史最小值。新候选 c + dfs(j) 不能改进时保留原值。
                 ans = min(ans, c + dfs(j))
             return ans
 
@@ -53,10 +58,12 @@ class SolutionV2:
             if i == days[j]:
                 f[i] = inf
                 for c, v in zip(costs, valid):
+                    # 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[max(0, i - v)] + c)
                 j += 1
             else:
                 f[i] = f[i - 1]
+        # 2. 需要交出的状态是 f[m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m]
 
 # 解法 3 · 递归
@@ -75,11 +82,13 @@ class SolutionV3:
             j = i
             while j < n and days[j] < days[i] + 7:
                 j += 1
+            # 1. res 是滚动维护的历史最小值。新候选 costs[1] + dfs(j) 不能改进时保留原值。
             res = min(res, costs[1] + dfs(j))
 
             j = i
             while j < n and days[j] < days[i] + 30:
                 j += 1
+            # 2. res 是滚动维护的历史最小值。新候选 costs[2] + dfs(j) 不能改进时保留原值。
             res = min(res, costs[2] + dfs(j))
 
             return res

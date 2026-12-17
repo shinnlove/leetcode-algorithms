@@ -1,4 +1,8 @@
 # LeetCode 1081 · 不同字符的最小子序列 / Smallest Subsequence of Distinct Characters · Medium
+# 配套笔记  ../LT_1081_栈与队列_不同字符的最小子序列.md
+# 与去重字母同一贪心栈模型。
+# 手算样例 1（参数列表 → 参考结果）  ["bcabc"] → "abc"
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #354
 # https://leetcode.cn/problems/smallest-subsequence-of-distinct-characters/
 # 栈、哈希计数
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1081.Smallest%20Subsequence%20of%20Distinct%20Characters/README.md
 class SolutionV1:
     def smallestSubsequence(self, s: str) -> str:
+        # 样例 1 中的一步  s="bcabc" → last={"b":3,"c":4,"a":2}。
         last = {c: i for i, c in enumerate(s)}
         stk = []
         vis = set()
@@ -36,7 +41,6 @@ class SolutionV1:
         return "".join(stk)
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1081.%20Smallest%20Subsequence%20of%20Distinct%20Characters
 class SolutionV2:

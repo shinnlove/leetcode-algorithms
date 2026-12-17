@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 273 · 整数转换英文表示 / Integer to English Words · Hard
+ * 配套笔记  ../LT_0273_字符串专项_整数转换英文表示.md
+ * 按千为单位分组生成英文数字。
+ * 手算样例 1（参数列表 → 参考结果）  [123] → "One Hundred Twenty Three"
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #420
  * https://leetcode.cn/problems/integer-to-english-words/
  * 题解实现
@@ -57,6 +61,7 @@ public class LT0273IntegerToEnglishWords {
                 if (num == 0) {
                     return "";
                 }
+                // 边界自测  令 num 恰好等于 20，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (num < 20) {
                     return lt20[num] + " ";
                 }

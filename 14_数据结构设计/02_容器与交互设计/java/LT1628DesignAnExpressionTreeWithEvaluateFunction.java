@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1628 · 设计带解析函数的表达式树 / Design an Expression Tree With Evaluate Function · Medium
+ * 配套笔记  ../LT_1628_数据结构设计_设计带解析函数的表达式树.md
+ * 手算样例 1（参数列表 → 参考结果）  [["3","4","+","2","*","7","/"]] → 2
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1549
  * https://leetcode.cn/problems/design-an-expression-tree-with-evaluate-function/
  * 题解实现
@@ -48,6 +51,7 @@ public class LT1628DesignAnExpressionTreeWithEvaluateFunction {
                 if (isNumeric()) {
                     return Integer.parseInt(val);
                 }
+                // 样例 1 中，观察本行执行后 leftVal 的变化（节选）  3 → 7 → 14。
                 int leftVal = left.evaluate();
                 int rightVal = right.evaluate();
                 if (Objects.equals(val, "+")) {

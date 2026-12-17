@@ -1,4 +1,8 @@
 # LeetCode 815 · 公交路线 / Bus Routes · Hard
+# 配套笔记  ../LT_0815_图与网格搜索_公交路线.md
+# 按公交线路扩展，距离表示换乘次数。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,7],[3,6,7]],1,6] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #335
 # https://leetcode.cn/problems/bus-routes/
 # BFS
@@ -29,6 +33,7 @@ class SolutionV1:
         g = defaultdict(list)
         for i, route in enumerate(routes):
             for stop in route:
+                # 样例 1 中的一步  i=0, g={}, stop=1 → g[1]=[0]。
                 g[stop].append(i)
         if source not in g or target not in g:
             return -1
@@ -73,6 +78,7 @@ class SolutionV2:
         hasEdge = [[False] * n for _ in range(n)]
         for buses in stopToRoutes.values():
             for i in range(len(buses)):
+                # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for j in range(i + 1, len(buses)):
                     if hasEdge[buses[i]][buses[j]]:
                         continue
@@ -85,7 +91,6 @@ class SolutionV2:
         res = 1
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if node in stopToRoutes[target]:
                     return res
@@ -93,6 +98,7 @@ class SolutionV2:
                     nxtBus = adjList[node].pop()
                     if adjList[nxtBus]:
                         q.append(nxtBus)
+            # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
 
         return -1
@@ -120,7 +126,6 @@ class SolutionV3:
         q = deque([source])
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 stop = q.popleft()
                 if stop == target:
                     return res
@@ -133,6 +138,7 @@ class SolutionV3:
                             continue
                         seen_stop.add(nxtStop)
                         q.append(nxtStop)
+            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
 
         return -1

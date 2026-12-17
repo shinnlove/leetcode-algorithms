@@ -1,4 +1,8 @@
 # LeetCode 80 · 删除有序数组中的重复项 II / Remove Duplicates from Sorted Array II · Medium
+# 配套笔记  ../LT_0080_双指针_删除有序数组中的重复项_II.md
+# 把保留上限改为两次，用写指针前两位判断。
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,3]] → 5
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #117
 # https://leetcode.cn/problems/remove-duplicates-from-sorted-array-ii/
 # 一次遍历、哈希表、双指针
@@ -26,6 +30,7 @@ class SolutionV1:
         k = 0
         for x in nums:
             if k < 2 or x != nums[k - 2]:
+                # 样例 1 中的一步  k=0, x=1 → nums[0]=1。
                 nums[k] = x
                 k += 1
         return k
@@ -44,6 +49,7 @@ class SolutionV2:
         i = 0
         for num in count:
             nums[i] = num
+            # count 以 num 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[num] -= 1
             i += 1
             if count[num] >= 1:
@@ -64,6 +70,7 @@ class SolutionV3:
             count = 1
             while r + 1 < len(nums) and nums[r] == nums[r + 1]:
                 r += 1
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
 
             for i in range(min(2, count)):

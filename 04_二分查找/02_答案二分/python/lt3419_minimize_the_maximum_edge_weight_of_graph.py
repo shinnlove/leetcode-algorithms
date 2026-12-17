@@ -1,4 +1,7 @@
 # LeetCode 3419 · 图的最大边权的最小值 / Minimize the Maximum Edge Weight of Graph · Medium
+# 配套笔记  ../LT_3419_二分查找_图的最大边权的最小值.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,1],[2,0,2],[3,0,1],[4,3,1],[2,1,1]],2] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1873
 # https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/
 # 二分查找、哈希集合、双指针、二分答案 + DFS、Dijkstra
@@ -18,7 +21,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 二分查找、哈希集合、双指针
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3419.%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph
 class SolutionV1:
@@ -27,6 +29,7 @@ class SolutionV1:
     reversedGraph = [[] for _ in range(n)]
 
     for u, v, w in edges:
+      # 1. 样例 1 中的一步  u=1, w=1, reversedGraph[0]=[] → reversedGraph[0]=[(1,1)]。
       reversedGraph[v].append((u, w))
 
     l = 1
@@ -37,6 +40,7 @@ class SolutionV1:
       if self._dfs(reversedGraph, 0, m, set()) == n:
         r = m
       else:
+        # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1
 
     return -1 if l == MAX + 1 else l
@@ -58,6 +62,7 @@ class SolutionV1:
     return res
 
 # 解法 2 · 二分答案 + DFS
+# 以 dfs(y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 把图中的每条边反向，那么原问题等价于删边之后： - 从 $0$ 出发，必须能访问到所有点。 - 每个点的入度至多为 $threshold$。 在这种情况下，由于从 $0$ 出发，在不访问重复节点的情况下，DFS 过程是一棵树（叫做 DFS 树），每个节点都只有一个父节点（除了根节点 $0$ 没有父节点）。所以一定存在一种删边方案，使得每个点的入度恰好为 $1$（除了根节点 $0$ 没有入度），因此我们一定能满足 $threshold$ 的要求。 所以 $threshold$ 是多余的。 设最大边权为 $upper$。 由于 $upper$ 越大，越能够从 $0$ 出发，访问到所有点。据此，可以二分猜答案。 于是问题变成： - 从 $0$ 出发，只经过边权 $≤ upper$ 的边，能否访问到所有点。 DFS 即可，过程中统计访问到的节点个数（或者剩余未访问的节点个数）。 关于二分算法的原理，请看 二分查找 红蓝染色法【基础算法精讲 04】。
 # 时间复杂度：O(mlog U)，其中 m 是 edges 的长度，U 是所有边权的最大值。 空间复杂度：O(m)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/432/c/README.md
@@ -77,6 +82,7 @@ class SolutionV2:
                 cnt = 1
                 for y, w in g[x]:
                     if w <= upper and vis[y] != upper:
+                        # 本轮对 cnt 的贡献是 dfs(y)。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += dfs(y)
                 return cnt
             return dfs(0) == n
@@ -103,8 +109,8 @@ class SolutionV3:
         dis[0] = 0
         h = [(0, 0)]  # (路径最大边权, 节点编号)
         while h:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             d, x = heappop(h)
+            # 边界自测  令 d 恰好等于 dis[x]，不会进入这一分支。若改变比较符号，最小反例是什么？
             if d > dis[x]:
                 continue
             for y, w in g[x]:

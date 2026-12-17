@@ -1,4 +1,7 @@
 # LeetCode 2457 · 美丽整数的最小增量 / Minimum Addition to Make Integer Beautiful · Medium
+# 配套笔记  ../LT_2457_贪心_美丽整数的最小增量.md
+# 手算样例 1（参数列表 → 参考结果）  [16,6] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1850
 # https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/
 # 贪心
@@ -25,6 +28,7 @@ class SolutionV1:
         def f(x: int) -> int:
             y = 0
             while x:
+                # 样例 1 中的一步  y=0, x=16 → y=6。
                 y += x % 10
                 x //= 10
             return y

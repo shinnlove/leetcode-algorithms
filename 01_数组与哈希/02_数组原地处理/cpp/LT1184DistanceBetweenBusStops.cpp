@@ -1,4 +1,7 @@
 // LeetCode 1184 · 公交站间的距离 / Distance Between Bus Stops · Easy
+// 配套笔记  ../LT_1184_数组与哈希_公交站间的距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],0,1] → 1
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #1019
 // https://leetcode.cn/problems/distance-between-bus-stops/
 // 模拟
@@ -26,7 +29,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return min(clockwise, counterclockwise)` 给出了这一版最终取值的位置。
 // 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1184.%20Distance%20Between%20Bus%20Stops
 namespace method2 {
@@ -37,6 +39,7 @@ class Solution {
     int clockwise = 0;
     int counterclockwise = 0;
 
+    // 边界自测  令 start 恰好等于 destination，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (start > destination)
       swap(start, destination);
 

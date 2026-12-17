@@ -1,4 +1,7 @@
 # LeetCode 1038 · 从二叉搜索树到更大和树 / Binary Search Tree to Greater Sum Tree · Medium
+# 配套笔记  ../LT_1038_二叉树与多叉树_从二叉搜索树到更大和树.md
+# 手算样例 2（参数列表 → 参考结果）  [[0,null,1]] → [1,null,1]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1092
 # https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/
 # 递归、Morris 遍历
@@ -29,10 +32,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def bstToGst(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
         def dfs(root: Optional[TreeNode]):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
             nonlocal s
+            # 3. 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
             s += root.val
             root.val = s
             dfs(root.left)
@@ -57,6 +63,7 @@ class SolutionV2:
         node = root
         while root:
             if root.right is None:
+                # 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += root.val
                 root.val = s
                 root = root.left

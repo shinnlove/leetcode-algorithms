@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2207 · 字符串中最多数目的子序列 / Maximize Number of Subsequences in a String · Medium
+ * 配套笔记  ../LT_2207_前后缀与差分_字符串中最多数目的子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abdcdbc","ac"] → 4
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1626
  * https://leetcode.cn/problems/maximize-number-of-subsequences-in-a-string/
  * 遍历 + 计数
@@ -37,6 +40,7 @@ public class LT2207MaximizeNumberOfSubsequencesInAString {
                 for (int i = 0; i < text.length(); ++i) {
                     if (text.charAt(i) == pattern.charAt(1)) {
                         ++y;
+                        // 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += x;
                     }
                     if (text.charAt(i) == pattern.charAt(0)) {

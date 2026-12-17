@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 858 · 镜面反射 / Mirror Reflection · Medium
+ * 配套笔记  ../LT_0858_数学与数论_镜面反射.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,1] → 2
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #1772
  * https://leetcode.cn/problems/mirror-reflection/
  * 数学

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 556 · 下一个更大元素 III / Next Greater Element III · Medium
+ * 配套笔记  ../LT_0556_双指针_下一个更大元素_III.md
+ * 同一下一个排列思路，加上整数溢出检查。
+ * 手算样例 1（参数列表 → 参考结果）  [12] → 21
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #443
  * https://leetcode.cn/problems/next-greater-element-iii/
  * 双指针
@@ -38,6 +42,7 @@ public class LT0556NextGreaterElementIII {
                 int i = n - 2, j = n - 1;
                 for (; i >= 0 && cs[i] >= cs[i + 1]; --i)
                     ;
+                // 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i < 0) {
                     return -1;
                 }

@@ -1,4 +1,7 @@
 // LeetCode 2193 · 得到回文串的最少操作次数 / Minimum Number of Moves to Make Palindrome · Hard
+// 配套笔记  ../LT_2193_贪心_得到回文串的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["aabb"] → 2
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1857
 // https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/
 // 贪心
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 贪心, bit, fenwick 树
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-moves-to-make-palindrome.cpp
 namespace method2 {
@@ -62,7 +64,6 @@ public:
                 targets[idx[size(idx) / 2]] = size(s) / 2;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(pairs), end(pairs));
         for (int i = 0; i < size(pairs); ++i) {
             targets[pairs[i].first] = i;
@@ -94,6 +95,7 @@ private:
             ++i;
             int total = 0;
             for (; i > 0; i -= lower_bit(i)) {
+                // 本轮对 total 的贡献是 bit_[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += bit_[i];
             }
             return total;

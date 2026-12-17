@@ -1,4 +1,7 @@
 // LeetCode 726 · 原子的数量 / Number of Atoms · Hard
+// 配套笔记  ../LT_0726_栈与队列_原子的数量.md
+// 手算样例 1（参数列表 → 参考结果）  ["H2O"] → "H2O"
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1119
 // https://leetcode.cn/problems/number-of-atoms/
 // 题解实现
@@ -48,7 +51,7 @@ public:
         for (auto& [k, _] : cnt) {
             keys.push_back(k);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 keys 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(keys.begin(), keys.end());
         string ans;
         for (auto& key : keys) {
@@ -63,7 +66,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return numString.empty() ? 1 : stoi(numString)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/726.%20Number%20of%20Atoms
 namespace method2 {
@@ -75,6 +77,7 @@ class Solution {
 
     for (const auto& [elem, freq] : parse(formula, i)) {
       ans += elem;
+      // 边界自测  令 freq 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (freq > 1)
         ans += to_string(freq);
     }
@@ -122,7 +125,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数、栈
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-atoms.cpp
 namespace method3 {

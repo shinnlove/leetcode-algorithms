@@ -1,4 +1,7 @@
 // LeetCode 845 · 数组中的最长山脉 / Longest Mountain in Array · Medium
+// 配套笔记  ../LT_0845_动态规划_数组中的最长山脉.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,4,7,3,2,5]] → 5
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #573
 // https://leetcode.cn/problems/longest-mountain-in-array/
 // 预处理 + 枚举、一次遍历（枚举左侧山脚）
@@ -15,6 +18,7 @@ class Solution {
 public:
     int longestMountain(vector<int>& arr) {
         int n = arr.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n];
         int g[n];
         fill(f, f + n, 1);
@@ -29,6 +33,7 @@ public:
             if (arr[i] > arr[i + 1]) {
                 g[i] = g[i + 1] + 1;
                 if (f[i] > 1) {
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, f[i] + g[i] - 1);
                 }
             }
@@ -58,6 +63,7 @@ public:
                     while (r + 1 < n && arr[r] > arr[r + 1]) {
                         ++r;
                     }
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, r - l + 1);
                 } else {
                     ++r;

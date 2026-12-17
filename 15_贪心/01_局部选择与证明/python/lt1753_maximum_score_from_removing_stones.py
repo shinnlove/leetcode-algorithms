@@ -1,4 +1,7 @@
 # LeetCode 1753 · 移除石子的最大得分 / Maximum Score From Removing Stones · Medium
+# 配套笔记  ../LT_1753_贪心_移除石子的最大得分.md
+# 手算样例 1（参数列表 → 参考结果）  [2,4,6] → 6
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1798
 # https://leetcode.cn/problems/maximum-score-from-removing-stones/
 # 贪心 + 模拟、贪心 + 数学、状态遍历
@@ -23,12 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1753.Maximum%20Score%20From%20Removing%20Stones/README.md
 class SolutionV1:
     def maximumScore(self, a: int, b: int, c: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  a=2, b=4, c=6 → s=[2,4,6]。
         s = sorted([a, b, c])
         ans = 0
         while s[1]:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             s[1] -= 1
+            # 3. s 以 2 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             s[2] -= 1
             s.sort()
         return ans
@@ -39,7 +44,6 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1753.Maximum%20Score%20From%20Removing%20Stones/README.md
 class SolutionV2:
     def maximumScore(self, a: int, b: int, c: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         a, b, c = sorted([a, b, c])
         if a + b < c:
             return a + b

@@ -1,4 +1,8 @@
 // LeetCode 713 · 乘积小于 K 的子数组 / Subarray Product Less Than K · Medium
+// 配套笔记  ../LT_0713_滑动窗口_乘积小于_K_的子数组.md
+// 正数乘积窗口，k<=1 时答案为零。
+// 手算样例 1（参数列表 → 参考结果）  [[10,5,2,6],100] → 8
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #311
 // https://leetcode.cn/problems/subarray-product-less-than-k/
 // 双指针、二分查找、滑动窗口
@@ -22,6 +26,7 @@ public:
             while (l <= r && p >= k) {
                 p /= nums[l++];
             }
+            // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans += r - l + 1;
         }
         return ans;
@@ -55,6 +60,7 @@ public:
                     r = mid;
                 }
             }
+            // 本轮对 res 的贡献是 l - (i + 1)。手推时保留累加前后的两个值，检查是否多算了一次。
             res += l - (i + 1);
         }
         return res;
@@ -74,9 +80,11 @@ public:
         long long product = 1;
         for (int r = 0; r < nums.size(); r++) {
             product *= nums[r];
+            // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while (l <= r && product >= k) {
                 product /= nums[l++];
             }
+            // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             res += (r - l + 1);
         }
         return res;

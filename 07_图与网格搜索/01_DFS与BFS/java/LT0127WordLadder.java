@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 127 · 单词接龙 / Word Ladder · Hard
+ * 配套笔记  ../LT_0127_图与网格搜索_单词接龙.md
+ * 单词每次改一个字符，BFS 求最少变换。
+ * 手算样例 1（参数列表 → 参考结果）  ["hit","cog",["hot","dot","dog","lot","log","cog"]] → 5
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #52
  * https://leetcode.cn/problems/word-ladder/
  * BFS、双向 BFS、哈希集合
@@ -50,10 +54,10 @@ public class LT0127WordLadder {
                     ++ans;
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         String s = q.poll();
                         char[] chars = s.toCharArray();
                         for (int j = 0; j < chars.length; ++j) {
+                            // 样例 1 中，观察本行执行后 ch 的变化（节选）  h → i → t → h。
                             char ch = chars[j];
                             for (char k = 'a'; k <= 'z'; ++k) {
                                 chars[j] = k;
@@ -112,8 +116,8 @@ public class LT0127WordLadder {
             private int extend(Map<String, Integer> m1, Map<String, Integer> m2, Queue<String> q) {
                 // 固定本层节点数量，新入队的节点留到下一层处理。
                 for (int i = q.size(); i > 0; --i) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String s = q.poll();
+                    // 样例 1 中，观察本行执行后 step 的变化（节选）  0 → 1 → 0 → 2。
                     int step = m1.get(s);
                     char[] chars = s.toCharArray();
                     for (int j = 0; j < chars.length; ++j) {
@@ -140,7 +144,6 @@ public class LT0127WordLadder {
 
     /**
      * 解法 3 · 哈希集合
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(b^d), b is the branch factor of bfs, d is the result depth，空间 O(w * l), w is the number of words, l is the max length of words
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0127.Word%20Ladder/README.md
      */
@@ -172,8 +175,8 @@ public class LT0127WordLadder {
 
             private int extend(Map<String, Integer> m1, Map<String, Integer> m2, Queue<String> q) {
                 for (int i = q.size(); i > 0; --i) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String s = q.poll();
+                    // 样例 1 中，观察本行执行后 step 的变化（节选）  0 → 1 → 0 → 2。
                     int step = m1.get(s);
                     char[] chars = s.toCharArray();
                     for (int j = 0; j < chars.length; ++j) {

@@ -1,4 +1,8 @@
 # LeetCode 24 · 两两交换链表中的节点 / Swap Nodes in Pairs · Medium
+# 配套笔记  ../LT_0024_链表_两两交换链表中的节点.md
+# K=2 的局部交换特例。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [2,1,4,3]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #141
 # https://leetcode.cn/problems/swap-nodes-in-pairs/
 # 递归、迭代
@@ -27,10 +31,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def swapPairs(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if head is None or head.next is None:
             return head
+        # 2. 样例 1 中的一步  head.next.next=None, head.next=4, head=3→4 → t=None。
         t = self.swapPairs(head.next.next)
         p = head.next
+        # 3. 把 p 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         p.next = head
         head.next = t
         return p
@@ -46,11 +53,13 @@ class SolutionV1:
 #         self.next = next
 class SolutionV2:
     def swapPairs(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(next=head)
         pre, cur = dummy, head
         while cur and cur.next:
             t = cur.next
             cur.next = t.next
+            # 2. 把 t 的后继改为 cur。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             t.next = cur
             pre.next = t
             pre, cur = cur, cur.next

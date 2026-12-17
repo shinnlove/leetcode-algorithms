@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 863 · 二叉树中所有距离为 K 的结点 / All Nodes Distance K in Binary Tree · Medium
+ * 配套笔记  ../LT_0863_二叉树与多叉树_二叉树中所有距离为_K_的结点.md
+ * 加父边后做距离 K 的图遍历。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,2] → [7,4,1]
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #202
  * https://leetcode.cn/problems/all-nodes-distance-k-in-binary-tree/
  * DFS + 哈希表、DFS、哈希计数、哈希集合
@@ -41,10 +45,12 @@ public class LT0863AllNodesDistanceKInBinaryTree {
             }
 
             private void dfs(TreeNode root, TreeNode fa) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 g.put(root, fa);
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, root);
                 dfs(root.right, root);
             }
@@ -54,6 +60,7 @@ public class LT0863AllNodesDistanceKInBinaryTree {
                     return;
                 }
                 if (k == 0) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [7] → [7,4] → [7,4,1]。
                     ans.add(root.val);
                     return;
                 }
@@ -93,10 +100,12 @@ public class LT0863AllNodesDistanceKInBinaryTree {
             }
 
             private void dfs(TreeNode root, TreeNode fa) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 g.put(root, fa);
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, root);
                 dfs(root.right, root);
             }
@@ -106,6 +115,7 @@ public class LT0863AllNodesDistanceKInBinaryTree {
                     return;
                 }
                 if (k == 0) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [7] → [7,4] → [7,4,1]。
                     ans.add(root.val);
                     return;
                 }
@@ -121,7 +131,6 @@ public class LT0863AllNodesDistanceKInBinaryTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0863_all_nodes_distance_k_in_binary_tree/Solution.java
      */
@@ -137,10 +146,12 @@ public class LT0863AllNodesDistanceKInBinaryTree {
          */
         public static class Solution {
             private void kFar(TreeNode root, int k, TreeNode visited, List<Integer> ls) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null || k < 0 || root == visited) {
                     return;
                 }
                 if (k == 0) {
+                    // 2. 样例 1 中，观察本行执行后 ls 的变化（节选）  [7] → [7,4] → [7,4,1]。
                     ls.add(root.val);
                     return;
                 }

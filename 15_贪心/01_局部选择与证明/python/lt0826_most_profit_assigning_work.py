@@ -1,4 +1,7 @@
 # LeetCode 826 · 安排工作以达到最大收益 / Most Profit Assigning Work · Medium
+# 配套笔记  ../LT_0826_贪心_安排工作以达到最大收益.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,6,8,10],[10,20,30,40,50],[4,5,6,7]] → 100
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #699
 # https://leetcode.cn/problems/most-profit-assigning-work/
 # 排序 + 双指针、动态规划
@@ -24,14 +27,16 @@ class SolutionV1:
     def maxProfitAssignment(
         self, difficulty: list[int], profit: list[int], worker: list[int]
     ) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 worker 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         worker.sort()
         jobs = sorted(zip(difficulty, profit))
         ans = mx = i = 0
         for w in worker:
             while i < len(jobs) and jobs[i][0] <= w:
+                # 2. mx 是滚动维护的历史最大值。新候选 jobs[i][1] 不能改进时保留原值。
                 mx = max(mx, jobs[i][1])
                 i += 1
+            # 3. 本轮对 ans 的贡献是 mx。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += mx
         return ans
 
@@ -46,8 +51,10 @@ class SolutionV2:
         m = max(difficulty)
         f = [0] * (m + 1)
         for d, p in zip(difficulty, profit):
+            # 1. 写入 f[d] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[d] = max(f[d], p)
         for i in range(1, m + 1):
+            # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i], f[i - 1])
         return sum(f[min(w, m)] for w in worker)
 

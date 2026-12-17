@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1134 · 阿姆斯特朗数 / Armstrong Number · Easy
+ * 配套笔记  ../LT_1134_数学与数论_阿姆斯特朗数.md
+ * 手算样例 1（参数列表 → 参考结果）  [153] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1954
  * https://leetcode.cn/problems/armstrong-number/
  * 模拟
@@ -35,6 +38,7 @@ public class LT1134ArmstrongNumber {
                 int k = (n + "").length();
                 int s = 0;
                 for (int x = n; x > 0; x /= 10) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  27 → 152 → 153。
                     s += Math.pow(x % 10, k);
                 }
                 return s == n;
@@ -55,6 +59,7 @@ public class LT1134ArmstrongNumber {
                 int result = 0;
 
                 while (n != 0) {
+                    // 样例 1 中，观察本行执行后 result 的变化（节选）  27 → 152 → 153。
                     result += Math.pow(n % 10, k);
                     n /= 10;
                 }
@@ -73,7 +78,6 @@ public class LT1134ArmstrongNumber {
 
     /**
      * 解法 3 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去乘除取位。 完整实现位于本题的 Java 文件。返回处 `return n == 0` 给出了这一版最终取值的位置。
      * 时间 O(log n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1134.%20Armstrong%20Number
      */

@@ -1,4 +1,7 @@
 # LeetCode 436 · 寻找右区间 / Find Right Interval · Medium
+# 配套笔记  ../LT_0436_二分查找_寻找右区间.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2]]] → [-1]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1595
 # https://leetcode.cn/problems/find-right-interval/
 # 排序 + 二分查找、二分查找、有序集合
@@ -24,19 +27,19 @@ from sortedcontainers import SortedList, SortedDict, SortedSet
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0436.Find%20Right%20Interval/README.md
 class SolutionV1:
     def findRightInterval(self, intervals: list[list[int]]) -> list[int]:
+        # 1. 样例 1 中的一步  intervals=[[1,2]] → n=1。
         n = len(intervals)
         ans = [-1] * n
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted((st, i) for i, (st, _) in enumerate(intervals))
         for i, (_, ed) in enumerate(intervals):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(arr, (ed, -inf))
+            # 2. 边界自测  令 j 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if j < n:
                 ans[i] = arr[j][1]
         return ans
 
 # 解法 2 · 二分查找、有序集合
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/436.%20Find%20Right%20Interval
 from sortedcontainers import SortedDict

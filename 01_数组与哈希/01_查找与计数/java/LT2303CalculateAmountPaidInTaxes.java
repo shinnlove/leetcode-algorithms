@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2303 · 计算应缴税款总额 / Calculate Amount Paid in Taxes · Easy
+ * 配套笔记  ../LT_2303_数组与哈希_计算应缴税款总额.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[3,50],[7,10],[12,25]],10] → 2.65
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1847
  * https://leetcode.cn/problems/calculate-amount-paid-in-taxes/
  * 模拟
@@ -34,6 +37,7 @@ public class LT2303CalculateAmountPaidInTaxes {
             public double calculateTax(int[][] brackets, int income) {
                 int ans = 0, prev = 0;
                 for (var e : brackets) {
+                    // 样例 1 中，观察本行执行后 upper 的变化（节选）  3 → 7 → 12。
                     int upper = e[0], percent = e[1];
                     ans += Math.max(0, Math.min(income, upper) - prev) * percent;
                     prev = upper;

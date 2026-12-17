@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 926 · 将字符串翻转到单调递增 / Flip String to Monotone Increasing · Medium
+ * 配套笔记  ../LT_0926_动态规划_将字符串翻转到单调递增.md
+ * 手算样例 1（参数列表 → 参考结果）  ["00110"] → 1
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #696
  * https://leetcode.cn/problems/flip-string-to-monotone-increasing/
  * 前缀和 + 枚举、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -54,6 +57,7 @@ public class LT0926FlipStringToMonotoneIncreasing {
                     if (s.charAt(i - 1) == '0') {
                         ++cur;
                     }
+                    // ans 是滚动维护的历史最小值。新候选 i - cur + tot - cur 不能改进时保留原值。
                     ans = Math.min(ans, i - cur + tot - cur);
                 }
                 return ans;
@@ -75,7 +79,6 @@ public class LT0926FlipStringToMonotoneIncreasing {
                 int n = s.length();
                 dp = new int[n][2];
                 for (int i = 0; i < n; i++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][0] = dp[i][1] = -1;
                 }
                 return dfs(0, 1, s);
@@ -86,6 +89,7 @@ public class LT0926FlipStringToMonotoneIncreasing {
                 if (dp[i][mono] != -1) return dp[i][mono];
 
                 if (mono == 1 && s.charAt(i) == '0') {
+                    // 1. 写入 dp[i][mono] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i][mono] = Math.min(1 + dfs(i + 1, 0, s), dfs(i + 1, mono, s));
                 } else if (mono == 1 && s.charAt(i) == '1') {
                     dp[i][mono] = Math.min(1 + dfs(i + 1, mono, s), dfs(i + 1, 0, s));
@@ -94,6 +98,7 @@ public class LT0926FlipStringToMonotoneIncreasing {
                 } else {
                     dp[i][mono] = 1 + dfs(i + 1, mono, s);
                 }
+                // 2. 需要交出的状态是 dp[i][mono]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[i][mono];
             }
         }
@@ -113,7 +118,7 @@ public class LT0926FlipStringToMonotoneIncreasing {
 
                 for (int i = n - 1; i >= 0; i--) {
                     if (s.charAt(i) == '0') {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                        // 1. 写入 dp[i][1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[i][1] = Math.min(1 + dp[i + 1][0], dp[i + 1][1]);
                         dp[i][0] = 1 + dp[i + 1][0];
                     } else { // s.charAt(i) == '1'
@@ -122,6 +127,7 @@ public class LT0926FlipStringToMonotoneIncreasing {
                     }
                 }
 
+                // 2. 需要交出的状态是 dp[0][1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[0][1];
             }
         }

@@ -1,4 +1,7 @@
 # LeetCode 3461 · 判断操作后字符串中的数字是否相等 I / Check If Digits Are Equal in String After Operations I · Easy
+# 配套笔记  ../LT_3461_数学与数论_判断操作后字符串中的数字是否相等_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["3902"] → true
+# 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 # 20_数学与数论 / 03_组合计数与模运算 · 全局 #912
 # https://leetcode.cn/problems/check-if-digits-are-equal-in-string-after-operations-i/
 # 模拟、优化前
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3461.Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I/README.md
 class SolutionV1:
     def hasSameDigits(self, s: str) -> bool:
+        # 样例 1 中的一步  s="3902" → t=[3,9,0,2]。
         t = list(map(int, s))
         n = len(t)
         for k in range(n - 1, 1, -1):

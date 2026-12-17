@@ -1,4 +1,7 @@
 // LeetCode 955 · 删列造序 II / Delete Columns to Make Sorted II · Medium
+// 配套笔记  ../LT_0955_贪心_删列造序_II.md
+// 手算样例 1（参数列表 → 参考结果）  [["ca","bb","ac"]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1362
 // https://leetcode.cn/problems/delete-columns-to-make-sorted-ii/
 // 贪心
@@ -42,7 +45,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * l)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-columns-to-make-sorted-ii.cpp
 namespace method2 {
@@ -79,7 +81,6 @@ public:
 }
 
 // 解法 3 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n * m)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-columns-to-make-sorted-ii.cpp
 namespace method3 {

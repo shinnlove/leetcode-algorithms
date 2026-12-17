@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 29 · 两数相除 / Divide Two Integers · Medium
+ * 配套笔记  ../LT_0029_数学与数论_两数相除.md
+ * 用倍增加速减法，唯一溢出组合需处理。
+ * 手算样例 1（参数列表 → 参考结果）  [10,3] → 3
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #289
  * https://leetcode.cn/problems/divide-two-integers/
  * 模拟 + 快速幂
@@ -50,6 +54,7 @@ public class LT0029DivideTwoIntegers {
                         x <<= 1;
                         cnt <<= 1;
                     }
+                    // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cnt;
                     a -= x;
                 }
@@ -61,7 +66,6 @@ public class LT0029DivideTwoIntegers {
 
     /**
      * 解法 2 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) ans` 给出了这一版最终取值的位置。
      * 设机器位宽 W。倍增查找商的每一位最多 O(W²) 步，固定宽度实现 O(1) 辅助。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0029_divide_two_integers/Solution.java
      */
@@ -77,6 +81,7 @@ public class LT0029DivideTwoIntegers {
                     long cnt = 1;
                     while (divide >= temp) {
                         divide -= temp;
+                        // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt;
                         cnt <<= 1;
                         temp <<= 1;

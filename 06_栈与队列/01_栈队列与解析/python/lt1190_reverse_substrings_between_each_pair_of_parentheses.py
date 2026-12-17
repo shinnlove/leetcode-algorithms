@@ -1,4 +1,7 @@
 # LeetCode 1190 · 反转每对括号间的子串 / Reverse Substrings Between Each Pair of Parentheses · Medium
+# 配套笔记  ../LT_1190_栈与队列_反转每对括号间的子串.md
+# 手算样例 1（参数列表 → 参考结果）  ["(abcd)"] → "dcba"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #714
 # https://leetcode.cn/problems/reverse-substrings-between-each-pair-of-parentheses/
 # 模拟、脑筋急转弯、枚举所有候选
@@ -32,6 +35,7 @@ class SolutionV1:
                 stk.pop()
                 stk.extend(t)
             else:
+                # 样例 1 中的一步  c="(", stk=[] → stk=["("]。
                 stk.append(c)
         return "".join(stk)
 
@@ -52,6 +56,7 @@ class SolutionV2:
                 d[i], d[j] = j, i
         i, x = 0, 1
         ans = []
+        # 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             if s[i] in "()":
                 i = d[i]
@@ -62,7 +67,6 @@ class SolutionV2:
         return "".join(ans)
 
 # 解法 3 · 枚举所有候选
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(ans)` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1190.%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses
 class SolutionV3:

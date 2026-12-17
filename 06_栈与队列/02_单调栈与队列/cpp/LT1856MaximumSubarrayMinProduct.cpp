@@ -1,4 +1,7 @@
 // LeetCode 1856 · 子数组最小乘积的最大值 / Maximum Subarray Min-Product · Medium
+// 配套笔记  ../LT_1856_栈与队列_子数组最小乘积的最大值.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2]] → 14
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #1351
 // https://leetcode.cn/problems/maximum-subarray-min-product/
 // 单调栈 + 前缀和、分治 (线段树)、Monotonic 栈
@@ -18,8 +21,10 @@ public:
         int n = nums.size();
         vector<int> left(n, -1);
         vector<int> right(n, n);
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         for (int i = 0; i < n; ++i) {
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && nums[stk.top()] >= nums[i]) {
                 stk.pop();
             }
@@ -82,6 +87,7 @@ public:
         pair<int, long long> res = {-1, LLONG_MAX};
         l += this->n;
         r += this->n + 1;
+        // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (l < r) {
             if (l & 1) res = min(res, tree[l++], [](auto& a, auto& b) { return a.second < b.second; });
             if (r & 1) res = min(res, tree[--r], [](auto& a, auto& b) { return a.second < b.second; });
@@ -161,6 +167,7 @@ public:
         for (int i = 0; i < n; i++) {
             int l = prevMin[i] + 1, r = nxtMin[i] - 1;
             long long totalSum = prefixSum[r + 1] - prefixSum[l];
+            // res 是滚动维护的历史最大值。新候选 nums[i] * totalSum 不能改进时保留原值。
             res = max(res, nums[i] * totalSum);
         }
 

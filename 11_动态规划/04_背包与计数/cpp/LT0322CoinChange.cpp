@@ -1,4 +1,7 @@
 // LeetCode 322 · 零钱兑换 / Coin Change · Medium
+// 配套笔记  ../LT_0322_动态规划_零钱兑换.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,5],11] → 3
+// 自测  金额 0 需要 0 枚，无法凑出的金额才返回 −1。[1,3,4] 凑 6 时贪心选 4 会多用一枚。
 // 11_动态规划 / 04_背包与计数 · 全局 #38
 // https://leetcode.cn/problems/coin-change/
 // 动态规划(完全背包)、动态规划优化、在可达金额图中分层 BFS
@@ -16,6 +19,7 @@ class Solution {
 public:
     int coinChange(vector<int>& coins, int amount) {
         int m = coins.size(), n = amount;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m + 1][n + 1];
         memset(f, 0x3f, sizeof(f));
         f[0][0] = 0;
@@ -23,6 +27,7 @@ public:
             for (int j = 0; j <= n; ++j) {
                 f[i][j] = f[i - 1][j];
                 if (j >= coins[i - 1]) {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i][j], f[i][j - coins[i - 1]] + 1);
                 }
             }
@@ -41,11 +46,13 @@ class Solution {
 public:
     int coinChange(vector<int>& coins, int amount) {
         int n = amount;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1];
         memset(f, 0x3f, sizeof(f));
         f[0] = 0;
         for (int x : coins) {
             for (int j = x; j <= n; ++j) {
+                // 2. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = min(f[j], f[j - x] + 1);
             }
         }
@@ -74,7 +81,6 @@ public:
             res++;
             int size = q.size();
             for (int i = 0; i < size; i++) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int cur = q.front();
                 q.pop();
                 for (int coin : coins) {

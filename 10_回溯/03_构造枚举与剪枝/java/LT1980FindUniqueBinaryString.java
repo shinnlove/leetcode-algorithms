@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1980 · 找出不同的二进制字符串 / Find Unique Binary String · Medium
+ * 配套笔记  ../LT_1980_回溯_找出不同的二进制字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  [["01","10"]] → "11"
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1203
  * https://leetcode.cn/problems/find-unique-binary-string/
  * 计数 + 枚举、构造、回溯 (递归)
@@ -90,6 +93,7 @@ public class LT1980FindUniqueBinaryString {
             public String findDifferentBinaryString(String[] nums) {
                 Set<String> strSet = new HashSet<>();
                 for (String s : nums) {
+                    // 样例 1 中，观察本行执行后 strSet 的变化（节选）  ["01"] → ["01","10"]。
                     strSet.add(s);
                 }
                 return backtrack(0, new char[nums.length], strSet, nums.length);

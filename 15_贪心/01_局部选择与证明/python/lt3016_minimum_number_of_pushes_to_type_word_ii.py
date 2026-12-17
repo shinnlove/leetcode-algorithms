@@ -1,4 +1,7 @@
 # LeetCode 3016 · 输入单词需要的最少按键次数 II / Minimum Number of Pushes to Type Word II · Medium
+# 配套笔记  ../LT_3016_贪心_输入单词需要的最少按键次数_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcde"] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1143
 # https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/
 # 贪心 + 排序
@@ -22,9 +25,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3016.Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20II/README.md
 class SolutionV1:
     def minimumPushes(self, word: str) -> int:
+        # 样例 1 中的一步  word="abcde" → cnt={"a":1,"b":1,"c":1,"d":1,"e":1}。
         cnt = Counter(word)
         ans = 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for i, x in enumerate(sorted(cnt.values(), reverse=True)):
             ans += (i // 8 + 1) * x
         return ans
@@ -34,7 +37,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 贪心
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-pushes-to-type-word-ii.cpp
 # Time:  O(n)
@@ -50,5 +52,4 @@ class SolutionV2(object):
         :type word: str
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sum(x*(i//(9-2+1)+1) for i, x in enumerate(sorted(collections.Counter(word).values(), reverse=True)))

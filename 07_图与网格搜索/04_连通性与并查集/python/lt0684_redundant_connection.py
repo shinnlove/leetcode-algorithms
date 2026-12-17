@@ -1,4 +1,8 @@
 # LeetCode 684 · 冗余连接 / Redundant Connection · Medium
+# 配套笔记  ../LT_0684_图与网格搜索_冗余连接.md
+# 并查集合并失败的边构成环。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[1,3],[2,3]]] → [2,3]
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #415
 # https://leetcode.cn/problems/redundant-connection/
 # 并查集、并查集（模板做法）、Cycle Detection (DFS)
@@ -25,9 +29,11 @@ class SolutionV1:
     def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
+        # 2. 样例 1 中的一步  edges=[[1,2],[1,3],[2,3]] → p=[0,1,2]。
         p = list(range(len(edges)))
         for a, b in edges:
             pa, pb = find(a - 1), find(b - 1)
@@ -68,11 +74,11 @@ class SolutionV2:
     def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
         uf = UnionFindV2(len(edges))
         for a, b in edges:
-            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             if not uf.union(a - 1, b - 1):
                 return [a, b]
 
 # 解法 3 · 三色 DFS 判环
+# 以 dfs(node, par) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A tree cannot contain a cycle. While adding edges one by one, the first edge that creates a cycle is the redundant connection. For each new edge `(u, v)`: - Temporarily add it to the graph - Run `dfs` to check if a cycle exists - If `dfs` revisits a node (not coming from its parent), a cycle is formed → that edge is the answer
 # 时间: O(E * (V + E)) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/redundant-connection.md

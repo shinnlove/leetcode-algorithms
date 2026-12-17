@@ -1,4 +1,8 @@
 // LeetCode 65 · 有效数字 / Valid Number · Hard
+// 配套笔记  ../LT_0065_字符串专项_有效数字.md
+// 是否合法与转成数值不同，要识别符号小数点指数位置。
+// 手算样例 1（参数列表 → 参考结果）  ["0"] → true
+// 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 // 17_字符串专项 / 03_解析与编码 · 全局 #473
 // https://leetcode.cn/problems/valid-number/
 // 分情况讨论
@@ -40,7 +44,6 @@ public:
 }
 
 // 解法 2 · 正则匹配、递归调用实现
-// 代码使用正则匹配、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return regex_match(s, e)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/valid-number.cpp
 namespace method2 {
@@ -109,7 +112,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return seenNum` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/65.%20Valid%20Number
 namespace method3 {

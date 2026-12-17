@@ -1,4 +1,7 @@
 # LeetCode 1147 · 段式回文 / Longest Chunked Palindrome Decomposition · Hard
+# 配套笔记  ../LT_1147_双指针_段式回文.md
+# 手算样例 1（参数列表 → 参考结果）  ["ghiabcdefhelloadamhelloabcdefghi"] → 7
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1980
 # https://leetcode.cn/problems/longest-chunked-palindrome-decomposition/
 # 贪心 + 双指针、字符串哈希
@@ -29,13 +32,16 @@ class SolutionV1:
             ok = False
             while i + k - 1 < j - k + 1:
                 if text[i : i + k] == text[j - k + 1 : j + 1]:
+                    # 1. 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 2
                     i += k
                     j -= k
                     ok = True
                     break
+                # 2. 样例 1 中的一步  k=1 → k=2。
                 k += 1
             if not ok:
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 break
         return ans
@@ -66,6 +72,7 @@ class SolutionV2:
             ok = False
             while i + k - 1 < j - k + 1:
                 if get(i + 1, i + k) == get(j - k + 2, j + 1):
+                    # 1. 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 2
                     i += k
                     j -= k
@@ -73,6 +80,7 @@ class SolutionV2:
                     break
                 k += 1
             if not ok:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 break
         return ans
@@ -82,7 +90,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · Rabin-Karp Algorithm
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-chunked-palindrome-decomposition.cpp
 # Time:  O(n)

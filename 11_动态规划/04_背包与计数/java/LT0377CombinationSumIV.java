@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 377 · 组合总和 Ⅳ / Combination Sum IV · Medium
+ * 配套笔记  ../LT_0377_动态规划_组合总和_Ⅳ.md
+ * 求排列数，总金额在外层让不同顺序分别计数。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],4] → 7
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #448
  * https://leetcode.cn/problems/combination-sum-iv/
  * 动态规划、递归、动态规划 (自顶向下)
@@ -51,6 +55,7 @@ public class LT0377CombinationSumIV {
                         }
                     }
                 }
+                // 需要交出的状态是 f[target]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[target];
             }
         }
@@ -65,7 +70,7 @@ public class LT0377CombinationSumIV {
     public static class Method2 {
         public static class Solution {
             public int combinationSum4(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
 
                 return dfs(nums, target);
@@ -81,6 +86,7 @@ public class LT0377CombinationSumIV {
                     if (total < num) {
                         break;
                     }
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 2 → 2。
                     res += dfs(nums, total - num);
                 }
                 return res;
@@ -99,7 +105,7 @@ public class LT0377CombinationSumIV {
             private Map<Integer, Integer> memo;
 
             public int combinationSum4(int[] nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 memo = new HashMap<>();
                 memo.put(0, 1);
@@ -116,6 +122,7 @@ public class LT0377CombinationSumIV {
                     if (total < num) {
                         break;
                     }
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 2 → 2。
                     res += dfs(nums, total - num);
                 }
                 memo.put(total, res);

@@ -1,4 +1,7 @@
 # LeetCode 950 · 按递增顺序显示卡牌 / Reveal Cards In Increasing Order · Medium
+# 配套笔记  ../LT_0950_栈与队列_按递增顺序显示卡牌.md
+# 手算样例 1（参数列表 → 参考结果）  [[17,13,11,2,3,5,7]] → [2,13,3,11,5,17,7]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1260
 # https://leetcode.cn/problems/reveal-cards-in-increasing-order/
 # 队列模拟、模拟 Using 双指针
@@ -24,10 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def deckRevealedIncreasing(self, deck: list[int]) -> list[int]:
         q = deque()
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for v in sorted(deck, reverse=True):
             if q:
                 q.appendleft(q.pop())
+            # 样例 1 中的一步  v=17, q=[] → q=[17]。
             q.appendleft(v)
         return list(q)
 
@@ -42,7 +45,7 @@ class SolutionV2:
         skip = False
         deckIndex, i = 0, 0
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 deck 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         deck.sort()
 
         while deckIndex < n:
@@ -65,13 +68,12 @@ Solution = SolutionV1
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/reveal-cards-in-increasing-order.md
 class SolutionV3:
     def deckRevealedIncreasing(self, deck: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 deck 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         deck.sort()
         res = [0] * len(deck)
         q = deque(range(len(deck)))
 
         for num in deck:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             res[i] = num
             if q:

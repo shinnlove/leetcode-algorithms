@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 49 · 字母异位词分组 / Group Anagrams · Medium
+ * 配套笔记  ../LT_0049_数组与哈希_字母异位词分组.md
+ * 手算样例 1（参数列表 → 参考结果）  [["eat","tea","tan","ate","nat","bat"]] → [["bat"],["nat","tan"],["ate","eat","tea"]]
+ * 自测  eat 与 tea 有相同字符及重数。仅比较字符集合会把 abb 与 aab 误分到同组。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #17
  * https://leetcode.cn/problems/group-anagrams/
  * 哈希表、计数、全局排序后按相邻键分组
@@ -43,8 +46,7 @@ public class LT0049GroupAnagrams {
                 Map<String, List<String>> d = new HashMap<>();
                 for (String s : strs) {
                     char[] t = s.toCharArray();
-                    // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 将异位词映射到同一份排序后的字符序列，组中仍保留原单词。
                     Arrays.sort(t);
                     String k = String.valueOf(t);
                     d.computeIfAbsent(k, key -> new ArrayList<>()).add(s);
@@ -68,6 +70,7 @@ public class LT0049GroupAnagrams {
                 for (String s : strs) {
                     int[] cnt = new int[26];
                     for (int i = 0; i < s.length(); ++i) {
+                        // 1. cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[s.charAt(i) - 'a'];
                     }
                     StringBuilder sb = new StringBuilder();
@@ -77,6 +80,7 @@ public class LT0049GroupAnagrams {
                         }
                     }
                     String k = sb.toString();
+                    // 2. 只有第一次遇到键 k 才创建并写入 d，后续操作都复用同一份值。
                     d.computeIfAbsent(k, key -> new ArrayList<>()).add(s);
                 }
                 return new ArrayList<>(d.values());
@@ -94,7 +98,6 @@ public class LT0049GroupAnagrams {
         public static class Solution {
             public List<List<String>> groupAnagrams(String[] words){
                 String[][] records=new String[words.length][2];
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 for(int i=0;i<words.length;i++){char[] a=words[i].toCharArray();Arrays.sort(a);records[i]=new String[]{new String(a),words[i]};}
                 Arrays.sort(records,Comparator.comparing(a->a[0]));
                 List<List<String>> out=new ArrayList<>();String previous=null;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 968 · 监控二叉树 / Binary Tree Cameras · Hard
+ * 配套笔记  ../LT_0968_二叉树与多叉树_监控二叉树.md
+ * 摄像头覆盖用后序状态区分未覆盖、有摄像头、已覆盖。
+ * 手算样例 1（参数列表 → 参考结果）  [[0,0,null,0,0]] → 1
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #396
  * https://leetcode.cn/problems/binary-tree-cameras/
  * 动态规划（树形 DP）、显式栈上的树形 DP
@@ -34,9 +38,11 @@ public class LT0968BinaryTreeCameras {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[] {1 << 29, 0, 0};
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] l = dfs(root.left);
                 int[] r = dfs(root.right);
                 int a = 1 + Math.min(Math.min(l[0], l[1]), l[2]) + Math.min(Math.min(r[0], r[1]), r[2]);
@@ -104,7 +110,6 @@ public class LT0968BinaryTreeCameras {
 
     /**
      * 解法 3 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0968_binary_tree_cameras/Solution.java
      */
@@ -141,9 +146,11 @@ public class LT0968BinaryTreeCameras {
             //  0 : Node has a camera placed
             //  1 : Node is covered somehow
             private int minCameras(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 1;
                 }
+                // 2. 样例 1 中，观察本行执行后 leftChildState 的变化（节选）  1 → -1 → 1 → 0。
                 int leftChildState = minCameras(root.left);
                 int rightChildState = minCameras(root.right);
                 // One of the two or both children need a camera

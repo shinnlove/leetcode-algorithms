@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1455 · 检查单词是否为句中其他单词的前缀 / Check If a Word Occurs As a Prefix of Any Word in a Sentence · Easy
+ * 配套笔记  ../LT_1455_双指针_检查单词是否为句中其他单词的前缀.md
+ * 手算样例 1（参数列表 → 参考结果）  ["i love eating burger","burg"] → 4
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1827
  * https://leetcode.cn/problems/check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence/
  * 字符串分割

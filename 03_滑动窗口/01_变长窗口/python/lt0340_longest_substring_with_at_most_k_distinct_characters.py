@@ -1,4 +1,8 @@
 # LeetCode 340 · 至多包含 K 个不同字符的最长子串 / Longest Substring with At Most K Distinct Characters · Medium
+# 配套笔记  ../LT_0340_滑动窗口_至多包含_K_个不同字符的最长子串.md
+# 把种类上限推广到 K。
+# 手算样例 1（参数列表 → 参考结果）  ["eceba",2] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #471
 # https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/
 # 滑动窗口 + 哈希表、二分查找 + Fixed Size 滑动窗口
@@ -26,11 +30,14 @@ class SolutionV1:
         l = 0
         cnt = Counter()
         for c in s:
+            # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c] += 1
             if len(cnt) > k:
+                # 2. cnt 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[l]] -= 1
                 if cnt[s[l]] == 0:
                     del cnt[s[l]]
+                # 3. 样例 1 中的一步  l=0 → l=1。
                 l += 1
         return len(s) - l
 
@@ -50,6 +57,7 @@ class SolutionV2:
             if len(counter) <= k:
                 return True
             for i in range(size, n):
+                # 1. counter 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 counter[s[i]] += 1
                 counter[s[i - size]] -= 1
                 if counter[s[i - size]] == 0:
@@ -58,6 +66,7 @@ class SolutionV2:
                     return True
             return False
 
+        # 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
         while left < right:
             mid = (left + right + 1) // 2
 

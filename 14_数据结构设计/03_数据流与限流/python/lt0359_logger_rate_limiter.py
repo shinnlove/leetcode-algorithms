@@ -1,4 +1,7 @@
 # LeetCode 359 · 日志速率限制器 / Logger Rate Limiter · Easy
+# 配套笔记  ../LT_0359_数据结构设计_日志速率限制器.md
+# 每条日志保存下一次可打印时间。
+# 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
 # 14_数据结构设计 / 03_数据流与限流 · 全局 #344
 # https://leetcode.cn/problems/logger-rate-limiter/
 # 哈希表、Map (unrealistic)
@@ -28,6 +31,7 @@ class LoggerV1:
 
     def shouldPrintMessage(self, timestamp: int, message: str) -> bool:
         t = self.ts.get(message, 0)
+        # 边界自测  令 t 恰好等于 timestamp，不会进入这一分支。若改变比较符号，最小反例是什么？
         if t > timestamp:
             return False
         self.ts[message] = timestamp + 10
@@ -39,7 +43,6 @@ class LoggerV1:
 # param_1 = obj.shouldPrintMessage(timestamp,message)
 
 # 解法 2 · Map (unrealistic)
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 Constructor: O(1) shouldPrintMessage(timestamp: int, message: str): O(1)，空间 O(／shouldPrintMessage()／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/359.%20Logger%20Rate%20Limiter
 class LoggerV2:
@@ -54,7 +57,6 @@ class LoggerV2:
       headTimestamp, headMessage = self.messageQueue[0]
       if timestamp < headTimestamp + 10:
         break
-      # 从队首取出待扩展状态；新发现的状态从队尾加入。
       self.messageQueue.popleft()
       self.messageSet.remove(headMessage)
 

@@ -1,4 +1,7 @@
 # LeetCode 2962 · 统计最大元素出现至少 K 次的子数组 / Count Subarrays Where Max Element Appears at Least K Times · Medium
+# 配套笔记  ../LT_2962_滑动窗口_统计最大元素出现至少_K_次的子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,3,3],2] → 6
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #892
 # https://leetcode.cn/problems/count-subarrays-where-max-element-appears-at-least-k-times/
 # 双指针、Variable Size 滑动窗口、Variable Size 滑动窗口 (优化)
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2962.Count%20Subarrays%20Where%20Max%20Element%20Appears%20at%20Least%20K%20Times/README.md
 class SolutionV1:
     def countSubarrays(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[1,3,2,3,3] → mx=3。
         mx = max(nums)
         n = len(nums)
         ans = cnt = j = 0
@@ -32,6 +36,7 @@ class SolutionV1:
                 j += 1
             if cnt < k:
                 break
+            # 2. 本轮对 ans 的贡献是 n - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += n - j + 1
             cnt -= x == mx
         return ans
@@ -50,12 +55,14 @@ class SolutionV2:
             if nums[r] == max_n:
                 max_cnt += 1
 
+            # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while max_cnt > k or (l <= r and max_cnt == k and nums[l] != max_n):
                 if nums[l] == max_n:
                     max_cnt -= 1
                 l += 1
 
             if max_cnt == k:
+                # 2. 本轮对 res 的贡献是 l + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += l + 1
 
         return res
@@ -72,10 +79,12 @@ class SolutionV3:
         for r in range(len(nums)):
             if nums[r] == max_n:
                 max_cnt += 1
+            # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while max_cnt == k:
                 if nums[l] == max_n:
                     max_cnt -= 1
                 l += 1
+            # 2. 本轮对 res 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             res += l
 
         return res

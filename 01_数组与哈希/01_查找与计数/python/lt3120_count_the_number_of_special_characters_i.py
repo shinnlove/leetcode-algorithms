@@ -1,4 +1,7 @@
 # LeetCode 3120 · 统计特殊字母的数量 I / Count the Number of Special Characters I · Easy
+# 配套笔记  ../LT_3120_数组与哈希_统计特殊字母的数量_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["aaAbcBC"] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #998
 # https://leetcode.cn/problems/count-the-number-of-special-characters-i/
 # 哈希表或数组、哈希计数
@@ -23,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3120.Count%20the%20Number%20of%20Special%20Characters%20I/README.md
 class SolutionV1:
     def numberOfSpecialChars(self, word: str) -> int:
+        # 样例 1 中的一步  word="aaAbcBC" → s={"C","a","b","c","B","A"}。
         s = set(word)
         return sum(a in s and b in s for a, b in zip(ascii_lowercase, ascii_uppercase))
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 先从 lower[c] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # 时间 O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3120.%20Count%20the%20Number%20of%20Special%20Characters%20I
 class SolutionV2:
@@ -50,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希表
-# 代码使用字符编码表。与首解相比，省去哈希集合。 完整实现位于本题的 Python 文件。返回处 `return sum(x == y == True for x, y in zip(lookup1, lookup2))` 给出了这一版最终取值的位置。
 # 时间 O(n + 26)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-the-number-of-special-characters-i.cpp
 # Time:  O(n + 26)

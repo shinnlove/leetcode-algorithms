@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1287 · 有序数组中出现次数超过25%的元素 / Element Appearing More Than 25% In Sorted Array · Easy
+ * 配套笔记  ../LT_1287_数组与哈希_有序数组中出现次数超过25%的元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,6,6,6,6,7,10]] → 6
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #761
  * https://leetcode.cn/problems/element-appearing-more-than-25-in-sorted-array/
  * 遍历、逐项迭代
@@ -48,7 +51,6 @@ public class LT1287ElementAppearingMoreThan25InSortedArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return arr[i]` 给出了这一版最终取值的位置。
      * 时间 ，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1287.%20Element%20Appearing%20More%20Than%2025%25%20In%20Sorted%20Array
      */

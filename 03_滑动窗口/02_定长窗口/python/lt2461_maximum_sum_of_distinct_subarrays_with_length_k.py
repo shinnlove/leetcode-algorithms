@@ -1,4 +1,8 @@
 # LeetCode 2461 · 长度为 K 子数组中的最大和 / Maximum Sum of Distinct Subarrays With Length K · Medium
+# 配套笔记  ../LT_2461_滑动窗口_长度为_K_子数组中的最大和.md
+# 固定 k 且元素互异，同时维护和与计数。
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,4,2,9,9,9],3] → 15
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #425
 # https://leetcode.cn/problems/maximum-sum-of-distinct-subarrays-with-length-k/
 # 滑动窗口 + 哈希表
@@ -22,16 +26,20 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2461.Maximum%20Sum%20of%20Distinct%20Subarrays%20With%20Length%20K/README.md
 class SolutionV1:
     def maximumSubarraySum(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[1,5,4,2,9,9,9], k=3 → cnt={1:1,5:1,4:1}。
         cnt = Counter(nums[:k])
         s = sum(nums[:k])
         ans = s if len(cnt) == k else 0
         for i in range(k, len(nums)):
+            # 2. cnt 以 nums[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[nums[i]] += 1
             cnt[nums[i - k]] -= 1
             if cnt[nums[i - k]] == 0:
                 cnt.pop(nums[i - k])
+            # 3. 本轮对 s 的贡献是 nums[i] - nums[i - k]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i] - nums[i - k]
             if len(cnt) == k:
+                # 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s)
         return ans
 
@@ -40,7 +48,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 双指针
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-sum-of-distinct-subarrays-with-length-k.cpp
 # Time:  O(n)
@@ -62,7 +69,9 @@ class SolutionV2(object):
                 total -= nums[left]
                 left += 1
             lookup.add(nums[right])
+            # 1. 本轮对 total 的贡献是 nums[right]。手推时保留累加前后的两个值，检查是否多算了一次。
             total += nums[right]
             if len(lookup) == k:
+                # 2. result 是滚动维护的历史最大值。新候选 total 不能改进时保留原值。
                 result = max(result, total)
         return result

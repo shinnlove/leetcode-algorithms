@@ -1,4 +1,7 @@
 // LeetCode 2275 · 按位与结果大于零的最长组合 / Largest Combination With Bitwise AND Greater Than Zero · Medium
+// 配套笔记  ../LT_2275_位运算_按位与结果大于零的最长组合.md
+// 手算样例 1（参数列表 → 参考结果）  [[16,17,71,62,12,24,14]] → 4
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1779
 // https://leetcode.cn/problems/largest-combination-with-bitwise-and-greater-than-zero/
 // 位运算
@@ -20,8 +23,10 @@ public:
         for (int i = 0; i < m; ++i) {
             int cnt = 0;
             for (int x : candidates) {
+                // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                 cnt += x >> i & 1;
             }
+            // 2. ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             ans = max(ans, cnt);
         }
         return ans;

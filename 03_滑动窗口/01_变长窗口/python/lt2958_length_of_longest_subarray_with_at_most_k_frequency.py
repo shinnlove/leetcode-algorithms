@@ -1,4 +1,7 @@
 # LeetCode 2958 · 最多 K 个重复元素的最长子数组 / Length of Longest Subarray With at Most K Frequency · Medium
+# 配套笔记  ../LT_2958_滑动窗口_最多_K_个重复元素的最长子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,2,3,1,2],2] → 6
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1024
 # https://leetcode.cn/problems/length-of-longest-subarray-with-at-most-k-frequency/
 # 双指针、滑动窗口、滑动窗口 (优化)
@@ -26,10 +29,13 @@ class SolutionV1:
         ans = l = 0
         cnt = defaultdict(int)
         for r, x in enumerate(nums):
+            # 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
             while cnt[x] > k:
+                # 2. cnt 以 nums[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[nums[l]] -= 1
                 l += 1
+            # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans = max(ans, r - l + 1)
         return ans
 
@@ -43,10 +49,13 @@ class SolutionV2:
         count = defaultdict(int)
         l = 0
         for r in range(len(nums)):
+            # 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[nums[r]] += 1
             while count[nums[r]] > k:
+                # 2. count 以 nums[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[nums[l]] -= 1
                 l += 1
+            # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             res = max(res, r - l + 1)
         return res
 
@@ -60,10 +69,12 @@ class SolutionV3:
         l = res = 0
         cnt = 0  # count of numbers with freq > k
         for r in range(len(nums)):
+            # 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[nums[r]] += 1
             cnt += count[nums[r]] > k
             if cnt > 0:
                 cnt -= count[nums[l]] > k
+                # 2. count 以 nums[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[nums[l]] -= 1
                 l += 1
         return len(nums) - l

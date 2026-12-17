@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1750 · 删除字符串两端相同字符后的最短长度 / Minimum Length of String After Deleting Similar Ends · Medium
+ * 配套笔记  ../LT_1750_双指针_删除字符串两端相同字符后的最短长度.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ca"] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1347
  * https://leetcode.cn/problems/minimum-length-of-string-after-deleting-similar-ends/
  * 双指针、逐项迭代
@@ -37,6 +40,7 @@ public class LT1750MinimumLengthOfStringAfterDeletingSimilarEnds {
     public static class Method1 {
         public static class Solution {
             public int minimumLength(String s) {
+                // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = 0, j = s.length() - 1;
                 while (i < j && s.charAt(i) == s.charAt(j)) {
                     while (i + 1 < j && s.charAt(i) == s.charAt(i + 1)) {
@@ -55,7 +59,6 @@ public class LT1750MinimumLengthOfStringAfterDeletingSimilarEnds {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return j - i + 1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1750.%20Minimum%20Length%20of%20String%20After%20Deleting%20Similar%20Ends
      */
@@ -63,6 +66,7 @@ public class LT1750MinimumLengthOfStringAfterDeletingSimilarEnds {
         public static class Solution {
           public int minimumLength(String s) {
             int i = 0;
+            // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = s.length() - 1;
 
             while (i < j && s.charAt(i) == s.charAt(j)) {

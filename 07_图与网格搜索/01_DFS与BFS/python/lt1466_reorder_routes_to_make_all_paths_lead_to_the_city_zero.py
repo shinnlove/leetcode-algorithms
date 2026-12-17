@@ -1,4 +1,8 @@
 # LeetCode 1466 · 重新规划路线 / Reorder Routes to Make All Paths Lead to the City Zero · Medium
+# 配套笔记  ../LT_1466_图与网格搜索_重新规划路线.md
+# 建双向可达结构，同时记录原边方向的改动成本。
+# 手算样例 1（参数列表 → 参考结果）  [6,[[0,1],[1,3],[2,3],[4,0],[4,5]]] → 3
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #211
 # https://leetcode.cn/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/
 # DFS、BFS、显式栈
@@ -17,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
+# 以 dfs(b, a) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 忽略方向后是一棵树，要把所有边改成指向 $0$。从 $0$ 向外走时，沿原方向离开的边必须翻转。建图时正向记代价 $1$、反向记 $0$，DFS 累加代价。 题目给定的路线图中有 $n$ 个节点和 $n-1$ 条边，如果我们忽略边的方向，那么这 $n$ 个节点构成了一棵树。而题目需要我们改变某些边的方向，使得每个节点都能到达节点 $0$。 我们不妨考虑从节点 $0$ 出发，到达其他所有节点。方向与题目描述相反，意味着我们在构建图的时候，对于有向边 $[a, b]$，我们应该视为有向边 $[b, a]$。也即是说，如果要从 $a$ 到 $b$，我们需要变更一次方向；如果要从 $b$ 到 $a$，则不需要变更方向。 接下来，我们只需要从节点 $0$ 出发，搜索其他所有节点，过程中，如果遇到需要变更方向的边，则累加一次变更方向的次数。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是题目中节点的数量。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1466.Reorder%20Routes%20to%20Make%20All%20Paths%20Lead%20to%20the%20City%20Zero/README.md
@@ -25,6 +30,7 @@ class SolutionV1:
         def dfs(a: int, fa: int) -> int:
             return sum(c + dfs(b, a) for b, c in g[a] if b != fa)
 
+        # 样例 1 中的一步  n=6 → g=[[],[],[],[],[],[]]。
         g = [[] for _ in range(n)]
         for a, b in connections:
             g[a].append((b, 1))
@@ -45,12 +51,12 @@ class SolutionV2:
         vis = {0}
         ans = 0
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             a = q.popleft()
             for b, c in g[a]:
                 if b not in vis:
                     vis.add(b)
                     q.append(b)
+                    # 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += c
         return ans
 
@@ -70,6 +76,7 @@ class SolutionV3:
             a, fa = stk.pop()
             for b, c in g[a]:
                 if b != fa:
+                    # 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += c
                     stk.append((b, a))
         return ans

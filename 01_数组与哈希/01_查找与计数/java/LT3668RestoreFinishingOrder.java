@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3668 · 重排完成顺序 / Restore Finishing Order · Easy
+ * 配套笔记  ../LT_3668_数组与哈希_重排完成顺序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,2,5,4],[1,3,4]] → [3,1,4]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1767
  * https://leetcode.cn/problems/restore-finishing-order/
  * 自定义排序、状态遍历
@@ -46,7 +49,6 @@ public class LT3668RestoreFinishingOrder {
                 }
                 return Arrays.stream(friends)
                     .boxed()
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     .sorted((a, b) -> d[a] - d[b])
                     .mapToInt(Integer::intValue)
                     .toArray();
@@ -56,7 +58,6 @@ public class LT3668RestoreFinishingOrder {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 逐项更新有限状态、频率或当前位置。按 n 个输入和 q 次单点更新计，期望 O(n+q) 时间，O(n+q) 辅助上界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/465/a/README.md
      */
@@ -84,7 +85,6 @@ public class LT3668RestoreFinishingOrder {
 
     /**
      * 解法 3 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3668.java
      */
@@ -93,6 +93,7 @@ public class LT3668RestoreFinishingOrder {
         public int[] recoverOrder(int[] order, int[] friends) {
             Set<Integer> friendSet = new HashSet<>();
             for (int friend : friends) {
+                // 样例 1 中，观察本行执行后 friendSet 的变化（节选）  [1] → [1,3] → [1,3,4]。
                 friendSet.add(friend);
             }
             int[] res = new int[friends.length];

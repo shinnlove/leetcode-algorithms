@@ -1,4 +1,7 @@
 # LeetCode 3396 · 使数组元素互不相同所需的最少操作次数 / Minimum Number of Operations to Make Elements in Array Distinct · Easy
+# 配套笔记  ../LT_3396_数组与哈希_使数组元素互不相同所需的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,2,3,3,5,7]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1037
 # https://leetcode.cn/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/
 # 哈希表 + 倒序遍历
@@ -26,6 +29,7 @@ class SolutionV1:
         for i in range(len(nums) - 1, -1, -1):
             if nums[i] in s:
                 return i // 3 + 1
+            # 样例 1 中的一步  nums[8]=7, i=8, s=set() → s={7}。
             s.add(nums[i])
         return 0
 
@@ -34,7 +38,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表
-# 完整实现位于本题的 Python 文件。返回处 `return 0` 给出了这一版最终取值的位置。
 # 时间 O(n + r)，空间 O(r)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-operations-to-make-elements-in-array-distinct.cpp
 # Time:  O(n + r)
@@ -53,6 +56,7 @@ class SolutionV2(object):
         mx = max(nums)
         cnt = [0]*mx
         for i in reversed(range(len(nums))):
+            # cnt 以 nums[i]-1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[nums[i]-1] += 1
             if cnt[nums[i]-1] == 2:
                 return ceil_divide(i+1, 3)

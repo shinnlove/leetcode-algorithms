@@ -1,4 +1,7 @@
 // LeetCode 2478 · 完美分割的方案数 / Number of Beautiful Partitions · Hard
+// 配套笔记  ../LT_2478_动态规划_完美分割的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  ["23542185131",3,2] → 3
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #1993
 // https://leetcode.cn/problems/number-of-beautiful-partitions/
 // 动态规划、记忆化、动态规划
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 动态规划
+// 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 每段必须以质数数字开头、非质数结尾，长度至少 $minLength$，共 $k$ 段。 $n ≤ 1000$，令 $f[i][j]$ 为前 $i$ 个字符分成 $j$ 段的方案。仅当 $s[i-1]$ 可作段尾时， $f[i][j]$ 等于此前合法段尾的 $f[·][j-1]$ 之和。 用前缀和 $g$ 把求和变成 $g[i-minLength][j-1]$。首字符非质数或末字符为质数则无解。
 // 时间复杂度 O(nk)，空间复杂度 O(nk)。其中 n 和 k 分别是字符串 s 的长度和分割的段数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2478.Number%20of%20Beautiful%20Partitions/README.md
@@ -34,13 +38,13 @@ public:
                 g[i][j] = (g[i - 1][j] + f[i][j]) % mod;
             }
         }
+        // 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][k];
     }
 };
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return c == '2' || c == '3' || c == '5' || c == '7'` 给出了这一版最终取值的位置。
 // 时间 O(nk)，空间 O(nk)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2478.%20Number%20of%20Beautiful%20Partitions
 namespace method2 {
@@ -64,6 +68,7 @@ class Solution {
     if (i >= s.length())
       return 0;
     if (mem[i][k] != -1)
+      // 需要交出的状态是 mem[i][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[i][k];
 
     // Don't split between s[i - 1] and s[i].
@@ -83,7 +88,7 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合实现
-// 代码使用哈希集合。与首解相比，省去二维状态表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(n * k)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-beautiful-partitions.cpp
 namespace method3 {
@@ -96,10 +101,10 @@ public:
     int beautifulPartitions(string s, int k, int minLength) {
         static const int MOD = 1e9 + 7;
         static const unordered_set<char> PRIMES = {'2', '3', '5', '7'};
+        // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(size(s));  // dp[i] at j : number of j beautiful partitions in s[:i+1] 
         for (int i = 0; i < size(s); ++i) {
             if (PRIMES.count(s[0]) && !PRIMES.count(s[i])) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = 1;
             }
         }

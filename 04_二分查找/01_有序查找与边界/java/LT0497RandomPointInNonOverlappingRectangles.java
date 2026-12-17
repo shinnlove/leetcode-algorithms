@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 497 · 非重叠矩形中的随机点 / Random Point in Non-overlapping Rectangles · Medium
+ * 配套笔记  ../LT_0497_二分查找_非重叠矩形中的随机点.md
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1642
  * https://leetcode.cn/problems/random-point-in-non-overlapping-rectangles/
  * 前缀和 + 二分查找
@@ -45,10 +47,13 @@ public class LT0497RandomPointInNonOverlappingRectangles {
                 int v = 1 + random.nextInt(s[n]);
                 int left = 0, right = n;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (s[mid] >= v) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }

@@ -1,4 +1,8 @@
 // LeetCode 96 · 不同的二叉搜索树 / Unique Binary Search Trees · Medium
+// 配套笔记  ../LT_0096_动态规划_不同的二叉搜索树.md
+// 枚举根的左右子树规模，用卡特兰式计数。
+// 手算样例 1（参数列表 → 参考结果）  [3] → 5
+// 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 // 11_动态规划 / 07_区间与树形DP · 全局 #322
 // https://leetcode.cn/problems/unique-binary-search-trees/
 // 动态规划、动态规划 (自顶向下)
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int numTrees(int n) {
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1);
         f[0] = 1;
         for (int i = 1; i <= n; ++i) {
@@ -22,12 +27,14 @@ public:
                 f[i] += f[j] * f[i - j - 1];
             }
         }
+        // 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
 }
 
 // 解法 2 · 动态规划 (自顶向下)
+// 推演 dp[n] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // The recursive solution recalculates the same values multiple times. For instance, `numTrees(3)` might be computed several times when calculating `numTrees(5)`. We can use memoization to cache results and avoid redundant work.
 // 时间: O(n ^ 2) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/unique-binary-search-trees.md
@@ -42,6 +49,7 @@ public:
             return 1;
         }
         if (dp.find(n) != dp.end()) {
+            // 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[n];
         }
 
@@ -50,7 +58,6 @@ public:
             res += numTrees(i - 1) * numTrees(n - i);
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[n] = res;
         return res;
     }

@@ -1,4 +1,7 @@
 # LeetCode 3719 · 最长平衡子数组 I / Longest Balanced Subarray I · Medium
+# 配套笔记  ../LT_3719_前后缀与差分_最长平衡子数组_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,4,3]] → 4
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1393
 # https://leetcode.cn/problems/longest-balanced-subarray-i/
 # 哈希表 + 枚举
@@ -29,9 +32,11 @@ class SolutionV1:
             vis = set()
             for j in range(i, n):
                 if nums[j] not in vis:
+                    # 1. cnt 以 nums[j] & 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[nums[j] & 1] += 1
                     vis.add(nums[j])
                 if cnt[0] == cnt[1]:
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, j - i + 1)
         return ans
 
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 线段树, 二分查找, 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-subarray-i.cpp
 # Time:  O(nlogn)
@@ -76,6 +80,7 @@ class SolutionV2(object):
 
             def update(self, L, R, h):  # Time: O(logN), Space: O(N)
                 def pull(x):
+                    # 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
                     while x > 1:
                         x >>= 1
                         self.min[x] = self.min[x<<1] if self.min[x<<1] < self.min[(x<<1)|1] else self.min[(x<<1)|1]
@@ -131,7 +136,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 枚举
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-subarray-i.cpp
 
@@ -150,5 +154,6 @@ class SolutionV3(object):
                     lookup.add(nums[right])
                     curr += 1 if nums[right]&1 else -1
                 if curr == 0:
+                    # result 是滚动维护的历史最大值。新候选 right-left+1 不能改进时保留原值。
                     result = max(result, right-left+1)
         return result

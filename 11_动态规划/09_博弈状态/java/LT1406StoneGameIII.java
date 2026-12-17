@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1406 · 石子游戏 III / Stone Game III · Hard
+ * 配套笔记  ../LT_1406_动态规划_石子游戏_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,7]] → "Bob"
+ * 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
  * 11_动态规划 / 09_博弈状态 · 全局 #743
  * https://leetcode.cn/problems/stone-game-iii/
  * 记忆化搜索、动态规划、动态规划 (自顶向下) - I
@@ -64,13 +67,16 @@ public class LT1406StoneGameIII {
                 }
 
                 if (f[i] != null) {
+                    // 1. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
 
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 int s = 0;
 
                 for (int j = i; j < i + 3 && j < n; j++) {
+                    // 3. 本轮对 s 的贡献是 stoneValue[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += stoneValue[j];
                     ans = Math.max(ans, s - dfs(j + 1));
                 }
@@ -93,9 +99,11 @@ public class LT1406StoneGameIII {
                 int n = stoneValue.length;
                 int[] f = new int[n + 1];
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                     int ans = Integer.MIN_VALUE;
                     int s = 0;
                     for (int j = i; j < i + 3 && j < n; ++j) {
+                        // 2. 本轮对 s 的贡献是 stoneValue[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += stoneValue[j];
                         ans = Math.max(ans, s - f[j + 1]);
                     }
@@ -134,19 +142,21 @@ public class LT1406StoneGameIII {
                 if (i >= n) return 0;
                 if (dp[i][alice] != null) return dp[i][alice];
 
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  -2147483648 → 2147483647 → -2147483648 → 2147483647。
                 int res = alice == 1 ? Integer.MIN_VALUE : Integer.MAX_VALUE;
                 int score = 0;
                 for (int j = i; j < Math.min(i + 3, n); j++) {
                     if (alice == 1) {
                         score += stoneValue[j];
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, score + dfs(j + 1, 0, stoneValue));
                     } else {
                         score -= stoneValue[j];
+                        // 3. res 是滚动维护的历史最小值。新候选 score + dfs(j + 1, 1, stoneValue) 不能改进时保留原值。
                         res = Math.min(res, score + dfs(j + 1, 1, stoneValue));
                     }
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][alice] = res;
                 return res;
             }

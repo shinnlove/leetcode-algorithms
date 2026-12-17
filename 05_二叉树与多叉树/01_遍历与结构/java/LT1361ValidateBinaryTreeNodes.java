@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1361 · 验证二叉树 / Validate Binary Tree Nodes · Medium
+ * 配套笔记  ../LT_1361_二叉树与多叉树_验证二叉树.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[1,-1,3,-1],[2,-1,-1,-1]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1224
  * https://leetcode.cn/problems/validate-binary-tree-nodes/
  * 并查集、入度统计 + BFS、深度优先搜索
@@ -55,6 +58,7 @@ public class LT1361ValidateBinaryTreeNodes {
                                 return false;
                             }
                             p[find(i)] = find(j);
+                            // 1. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[j] = true;
                             --n;
                         }
@@ -65,6 +69,7 @@ public class LT1361ValidateBinaryTreeNodes {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -110,13 +115,13 @@ public class LT1361ValidateBinaryTreeNodes {
                 vis.add(root);
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     int j = leftChild[i];
                     if (j != -1) {
                         if (vis.contains(j)) {
                             return false;
                         }
+                        // 样例 1 中，观察本行执行后 vis 的变化（节选）  [0,1] → [0,1,2,3]。
                         vis.add(j);
                         q.add(j);
                     }
@@ -166,6 +171,7 @@ public class LT1361ValidateBinaryTreeNodes {
             private boolean dfs(int i, int[] leftChild, int[] rightChild) {
                 if (i == -1) return true;
                 if (visit.contains(i)) return false;
+                // 样例 1 中，观察本行执行后 visit 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                 visit.add(i);
                 return dfs(leftChild[i], leftChild, rightChild) &&
                        dfs(rightChild[i], leftChild, rightChild);

@@ -1,4 +1,6 @@
 # LeetCode 1483 · 树节点的第 K 个祖先 / Kth Ancestor of a Tree Node · Hard
+# 配套笔记  ../LT_1483_数据结构设计_树节点的第_K_个祖先.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1171
 # https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/
 # 动态规划 + 倍增、动态规划、位运算
@@ -46,7 +48,6 @@ class TreeAncestorV1:
 # param_1 = obj.getKthAncestor(node,k)
 
 # 解法 2 · 动态规划、位运算
-# 先把关系映射到代表元，再对代表元做合并或比较。
 # 时间 O(nlog n)，空间 O(nlog n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1483.%20Kth%20Ancestor%20of%20a%20Tree%20Node
 class TreeAncestorV2:
@@ -57,7 +58,6 @@ class TreeAncestorV2:
 
     # Node i's 2^0 ancestor is its direct parent
     for i in range(n):
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       self.dp[i][0] = parent[i]
 
     for j in range(1, self.maxLevel):

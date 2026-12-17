@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 788 · 旋转数字 / Rotated Digits · Medium
+ * 配套笔记  ../LT_0788_动态规划_旋转数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [10] → 4
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #724
  * https://leetcode.cn/problems/rotated-digits/
  * 直接枚举、数位 DP
@@ -53,6 +56,7 @@ public class LT0788RotatedDigits {
             private boolean check(int x) {
                 int y = 0, t = x;
                 int k = 1;
+                // 边界自测  令 t 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (t > 0) {
                     int v = t % 10;
                     if (d[v] == -1) {
@@ -90,8 +94,10 @@ public class LT0788RotatedDigits {
                     return ok;
                 }
                 if (!limit && f[i][ok] != null) {
+                    // 1. 需要交出的状态是 f[i][ok]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][ok];
                 }
+                // 2. 样例 1 中，观察本行执行后 up 的变化（节选）  1 → 9 → 0。
                 int up = limit ? s[i] - '0' : 9;
                 int ans = 0;
                 for (int j = 0; j <= up; ++j) {
@@ -102,7 +108,6 @@ public class LT0788RotatedDigits {
                     }
                 }
                 if (!limit) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     f[i][ok] = ans;
                 }
                 return ans;
@@ -113,7 +118,6 @@ public class LT0788RotatedDigits {
 
     /**
      * 解法 3 · 动态规划、哈希表
-     * 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_788.java
      */
@@ -129,11 +133,12 @@ public class LT0788RotatedDigits {
             int[] dp = new int[n + 1];
             int count = 0;
             for (int num = 0; num <= n; num++) {
+                // 1. 边界自测  令 num 恰好等于 10，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (num < 10) {
                     if (num == 0 || num == 1 || num == 8) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[num] = 1;
                     } else if (num == 2 || num == 5 || num == 6 || num == 9) {
+                        // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2 → 3 → 4。
                         count++;
                         dp[num] = 2;
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3517 · 最小回文排列 I / Smallest Palindromic Rearrangement I · Medium
+ * 配套笔记  ../LT_3517_排序与分治_最小回文排列_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["z"] → "z"
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #711
  * https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/
  * 计数、排序
@@ -40,6 +43,7 @@ public class LT3517SmallestPalindromicRearrangementI {
                 // s 已是回文，重排后仍须回文，故只需决定前半部分的字符多重集。统计频次后，每个字符一半排在左侧，至多一个奇数次字符居中，右侧镜像。 为使字典序最小，左侧应按字母表从小到大放置。一次计数即可构造。
                 int[] cnt = new int[26];
                 for (char c : s.toCharArray()) {
+                    // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[c - 'a']++;
                 }
 
@@ -47,6 +51,7 @@ public class LT3517SmallestPalindromicRearrangementI {
                 String ch = "";
 
                 for (char c = 'a'; c <= 'z'; c++) {
+                    // 2. 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → 1 → 2 → 3。
                     int idx = c - 'a';
                     int v = cnt[idx] / 2;
                     if (v > 0) {
@@ -67,7 +72,6 @@ public class LT3517SmallestPalindromicRearrangementI {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3517.%20Smallest%20Palindromic%20Rearrangement%20I
      */
@@ -82,7 +86,7 @@ public class LT3517SmallestPalindromicRearrangementI {
           private String getSortedHalf(final String s) {
             final String half = s.substring(0, s.length() / 2);
             char[] chars = half.toCharArray();
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 chars 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(chars);
             return new String(chars);
           }

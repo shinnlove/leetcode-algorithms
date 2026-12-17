@@ -1,4 +1,8 @@
 # LeetCode 286 · 墙与门 / Walls and Gates · Medium
+# 配套笔记  ../LT_0286_图与网格搜索_墙与门.md
+# 所有门同时入队，只更新未到达空房间。
+# 手算样例 2（参数列表 → 参考结果）  [[[-1]]] → [[-1]]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #270
 # https://leetcode.cn/problems/walls-and-gates/
 # 题解实现
@@ -27,12 +31,13 @@ class SolutionV1:
         """
         m, n = len(rooms), len(rooms[0])
         inf = 2**31 - 1
+        # 1. 样例 1 中的一步  m=4, n=4 → q=[(0,2),(3,0)]。
         q = deque([(i, j) for i in range(m) for j in range(n) if rooms[i][j] == 0])
         d = 0
         while q:
             d += 1
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in [[0, 1], [0, -1], [1, 0], [-1, 0]]:
                     x, y = i + a, j + b

@@ -1,4 +1,7 @@
 # LeetCode 2556 · 二进制矩阵中翻转最多一次使路径不连通 / Disconnect Path in a Binary Matrix by at Most One Flip · Medium
+# 配套笔记  ../LT_2556_动态规划_二进制矩阵中翻转最多一次使路径不连通.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,0,0],[1,1,1]]] → true
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1646
 # https://leetcode.cn/problems/disconnect-path-in-a-binary-matrix-by-at-most-one-flip/
 # 两次 DFS、两次显式栈、逐项迭代
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 两次 DFS
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 只能向右或向下走，问能否翻转至多一个非端点格子，使左上到右下不连通。枚举翻转位置再判连通是立方级。 网格上若存在两条顶点内部不交的路径，则必须翻两格才能切断。先 DFS 找一条路径并把途经格（除恢复的两端）置 $0$，再 DFS 一次：若仍能到达，说明存在第二条不相交路径，无法用一次翻转断开。
 # 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵的行数和列数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2556.Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip/README.md
@@ -26,6 +30,7 @@ class SolutionV1:
         def dfs(i, j):
             if i >= m or j >= n or grid[i][j] == 0:
                 return False
+            # 样例 1 中的一步  j=0 → grid[1][0]=0。
             grid[i][j] = 0
             if i == m - 1 and j == n - 1:
                 return True
@@ -63,7 +68,6 @@ class SolutionV2:
         return not (a and b)
 
 # 解法 3 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return not hasPath(0, 0)` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(m + n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2556.%20Disconnect%20Path%20in%20a%20Binary%20Matrix%20by%20at%20Most%20One%20Flip
 class SolutionV3:

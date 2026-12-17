@@ -1,4 +1,7 @@
 // LeetCode 2457 · 美丽整数的最小增量 / Minimum Addition to Make Integer Beautiful · Medium
+// 配套笔记  ../LT_2457_贪心_美丽整数的最小增量.md
+// 手算样例 1（参数列表 → 参考结果）  [16,6] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1850
 // https://leetcode.cn/problems/minimum-addition-to-make-integer-beautiful/
 // 贪心
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(nlog nlog n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2457.%20Minimum%20Addition%20to%20Make%20Integer%20Beautiful
 namespace method2 {
@@ -65,6 +67,7 @@ class Solution {
  private:
   int sum(long n) {
     int res = 0;
+    // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
     while (n > 0) {
       res += n % 10;
       n /= 10;

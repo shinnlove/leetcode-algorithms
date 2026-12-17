@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2478 · 完美分割的方案数 / Number of Beautiful Partitions · Hard
+ * 配套笔记  ../LT_2478_动态规划_完美分割的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["23542185131",3,2] → 3
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #1993
  * https://leetcode.cn/problems/number-of-beautiful-partitions/
  * 动态规划、记忆化、动态规划
@@ -30,6 +33,7 @@ public class LT2478NumberOfBeautifulPartitions {
 
     /**
      * 解法 1 · 动态规划
+     * 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 每段必须以质数数字开头、非质数结尾，长度至少 $minLength$，共 $k$ 段。 $n ≤ 1000$，令 $f[i][j]$ 为前 $i$ 个字符分成 $j$ 段的方案。仅当 $s[i-1]$ 可作段尾时， $f[i][j]$ 等于此前合法段尾的 $f[·][j-1]$ 之和。 用前缀和 $g$ 把求和变成 $g[i-minLength][j-1]$。首字符非质数或末字符为质数则无解。
      * 时间复杂度 O(nk)，空间复杂度 O(nk)。其中 n 和 k 分别是字符串 s 的长度和分割的段数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2478.Number%20of%20Beautiful%20Partitions/README.md
@@ -56,6 +60,7 @@ public class LT2478NumberOfBeautifulPartitions {
                         g[i][j] = (g[i - 1][j] + f[i][j]) % mod;
                     }
                 }
+                // 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][k];
             }
 
@@ -67,7 +72,6 @@ public class LT2478NumberOfBeautifulPartitions {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return c == '2' || c == '3' || c == '5' || c == '7'` 给出了这一版最终取值的位置。
      * 时间 O(nk)，空间 O(nk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2478.%20Number%20of%20Beautiful%20Partitions
      */
@@ -89,6 +93,7 @@ public class LT2478NumberOfBeautifulPartitions {
             if (i >= s.length())
               return 0;
             if (mem[i][k] != null)
+              // 需要交出的状态是 mem[i][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][k];
 
             // Don't split between s[i - 1] and s[i].

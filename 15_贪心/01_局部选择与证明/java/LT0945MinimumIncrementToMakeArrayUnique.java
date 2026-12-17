@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 945 · 使数组唯一的最小增量 / Minimum Increment to Make Array Unique · Medium
+ * 配套笔记  ../LT_0945_贪心_使数组唯一的最小增量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1693
  * https://leetcode.cn/problems/minimum-increment-to-make-array-unique/
  * 排序 + 贪心、计数 + 贪心
@@ -37,11 +40,12 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
     public static class Method1 {
         public static class Solution {
             public int minIncrementForUnique(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 int ans = 0, y = -1;
                 for (int x : nums) {
                     y = Math.max(y + 1, x);
+                    // 2. 本轮对 ans 的贡献是 y - x。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += y - x;
                 }
                 return ans;
@@ -61,13 +65,16 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
                 int m = Arrays.stream(nums).max().getAsInt() + nums.length;
                 int[] cnt = new int[m];
                 for (int x : nums) {
+                    // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                 }
                 int ans = 0;
                 for (int i = 0; i < m - 1; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 diff 的变化（节选）  -1 → 0 → 1 → 0。
                     int diff = cnt[i] - 1;
                     if (diff > 0) {
                         cnt[i + 1] += diff;
+                        // 3. 本轮对 ans 的贡献是 diff。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += diff;
                     }
                 }
@@ -79,7 +86,6 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
 
     /**
      * 解法 3 · 并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/10-Union-Find/2-Advance/0945-minimum-increment-to-make-array-unique/src/Solution3.java
      */
@@ -98,6 +104,7 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
                     if (unionFind.contains(num)) {
                         int root = unionFind.find(num);
                         int add = root + 1;
+                        // 1. 本轮对 res 的贡献是 (add - num)。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += (add - num);
                         unionFind.init(add);
                     } else {
@@ -117,7 +124,6 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
                     // 初始化的时候，就得左边看一眼，右边看一眼
                     parent[x] = x;
                     if (x > 0 && parent[x - 1] != -1) {
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         union(x, x - 1);
                     }
 
@@ -157,6 +163,7 @@ public class LT0945MinimumIncrementToMakeArrayUnique {
 
                 public void union(int x, int y) {
 
+                    // 2. 样例 1 中，观察本行执行后 rootX 的变化（节选）  2 → 3。
                     int rootX = find(x);
                     int rootY = find(y);
 

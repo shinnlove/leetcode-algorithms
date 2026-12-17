@@ -1,4 +1,7 @@
 # LeetCode 1970 · 你能穿过矩阵的最后一天 / Last Day Where You Can Still Cross · Hard
+# 配套笔记  ../LT_1970_图与网格搜索_你能穿过矩阵的最后一天.md
+# 手算样例 1（参数列表 → 参考结果）  [2,2,[[1,1],[2,1],[1,2],[2,2]]] → 2
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #771
 # https://leetcode.cn/problems/last-day-where-you-can-still-cross/
 # 二分查找 + BFS、并查集、BFS、二分查找
@@ -38,8 +41,10 @@ class SolutionV1:
                         g[nx][ny] = 1
             return False
 
+        # 1. 样例 1 中的一步  row=2, col=2 → n=4。
         n = row * col
         l, r = 1, n
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while l < r:
             mid = (l + r + 1) >> 1
@@ -81,6 +86,7 @@ class SolutionV2:
         mn = len(cells)
         uf = UnionFindV2(mn + 2)
         s, t = mn, mn + 1
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         g = [[1] * col for _ in range(row)]
         for i in range(mn - 1, -1, -1):
@@ -89,7 +95,6 @@ class SolutionV2:
             for a, b in pairwise(dirs):
                 nx, ny = x + a, y + b
                 if 0 <= nx < row and 0 <= ny < col and g[nx][ny] == 0:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(x * col + y, nx * col + ny)
             if x == 0:
                 uf.union(y, s)
@@ -99,7 +104,6 @@ class SolutionV2:
                 return i
 
 # 解法 3 · BFS、二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(row · col · log (row · col))，空间 O(row · col)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1970.%20Last%20Day%20Where%20You%20Can%20Still%20Cross
 class SolutionV3:
@@ -120,7 +124,6 @@ class SolutionV3:
           matrix[0][j] = 1
 
       while q:
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         i, j = q.popleft()
         for dx, dy in DIRS:
           x = i + dx
@@ -140,6 +143,7 @@ class SolutionV3:
     l = 1
     r = len(cells) - 1
 
+    # 当 l 和 r 指向同一位置，仍要处理这个位置。
     while l <= r:
       m = (l + r) // 2
       if canWalk(m):

@@ -1,4 +1,7 @@
 // LeetCode 3731 · 找出缺失的元素 / Find Missing Elements · Easy
+// 配套笔记  ../LT_3731_数组与哈希_找出缺失的元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,2,5]] → [3]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #715
 // https://leetcode.cn/problems/find-missing-elements/
 // 哈希表
@@ -17,6 +20,7 @@ public:
         int mn = 100, mx = 0;
         unordered_set<int> s;
         for (int x : nums) {
+            // mn 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
             mn = min(mn, x);
             mx = max(mx, x);
             s.insert(x);

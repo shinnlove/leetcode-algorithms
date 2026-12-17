@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 759 · 员工空闲时间 / Employee Free Time · Hard
+ * 配套笔记  ../LT_0759_区间与扫描线_员工空闲时间.md
+ * 所有员工忙碌区间合并后找有限空隙。
+ * 手算样例 1（参数列表 → 参考结果）  [[[[1,2],[5,6]],[[1,3]],[[4,10]]]] → [[3,4]]
+ * 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
  * 12_区间与扫描线 / 02_调度与资源占用 · 全局 #476
  * https://leetcode.cn/problems/employee-free-time/
  * 区间合并
@@ -34,7 +38,6 @@ public class LT0759EmployeeFreeTime {
                     intervals.addAll(e);
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 intervals.sort((a, b) -> a.start == b.start ? a.end - b.end : a.start - b.start);
 
                 List<Interval> merged = new ArrayList<>();

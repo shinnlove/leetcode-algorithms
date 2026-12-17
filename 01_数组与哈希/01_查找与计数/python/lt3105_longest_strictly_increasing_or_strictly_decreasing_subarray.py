@@ -1,4 +1,7 @@
 # LeetCode 3105 · 最长的严格递增或递减子数组 / Longest Strictly Increasing or Strictly Decreasing Subarray · Easy
+# 配套笔记  ../LT_3105_数组与哈希_最长的严格递增或递减子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,3,2]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1096
 # https://leetcode.cn/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/
 # 两次遍历、枚举所有候选
@@ -27,6 +30,7 @@ class SolutionV1:
         for i, x in enumerate(nums[1:]):
             if nums[i] < x:
                 t += 1
+                # ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = max(ans, t)
             else:
                 t = 1
@@ -50,11 +54,13 @@ class SolutionV2:
 
         for i in range(n - 1):
             curLen = 1
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if nums[j] == nums[j - 1] or ((nums[i] < nums[i + 1]) != (nums[j - 1] < nums[j])):
                     break
                 curLen += 1
 
+            # 2. res 是滚动维护的历史最大值。新候选 curLen 不能改进时保留原值。
             res = max(res, curLen)
 
         return res
@@ -64,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · array
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return max(f(lambda x, y: x < y), f(lambda x, y: x > y))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-strictly-increasing-or-strictly-decreasing-subarray.cpp
 
@@ -79,6 +84,7 @@ class SolutionV3(object):
             for i in range(len(nums)):
                 l += 1
                 if i+1 == len(nums) or not compare(nums[i], nums[i+1]):
+                    # result 是滚动维护的历史最大值。新候选 l 不能改进时保留原值。
                     result = max(result, l)
                     l = 0
             return result

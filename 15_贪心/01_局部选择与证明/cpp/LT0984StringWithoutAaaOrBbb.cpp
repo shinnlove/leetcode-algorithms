@@ -1,4 +1,7 @@
 // LeetCode 984 · 不含 AAA 或 BBB 的字符串 / String Without AAA or BBB · Medium
+// 配套笔记  ../LT_0984_贪心_不含_AAA_或_BBB_的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  [1,2] → "abb"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1702
 // https://leetcode.cn/problems/string-without-aaa-or-bbb/
 // 贪心 + 构造
@@ -16,6 +19,7 @@ public:
     string strWithout3a3b(int a, int b) {
         string ans;
         while (a && b) {
+            // 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (a > b) {
                 ans += "aab";
                 a -= 2;

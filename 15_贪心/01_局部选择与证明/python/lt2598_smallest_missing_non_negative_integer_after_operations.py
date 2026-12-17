@@ -1,4 +1,7 @@
 # LeetCode 2598 · 执行操作后的最大 MEX / Smallest Missing Non-negative Integer After Operations · Medium
+# 配套笔记  ../LT_2598_贪心_执行操作后的最大_MEX.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,-10,7,13,6,8],5] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1874
 # https://leetcode.cn/problems/smallest-missing-non-negative-integer-after-operations/
 # 计数、状态遍历
@@ -27,6 +30,7 @@ class SolutionV1:
         for i in range(len(nums) + 1):
             if cnt[i % value] == 0:
                 return i
+            # cnt 以 i % value 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[i % value] -= 1
 
 # 解法 2 · 逐项维护状态
@@ -37,6 +41,7 @@ class SolutionV2:
     def findSmallestInteger(self, nums: List[int], m: int) -> int:
         cnt = [0] * m
         for x in nums:
+            # cnt 以 x % m 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x % m] += 1
 
         i = cnt.index(min(cnt))

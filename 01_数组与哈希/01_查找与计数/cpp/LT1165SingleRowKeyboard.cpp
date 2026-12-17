@@ -1,4 +1,7 @@
 // LeetCode 1165 · 单行键盘 / Single-Row Keyboard · Easy
+// 配套笔记  ../LT_1165_数组与哈希_单行键盘.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcdefghijklmnopqrstuvwxyz","cba"] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1915
 // https://leetcode.cn/problems/single-row-keyboard/
 // 哈希表或数组
@@ -21,6 +24,7 @@ public:
         int ans = 0, i = 0;
         for (char& c : word) {
             int j = pos[c - 'a'];
+            // 本轮对 ans 的贡献是 abs(i - j)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += abs(i - j);
             i = j;
         }

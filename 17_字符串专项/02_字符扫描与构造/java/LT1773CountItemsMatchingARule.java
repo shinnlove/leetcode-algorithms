@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1773 · 统计匹配检索规则的物品数量 / Count Items Matching a Rule · Easy
+ * 配套笔记  ../LT_1773_字符串专项_统计匹配检索规则的物品数量.md
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1317
  * https://leetcode.cn/problems/count-items-matching-a-rule/
  * 计数模拟

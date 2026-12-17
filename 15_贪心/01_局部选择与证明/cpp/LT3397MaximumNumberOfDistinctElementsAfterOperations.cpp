@@ -1,4 +1,7 @@
 // LeetCode 3397 · 执行操作后不同元素的最大数量 / Maximum Number of Distinct Elements After Operations · Medium
+// 配套笔记  ../LT_3397_贪心_执行操作后不同元素的最大数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,3,4],2] → 6
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #759
 // https://leetcode.cn/problems/maximum-number-of-distinct-elements-after-operations/
 // 贪心 + 排序
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     int maxDistinctElements(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(nums);
         int ans = 0, pre = INT_MIN;
         for (int x : nums) {

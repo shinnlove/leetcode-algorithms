@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3392 · 统计符合条件长度为 3 的子数组数目 / Count Subarrays of Length Three With a Condition · Easy
+ * 配套笔记  ../LT_3392_数组与哈希_统计符合条件长度为_3_的子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1,4,1]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1100
  * https://leetcode.cn/problems/count-subarrays-of-length-three-with-a-condition/
  * 一次遍历

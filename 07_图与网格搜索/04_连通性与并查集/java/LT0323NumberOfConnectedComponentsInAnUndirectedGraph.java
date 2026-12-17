@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 323 · 无向图中连通分量的数目 / Number of Connected Components in an Undirected Graph · Medium
+ * 配套笔记  ../LT_0323_图与网格搜索_无向图中连通分量的数目.md
+ * 边列表表示连通分量。
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[0,1],[1,2],[3,4]]] → 2
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #411
  * https://leetcode.cn/problems/number-of-connected-components-in-an-undirected-graph/
  * DFS、并查集、BFS
@@ -54,6 +58,7 @@ public class LT0323NumberOfConnectedComponentsInAnUndirectedGraph {
                 }
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 本轮对 ans 的贡献是 dfs(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += dfs(i);
                 }
                 return ans;
@@ -63,6 +68,7 @@ public class LT0323NumberOfConnectedComponentsInAnUndirectedGraph {
                 if (vis[i]) {
                     return 0;
                 }
+                // 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i] = true;
                 for (int j : g[i]) {
                     dfs(j);
@@ -95,12 +101,14 @@ public class LT0323NumberOfConnectedComponentsInAnUndirectedGraph {
             public int find(int x) {
                 // DFS 需要邻接表与递归栈。并查集按边合并：成功合并则块数减一，初始块数为 n。无需显式建图，近似线性。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 3。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -120,7 +128,6 @@ public class LT0323NumberOfConnectedComponentsInAnUndirectedGraph {
             public int countComponents(int n, int[][] edges) {
                 UnionFind uf = new UnionFind(n);
                 for (int[] e : edges) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     n -= uf.union(e[0], e[1]) ? 1 : 0;
                 }
                 return n;
@@ -151,15 +158,17 @@ public class LT0323NumberOfConnectedComponentsInAnUndirectedGraph {
                     if (vis[i]) {
                         continue;
                     }
+                    // 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i] = true;
                     ++ans;
                     Deque<Integer> q = new ArrayDeque<>();
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [3]。
                     q.offer(i);
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int a = q.poll();
                         for (int b : g[a]) {
                             if (!vis[b]) {
+                                // 3. 记录已访问的位置 b。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[b] = true;
                                 q.offer(b);
                             }

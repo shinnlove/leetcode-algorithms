@@ -1,4 +1,8 @@
 # LeetCode 204 · 计数质数 / Count Primes · Medium
+# 配套笔记  ../LT_0204_数学与数论_计数质数.md
+# 埃氏筛从 p*p 开始标记。
+# 手算样例 1（参数列表 → 参考结果）  [10] → 4
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #297
 # https://leetcode.cn/problems/count-primes/
 # 埃氏筛、枚举所有候选
@@ -27,8 +31,10 @@ class SolutionV1:
         ans = 0
         for i in range(2, n):
             if primes[i]:
+                # 1. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 for j in range(i + i, n, i):
+                    # 2. 样例 1 中的一步  j=8 → primes[8]=False。
                     primes[j] = False
         return ans
 
@@ -46,6 +52,7 @@ class SolutionV2:
                     isPrime = False
                     break
             if isPrime:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
         return res
 
@@ -54,11 +61,11 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return isPrime` 给出了这一版最终取值的位置。
 # 时间 O(nlog(log n))，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/204.%20Count%20Primes
 class SolutionV3:
   def countPrimes(self, n: int) -> int:
+    # 边界自测  令 n 恰好等于 2，仍会进入这一分支。若改变比较符号，最小反例是什么？
     if n <= 2:
       return 0
     return sum(self._sieveEratosthenes(n))

@@ -1,4 +1,7 @@
 # LeetCode 1167 · 连接木棍的最低费用 / Minimum Cost to Connect Sticks · Medium
+# 配套笔记  ../LT_1167_堆与TopK_连接木棍的最低费用.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,3]] → 14
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #938
 # https://leetcode.cn/problems/minimum-cost-to-connect-sticks/
 # 贪心 + 优先队列（小根堆）
@@ -25,8 +28,8 @@ class SolutionV1:
         heapify(sticks)
         ans = 0
         while len(sticks) > 1:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             z = heappop(sticks) + heappop(sticks)
+            # 本轮对 ans 的贡献是 z。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += z
             heappush(sticks, z)
         return ans

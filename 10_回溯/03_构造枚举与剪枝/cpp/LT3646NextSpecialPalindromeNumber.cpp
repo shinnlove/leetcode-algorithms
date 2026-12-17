@@ -1,4 +1,7 @@
 // LeetCode 3646 · 下一个特殊回文数 / Next Special Palindrome Number · Hard
+// 配套笔记  ../LT_3646_回溯_下一个特殊回文数.md
+// 手算样例 1（参数列表 → 参考结果）  [2] → 22
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1995
 // https://leetcode.cn/problems/next-special-palindrome-number/
 // 合法数字集合与半边排列、枚举全排列、倒序贪心 + 0-1 背包
@@ -57,7 +60,6 @@ const auto& precompute = []() {
             result.emplace_back(stoll(p));
         } while (next_permutation(begin(left), end(left)));
     }
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     sort(begin(result), end(result));
     return result;
 };
@@ -102,6 +104,7 @@ class Solution {
 public:
     long long specialPalindrome(long long num) {
         int target_size = to_string(num).size();
+        // 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long ans = LLONG_MAX;
         for (int mask = 1; mask < (1 << D); mask++) {
             int sz = size_[mask];
@@ -162,7 +165,6 @@ class Solution {
     pair<vector<int>, bool> zeroOneKnapsack(vector<int>& a, int target) {
         int n = a.size();
         vector f(n + 1, vector<int8_t>(target + 1));
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         f[n][0] = true;
 
         // 倒着 DP，这样后面可以正着（从小到大）选
@@ -311,12 +313,14 @@ public:
                         return ans;
                     }
                 } else {
+                    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                     long long ans = LLONG_MAX;
                     // 枚举正中间填 d
                     for (int d = 1; d < MX; d += 2) {
                         cnt[d]++;
                         long long res = solve(i, j, d);
                         if (res != -1) {
+                            // 2. ans 是滚动维护的历史最小值。新候选 res 不能改进时保留原值。
                             ans = min(ans, res);
                         }
                         cnt[d]--;

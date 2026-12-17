@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2943 · 最大化网格图中正方形空洞的面积 / Maximize Area of Square Hole in Grid · Medium
+ * 配套笔记  ../LT_2943_排序与分治_最大化网格图中正方形空洞的面积.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,1,[2,3],[2]] → 4
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1058
  * https://leetcode.cn/problems/maximize-area-of-square-hole-in-grid/
  * 排序
@@ -38,12 +41,12 @@ public class LT2943MaximizeAreaOfSquareHoleInGrid {
             }
 
             private int f(int[] nums) {
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int ans = 1, cnt = 1;
                 for (int i = 1; i < nums.length; ++i) {
                     if (nums[i] == nums[i - 1] + 1) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                         ans = Math.max(ans, ++cnt);
                     } else {
                         cnt = 1;

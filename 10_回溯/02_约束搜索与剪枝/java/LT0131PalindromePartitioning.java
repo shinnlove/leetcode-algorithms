@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 131 · 分割回文串 / Palindrome Partitioning · Medium
+ * 配套笔记  ../LT_0131_回溯_分割回文串.md
+ * 先判定回文，再枚举切分位置。
+ * 手算样例 1（参数列表 → 参考结果）  ["aab"] → [["a","a","b"],["aa","b"]]
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #148
  * https://leetcode.cn/problems/palindrome-partitioning/
  * 预处理 + DFS(回溯)
@@ -45,8 +49,8 @@ public class LT0131PalindromePartitioning {
                     Arrays.fill(f[i], true);
                 }
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         f[i][j] = s.charAt(i) == s.charAt(j) && f[i + 1][j - 1];
                     }
                 }
@@ -57,6 +61,7 @@ public class LT0131PalindromePartitioning {
 
             private void dfs(int i) {
                 if (i == s.length()) {
+                    // 2. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
@@ -74,6 +79,7 @@ public class LT0131PalindromePartitioning {
 
     /**
      * 解法 2 · 回溯 (动态规划)
+     * 以 dfs(0, s, part, res) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * In plain backtracking, we repeatedly check whether substrings are palindromes, which costs extra time. To optimize this, we precompute all palindrome substrings once using Dynamic Programming (DP). Idea: - First, build a DP table `dp[i][j]` that tells whether `s[i..j]` is a palindrome. - Then use backtracking just like before, but instead of checking palindromes on the fly, we directly look up `dp[i][j]`. This makes backtra…
      * 时间: O(n * 2 ^ n) 空间:
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning.md
@@ -86,7 +92,6 @@ public class LT0131PalindromePartitioning {
                 dp = new boolean[n][n];
                 for (int l = 1; l <= n; l++) {
                     for (int i = 0; i <= n - l; i++) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][i + l - 1] = (s.charAt(i) == s.charAt(i + l - 1) &&
                                             (i + 1 > (i + l - 2) ||
                                             dp[i + 1][i + l - 2]));
@@ -106,6 +111,7 @@ public class LT0131PalindromePartitioning {
                 }
                 for (int j = i; j < s.length(); j++) {
                     if (dp[i][j]) {
+                        // 样例 1 中，观察本行执行后 part 的变化（节选）  ["a"] → ["a","a"] → ["a","a","b"] → ["aa"]。
                         part.add(s.substring(i, j + 1));
                         dfs(j + 1, s, part, res);
                         part.remove(part.size() - 1);
@@ -117,6 +123,7 @@ public class LT0131PalindromePartitioning {
 
     /**
      * 解法 3 · 递归
+     * 以 dfs(s, dp, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * This approach combines Dynamic Programming and pure recursion (return-based). - We first precompute all palindromic substrings using DP. - Then we use recursion where each recursive call: - returns all valid palindrome partitions starting from a given index. - Instead of maintaining a global result or path, each recursive call builds and returns its own list of partitions, which makes the logic clean and declarative. Think …
      * 时间: O(n * 2 ^ n) 空间:
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning.md
@@ -129,7 +136,6 @@ public class LT0131PalindromePartitioning {
                 boolean[][] dp = new boolean[n][n];
                 for (int l = 1; l <= n; l++) {
                     for (int i = 0; i <= n - l; i++) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][i + l - 1] = (s.charAt(i) == s.charAt(i + l - 1) &&
                                             (i + 1 > (i + l - 2) ||
                                             dp[i + 1][i + l - 2]));
@@ -150,6 +156,7 @@ public class LT0131PalindromePartitioning {
                         List<List<String>> nxt = dfs(s, dp, j + 1);
                         for (List<String> part : nxt) {
                             List<String> cur = new ArrayList<>();
+                            // 样例 1 中，观察本行执行后 cur 的变化（节选）  ["b"] → ["a"] → ["a"] → ["b"]。
                             cur.add(s.substring(i, j + 1));
                             cur.addAll(part);
                             ret.add(cur);

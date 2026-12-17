@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 663 · 均匀树划分 / Equal Tree Partition · Medium
+ * 配套笔记  ../LT_0663_二叉树与多叉树_均匀树划分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,10,10,null,null,2,3]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1708
  * https://leetcode.cn/problems/equal-tree-partition/
  * 题解实现、DFS、哈希集合
@@ -58,9 +61,11 @@ public class LT0663EqualTreePartition {
             }
 
             private int sum(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 10 → 0 → 2。
                 int l = sum(root.left);
                 int r = sum(root.right);
                 int s = l + r + root.val;
@@ -72,17 +77,18 @@ public class LT0663EqualTreePartition {
 
     /**
      * 解法 2 · DFS、哈希集合
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/663.%20Equal%20Tree%20Partition
      */
     public static class Method2 {
         public static class Solution {
           public boolean checkEqualTree(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return false;
 
             Set<Integer> seen = new HashSet<>();
+            // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             final int sum = root.val + dfs(root.left, seen) + dfs(root.right, seen);
             return sum % 2 == 0 && seen.contains(sum / 2);
           }
@@ -92,6 +98,7 @@ public class LT0663EqualTreePartition {
               return 0;
 
             final int sum = root.val + dfs(root.left, seen) + dfs(root.right, seen);
+            // 3. 样例 1 中，观察本行执行后 seen 的变化（节选）  [10] → [2,10] → [2,3,10] → [2,3,10,15]。
             seen.add(sum);
             return sum;
           }
@@ -101,7 +108,6 @@ public class LT0663EqualTreePartition {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_663.java
      */
@@ -126,10 +132,12 @@ public class LT0663EqualTreePartition {
         }
 
         private int sumForEachNode(TreeNode root, Map<TreeNode, Integer> map) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return 0;
             }
             if (root.left == null && root.right == null) {
+                // 2. 样例 1 中，观察本行执行后 map 的变化（节选）  {树节点(10):10} → {树节点(2):2,树节点(10):10} → {树节点(2):2,树节点(10):10,树节点(3):3}。
                 map.put(root, root.val);
                 return root.val;
             }

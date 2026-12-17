@@ -1,4 +1,7 @@
 # LeetCode 2486 · 追加字符以获得子序列 / Append Characters to String to Make Subsequence · Medium
+# 配套笔记  ../LT_2486_双指针_追加字符以获得子序列.md
+# 手算样例 1（参数列表 → 参考结果）  ["coaching","coding"] → 4
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1274
 # https://leetcode.cn/problems/append-characters-to-string-to-make-subsequence/
 # 双指针、Index Jumping
@@ -26,6 +29,7 @@ class SolutionV1:
         n, j = len(t), 0
         for c in s:
             if j < n and c == t[j]:
+                # 样例 1 中的一步  j=0 → j=1。
                 j += 1
         return n - j
 

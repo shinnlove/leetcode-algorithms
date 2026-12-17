@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 932 · 漂亮数组 / Beautiful Array · Medium
+ * 配套笔记  ../LT_0932_排序与分治_漂亮数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [4] → [2,1,4,3]
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #896
  * https://leetcode.cn/problems/beautiful-array/
  * 分治
@@ -56,7 +59,6 @@ public class LT0932BeautifulArray {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return nextSwapped - 1` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/932.%20Beautiful%20Array
      */
@@ -71,6 +73,7 @@ public class LT0932BeautifulArray {
           }
 
           private void divide(int[] arr, int l, int r, int mask) {
+            // 1. 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (l >= r)
               return;
             final int m = partition(arr, l, r, mask);
@@ -79,6 +82,7 @@ public class LT0932BeautifulArray {
           }
 
           private int partition(int[] arr, int l, int r, int mask) {
+            // 2. 样例 1 中，观察本行执行后 nextSwapped 的变化（节选）  0 → 0 → 2。
             int nextSwapped = l;
             for (int i = l; i <= r; ++i)
               if ((arr[i] & mask) > 0)
@@ -96,7 +100,6 @@ public class LT0932BeautifulArray {
 
     /**
      * 解法 3 · 哈希表、记忆化
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0932_beautiful_array/Solution.java
      */
@@ -117,6 +120,7 @@ public class LT0932BeautifulArray {
                 if (memo.containsKey(n)) {
                     return memo.get(n);
                 }
+                // 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1。
                 int mid = (n + 1) / 2;
                 int[] left = helper(mid);
                 int[] right = helper(n - mid);

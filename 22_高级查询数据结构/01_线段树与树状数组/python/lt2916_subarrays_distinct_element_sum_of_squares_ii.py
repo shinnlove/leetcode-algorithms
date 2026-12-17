@@ -1,4 +1,7 @@
 # LeetCode 2916 · 子数组不同元素数目的平方和 II / Subarrays Distinct Element Sum of Squares II · Hard
+# 配套笔记  ../LT_2916_高级查询数据结构_子数组不同元素数目的平方和_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 15
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1390
 # https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/
 # 线段树 + 哈希表
@@ -49,6 +52,7 @@ class SolutionV1:
             build(u << 1 | 1, mid + 1, r)
 
         def apply(u: int, v: int) -> None:
+            # 1. 样例 1 中的一步  u=4 → length=1。
             length = tr[u].r - tr[u].l + 1
             tr[u].sum_sq += 2 * v * tr[u].sum + v * v * length
             tr[u].sum += v * length
@@ -70,6 +74,7 @@ class SolutionV1:
                 return
             pushdown(u)
             mid = (tr[u].l + tr[u].r) >> 1
+            # 2. 边界自测  令 l 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if l <= mid:
                 modify(u << 1, l, r, v)
             if r > mid:
@@ -87,7 +92,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · bit, fenwick 树, 有序集合, 数学
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/subarrays-distinct-element-sum-of-squares-ii.cpp
 # Time:  O(nlogn)
@@ -112,6 +116,7 @@ class SolutionV2(object):
                 i += 1  # Extra one for dummy node.
                 while i < len(self.__bit):
                     self.__bit[i] = (self.__bit[i]+val) % MOD
+                    # 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     i += (i & -i)
 
             def query(self, i):

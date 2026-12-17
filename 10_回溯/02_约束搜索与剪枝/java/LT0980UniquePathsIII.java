@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 980 · 不同路径 III / Unique Paths III · Hard
+ * 配套笔记  ../LT_0980_回溯_不同路径_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0],[0,0,0,0],[0,0,2,-1]]] → 2
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #671
  * https://leetcode.cn/problems/unique-paths-iii/
  * 回溯
@@ -54,6 +57,7 @@ public class LT0980UniquePathsIII {
                     }
                 }
                 vis = new boolean[m][n];
+                // 1. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[x][y] = true;
                 return dfs(x, y, 0);
             }
@@ -63,11 +67,13 @@ public class LT0980UniquePathsIII {
                     return k == cnt + 1 ? 1 : 0;
                 }
                 int ans = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int h = 0; h < 4; ++h) {
                     int x = i + dirs[h], y = j + dirs[h + 1];
                     if (x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] && grid[x][y] != -1) {
                         vis[x][y] = true;
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 0 → 0。
                         ans += dfs(x, y, k + 1);
                         vis[x][y] = false;
                     }
@@ -80,7 +86,6 @@ public class LT0980UniquePathsIII {
 
     /**
      * 解法 2 · 回溯
-     * 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * N 个可用格。无缓存回溯可用 O(4^N) 时间、O(N) 路径空间作上界；缓存已访问掩码最多 O(N·2^N) 状态。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0980_unique_paths_iii/Solution.java
      */

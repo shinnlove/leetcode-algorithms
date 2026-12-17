@@ -1,4 +1,8 @@
 // LeetCode 767 · 重构字符串 / Reorganize String · Medium
+// 配套笔记  ../LT_0767_堆与TopK_重构字符串.md
+// 当前最高频字符不能与上一个相同，用堆或隔位填充。
+// 手算样例 1（参数列表 → 参考结果）  ["aab"] → "aba"
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #371
 // https://leetcode.cn/problems/reorganize-string/
 // 哈希表、贪心 + 哈希表 + 优先队列（大根堆）、Frequency Count
@@ -16,6 +20,7 @@ class Solution {
 public:
     string reorganizeString(string s) {
         vector<int> cnt(26);
+        // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char& c : s) ++cnt[c - 'a'];
         int mx = *max_element(cnt.begin(), cnt.end());
         int n = s.size();
@@ -24,7 +29,7 @@ public:
         for (int i = 0; i < 26; ++i) {
             if (cnt[i]) m.push_back({cnt[i], i});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 m 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(m.begin(), m.end());
         reverse(m.begin(), m.end());
         string ans = s;
@@ -55,19 +60,19 @@ public:
 
     string rearrangeString(string s, int k) {
         unordered_map<char, int> cnt;
+        // 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char c : s) ++cnt[c];
         priority_queue<pair<int, char>> pq;
         for (auto& [c, v] : cnt) pq.push({v, c});
         queue<pair<int, char>> q;
         string ans;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [v, c] = pq.top();
             pq.pop();
+            // 2. 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += c;
             q.push({v - 1, c});
             if (q.size() >= k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto p = q.front();
                 q.pop();
                 if (p.first) {
@@ -90,6 +95,7 @@ public:
     string reorganizeString(string s) {
         vector<int> freq(26, 0);
         for (char c : s) {
+            // 1. freq 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freq[c - 'a']++;
         }
 
@@ -102,6 +108,7 @@ public:
         while (res.size() < s.size()) {
             int maxIdx = findMaxIndex(freq);
             char maxChar = 'a' + maxIdx;
+            // 2. 本轮对 res 的贡献是 maxChar。手推时保留累加前后的两个值，检查是否多算了一次。
             res += maxChar;
             freq[maxIdx]--;
 
@@ -113,6 +120,7 @@ public:
             freq[maxIdx] = INT_MIN;
             int nextMaxIdx = findMaxIndex(freq);
             char nextMaxChar = 'a' + nextMaxIdx;
+            // 3. 本轮对 res 的贡献是 nextMaxChar。手推时保留累加前后的两个值，检查是否多算了一次。
             res += nextMaxChar;
             freq[maxIdx] = tmp;
             freq[nextMaxIdx]--;

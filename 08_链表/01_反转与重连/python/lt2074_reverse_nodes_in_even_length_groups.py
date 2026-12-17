@@ -1,4 +1,7 @@
 # LeetCode 2074 · 反转偶数长度组的节点 / Reverse Nodes in Even Length Groups · Medium
+# 配套笔记  ../LT_2074_链表_反转偶数长度组的节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,6,3,9,1,7,3,8,4]] → [5,6,2,3,9,1,4,8,3,7]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #1588
 # https://leetcode.cn/problems/reverse-nodes-in-even-length-groups/
 # 逐项迭代
@@ -17,13 +20,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return dummy.next` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2074.%20Reverse%20Nodes%20in%20Even%20Length%20Groups
 class SolutionV1:
   def reverseEvenLengthGroups(self, head: ListNode | None) -> ListNode | None:
     # prev -> (head -> ... -> tail) -> next -> ...
     dummy = ListNode(0, head)
+    # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
     prev = dummy
     tail = head
     next = head.next
@@ -41,6 +44,7 @@ class SolutionV1:
       prev = None
       while head:
         next = head.next
+        # 2. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
         head.next = prev
         prev = head
         head = next
@@ -48,12 +52,14 @@ class SolutionV1:
 
     while True:
       if groupLength % 2 == 1:
+        # 3. 把 prev 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         prev.next = head
         prev = tail
       else:
         tail.next = None
         prev.next = reverse(head)
         # Prev -> (tail -> ... -> head) -> next -> ...
+        # 4. 样例 1 中的一步  next=None → head.next=None。
         head.next = next
         prev = head
       if not next:

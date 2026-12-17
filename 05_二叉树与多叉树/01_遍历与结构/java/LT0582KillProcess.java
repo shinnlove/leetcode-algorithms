@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 582 · 杀掉进程 / Kill Process · Medium
+ * 配套笔记  ../LT_0582_二叉树与多叉树_杀掉进程.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,10,5],[3,0,5,3],5] → [5,10]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1926
  * https://leetcode.cn/problems/kill-process/
  * DFS、显式栈、Tree 模拟
@@ -34,6 +37,7 @@ public class LT0582KillProcess {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(kill) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 杀掉一个进程会杀掉它的整棵子进程树。父子关系由两个平行数组给出，宜先建成邻接表。 $g[p]$ 存 $p$ 的孩子。从 $kill$ 出发 DFS/BFS，沿子边收集全部节点。每个进程至多进入一次。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是进程的数量。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0582.Kill%20Process/README.md
@@ -53,6 +57,7 @@ public class LT0582KillProcess {
             }
 
             private void dfs(int i) {
+                // 样例 1 中，观察本行执行后 ans 的变化（节选）  [5] → [5,10]。
                 ans.add(i);
                 for (int j : g.getOrDefault(i, Collections.emptyList())) {
                     dfs(j);
@@ -80,6 +85,7 @@ public class LT0582KillProcess {
                 stk.push(kill);
                 while (!stk.isEmpty()) {
                     int i = stk.pop();
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [5] → [5,10]。
                     ans.add(i);
                     List<Integer> children = g.getOrDefault(i, List.of());
                     for (int k = children.size() - 1; k >= 0; --k) {

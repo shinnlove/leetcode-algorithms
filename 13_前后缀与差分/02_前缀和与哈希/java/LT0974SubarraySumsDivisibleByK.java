@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 974 · 和可被 K 整除的子数组 / Subarray Sums Divisible by K · Medium
+ * 配套笔记  ../LT_0974_前后缀与差分_和可被_K_整除的子数组.md
+ * 同余前缀相减能被 K 整除，负余数需归一。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,5,0,-2,-3,1],5] → 7
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #222
  * https://leetcode.cn/problems/subarray-sums-divisible-by-k/
  * 哈希表 + 前缀和、前缀和 + Array、枚举所有候选
@@ -47,6 +51,7 @@ public class LT0974SubarraySumsDivisibleByK {
                 int ans = 0, s = 0;
                 for (int x : nums) {
                     s = ((s + x) % k + k) % k;
+                    // 查 cnt 时，键 s 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans += cnt.getOrDefault(s, 0);
                     cnt.merge(s, 1, Integer::sum);
                 }
@@ -70,6 +75,7 @@ public class LT0974SubarraySumsDivisibleByK {
 
                 for (int num : nums) {
                     prefix = (prefix + num % k + k) % k;
+                    // 本轮对 res 的贡献是 count[prefix]。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += count[prefix];
                     count[prefix]++;
                 }
@@ -93,6 +99,7 @@ public class LT0974SubarraySumsDivisibleByK {
                 for (int i = 0; i < n; i++) {
                     int curSum = 0;
                     for (int j = i; j < n; j++) {
+                        // 样例 1 中，观察本行执行后 curSum 的变化（节选）  4 → 9 → 9 → 7。
                         curSum += nums[j];
                         if (curSum % k == 0) {
                             res++;

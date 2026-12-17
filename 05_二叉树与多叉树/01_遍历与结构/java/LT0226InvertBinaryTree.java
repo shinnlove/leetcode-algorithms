@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 226 · 翻转二叉树 / Invert Binary Tree · Easy
+ * 配套笔记  ../LT_0226_二叉树与多叉树_翻转二叉树.md
+ * 递归交换左右子树。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,7,1,3,6,9]] → [4,7,2,9,6,3,1]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #120
  * https://leetcode.cn/problems/invert-binary-tree/
  * 递归、广度优先搜索、深度优先搜索
@@ -29,9 +33,11 @@ public class LT0226InvertBinaryTree {
     public static class Method1 {
         public static class Solution {
             public TreeNode invertTree(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
+                // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  null → 树节点(1) → null → 树节点(2)。
                 TreeNode l = invertTree(root.left);
                 TreeNode r = invertTree(root.right);
                 root.left = r;
@@ -43,7 +49,6 @@ public class LT0226InvertBinaryTree {
 
     /**
      * 解法 2 · 广度优先搜索
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间: O(n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/invert-a-binary-tree.md
      */
@@ -66,18 +71,19 @@ public class LT0226InvertBinaryTree {
 
         public static class Solution {
             public TreeNode invertTree(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
                 Queue<TreeNode> queue = new LinkedList<>();
                 queue.offer(root);
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = queue.poll();
                     TreeNode temp = node.left;
                     node.left = node.right;
                     node.right = temp;
                     if (node.left != null) {
+                        // 2. 样例 1 中，观察本行执行后 queue 的变化（节选）  [树节点(7)] → [树节点(2),树节点(9)] → [树节点(9),树节点(6),树节点(3)]。
                         queue.offer(node.left);
                     }
                     if (node.right != null) {
@@ -91,7 +97,6 @@ public class LT0226InvertBinaryTree {
 
     /**
      * 解法 3 · 深度优先搜索
-     * 完整实现位于本题的 Java 文件。返回处 `return root` 给出了这一版最终取值的位置。
      * 时间: O(n) 空间: O(n) for recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/invert-a-binary-tree.md
      */
@@ -114,6 +119,7 @@ public class LT0226InvertBinaryTree {
 
         public static class Solution {
             public TreeNode invertTree(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return null;
 
                 TreeNode temp = root.left;

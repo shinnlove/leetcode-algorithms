@@ -1,4 +1,8 @@
 // LeetCode 273 · 整数转换英文表示 / Integer to English Words · Hard
+// 配套笔记  ../LT_0273_字符串专项_整数转换英文表示.md
+// 按千为单位分组生成英文数字。
+// 手算样例 1（参数列表 → 参考结果）  [123] → "One Hundred Twenty Three"
+// 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 // 17_字符串专项 / 03_解析与编码 · 全局 #420
 // https://leetcode.cn/problems/integer-to-english-words/
 // 题解实现
@@ -52,6 +56,7 @@ private:
         if (num == 0) {
             return "";
         }
+        // 边界自测  令 num 恰好等于 20，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (num < 20) {
             return lt20[num];
         }
@@ -70,7 +75,6 @@ private:
 }
 
 // 解法 2 · 反转顺序、散列表实现
-// 代码使用反转顺序、散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(logn) = O(1), n is the value of the integer, which is less than 2^31 - 1，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/integer-to-english-words.cpp
 namespace method2 {

@@ -1,4 +1,7 @@
 # LeetCode 260 · 只出现一次的数字 III / Single Number III · Medium
+# 配套笔记  ../LT_0260_位运算_只出现一次的数字_III.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3,2,5]] → [3,5]
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #834
 # https://leetcode.cn/problems/single-number-iii/
 # 位运算、哈希集合、排序
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0260.Single%20Number%20III/README.md
 class SolutionV1:
     def singleNumber(self, nums: list[int]) -> list[int]:
+        # 1. 样例 1 中的一步  nums=[1,2,1,3,2,5] → xs=6。
         xs = reduce(xor, nums)
         a = 0
         lb = xs & -xs
         for x in nums:
             if x & lb:
+                # 2. 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
                 a ^= x
         b = xs ^ a
         return [a, b]
@@ -53,7 +58,7 @@ class SolutionV2:
 class SolutionV3:
     def singleNumber(self, nums: List[int]) -> List[int]:
         res, n = [], len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
 
         for i in range(n):

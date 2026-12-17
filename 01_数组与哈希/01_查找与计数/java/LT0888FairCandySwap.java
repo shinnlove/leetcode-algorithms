@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 888 · 公平的糖果交换 / Fair Candy Swap · Easy
+ * 配套笔记  ../LT_0888_数组与哈希_公平的糖果交换.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1],[2,2]] → [1,2]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #727
  * https://leetcode.cn/problems/fair-candy-swap/
  * 哈希表、哈希集合
@@ -40,6 +43,7 @@ public class LT0888FairCandySwap {
                 int s1 = 0, s2 = 0;
                 Set<Integer> s = new HashSet<>();
                 for (int a : aliceSizes) {
+                    // 样例 1 中，观察本行执行后 s1 的变化（节选）  1 → 2。
                     s1 += a;
                 }
                 for (int b : bobSizes) {
@@ -60,7 +64,6 @@ public class LT0888FairCandySwap {
 
     /**
      * 解法 2 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return new int[] {aliceSize, target}` 给出了这一版最终取值的位置。
      * 期望 O(n) 时间，索引、频数或栈上最多保留 O(n) 项；按余数开数组时空间为 O(k)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/888.%20Fair%20Candy%20Swap
      */

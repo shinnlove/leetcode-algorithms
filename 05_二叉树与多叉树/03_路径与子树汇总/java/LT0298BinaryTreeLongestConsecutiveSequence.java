@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 298 · 二叉树最长连续序列 / Binary Tree Longest Consecutive Sequence · Medium
+ * 配套笔记  ../LT_0298_二叉树与多叉树_二叉树最长连续序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,null,null,5]] → 3
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #583
  * https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence/
  * DFS
@@ -36,9 +39,11 @@ public class LT0298BinaryTreeLongestConsecutiveSequence {
             }
 
             private int dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int l = dfs(root.left) + 1;
                 int r = dfs(root.right) + 1;
                 if (root.left != null && root.left.val - root.val != 1) {
@@ -48,6 +53,7 @@ public class LT0298BinaryTreeLongestConsecutiveSequence {
                     r = 1;
                 }
                 int t = Math.max(l, r);
+                // 3. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = Math.max(ans, t);
                 return t;
             }

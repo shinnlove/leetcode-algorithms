@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 103 · 二叉树的锯齿形层序遍历 / Binary Tree Zigzag Level Order Traversal · Medium
+ * 配套笔记  ../LT_0103_二叉树与多叉树_二叉树的锯齿形层序遍历.md
+ * 每层改变输出方向，队列访问顺序可不变。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[3],[20,9],[15,7]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #115
  * https://leetcode.cn/problems/binary-tree-zigzag-level-order-traversal/
  * BFS、深度优先搜索、迭代 DFS
@@ -31,6 +35,7 @@ public class LT0103BinaryTreeZigzagLevelOrderTraversal {
             public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
                 // 与普通层序相比，奇数层仍从左到右，偶数层要从右到左。若按层建好后再整体反转部分层，时间仍是 O(n)。 n \le 2000 可以接受。 因此仍用队列做层序，额外用一个方向标志：本层收集完毕后，若当前方向为右到左，则反转该层再写入答案，并翻转标志。孩子始终按从左到右入队，下一层的遍历顺序不受影响。
                 List<List<Integer>> ans = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -41,10 +46,10 @@ public class LT0103BinaryTreeZigzagLevelOrderTraversal {
                     List<Integer> t = new ArrayList<>();
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
                         t.add(node.val);
                         if (node.left != null) {
+                            // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(9)] → [树节点(15)]。
                             q.offer(node.left);
                         }
                         if (node.right != null) {
@@ -97,11 +102,14 @@ public class LT0103BinaryTreeZigzagLevelOrderTraversal {
             }
 
             private void dfs(TreeNode node, int depth, List<List<Integer>> res) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) return;
                 if (depth == res.size()) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [[]] → [[3],[]] → [[3],[9,20],[]]。
                     res.add(new ArrayList<>());
                 }
                 res.get(depth).add(node.val);
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, depth + 1, res);
                 dfs(node.right, depth + 1, res);
             }
@@ -132,6 +140,7 @@ public class LT0103BinaryTreeZigzagLevelOrderTraversal {
          */
         public static class Solution {
             public List<List<Integer>> zigzagLevelOrder(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return new ArrayList<>();
 
                 List<List<Integer>> res = new ArrayList<>();
@@ -140,6 +149,7 @@ public class LT0103BinaryTreeZigzagLevelOrderTraversal {
 
                 while (!stack.isEmpty()) {
                     Pair<TreeNode, Integer> current = stack.pop();
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(9) → 树节点(20) → 树节点(15)。
                     TreeNode node = current.getKey();
                     int depth = current.getValue();
 

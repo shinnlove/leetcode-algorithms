@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1429 · 第一个唯一数字 / First Unique Number · Medium
+ * 配套笔记  ../LT_1429_数据结构设计_第一个唯一数字.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1235
  * https://leetcode.cn/problems/first-unique-number/
  * 哈希表 + 双端队列、Queue and 哈希表 of Unique-Status、LinkedHashSet for Queue, and 哈希表 of Unique-Statuses
@@ -33,10 +35,12 @@ public class LT1429FirstUniqueNumber {
 
             public FirstUnique(int[] nums) {
                 for (int v : nums) {
+                    // 1. 查 cnt 时，键 v 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     cnt.put(v, cnt.getOrDefault(v, 0) + 1);
                 }
                 for (int v : nums) {
                     if (cnt.get(v) == 1) {
+                        // 2. 样例 1 中，观察本行执行后 unique 的变化（节选）  [2] → [2,3] → [2,3,5]。
                         unique.add(v);
                     }
                 }
@@ -47,6 +51,7 @@ public class LT1429FirstUniqueNumber {
             }
 
             public void add(int value) {
+                // 3. 查 cnt 时，键 value 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 cnt.put(value, cnt.getOrDefault(value, 0) + 1);
                 if (cnt.get(value) == 1) {
                     unique.add(value);
@@ -102,6 +107,7 @@ public class LT1429FirstUniqueNumber {
             public void add(int value) {
                 // Case 1: We need to add the number to the queue and mark it as unique.
                 if (!isUnique.containsKey(value)) {
+                    // 样例 1 中，观察本行执行后 isUnique 的变化（节选）  {2:true} → {2:true,3:true} → {2:true,3:true,5:true}。
                     isUnique.put(value, true);
                     queue.add(value);
 
@@ -144,6 +150,7 @@ public class LT1429FirstUniqueNumber {
                 // Case 1: This value is not yet in the data structure.
                 // It should be ADDED.
                 if (!isUnique.containsKey(value)) {
+                    // 样例 1 中，观察本行执行后 isUnique 的变化（节选）  {2:true} → {2:true,3:true} → {2:true,3:true,5:true}。
                     isUnique.put(value, true);
                     setQueue.add(value);
                 // Case 2: This value has been seen once, so is now becoming

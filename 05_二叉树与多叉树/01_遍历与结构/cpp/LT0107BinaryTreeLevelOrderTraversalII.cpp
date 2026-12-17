@@ -1,4 +1,7 @@
 // LeetCode 107 · 二叉树的层序遍历 II / Binary Tree Level Order Traversal II · Medium
+// 配套笔记  ../LT_0107_二叉树与多叉树_二叉树的层序遍历_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[15,7],[9,20],[3]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #755
 // https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/
 // BFS
@@ -32,8 +35,8 @@ public:
         queue<TreeNode*> q{{root}};
         while (!q.empty()) {
             vector<int> t;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto node = q.front();
                 q.pop();
                 t.push_back(node->val);
@@ -53,7 +56,7 @@ public:
 }
 
 // 解法 2 · DFS与位运算
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(root, res, d - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
 // 参考 https://github.com/fuxuemingzhu/Leetcode-Solution-All/blob/075470321987a7ed2f3bbd167e70d0b2fe888f6d/100-199/107.%20Binary%20Tree%20Level%20Order%20Traversal%20II%20%E4%BA%8C%E5%8F%89%E6%A0%91%E7%9A%84%E5%B1%82%E5%BA%8F%E9%81%8D%E5%8E%86%20II.md
 namespace method2 {
@@ -77,6 +80,7 @@ public:
     void dfs(TreeNode* root, vector<vector<int>>& res, int depth) {
         if (!root) return;
         res[depth].push_back(root->val);
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, res, depth - 1);
         dfs(root->right, res, depth - 1);
     }

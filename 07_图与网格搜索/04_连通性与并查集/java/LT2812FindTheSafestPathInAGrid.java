@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2812 · 找出最安全路径 / Find the Safest Path in a Grid · Medium
+ * 配套笔记  ../LT_2812_图与网格搜索_找出最安全路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[0,0,0],[0,0,1]]] → 0
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #562
  * https://leetcode.cn/problems/find-the-safest-path-in-a-grid/
  * 多源 BFS + 排序 + 并查集、Multi Source BFS + Dijkstra's Algorithm、Multi Source BFS + Dijkstra's Algorithm (Overwriting the Input)
@@ -60,9 +63,9 @@ public class LT2812FindTheSafestPathInAGrid {
                         }
                     }
                 }
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -79,7 +82,6 @@ public class LT2812FindTheSafestPathInAGrid {
                         t.add(new int[] {dist[i][j], i, j});
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 t.sort((a, b) -> Integer.compare(b[0], a[0]));
                 UnionFind uf = new UnionFind(n * n);
                 for (int[] p : t) {
@@ -87,7 +89,6 @@ public class LT2812FindTheSafestPathInAGrid {
                     for (int k = 0; k < 4; ++k) {
                         int x = i + dirs[k], y = j + dirs[k + 1];
                         if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             uf.union(i * n + j, x * n + y);
                         }
                     }
@@ -124,6 +125,7 @@ public class LT2812FindTheSafestPathInAGrid {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -149,7 +151,6 @@ public class LT2812FindTheSafestPathInAGrid {
                 visit[0][0] = true;
 
                 while (!maxHeap.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] curr = maxHeap.poll();
                     int dist = curr[0], r = curr[1], c = curr[2];
 
@@ -184,8 +185,8 @@ public class LT2812FindTheSafestPathInAGrid {
                 }
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] curr = q.poll();
+                    // 样例 1 中，观察本行执行后 r 的变化（节选）  0 → 2 → 1 → 0。
                     int r = curr[0], c = curr[1], dist = curr[2];
 
                     for (int[] dir : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
@@ -216,12 +217,14 @@ public class LT2812FindTheSafestPathInAGrid {
             public int maximumSafenessFactor(int[][] grid) {
                 int N = grid.length;
                 int[][] minDist = new int[N][N];
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] directions = {0, 1, 0, -1, 0};
 
                 Queue<Integer> q = new LinkedList<>();
                 for (int r = 0; r < N; r++) {
                     for (int c = 0; c < N; c++) {
                         if (grid[r][c] == 1) {
+                            // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,8]。
                             q.offer(r * N + c);
                             minDist[r][c] = 0;
                         } else {
@@ -231,7 +234,6 @@ public class LT2812FindTheSafestPathInAGrid {
                 }
 
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int node = q.poll();
                     int r = node / N, c = node % N;
                     for (int i = 0; i < 4; i++) {
@@ -250,7 +252,6 @@ public class LT2812FindTheSafestPathInAGrid {
                 maxHeap.offer(new int[]{safeFactor[0], 0});
 
                 while (!maxHeap.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] top = maxHeap.poll();
                     int dist = top[0], node = top[1];
                     int r = node / N, c = node % N;

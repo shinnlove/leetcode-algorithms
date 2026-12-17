@@ -1,4 +1,8 @@
 # LeetCode 47 · 全排列 II / Permutations II · Medium
+# 配套笔记  ../LT_0047_回溯_全排列_II.md
+# 输入可重复，排序后跳过同层等值分支。
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → [[1,1,2],[1,2,1],[2,1,1]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #309
 # https://leetcode.cn/problems/permutations-ii/
 # 排序 + 回溯、回溯 (哈希集合)、Iteration
@@ -25,21 +29,24 @@ class SolutionV1:
     def permuteUnique(self, nums: list[int]) -> list[list[int]]:
         def dfs(i: int):
             if i == n:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             for j in range(n):
                 if vis[j] or (j and nums[j] == nums[j - 1] and not vis[j - 1]):
                     continue
                 t[i] = nums[j]
+                # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[j] = True
                 dfs(i + 1)
                 vis[j] = False
 
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         ans = []
         t = [0] * n
+        # 4. 样例 1 中的一步  n=3 → vis=[False,False,False]。
         vis = [False] * n
         dfs(0)
         return ans
@@ -63,6 +70,7 @@ class SolutionV2:
                     nums[i] = float("-inf")
                     backtrack(perm)
                     nums[i] = perm[-1]
+                    # 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                     perm.pop()
 
         backtrack([])
@@ -75,7 +83,7 @@ class SolutionV2:
 class SolutionV3:
     def permuteUnique(self, nums: List[int]) -> List[List[int]]:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         res = [nums.copy()]
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 394 · 字符串解码 / Decode String · Medium
+ * 配套笔记  ../LT_0394_栈与队列_字符串解码.md
+ * 手算样例 1（参数列表 → 参考结果）  ["3[a]2[bc]"] → "aaabcbc"
+ * 自测  用 12[a2[b]] 检查多位倍数和嵌套。先解出 abb，再把整个片段重复 12 次。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #8
  * https://leetcode.cn/problems/decode-string/
  * 递归、One 栈、Two Stacks
@@ -53,9 +56,11 @@ public class LT0394DecodeString {
                     char c = s.charAt(i);
 
                     if (Character.isDigit(c)) {
+                        // 1. 将新的一位接到倍数末尾，否则 12 会被当作 2。
                         k = k * 10 + (c - '0');
                     } else if (c == '[') {
                         i++;
+                        // 2. 递归先消费内部的一整段，再把返回的字符串按外层倍数拼接。
                         String subRes = helper(s);
                         while (k-- > 0) res.append(subRes);
                         k = 0;
@@ -86,6 +91,7 @@ public class LT0394DecodeString {
 
                 for (int i = 0; i < s.length(); i++) {
                     if (s.charAt(i) != ']') {
+                        // 样例 1 中，观察本行执行后 stack 的变化（节选）  ["3"] → ["3","["] → ["3","[","a"] → ["aaa","2"]。
                         stack.push(String.valueOf(s.charAt(i)));
                     } else {
                         StringBuilder substr = new StringBuilder();
@@ -129,8 +135,10 @@ public class LT0394DecodeString {
 
                 for (char c : s.toCharArray()) {
                     if (Character.isDigit(c)) {
+                        // 1. k 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         k = k * 10 + (c - '0');
                     } else if (c == '[') {
+                        // 2. 样例 1 中，观察本行执行后 stringStack 的变化（节选）  [""] → ["aaa"]。
                         stringStack.push(cur.toString());
                         countStack.push(k);
                         cur = new StringBuilder();

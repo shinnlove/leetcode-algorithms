@@ -1,4 +1,7 @@
 # LeetCode 942 · 增减字符串匹配 / DI String Match · Easy
+# 配套笔记  ../LT_0942_贪心_增减字符串匹配.md
+# 手算样例 1（参数列表 → 参考结果）  ["IDID"] → [0,4,1,3,2]
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1079
 # https://leetcode.cn/problems/di-string-match/
 # 贪心
@@ -27,6 +30,7 @@ class SolutionV1:
         for c in s:
             if c == "I":
                 ans.append(low)
+                # 样例 1 中的一步  low=0 → low=1。
                 low += 1
             else:
                 ans.append(high)

@@ -1,4 +1,8 @@
 // LeetCode 987 · 二叉树的垂序遍历 / Vertical Order Traversal of a Binary Tree · Hard
+// 配套笔记  ../LT_0987_二叉树与多叉树_二叉树的垂序遍历.md
+// 同列同行还需按值排序，不能直接照搬 314。
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[9],[3,15],[20],[7]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #358
 // https://leetcode.cn/problems/vertical-order-traversal-of-a-binary-tree/
 // DFS + 排序
@@ -31,11 +35,12 @@ public:
                 return;
             }
             nodes.emplace_back(j, i, root->val);
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left, i + 1, j - 1);
             dfs(root->right, i + 1, j + 1);
         };
         dfs(root, 0, 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 nodes 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nodes.begin(), nodes.end());
         vector<vector<int>> ans;
         int prev = -2000;
@@ -106,7 +111,7 @@ public:
         for (auto columnValues : columnsValues) { // Need to sort so no const.
             verticalTraversal.push_back({});
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 columnValues 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(columnValues.begin(), columnValues.end());
             for (const auto& [row, value] : columnValues)
                 verticalTraversal.back().push_back(value);
@@ -118,7 +123,6 @@ public:
 }
 
 // 解法 3 · 深度优先搜索、排序、哈希计数
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(nlog n/k) = O(nlog n), 其中 k = \text{width(tree)}，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/987.%20Vertical%20Order%20Traversal%20of%20a%20Binary%20Tree
 namespace method3 {
@@ -143,9 +147,11 @@ class Solution {
  private:
   void dfs(TreeNode* root, int x, int y,
            map<int, multiset<pair<int, int>>>& xToSortedPairs) {
+    // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return;
     xToSortedPairs[x].emplace(y, root->val);
+    // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
     dfs(root->left, x - 1, y + 1, xToSortedPairs);
     dfs(root->right, x + 1, y + 1, xToSortedPairs);
   }

@@ -1,4 +1,7 @@
 // LeetCode 1790 · 仅执行一次字符串交换能否使两个字符串相等 / Check if One String Swap Can Make Strings Equal · Easy
+// 配套笔记  ../LT_1790_字符串专项_仅执行一次字符串交换能否使两个字符串相等.md
+// 手算样例 1（参数列表 → 参考结果）  ["bank","kanb"] → true
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #943
 // https://leetcode.cn/problems/check-if-one-string-swap-can-make-strings-equal/
 // 计数

@@ -1,4 +1,7 @@
 # LeetCode 2057 · 值相等的最小索引 / Smallest Index With Equal Value · Easy
+# 配套笔记  ../LT_2057_数组与哈希_值相等的最小索引.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,2]] → 0
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1469
 # https://leetcode.cn/problems/smallest-index-with-equal-value/
 # 遍历

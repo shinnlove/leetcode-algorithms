@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 276 · 栅栏涂色 / Paint Fence · Medium
+ * 配套笔记  ../LT_0276_动态规划_栅栏涂色.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,2] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1436
  * https://leetcode.cn/problems/paint-fence/
  * 动态规划、动态规划（空间优化）、自顶向下 动态规划 (递归 + 记忆化)
@@ -34,6 +37,7 @@ public class LT0276PaintFence {
 
     /**
      * 解法 1 · 动态规划
+     * 推演 f[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 至多连续两根同色，第 $i$ 根要么与前一根不同色，要么相同但前两根必须不同。 令 $f[i]$ 为末两根不同色的方案， $g[i]$ 为末两根同色： $f[i]=(f[i-1]+g[i-1])(k-1)$， $g[i]=f[i-1]$。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是栅栏的数量。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0276.Paint%20Fence/README.md
@@ -48,6 +52,7 @@ public class LT0276PaintFence {
                     f[i] = (f[i - 1] + g[i - 1]) * (k - 1);
                     g[i] = f[i - 1];
                 }
+                // 需要交出的状态是 f[n - 1] + g[n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n - 1] + g[n - 1];
             }
         }
@@ -64,6 +69,7 @@ public class LT0276PaintFence {
             public int numWays(int n, int k) {
                 int f = k, g = 0;
                 for (int i = 1; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ff 的变化（节选）  2 → 4。
                     int ff = (f + g) * (k - 1);
                     g = f;
                     f = ff;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2516 · 每种字符至少取 K 个 / Take K of Each Character From Left and Right · Medium
+ * 配套笔记  ../LT_2516_滑动窗口_每种字符至少取_K_个.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aabaaaacaabc",2] → 8
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1291
  * https://leetcode.cn/problems/take-k-of-each-character-from-left-and-right/
  * 滑动窗口
@@ -35,6 +38,7 @@ public class LT2516TakeKOfEachCharacterFromLeftAndRight {
                 int[] cnt = new int[3];
                 int n = s.length();
                 for (int i = 0; i < n; ++i) {
+                    // 1. cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                 }
                 for (int x : cnt) {
@@ -45,10 +49,13 @@ public class LT2516TakeKOfEachCharacterFromLeftAndRight {
                 int mx = 0, j = 0;
                 for (int i = 0; i < n; ++i) {
                     int c = s.charAt(i) - 'a';
+                    // 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     --cnt[c];
                     while (cnt[c] < k) {
+                        // 3. cnt 以 s.charAt(j++) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[s.charAt(j++) - 'a'];
                     }
+                    // 4. 样例 1 中，观察本行执行后 mx 的变化（节选）  1 → 2 → 2 → 2。
                     mx = Math.max(mx, i - j + 1);
                 }
                 return n - mx;
@@ -59,7 +66,6 @@ public class LT2516TakeKOfEachCharacterFromLeftAndRight {
 
     /**
      * 解法 2 · 哈希计数
-     * 代码使用字符排序键、字符编码表。 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2516.%20Take%20K%20of%20Each%20Character%20From%20Left%20and%20Right
      */
@@ -71,14 +77,17 @@ public class LT2516TakeKOfEachCharacterFromLeftAndRight {
             int[] count = new int[3];
 
             for (final char c : s.toCharArray())
+              // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[c - 'a'];
 
             if (count[0] < k || count[1] < k || count[2] < k)
               return -1;
 
             for (int l = 0, r = 0; r < n; ++r) {
+              // 2. count 以 s.charAt(r) - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
               --count[s.charAt(r) - 'a'];
               while (count[s.charAt(r) - 'a'] < k)
+                // 3. count 以 s.charAt(l++) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[s.charAt(l++) - 'a'];
               ans = Math.min(ans, n - (r - l + 1));
             }

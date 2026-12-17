@@ -1,4 +1,7 @@
 // LeetCode 3645 · 最优激活顺序得到的最大总和 / Maximum Total from Optimal Activation Order · Medium
+// 配套笔记  ../LT_3645_双指针_最优激活顺序得到的最大总和.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,8],[2,1,3]] → 16
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1215
 // https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/
 // 题解实现
@@ -21,9 +24,9 @@ public:
         }
         long long ans = 0;
         for (auto& [lim, vs] : g) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(vs.begin(), vs.end(), greater<int>());
             for (int i = 0; i < min(lim, (int) vs.size()); ++i) {
+                // 本轮对 ans 的贡献是 vs[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += vs[i];
             }
         }
@@ -46,7 +49,6 @@ public:
     long long maxTotal(vector<int>& value, vector<int>& limit) {
         vector<int> idxs(size(value));
         iota(begin(idxs), end(idxs), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(idxs), end(idxs), [&](const auto& a, const auto& b) {
             return limit[a] != limit[b] ? limit[a] < limit[b] : value[a] > value[b];
         });
@@ -58,6 +60,7 @@ public:
                 cnt = 0;
                 prev = l;
             }
+            // 边界自测  令 cnt 恰好等于 l，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt < l) {
                 result += v;
                 ++cnt;

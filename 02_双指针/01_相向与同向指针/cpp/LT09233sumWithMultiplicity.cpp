@@ -1,4 +1,7 @@
 // LeetCode 923 · 三数之和的多种可能 / 3Sum With Multiplicity · Medium
+// 配套笔记  ../LT_0923_双指针_三数之和的多种可能.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,3,3,4,4,5,5],8] → 20
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1078
 // https://leetcode.cn/problems/3sum-with-multiplicity/
 // 计数 + 枚举
@@ -17,11 +20,13 @@ public:
         const int mod = 1e9 + 7;
         int cnt[101]{};
         for (int x : arr) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int n = arr.size();
         int ans = 0;
         for (int j = 0; j < n; ++j) {
+            // 2. cnt 以 arr[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[arr[j]];
             for (int i = 0; i < j; ++i) {
                 int c = target - arr[i] - arr[j];
@@ -36,7 +41,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/923.%203Sum%20With%20Multiplicity
 namespace method2 {
@@ -48,6 +52,7 @@ class Solution {
     unordered_map<int, int> count;
 
     for (const int a : arr)
+      // count 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[a];
 
     for (const auto& [i, x] : count)

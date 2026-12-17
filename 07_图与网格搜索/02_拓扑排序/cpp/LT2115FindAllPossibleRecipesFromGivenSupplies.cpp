@@ -1,4 +1,7 @@
 // LeetCode 2115 · 从给定原材料中找到所有可以做出的菜 / Find All Possible Recipes from Given Supplies · Medium
+// 配套笔记  ../LT_2115_图与网格搜索_从给定原材料中找到所有可以做出的菜.md
+// 手算样例 1（参数列表 → 参考结果）  [["bread"],[["yeast","flour"]],["yeast","flour","corn"]] → ["bread"]
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #626
 // https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/
 // 拓扑排序、BFS、哈希计数、哈希集合
@@ -30,10 +33,10 @@ public:
         vector<string> ans;
         while (!q.empty()) {
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto i = q.front();
                 q.pop();
                 for (auto j : g[i]) {
+                    // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (--indeg[j] == 0) {
                         ans.push_back(j);
                         q.push(j);
@@ -47,7 +50,6 @@ public:
 }
 
 // 解法 2 · BFS、哈希计数、哈希集合
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2115.%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies
 namespace method2 {
@@ -76,7 +78,6 @@ class Solution {
         q.push(recipe);
 
     while (!q.empty()) {
-      // 从队首取出待扩展状态；新发现的状态从队尾加入。
       const string u = q.front();
       q.pop();
       ans.push_back(u);
@@ -93,7 +94,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数、哈希集合
-// 代码使用哈希集合。与首解相比，省去双端队列。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(／E／)，空间 O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-all-possible-recipes-from-given-supplies.cpp
 namespace method3 {
@@ -121,6 +121,7 @@ public:
                     result.emplace_back(u);
                 }
                 for (const auto& v : adj[u]) {
+                    // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (!--indegree[v]) {
                         new_q.emplace_back(v);
                     }

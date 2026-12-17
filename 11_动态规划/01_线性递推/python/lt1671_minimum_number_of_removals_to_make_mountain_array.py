@@ -1,4 +1,7 @@
 # LeetCode 1671 · 得到山形数组的最少删除次数 / Minimum Number of Removals to Make Mountain Array · Hard
+# 配套笔记  ../LT_1671_动态规划_得到山形数组的最少删除次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,1]] → 0
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1829
 # https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/
 # 动态规划、动态规划、二分查找
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minimumMountainRemovals(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=3 → left=[1,1,1]。
         left = [1] * n
         right = [1] * n
         for i in range(1, n):
@@ -31,13 +35,13 @@ class SolutionV1:
                 if nums[i] > nums[j]:
                     left[i] = max(left[i], left[j] + 1)
         for i in range(n - 2, -1, -1):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if nums[i] > nums[j]:
                     right[i] = max(right[i], right[j] + 1)
         return n - max(a + b - 1 for a, b in zip(left, right) if a > 1 and b > 1)
 
 # 解法 2 · 动态规划、二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1671.%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array
 class SolutionV2:
@@ -48,6 +52,7 @@ class SolutionV2:
 
     for l, r in zip(left, right):
       if l > 1 and r > 1:
+        # maxMountainSeq 是滚动维护的历史最大值。新候选 l + r - 1 不能改进时保留原值。
         maxMountainSeq = max(maxMountainSeq, l + r - 1)
 
     return len(nums) - maxMountainSeq
@@ -73,7 +78,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-removals-to-make-mountain-array.cpp
 # Time:  O(nlogn)
@@ -101,11 +105,13 @@ class SolutionV3(object):
         max_len = 0
         lis = []
         for i in reversed(range(1, len(nums))):
+            # 1. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             j = bisect.bisect_left(lis, nums[i])
             if j == len(lis):
                 lis.append(nums[i])
             else:
                 lis[j] = nums[i]
             if i < len(nums)-1:
+                # 2. max_len 是滚动维护的历史最大值。新候选 left_lis_len[i]+j 不能改进时保留原值。
                 max_len = max(max_len, left_lis_len[i]+j)
         return len(nums) - (1+max_len)

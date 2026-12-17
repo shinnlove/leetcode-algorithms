@@ -1,4 +1,7 @@
 # LeetCode 691 · 贴纸拼词 / Stickers to Spell Word · Hard
+# 配套笔记  ../LT_0691_动态规划_贴纸拼词.md
+# 手算样例 1（参数列表 → 参考结果）  [["with","example","science"],"thehat"] → 3
+# 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 # 11_动态规划 / 12_状态压缩 · 全局 #1424
 # https://leetcode.cn/problems/stickers-to-spell-word/
 # BFS + 状态压缩、动态规划 (自顶向下) - I、动态规划 (自顶向下) - II
@@ -30,7 +33,6 @@ class SolutionV1:
         ans = 0
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 cur = q.popleft()
                 if cur == (1 << n) - 1:
                     return ans
@@ -40,10 +42,12 @@ class SolutionV1:
                     for i, c in enumerate(target):
                         if (cur >> i & 1) == 0 and cnt[c] > 0:
                             cnt[c] -= 1
+                            # 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                             nxt |= 1 << i
                     if not vis[nxt]:
                         vis[nxt] = True
                         q.append(nxt)
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -63,6 +67,7 @@ class SolutionV2:
 
         def dfs(t, stick):
             if t in dp:
+                # 1. 需要交出的状态是 dp[t]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[t]
             res = 1 if stick else 0
             remainT = ""
@@ -76,9 +81,10 @@ class SolutionV2:
                 for s in stickCount:
                     if remainT[0] not in s:
                         continue
+                    # 2. used 是滚动维护的历史最小值。新候选 dfs(remainT, s.copy()) 不能改进时保留原值。
                     used = min(used, dfs(remainT, s.copy()))
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[remainT] = used
+                # 3. 本轮对 res 的贡献是 used。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += used
             return res
 
@@ -92,18 +98,17 @@ class SolutionV2:
 class SolutionV3:
     def minStickers(self, stickers: List[str], target: str) -> int:
         tmp = [c for c in target]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         target = ''.join(sorted(tmp))
         stickCount = []
         for s in stickers:
             stickCount.append(Counter(s))
 
         dp = {}
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[""] = 0
 
         def dfs(t):
             if t in dp:
+                # 1. 需要交出的状态是 dp[t]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[t]
 
             tarMp = Counter(t)
@@ -117,6 +122,7 @@ class SolutionV3:
                         remainT.extend([c] * (tarMp[c] - s[c]))
 
                 remainT = ''.join(sorted(remainT))
+                # 2. res 是滚动维护的历史最小值。新候选 1 + dfs(remainT) 不能改进时保留原值。
                 res = min(res, 1 + dfs(remainT))
 
             dp[t] = res

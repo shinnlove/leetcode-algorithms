@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 630 · 课程表 III / Course Schedule III · Hard
+ * 配套笔记  ../LT_0630_堆与TopK_课程表_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[100,200],[200,1300],[1000,1250],[2000,3200]]] → 3
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #979
  * https://leetcode.cn/problems/course-schedule-iii/
  * 贪心 + 优先队列（大根堆）
@@ -33,17 +36,16 @@ public class LT0630CourseScheduleIII {
         public static class Solution {
             public int scheduleCourse(int[][] courses) {
                 // 每门课有时长与截止日期，求最多能上几门。按组合搜索在课程数 n\le 10^4 时不可行。 按截止时间排序后尽量都上；若当前总时长超过截止，就丢掉已选中时长最大的一门（大根堆），为后面更紧的课腾出时间。堆中剩余即最优门数。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(courses, (a, b) -> a[1] - b[1]);
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 int s = 0;
                 for (int[] e : courses) {
+                    // 1. 样例 1 中，观察本行执行后 duration 的变化（节选）  100 → 1000 → 200 → 2000。
                     int duration = e[0], last = e[1];
                     pq.offer(duration);
+                    // 2. 本轮对 s 的贡献是 duration。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += duration;
                     while (s > last) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         s -= pq.poll();
                     }
                 }

@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2747 · 统计没有收到请求的服务器数目 / Count Zero Request Servers · Medium
+ * 配套笔记  ../LT_2747_高级查询数据结构_统计没有收到请求的服务器数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,6],[1,5]],5,[10,11]] → [1,2]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1550
  * https://leetcode.cn/problems/count-zero-request-servers/
  * 离线查询 + 排序 + 双指针、排序
@@ -40,7 +43,6 @@ public class LT2747CountZeroRequestServers {
     public static class Method1 {
         public static class Solution {
             public int[] countServers(int n, int[][] logs, int x, int[] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(logs, (a, b) -> a[1] - b[1]);
                 int m = queries.length;
                 int[][] qs = new int[m][0];
@@ -52,9 +54,11 @@ public class LT2747CountZeroRequestServers {
                 int[] ans = new int[m];
                 int j = 0, k = 0;
                 for (var q : qs) {
+                    // 1. 样例 1 中，观察本行执行后 r 的变化（节选）  10 → 11。
                     int r = q[0], i = q[1];
                     int l = r - x;
                     while (k < logs.length && logs[k][1] <= r) {
+                        // 2. cnt 用 logs[k++][0] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt.merge(logs[k++][0], 1, Integer::sum);
                     }
                     while (j < logs.length && logs[j][1] < l) {
@@ -72,7 +76,6 @@ public class LT2747CountZeroRequestServers {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort(n) + sort(q) + qlog n)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2747.%20Count%20Zero%20Request%20Servers
      */
@@ -82,7 +85,6 @@ public class LT2747CountZeroRequestServers {
             int[] ans = new int[queries.length];
             int[] count = new int[n + 1];
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(logs, Comparator.comparingInt(log -> log[1]));
 
             int i = 0;
@@ -111,6 +113,7 @@ public class LT2747CountZeroRequestServers {
             IndexedQuery[] indexedQueries = new IndexedQuery[queries.length];
             for (int i = 0; i < queries.length; ++i)
               indexedQueries[i] = new IndexedQuery(i, queries[i]);
+            // 直接重排 indexedQueries 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(indexedQueries, Comparator.comparingInt(IndexedQuery::query));
             return indexedQueries;
           }
@@ -120,7 +123,6 @@ public class LT2747CountZeroRequestServers {
 
     /**
      * 解法 3 · 有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2747.java
      */
@@ -133,6 +135,7 @@ public class LT2747CountZeroRequestServers {
         public int[] countServers(int n, int[][] logs, int x, int[] queries) {
             TreeSet<Integer>[] treeSets = new TreeSet[n + 1];
             for (int[] log : logs) {
+                // 样例 1 中，观察本行执行后 serverId 的变化（节选）  1 → 2 → 1。
                 int serverId = log[0];
                 int time = log[1];
                 if (treeSets[serverId] == null) {

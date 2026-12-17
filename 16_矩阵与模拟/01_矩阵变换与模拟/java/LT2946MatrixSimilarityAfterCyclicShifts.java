@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2946 · 循环移位后的矩阵相似检查 / Matrix Similarity After Cyclic Shifts · Easy
+ * 配套笔记  ../LT_2946_矩阵与模拟_循环移位后的矩阵相似检查.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],4] → false
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1306
  * https://leetcode.cn/problems/matrix-similarity-after-cyclic-shifts/
  * 模拟

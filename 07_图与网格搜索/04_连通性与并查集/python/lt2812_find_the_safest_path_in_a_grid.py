@@ -1,4 +1,7 @@
 # LeetCode 2812 · 找出最安全路径 / Find the Safest Path in a Grid · Medium
+# 配套笔记  ../LT_2812_图与网格搜索_找出最安全路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[0,0,0],[0,0,1]]] → 0
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #562
 # https://leetcode.cn/problems/find-the-safest-path-in-a-grid/
 # 多源 BFS + 排序 + 并查集、Multi Source BFS + Dijkstra's Algorithm、Multi Source BFS + Dijkstra's Algorithm (Overwriting the Input)
@@ -50,15 +53,16 @@ class SolutionV1:
         if grid[0][0] or grid[n - 1][n - 1]:
             return 0
         q = deque()
+        # 1. 样例 2 中的一步  n=3 → dist=[[inf,inf,inf],[inf,inf,inf],[inf,inf,inf]]。
         dist = [[inf] * n for _ in range(n)]
         for i in range(n):
             for j in range(n):
                 if grid[i][j]:
                     q.append((i, j))
                     dist[i][j] = 0
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -67,14 +71,12 @@ class SolutionV1:
                     q.append((x, y))
 
         q = ((dist[i][j], i, j) for i in range(n) for j in range(n))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         q = sorted(q, reverse=True)
         uf = UnionFindV1(n * n)
         for d, i, j in q:
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
                 if 0 <= x < n and 0 <= y < n and dist[x][y] >= d:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(i * n + j, x * n + y)
             if uf.find(0) == uf.find(n * n - 1):
                 return int(d)
@@ -100,7 +102,6 @@ class SolutionV2:
                         q.append([r, c, 0])
                         min_dist[(r, c)] = 0
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 r, c, dist = q.popleft()
                 nei = [[r+1, c], [r-1, c], [r, c+1], [r, c-1]]
                 for r2, c2 in nei:
@@ -115,7 +116,6 @@ class SolutionV2:
         visit.add((0, 0))
 
         while maxHeap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             dist, r, c = heapq.heappop(maxHeap)
             dist = -dist
             if (r, c) == (N-1, N-1):
@@ -135,6 +135,7 @@ class SolutionV3:
     def maximumSafenessFactor(self, grid):
         N = len(grid)
         minDist = grid
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [0, 1, 0, -1, 0]
 
         q = deque()
@@ -147,7 +148,6 @@ class SolutionV3:
                     minDist[r][c] = -1
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = q.popleft()
             r, c = divmod(node, N)
             for i in range(4):
@@ -161,7 +161,6 @@ class SolutionV3:
         safeFactor[0] = minDist[0][0]
 
         while maxHeap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             dist, node = heapq.heappop(maxHeap)
             dist = -dist
             r, c = divmod(node, N)

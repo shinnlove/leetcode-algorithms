@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 978 · 最长湍流子数组 / Longest Turbulent Subarray · Medium
+ * 配套笔记  ../LT_0978_动态规划_最长湍流子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,4,2,10,7,8,8,1,9]] → 5
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1423
  * https://leetcode.cn/problems/longest-turbulent-subarray/
  * 动态规划、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -43,10 +46,12 @@ public class LT0978LongestTurbulentSubarray {
             public int maxTurbulenceSize(int[] arr) {
                 int ans = 1, f = 1, g = 1;
                 for (int i = 1; i < arr.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 ff 的变化（节选）  1 → 1 → 3 → 1。
                     int ff = arr[i - 1] < arr[i] ? g + 1 : 1;
                     int gg = arr[i - 1] > arr[i] ? f + 1 : 1;
                     f = ff;
                     g = gg;
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, Math.max(f, g));
                 }
                 return ans;
@@ -75,6 +80,7 @@ public class LT0978LongestTurbulentSubarray {
 
                 int maxLen = 1;
                 for (int i = 0; i < n; i++) {
+                    // 1. maxLen 是滚动维护的历史最大值。新候选 dfs(i, true, arr) 不能改进时保留原值。
                     maxLen = Math.max(maxLen, dfs(i, true, arr));
                     maxLen = Math.max(maxLen, dfs(i, false, arr));
                 }
@@ -83,9 +89,11 @@ public class LT0978LongestTurbulentSubarray {
             }
 
             private int dfs(int i, boolean sign, int[] arr) {
+                // 2. 样例 1 中，观察本行执行后 signIndex 的变化（节选）  1 → 0 → 0 → 1。
                 int signIndex = sign ? 1 : 0;
                 if (i == arr.length - 1) return 1;
                 if (memo[i][signIndex] != -1) {
+                    // 3. 需要交出的状态是 memo[i][signIndex]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][signIndex];
                 }
 
@@ -115,7 +123,6 @@ public class LT0978LongestTurbulentSubarray {
 
                 int[][] dp = new int[n][2];
                 for (int i = 0; i < n; i++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][0] = dp[i][1] = 1;
                 }
 
@@ -126,6 +133,7 @@ public class LT0978LongestTurbulentSubarray {
                     } else if (arr[i] < arr[i - 1]) {
                         dp[i][0] = dp[i - 1][1] + 1;
                     }
+                    // maxLen 是滚动维护的历史最大值。新候选 dp[i][0] 不能改进时保留原值。
                     maxLen = Math.max(maxLen, dp[i][0]);
                     maxLen = Math.max(maxLen, dp[i][1]);
                 }

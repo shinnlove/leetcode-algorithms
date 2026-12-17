@@ -1,4 +1,7 @@
 # LeetCode 2096 · 从二叉树一个节点到另一个节点每一步的方向 / Step-By-Step Directions From a Binary Tree Node to Another · Medium
+# 配套笔记  ../LT_2096_二叉树与多叉树_从二叉树一个节点到另一个节点每一步的方向.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,1,2,3,null,6,4],3,6] → "UURL"
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #831
 # https://leetcode.cn/problems/step-by-step-directions-from-a-binary-tree-node-to-another/
 # 最近公共祖先 + DFS、最近公共祖先 + DFS（优化）、显式栈求最近公共祖先
@@ -33,8 +36,10 @@ class SolutionV1:
         self, root: Optional[TreeNode], startValue: int, destValue: int
     ) -> str:
         def lca(node: Optional[TreeNode], p: int, q: int):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None or node.val in (p, q):
                 return node
+            # 2. 样例 1 中的一步  node.left=节点(3), node=节点(1), p=3 → left=节点(3)。
             left = lca(node.left, p, q)
             right = lca(node.right, p, q)
             if left and right:
@@ -47,9 +52,11 @@ class SolutionV1:
             if node.val == x:
                 return True
             path.append("L")
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if dfs(node.left, x, path):
                 return True
             path[-1] = "R"
+            # 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if dfs(node.right, x, path):
                 return True
             path.pop()
@@ -82,14 +89,17 @@ class SolutionV2:
         self, root: Optional[TreeNode], startValue: int, destValue: int
     ) -> str:
         def dfs(node: Optional[TreeNode], x: int, path: list[str]):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return False
             if node.val == x:
                 return True
             path.append("L")
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if dfs(node.left, x, path):
                 return True
             path[-1] = "R"
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if dfs(node.right, x, path):
                 return True
             path.pop()
@@ -131,6 +141,7 @@ class SolutionV3:
             while stk:
                 node, state = stk.pop()
                 if state == 0:
+                    # 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if node is None:
                         continue
                     if node.val in (p, q):

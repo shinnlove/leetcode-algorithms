@@ -1,4 +1,7 @@
 // LeetCode 347 · 前 K 个高频元素 / Top K Frequent Elements · Medium
+// 配套笔记  ../LT_0347_堆与TopK_前_K_个高频元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,3],2] → [1,2]
+// 自测  比较的是出现次数。元素值越大不代表越热门，本题也不要求结果按频率排好。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #15
 // https://leetcode.cn/problems/top-k-frequent-elements/
 // 哈希表 + 优先队列（小根堆）、按出现次数分桶、按频次全量排序
@@ -8,8 +11,8 @@
 using namespace std;
 
 // 解法 1 · 哈希表 + 优先队列（小根堆）
-// 前 $k$ 个高频元素。全排序为 $O(n log n)$。只需前 $k$，用频次堆或选择即可。 先计数，再取频次最高的 $k$ 个。Python 中 `Counter.most_common(k)` 即小根堆/堆选择，时间 $O(n log k)$。
-// 时间复杂度 O(n log k)，空间复杂度 O(k)。其中 n 是数组的长度。
+// 前 $k$ 个高频元素。全排序为 $O(n log n)$。只需前 $k$，用频次堆或选择即可。 先计数，再取频次最高的 $k$ 个。Python 直接调用 `Counter.most_common(k)`，Java 和 C++ 用大小受限的小根堆选择候选。
+// 设 m 为不同元素数。平均时间 O(n + m log(k+1))，频率表和候选合计占 O(m) 空间。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0347.Top%20K%20Frequent%20Elements/README.md
 namespace method1 {
 class Solution {
@@ -20,16 +23,17 @@ public:
         for (int x : nums) {
             ++cnt[x];
         }
+        // 1. 堆顶要放入选者中频率最低的一项，超过 k 个候选时才能立即淘汰它。
         priority_queue<pii, vector<pii>, greater<pii>> pq;
         for (auto& [x, c] : cnt) {
             pq.push({c, x});
+            // 2. 加入后再检查容量，新候选也可能立刻淘汰自己。
             if (pq.size() > k) {
                 pq.pop();
             }
         }
         vector<int> ans;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ans.push_back(pq.top().second);
             pq.pop();
         }
@@ -80,6 +84,7 @@ public:
     vector<int> topKFrequent(vector<int>& nums, int k) {
         unordered_map<int, int> count;
         for (int num : nums) {
+            // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 
@@ -87,7 +92,6 @@ public:
         for (const auto& p : count) {
             arr.push_back({p.second, p.first});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(arr.rbegin(), arr.rend());
 
         vector<int> res;

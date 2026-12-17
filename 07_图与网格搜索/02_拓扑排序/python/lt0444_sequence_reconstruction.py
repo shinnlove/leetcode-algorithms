@@ -1,4 +1,7 @@
 # LeetCode 444 · 序列重建 / Sequence Reconstruction · Medium
+# 配套笔记  ../LT_0444_图与网格搜索_序列重建.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[1,2],[1,3]]] → false
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1479
 # https://leetcode.cn/problems/sequence-reconstruction/
 # 拓扑排序
@@ -25,6 +28,7 @@ class SolutionV1:
         self, nums: list[int], sequences: list[list[int]]
     ) -> bool:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=3 → g=[[],[],[]]。
         g = [[] for _ in range(n)]
         indeg = [0] * n
         for seq in sequences:
@@ -34,9 +38,9 @@ class SolutionV1:
                 indeg[b] += 1
         q = deque(i for i, x in enumerate(indeg) if x == 0)
         while len(q) == 1:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             for j in g[i]:
+                # 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     q.append(j)
@@ -47,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return cnt_to_match == 0` 给出了这一版最终取值的位置。
 # 时间 O(n * s), n is the size of org, s is the size of seqs，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sequence-reconstruction.cpp
 # Time:  O(n * s), n is the size of org, s is the size of seqs

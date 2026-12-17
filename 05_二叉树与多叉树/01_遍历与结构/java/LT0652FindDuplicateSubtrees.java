@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 652 · 寻找重复的子树 / Find Duplicate Subtrees · Medium
+ * 配套笔记  ../LT_0652_二叉树与多叉树_寻找重复的子树.md
+ * 后序序列化与频数：每棵子树编码为根值、左编码、右编码，空节点也写入标记。编码第二次出现时收录根节点，之后不重复收录同一种结构。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,null,2,4,null,null,4]] → [[2,4],[4]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #607
  * https://leetcode.cn/problems/find-duplicate-subtrees/
  * 后序遍历、枚举所有候选 (DFS)、哈希计数
@@ -55,12 +59,15 @@ public class LT0652FindDuplicateSubtrees {
             }
 
             private String dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return "#";
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 String v = root.val + "," + dfs(root.left) + "," + dfs(root.right);
                 counter.put(v, counter.getOrDefault(v, 0) + 1);
                 if (counter.get(v) == 2) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [树节点(4)] → [树节点(4),树节点(2)]。
                     ans.add(root);
                 }
                 return v;
@@ -99,11 +106,13 @@ public class LT0652FindDuplicateSubtrees {
 
                 for (int i = 0; i < subTree.size(); i++) {
                     if (seen.contains(subTree.get(i))) continue;
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < subTree.size(); j++) {
                         if (seen.contains(subTree.get(j))) continue;
 
                         if (same(subTree.get(i), subTree.get(j))) {
                             if (!seen.contains(subTree.get(i))) {
+                                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [树节点(2)] → [树节点(2),树节点(4)]。
                                 res.add(subTree.get(i));
                                 seen.add(subTree.get(i));
                             }
@@ -115,6 +124,7 @@ public class LT0652FindDuplicateSubtrees {
             }
 
             private boolean same(TreeNode node1, TreeNode node2) {
+                // 3. 处理 node1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node1 == null && node2 == null) return true;
                 if (node1 == null || node2 == null) return false;
                 return node1.val == node2.val &&
@@ -123,6 +133,7 @@ public class LT0652FindDuplicateSubtrees {
             }
 
             private void dfs(TreeNode root, List<TreeNode> subTree) {
+                // 4. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return;
                 subTree.add(root);
                 dfs(root.left, subTree);
@@ -133,7 +144,6 @@ public class LT0652FindDuplicateSubtrees {
 
     /**
      * 解法 3 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/652.%20Find%20Duplicate%20Subtrees
      */
@@ -147,11 +157,13 @@ public class LT0652FindDuplicateSubtrees {
           }
 
           private String encode(TreeNode root, Map<String, Integer> count, List<TreeNode> ans) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return "";
 
             final String encoded =
                 root.val + "#" + encode(root.left, count, ans) + "#" + encode(root.right, count, ans);
+            // 2. count 用 encoded 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
             if (count.merge(encoded, 1, Integer::sum) == 2)
               ans.add(root);
             return encoded;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 220 · 存在重复元素 III / Contains Duplicate III · Hard
+ * 配套笔记  ../LT_0220_滑动窗口_存在重复元素_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1],3,0] → true
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1022
  * https://leetcode.cn/problems/contains-duplicate-iii/
  * 滑动窗口 + 有序集合
@@ -40,6 +43,7 @@ public class LT0220ContainsDuplicateIII {
                         return true;
                     }
                     ts.add((long) nums[i]);
+                    // 边界自测  令 i 恰好等于 indexDiff，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (i >= indexDiff) {
                         ts.remove((long) nums[i - indexDiff]);
                     }
@@ -52,7 +56,6 @@ public class LT0220ContainsDuplicateIII {
 
     /**
      * 解法 2 · 有序集合
-     * 代码使用散列表、递归调用。与首解相比，省去有序索引。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlog k)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/220.%20Contains%20Duplicate%20III
      */
@@ -79,6 +82,7 @@ public class LT0220ContainsDuplicateIII {
                   bucket.get(key + 1) - num < diff) // the right adjacent bucket
                 return true;
               bucket.put(key, num);
+              // 边界自测  令 i 恰好等于 indexDiff，仍会进入这一分支。若改变比较符号，最小反例是什么？
               if (i >= indexDiff)
                 bucket.remove(getKey(nums[i - indexDiff], mn, diff));
             }

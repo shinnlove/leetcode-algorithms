@@ -1,4 +1,7 @@
 // LeetCode 1087 · 花括号展开 / Brace Expansion · Medium
+// 配套笔记  ../LT_1087_回溯_花括号展开.md
+// 手算样例 1（参数列表 → 参考结果）  ["{a,b}c{d,e}f"] → ["acdf","acef","bcdf","bcef"]
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1786
 // https://leetcode.cn/problems/brace-expansion/
 // 递归、Iteration、回溯
@@ -27,7 +30,7 @@ public:
             }
 
             // Sort the list
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 firstOptions 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(firstOptions.begin(), firstOptions.end());
         }
 
@@ -86,7 +89,7 @@ public:
             }
 
             // Sort the list
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 firstOptions 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(firstOptions.begin(), firstOptions.end());
         }
 
@@ -146,7 +149,7 @@ public:
                     pos++;
                 }
                 // Sort the list
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 currOptions 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 sort(currOptions.begin(), currOptions.end());
             }
             allOptions.push_back(currOptions);

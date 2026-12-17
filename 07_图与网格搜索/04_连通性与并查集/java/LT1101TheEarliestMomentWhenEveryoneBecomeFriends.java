@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1101 · 彼此熟识的最早时间 / The Earliest Moment When Everyone Become Friends · Medium
+ * 配套笔记  ../LT_1101_图与网格搜索_彼此熟识的最早时间.md
+ * 手算样例 2（参数列表 → 参考结果）  [[[0,2,0],[1,0,1],[3,0,3],[4,1,2],[7,3,1]],4] → 3
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1555
  * https://leetcode.cn/problems/the-earliest-moment-when-everyone-become-friends/
  * 排序 + 并查集、题解实现
@@ -38,7 +41,6 @@ public class LT1101TheEarliestMomentWhenEveryoneBecomeFriends {
             private int[] p;
 
             public int earliestAcq(int[][] logs, int n) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(logs, (a, b) -> a[0] - b[0]);
                 p = new int[n];
                 for (int i = 0; i < n; ++i) {
@@ -59,6 +61,7 @@ public class LT1101TheEarliestMomentWhenEveryoneBecomeFriends {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -88,12 +91,14 @@ public class LT1101TheEarliestMomentWhenEveryoneBecomeFriends {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 3 → 2 → 1。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -111,12 +116,10 @@ public class LT1101TheEarliestMomentWhenEveryoneBecomeFriends {
 
         public static class Solution {
             public int earliestAcq(int[][] logs, int n) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(logs, (a, b) -> a[0] - b[0]);
                 UnionFind uf = new UnionFind(n);
                 for (int[] log : logs) {
                     int t = log[0], x = log[1], y = log[2];
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     if (uf.union(x, y) && --n == 1) {
                         return t;
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 362 · 敲击计数器 / Design Hit Counter · Medium
+ * 配套笔记  ../LT_0362_数据结构设计_敲击计数器.md
+ * 统计最近固定时间段内访问次数。
+ * 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
  * 14_数据结构设计 / 03_数据流与限流 · 全局 #404
  * https://leetcode.cn/problems/design-hit-counter/
  * 二分查找、逐项迭代
@@ -45,9 +48,11 @@ public class LT0362DesignHitCounter {
 
             private int search(int x) {
                 int l = 0, r = ts.size();
+                // 1. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     int mid = (l + r) >> 1;
                     if (ts.get(mid) >= x) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 0 → 2 → 1。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -60,7 +65,6 @@ public class LT0362DesignHitCounter {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return countHits` 给出了这一版最终取值的位置。
      * 时间 Constructor: O(1) hit(timestamp: int): O(1) getHits(timestamp: int): O(1)，空间 O(300) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/362.%20Design%20Hit%20Counter
      */

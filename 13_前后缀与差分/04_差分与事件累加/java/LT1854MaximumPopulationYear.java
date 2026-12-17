@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1854 · 人口最多的年份 / Maximum Population Year · Easy
+ * 配套笔记  ../LT_1854_前后缀与差分_人口最多的年份.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1993,1999],[2000,2010]]] → 1993
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #749
  * https://leetcode.cn/problems/maximum-population-year/
  * 差分数组
@@ -38,12 +41,14 @@ public class LT1854MaximumPopulationYear {
                 for (int[] log : logs) {
                     int a = log[0] - offset;
                     int b = log[1] - offset;
+                    // 1. d 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++d[a];
                     --d[b];
                 }
                 int s = 0, mx = 0;
                 int j = 0;
                 for (int i = 0; i < d.length; ++i) {
+                    // 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += d[i];
                     if (mx < s) {
                         mx = s;
@@ -58,7 +63,6 @@ public class LT1854MaximumPopulationYear {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表、有序索引。 完整实现位于本题的 Java 文件。返回处 `return maxPopYear` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1854.java
      */
@@ -68,6 +72,7 @@ public class LT1854MaximumPopulationYear {
             TreeMap<Integer, Integer> map = new TreeMap<>();
             for (int[] log : logs) {
                 for (int start = log[0]; start < log[1]; start++) {
+                    // 查 map 时，键 start 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     map.put(start, map.getOrDefault(start, 0) + 1);
                 }
             }

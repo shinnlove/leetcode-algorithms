@@ -1,4 +1,7 @@
 # LeetCode 2270 · 分割数组的方案数 / Number of Ways to Split Array · Medium
+# 配套笔记  ../LT_2270_前后缀与差分_分割数组的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,4,-8,7]] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #768
 # https://leetcode.cn/problems/number-of-ways-to-split-array/
 # 前缀和、枚举所有候选
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2270.Number%20of%20Ways%20to%20Split%20Array/README.md
 class SolutionV1:
     def waysToSplitArray(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[10,4,-8,7] → s=13。
         s = sum(nums)
         ans = t = 0
         for x in nums[:-1]:
@@ -45,6 +49,7 @@ class SolutionV2:
                 leftSum += nums[j]
 
             rightSum = 0
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 rightSum += nums[j]
 

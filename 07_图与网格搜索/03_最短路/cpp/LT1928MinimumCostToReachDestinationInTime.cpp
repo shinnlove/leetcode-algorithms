@@ -1,4 +1,7 @@
 // LeetCode 1928 · 规定时间内到达终点的最小花费 / Minimum Cost to Reach Destination in Time · Hard
+// 配套笔记  ../LT_1928_图与网格搜索_规定时间内到达终点的最小花费.md
+// 手算样例 1（参数列表 → 参考结果）  [30,[[0,1,10],[1,2,10],[2,5,10],[0,3,1],[3,4,10],[4,5,15]],[5,1,2,20,20,3]] → 11
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #891
 // https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/
 // 动态规划、堆
@@ -23,13 +26,16 @@ public:
             for (const auto& e : edges) {
                 int x = e[0], y = e[1], t = e[2];
                 if (t <= i) {
+                    // 1. 写入 f[i][x] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][x] = min(f[i][x], f[i - t][y] + passingFees[x]);
                     f[i][y] = min(f[i][y], f[i - t][x] + passingFees[y]);
                 }
             }
         }
+        // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = inf;
         for (int i = 1; i <= m; ++i) {
+            // 3. ans 是滚动维护的历史最小值。新候选 f[i][n - 1] 不能改进时保留原值。
             ans = min(ans, f[i][n - 1]);
         }
         return ans == inf ? -1 : ans;
@@ -38,7 +44,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1928.%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time
 namespace method2 {
@@ -71,11 +76,11 @@ class Solution {
     cost[src] = passingFees[src];
     dist[src] = 0;
     using T = tuple<int, int, int>;  // (cost[u], dist[u], u)
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<T, vector<T>, greater<>> minHeap;
     minHeap.emplace(cost[src], dist[src], src);
 
     while (!minHeap.empty()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [currCost, d, u] = minHeap.top();
       minHeap.pop();
       if (u == dst)
@@ -103,7 +108,6 @@ class Solution {
 }
 
 // 解法 3 · Dijkstra's algorithm
-// 代码使用优先队列、散列表。与首解相比，省去二维状态表、位集合。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O((／E／ + ／V／) * log／V／) = O(／E／ * log／V／),，空间 O(／E／ + ／V／) = O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-reach-destination-in-time.cpp
 namespace method3 {
@@ -127,10 +131,10 @@ public:
         unordered_map<int, int> best;
         best[0] = 0;
         using T = tuple<int, int, int>;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<T, vector<T>, greater<T>> min_heap;
         min_heap.emplace(passingFees[0], 0, 0);
         while (!empty(min_heap)) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [result, u, w] = min_heap.top(); min_heap.pop();
             if (w > maxTime) {  // state with best[u] < w can't be filtered, which may have less cost
                 continue;

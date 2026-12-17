@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 739 · 每日温度 / Daily Temperatures · Medium
+ * 配套笔记  ../LT_0739_栈与队列_每日温度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[73,74,75,71,69,72,76,73]] → [1,1,4,2,1,1,0,0]
+ * 自测  题目要求严格更高的气温。[70,70,71] 的答案为 [2,1,0]，相等时仍要继续等待。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #45
  * https://leetcode.cn/problems/daily-temperatures/
  * 单调栈、动态规划、枚举所有候选
@@ -46,12 +49,14 @@ public class LT0739DailyTemperatures {
                 Deque<Integer> stk = new ArrayDeque<>();
                 int[] ans = new int[n];
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && temperatures[stk.peek()] <= temperatures[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         ans[i] = stk.peek() - i;
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [7] → [6] → [5,6] → [4,5,6]。
                     stk.push(i);
                 }
                 return ans;
@@ -81,6 +86,7 @@ public class LT0739DailyTemperatures {
                         j += res[j];
                     }
 
+                    // 边界自测  令 j 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (j < n) {
                         res[i] = j - i;
                     }
@@ -105,6 +111,7 @@ public class LT0739DailyTemperatures {
                 for (int i = 0; i < n; i++) {
                     int count = 1;
                     int j = i + 1;
+                    // 1. 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (j < n) {
                         if (temperatures[j] > temperatures[i]) {
                             break;
@@ -112,6 +119,7 @@ public class LT0739DailyTemperatures {
                         j++;
                         count++;
                     }
+                    // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 1 → 4 → 2。
                     count = (j == n) ? 0 : count;
                     res[i] = count;
                 }

@@ -1,4 +1,7 @@
 # LeetCode 3770 · 可表示为连续质数和的最大质数 / Largest Prime from Consecutive Prime Sum · Medium
+# 配套笔记  ../LT_3770_二分查找_可表示为连续质数和的最大质数.md
+# 手算样例 1（参数列表 → 参考结果）  [20] → 17
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1519
 # https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/
 # 预处理 + 二分查找、状态遍历
@@ -34,6 +37,7 @@ sV1 = [0]
 tV1 = 0
 for x in primesV1:
     tV1 += x
+    # 1. 边界自测  令 tV1 恰好等于 mxV1，不会进入这一分支。若改变比较符号，最小反例是什么？
     if tV1 > mxV1:
         break
     if is_primeV1[tV1]:
@@ -43,6 +47,7 @@ for x in primesV1:
 class SolutionV1:
     def largestPrime(self, n: int) -> int:
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
+        # 2. 样例 1 中的一步  n=20 → i=3。
         i = bisect_right(sV1, n) - 1
         return sV1[i]
 
@@ -80,7 +85,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找
-# 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/largest-prime-from-consecutive-prime-sum.cpp
 # Time:  precomputeV3: O(sqrt(r) * sqrt(r)) = O(r)
@@ -121,6 +125,7 @@ def precomputeV3(n, sqrt_n):
     primes, spf = linear_sieve_of_eratosthenesV3(sqrt_n)
     total = 0
     for p in primes:
+        # 本轮对 total 的贡献是 p。手推时保留累加前后的两个值，检查是否多算了一次。
         total += p
         if total > n:
             break

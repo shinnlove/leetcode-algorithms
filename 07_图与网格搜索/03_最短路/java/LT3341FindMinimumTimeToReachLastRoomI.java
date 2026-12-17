@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3341 · 到达最后一个房间的最少时间 I / Find Minimum Time to Reach Last Room I · Medium
+ * 配套笔记  ../LT_3341_图与网格搜索_到达最后一个房间的最少时间_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,4],[4,4]]] → 6
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1285
  * https://leetcode.cn/problems/find-minimum-time-to-reach-last-room-i/
  * Dijkstra 算法
@@ -42,10 +45,11 @@ public class LT3341FindMinimumTimeToReachLastRoomI {
 
                 PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
                 pq.offer(new int[] {0, 0, 0});
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (true) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
+                    // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  0 → 5 → 5 → 6。
                     int d = p[0], i = p[1], j = p[2];
 
                     if (i == n - 1 && j == m - 1) {
@@ -74,7 +78,6 @@ public class LT3341FindMinimumTimeToReachLastRoomI {
 
     /**
      * 解法 2 · 堆
-     * 代码使用双端队列、显式栈、递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3341.%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20I
      */
@@ -100,7 +103,6 @@ public class LT3341FindMinimumTimeToReachLastRoomI {
 
             while (!minHeap.isEmpty()) {
               final int d = minHeap.peek().getKey();
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final Pair<Integer, Integer> u = minHeap.poll().getValue();
               if (u.equals(dst))
                 return d;

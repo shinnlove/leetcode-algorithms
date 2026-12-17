@@ -1,4 +1,7 @@
 # LeetCode 2233 · K 次增加后的最大乘积 / Maximum Product After K Increments · Medium
+# 配套笔记  ../LT_2233_堆与TopK_K_次增加后的最大乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,4],5] → 20
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1504
 # https://leetcode.cn/problems/maximum-product-after-k-increments/
 # 贪心 + 优先队列（小根堆）
@@ -24,12 +27,12 @@ class SolutionV1:
     def maximumProduct(self, nums: list[int], k: int) -> int:
         heapify(nums)
         for _ in range(k):
+            # 样例 1 中的一步  nums=[0,4], nums[0]=0 → nums=[1,4]。
             heapreplace(nums, nums[0] + 1)
         mod = 10**9 + 7
         return reduce(lambda x, y: x * y % mod, nums)
 
 # 解法 2 · 数学, 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-after-k-increments.cpp
 # Time:  O(nlogn)
@@ -44,7 +47,7 @@ class SolutionV2(object):
         :rtype: int
         """
         MOD = 10**9+7
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         total = sum(nums)
         for i in reversed(range(len(nums))):

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2355 · 你能拿走的最大图书数量 / Maximum Number of Books You Can Take · Hard
+ * 配套笔记  ../LT_2355_栈与队列_你能拿走的最大图书数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[8,5,2,7,9]] → 19
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1808
  * https://leetcode.cn/problems/maximum-number-of-books-you-can-take/
  * 单调栈 + 动态规划
@@ -41,17 +44,18 @@ public class LT2355MaximumNumberOfBooksYouCanTake {
                 Arrays.fill(left, -1);
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && nums[stk.peek()] >= nums[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         left[i] = stk.peek();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1] → [2] → [3,2]。
                     stk.push(i);
                 }
                 long ans = 0;
                 long[] dp = new long[n];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = books[0];
                 for (int i = 0; i < n; ++i) {
                     int j = left[i];
@@ -60,6 +64,7 @@ public class LT2355MaximumNumberOfBooksYouCanTake {
                     int u = v - cnt + 1;
                     long s = (long) (u + v) * cnt / 2;
                     dp[i] = s + (j == -1 ? 0 : dp[j]);
+                    // 3. ans 是滚动维护的历史最大值。新候选 dp[i] 不能改进时保留原值。
                     ans = Math.max(ans, dp[i]);
                 }
                 return ans;

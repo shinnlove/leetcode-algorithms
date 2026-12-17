@@ -1,4 +1,7 @@
 # LeetCode 321 · 拼接最大数 / Create Maximum Number · Hard
+# 配套笔记  ../LT_0321_栈与队列_拼接最大数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,6,5],[9,1,2,5,8,3],5] → [9,8,6,5,3]
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1298
 # https://leetcode.cn/problems/create-maximum-number/
 # 枚举 + 单调栈、逐项迭代
@@ -29,6 +32,7 @@ class SolutionV1:
             top = -1
             remain = n - k
             for x in nums:
+                # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while top >= 0 and stk[top] < x and remain > 0:
                     top -= 1
                     remain -= 1
@@ -65,6 +69,7 @@ class SolutionV1:
 
         m, n = len(nums1), len(nums2)
         l, r = max(0, k - n), min(k, m)
+        # 2. 样例 1 中的一步  k=5 → ans=[0,0,0,0,0]。
         ans = [0] * k
         for x in range(l, r + 1):
             arr1 = f(nums1, x)
@@ -75,7 +80,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return max(merge(maxArray(nums1, i), maxArray(nums2, k - i))` 给出了这一版最终取值的位置。
 # 时间 O(k(m + n)^2)，空间 O(m + n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/321.%20Create%20Maximum%20Number
 class SolutionV2:

@@ -1,4 +1,8 @@
 // LeetCode 67 · 二进制求和 / Add Binary · Medium
+// 配套笔记  ../LT_0067_字符串专项_二进制求和.md
+// 二进制逐位加法，进位按二分解。
+// 手算样例 1（参数列表 → 参考结果）  ["11","1"] → "100"
+// 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 // 17_字符串专项 / 03_解析与编码 · 全局 #138
 // https://leetcode.cn/problems/add-binary/
 // 模拟
@@ -15,6 +19,7 @@ class Solution {
 public:
     string addBinary(string a, string b) {
         string ans;
+        // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = a.size() - 1, j = b.size() - 1;
         for (int carry = 0; i >= 0 || j >= 0 || carry; --i, --j) {
             carry += (i >= 0 ? a[i] - '0' : 0) + (j >= 0 ? b[j] - '0' : 0);

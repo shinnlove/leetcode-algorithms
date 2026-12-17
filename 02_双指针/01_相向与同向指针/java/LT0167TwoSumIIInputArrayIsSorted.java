@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 167 · 两数之和 II - 输入有序数组 / Two Sum II - Input Array Is Sorted · Medium
+ * 配套笔记  ../LT_0167_双指针_两数之和_II_-_输入有序数组.md
+ * 输入有序后用相向双指针省去哈希空间。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,7,11,15],9] → [1,2]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #105
  * https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/
  * 二分查找、双指针
@@ -41,9 +45,11 @@ public class LT0167TwoSumIIInputArrayIsSorted {
                 for (int i = 0, n = numbers.length;; ++i) {
                     int x = target - numbers[i];
                     int l = i + 1, r = n - 1;
+                    // 1. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                     while (l < r) {
                         int mid = (l + r) >> 1;
                         if (numbers[mid] >= x) {
+                            // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  2 → 1。
                             r = mid;
                         } else {
                             l = mid + 1;
@@ -72,6 +78,7 @@ public class LT0167TwoSumIIInputArrayIsSorted {
                     if (x == target) {
                         return new int[] {i + 1, j + 1};
                     }
+                    // 边界自测  令 x 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x < target) {
                         ++i;
                     } else {
@@ -85,7 +92,6 @@ public class LT0167TwoSumIIInputArrayIsSorted {
 
     /**
      * 解法 3 · 二分查找、双指针
-     * 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 有序双指针 O(n) 时间、O(1) 空间；对每个数二分补数 O(n log n)；哈希补数期望 O(n) 时间、O(n) 空间。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_167.java
      */
@@ -109,6 +115,7 @@ public class LT0167TwoSumIIInputArrayIsSorted {
 
         private int exists(int[] nums, int target) {
             int left = 0;
+            // right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = nums.length - 1;
             while (left < right) {
                 int mid = left + (right - left) / 2;

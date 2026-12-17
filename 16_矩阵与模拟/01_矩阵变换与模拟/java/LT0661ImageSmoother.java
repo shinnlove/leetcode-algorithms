@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 661 · 图片平滑器 / Image Smoother · Easy
+ * 配套笔记  ../LT_0661_矩阵与模拟_图片平滑器.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,0,1],[1,1,1]]] → [[0,0,0],[0,0,0],[0,0,0]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #897
  * https://leetcode.cn/problems/image-smoother/
  * 直接遍历、Bit Mask
@@ -48,6 +51,7 @@ public class LT0661ImageSmoother {
                             for (int y = j - 1; y <= j + 1; ++y) {
                                 if (x >= 0 && x < m && y >= 0 && y < n) {
                                     ++cnt;
+                                    // 本轮对 s 的贡献是 img[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                                     s += img[x][y];
                                 }
                             }
@@ -79,6 +83,7 @@ public class LT0661ImageSmoother {
                                 if (i < 0 || i >= ROWS || j < 0 || j >= COLS) {
                                     continue;
                                 }
+                                // 样例 1 中，观察本行执行后 total 的变化（节选）  1 → 2 → 3 → 3。
                                 total += img[i][j] % 256;
                                 cnt++;
                             }
@@ -100,7 +105,6 @@ public class LT0661ImageSmoother {
 
     /**
      * 解法 3 · 层次
-     * 代码使用递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0661_image_smoother/Solution.java
      */
@@ -122,17 +126,21 @@ public class LT0661ImageSmoother {
             }
 
             private void bfs(int[][] matrix, int i, int j, int[][] result, int m, int n) {
+                // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  1 → 1 → 1 → 1。
                 int sum = matrix[i][j];
                 int denominator = 1;
                 if (j + 1 < n) {
+                    // 2. 本轮对 sum 的贡献是 matrix[i][j + 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += matrix[i][j + 1];
                     denominator++;
                 }
                 if (i + 1 < m && j + 1 < n) {
+                    // 3. 本轮对 sum 的贡献是 matrix[i + 1][j + 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += matrix[i + 1][j + 1];
                     denominator++;
                 }
                 if (i + 1 < m) {
+                    // 4. 本轮对 sum 的贡献是 matrix[i + 1][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += matrix[i + 1][j];
                     denominator++;
                 }

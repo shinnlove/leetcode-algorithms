@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3510 · 移除最小数对使数组有序 II / Minimum Pair Removal to Sort Array II · Hard
+ * 配套笔记  ../LT_3510_链表_移除最小数对使数组有序_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → 2
+ * 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
  * 08_链表 / 03_删除复制与其他重连 · 全局 #1537
  * https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-ii/
  * 有序集合
@@ -35,6 +38,7 @@ public class LT3510MinimumPairRemovalToSortArrayIi {
             record Pair(long s, int i) implements Comparable<Pair> {
                 @Override
                 public int compareTo(Pair other) {
+                    // 1. 样例 1 中，观察本行执行后 compareS 的变化（节选）  0 → -1 → -1 → -1。
                     int compareS = Long.compare(this.s, other.s);
                     return compareS != 0 ? compareS : Integer.compare(this.i, other.i);
                 }
@@ -58,6 +62,7 @@ public class LT3510MinimumPairRemovalToSortArrayIi {
                 }
 
                 int ans = 0;
+                // 2. 边界自测  令 inv 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (inv > 0) {
                     ++ans;
                     var p = sl.pollFirst();
@@ -100,7 +105,7 @@ public class LT3510MinimumPairRemovalToSortArrayIi {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去有序索引。 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
+     * 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3510_minimum_pair_removal_to_sort_array_ii/Solution.java
      */
@@ -123,6 +128,7 @@ public class LT3510MinimumPairRemovalToSortArrayIi {
                 arrIdxToSegIdx[0] = new int[] {-1, size - 1};
                 for (int i = 1; i < nums.length; i++) {
                     if (nums[i] < nums[i - 1]) {
+                        // 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2。
                         count++;
                     }
                     lefts[size + i - 2] = i - 1;

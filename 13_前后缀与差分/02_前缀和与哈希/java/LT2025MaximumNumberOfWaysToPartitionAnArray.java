@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2025 · 分割数组的最多方案数 / Maximum Number of Ways to Partition an Array · Hard
+ * 配套笔记  ../LT_2025_前后缀与差分_分割数组的最多方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,-1,2],3] → 1
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1987
  * https://leetcode.cn/problems/maximum-number-of-ways-to-partition-an-array/
  * 前缀和 + 哈希表、哈希计数、前缀和
@@ -46,17 +49,21 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
                 s[0] = nums[0];
                 Map<Long, Integer> right = new HashMap<>();
                 for (int i = 0; i < n - 1; ++i) {
+                    // 1. right 用 s[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     right.merge(s[i], 1, Integer::sum);
                     s[i + 1] = s[i] + nums[i + 1];
                 }
                 int ans = 0;
                 if (s[n - 1] % 2 == 0) {
+                    // 2. 查 right 时，键 s[n - 1] / 2 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans = right.getOrDefault(s[n - 1] / 2, 0);
                 }
                 Map<Long, Integer> left = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
+                    // 3. 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 4 → 1。
                     int d = k - nums[i];
                     if ((s[n - 1] + d) % 2 == 0) {
+                        // 4. 查 left 时，键 (s[n - 1] + d) / 2 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         int t = left.getOrDefault((s[n - 1] + d) / 2, 0)
                             + right.getOrDefault((s[n - 1] - d) / 2, 0);
                         ans = Math.max(ans, t);
@@ -71,7 +78,6 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
 
     /**
      * 解法 2 · 哈希计数、前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2025.%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array
      */
@@ -87,16 +93,20 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
             Map<Long, Integer> r = new HashMap<>();
 
             for (int pivot = 1; pivot < n; ++pivot) {
+              // 1. 样例 1 中，观察本行执行后 prefix 的变化（节选）  2 → 1。
               prefix += nums[pivot - 1];
               final long suffix = sum - prefix;
+              // 2. r 用 prefix - suffix 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               r.merge(prefix - suffix, 1, Integer::sum);
             }
 
+            // 3. 查 r 时，键 0L 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
             int ans = r.getOrDefault(0L, 0);
             prefix = 0;
 
             for (final int num : nums) {
               final long change = (long) k - num;
+              // 4. 查 l 时，键 change 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               ans = Math.max(ans, l.getOrDefault(change, 0) + r.getOrDefault(-change, 0));
               prefix += num;
               final long suffix = sum - prefix;
@@ -113,7 +123,6 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
 
     /**
      * 解法 3 · 二分查找、哈希表
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2001_2100/s2025_maximum_number_of_ways_to_partition_an_array/Solution.java
      */
@@ -129,6 +138,7 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
                 Map<Long, ArrayList<Integer>> partDiffs = new HashMap<>();
                 int maxWays = 0;
                 for (int i = 1; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 partL 的变化（节选）  2 → 1。
                     long partL = ps[i - 1];
                     long partR = ps[n - 1] - partL;
                     long partDiff = partR - partL;
@@ -136,6 +146,7 @@ public class LT2025MaximumNumberOfWaysToPartitionAnArray {
                         maxWays++;
                     }
                     ArrayList<Integer> idxSet =
+                            // 2. 只有第一次遇到键 partDiff 才创建并写入 partDiffs，后续操作都复用同一份值。
                             partDiffs.computeIfAbsent(partDiff, k1 -> new ArrayList<>());
                     idxSet.add(i);
                 }

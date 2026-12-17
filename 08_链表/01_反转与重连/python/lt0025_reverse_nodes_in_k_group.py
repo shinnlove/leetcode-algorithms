@@ -1,4 +1,8 @@
 # LeetCode 25 · K 个一组翻转链表 / Reverse Nodes in k-Group · Hard
+# 配套笔记  ../LT_0025_链表_K_个一组翻转链表.md
+# 先确认够 K 个节点，再反转一组。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [2,1,4,3,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #54
 # https://leetcode.cn/problems/reverse-nodes-in-k-group/
 # 模拟、递归翻转当前组并连接后续组、用栈暂存整组节点
@@ -29,6 +33,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def reverseKGroup(self, head: Optional[ListNode], k: int) -> Optional[ListNode]:
         def reverse(head: Optional[ListNode]) -> Optional[ListNode]:
+            # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
             dummy = ListNode()
             cur = head
             while cur:
@@ -43,10 +48,13 @@ class SolutionV1:
             cur = pre
             for _ in range(k):
                 cur = cur.next
+                # 2. 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if cur is None:
                     return dummy.next
+            # 3. 样例 1 中的一步  pre.next=1→2→3→4→5, pre=0→1→2→3→4→5 → node=1→2→3→4→5。
             node = pre.next
             nxt = cur.next
+            # 4. 把 cur 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             cur.next = None
             pre.next = reverse(node)
             node.next = nxt
@@ -54,6 +62,7 @@ class SolutionV1:
         return dummy.next
 
 # 解法 2 · 递归翻转当前组并连接后续组
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # To reverse nodes in groups of k, we first check whether the current segment contains at least k nodes. - If fewer than k, we leave the nodes as they are. - If we do have k nodes, then: 1. Recursively reverse the rest of the list starting from the node after these k nodes. 2. Then reverse the current group of k nodes. 3. Attach the reversed group to the already-processed remainder. This gives a clean top-down approach: solve…
 # 时间: O(n) 空间: O(\frac{n}{k})
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/reverse-nodes-in-k-group.md
@@ -75,6 +84,7 @@ class SolutionV2:
             cur = self.reverseKGroup(cur, k)
             while group > 0:
                 tmp = head.next
+                # 把 head 的后继改为 cur。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 head.next = cur
                 cur = head
                 head = tmp
@@ -96,11 +106,13 @@ class SolutionV3:
                 batch.append(head)
                 head = head.next
             if len(batch) < k:
+                # 1. 把 tail 的后继改为 start。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 tail.next = start
                 break
             while batch:
                 tail.next = batch.pop()
                 tail = tail.next
+            # 2. 把 tail 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             tail.next = head
         return anchor.next
 

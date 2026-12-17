@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1485 · 克隆含随机指针的二叉树 / Clone Binary Tree With Random Pointer · Medium
+ * 配套笔记  ../LT_1485_二叉树与多叉树_克隆含随机指针的二叉树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,null],null,[4,3],[7,0]]] → [[1,null],null,[4,3],[7,0]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1168
  * https://leetcode.cn/problems/clone-binary-tree-with-random-pointer/
  * 哈希表 + DFS、DFS、哈希计数、栈
@@ -56,6 +59,7 @@ public class LT1485CloneBinaryTreeWithRandomPointer {
             }
 
             private NodeCopy dfs(Node root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
@@ -64,6 +68,7 @@ public class LT1485CloneBinaryTreeWithRandomPointer {
                 }
                 NodeCopy copy = new NodeCopy(root.val);
                 seen.put(root, copy);
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 copy.left = dfs(root.left);
                 copy.right = dfs(root.right);
                 copy.random = dfs(root.random);
@@ -74,13 +79,13 @@ public class LT1485CloneBinaryTreeWithRandomPointer {
 
     /**
      * 解法 2 · DFS、哈希计数、栈
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1485.java
      */
     public static class Method2 {
         public static class Solution {
         public NodeCopy copyRandomBinaryTree(Node root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return null;
             }
@@ -125,6 +130,7 @@ public class LT1485CloneBinaryTreeWithRandomPointer {
                 copy.random = new NodeCopy(root.random.val);
             }
             map.put(root, copy);
+            // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, map);
             dfs(root.right, map);
         }

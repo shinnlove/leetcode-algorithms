@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 232 · 用栈实现队列 / Implement Queue using Stacks · Easy
+ * 配套笔记  ../LT_0232_栈与队列_用栈实现队列.md
+ * 输入栈转输出栈实现摊还 O(1)。
+ * 手算样例 1（参数列表 → 参考结果）  [["MyQueue","push","push","peek","pop","empty"],[[],[1],[2],[],[],[]]] → [null,null,null,1,1,false]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #278
  * https://leetcode.cn/problems/implement-queue-using-stacks/
  * 双栈、Using Two Stacks (枚举所有候选)
@@ -35,6 +39,7 @@ public class LT0232ImplementQueueUsingStacks {
             }
 
             public void push(int x) {
+                // 样例 1 中，观察本行执行后 stk1 的变化（节选）  [1] → [2,1]。
                 stk1.push(x);
             }
 
@@ -79,6 +84,7 @@ public class LT0232ImplementQueueUsingStacks {
             }
 
             public void push(int x) {
+                // 样例 1 中，观察本行执行后 stack1 的变化（节选）  [1] → [1,2]。
                 stack1.push(x);
             }
 

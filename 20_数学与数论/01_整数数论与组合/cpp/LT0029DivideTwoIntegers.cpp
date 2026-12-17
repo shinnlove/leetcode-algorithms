@@ -1,4 +1,8 @@
 // LeetCode 29 · 两数相除 / Divide Two Integers · Medium
+// 配套笔记  ../LT_0029_数学与数论_两数相除.md
+// 用倍增加速减法，唯一溢出组合需处理。
+// 手算样例 1（参数列表 → 参考结果）  [10,3] → 3
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #289
 // https://leetcode.cn/problems/divide-two-integers/
 // 模拟 + 快速幂
@@ -31,6 +35,7 @@ public:
                 x += x;
                 cnt <<= 1;
             }
+            // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt;
             a -= x;
         }
@@ -40,7 +45,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return sign * ans` 给出了这一版最终取值的位置。
 // 时间 O(log^2 n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/29.%20Divide%20Two%20Integers
 namespace method2 {
@@ -61,6 +65,7 @@ class Solution {
       while (k * 2 * dvs <= dvd)
         k *= 2;
       dvd -= k * dvs;
+      // 本轮对 ans 的贡献是 k。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += k;
     }
 

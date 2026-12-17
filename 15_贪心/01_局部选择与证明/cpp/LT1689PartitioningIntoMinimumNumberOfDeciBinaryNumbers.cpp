@@ -1,4 +1,7 @@
 // LeetCode 1689 · 十-二进制数的最少数目 / Partitioning Into Minimum Number Of Deci-Binary Numbers · Medium
+// 配套笔记  ../LT_1689_贪心_十-二进制数的最少数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["32"] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1773
 // https://leetcode.cn/problems/partitioning-into-minimum-number-of-deci-binary-numbers/
 // 脑筋急转弯
@@ -16,6 +19,7 @@ public:
     int minPartitions(string n) {
         int ans = 0;
         for (char& c : n) {
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, c - '0');
         }
         return ans;

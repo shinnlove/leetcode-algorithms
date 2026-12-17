@@ -1,4 +1,7 @@
 # LeetCode 3020 · 子集中元素的最大数量 / Find the Maximum Number of Elements in Subset · Medium
+# 配套笔记  ../LT_3020_数组与哈希_子集中元素的最大数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,1,2,2]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #747
 # https://leetcode.cn/problems/find-the-maximum-number-of-elements-in-subset/
 # 哈希表 + 枚举
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3020.Find%20the%20Maximum%20Number%20of%20Elements%20in%20Subset/README.md
 class SolutionV1:
     def maximumLength(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[5,4,1,2,2] → cnt={5:1,4:1,1:1,2:2}。
         cnt = Counter(nums)
         ans = cnt[1] - (cnt[1] % 2 ^ 1)
         del cnt[1]
@@ -31,6 +35,7 @@ class SolutionV1:
                 x = x * x
                 t += 2
             t += 1 if cnt[x] else -1
+            # 2. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             ans = max(ans, t)
         return ans
 
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 动态规划
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-maximum-number-of-elements-in-subset.cpp
 # Time:  O(n)
@@ -60,6 +64,7 @@ class SolutionV2(object):
         result = 0
         for x in cnt.keys():
             if x == 1:
+                # 1. result 是滚动维护的历史最大值。新候选 cnt[x]-(1 if cnt[x]%2 == 0 else 0) 不能改进时保留原值。
                 result = max(result, cnt[x]-(1 if cnt[x]%2 == 0 else 0))
                 continue
             stk = []
@@ -69,12 +74,12 @@ class SolutionV2(object):
             if x not in dp:
                 if x not in cnt:
                     x = stk.pop()
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[x] = 1
             l = dp[x]
             while stk:
                 l += 2
                 dp[stk.pop()] = l
+            # 2. result 是滚动维护的历史最大值。新候选 l 不能改进时保留原值。
             result = max(result, l)
         return result 
         

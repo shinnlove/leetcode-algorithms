@@ -1,4 +1,7 @@
 # LeetCode 3354 · 使数组元素等于零 / Make Array Elements Equal to Zero · Easy
+# 配套笔记  ../LT_3354_前后缀与差分_使数组元素等于零.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,2,0,3]] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #926
 # https://leetcode.cn/problems/make-array-elements-equal-to-zero/
 # 枚举 + 前缀和、$O(n)$ space
@@ -23,19 +26,21 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3354.Make%20Array%20Elements%20Equal%20to%20Zero/README.md
 class SolutionV1:
     def countValidSelections(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[1,0,2,0,3] → s=6。
         s = sum(nums)
         ans = l = 0
         for x in nums:
             if x:
                 l += x
             elif l * 2 == s:
+                # 2. 本轮对 ans 的贡献是 2。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 2
             elif abs(l * 2 - s) == 1:
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 
 # 解法 2 · $O(n)$ space
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3354.%20Make%20Array%20Elements%20Equal%20to%20Zero
 class SolutionV2:
@@ -47,6 +52,7 @@ class SolutionV2:
     for i, num in enumerate(nums):
       suffix -= num
       prefix += num
+      # 边界自测  令 num 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if num > 0:
         continue
       if prefix == suffix:

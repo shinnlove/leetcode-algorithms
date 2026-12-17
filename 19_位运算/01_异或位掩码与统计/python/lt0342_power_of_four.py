@@ -1,4 +1,7 @@
 # LeetCode 342 · 4的幂 / Power of Four · Easy
+# 配套笔记  ../LT_0342_位运算_4的幂.md
+# 手算样例 1（参数列表 → 参考结果）  [16] → true
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #526
 # https://leetcode.cn/problems/power-of-four/
 # 位运算

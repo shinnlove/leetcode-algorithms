@@ -1,4 +1,7 @@
 // LeetCode 1379 · 找出克隆二叉树中的相同节点 / Find a Corresponding Node of a Binary Tree in a Clone of That Tree · Easy
+// 配套笔记  ../LT_1379_二叉树与多叉树_找出克隆二叉树中的相同节点.md
+// 手算样例 1（参数列表 → 参考结果）  [[7,4,3,null,null,6,19],3] → 3
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1462
 // https://leetcode.cn/problems/find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree/
 // DFS
@@ -25,12 +28,14 @@ class Solution {
 public:
     TreeNode* getTargetCopy(TreeNode* original, TreeNode* cloned, TreeNode* target) {
         function<TreeNode*(TreeNode*, TreeNode*)> dfs = [&](TreeNode* root1, TreeNode* root2) -> TreeNode* {
+            // 1. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root1 == nullptr) {
                 return nullptr;
             }
             if (root1 == target) {
                 return root2;
             }
+            // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             TreeNode* left = dfs(root1->left, root2->left);
             return left == nullptr ? dfs(root1->right, root2->right) : left;
         };
@@ -40,7 +45,6 @@ public:
 }
 
 // 解法 2 · 栈
-// 完整实现位于本题的 C++ 文件。返回处 `return curr_` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-a-corresponding-node-of-a-binary-tree-in-a-clone-of-that-tree.cpp
 namespace method2 {

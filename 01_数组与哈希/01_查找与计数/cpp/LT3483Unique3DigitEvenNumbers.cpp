@@ -1,4 +1,7 @@
 // LeetCode 3483 · 不同三位偶数的数目 / Unique 3-Digit Even Numbers · Easy
+// 配套笔记  ../LT_3483_数组与哈希_不同三位偶数的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 12
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #867
 // https://leetcode.cn/problems/unique-3-digit-even-numbers/
 // 哈希表 + 枚举、哈希集合、回溯、枚举个位数 + 组合数学
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 哈希集合、回溯
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^3)，空间 O(n^3)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3483.%20Unique%203-Digit%20Even%20Numbers
 namespace method2 {
@@ -50,7 +52,7 @@ class Solution {
     unordered_set<int> nums;
     vector<int> perm = digits;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 perm 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(perm);
 
     do {
@@ -76,6 +78,7 @@ public:
     int totalNumbers(vector<int>& digits) {
         int cnt[10]{};
         for (int d : digits) {
+            // cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d]++;
         }
 

@@ -1,4 +1,7 @@
 // LeetCode 3174 · 清除数字 / Clear Digits · Easy
+// 配套笔记  ../LT_3174_栈与队列_清除数字.md
+// 手算样例 1（参数列表 → 参考结果）  ["abc"] → "abc"
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #793
 // https://leetcode.cn/problems/clear-digits/
 // 栈 + 模拟、逐项迭代
@@ -29,7 +32,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 期望 O(n) 时间，索引、频数或栈上最多保留 O(n) 项；按余数开数组时空间为 O(k)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3174.%20Clear%20Digits
 namespace method2 {

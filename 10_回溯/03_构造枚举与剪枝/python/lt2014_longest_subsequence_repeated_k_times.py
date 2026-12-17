@@ -1,4 +1,7 @@
 # LeetCode 2014 · 重复 K 次的最长子序列 / Longest Subsequence Repeated k Times · Hard
+# 配套笔记  ../LT_2014_回溯_重复_K_次的最长子序列.md
+# 手算样例 1（参数列表 → 参考结果）  ["letsleetcode",2] → "let"
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1032
 # https://leetcode.cn/problems/longest-subsequence-repeated-k-times/
 # BFS
@@ -35,11 +38,11 @@ class SolutionV1:
             return False
 
         cnt = Counter(s)
+        # 样例 1 中的一步  k=2 → cs=["e","l","t"]。
         cs = [c for c in ascii_lowercase if cnt[c] >= k]
         q = deque([""])
         ans = ""
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             cur = q.popleft()
             for c in cs:
                 nxt = cur + c
@@ -53,7 +56,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数、回溯
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * (n/k)!)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-subsequence-repeated-k-times.cpp
 # Time:  O(n * (n/k)!)
@@ -96,6 +98,7 @@ class SolutionV2(object):
                 cnts[c] -= k
                 curr.append(c)
                 backtracking(s, k, curr, cnts, result)
+                # 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 curr.pop()
                 cnts[c] += k
                     
@@ -112,7 +115,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 广度优先搜索
-# 代码使用字符编码表。与首解相比，省去散列表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n · P(7, k))，空间 O(P(7, k))
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2014.%20Longest%20Subsequence%20Repeated%20k%20Times
 class SolutionV3:
@@ -143,7 +145,6 @@ class SolutionV3:
       return False
 
     while q:
-      # 从队首取出待扩展状态；新发现的状态从队尾加入。
       currSubseq = q.popleft()
       if len(currSubseq) * k > len(s):
         return ans

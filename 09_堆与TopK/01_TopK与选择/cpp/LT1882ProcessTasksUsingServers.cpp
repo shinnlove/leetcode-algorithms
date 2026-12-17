@@ -1,4 +1,7 @@
 // LeetCode 1882 · 使用服务器处理任务 / Process Tasks Using Servers · Medium
+// 配套笔记  ../LT_1882_堆与TopK_使用服务器处理任务.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,3,2],[1,2,3,2,1,2]] → [2,2,0,2,1,2]
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1656
 // https://leetcode.cn/problems/process-tasks-using-servers/
 // 优先队列（小根堆）、枚举所有候选 (模拟)
@@ -17,6 +20,7 @@ public:
     vector<int> assignTasks(vector<int>& servers, vector<int>& tasks) {
         using pii = pair<int, int>;
         using arr3 = array<long long, 3>;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> idle;
         priority_queue<arr3, vector<arr3>, greater<arr3>> busy;
         for (int i = 0; i < servers.size(); ++i) {
@@ -26,7 +30,6 @@ public:
         vector<int> ans(m);
         for (int j = 0; j < m; ++j) {
             int t = tasks[j];
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!busy.empty() && busy.top()[0] <= j) {
                 auto [_, s, i] = busy.top();
                 busy.pop();
@@ -64,6 +67,7 @@ public:
         int time = 0;
 
         for (int t = 0; t < m; t++) {
+            // time 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             time = max(time, t);
 
             for (int i = 0; i < n; i++) {
@@ -99,7 +103,6 @@ public:
 }
 
 // 解法 3 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n + mlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/process-tasks-using-servers.cpp
 namespace method3 {

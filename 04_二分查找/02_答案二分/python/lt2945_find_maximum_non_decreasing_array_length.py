@@ -1,4 +1,7 @@
 # LeetCode 2945 · 找到最大非递减数组的长度 / Find Maximum Non-decreasing Array Length · Hard
+# 配套笔记  ../LT_2945_二分查找_找到最大非递减数组的长度.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,2]] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1126
 # https://leetcode.cn/problems/find-maximum-non-decreasing-array-length/
 # 题解实现
@@ -24,6 +27,7 @@ class SolutionV1:
     def findMaximumLength(self, nums: list[int]) -> int:
         n = len(nums)
         s = list(accumulate(nums, initial=0))
+        # 样例 1 中的一步  n=3 → f=[0,0,0,0]。
         f = [0] * (n + 1)
         pre = [0] * (n + 2)
         for i in range(1, n + 1):
@@ -39,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和 + 二分查找
-# 完整实现位于本题的 Python 文件。返回处 `return j` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2945.%20Find%20Maximum%20Non-decreasing%20Array%20Length
 class SolutionV2:
@@ -56,7 +59,7 @@ class SolutionV2:
 
     for i in range(n):
       j = self._findIndex(i, prefix, last)
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+      # 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i + 1] = max(dp[i], dp[j] + 1)
       last[i + 1] = prefix[i + 1] - prefix[j]
 
@@ -73,7 +76,6 @@ class SolutionV2:
         return j
 
 # 解法 3 · 动态规划, 贪心, 前缀和, 单调栈, 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-maximum-non-decreasing-array-length.cpp
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 480 · 滑动窗口中位数 / Sliding Window Median · Hard
+ * 配套笔记  ../LT_0480_滑动窗口_滑动窗口中位数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,-1,-3,5,3,6,7],3] → [1.0,-1.0,-1.0,3.0,5.0,6.0]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #524
  * https://leetcode.cn/problems/sliding-window-median/
  * 双优先队列（大小根堆） + 延迟删除、有序集合、枚举所有候选 (排序)
@@ -54,6 +57,7 @@ public class LT0480SlidingWindowMedian {
             public void addNum(int num) {
                 // 滑动窗口中位数。每次排序窗口是 O(nk \log k)。堆可以维护中位数，但堆不能任意删除离开窗口的元素。 对顶堆：大根堆存较小一半，小根堆存较大一半，另用哈希表延迟删除。加入、弹出后只在堆顶清理过期值，再平衡两边的有效大小。 延迟删除把「任意删」变成堆顶弹出；有效大小用计数维护，堆顶始终是当前中位数的候选。
                 if (small.isEmpty() || num <= small.peek()) {
+                    // 1. 样例 1 中，观察本行执行后 small 的变化（节选）  [1] → [1,-1] → [1,-1,-3]。
                     small.offer(num);
                     ++smallSize;
                 } else {
@@ -68,6 +72,7 @@ public class LT0480SlidingWindowMedian {
             }
 
             public void removeNum(int num) {
+                // 2. delayed 用 num 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 delayed.merge(num, 1, Integer::sum);
                 if (num <= small.peek()) {
                     --smallSize;
@@ -88,14 +93,12 @@ public class LT0480SlidingWindowMedian {
                     if (delayed.merge(pq.peek(), -1, Integer::sum) == 0) {
                         delayed.remove(pq.peek());
                     }
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     pq.poll();
                 }
             }
 
             private void rebalance() {
                 if (smallSize > largeSize + 1) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     large.offer(small.poll());
                     --smallSize;
                     ++largeSize;
@@ -144,11 +147,14 @@ public class LT0480SlidingWindowMedian {
                 double[] ans = new double[n - k + 1];
                 int lSize = 0, rSize = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. r 用 nums[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     r.merge(nums[i], 1, Integer::sum);
                     int x = r.firstKey();
                     if (r.merge(x, -1, Integer::sum) == 0) {
+                        // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  {} → {} → {3:1} → {3:1}。
                         r.remove(x);
                     }
+                    // 3. l 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     l.merge(x, 1, Integer::sum);
                     ++lSize;
                     while (lSize - rSize > 1) {
@@ -156,6 +162,7 @@ public class LT0480SlidingWindowMedian {
                         if (l.merge(x, -1, Integer::sum) == 0) {
                             l.remove(x);
                         }
+                        // 4. r 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         r.merge(x, 1, Integer::sum);
                         --lSize;
                         ++rSize;
@@ -194,7 +201,7 @@ public class LT0480SlidingWindowMedian {
                 double[] res = new double[n];
                 for (int i = 0; i < n; i++) {
                     int[] tmp = Arrays.copyOfRange(nums, i, i + k);
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 直接重排 tmp 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(tmp);
                     if (k % 2 == 1) {
                         res[i] = tmp[k / 2];

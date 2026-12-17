@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1570 · 两个稀疏向量的点积 / Dot Product of Two Sparse Vectors · Medium
+ * 配套笔记  ../LT_1570_数据结构设计_两个稀疏向量的点积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,0,2,3],[0,3,0,4,0]] → 8
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #616
  * https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/
  * 哈希表
@@ -32,6 +35,7 @@ public class LT1570DotProductOfTwoSparseVectors {
             SparseVector(int[] nums) {
                 for (int i = 0; i < nums.length; ++i) {
                     if (nums[i] != 0) {
+                        // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {0:1} → {0:1,3:2} → {0:1,3:2,4:3} → {1:3}。
                         d.put(i, nums[i]);
                     }
                 }
@@ -50,6 +54,7 @@ public class LT1570DotProductOfTwoSparseVectors {
                 int ans = 0;
                 for (Map.Entry<Integer,Integer> e : a.entrySet()) {
                     int i = e.getKey(), v = e.getValue();
+                    // 2. 查 b 时，键 i 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans += v * b.getOrDefault(i, 0);
                 }
                 return ans;

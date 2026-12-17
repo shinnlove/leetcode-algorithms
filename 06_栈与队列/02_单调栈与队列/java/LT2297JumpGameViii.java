@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2297 · 跳跃游戏 VIII / Jump Game VIII · Medium
+ * 配套笔记  ../LT_2297_栈与队列_跳跃游戏_VIII.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,4,4,1],[3,7,6,4,2]] → 8
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1720
  * https://leetcode.cn/problems/jump-game-viii/
  * 单调栈 + 动态规划、动态规划
@@ -42,12 +45,14 @@ public class LT2297JumpGameViii {
                 Arrays.setAll(g, k -> new ArrayList<>());
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && nums[stk.peek()] < nums[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         g[i].add(stk.peek());
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [4] → [3] → [2,3] → [1,2,3]。
                     stk.push(i);
                 }
                 stk.clear();
@@ -65,6 +70,7 @@ public class LT2297JumpGameViii {
                 f[0] = 0;
                 for (int i = 0; i < n; ++i) {
                     for (int j : g[i]) {
+                        // 3. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[j] = Math.min(f[j], f[i] + costs[j]);
                     }
                 }
@@ -75,7 +81,6 @@ public class LT2297JumpGameViii {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[n - 1]` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2297.%20Jump%20Game%20IX
      */
@@ -89,14 +94,15 @@ public class LT2297JumpGameViii {
             Deque<Integer> minStack = new ArrayDeque<>();
 
             Arrays.fill(dp, Long.MAX_VALUE);
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = 0;
 
             for (int i = 0; i < n; ++i) {
               while (!maxStack.isEmpty() && nums[i] >= nums[maxStack.peek()])
+                // 1. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i] = Math.min(dp[i], dp[maxStack.pop()] + costs[i]);
               while (!minStack.isEmpty() && nums[i] < nums[minStack.peek()])
                 dp[i] = Math.min(dp[i], dp[minStack.pop()] + costs[i]);
+              // 2. 样例 1 中，观察本行执行后 maxStack 的变化（节选）  [0] → [1,0] → [2] → [3]。
               maxStack.push(i);
               minStack.push(i);
             }

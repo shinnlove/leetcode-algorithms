@@ -1,4 +1,7 @@
 # LeetCode 404 · 左叶子之和 / Sum of Left Leaves · Easy
+# 配套笔记  ../LT_0404_二叉树与多叉树_左叶子之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 24
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #586
 # https://leetcode.cn/problems/sum-of-left-leaves/
 # 递归、栈
@@ -28,11 +31,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def sumOfLeftLeaves(self, root: Optional[TreeNode]) -> int:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
+        # 2. 样例 1 中的一步  root.right=节点(20), root=节点(3) → ans=15。
         ans = self.sumOfLeftLeaves(root.right)
         if root.left:
             if root.left.left == root.left.right:
+                # 3. 本轮对 ans 的贡献是 root.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += root.left.val
             else:
                 ans += self.sumOfLeftLeaves(root.left)
@@ -50,6 +56,7 @@ class SolutionV1:
 #         self.right = right
 class SolutionV2:
     def sumOfLeftLeaves(self, root: Optional[TreeNode]) -> int:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         ans = 0
@@ -58,6 +65,7 @@ class SolutionV2:
             root = stk.pop()
             if root.left:
                 if root.left.left == root.left.right:
+                    # 2. 本轮对 ans 的贡献是 root.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += root.left.val
                 else:
                     stk.append(root.left)

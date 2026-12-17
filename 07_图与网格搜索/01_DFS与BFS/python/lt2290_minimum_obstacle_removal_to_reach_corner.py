@@ -1,4 +1,7 @@
 # LeetCode 2290 · 到达角落需要移除障碍物的最小数目 / Minimum Obstacle Removal to Reach Corner · Hard
+# 配套笔记  ../LT_2290_图与网格搜索_到达角落需要移除障碍物的最小数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,1],[1,1,0],[1,1,0]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1314
 # https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/
 # 双端队列 BFS、堆
@@ -26,14 +29,15 @@ class SolutionV1:
         m, n = len(grid), len(grid[0])
         q = deque([(0, 0, 0)])
         vis = set()
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while 1:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j, k = q.popleft()
             if i == m - 1 and j == n - 1:
                 return k
             if (i, j) in vis:
                 continue
+            # 2. 样例 1 中的一步  i=0, j=0, vis=set() → vis={(0,0)}。
             vis.add((i, j))
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -44,7 +48,6 @@ class SolutionV1:
                         q.append((x, y, k + 1))
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2290.%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner
 class SolutionV2:
@@ -57,7 +60,6 @@ class SolutionV2:
     dist[0][0] = grid[0][0]
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, i, j = heapq.heappop(minHeap)
       if i == m - 1 and j == n - 1:
         return d
@@ -78,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-obstacle-removal-to-reach-corner.cpp
 # Time:  O(m * n)
@@ -91,6 +92,7 @@ class SolutionV3(object):
         :type grid: List[List[int]]
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]
         def a_star(grid, b, t):
             f, dh = 0, 1

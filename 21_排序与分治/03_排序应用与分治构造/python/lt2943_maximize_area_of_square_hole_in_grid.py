@@ -1,4 +1,7 @@
 # LeetCode 2943 · 最大化网格图中正方形空洞的面积 / Maximize Area of Square Hole in Grid · Medium
+# 配套笔记  ../LT_2943_排序与分治_最大化网格图中正方形空洞的面积.md
+# 手算样例 1（参数列表 → 参考结果）  [2,1,[2,3],[2]] → 4
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1058
 # https://leetcode.cn/problems/maximize-area-of-square-hole-in-grid/
 # 排序
@@ -25,11 +28,12 @@ class SolutionV1:
         self, n: int, m: int, hBars: list[int], vBars: list[int]
     ) -> int:
         def f(nums: list[int]) -> int:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             nums.sort()
             ans = cnt = 1
             for i in range(1, len(nums)):
                 if nums[i] == nums[i - 1] + 1:
+                    # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     ans = max(ans, cnt)
                 else:
@@ -43,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · array, 哈希表
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(h + v), h = len(hBars), v = len(vBars)，空间 O(h + v)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-area-of-square-hole-in-grid.cpp
 # Time:  O(h + v), h = len(hBars), v = len(vBars)
@@ -72,6 +75,7 @@ class SolutionV2(object):
                     right += 1
                 for i in range(left, right+1):
                     lookup.remove(i)
+                # result 是滚动维护的历史最大值。新候选 (right-left+1)+1 不能改进时保留原值。
                 result = max(result, (right-left+1)+1)
             return result
 

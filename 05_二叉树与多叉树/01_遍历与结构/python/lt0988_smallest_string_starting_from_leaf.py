@@ -1,4 +1,7 @@
 # LeetCode 988 · 从叶结点开始的最小字符串 / Smallest String Starting From Leaf · Medium
+# 配套笔记  ../LT_0988_二叉树与多叉树_从叶结点开始的最小字符串.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,2,3,4,3,4]] → "dba"
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1128
 # https://leetcode.cn/problems/smallest-string-starting-from-leaf/
 # 题解实现、广度优先搜索
@@ -34,10 +37,13 @@ class SolutionV1:
         def dfs(root, path):
             nonlocal ans
             if root:
+                # 1. 样例 1 中的一步  root.val=0, root=节点(0), path=[] → path=["a"]。
                 path.append(chr(ord('a') + root.val))
                 if root.left is None and root.right is None:
+                    # 2. ans 是滚动维护的历史最小值。新候选 ''.join(reversed(path)) 不能改进时保留原值。
                     ans = min(ans, ''.join(reversed(path)))
                 dfs(root.left, path)
+                # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right, path)
                 path.pop()
 
@@ -60,7 +66,6 @@ class SolutionV2:
         res = None
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node, cur = q.popleft()
             cur = chr(ord('a') + node.val) + cur
 

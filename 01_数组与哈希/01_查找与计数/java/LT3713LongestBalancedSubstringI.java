@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3713 · 最长的平衡子串 I / Longest Balanced Substring I · Medium
+ * 配套笔记  ../LT_3713_数组与哈希_最长的平衡子串_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abbac"] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #953
  * https://leetcode.cn/problems/longest-balanced-substring-i/
  * 枚举 + 计数
@@ -44,8 +47,10 @@ public class LT3713LongestBalancedSubstringI {
                         if (++cnt[c] == 1) {
                             ++v;
                         }
+                        // 1. mx 是滚动维护的历史最大值。新候选 cnt[c] 不能改进时保留原值。
                         mx = Math.max(mx, cnt[c]);
                         if (mx * v == j - i + 1) {
+                            // 2. ans 是滚动维护的历史最大值。新候选 j - i + 1 不能改进时保留原值。
                             ans = Math.max(ans, j - i + 1);
                         }
                     }

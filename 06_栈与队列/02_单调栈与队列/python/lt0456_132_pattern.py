@@ -1,4 +1,8 @@
 # LeetCode 456 · 132 模式 / 132 Pattern · Medium
+# 配套笔记  ../LT_0456_栈与队列_132_模式.md
+# 逆序扫描维护可能的中间值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → false
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #407
 # https://leetcode.cn/problems/132-pattern/
 # 单调栈、离散化 + 树状数组、双指针
@@ -28,8 +32,10 @@ class SolutionV1:
         for x in nums[::-1]:
             if x < vk:
                 return True
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and stk[-1] < x:
                 vk = stk.pop()
+            # 2. 样例 1 中的一步  x=4, stk=[] → stk=[4]。
             stk.append(x)
         return False
 
@@ -57,7 +63,6 @@ class BinaryIndexedTreeV2:
 
 class SolutionV2:
     def find132pattern(self, nums: list[int]) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted(set(nums))
         n = len(nums)
         left = [inf] * (n + 1)
@@ -67,6 +72,7 @@ class SolutionV2:
         for i in range(n - 1, -1, -1):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             x = bisect_left(s, nums[i]) + 1
+            # 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             y = bisect_left(s, left[i]) + 1
             if x > y and tree.query(x - 1) > tree.query(y):
                 return True
@@ -83,6 +89,7 @@ class SolutionV3:
         stkTop, k = n, float('-inf')
 
         for i in range(n - 1, -1, -1):
+            # 边界自测  令 nums[i] 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
             if nums[i] < k:
                 return True
 

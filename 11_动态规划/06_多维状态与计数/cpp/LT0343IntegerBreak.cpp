@@ -1,4 +1,8 @@
 // LeetCode 343 · 整数拆分 / Integer Break · Medium
+// 配套笔记  ../LT_0343_动态规划_整数拆分.md
+// 必须拆出至少两项，比较继续拆与不再拆。
+// 手算样例 1（参数列表 → 参考结果）  [2] → 1
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #480
 // https://leetcode.cn/problems/integer-break/
 // 动态规划、数学、递归
@@ -15,13 +19,16 @@ namespace method1 {
 class Solution {
 public:
     int integerBreak(int n) {
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1);
         f[1] = 1;
         for (int i = 2; i <= n; ++i) {
             for (int j = 1; j < i; ++j) {
+                // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = max({f[i], f[i - j] * j, (i - j) * j});
             }
         }
+        // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
@@ -35,6 +42,7 @@ namespace method2 {
 class Solution {
 public:
     int integerBreak(int n) {
+        // 边界自测  令 n 恰好等于 4，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (n < 4) {
             return n - 1;
         }
@@ -50,6 +58,7 @@ public:
 }
 
 // 解法 3 · 递归
+// 以 dfs(n, n - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Instead of trying all pairs of splits, we can think of this as a bounded knapsack problem where we repeatedly subtract values from the number. We pick a value `i` (from 1 to n-1) and multiply it with the optimal product of the remaining. By allowing repeated use of the same value, we explore all combinations more efficiently.
 // 时间: O(n ^ 2) 空间: O(n) for recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/integer-break.md

@@ -1,4 +1,7 @@
 // LeetCode 2493 · 将节点分成尽可能多的组 / Divide Nodes Into the Maximum Number of Groups · Hard
+// 配套笔记  ../LT_2493_图与网格搜索_将节点分成尽可能多的组.md
+// 手算样例 1（参数列表 → 参考结果）  [6,[[1,2],[1,4],[1,5],[2,6],[2,3],[4,6]]] → 4
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1106
 // https://leetcode.cn/problems/divide-nodes-into-the-maximum-number-of-groups/
 // BFS + 枚举
@@ -28,13 +31,14 @@ public:
             int mx = 1;
             int root = i;
             while (q.size()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int a = q.front();
                 q.pop();
+                // 1. root 是滚动维护的历史最小值。新候选 a 不能改进时保留原值。
                 root = min(root, a);
                 for (int b : g[a]) {
                     if (dist[b] == 0) {
                         dist[b] = dist[a] + 1;
+                        // 2. mx 是滚动维护的历史最大值。新候选 dist[b] 不能改进时保留原值。
                         mx = max(mx, dist[b]);
                         q.push(b);
                     } else if (abs(dist[b] - dist[a]) != 1) {
@@ -103,6 +107,7 @@ public:
             // 否则一定可以分组
             int max_depth = 0;
             for (int x : nodes) // 枚举连通块的每个点，作为起点 BFS，求最大深度
+                // max_depth 是滚动维护的历史最大值。新候选 bfs(x) 不能改进时保留原值。
                 max_depth = max(max_depth, bfs(x));
             ans += max_depth;
         }
@@ -112,7 +117,6 @@ public:
 }
 
 // 解法 3 · 显式栈深搜, 广度优先搜索
-// 代码使用二维状态表、数位或集合异或、显式栈。与首解相比，省去前缀或后缀表、双端队列。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-nodes-into-the-maximum-number-of-groups.cpp
 namespace method3 {
@@ -181,6 +185,7 @@ public:
             }
             int mx = 0;
             for (const auto& u : group) {
+                // mx 是滚动维护的历史最大值。新候选 bfs(u) 不能改进时保留原值。
                 mx = max(mx, bfs(u));
             }
             result += mx;

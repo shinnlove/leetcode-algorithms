@@ -1,4 +1,7 @@
 # LeetCode 686 · 重复叠加字符串匹配 / Repeated String Match · Medium
+# 配套笔记  ../LT_0686_字符串专项_重复叠加字符串匹配.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd","cdabcdab"] → 3
+# 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 # 17_字符串专项 / 04_模式匹配 · 全局 #528
 # https://leetcode.cn/problems/repeated-string-match/
 # 题解实现
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def repeatedStringMatch(self, a: str, b: str) -> int:
         m, n = len(a), len(b)
+        # 样例 1 中的一步  n=8, m=4 → ans=2。
         ans = ceil(n / m)
         t = [a] * ans
         for _ in range(3):
@@ -37,7 +41,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return -1` 给出了这一版最终取值的位置。
 # 时间 O(n + m)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/repeated-string-match.cpp
 # Time:  O(n + m)

@@ -1,4 +1,8 @@
 // LeetCode 1092 · 最短公共超序列 / Shortest Common Supersequence  · Hard
+// 配套笔记  ../LT_1092_动态规划_最短公共超序列.md
+// 动态规划 + 构造：先求两个前缀的LCS长度。倒推时相同字符只取一次，不同字符沿LCS较大方向取对应字符；剩余前缀全部补入，再反转结果。
+// 手算样例 1（参数列表 → 参考结果）  ["abac","cab"] → "cabac"
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #641
 // https://leetcode.cn/problems/shortest-common-supersequence/
 // 动态规划 + 构造、动态规划 (自顶向下)、动态规划 (自顶向下) + Tracing
@@ -22,6 +26,7 @@ public:
                 if (str1[i - 1] == str2[j - 1])
                     f[i][j] = f[i - 1][j - 1] + 1;
                 else
+                    // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i - 1][j], f[i][j - 1]);
             }
         }
@@ -29,8 +34,10 @@ public:
         string ans;
         while (i || j) {
             if (i == 0)
+                // 2. 本轮对 ans 的贡献是 str2[--j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += str2[--j];
             else if (j == 0)
+                // 3. 本轮对 ans 的贡献是 str1[--i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += str1[--i];
             else {
                 if (f[i][j] == f[i - 1][j])
@@ -48,6 +55,7 @@ public:
 }
 
 // 解法 2 · 动态规划 (自顶向下)
+// 推演 cache[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // A supersequence must contain both strings as subsequences. The shortest one minimizes redundancy by sharing as many characters as possible between the two strings. This is directly related to the Longest Common Subsequence (LCS) problem. Using recursion with memoization, at each position we have a choice: if the characters match, we include it once and move both pointers. If they differ, we try including either character an…
 // 时间: O(n * m * min(n, m)) 空间: O(n * m * min(n, m))
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/shortest-common-supersequence.md
@@ -72,6 +80,7 @@ private:
 
     string dfs(int i, int j, const string &str1, const string &str2) {
         if (cacheUsed[i][j]) {
+            // 需要交出的状态是 cache[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return cache[i][j];
         }
         cacheUsed[i][j] = true;
@@ -121,15 +130,16 @@ private:
 
     int dfs(int i, int j, const string& str1, const string& str2) {
         if (dp[i][j] != -1) return dp[i][j];
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         if (i == n) return dp[i][j] = m - j;
         if (j == m) return dp[i][j] = n - i;
 
         if (str1[i] == str2[j]) {
             dp[i][j] = 1 + dfs(i + 1, j + 1, str1, str2);
         } else {
+            // 1. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i][j] = 1 + min(dfs(i + 1, j, str1, str2), dfs(i, j + 1, str1, str2));
         }
+        // 2. 需要交出的状态是 dp[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[i][j];
     }
 
@@ -139,6 +149,7 @@ private:
 
         while (i < n || j < m) {
             if (i == n) {
+                // 3. 本轮对 res 的贡献是 str2.substr(j)。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += str2.substr(j);
                 break;
             }

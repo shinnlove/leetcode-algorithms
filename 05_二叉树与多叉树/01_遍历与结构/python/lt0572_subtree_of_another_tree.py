@@ -1,4 +1,8 @@
 # LeetCode 572 · 另一棵树的子树 / Subtree of Another Tree · Easy
+# 配套笔记  ../LT_0572_二叉树与多叉树_另一棵树的子树.md
+# 在每个候选根做同树判断。
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2],[4,1,2]] → true
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #316
 # https://leetcode.cn/problems/subtree-of-another-tree/
 # DFS
@@ -29,10 +33,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
         def same(p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
+            # 1. 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if p is None or q is None:
                 return p is q
             return p.val == q.val and same(p.left, q.left) and same(p.right, q.right)
 
+        # 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return False
         return (
@@ -61,12 +67,14 @@ class SolutionV2:
         res = []
 
         def dfs(node):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 res.append("$#")
                 return
 
             res.append("$")
             res.append(str(node.val))
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left)
             dfs(node.right)
 

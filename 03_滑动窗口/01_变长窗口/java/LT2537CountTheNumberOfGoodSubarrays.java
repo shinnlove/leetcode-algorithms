@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2537 · 统计好子数组的数目 / Count the Number of Good Subarrays · Medium
+ * 配套笔记  ../LT_2537_滑动窗口_统计好子数组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,1,1,1],10] → 1
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #783
  * https://leetcode.cn/problems/count-the-number-of-good-subarrays/
  * 哈希表 + 双指针、哈希计数
@@ -42,11 +45,13 @@ public class LT2537CountTheNumberOfGoodSubarrays {
                 long ans = 0, cur = 0;
                 int i = 0;
                 for (int x : nums) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cur += cnt.merge(x, 1, Integer::sum) - 1;
                     while (cur - cnt.get(nums[i]) + 1 >= k) {
                         cur -= cnt.merge(nums[i++], -1, Integer::sum);
                     }
                     if (cur >= k) {
+                        // 2. 本轮对 ans 的贡献是 i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += i + 1;
                     }
                 }
@@ -69,6 +74,7 @@ public class LT2537CountTheNumberOfGoodSubarrays {
                 int pairs = 0;
                 int left = 0;
                 for (int x : nums) {
+                    // 1. 查 cnt 时，键 x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     int c = cnt.getOrDefault(x, 0);
                     pairs += c; // 进
                     cnt.put(x, c + 1);
@@ -79,6 +85,7 @@ public class LT2537CountTheNumberOfGoodSubarrays {
                         cnt.put(x, c - 1);
                         left++;
                     }
+                    // 2. 本轮对 ans 的贡献是 left。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += left;
                 }
                 return ans;

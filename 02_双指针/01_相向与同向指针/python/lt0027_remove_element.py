@@ -1,4 +1,8 @@
 # LeetCode 27 · 移除元素 / Remove Element · Easy
+# 配套笔记  ../LT_0027_双指针_移除元素.md
+# 过滤指定值，可保持或不保持顺序。
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,2,3],3] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #130
 # https://leetcode.cn/problems/remove-element/
 # 一次遍历、双指针 - I、双指针 - II
@@ -26,6 +30,7 @@ class SolutionV1:
         k = 0
         for x in nums:
             if x != val:
+                # 样例 1 中的一步  k=0, x=2 → nums[0]=2。
                 nums[k] = x
                 k += 1
         return k
@@ -51,6 +56,7 @@ class SolutionV3:
     def removeElement(self, nums: list[int], val: int) -> int:
         i = 0
         n = len(nums)
+        # 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             if nums[i] == val:
                 n -= 1

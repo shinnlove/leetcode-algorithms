@@ -1,4 +1,7 @@
 // LeetCode 1970 · 你能穿过矩阵的最后一天 / Last Day Where You Can Still Cross · Hard
+// 配套笔记  ../LT_1970_图与网格搜索_你能穿过矩阵的最后一天.md
+// 手算样例 1（参数列表 → 参考结果）  [2,2,[[1,1],[2,1],[1,2],[2,2]]] → 2
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #771
 // https://leetcode.cn/problems/last-day-where-you-can-still-cross/
 // 二分查找 + BFS、并查集、BFS、二分查找
@@ -17,6 +20,7 @@ public:
     int latestDayToCross(int row, int col, vector<vector<int>>& cells) {
         int l = 1, r = cells.size();
         int g[row][col];
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {0, 1, 0, -1, 0};
         auto check = [&](int k) -> bool {
             memset(g, 0, sizeof(g));
@@ -31,7 +35,6 @@ public:
                 }
             }
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [x, y] = q.front();
                 q.pop();
                 if (x == row - 1) {
@@ -74,7 +77,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -92,6 +94,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -108,6 +111,7 @@ public:
         UnionFind uf(mn + 2);
         int s = mn, t = mn + 1;
         vector<vector<int>> g(row, vector<int>(col, 1));
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const int dirs[5] = {0, 1, 0, -1, 0};
         for (int i = mn - 1;; --i) {
             int x = cells[i][0] - 1, y = cells[i][1] - 1;
@@ -133,7 +137,6 @@ public:
 }
 
 // 解法 3 · BFS、二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(row · col · log (row · col))，空间 O(row · col)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1970.%20Last%20Day%20Where%20You%20Can%20Still%20Cross
 namespace method3 {
@@ -142,6 +145,7 @@ class Solution {
   int latestDayToCross(int row, int col, vector<vector<int>>& cells) {
     int ans = 0;
     int l = 1;
+    // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int r = cells.size() - 1;
 
     while (l <= r) {
@@ -177,7 +181,6 @@ class Solution {
       }
 
     while (!q.empty()) {
-      // 从队首取出待扩展状态；新发现的状态从队尾加入。
       const auto [i, j] = q.front();
       q.pop();
       for (const auto& [dx, dy] : kDirs) {

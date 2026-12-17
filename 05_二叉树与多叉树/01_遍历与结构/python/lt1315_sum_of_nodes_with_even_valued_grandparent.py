@@ -1,4 +1,7 @@
 # LeetCode 1315 · 祖父节点值为偶数的节点和 / Sum of Nodes with Even-Valued Grandparent · Medium
+# 配套笔记  ../LT_1315_二叉树与多叉树_祖父节点值为偶数的节点和.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,7,8,2,7,1,3,9,null,1,4,null,null,null,5]] → 18
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1149
 # https://leetcode.cn/problems/sum-of-nodes-with-even-valued-grandparent/
 # DFS
@@ -29,13 +32,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sumEvenGrandparent(self, root: TreeNode) -> int:
         def dfs(root: TreeNode, x: int) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             ans = dfs(root.left, root.val) + dfs(root.right, root.val)
             if x % 2 == 0:
                 if root.left:
+                    # 3. 本轮对 ans 的贡献是 root.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += root.left.val
                 if root.right:
+                    # 4. 样例 1 中的一步  ans=2, root.right.val=7, root.right=节点(7) → ans=9。
                     ans += root.right.val
             return ans
 
@@ -46,7 +53,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return sumEvenGrandparentHelper(root, None, None)` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-nodes-with-even-valued-grandparent.cpp
 # Time:  O(n)

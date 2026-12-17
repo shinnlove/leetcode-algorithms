@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2751 · 机器人碰撞 / Robot Collisions · Hard
+ * 配套笔记  ../LT_2751_栈与队列_机器人碰撞.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[2,17,9,15,10],"RRRRR"] → [2,17,9,15,10]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1480
  * https://leetcode.cn/problems/robot-collisions/
  * 栈模拟
@@ -35,13 +38,13 @@ public class LT2751RobotCollisions {
                 int n = positions.length;
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (a, b) -> positions[a] - positions[b]);
 
                 Deque<Integer> stk = new ArrayDeque<>();
 
                 for (int i : idx) {
                     if (directions.charAt(i) == 'R') {
+                        // 1. 样例 1 中，观察本行执行后 stk 的变化（节选）  [4] → [3,4] → [2,3,4] → [1,2,3,4]。
                         stk.push(i);
                         continue;
                     }
@@ -66,6 +69,7 @@ public class LT2751RobotCollisions {
 
                 List<Integer> ans = new ArrayList<>();
                 for (int h : healths) {
+                    // 2. 边界自测  令 h 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (h > 0) {
                         ans.add(h);
                     }
@@ -105,7 +109,6 @@ public class LT2751RobotCollisions {
             for (int i = 0; i < positions.length; ++i)
               robots[i] = new Robot(i, positions[i], healths[i], directions.charAt(i));
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(robots, Comparator.comparingInt((Robot robot) -> robot.position));
 
             for (Robot robot : robots) {
@@ -156,7 +159,6 @@ public class LT2751RobotCollisions {
                 for (int i = 0; i < n; i++) {
                     idx[i] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> positions[i] - positions[j]);
 
                 int[] st = new int[n];
@@ -189,6 +191,7 @@ public class LT2751RobotCollisions {
                 // 返回幸存机器人的健康度
                 List<Integer> ans = new ArrayList<>();
                 for (int h : healths) {
+                    // 边界自测  令 h 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (h > 0) {
                         ans.add(h);
                     }

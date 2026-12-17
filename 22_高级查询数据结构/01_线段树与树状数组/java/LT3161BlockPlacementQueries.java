@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3161 · 物块放置查询 / Block Placement Queries · Hard
+ * 配套笔记  ../LT_3161_高级查询数据结构_物块放置查询.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3,3],[2,3,1],[2,2,2]]] → [false,true,true]
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #559
  * https://leetcode.cn/problems/block-placement-queries/
  * 树状数组 + 有序集合、倒序回答询问+并查集+树状数组
@@ -48,6 +51,7 @@ public class LT3161BlockPlacementQueries {
                 // 障碍只增不减，询问某前缀内能否放下长 sz 的块。在线对每个询问扫空隙是 O(q^2)。 倒序处理可把「插入障碍」变成「删除障碍」，删除只会使空隙变大。树状数组维护「以某坐标为右端的空隙」的前缀最大值。 先把全部障碍（加哨兵）放进有序集合并写入空隙，再倒序：询问时看 x 左侧最大空隙与尾巴 x-pre；删除时把后继空隙更新为 nxt-pre。答案再反转回原序。
                 while (x <= n) {
                     c[x] = Math.max(c[x], v);
+                    // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     x += x & -x;
                 }
             }
@@ -55,6 +59,7 @@ public class LT3161BlockPlacementQueries {
             public int query(int x) {
                 int mx = 0;
                 while (x > 0) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
                     mx = Math.max(mx, c[x]);
                     x -= x & -x;
                 }
@@ -66,6 +71,7 @@ public class LT3161BlockPlacementQueries {
             public List<Boolean> getResults(int[][] queries) {
                 int m = 0;
                 for (int[] q : queries) {
+                    // 3. m 是滚动维护的历史最大值。新候选 q[1] 不能改进时保留原值。
                     m = Math.max(m, q[1]);
                 }
                 TreeSet<Integer> ts = new TreeSet<>();
@@ -82,6 +88,7 @@ public class LT3161BlockPlacementQueries {
                     if (x > 0) {
                         tree.update(x, x - pre);
                     }
+                    // 4. 样例 1 中，观察本行执行后 pre 的变化（节选）  0 → 2 → 4。
                     pre = x;
                 }
                 List<Boolean> ans = new ArrayList<>();
@@ -118,6 +125,7 @@ public class LT3161BlockPlacementQueries {
             }
 
             public void update(int i, int val) {
+                // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                 for (; i < tree.length; i += i & -i) {
                     tree[i] = Math.max(tree[i], val);
                 }
@@ -125,6 +133,7 @@ public class LT3161BlockPlacementQueries {
 
             public int preMax(int i) {
                 int res = 0;
+                // 2. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 for (; i > 0; i &= i - 1) {
                     res = Math.max(res, tree[i]);
                 }
@@ -144,6 +153,7 @@ public class LT3161BlockPlacementQueries {
 
             public int find(int x) {
                 if (fa[x] != x) {
+                    // 3. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     fa[x] = find(fa[x]);
                 }
                 return fa[x];
@@ -166,7 +176,6 @@ public class LT3161BlockPlacementQueries {
                 UnionFind left = new UnionFind(m + 1);
                 UnionFind right = new UnionFind(m + 1);
                 Fenwick t = new Fenwick(m);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(pos);
                 for (int i = 1; i < pos.size(); i++) {
                     int p = pos.get(i - 1);
@@ -195,6 +204,7 @@ public class LT3161BlockPlacementQueries {
                     } else {
                         // 最大长度要么是 [0,pre] 中的最大 d，要么是 [pre,x] 这一段的长度
                         int maxGap = Math.max(t.preMax(pre), x - pre);
+                        // 4. 样例 1 中，观察本行执行后 ans 的变化（节选）  [true] → [true,true] → [true,true,false]。
                         ans.add(maxGap >= q[2]);
                     }
                 }
@@ -216,6 +226,7 @@ public class LT3161BlockPlacementQueries {
             public List<Boolean> getResults(int[][] queries) {
                 int m = 0;
                 for (int[] q : queries) {
+                    // 1. m 是滚动维护的历史最大值。新候选 q[1] 不能改进时保留原值。
                     m = Math.max(m, q[1]);
                 }
                 m++;
@@ -235,6 +246,7 @@ public class LT3161BlockPlacementQueries {
                     } else {
                         // 最大长度要么是 [0,pre] 中的最大 d，要么是 [pre,x] 这一段的长度
                         int maxGap = Math.max(query(t, 1, 0, m, pre), x - pre);
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [false] → [false,true] → [false,true,true]。
                         ans.add(maxGap >= q[2]);
                     }
                 }

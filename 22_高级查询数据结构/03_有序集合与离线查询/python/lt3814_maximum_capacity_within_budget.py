@@ -1,4 +1,7 @@
 # LeetCode 3814 · 预算下的最大总容量 / Maximum Capacity Within Budget · Medium
+# 配套笔记  ../LT_3814_高级查询数据结构_预算下的最大总容量.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,8,5,3],[1,5,2,7],8] → 8
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1608
 # https://leetcode.cn/problems/maximum-capacity-within-budget/
 # 排序 + 有序集合、优化前：二分查找
@@ -27,10 +30,11 @@ class SolutionV1:
         arr = []
         for a, b in zip(costs, capacity):
             if a < budget:
+                # 1. 样例 1 中的一步  a=4, b=1, arr=[] → arr=[(4,1)]。
                 arr.append((a, b))
         if not arr:
             return 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         arr.sort()
         remain = SortedList()
         for i, (_, b) in enumerate(arr):
@@ -43,6 +47,7 @@ class SolutionV1:
                 remain.discard((arr[j][1], j))
                 j -= 1
             if remain:
+                # 3. ans 是滚动维护的历史最大值。新候选 arr[i][1] + remain[-1][0] 不能改进时保留原值。
                 ans = max(ans, arr[i][1] + remain[-1][0])
             i += 1
         return ans
@@ -55,7 +60,6 @@ class SolutionV2:
     def maxCapacity(self, costs: List[int], capacity: List[int], budget: int) -> int:
         # 把 costs[i] 和 capacity[i] 绑在一起排序
         a = [(cost, cap) for cost, cap in zip(costs, capacity) if cost < budget]  # 太贵的机器直接忽略
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         a.sort(key=lambda p: p[0])  # 按照价格从小到大排序
 
         pre_max = [0] * (len(a) + 1)
@@ -74,7 +78,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希表, 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n + b)，空间 O(b)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-capacity-within-budget.cpp
 # Time:  O(n + b)
@@ -101,9 +104,11 @@ class SolutionV3(object):
         for i in range(len(costs)):
             if costs[i] > mid:
                 continue
+            # 1. result 是滚动维护的历史最大值。新候选 mx+capacity[i] 不能改进时保留原值。
             result = max(result, mx+capacity[i])
             mx = max(mx, capacity[i])
         for i in range(mid+1, budget):
+            # 2. result 是滚动维护的历史最大值。新候选 lookup[i]+lookup[(budget-1)-i] 不能改进时保留原值。
             result = max(result, lookup[i]+lookup[(budget-1)-i])
         return result
 

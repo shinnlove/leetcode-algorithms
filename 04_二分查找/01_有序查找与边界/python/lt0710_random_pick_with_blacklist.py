@@ -1,4 +1,6 @@
 # LeetCode 710 · 黑名单中的随机数 / Random Pick with Blacklist · Hard
+# 配套笔记  ../LT_0710_二分查找_黑名单中的随机数.md
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1975
 # https://leetcode.cn/problems/random-pick-with-blacklist/
 # 哈希表、逐项迭代
@@ -44,7 +46,6 @@ class SolutionV1:
 # param_1 = obj.pick()
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return value` 给出了这一版最终取值的位置。
 # 时间 Constructor pick(): O(／blacklist／)，空间 O(／blacklist／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/710.%20Random%20Pick%20with%20Blacklist
 class SolutionV2:
@@ -78,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找、排序
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 ctor: O(blogb)，空间 O(b)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/random-pick-with-blacklist.cpp
 import random
@@ -90,7 +90,7 @@ class SolutionV3(object):
         :type blacklist: List[int]
         """
         self.__n = N-len(blacklist)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 blacklist 有序，后面的二分才能根据中点判断整侧元素。
         blacklist.sort()
         self.__blacklist = blacklist
         
@@ -101,10 +101,12 @@ class SolutionV3(object):
         index = random.randint(0, self.__n-1)
         left, right = 0, len(self.__blacklist)-1
         while left <= right:
+            # 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = left+(right-left)//2
             if index+mid < self.__blacklist[mid]:
                 right = mid-1
             else:
+                # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid+1
         return index+left
 

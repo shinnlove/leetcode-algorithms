@@ -1,4 +1,7 @@
 // LeetCode 1016 · 子串能表示从 1 到 N 数字的二进制串 / Binary String With Substrings Representing 1 To N · Medium
+// 配套笔记  ../LT_1016_滑动窗口_子串能表示从_1_到_N_数字的二进制串.md
+// 手算样例 1（参数列表 → 参考结果）  ["0110",3] → true
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1685
 // https://leetcode.cn/problems/binary-string-with-substrings-representing-1-to-n/
 // 脑筋急转弯
@@ -14,6 +17,7 @@ namespace method1 {
 class Solution {
 public:
     bool queryString(string s, int n) {
+        // 边界自测  令 n 恰好等于 1000，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (n > 1000) {
             return false;
         }

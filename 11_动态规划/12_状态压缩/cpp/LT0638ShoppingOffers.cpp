@@ -1,4 +1,7 @@
 // LeetCode 638 · 大礼包 / Shopping Offers · Medium
+// 配套笔记  ../LT_0638_动态规划_大礼包.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5],[[3,0,5],[1,2,10]],[3,2]] → 14
+// 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 // 11_动态规划 / 12_状态压缩 · 全局 #1183
 // https://leetcode.cn/problems/shopping-offers/
 // 状态压缩 + 记忆化搜索、DFS、回溯
@@ -24,6 +27,7 @@ public:
         }
         function<int(int)> dfs = [&](int cur) {
             if (f.contains(cur)) {
+                // 1. 需要交出的状态是 f[cur]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[cur];
             }
             int ans = 0;
@@ -41,6 +45,7 @@ public:
                     nxt -= offer[j] << (j * bits);
                 }
                 if (ok) {
+                    // 2. ans 是滚动维护的历史最小值。新候选 offer[n] + dfs(nxt) 不能改进时保留原值。
                     ans = min(ans, offer[n] + dfs(nxt));
                 }
             }
@@ -53,7 +58,7 @@ public:
 }
 
 // 解法 2 · DFS、回溯
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(price, special, needs, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(／special／／needs／k), 其中 k = \text{max of needs} = 6，空间 O(6)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/638.%20Shopping%20Offers
 namespace method2 {
@@ -96,7 +101,6 @@ class Solution {
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n * 2^n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shopping-offers.cpp
 namespace method3 {

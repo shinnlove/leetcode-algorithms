@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 250 · 统计同值子树 / Count Univalue Subtrees · Medium
+ * 配套笔记  ../LT_0250_二叉树与多叉树_统计同值子树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,1,5,5,5,null,5]] → 4
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1425
  * https://leetcode.cn/problems/count-univalue-subtrees/
  * 递归、逐项迭代
@@ -51,9 +54,11 @@ public class LT0250CountUnivalueSubtrees {
             }
 
             private boolean dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return true;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 boolean l = dfs(root.left);
                 boolean r = dfs(root.right);
                 if (!l || !r) {
@@ -72,7 +77,6 @@ public class LT0250CountUnivalueSubtrees {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/250.%20Count%20Univalue%20Subtrees
      */
@@ -86,6 +90,7 @@ public class LT0250CountUnivalueSubtrees {
           private int ans = 0;
 
           private boolean isUnival(TreeNode root, int val) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return true;
 

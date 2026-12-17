@@ -1,4 +1,8 @@
 // LeetCode 455 · 分发饼干 / Assign Cookies · Easy
+// 配套笔记  ../LT_0455_贪心_分发饼干.md
+// 排序后用最小满足胃口的饼干。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[1,1]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #349
 // https://leetcode.cn/problems/assign-cookies/
 // 排序 + 双指针、枚举所有候选
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int findContentChildren(vector<int>& g, vector<int>& s) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 g 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(g.begin(), g.end());
         sort(s.begin(), s.end());
         int m = g.size(), n = s.size();
@@ -40,7 +44,7 @@ namespace method2 {
 class Solution {
 public:
     int findContentChildren(vector<int>& g, vector<int>& s) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(s.begin(), s.end());
         int res = 0;
 

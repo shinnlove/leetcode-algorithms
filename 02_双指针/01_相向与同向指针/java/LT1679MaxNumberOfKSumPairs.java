@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1679 · K 和数对的最大数目 / Max Number of K-Sum Pairs · Medium
+ * 配套笔记  ../LT_1679_双指针_K_和数对的最大数目.md
+ * 每个数只能使用一次，匹配后扣减频次。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],5] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #224
  * https://leetcode.cn/problems/max-number-of-k-sum-pairs/
  * 排序、哈希表
@@ -41,8 +45,7 @@ public class LT1679MaxNumberOfKSumPairs {
         public static class Solution {
             public int maxOperations(int[] nums, int k) {
                 // 每对数字之和为 k 且每个数只用一次，求最多对数。 n 达 10^5，排序后两指针：和等于 k 则配一对，偏大收右，偏小抬左。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int l = 0, r = nums.length - 1;
                 int ans = 0;
@@ -79,9 +82,11 @@ public class LT1679MaxNumberOfKSumPairs {
                     if (cnt.containsKey(k - x)) {
                         ++ans;
                         if (cnt.merge(k - x, -1, Integer::sum) == 0) {
+                            // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {1:1} → {}。
                             cnt.remove(k - x);
                         }
                     } else {
+                        // 2. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt.merge(x, 1, Integer::sum);
                     }
                 }
@@ -93,7 +98,6 @@ public class LT1679MaxNumberOfKSumPairs {
 
     /**
      * 解法 3 · 哈希表、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1679.java
      */
@@ -104,12 +108,14 @@ public class LT1679MaxNumberOfKSumPairs {
             int ops = 0;
             for (int num : nums) {
                 if (map.containsKey(k - num)) {
+                    // 1. 样例 1 中，观察本行执行后 map 的变化（节选）  {1:1,2:0} → {1:0}。
                     map.put(k - num, map.get(k - num) - 1);
                     ops++;
                     if (map.get(k - num) == 0) {
                         map.remove(k - num);
                     }
                 } else {
+                    // 2. 查 map 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     map.put(num, map.getOrDefault(num, 0) + 1);
                 }
             }

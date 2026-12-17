@@ -1,4 +1,7 @@
 // LeetCode 1751 · 最多可以参加的会议数目 II / Maximum Number of Events That Can Be Attended II · Hard
+// 配套笔记  ../LT_1751_二分查找_最多可以参加的会议数目_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,4],[3,4,3],[2,3,1]],2] → 7
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1245
 // https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/
 // 记忆化搜索 + 二分查找、动态规划 + 二分查找、记忆化、动态规划、排序
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int maxValue(vector<vector<int>>& events, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 events 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(events);
         int n = events.size();
         int f[n][k + 1];
@@ -36,6 +39,7 @@ public:
                         [](const auto& a, const auto& b) { return a[0] < b[0]; })
                 - events.begin();
 
+            // 2. 写入 f[i][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i][k] = max(dfs(i + 1, k), dfs(p, k - 1) + val);
             return f[i][k];
         };
@@ -53,7 +57,6 @@ namespace method2 {
 class Solution {
 public:
     int maxValue(vector<vector<int>>& events, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(events.begin(), events.end(), [](const auto& a, const auto& b) { return a[1] < b[1]; });
         int n = events.size();
         int f[n + 1][k + 1];
@@ -64,6 +67,7 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int p = lower_bound(events.begin(), events.begin() + i - 1, t, [](const auto& a, const auto& b) { return a[1] < b[0]; }) - events.begin();
             for (int j = 1; j <= k; ++j) {
+                // 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = max(f[i - 1][j], f[p][j - 1] + val);
             }
         }
@@ -73,7 +77,6 @@ public:
 }
 
 // 解法 3 · 记忆化、动态规划、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nklog n)，空间 O(nk)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1751.%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II
 namespace method3 {
@@ -81,7 +84,7 @@ class Solution {
  public:
   int maxValue(vector<vector<int>>& events, int k) {
     vector<vector<int>> mem(events.size(), vector<int>(k + 1, -1));
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 先使 events 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(events);
     return maxValue(events, 0, k, mem);
   }

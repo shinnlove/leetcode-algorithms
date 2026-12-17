@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1865 · 找出和为指定值的下标对 / Finding Pairs With a Certain Sum · Medium
+ * 配套笔记  ../LT_1865_数据结构设计_找出和为指定值的下标对.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1030
  * https://leetcode.cn/problems/finding-pairs-with-a-certain-sum/
  * 哈希表
@@ -35,6 +37,7 @@ public class LT1865FindingPairsWithACertainSum {
                 this.nums1 = nums1;
                 this.nums2 = nums2;
                 for (int x : nums2) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
             }
@@ -43,12 +46,14 @@ public class LT1865FindingPairsWithACertainSum {
                 // 要支持修改 nums2 的一个元素，并查询 nums1[i]+nums2[j]=tot 的对数。 nums2 很长，每次查询双层枚举不可行。 nums1 长度不超过 10^3，对其枚举即可。用哈希表维护 nums2 的频次： count 对每个 x\in nums1 累加 cnt[tot-x]； add 时先减旧值再加新值。
                 cnt.merge(nums2[index], -1, Integer::sum);
                 nums2[index] += val;
+                // 2. cnt 用 nums2[index] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 cnt.merge(nums2[index], 1, Integer::sum);
             }
 
             public int count(int tot) {
                 int ans = 0;
                 for (int x : nums1) {
+                    // 3. 查 cnt 时，键 tot - x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans += cnt.getOrDefault(tot - x, 0);
                 }
                 return ans;

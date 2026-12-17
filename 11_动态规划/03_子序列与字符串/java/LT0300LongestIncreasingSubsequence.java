@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 300 · 最长递增子序列 / Longest Increasing Subsequence · Medium
+ * 配套笔记  ../LT_0300_动态规划_最长递增子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,9,2,5,3,7,101,18]] → 4
+ * 自测  子序列可以跳过元素，但必须严格递增。[2,2,2] 的答案只有 1。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #33
  * https://leetcode.cn/problems/longest-increasing-subsequence/
  * 贪心维护最小末尾 + 二分、按结尾位置做二次动态规划、离散化 + 树状数组
@@ -52,6 +55,7 @@ public class LT0300LongestIncreasingSubsequence {
                         continue;
                     }
 
+                    // 样例 1 中，观察本行执行后 idx 的变化（节选）  -1 → -1 → -2 → -4。
                     int idx = Collections.binarySearch(dp, nums[i]);
                     if (idx < 0) idx = -idx - 1;
                     dp.set(idx, nums[i]);
@@ -78,9 +82,11 @@ public class LT0300LongestIncreasingSubsequence {
                 for (int i = 1; i < n; ++i) {
                     for (int j = 0; j < i; ++j) {
                         if (nums[j] < nums[i]) {
+                            // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.max(f[i], f[j] + 1);
                         }
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, f[i]);
                 }
                 return ans;
@@ -98,7 +104,7 @@ public class LT0300LongestIncreasingSubsequence {
         public static class Solution {
             public int lengthOfLIS(int[] nums) {
                 int[] s = nums.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(s);
                 int m = 0;
                 int n = s.length;
@@ -119,6 +125,7 @@ public class LT0300LongestIncreasingSubsequence {
             private int search(int[] nums, int x, int r) {
                 int l = 0;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  4 → 6 → 5 → 4。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -149,6 +156,7 @@ public class LT0300LongestIncreasingSubsequence {
             public int query(int x) {
                 int mx = 0;
                 while (x > 0) {
+                    // 3. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
                     mx = Math.max(mx, c[x]);
                     x -= x & -x;
                 }

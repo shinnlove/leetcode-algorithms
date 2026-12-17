@@ -1,4 +1,7 @@
 // LeetCode 54 · 螺旋矩阵 / Spiral Matrix · Medium
+// 配套笔记  ../LT_0054_矩阵与模拟_螺旋矩阵.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,2,3,6,9,8,7,4,5]
+// 自测  先试一行和一列的矩阵。若在拐角记录两次，输出长度就会超过行数与列数的乘积。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #9
 // https://leetcode.cn/problems/spiral-matrix/
 // 模拟、模拟（空间优化）、递归
@@ -16,6 +19,7 @@ class Solution {
 public:
     vector<int> spiralOrder(vector<vector<int>>& matrix) {
         int m = matrix.size(), n = matrix[0].size();
+        // 1. 方向顺序为向右、向下、向左、向上。每次转弯只需换下一对偏移。
         int dirs[5] = {0, 1, 0, -1, 0};
         int i = 0, j = 0, k = 0;
         vector<int> ans;
@@ -26,6 +30,7 @@ public:
             vis[i][j] = true;
             int x = i + dirs[k], y = j + dirs[k + 1];
             if (x < 0 || x >= m || y < 0 || y >= n || vis[x][y]) {
+                // 2. 撞墙或即将回到已访问位置时右转，第四次转向之后回到原方向。
                 k = (k + 1) % 4;
             }
             i += dirs[k];
@@ -45,6 +50,7 @@ class Solution {
 public:
     vector<int> spiralOrder(vector<vector<int>>& matrix) {
         int m = matrix.size(), n = matrix[0].size();
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {0, 1, 0, -1, 0};
         int i = 0, j = 0, k = 0;
         vector<int> ans;

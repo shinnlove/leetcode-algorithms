@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2999 · 统计强大整数的数目 / Count the Number of Powerful Integers · Hard
+ * 配套笔记  ../LT_2999_动态规划_统计强大整数的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,6000,4,"124"] → 5
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #1746
  * https://leetcode.cn/problems/count-the-number-of-powerful-integers/
  * 数位 DP
@@ -53,15 +56,18 @@ public class LT2999CountTheNumberOfPowerfulIntegers {
                     return 0;
                 }
                 if (!lim && f[pos] != null) {
+                    // 1. 需要交出的状态是 f[pos]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[pos];
                 }
                 if (t.length() - pos == s.length()) {
                     return lim ? (s.compareTo(t.substring(pos)) <= 0 ? 1 : 0) : 1;
                 }
                 int up = lim ? t.charAt(pos) - '0' : 9;
+                // 2. up 是滚动维护的历史最小值。新候选 limit 不能改进时保留原值。
                 up = Math.min(up, limit);
                 long ans = 0;
                 for (int i = 0; i <= up; ++i) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 4。
                     ans += dfs(pos + 1, lim && i == (t.charAt(pos) - '0'));
                 }
                 if (!lim) {
@@ -75,6 +81,7 @@ public class LT2999CountTheNumberOfPowerfulIntegers {
 
     /**
      * 解法 2 · 深度优先搜索、记忆化
+     * 推演 memo[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 定义 $dfs(i,limitLow,limitHigh)$ 表示构造第 $i$ 位及其之后数位的合法方案数，其余参数的含义为： - $limitHigh$ 表示当前是否受到了 $finish$ 的约束（我们要构造的数字不能超过 $finish$）。若为真，则第 $i$ 位填入的数字至多为 $finish[i]$，否则至多为 $9$，这个数记作 $hi$。如果在受到约束的情况下填了 $finish[i]$，那么后续填入的数字仍会受到 $finish$ 的约束。例如 $finish=123$，那么 $i=0$ 填的是 $1$ 的话，$i=1$ 的这一位至多填 $2$。 - $limitLow$ 表示当前是否受到了 $start$ 的约束（我们要构造的数字不能低于 $start$）。若为真，则第 $i$ 位填入的数字至少为 $start[i]$，否则至少为 $0$，这个数记作 $lo$。
      * 时间复杂度：O(nD)，其中 n=O(log finish)，D=10。由于每个状态只会计算一次，动态规划的时间复杂度 = 状态个数 × 单个状态的计算时间。本题状态个数等于 O(n)，单个状态的计算时间为 O(D)，所以动态规划的时间复杂度为 O(nD)。 空间复杂度：O(n)。即状态个数。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/121/d/README.md
@@ -103,6 +110,7 @@ public class LT2999CountTheNumberOfPowerfulIntegers {
                 // 第 i 个数位可以从 lo 枚举到 hi
                 // 如果对数位还有其它约束，应当只在下面的 for 循环做限制，不应修改 lo 或 hi
                 int lo = limitLow ? low[i] - '0' : 0;
+                // 样例 1 中，观察本行执行后 hi 的变化（节选）  6 → 9 → 9 → 9。
                 int hi = limitHigh ? high[i] - '0' : 9;
 
                 long res = 0;
@@ -127,7 +135,6 @@ public class LT2999CountTheNumberOfPowerfulIntegers {
 
     /**
      * 解法 3 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return index` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2999_count_the_number_of_powerful_integers/Solution.java
      */
@@ -138,10 +145,12 @@ public class LT2999CountTheNumberOfPowerfulIntegers {
                 if (finish < sn) {
                     return 0;
                 }
+                // 1. start 是滚动维护的历史最大值。新候选 sn 不能改进时保留原值。
                 start = Math.max(start, sn);
                 long originalL = s.length();
                 long factor = 1;
                 for (long i = 1; i <= originalL; i++) {
+                    // 2. 样例 1 中，观察本行执行后 factor 的变化（节选）  10 → 100 → 1000。
                     factor *= 10;
                 }
                 long sx = (start - sn) % factor == 0 ? (start - sn) / factor : (start - sn) / factor + 1;

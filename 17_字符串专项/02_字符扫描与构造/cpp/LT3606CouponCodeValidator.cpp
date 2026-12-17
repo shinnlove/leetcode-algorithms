@@ -1,4 +1,6 @@
 // LeetCode 3606 · 优惠券校验器 / Coupon Code Validator · Easy
+// 配套笔记  ../LT_3606_字符串专项_优惠券校验器.md
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1679
 // https://leetcode.cn/problems/coupon-code-validator/
 // 模拟
@@ -26,7 +28,6 @@ public:
             }
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             if (businessLine[i] != businessLine[j]) return businessLine[i] < businessLine[j];
             return code[i] < code[j];
@@ -88,7 +89,7 @@ public:
 
         vector<string> ans;
         for (auto& g : groups) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 g 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             ranges::sort(g); // 每一组内部排序
             ans.insert(ans.end(), g.begin(), g.end());
         }
@@ -98,7 +99,6 @@ public:
 }
 
 // 解法 3 · 哈希表, 排序
-// 代码使用散列表。与首解相比，省去哈希集合、递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(l * nlogn)，空间 O(n * l)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/coupon-code-validator.cpp
 namespace method3 {
@@ -119,7 +119,6 @@ public:
                 sorted_codes.emplace_back(LOOKUP.at(businessLine[i]), code[i]);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_codes), end(sorted_codes));
         vector<string> result;
         result.reserve(size(sorted_codes));

@@ -1,4 +1,7 @@
 # LeetCode 804 · 唯一摩尔斯密码词 / Unique Morse Code Words · Easy
+# 配套笔记  ../LT_0804_数组与哈希_唯一摩尔斯密码词.md
+# 手算样例 1（参数列表 → 参考结果）  [["gin","zen","gig","msg"]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1647
 # https://leetcode.cn/problems/unique-morse-code-words/
 # 哈希表、哈希集合
@@ -51,11 +54,11 @@ class SolutionV1:
             "-.--",
             "--..",
         ]
+        # 样例 1 中的一步  words=["gin","zen","gig","msg"] → s={"--...-.","--...--."}。
         s = {''.join([codes[ord(c) - ord('a')] for c in word]) for word in words}
         return len(s)
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(\Sigma ／words[i]／)，空间 O(／words／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/804.%20Unique%20Morse%20Code%20Words
 class SolutionV2:

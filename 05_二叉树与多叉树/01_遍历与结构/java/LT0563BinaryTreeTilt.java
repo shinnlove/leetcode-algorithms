@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 563 · 二叉树的坡度 / Binary Tree Tilt · Easy
+ * 配套笔记  ../LT_0563_二叉树与多叉树_二叉树的坡度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 1
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1396
  * https://leetcode.cn/problems/binary-tree-tilt/
  * 递归、逐项迭代
@@ -51,9 +54,11 @@ public class LT0563BinaryTreeTilt {
             }
 
             private int dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int l = dfs(root.left), r = dfs(root.right);
                 ans += Math.abs(l - r);
                 return l + r + root.val;
@@ -63,7 +68,6 @@ public class LT0563BinaryTreeTilt {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return root.val + l + r` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/563.%20Binary%20Tree%20Tilt
      */
@@ -77,11 +81,13 @@ public class LT0563BinaryTreeTilt {
           private int ans = 0;
 
           private int sum(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return 0;
 
             final int l = sum(root.left);
             final int r = sum(root.right);
+            // 2. 本轮对 ans 的贡献是 Math.abs(l - r)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += Math.abs(l - r);
             return root.val + l + r;
           }

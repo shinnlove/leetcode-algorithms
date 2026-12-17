@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1979 · 找出数组的最大公约数 / Find Greatest Common Divisor of Array · Easy
+ * 配套笔记  ../LT_1979_数组与哈希_找出数组的最大公约数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5,6,9,10]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1209
  * https://leetcode.cn/problems/find-greatest-common-divisor-of-array/
  * 模拟
@@ -34,6 +37,7 @@ public class LT1979FindGreatestCommonDivisorOfArray {
             public int findGCD(int[] nums) {
                 int a = 1, b = 1000;
                 for (int x : nums) {
+                    // a 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     a = Math.max(a, x);
                     b = Math.min(b, x);
                 }

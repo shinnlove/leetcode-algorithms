@@ -1,4 +1,7 @@
 # LeetCode 322 · 零钱兑换 / Coin Change · Medium
+# 配套笔记  ../LT_0322_动态规划_零钱兑换.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,5],11] → 3
+# 自测  金额 0 需要 0 枚，无法凑出的金额才返回 −1。[1,3,4] 凑 6 时贪心选 4 会多用一枚。
 # 11_动态规划 / 04_背包与计数 · 全局 #38
 # https://leetcode.cn/problems/coin-change/
 # 动态规划(完全背包)、动态规划优化、在可达金额图中分层 BFS
@@ -27,12 +30,15 @@ class SolutionV1:
         f[0][0] = 0
         for i, x in enumerate(coins, 1):
             for j in range(n + 1):
+                # 1. 样例 1 中的一步  j=0, f[0][0]=0, i=1 → f[1][0]=0。
                 f[i][j] = f[i - 1][j]
                 if j >= x:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i][j], f[i][j - x] + 1)
         return -1 if f[m][n] >= inf else f[m][n]
 
 # 解法 2 · 动态规划优化
+# 推演 f[j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 方法一中 $f[i][j]$ 只读 $f[i-1][j]$ 与 $f[i][j-x]$。压成一维后内层对金额递增，使 $f[j-x]$ 已含本枚硬币。空间降为 $O(amount)$，转移不变。 相似题目： - 279. 完全平方数
 # 我们注意到 f[i][j] 只与 f[i - 1][j] 和 f[i][j - x] 有关，因此我们可以将二维数组优化为一维数组，空间复杂度降为 O(n)。时间复杂度仍为 O(mn)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0322.Coin%20Change/README.md
@@ -42,6 +48,7 @@ class SolutionV2:
         f = [0] + [inf] * n
         for x in coins:
             for j in range(x, n + 1):
+                # 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = min(f[j], f[j - x] + 1)
         return -1 if f[n] >= inf else f[n]
 
@@ -60,9 +67,9 @@ class SolutionV3:
         res = 0
 
         while q:
+            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 cur = q.popleft()
                 for coin in coins:
                     nxt = cur + coin

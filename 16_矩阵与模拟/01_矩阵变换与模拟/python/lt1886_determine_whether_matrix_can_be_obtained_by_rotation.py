@@ -1,4 +1,7 @@
 # LeetCode 1886 · 判断矩阵经轮转后是否一致 / Determine Whether Matrix Can Be Obtained By Rotation · Easy
+# 配套笔记  ../LT_1886_矩阵与模拟_判断矩阵经轮转后是否一致.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]],[[1,0],[0,1]]] → true
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #786
 # https://leetcode.cn/problems/determine-whether-matrix-can-be-obtained-by-rotation/
 # 原地比较、直接比较
@@ -73,6 +76,7 @@ class SolutionV3:
     def rotate(self, matrix: List[List[int]]) -> None:
         n = len(matrix)
         for i, row in enumerate(matrix):
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):  # 遍历对角线上方元素，做转置
                 row[j], matrix[j][i] = matrix[j][i], row[j]
             row.reverse()  # 行翻转

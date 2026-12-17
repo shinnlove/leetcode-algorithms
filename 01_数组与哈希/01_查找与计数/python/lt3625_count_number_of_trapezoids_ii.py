@@ -1,4 +1,7 @@
 # LeetCode 3625 · 统计梯形的数目 II / Count Number of Trapezoids II · Hard
+# 配套笔记  ../LT_3625_数组与哈希_统计梯形的数目_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[-3,2],[3,0],[2,3],[3,2],[2,-3]]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1243
 # https://leetcode.cn/problems/count-number-of-trapezoids-ii/
 # 哈希表 + 枚举
@@ -30,6 +33,7 @@ class SolutionV1:
         cnt2: dict[int, dict[float, int]] = defaultdict(lambda: defaultdict(int))
 
         for i in range(n):
+            # 1. 样例 1 中的一步  points[0]=[-3,2], i=0 → x1=-3, y1=2。
             x1, y1 = points[i]
             for j in range(i):
                 x2, y2 = points[j]
@@ -42,9 +46,11 @@ class SolutionV1:
                     k = dy / dx
                     b = (y1 * dx - x1 * dy) / dx
 
+                # 2. cnt1 以 k][b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt1[k][b] += 1
 
                 p = (x1 + x2 + 2000) * 4001 + (y1 + y2 + 2000)
+                # 3. cnt2 以 p][k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt2[p][k] += 1
 
         ans = 0
@@ -53,6 +59,7 @@ class SolutionV1:
             s = 0
             for t in e.values():
                 ans += s * t
+                # 4. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += t
 
         for e in cnt2.values():
@@ -68,7 +75,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 组合计数
-# 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2 * logr), r = max(max(abs(x), abs(y)) for x, y in points)，空间 O(n^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-number-of-trapezoids-ii.cpp
 # Time:  O(n^2 * logr), r = max(max(abs(x), abs(y)) for x, y in points)
@@ -105,10 +111,12 @@ class SolutionV2(object):
                     a, b = -a, -b
                 c = b*x1-a*y1
                 result += lookup_slope[a, b]-lookup_line[a, b, c]
+                # 1. lookup_slope 以 a, b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 lookup_slope[a, b] += 1
                 lookup_line[a, b, c] += 1
                 l = dx**2+dy**2
                 same += lookup_slope_length[a, b, l]-lookup_line_length[a, b, c, l]
+                # 2. lookup_slope_length 以 a, b, l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 lookup_slope_length[a, b, l] += 1
                 lookup_line_length[a, b, c, l] += 1
         return result-same//2

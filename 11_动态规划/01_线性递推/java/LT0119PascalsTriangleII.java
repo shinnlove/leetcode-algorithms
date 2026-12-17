@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 119 · 杨辉三角 II / Pascal's Triangle II · Easy
+ * 配套笔记  ../LT_0119_动态规划_杨辉三角_II.md
+ * 只保留一行时必须从右往左更新。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → [1,3,3,1]
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #465
  * https://leetcode.cn/problems/pascals-triangle-ii/
  * 递推、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -43,6 +47,7 @@ public class LT0119PascalsTriangleII {
             public List<Integer> getRow(int rowIndex) {
                 List<Integer> f = new ArrayList<>();
                 for (int i = 0; i < rowIndex + 1; ++i) {
+                    // 样例 1 中，观察本行执行后 f 的变化（节选）  [1] → [1,1] → [1,1,1] → [1,1,1,1]。
                     f.add(1);
                 }
                 for (int i = 2; i < rowIndex + 1; ++i) {
@@ -73,6 +78,7 @@ public class LT0119PascalsTriangleII {
                     curRow.add(prevRow.get(i - 1) + prevRow.get(i));
                 }
 
+                // 样例 1 中，观察本行执行后 curRow 的变化（节选）  [1,1] → [1,2,1] → [1,3,3,1]。
                 curRow.add(1);
                 return curRow;
             }
@@ -94,6 +100,7 @@ public class LT0119PascalsTriangleII {
                     for (int j = 1; j < i; j++) {
                         row.set(j, res.get(i - 1).get(j - 1) + res.get(i - 1).get(j));
                     }
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  [[1]] → [[1],[1,1]] → [[1],[1,1],[1,2,1]] → [[1],[1,1],[1,2,1],[1,3,3,1]]。
                     res.add(row);
                 }
                 return res.get(rowIndex);

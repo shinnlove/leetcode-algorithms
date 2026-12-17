@@ -1,4 +1,7 @@
 # LeetCode 2471 · 逐层排序二叉树所需的最少操作数目 / Minimum Number of Operations to Sort a Binary Tree by Level · Medium
+# 配套笔记  ../LT_2471_二叉树与多叉树_逐层排序二叉树所需的最少操作数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,7,6,8,5,null,null,null,null,9,null,10]] → 3
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1157
 # https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/
 # BFS + 离散化 + 元素交换
@@ -33,7 +36,6 @@ class SolutionV1:
 
         def f(t):
             n = len(t)
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             m = {v: i for i, v in enumerate(sorted(t))}
             for i in range(n):
                 t[i] = m[t[i]]
@@ -41,21 +43,24 @@ class SolutionV1:
             for i in range(n):
                 while t[i] != i:
                     swap(t, i, t[i])
+                    # 1. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
             return ans
 
+        # 2. 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         ans = 0
         while q:
             t = []
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 t.append(node.val)
                 if node.left:
                     q.append(node.left)
                 if node.right:
                     q.append(node.right)
+            # 4. 本轮对 ans 的贡献是 f(t)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f(t)
         return ans
 
@@ -64,7 +69,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索, 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(w)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-operations-to-sort-a-binary-tree-by-level.cpp
 # Time:  O(nlogn)
@@ -92,7 +96,6 @@ class SolutionV2(object):
                 if node.right:
                     new_q.append(node.right)
             idx = list(range(len(q)))
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             idx.sort(key=lambda x: q[x].val)
             for i in range(len(q)):
                 while idx[i] != i:

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1190 · 反转每对括号间的子串 / Reverse Substrings Between Each Pair of Parentheses · Medium
+ * 配套笔记  ../LT_1190_栈与队列_反转每对括号间的子串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["(abcd)"] → "dcba"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #714
  * https://leetcode.cn/problems/reverse-substrings-between-each-pair-of-parentheses/
  * 模拟、脑筋急转弯、枚举所有候选
@@ -85,6 +88,7 @@ public class LT1190ReverseSubstringsBetweenEachPairOfParentheses {
                 }
                 StringBuilder ans = new StringBuilder();
                 int i = 0, x = 1;
+                // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < n) {
                     if (s.charAt(i) == '(' || s.charAt(i) == ')') {
                         i = d[i];
@@ -101,7 +105,6 @@ public class LT1190ReverseSubstringsBetweenEachPairOfParentheses {
 
     /**
      * 解法 3 · 枚举所有候选
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1190.%20Reverse%20Substrings%20Between%20Each%20Pair%20of%20Parentheses
      */
@@ -124,6 +127,7 @@ public class LT1190ReverseSubstringsBetweenEachPairOfParentheses {
             for (int i = 0, d = 1; i < s.length(); i += d)
               if (s.charAt(i) == '(' || s.charAt(i) == ')') {
                 i = pair.get(i);
+                // 样例 1 中，观察本行执行后 d 的变化（节选）  -1 → 1。
                 d = -d;
               } else {
                 sb.append(s.charAt(i));

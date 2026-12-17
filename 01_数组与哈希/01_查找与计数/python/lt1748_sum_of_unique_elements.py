@@ -1,4 +1,7 @@
 # LeetCode 1748 · 唯一元素的和 / Sum of Unique Elements · Easy
+# 配套笔记  ../LT_1748_数组与哈希_唯一元素的和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2]] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #840
 # https://leetcode.cn/problems/sum-of-unique-elements/
 # 计数
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1748.Sum%20of%20Unique%20Elements/README.md
 class SolutionV1:
     def sumOfUnique(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[1,2,3,2] → cnt={1:1,2:2,3:1}。
         cnt = Counter(nums)
         return sum(x for x, v in cnt.items() if v == 1)
 

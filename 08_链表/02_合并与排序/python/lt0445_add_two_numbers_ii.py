@@ -1,4 +1,8 @@
 # LeetCode 445 · 两数相加 II / Add Two Numbers II · Medium
+# 配套笔记  ../LT_0445_链表_两数相加_II.md
+# 双栈与头插构造：高位在前不能直接从表头相加。两栈让低位先弹出，逐位处理进位，新结果节点头插到答案链；无需反转或修改输入链表。
+# 手算样例 1（参数列表 → 参考结果）  [[7,2,4,3],[5,6,4]] → [7,8,0,7]
+# 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
 # 08_链表 / 02_合并与排序 · 全局 #625
 # https://leetcode.cn/problems/add-two-numbers-ii/
 # 翻转
@@ -31,11 +35,13 @@ class SolutionV1:
     ) -> Optional[ListNode]:
         s1, s2 = [], []
         while l1:
+            # 1. 样例 1 中的一步  l1.val=7, l1=7→2→4→3, s1=[] → s1=[7]。
             s1.append(l1.val)
             l1 = l1.next
         while l2:
             s2.append(l2.val)
             l2 = l2.next
+        # 2. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode()
         carry = 0
         while s1 or s2 or carry:
@@ -65,6 +71,7 @@ class SolutionV2:
             prev, curr = None, head
             while curr:
                 temp = curr.next
+                # 1. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
                 curr.next = prev
                 prev = curr
                 curr = temp
@@ -81,6 +88,7 @@ class SolutionV2:
             total = v1 + v2 + carry
             carry = total // 10
             node = ListNode(total % 10)
+            # 2. 把 node 的后继改为 head。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             node.next = head
             head = node
             l1 = l1.next if l1 else None

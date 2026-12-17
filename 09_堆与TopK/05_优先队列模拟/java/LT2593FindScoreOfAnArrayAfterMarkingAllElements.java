@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2593 · 标记所有元素后数组的分数 / Find Score of an Array After Marking All Elements · Medium
+ * 配套笔记  ../LT_2593_堆与TopK_标记所有元素后数组的分数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3,4,5,2]] → 7
+ * 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
  * 09_堆与TopK / 05_优先队列模拟 · 全局 #988
  * https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/
  * 优先队列（小根堆）、排序、转换 + 分组循环
@@ -51,8 +54,8 @@ public class LT2593FindScoreOfAnArrayAfterMarkingAllElements {
                 }
                 long ans = 0;
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = q.poll();
+                    // 本轮对 ans 的贡献是 p[0]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += p[0];
                     vis[p[1]] = true;
                     for (int j : Arrays.asList(p[1] - 1, p[1] + 1)) {
@@ -61,7 +64,6 @@ public class LT2593FindScoreOfAnArrayAfterMarkingAllElements {
                         }
                     }
                     while (!q.isEmpty() && vis[q.peek()[1]]) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         q.poll();
                     }
                 }
@@ -84,12 +86,11 @@ public class LT2593FindScoreOfAnArrayAfterMarkingAllElements {
                 boolean[] vis = new boolean[n + 2];
                 Integer[] idx = new Integer[n];
                 Arrays.setAll(idx, i -> i);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, (i, j) -> nums[i] - nums[j]);
                 long ans = 0;
                 for (int i : idx) {
                     if (!vis[i + 1]) {
+                        // 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += nums[i];
                         vis[i] = true;
                         vis[i + 2] = true;
@@ -115,6 +116,7 @@ public class LT2593FindScoreOfAnArrayAfterMarkingAllElements {
                     while (i + 1 < n && nums[i] > nums[i + 1]) // 找到下坡的坡底
                         ++i;
                     for (int j = i; j >= i0; j -= 2) // 从坡底 i 到坡顶 i0，每隔一个累加
+                        // 本轮对 ans 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += nums[j];
                 }
                 return ans;

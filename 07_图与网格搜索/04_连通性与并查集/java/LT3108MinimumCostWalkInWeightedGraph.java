@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3108 · 带权图里旅途的最小代价 / Minimum Cost Walk in Weighted Graph · Hard
+ * 配套笔记  ../LT_3108_图与网格搜索_带权图里旅途的最小代价.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[0,1,7],[1,3,7],[1,2,1]],[[0,3],[3,4]]] → [1,-1]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1117
  * https://leetcode.cn/problems/minimum-cost-walk-in-weighted-graph/
  * 贪心 + 并查集、并查集、位运算
@@ -50,12 +53,14 @@ public class LT3108MinimumCostWalkInWeightedGraph {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 1。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -82,7 +87,6 @@ public class LT3108MinimumCostWalkInWeightedGraph {
             public int[] minimumCost(int n, int[][] edges, int[][] query) {
                 uf = new UnionFind(n);
                 for (var e : edges) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(e[0], e[1]);
                 }
                 g = new int[n];
@@ -112,7 +116,6 @@ public class LT3108MinimumCostWalkInWeightedGraph {
 
     /**
      * 解法 2 · 并查集、位运算
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 时间 O(nlog^* n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3108.%20Minimum%20Cost%20Walk%20in%20Weighted%20Graph
      */
@@ -207,6 +210,7 @@ public class LT3108MinimumCostWalkInWeightedGraph {
                 }
                 int len = edges.length;
                 for (i = 0; i < len; i++) {
+                    // 样例 1 中，观察本行执行后 node1 的变化（节选）  0 → 1 → 1。
                     int node1 = edges[i][0];
                     int node2 = edges[i][1];
                     int weight = edges[i][2];

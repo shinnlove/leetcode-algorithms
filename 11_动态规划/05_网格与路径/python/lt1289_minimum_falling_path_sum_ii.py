@@ -1,4 +1,7 @@
 # LeetCode 1289 · 下降路径最小和 II / Minimum Falling Path Sum II · Hard
+# 配套笔记  ../LT_1289_动态规划_下降路径最小和_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → 13
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1664
 # https://leetcode.cn/problems/minimum-falling-path-sum-ii/
 # 动态规划（滚动数组）、递归、动态规划 (自顶向下)
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minFallingPathSum(self, grid: list[list[int]]) -> int:
         n = len(grid)
+        # 样例 1 中的一步  n=3 → f=[0,0,0]。
         f = [0] * n
         for row in grid:
             g = row[:]
@@ -42,6 +46,7 @@ class SolutionV2:
 
         def helper(r, c):
             if r == N - 1:
+                # 1. 需要交出的状态是 grid[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return grid[r][c]
             res = float("inf")
             for next_col in range(N):
@@ -51,6 +56,7 @@ class SolutionV2:
 
         res = float("inf")
         for c in range(N):
+            # 2. res 是滚动维护的历史最小值。新候选 helper(0, c) 不能改进时保留原值。
             res = min(res, helper(0, c))
         return res
 
@@ -65,8 +71,10 @@ class SolutionV3:
 
         def helper(r, c):
             if r == N - 1:
+                # 1. 需要交出的状态是 grid[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return grid[r][c]
             if (r, c) in cache:
+                # 2. 需要交出的状态是 cache[(r, c)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[(r, c)]
 
             res = float("inf")
@@ -78,6 +86,7 @@ class SolutionV3:
 
         res = float("inf")
         for c in range(N):
+            # 3. res 是滚动维护的历史最小值。新候选 helper(0, c) 不能改进时保留原值。
             res = min(res, helper(0, c))
         return res
 

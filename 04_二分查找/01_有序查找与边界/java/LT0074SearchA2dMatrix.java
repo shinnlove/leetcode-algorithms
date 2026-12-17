@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 74 · 搜索二维矩阵 / Search a 2D Matrix · Medium
+ * 配套笔记  ../LT_0074_二分查找_搜索二维矩阵.md
+ * 全局行序保证可当作一维有序数组。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3,5,7],[10,11,16,20],[23,30,34,60]],3] → true
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #62
  * https://leetcode.cn/problems/search-a-2d-matrix/
  * 二分查找、从左下角或右上角搜索、二分查找 (单次扫描)
@@ -45,11 +49,14 @@ public class LT0074SearchA2dMatrix {
                 int m = matrix.length, n = matrix[0].length;
                 int left = 0, right = m * n - 1;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     int x = mid / n, y = mid % n;
                     if (matrix[x][y] >= target) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -98,8 +105,10 @@ public class LT0074SearchA2dMatrix {
                 int l = 0, r = ROWS * COLS - 1;
                 while (l <= r) {
                     int m = l + (r - l) / 2;
+                    // 1. 样例 1 中，观察本行执行后 row 的变化（节选）  1 → 0 → 0 → 0。
                     int row = m / COLS, col = m % COLS;
                     if (target > matrix[row][col]) {
+                        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = m + 1;
                     } else if (target < matrix[row][col]) {
                         r = m - 1;

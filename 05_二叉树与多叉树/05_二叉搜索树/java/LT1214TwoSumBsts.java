@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1214 · 查找两棵二叉搜索树之和 / Two Sum BSTs · Medium
+ * 配套笔记  ../LT_1214_二叉树与多叉树_查找两棵二叉搜索树之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,4],[1,0,3],5] → true
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1624
  * https://leetcode.cn/problems/two-sum-bsts/
  * 中序遍历 + 双指针、二分查找、哈希集合
@@ -65,11 +68,14 @@ public class LT1214TwoSumBsts {
             }
 
             private void dfs(TreeNode root, int i) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, i);
                 nums[i].add(root.val);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right, i);
             }
         }
@@ -84,6 +90,7 @@ public class LT1214TwoSumBsts {
     public static class Method2 {
         public static class Solution {
             private boolean binarySearch(TreeNode root2, int target2) {
+                // 1. 处理 root2 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root2 == null) {
                     return false;
                 }
@@ -97,12 +104,14 @@ public class LT1214TwoSumBsts {
             }
 
             private boolean dfs(TreeNode root1, TreeNode root2, int target) {
+                // 2. 处理 root1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root1 == null) {
                     return false;
                 }
                 if (binarySearch(root2, target - root1.val)) {
                     return true;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root1.left, root2, target) || dfs(root1.right, root2, target);
             }
 
@@ -121,11 +130,14 @@ public class LT1214TwoSumBsts {
     public static class Method3 {
         public static class Solution {
             private void dfs(TreeNode currNode, Set<Integer> nodeSet) {
+                // 1. 处理 currNode 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (currNode == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(currNode.left, nodeSet);
                 nodeSet.add(currNode.val);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(currNode.right, nodeSet);
             }
 

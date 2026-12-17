@@ -1,4 +1,8 @@
 # LeetCode 1480 · 一维数组的动态和 / Running Sum of 1d Array · Easy
+# 配套笔记  ../LT_1480_前后缀与差分_一维数组的动态和.md
+# 直接累计得到每个前缀。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [1,3,6,10]
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #330
 # https://leetcode.cn/problems/running-sum-of-1d-array/
 # 前缀和
@@ -29,7 +33,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return nums` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/running-sum-of-1d-array.cpp
 # Time:  O(n)

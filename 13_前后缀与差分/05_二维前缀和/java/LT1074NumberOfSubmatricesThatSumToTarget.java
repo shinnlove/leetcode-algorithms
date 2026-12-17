@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1074 · 元素和为目标值的子矩阵数量 / Number of Submatrices That Sum to Target · Hard
+ * 配套笔记  ../LT_1074_前后缀与差分_元素和为目标值的子矩阵数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1,0],[1,1,1],[0,1,0]],0] → 4
+ * 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
  * 13_前后缀与差分 / 05_二维前缀和 · 全局 #774
  * https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/
  * 枚举上下边界 + 前缀和 + 哈希表、Two Dimensional 前缀和、枚举所有候选
@@ -50,6 +53,7 @@ public class LT1074NumberOfSubmatricesThatSumToTarget {
                         for (int k = 0; k < n; ++k) {
                             col[k] += matrix[j][k];
                         }
+                        // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 2 → 2 → 2。
                         ans += f(col, target);
                     }
                 }
@@ -61,8 +65,10 @@ public class LT1074NumberOfSubmatricesThatSumToTarget {
                 d.put(0, 1);
                 int s = 0, cnt = 0;
                 for (int x : nums) {
+                    // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     cnt += d.getOrDefault(s - target, 0);
+                    // 3. d 用 s 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     d.merge(s, 1, Integer::sum);
                 }
                 return cnt;
@@ -84,6 +90,7 @@ public class LT1074NumberOfSubmatricesThatSumToTarget {
 
                 for (int r = 0; r < ROWS; r++) {
                     for (int c = 0; c < COLS; c++) {
+                        // 样例 1 中，观察本行执行后 top 的变化（节选）  0 → 0 → 0 → 0。
                         int top = (r > 0) ? subSum[r - 1][c] : 0;
                         int left = (c > 0) ? subSum[r][c - 1] : 0;
                         int topLeft = (Math.min(r, c) > 0) ? subSum[r - 1][c - 1] : 0;
@@ -131,6 +138,7 @@ public class LT1074NumberOfSubmatricesThatSumToTarget {
                                 int subSum = 0;
                                 for (int r = r1; r <= r2; r++) {
                                     for (int c = c1; c <= c2; c++) {
+                                        // 样例 1 中，观察本行执行后 subSum 的变化（节选）  0 → 0 → 1 → 0。
                                         subSum += matrix[r][c];
                                     }
                                 }

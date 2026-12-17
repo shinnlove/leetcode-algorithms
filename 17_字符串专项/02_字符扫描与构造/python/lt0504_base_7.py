@@ -1,4 +1,7 @@
 # LeetCode 504 · 七进制数 / Base 7 · Easy
+# 配套笔记  ../LT_0504_字符串专项_七进制数.md
+# 手算样例 1（参数列表 → 参考结果）  [100] → "202"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1000
 # https://leetcode.cn/problems/base-7/
 # 模拟
@@ -24,10 +27,12 @@ class SolutionV1:
     def convertToBase7(self, num: int) -> str:
         if num == 0:
             return '0'
+        # 1. 边界自测  令 num 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if num < 0:
             return '-' + self.convertToBase7(-num)
         ans = []
         while num:
+            # 2. 样例 1 中的一步  num=100, ans=[] → ans=["2"]。
             ans.append(str(num % 7))
             num //= 7
         return ''.join(ans[::-1])

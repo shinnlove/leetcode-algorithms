@@ -1,4 +1,7 @@
 # LeetCode 1553 · 吃掉 N 个橘子的最少天数 / Minimum Number of Days to Eat N Oranges · Hard
+# 配套笔记  ../LT_1553_动态规划_吃掉_N_个橘子的最少天数.md
+# 手算样例 1（参数列表 → 参考结果）  [10] → 4
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1701
 # https://leetcode.cn/problems/minimum-number-of-days-to-eat-n-oranges/
 # 记忆化搜索、动态规划 (自顶向下)、贪心 + 动态规划 (自顶向下)
@@ -18,12 +21,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 记忆化搜索
+# 以 dfs(n // 2) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 每天可吃 $1$ 个，或在能整除时吃掉一半或三分之二。 $n$ 达 $2× 10^9$，按剩余量递推的数组放不下，一路减一更不可行。 最优策略总是先吃掉 $n\bmod 2$ 或 $n\bmod 3$ 个，以便立刻除以 $2$ 或 $3$。因此 $dfs(n)=1+min(n\bmod 2+dfs(⌊ n/2⌋), n\bmod 3+dfs(⌊ n/3⌋))$。除法使状态沿 $n$ 迅速下降，记忆化后规模约 $O(log^2 n)$。
 # 时间复杂度 O(log^2 n)，空间复杂度 O(log^2 n)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1553.Minimum%20Number%20of%20Days%20to%20Eat%20N%20Oranges/README.md
 class SolutionV1:
     def minDays(self, n: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(n: int) -> int:
             if n < 2:
@@ -44,15 +48,17 @@ class SolutionV2:
             if n == 0:
                 return 0
             if n in dp:
+                # 1. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[n]
 
             res = 1 + dfs(n - 1)
             if n % 3 == 0:
+                # 2. res 是滚动维护的历史最小值。新候选 1 + dfs(n // 3) 不能改进时保留原值。
                 res = min(res, 1 + dfs(n // 3))
             if n % 2 == 0:
+                # 3. res 是滚动维护的历史最小值。新候选 1 + dfs(n // 2) 不能改进时保留原值。
                 res = min(res, 1 + dfs(n // 2))
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[n] = res
             return res
 
@@ -68,11 +74,12 @@ class SolutionV3:
 
         def dfs(n):
             if n in dp:
+                # 1. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[n]
 
             res = 1 + (n % 2) + dfs(n // 2)
+            # 2. res 是滚动维护的历史最小值。新候选 1 + (n % 3) + dfs(n // 3) 不能改进时保留原值。
             res = min(res, 1 + (n % 3) + dfs(n // 3))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[n] = res
             return res
 

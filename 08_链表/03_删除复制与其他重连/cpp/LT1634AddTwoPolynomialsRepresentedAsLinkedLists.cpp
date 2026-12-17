@@ -1,4 +1,7 @@
 // LeetCode 1634 · 求两个多项式链表的和 / Add Two Polynomials Represented as Linked Lists · Medium
+// 配套笔记  ../LT_1634_链表_求两个多项式链表的和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1]],[[1,0]]] → [[1,1],[1,0]]
+// 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 // 08_链表 / 03_删除复制与其他重连 · 全局 #1715
 // https://leetcode.cn/problems/add-two-polynomials-represented-as-linked-lists/
 // 遍历链表
@@ -25,14 +28,17 @@ namespace method1 {
 class Solution {
 public:
     PolyNode* addPoly(PolyNode* poly1, PolyNode* poly2) {
+        // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         PolyNode* dummy = new PolyNode();
         PolyNode* curr = dummy;
         while (poly1 && poly2) {
             if (poly1->power > poly2->power) {
+                // 2. 把 curr 的后继改为 poly1。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 curr->next = poly1;
                 poly1 = poly1->next;
                 curr = curr->next;
             } else if (poly1->power < poly2->power) {
+                // 3. 把 curr 的后继改为 poly2。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 curr->next = poly2;
                 poly2 = poly2->next;
                 curr = curr->next;

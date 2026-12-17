@@ -1,4 +1,6 @@
 # LeetCode 3606 · 优惠券校验器 / Coupon Code Validator · Easy
+# 配套笔记  ../LT_3606_字符串专项_优惠券校验器.md
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1679
 # https://leetcode.cn/problems/coupon-code-validator/
 # 模拟
@@ -36,8 +38,8 @@ class SolutionV1:
         bs = {"electronics", "grocery", "pharmacy", "restaurant"}
         for i, (c, b, a) in enumerate(zip(code, businessLine, isActive)):
             if a and b in bs and check(c):
+                # 样例 1 中的一步  i=0, idx=[] → idx=[0]。
                 idx.append(i)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx.sort(key=lambda i: (businessLine[i], code[i]))
         return [code[i] for i in idx]
 
@@ -69,6 +71,6 @@ class SolutionV2(object):
         for c, b, a in zip(code, businessLine, isActive):
             if a and c and b in LOOKUP and all(x.isalnum() or x == '_' for x in c):
                 sorted_codes.append((LOOKUP[b], c))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 sorted_codes 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sorted_codes.sort()
         return [c for _, c in sorted_codes]

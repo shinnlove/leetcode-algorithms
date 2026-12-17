@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 470 · 用 Rand7() 实现 Rand10() / Implement Rand10() Using Rand7() · Medium
+ * 配套笔记  ../LT_0470_数学与数论_用_Rand7()_实现_Rand10().md
+ * 手算样例 1（参数列表 → 参考结果）  [1] → [2]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #781
  * https://leetcode.cn/problems/implement-rand10-using-rand7/
  * 拒绝采样、回收被拒绝的区间，继续扩展均匀状态、分别抽取公平的二选一与五选一
@@ -49,6 +52,7 @@ public class LT0470ImplementRand10UsingRand7 {
                     int i = rand7() - 1;
                     int j = rand7();
                     int x = i * 7 + j;
+                    // 边界自测  令 x 恰好等于 40，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x <= 40) {
                         return x % 10 + 1;
                     }

@@ -1,4 +1,8 @@
 // LeetCode 518 · 零钱兑换 II / Coin Change II · Medium
+// 配套笔记  ../LT_0518_动态规划_零钱兑换_II.md
+// 求组合数，硬币在外层避免把顺序当新方案。
+// 手算样例 1（参数列表 → 参考结果）  [5,[1,2,5]] → 4
+// 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 // 11_动态规划 / 04_背包与计数 · 全局 #267
 // https://leetcode.cn/problems/coin-change-ii/
 // 动态规划(完全背包)、动态规划优化、递归
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 动态规划(完全背包)
+// 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 求凑成 `amount` 的组合数，顺序不同视为同一种。若按排列计数会把同一组合算多次。 这是完全背包的方案数：外层枚举硬币、内层枚举金额，使每种硬币只按一种顺序加入。 $f[i][j]$ 表示用前 $i$ 种硬币凑 $j$ 的方案数，不选第 $i$ 种继承 $f[i-1][j]$，选则加上 $f[i][j-x]$。 $f[0][0]=1$ 作为空组合。 我们定义 $f[i][j]$ 表示使用前 $i$ 种硬币，凑出金额 $j$ 的硬币组合数。初始时 $f[0][0] = 1$，其余位置的值均为 $0$。 我们可以枚举使用的最后一枚硬币的数量 $k$，那么有式子一： $$ f[i][j] = f[i - 1][j] + f[i - 1][j - x] + f[i - 1][j - 2 × x] + … + f[i - 1][j - k × x] $$ 其中 $x$ 表示第 $i$ 种硬币的面值。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为硬币的种类数和总金额。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0518.Coin%20Change%20II/README.md
@@ -27,6 +32,7 @@ public:
                 }
             }
         }
+        // 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n];
     }
 };
@@ -49,12 +55,14 @@ public:
                 f[j] += f[j - x];
             }
         }
+        // 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
 }
 
 // 解法 3 · 递归
+// 以 dfs(coins, 0, amount) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // This problem asks us to find the number of different ways to make up a given amount using unlimited coins of given denominations. At every step, we make a choice for the current coin: - skip the coin and move to the next one - use the coin and reduce the remaining amount Recursion is a natural fit here because each choice leads to a smaller subproblem. The recursive function represents: “How many ways can we form amount `a`…
 // 时间: O(2 ^ {max(n, \frac{a}{m})}) 空间: O(max(n, \frac{a}{m}))
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/coin-change-ii.md
@@ -62,7 +70,7 @@ namespace method3 {
 class Solution {
 public:
     int change(int amount, vector<int>& coins) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 coins 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(coins.begin(), coins.end());
         return dfs(coins, 0, amount);
     }

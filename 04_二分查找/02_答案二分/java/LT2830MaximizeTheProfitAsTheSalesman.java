@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2830 · 销售利润最大化 / Maximize the Profit as the Salesman · Medium
+ * 配套笔记  ../LT_2830_二分查找_销售利润最大化.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[0,0,1],[0,2,2],[1,3,2]]] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1630
  * https://leetcode.cn/problems/maximize-the-profit-as-the-salesman/
  * 排序 + 二分查找 + 动态规划、动态规划、状态遍历
@@ -42,7 +45,6 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
     public static class Method1 {
         public static class Solution {
             public int maximizeTheProfit(int n, List<List<Integer>> offers) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 offers.sort((a, b) -> a.get(1) - b.get(1));
                 n = offers.size();
                 int[] f = new int[n + 1];
@@ -51,8 +53,10 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
                     g[i] = offers.get(i).get(1);
                 }
                 for (int i = 1; i <= n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 o 的变化（节选）  [0,0,1] → [0,2,2] → [1,3,2]。
                     var o = offers.get(i - 1);
                     int j = search(g, o.get(0));
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = Math.max(f[i - 1], f[j] + o.get(2));
                 }
                 return f[n];
@@ -61,8 +65,10 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
             private int search(int[] nums, int x) {
                 int l = 0, r = nums.length;
                 while (l < r) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
+                        // 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -75,7 +81,6 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
      * 时间 O(n + ／offers／)，空间 O(n + ／offers／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2830.%20Maximize%20the%20Profit%20as%20the%20Salesman
      */
@@ -98,11 +103,11 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
 
             for (int end = 1; end <= n; ++end) {
               // Get at least the same gold as selling the first `end - 1` houses.
-              // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
               dp[end] = dp[end - 1];
               for (Pair<Integer, Integer> pair : endToStartAndGolds[end - 1]) {
                 final Integer start = pair.getKey();
                 final Integer gold = pair.getValue();
+                // 写入 dp[end] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[end] = Math.max(dp[end], dp[start] + gold);
               }
             }
@@ -131,6 +136,7 @@ public class LT2830MaximizeTheProfitAsTheSalesman {
                 for (int end = 0; end < n; end++) {
                     f[end + 1] = f[end];
                     for (int[] p : groups[end]) {
+                        // 写入 f[end + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[end + 1] = Math.max(f[end + 1], f[p[0]] + p[1]);
                     }
                 }

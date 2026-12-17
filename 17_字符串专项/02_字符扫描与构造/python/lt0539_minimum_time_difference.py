@@ -1,4 +1,7 @@
 # LeetCode 539 · 最小时间差 / Minimum Time Difference · Medium
+# 配套笔记  ../LT_0539_字符串专项_最小时间差.md
+# 手算样例 1（参数列表 → 参考结果）  [["23:59","00:00"]] → 1
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1355
 # https://leetcode.cn/problems/minimum-time-difference/
 # 排序
@@ -24,8 +27,8 @@ class SolutionV1:
     def findMinDifference(self, timePoints: list[str]) -> int:
         if len(timePoints) > 1440:
             return 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(int(x[:2]) * 60 + int(x[3:]) for x in timePoints)
+        # 样例 1 中的一步  nums[0]=0 → nums=[0,1439,1440]。
         nums.append(nums[0] + 1440)
         return min(b - a for a, b in pairwise(nums))
 

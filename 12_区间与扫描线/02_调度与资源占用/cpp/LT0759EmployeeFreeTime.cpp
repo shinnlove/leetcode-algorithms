@@ -1,4 +1,8 @@
 // LeetCode 759 · 员工空闲时间 / Employee Free Time · Hard
+// 配套笔记  ../LT_0759_区间与扫描线_员工空闲时间.md
+// 所有员工忙碌区间合并后找有限空隙。
+// 手算样例 1（参数列表 → 参考结果）  [[[[1,2],[5,6]],[[1,3]],[[4,10]]]] → [[3,4]]
+// 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 // 12_区间与扫描线 / 02_调度与资源占用 · 全局 #476
 // https://leetcode.cn/problems/employee-free-time/
 // 区间合并
@@ -35,7 +39,6 @@ public:
             intervals.insert(intervals.end(), e.begin(), e.end());
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(intervals.begin(), intervals.end(), [](const Interval& a, const Interval& b) {
             if (a.start == b.start) return a.end < b.end;
             return a.start < b.start;
@@ -66,7 +69,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * logn), m is the number of schedule, n is the number of employees, m >= n，辅助 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/employee-free-time.cpp
 namespace method2 {
@@ -87,6 +89,7 @@ public:
     vector<Interval> employeeFreeTime(vector<vector<Interval>>& schedule) {
         vector<Interval> result;
         using P = pair<int, pair<int, int>>;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<P, vector<P>, greater<P>> min_heap;
         for (int i = 0; i < schedule.size(); ++i) {
             min_heap.emplace(schedule[i][0].start, make_pair(i, 0));
@@ -95,11 +98,11 @@ public:
         while (!min_heap.empty()) {
             int t;
             pair<int, int> p;
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             tie(t, p) = min_heap.top(); min_heap.pop();
             if (0 <= last_end && last_end < t) {
                 result.emplace_back(last_end, t);
             }
+            // 2. last_end 是滚动维护的历史最大值。新候选 schedule[p.first][p.second].end 不能改进时保留原值。
             last_end = max(last_end, schedule[p.first][p.second].end);
             if (p.second + 1 < schedule[p.first].size()) {
                 min_heap.emplace(schedule[p.first][p.second + 1].start, make_pair(p.first, p.second + 1));

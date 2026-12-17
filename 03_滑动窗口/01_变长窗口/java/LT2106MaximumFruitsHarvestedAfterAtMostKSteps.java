@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2106 · 摘水果 / Maximum Fruits Harvested After at Most K Steps · Hard
+ * 配套笔记  ../LT_2106_滑动窗口_摘水果.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,8],[6,3],[8,6]],5,4] → 9
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1487
  * https://leetcode.cn/problems/maximum-fruits-harvested-after-at-most-k-steps/
  * 双指针、前缀和、二分查找
@@ -45,6 +48,7 @@ public class LT2106MaximumFruitsHarvestedAfterAtMostKSteps {
                 int ans = 0, s = 0;
                 for (int i = 0, j = 0; j < fruits.length; ++j) {
                     int pj = fruits[j][0], fj = fruits[j][1];
+                    // 1. 本轮对 s 的贡献是 fj。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += fj;
                     while (i <= j
                         && pj - fruits[i][0]
@@ -52,6 +56,7 @@ public class LT2106MaximumFruitsHarvestedAfterAtMostKSteps {
                             > k) {
                         s -= fruits[i++][1];
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, s);
                 }
                 return ans;
@@ -61,7 +66,6 @@ public class LT2106MaximumFruitsHarvestedAfterAtMostKSteps {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return prefix[r + 1] - prefix[l]` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2106.%20Maximum%20Fruits%20Harvested%20After%20at%20Most%20K%20Steps
      */
@@ -83,6 +87,7 @@ public class LT2106MaximumFruitsHarvestedAfterAtMostKSteps {
             final int maxRightSteps = Math.min(maxRight - startPos, k);
             for (int rightSteps = 0; rightSteps <= maxRightSteps; ++rightSteps) {
               final int leftSteps = Math.max(0, k - 2 * rightSteps); // Turn left
+              // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, getFruits(startPos, maxRight, leftSteps, rightSteps, prefix));
             }
 
@@ -120,18 +125,21 @@ public class LT2106MaximumFruitsHarvestedAfterAtMostKSteps {
                 // 从 fruits[left][0] 到 startPos 的水果数
                 int s = 0;
                 for (; right < n && fruits[right][0] <= startPos; right++) {
+                    // 1. 本轮对 s 的贡献是 fruits[right][1]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += fruits[right][1]; 
                 }
 
                 int ans = s;
                 // 枚举最右走到 fruits[right][0]
                 for (; right < n && fruits[right][0] <= startPos + k; right++) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  11 → 9。
                     s += fruits[right][1];
                     while (fruits[right][0] * 2 - fruits[left][0] - startPos > k &&
                            fruits[right][0] - fruits[left][0] * 2 + startPos > k) {
                         s -= fruits[left][1]; // fruits[left][0] 太远了
                         left++;
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, s); // 更新答案最大值
                 }
                 return ans;

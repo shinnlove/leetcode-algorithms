@@ -1,4 +1,8 @@
 # LeetCode 164 · 最大间距 / Maximum Gap · Medium
+# 配套笔记  ../LT_0164_排序与分治_最大间距.md
+# 利用最大间距下界设计桶，答案来自桶间。
+# 手算样例 1（参数列表 → 参考结果）  [[3,6,9,1]] → 3
+# 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 # 21_排序与分治 / 01_排序实现与比较器 · 全局 #461
 # https://leetcode.cn/problems/maximum-gap/
 # 桶排序
@@ -26,6 +30,7 @@ class SolutionV1:
         if n < 2:
             return 0
         mi, mx = min(nums), max(nums)
+        # 1. 样例 1 中的一步  mx=9, mi=1, n=4 → bucket_size=2。
         bucket_size = max(1, (mx - mi) // (n - 1))
         bucket_count = (mx - mi) // bucket_size + 1
         buckets = [[inf, -inf] for _ in range(bucket_count)]
@@ -38,6 +43,7 @@ class SolutionV1:
         for curmin, curmax in buckets:
             if curmin > curmax:
                 continue
+            # 2. ans 是滚动维护的历史最大值。新候选 curmin - prev 不能改进时保留原值。
             ans = max(ans, curmin - prev)
             prev = curmax
         return ans
@@ -47,7 +53,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-gap.cpp
 
@@ -61,12 +66,13 @@ class SolutionV2(object):
         if len(nums) < 2:
             return 0
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         pre = nums[0]
         max_gap = float("-inf")
 
         for i in nums:
+            # 2. max_gap 是滚动维护的历史最大值。新候选 i - pre 不能改进时保留原值。
             max_gap = max(max_gap, i - pre)
             pre = i
         return max_gap

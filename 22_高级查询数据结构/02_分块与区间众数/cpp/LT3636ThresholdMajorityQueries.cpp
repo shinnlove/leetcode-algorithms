@@ -1,4 +1,7 @@
 // LeetCode 3636 · 查询超过阈值频率最高元素 / Threshold Majority Queries · Hard
+// 配套笔记  ../LT_3636_高级查询数据结构_查询超过阈值频率最高元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,1,1],[[0,5,4],[0,3,3],[2,3,2]]] → [1,-1,2]
+// 自测  分开处理完整块和两端的零散部分。若端点恰好落在同一个块里，避免重复累计。
 // 22_高级查询数据结构 / 02_分块与区间众数 · 全局 #775
 // https://leetcode.cn/problems/threshold-majority-queries/
 // 静态区间众数：Java分块，Python/C++离线莫队、优化前
@@ -20,7 +23,6 @@ class Solution {
 public:
     vector<int> subarrayMajority(vector<int>& nums, vector<vector<int>>& queries) {
         vector<int> sorted_nums(nums);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_nums), end(sorted_nums));
         sorted_nums.erase(unique(begin(sorted_nums), end(sorted_nums)), end(sorted_nums));
         unordered_map<int, int> num_to_idx;
@@ -40,6 +42,7 @@ public:
                 }
                 ++cnt[idx];
                 ++cnt2[cnt[idx]];
+                // max_freq 是滚动维护的历史最大值。新候选 cnt[idx] 不能改进时保留原值。
                 max_freq = max(max_freq, cnt[idx]);
             };
 
@@ -128,6 +131,7 @@ public:
                 max_cnt = c;
                 min_val = x;
             } else if (c == max_cnt) {
+                // 1. min_val 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                 min_val = min(min_val, x);
             }
         };
@@ -163,7 +167,7 @@ public:
             max_cnt = 0;
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 qs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(qs, {}, [](auto& q) { return pair(q.bid, q.r); });
 
         int r;
@@ -216,7 +220,7 @@ public:
 
         // 离散化
         auto a = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 a 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(a);
         a.erase(ranges::unique(a).begin(), a.end());
         vector<int> index_to_value(n);
@@ -236,6 +240,7 @@ public:
                 max_cnt = c;
                 min_val = x;
             } else if (c == max_cnt) {
+                // 2. min_val 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                 min_val = min(min_val, x);
             }
         };
@@ -273,6 +278,7 @@ public:
             max_cnt = 0;
         }
 
+        // 3. 先使 qs 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(qs, {}, [](auto& q) { return pair(q.bid, q.r); });
 
         int r;

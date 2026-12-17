@@ -1,4 +1,7 @@
 // LeetCode 2348 · 全 0 子数组的数目 / Number of Zero-Filled Subarrays · Medium
+// 配套笔记  ../LT_2348_数学与数论_全_0_子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,0,0,2,0,0,4]] → 6
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #805
 // https://leetcode.cn/problems/number-of-zero-filled-subarrays/
 // 遍历计数、枚举所有候选
@@ -19,6 +22,7 @@ public:
         int cnt = 0;
         for (int x : nums) {
             if (x == 0) {
+                // 本轮对 ans 的贡献是 ++cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += ++cnt;
             } else {
                 cnt = 0;

@@ -1,4 +1,7 @@
 // LeetCode 1753 · 移除石子的最大得分 / Maximum Score From Removing Stones · Medium
+// 配套笔记  ../LT_1753_贪心_移除石子的最大得分.md
+// 手算样例 1（参数列表 → 参考结果）  [2,4,6] → 6
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1798
 // https://leetcode.cn/problems/maximum-score-from-removing-stones/
 // 贪心 + 模拟、贪心 + 数学、状态遍历
@@ -16,11 +19,12 @@ class Solution {
 public:
     int maximumScore(int a, int b, int c) {
         vector<int> s = {a, b, c};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 s 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(s.begin(), s.end());
         int ans = 0;
         while (s[1]) {
             ++ans;
+            // 2. s 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             s[1]--;
             s[2]--;
             sort(s.begin(), s.end());
@@ -39,7 +43,7 @@ class Solution {
 public:
     int maximumScore(int a, int b, int c) {
         vector<int> s = {a, b, c};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 s 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(s.begin(), s.end());
         if (s[0] + s[1] < s[2]) return s[0] + s[1];
         return (a + b + c) >> 1;

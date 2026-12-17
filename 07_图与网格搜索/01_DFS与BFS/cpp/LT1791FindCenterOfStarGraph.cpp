@@ -1,4 +1,7 @@
 // LeetCode 1791 · 找出星型图的中心节点 / Find Center of Star Graph · Easy
+// 配套笔记  ../LT_1791_图与网格搜索_找出星型图的中心节点.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[4,2]]] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #824
 // https://leetcode.cn/problems/find-center-of-star-graph/
 // 直接比较前两条边的点

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 231 · 2 的幂 / Power of Two · Easy
+ * 配套笔记  ../LT_0231_位运算_2_的幂.md
+ * 正数且只有一个有效位。
+ * 手算样例 1（参数列表 → 参考结果）  [1] → true
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #261
  * https://leetcode.cn/problems/power-of-two/
  * 位运算、Lowbit、Iteration

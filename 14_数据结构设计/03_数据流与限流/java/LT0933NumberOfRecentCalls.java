@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 933 · 最近的请求次数 / Number of Recent Calls · Easy
+ * 配套笔记  ../LT_0933_数据结构设计_最近的请求次数.md
+ * 时间递增时队列删除窗口外请求。
+ * 手算样例 1（参数列表 → 参考结果）  [["RecentCounter","ping","ping","ping","ping"],[[],[1],[100],[3001],[3002]]] → [null,1,2,3,3]
+ * 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
  * 14_数据结构设计 / 03_数据流与限流 · 全局 #173
  * https://leetcode.cn/problems/number-of-recent-calls/
  * 队列、二分查找
@@ -33,9 +37,9 @@ public class LT0933NumberOfRecentCalls {
             }
 
             public int ping(int t) {
+                // 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,100] → [1,100,3001] → [1,100,3001,3002]。
                 q.offer(t);
                 while (q.peek() < t - 3000) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     q.poll();
                 }
                 return q.size();
@@ -64,9 +68,11 @@ public class LT0933NumberOfRecentCalls {
 
             private int search(int x) {
                 int left = 0, right = idx;
+                // 1. 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (left < right) {
                     int mid = (left + right) >> 1;
                     if (s[mid] >= x) {
+                        // 2. 样例 1 中，观察本行执行后 right 的变化（节选）  0 → 1 → 0 → 1。
                         right = mid;
                     } else {
                         left = mid + 1;

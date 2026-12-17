@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2529 · 正整数和负整数的最大计数 / Maximum Count of Positive Integer and Negative Integer · Easy
+ * 配套笔记  ../LT_2529_二分查找_正整数和负整数的最大计数.md
+ * 遍历：求正数个数与负数个数的较大值， 0 不计。 n\le 10^5，一次遍历即可分别累加。
+ * 手算样例 1（参数列表 → 参考结果）  [[-2,-1,-1,1,2,3]] → 3
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1033
  * https://leetcode.cn/problems/maximum-count-of-positive-integer-and-negative-integer/
  * 遍历、二分查找
@@ -38,6 +42,7 @@ public class LT2529MaximumCountOfPositiveIntegerAndNegativeInteger {
             public int maximumCount(int[] nums) {
                 int a = 0, b = 0;
                 for (int x : nums) {
+                    // 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x > 0) {
                         ++a;
                     } else if (x < 0) {
@@ -66,10 +71,13 @@ public class LT2529MaximumCountOfPositiveIntegerAndNegativeInteger {
             private int search(int[] nums, int x) {
                 int left = 0, right = nums.length;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (nums[mid] >= x) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }

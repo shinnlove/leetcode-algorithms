@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 790 · 多米诺和托米诺平铺 / Domino and Tromino Tiling · Medium
+ * 配套笔记  ../LT_0790_动态规划_多米诺和托米诺平铺.md
+ * 铺砖需表示完整覆盖和缺角状态。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → 5
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #190
  * https://leetcode.cn/problems/domino-and-tromino-tiling/
  * 动态规划
@@ -41,6 +45,7 @@ public class LT0790DominoAndTrominoTiling {
                     g[1] = (f[2] + f[3]) % mod;
                     g[2] = (f[1] + f[3]) % mod;
                     g[3] = f[0];
+                    // 样例 1 中，观察本行执行后 f 的变化（节选）  [1,0,0,1] → [2,1,1,1] → [5,2,2,2]。
                     f = g;
                 }
                 return (int) f[0];

@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3356 · 零数组变换 II / Zero Array Transformation II · Medium
+ * 配套笔记  ../LT_3356_二分查找_零数组变换_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,0,2],[[0,2,1],[0,2,1],[1,1,3]]] → 2
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #652
  * https://leetcode.cn/problems/zero-array-transformation-ii/
  * 差分数组 + 二分查找、逐项迭代、0-1 背包
@@ -50,10 +53,13 @@ public class LT3356ZeroArrayTransformationII {
                 int m = queries.length;
                 int l = 0, r = m + 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (check(mid)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -68,6 +74,7 @@ public class LT3356ZeroArrayTransformationII {
                     d[r + 1] -= val;
                 }
                 for (int i = 0, s = 0; i < n; ++i) {
+                    // 4. 样例 1 中，观察本行执行后 s 的变化（节选）  2 → 2 → 2 → 1。
                     s += d[i];
                     if (nums[i] > s) {
                         return false;
@@ -80,7 +87,6 @@ public class LT3356ZeroArrayTransformationII {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return k` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3356.%20Zero%20Array%20Transformation%20II
      */
@@ -99,6 +105,7 @@ public class LT3356ZeroArrayTransformationII {
                 final int r = queries[k][1];
                 final int val = queries[k][2];
                 ++k;
+                // 边界自测  令 r 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (r < i)
                   continue;
                 line[Math.max(l, i)] += val;

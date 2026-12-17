@@ -1,4 +1,8 @@
 # LeetCode 528 · 按权重随机选择 / Random Pick with Weight · Medium
+# 配套笔记  ../LT_0528_前后缀与差分_按权重随机选择.md
+# 权重前缀和映射随机区间，二分找所属项。
+# 手算样例 1（参数列表 → 参考结果）  [["Solution","pickIndex"],[[[1]],[]]] → [null,0]
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #219
 # https://leetcode.cn/problems/random-pick-with-weight/
 # 题解实现、前缀和 + Linear Search、Built-in
@@ -31,6 +35,7 @@ class SolutionV1:
     def pickIndex(self) -> int:
         x = random.randint(1, self.s[-1])
         left, right = 1, len(self.s) - 1
+        # 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while left < right:
             mid = (left + right) >> 1
             if self.s[mid] >= x:
@@ -59,11 +64,11 @@ class SolutionV2:
         curSum = 0
         for i in range(len(self.w)):
             curSum += self.w[i]
+            # 边界自测  令 curSum 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
             if curSum > target:
                 return i
 
 # 解法 3 · Built-in
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 Constructor: O(n) pickIndex(): O(log n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/528.%20Random%20Pick%20with%20Weight
 class SolutionV3:

@@ -1,4 +1,7 @@
 // LeetCode 2833 · 距离原点最远的点 / Furthest Point From Origin · Easy
+// 配套笔记  ../LT_2833_贪心_距离原点最远的点.md
+// 手算样例 1（参数列表 → 参考结果）  ["L_RL__R"] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1391
 // https://leetcode.cn/problems/furthest-point-from-origin/
 // 贪心

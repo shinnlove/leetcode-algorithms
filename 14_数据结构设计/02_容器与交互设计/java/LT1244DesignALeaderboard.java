@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1244 · 力扣排行榜 / Design A Leaderboard · Medium
+ * 配套笔记  ../LT_1244_数据结构设计_力扣排行榜.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1539
  * https://leetcode.cn/problems/design-a-leaderboard/
  * 哈希表 + 有序列表、堆 for top-K、Using a TreeMap / SortedMap
@@ -35,11 +37,13 @@ public class LT1244DesignALeaderboard {
             }
 
             public void addScore(int playerId, int score) {
+                // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {1:73} → {1:73,2:56} → {1:73,2:56,3:39} → {1:73,2:56,3:39,4:51}。
                 d.merge(playerId, score, Integer::sum);
                 int newScore = d.get(playerId);
                 if (newScore != score) {
                     rank.merge(newScore - score, -1, Integer::sum);
                 }
+                // 2. rank 用 newScore 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 rank.merge(newScore, 1, Integer::sum);
             }
 
@@ -47,6 +51,7 @@ public class LT1244DesignALeaderboard {
                 int ans = 0;
                 for (var e : rank.entrySet()) {
                     int score = e.getKey(), cnt = e.getValue();
+                    // 3. cnt 是滚动维护的历史最小值。新候选 K 不能改进时保留原值。
                     cnt = Math.min(cnt, K);
                     ans += score * cnt;
                     K -= cnt;
@@ -106,8 +111,8 @@ public class LT1244DesignALeaderboard {
 
                 for (Map.Entry<Integer, Integer> entry : this.scores.entrySet()) {
                     heap.offer(entry);
+                    // 1. 边界自测  令 heap.size() 恰好等于 K，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (heap.size() > K) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         heap.poll();
                     }
                 }
@@ -115,6 +120,7 @@ public class LT1244DesignALeaderboard {
                 int total = 0;
                 Iterator value = heap.iterator();
                 while (value.hasNext()) {
+                    // 2. 样例 1 中，观察本行执行后 total 的变化（节选）  73 → 39 → 90 → 141。
                     total += ((Map.Entry<Integer, Integer>)value.next()).getValue();
                 }
 
@@ -152,6 +158,7 @@ public class LT1244DesignALeaderboard {
                 // that score.
                 if (!this.scores.containsKey(playerId)) {
                     this.scores.put(playerId, score);
+                    // 1. 查 sortedScores 时，键 score 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     this.sortedScores.put(score, this.sortedScores.getOrDefault(score, 0) + 1);
                 } else {
 
@@ -172,6 +179,7 @@ public class LT1244DesignALeaderboard {
                     // Updated score
                     int newScore = preScore + score;
                     this.scores.put(playerId, newScore);
+                    // 2. 查 sortedScores 时，键 newScore 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     this.sortedScores.put(newScore, this.sortedScores.getOrDefault(newScore, 0) + 1);
                 }
             }
@@ -186,6 +194,7 @@ public class LT1244DesignALeaderboard {
 
                     // Number of players that have this score.
                     int times = entry.getValue();
+                    // 3. 样例 1 中，观察本行执行后 key 的变化（节选）  73 → 51 → 39。
                     int key = entry.getKey();
 
                     for (int i = 0; i < times; i++) {

@@ -1,4 +1,7 @@
 // LeetCode 2448 · 使数组相等的最小开销 / Minimum Cost to Make Array Equal · Hard
+// 配套笔记  ../LT_2448_前后缀与差分_使数组相等的最小开销.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,2],[2,3,1,14]] → 8
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1380
 // https://leetcode.cn/problems/minimum-cost-to-make-array-equal/
 // 前缀和 + 排序 + 枚举、排序 + 中位数、二分查找、双指针
@@ -20,7 +23,7 @@ public:
         int n = nums.size();
         vector<pair<int, int>> arr(n);
         for (int i = 0; i < n; ++i) arr[i] = {nums[i], cost[i]};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         vector<ll> f(n + 1), g(n + 1);
         for (int i = 1; i <= n; ++i) {
@@ -33,6 +36,7 @@ public:
             auto [a, _] = arr[i - 1];
             ll l = 1ll * a * g[i - 1] - f[i - 1];
             ll r = f[n] - f[i] - 1ll * a * (g[n] - g[i]);
+            // 2. ans 是滚动维护的历史最小值。新候选 l + r 不能改进时保留原值。
             ans = min(ans, l + r);
         }
         return ans;
@@ -53,11 +57,12 @@ public:
         int n = nums.size();
         vector<pair<int, int>> arr(n);
         for (int i = 0; i < n; ++i) arr[i] = {nums[i], cost[i]};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         ll mid = accumulate(cost.begin(), cost.end(), 0ll) / 2;
         ll s = 0, ans = 0;
         for (auto [x, c] : arr) {
+            // 2. 本轮对 s 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c;
             if (s > mid) {
                 for (auto [v, d] : arr) {
@@ -72,7 +77,6 @@ public:
 }
 
 // 解法 3 · 二分查找、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlog (max(nums) - min(nums)))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2448.%20Minimum%20Cost%20to%20Make%20Array%20Equal
 namespace method3 {
@@ -83,6 +87,7 @@ class Solution {
     int l = ranges::min(nums);
     int r = ranges::max(nums);
 
+    // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while (l < r) {
       const int m = (l + r) / 2;
       const long cost1 = getCost(nums, cost, m);

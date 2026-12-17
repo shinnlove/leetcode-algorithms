@@ -1,4 +1,7 @@
 # LeetCode 1394 · 找出数组中的幸运数 / Find Lucky Integer in an Array · Easy
+# 配套笔记  ../LT_1394_数组与哈希_找出数组中的幸运数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #940
 # https://leetcode.cn/problems/find-lucky-integer-in-an-array/
 # 计数、排序、Negative Marking
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1394.Find%20Lucky%20Integer%20in%20an%20Array/README.md
 class SolutionV1:
     def findLucky(self, arr: list[int]) -> int:
+        # 样例 1 中的一步  arr=[2,2,3,4] → cnt={2:2,3:1,4:1}。
         cnt = Counter(arr)
         return max((x for x, v in cnt.items() if x == v), default=-1)
 
@@ -32,7 +36,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-lucky-integer-in-an-array.md
 class SolutionV2:
     def findLucky(self, arr: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         arr.sort()
         streak = 0
         for i in range(len(arr) - 1, -1, -1):

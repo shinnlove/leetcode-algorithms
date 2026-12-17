@@ -1,4 +1,7 @@
 // LeetCode 3806 · 增加操作后最大按位与的结果 / Maximum Bitwise AND After Increment Operations · Hard
+// 配套笔记  ../LT_3806_贪心_增加操作后最大按位与的结果.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,2],8,2] → 6
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1893
 // https://leetcode.cn/problems/maximum-bitwise-and-after-increment-operations/
 // 试填法 + 位运算
@@ -30,7 +33,7 @@ public:
                 cost[i] = (target & mask) - (x & mask);
             }
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 cost 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             ranges::sort(cost);
             long long sum = accumulate(cost.begin(), cost.begin() + m, 0LL);
             if (sum <= k) {

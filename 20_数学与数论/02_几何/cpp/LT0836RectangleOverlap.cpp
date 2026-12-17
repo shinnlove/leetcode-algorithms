@@ -1,4 +1,7 @@
 // LeetCode 836 · 矩形重叠 / Rectangle Overlap · Easy
+// 配套笔记  ../LT_0836_数学与数论_矩形重叠.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,0,2,2],[1,1,3,3]] → true
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #523
 // https://leetcode.cn/problems/rectangle-overlap/
 // 判断不重叠的情况
@@ -22,7 +25,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return max(p_left, q_left) < min(p_right, q_right)` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rectangle-overlap.cpp
 namespace method2 {

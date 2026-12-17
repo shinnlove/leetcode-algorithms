@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 292 · Nim 游戏 / Nim Game · Easy
+ * 配套笔记  ../LT_0292_数学与数论_Nim_游戏.md
+ * 每轮一至三枚，四的倍数是必败态。
+ * 手算样例 1（参数列表 → 参考结果）  [4] → false
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #487
  * https://leetcode.cn/problems/nim-game/
  * 找规律

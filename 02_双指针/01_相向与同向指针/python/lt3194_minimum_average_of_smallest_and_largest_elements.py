@@ -1,4 +1,7 @@
 # LeetCode 3194 · 最小元素和最大元素的最小平均值 / Minimum Average of Smallest and Largest Elements · Easy
+# 配套笔记  ../LT_3194_双指针_最小元素和最大元素的最小平均值.md
+# 手算样例 1（参数列表 → 参考结果）  [[7,8,3,4,15,13,4,1]] → 5.5
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1969
 # https://leetcode.cn/problems/minimum-average-of-smallest-and-largest-elements/
 # 排序
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3194.Minimum%20Average%20of%20Smallest%20and%20Largest%20Elements/README.md
 class SolutionV1:
     def minimumAverage(self, nums: list[int]) -> float:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         n = len(nums)
         return min(nums[i] + nums[-i - 1] for i in range(n // 2)) / 2

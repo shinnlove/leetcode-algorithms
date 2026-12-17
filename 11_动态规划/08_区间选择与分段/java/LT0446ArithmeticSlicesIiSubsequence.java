@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 446 · 等差数列划分 II - 子序列 / Arithmetic Slices II - Subsequence · Hard
+ * 配套笔记  ../LT_0446_动态规划_等差数列划分_II_-_子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,6,8,10]] → 7
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #1573
  * https://leetcode.cn/problems/arithmetic-slices-ii-subsequence/
  * 动态规划 + 哈希表、动态规划 (自底向上)、动态规划 (Optimization) - I
@@ -49,6 +52,7 @@ public class LT0446ArithmeticSlicesIiSubsequence {
                     for (int j = 0; j < i; ++j) {
                         Long d = 1L * nums[i] - nums[j];
                         int cnt = f[j].getOrDefault(d, 0);
+                        // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt;
                         f[i].merge(d, cnt + 1, Integer::sum);
                     }
@@ -72,12 +76,13 @@ public class LT0446ArithmeticSlicesIiSubsequence {
                 Map<Long, Integer>[] dp = new HashMap[n];
 
                 for (int i = 0; i < n; i++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = new HashMap<>();
                     for (int j = 0; j < i; j++) {
+                        // 1. 样例 1 中，观察本行执行后 diff 的变化（节选）  2 → 4 → 2 → 6。
                         long diff = (long) nums[i] - nums[j];
                         int count = dp[j].getOrDefault(diff, 0);
                         dp[i].put(diff, dp[i].getOrDefault(diff, 0) + count + 1);
+                        // 2. 本轮对 res 的贡献是 count。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += count;
                     }
                 }
@@ -100,16 +105,17 @@ public class LT0446ArithmeticSlicesIiSubsequence {
                 for (int num : nums) s.add(num);
 
                 Map<Long, Integer>[] dp = new HashMap[n];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 for (int i = 0; i < n; i++) dp[i] = new HashMap<>();
 
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < i; j++) {
+                        // 1. 样例 1 中，观察本行执行后 diff 的变化（节选）  2 → 4 → 2 → 6。
                         long diff = (long) nums[i] - nums[j];
                         int cnt = dp[j].getOrDefault(diff, 0);
                         if (s.contains((int) (nums[i] + diff))) {
                             dp[i].put(diff, dp[i].getOrDefault(diff, 0) + cnt + 1);
                         }
+                        // 2. 本轮对 res 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += cnt;
                     }
                 }

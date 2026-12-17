@@ -1,4 +1,7 @@
 # LeetCode 1781 · 所有子字符串美丽值之和 / Sum of Beauty of All Substrings · Medium
+# 配套笔记  ../LT_1781_字符串专项_所有子字符串美丽值之和.md
+# 手算样例 1（参数列表 → 参考结果）  ["aabcb"] → 5
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #651
 # https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/
 # 枚举 + 计数、题解实现
@@ -26,6 +29,7 @@ class SolutionV1:
         for i in range(n):
             cnt = Counter()
             for j in range(i, n):
+                # cnt 以 s[j] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[s[j]] += 1
                 ans += max(cnt.values()) - min(cnt.values())
         return ans
@@ -42,8 +46,10 @@ class SolutionV2:
             freq = Counter()
             mi = mx = 1
             for j in range(i, n):
+                # 1. freq 以 cnt[s[j]] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 freq[cnt[s[j]]] -= 1
                 cnt[s[j]] += 1
+                # 2. freq 以 cnt[s[j]] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 freq[cnt[s[j]]] += 1
 
                 if cnt[s[j]] == 1:
@@ -61,7 +67,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-beauty-of-all-substrings.cpp
 # Time:  O(n^2)
@@ -77,6 +82,7 @@ class SolutionV3(object):
         for i in range(len(s)):
             lookup = [0]*26
             for j in range(i, len(s)):
+                # lookup 以 ord(s[j])-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 lookup[ord(s[j])-ord('a')] += 1
                 result += max(lookup) - min(x for x in lookup if x)
         return result

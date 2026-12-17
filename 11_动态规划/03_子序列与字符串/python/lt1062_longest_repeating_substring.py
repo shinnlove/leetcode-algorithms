@@ -1,4 +1,7 @@
 # LeetCode 1062 · 最长重复子串的长度 / Longest Repeating Substring · Medium
+# 配套笔记  ../LT_1062_动态规划_最长重复子串的长度.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd"] → 0
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1301
 # https://leetcode.cn/problems/longest-repeating-substring/
 # 动态规划
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1062.Longest%20Repeating%20Substring/README.md
 class SolutionV1:
     def longestRepeatingSubstring(self, s: str) -> int:
+        # 1. 样例 1 中的一步  s="abcd" → n=4。
         n = len(s)
         f = [[0] * n for _ in range(n)]
         ans = 0
@@ -29,6 +33,7 @@ class SolutionV1:
             for j in range(i):
                 if s[i] == s[j]:
                     f[i][j] = 1 + (f[i - 1][j - 1] if j else 0)
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, f[i][j])
         return ans
 
@@ -37,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找、哈希计数
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-repeating-substring.cpp
 # Time:  O(nlogn)
@@ -74,6 +78,7 @@ class SolutionV2(object):
             return result
 
         left, right = 0, len(S)-1
+        # 当 left 和 right 指向同一位置，仍要处理这个位置。
         while left <= right:
             mid = left + (right-left)//2
             if not check(S, mid):

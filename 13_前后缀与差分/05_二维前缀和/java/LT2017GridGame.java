@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2017 · 网格游戏 / Grid Game · Medium
+ * 配套笔记  ../LT_2017_前后缀与差分_网格游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,5,4],[1,5,1]]] → 4
+ * 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
  * 13_前后缀与差分 / 05_二维前缀和 · 全局 #1814
  * https://leetcode.cn/problems/grid-game/
  * 前缀和、枚举所有候选
@@ -40,11 +43,13 @@ public class LT2017GridGame {
                 long ans = Long.MAX_VALUE;
                 long s1 = 0, s2 = 0;
                 for (int v : grid[0]) {
+                    // 1. 样例 1 中，观察本行执行后 s1 的变化（节选）  2 → 7 → 11。
                     s1 += v;
                 }
                 int n = grid[0].length;
                 for (int j = 0; j < n; ++j) {
                     s1 -= grid[0][j];
+                    // 2. ans 是滚动维护的历史最小值。新候选 Math.max(s1, s2) 不能改进时保留原值。
                     ans = Math.min(ans, Math.max(s1, s2));
                     s2 += grid[1][j];
                 }
@@ -67,6 +72,7 @@ public class LT2017GridGame {
 
                 long top1 = 0;
                 for (int i = 0; i < cols; i++) {
+                    // 1. 样例 1 中，观察本行执行后 top1 的变化（节选）  2 → 7 → 11。
                     top1 += grid[0][i];
                     long bottom1 = 0;
                     for (int j = i; j < cols; j++) {
@@ -83,9 +89,11 @@ public class LT2017GridGame {
                         for (int k = j; k < i; k++) {
                             bottom2 += grid[1][k];
                         }
+                        // 2. robot2 是滚动维护的历史最大值。新候选 top2 + bottom2 不能改进时保留原值。
                         robot2 = Math.max(robot2, top2 + bottom2);
                     }
 
+                    // 3. res 是滚动维护的历史最小值。新候选 robot2 不能改进时保留原值。
                     res = Math.min(res, robot2);
                 }
 

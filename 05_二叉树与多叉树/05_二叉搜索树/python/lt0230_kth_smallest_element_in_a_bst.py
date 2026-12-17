@@ -1,4 +1,8 @@
 # LeetCode 230 · 二叉搜索树中第 K 小的元素 / Kth Smallest Element in a BST · Medium
+# 配套笔记  ../LT_0230_二叉树与多叉树_二叉搜索树中第_K_小的元素.md
+# 利用中序第 K 个访问位置。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,4,null,2],1] → 1
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #102
 # https://leetcode.cn/problems/kth-smallest-element-in-a-bst/
 # 中序遍历、预处理结点数、Inorder Traversal
@@ -32,6 +36,7 @@ class SolutionV1:
         stk = []
         while root or stk:
             if root:
+                # 样例 1 中的一步  root=节点(3), stk=[] → stk=[节点(3)]。
                 stk.append(root)
                 root = root.left
             else:
@@ -72,6 +77,7 @@ class BSTV2:
         return 0
 
     def count(self, root):
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         n = 1 + self.count(root.left) + self.count(root.right)
@@ -103,8 +109,10 @@ class SolutionV3:
             if not node:
                 return
 
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left)
             arr.append(node.val)
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.right)
 
         dfs(root)

@@ -1,4 +1,7 @@
 // LeetCode 487 · 最大连续1的个数 II / Max Consecutive Ones II · Medium
+// 配套笔记  ../LT_0487_滑动窗口_最大连续1的个数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,1,1,0]] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1177
 // https://leetcode.cn/problems/max-consecutive-ones-ii/
 // 滑动窗口、枚举所有候选
@@ -18,6 +21,7 @@ public:
         int l = 0, cnt = 0;
         for (int x : nums) {
             cnt += x ^ 1;
+            // 边界自测  令 cnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt > 1) {
                 cnt -= nums[l++] ^ 1;
             }
@@ -50,6 +54,7 @@ public:
 
                 // Update answer if it's valid
                 if (numZeroes <= 1) {
+                    // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     longestSequence = max(longestSequence, right - left + 1);
                 }
             }
@@ -61,7 +66,6 @@ public:
 }
 
 // 解法 3 · 双端队列实现
-// 代码使用双端队列。与首解相比，省去数位或集合异或。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/487.%20Max%20Consecutive%20Ones%20II
 namespace method3 {
@@ -77,6 +81,7 @@ class Solution {
         q.push(r);
       if (q.size() > maxZeros)
         l = q.front() + 1, q.pop();
+      // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1);
     }
 

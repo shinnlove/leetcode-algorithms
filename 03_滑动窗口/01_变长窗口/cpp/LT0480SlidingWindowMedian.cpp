@@ -1,4 +1,7 @@
 // LeetCode 480 · 滑动窗口中位数 / Sliding Window Median · Hard
+// 配套笔记  ../LT_0480_滑动窗口_滑动窗口中位数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,-1,-3,5,3,6,7],3] → [1.0,-1.0,-1.0,3.0,5.0,6.0]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #524
 // https://leetcode.cn/problems/sliding-window-median/
 // 双优先队列（大小根堆） + 延迟删除、有序集合、枚举所有候选 (排序)
@@ -19,7 +22,6 @@ public:
     }
 
     void addNum(int num) {
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         if (small.empty() || num <= small.top()) {
             small.push(num);
             ++smallSize;
@@ -31,6 +33,7 @@ public:
     }
 
     void removeNum(int num) {
+        // 1. delayed 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++delayed[num];
         if (num <= small.top()) {
             --smallSize;
@@ -51,6 +54,7 @@ public:
     }
 
 private:
+    // 2. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<int> small;
     priority_queue<int, vector<int>, greater<int>> large;
     unordered_map<int, int> delayed;
@@ -123,6 +127,7 @@ public:
                 l.erase(prev(l.end()));
             }
             int j = i - k + 1;
+            // 边界自测  令 j 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (j >= 0) {
                 ans.push_back(k % 2 ? *l.rbegin() : ((double) *l.rbegin() + *r.begin()) / 2);
                 auto it = l.find(nums[j]);
@@ -149,7 +154,7 @@ public:
         vector<double> res;
         for (int i = 0; i <= nums.size() - k; ++i) {
             vector<int> tmp(nums.begin() + i, nums.begin() + i + k);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 tmp 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(tmp.begin(), tmp.end());
             if (k % 2 == 1) {
                 res.push_back(tmp[k / 2]);

@@ -1,4 +1,6 @@
 # LeetCode 1670 · 设计前中后队列 / Design Front Middle Back Queue · Medium
+# 配套笔记  ../LT_1670_数据结构设计_设计前中后队列.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1546
 # https://leetcode.cn/problems/design-front-middle-back-queue/
 # 两个双端队列
@@ -41,7 +43,6 @@ class FrontMiddleBackQueueV1:
         if not self.q1 and not self.q2:
             return -1
         if self.q1:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             val = self.q1.popleft()
         else:
             val = self.q2.popleft()

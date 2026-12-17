@@ -1,4 +1,7 @@
 // LeetCode 3559 · 给边赋权值的方案数 II / Number of Ways to Assign Edge Weights II · Hard
+// 配套笔记  ../LT_3559_二叉树与多叉树_给边赋权值的方案数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2]],[[1,1],[1,2]]] → [0,1]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1454
 // https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-ii/
 // LCA + 数学、DFS
@@ -28,7 +31,6 @@ public:
         queue<int> q;
         q.push(1);
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             f[i][0] = p[i];
@@ -78,7 +80,6 @@ public:
 }
 
 // 解法 2 · DFS
-// 先把关系映射到代表元，再对代表元做合并或比较。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(nlog n + qlog n)，空间 O(n + q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3559.%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20II
 namespace method2 {
@@ -167,7 +168,6 @@ class Solution {
 }
 
 // 解法 3 · 显式栈深搜, Tarjan's Offline LCA Algorithm, 组合计数
-// 先把关系映射到代表元，再对代表元做合并或比较。
 // 时间 O(n + q)，辅助 O(n + q)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-assign-edge-weights-ii.cpp
 namespace method3 {

@@ -1,4 +1,7 @@
 # LeetCode 2200 · 找出数组中的所有 K 近邻下标 / Find All K-Distant Indices in an Array · Easy
+# 配套笔记  ../LT_2200_双指针_找出数组中的所有_K_近邻下标.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,4,9,1,3,9,5],9,1] → [1,2,3,4,5,6]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #845
 # https://leetcode.cn/problems/find-all-k-distant-indices-in-an-array/
 # 枚举、预处理 + 二分查找、双指针
@@ -26,6 +29,7 @@ class SolutionV1:
         n = len(nums)
         for i in range(n):
             if any(abs(i - j) <= k and nums[j] == key for j in range(n)):
+                # 样例 1 中的一步  i=1, ans=[] → ans=[1]。
                 ans.append(i)
         return ans
 
@@ -40,6 +44,7 @@ class SolutionV2:
         for i in range(len(nums)):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             l = bisect_left(idx, i - k)
+            # 相等项也划归左侧。这个插入位置和左边界之差就是相等项的数量。
             r = bisect_right(idx, i + k) - 1
             if l <= r:
                 ans.append(i)

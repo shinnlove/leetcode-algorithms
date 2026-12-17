@@ -1,4 +1,7 @@
 # LeetCode 777 · 在 LR 字符串中交换相邻字符 / Swap Adjacent in LR String · Medium
+# 配套笔记  ../LT_0777_双指针_在_LR_字符串中交换相邻字符.md
+# 手算样例 1（参数列表 → 参考结果）  ["RXXLRXRXL","XRLXXRRLX"] → true
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1640
 # https://leetcode.cn/problems/swap-adjacent-in-lr-string/
 # 双指针、逐项迭代
@@ -29,6 +32,7 @@ class SolutionV1:
             while i < n and start[i] == 'X':
                 i += 1
             while j < n and end[j] == 'X':
+                # 样例 1 中的一步  j=0 → j=1。
                 j += 1
             if i >= n and j >= n:
                 return True
@@ -41,7 +45,6 @@ class SolutionV1:
             i, j = i + 1, j + 1
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return True` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/777.%20Swap%20Adjacent%20in%20LR%20String
 class SolutionV2:

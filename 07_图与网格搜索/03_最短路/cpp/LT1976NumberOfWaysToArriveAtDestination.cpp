@@ -1,4 +1,7 @@
 // LeetCode 1976 · 到达目的地的方案数 / Number of Ways to Arrive at Destination · Medium
+// 配套笔记  ../LT_1976_图与网格搜索_到达目的地的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  [7,[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]] → 4
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #597
 // https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/
 // 朴素 Dijkstra 算法、堆
@@ -46,6 +49,7 @@ public:
                     t = j;
                 }
             }
+            // 记录已访问的位置 t。若其他路径也能到达这里，需要判断标记的有效期。
             vis[t] = true;
             for (int j = 0; j < n; ++j) {
                 if (j == t) {
@@ -66,7 +70,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1976.%20Number%20of%20Ways%20to%20Arrive%20at%20Destination
 namespace method2 {
@@ -96,11 +99,11 @@ class Solution {
     ways[src] = 1;
     dist[src] = 0;
     using P = pair<long, int>;  // (d, u)
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<P, vector<P>, greater<>> minHeap;
     minHeap.emplace(dist[src], src);
 
     while (!minHeap.empty()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [d, u] = minHeap.top();
       minHeap.pop();
       if (d > dist[u])
@@ -122,7 +125,6 @@ class Solution {
 }
 
 // 解法 3 · 堆、动态规划、哈希计数
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O((／E／ + ／V／) * log／V／) = O(／E／ * log／V／),，空间 O(／E／ + ／V／) = O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-arrive-at-destination.cpp
 namespace method3 {
@@ -148,13 +150,12 @@ private:
         static const int MOD = 1e9 + 7;
 
         unordered_map<int, int64_t> best = {{start, 0}};
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int64_t, int>, vector<pair<int64_t, int>>, greater<pair<int64_t, int>>> min_heap;
         min_heap.emplace(0, start);
         vector<int> dp(size(adj));  // modified, add dp to keep number of ways
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1;
         while (!empty(min_heap)) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [curr, u] = min_heap.top(); min_heap.pop();
             if (best[u] < curr) {
                 continue;

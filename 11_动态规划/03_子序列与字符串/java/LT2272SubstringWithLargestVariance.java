@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2272 · 最大波动的子字符串 / Substring With Largest Variance · Hard
+ * 配套笔记  ../LT_2272_动态规划_最大波动的子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aababbb"] → 3
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1616
  * https://leetcode.cn/problems/substring-with-largest-variance/
  * 枚举 + 动态规划、逐项迭代
@@ -50,9 +53,11 @@ public class LT2272SubstringWithLargestVariance {
                                 f[0]++;
                                 f[1]++;
                             } else if (s.charAt(i) == b) {
+                                // 1. 写入 f[1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[1] = Math.max(f[0] - 1, f[1] - 1);
                                 f[0] = 0;
                             }
+                            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, f[1]);
                         }
                     }
@@ -64,7 +69,6 @@ public class LT2272SubstringWithLargestVariance {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(26^2n) = O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2272.%20Substring%20With%20Largest%20Variance
      */
@@ -76,6 +80,7 @@ public class LT2272SubstringWithLargestVariance {
             for (char a = 'a'; a <= 'z'; ++a)
               for (char b = 'a'; b <= 'z'; ++b)
                 if (a != b)
+                  // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                   ans = Math.max(ans, kadane(s, a, b));
 
             return ans;
@@ -119,7 +124,6 @@ public class LT2272SubstringWithLargestVariance {
 
     /**
      * 解法 3 · 二维状态表、字符排序键、字符编码表实现
-     * 代码使用二维状态表、字符排序键、字符编码表。 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/78/d/d.md
      */
@@ -145,6 +149,7 @@ public class LT2272SubstringWithLargestVariance {
                         f1[ch][i]++;
                         // 假设出现次数最少的字母 b=ch，更新所有 a=i 的状态
                         f1[i][ch] = f0[i][ch] = Math.max(f0[i][ch], 0) - 1;
+                        // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, Math.max(f1[ch][i], f1[i][ch]));
                     }
                 }

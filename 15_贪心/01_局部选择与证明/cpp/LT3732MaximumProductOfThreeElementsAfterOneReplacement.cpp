@@ -1,4 +1,7 @@
 // LeetCode 3732 · 一次替换后的三元素最大乘积 / Maximum Product of Three Elements After One Replacement · Medium
+// 配套笔记  ../LT_3732_贪心_一次替换后的三元素最大乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [[-5,7,0]] → 3500000
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1878
 // https://leetcode.cn/problems/maximum-product-of-three-elements-after-one-replacement/
 // 排序
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     long long maxProduct(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         int n = nums.size();
         long long a = nums[0], b = nums[1];
@@ -26,7 +29,6 @@ public:
 }
 
 // 解法 2 · 贪心
-// 完整实现位于本题的 C++ 文件。返回处 `return 1e5 * top[0] * top[1]` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-product-of-three-elements-after-one-replacement.cpp
 namespace method2 {
@@ -43,6 +45,7 @@ public:
         for (auto x : nums) {
             x = abs(x);
             for (auto& y: top) {
+                // 边界自测  令 x 恰好等于 y，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x > y) {
                     swap(x, y);
                 }

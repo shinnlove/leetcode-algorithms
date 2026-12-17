@@ -1,4 +1,8 @@
 # LeetCode 437 · 路径总和 III / Path Sum III · Medium
+# 配套笔记  ../LT_0437_二叉树与多叉树_路径总和_III.md
+# 路径可从任意节点开始，前缀和频次必须回溯撤销。
+# 手算样例 1（参数列表 → 参考结果）  [[10,5,-3,3,2,null,11,3,-2,null,1],8] → 3
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #95
 # https://leetcode.cn/problems/path-sum-iii/
 # 递归维护当前祖先路径的前缀频数、枚举起点，从起点向下累加、显式入栈与退出事件维护前缀频数
@@ -29,11 +33,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def pathSum(self, root: Optional[TreeNode], targetSum: int) -> int:
         def dfs(node, s):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return 0
+            # 2. 本轮对 s 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
             s += node.val
             ans = cnt[s - targetSum]
             cnt[s] += 1
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             ans += dfs(node.left, s)
             ans += dfs(node.right, s)
             cnt[s] -= 1

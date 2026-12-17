@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2801 · 统计范围内的步进数字数目 / Count Stepping Numbers in Range · Hard
+ * 配套笔记  ../LT_2801_动态规划_统计范围内的步进数字数目.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1","11"] → 10
+ * 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
  * 11_动态规划 / 11_数位约束 · 全局 #1505
  * https://leetcode.cn/problems/count-stepping-numbers-in-range/
  * 数位 DP、记忆化、动态规划
@@ -56,9 +59,11 @@ public class LT2801CountSteppingNumbersInRange {
                     return lead ? 0 : 1;
                 }
                 if (!lead && !limit && f[pos][pre] != null) {
+                    // 1. 需要交出的状态是 f[pos][pre]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[pos][pre];
                 }
                 int ans = 0;
+                // 2. 样例 1 中，观察本行执行后 up 的变化（节选）  1 → 9 → 1 → 0。
                 int up = limit ? num.charAt(pos) - '0' : 9;
                 for (int i = 0; i <= up; ++i) {
                     if (i == 0 && lead) {
@@ -78,7 +83,6 @@ public class LT2801CountSteppingNumbersInRange {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[i][prevDigit][tight1 ? 1 : 0][tight2 ? 1 : 0] = res` 给出了这一版最终取值的位置。
      * 时间 O(／high／ · 10 · 2^2 · 10)，空间 O(／high／ · 10 · 2^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2801.%20Count%20Stepping%20Numbers%20in%20Range
      */
@@ -117,6 +121,7 @@ public class LT2801CountSteppingNumbersInRange {
               else if (Math.abs(d - prevDigit) == 1)
                 // Can only place prevDigit - 1 or prevDigit + 1.
                 res += count(low, high, i + 1, d, false, nextTight1, nextTight2, mem);
+              // 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 3 → 4。
               res %= MOD;
             }
 
@@ -141,6 +146,7 @@ public class LT2801CountSteppingNumbersInRange {
             }
 
             private char s[];
+            // 1. 分开记录 memo 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
             private int memo[][];
 
             private int calc(String s) {
@@ -152,10 +158,12 @@ public class LT2801CountSteppingNumbersInRange {
                 return f(0, 0, true, false);
             }
 
+            // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
             private int f(int i, int pre, boolean isLimit, boolean isNum) {
                 if (i == s.length)
                     return isNum ? 1 : 0; // isNum 为 true 表示得到了一个合法数字
                 if (!isLimit && isNum && memo[i][pre] != -1)
+                    // 3. 需要交出的状态是 memo[i][pre]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][pre];
                 int res = 0;
                 if (!isNum) // 可以跳过当前数位

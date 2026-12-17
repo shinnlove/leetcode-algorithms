@@ -1,4 +1,7 @@
 # LeetCode 1859 · 将句子排序 / Sorting the Sentence · Easy
+# 配套笔记  ../LT_1859_字符串专项_将句子排序.md
+# 手算样例 1（参数列表 → 参考结果）  ["is2 sentence4 This1 a3"] → "This is a sentence"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1486
 # https://leetcode.cn/problems/sorting-the-sentence/
 # 字符串分割、排序
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1859.Sorting%20the%20Sentence/README.md
 class SolutionV1:
     def sortSentence(self, s: str) -> str:
+        # 样例 1 中的一步  s="is2 sentence4 This1 a3" → ws=["is2","sentence4","This1","a3"]。
         ws = s.split()
         ans = [None] * len(ws)
         for w in ws:
@@ -30,13 +34,11 @@ class SolutionV1:
         return " ".join(ans)
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1859.%20Sorting%20the%20Sentence
 class SolutionV2:
   def sortSentence(self, s: str) -> str:
     return ' '.join([word[:-1]
-                     # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                      for word in sorted(s.split(), key=lambda x: x[-1])])
 
 Solution = SolutionV1

@@ -1,4 +1,7 @@
 // LeetCode 1625 · 执行操作后字典序最小的字符串 / Lexicographically Smallest String After Applying Operations · Medium
+// 配套笔记  ../LT_1625_图与网格搜索_执行操作后字典序最小的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["5525",9,2] → "2050"
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1840
 // https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/
 // BFS、枚举
@@ -19,9 +22,9 @@ public:
         string ans = s;
         int n = s.size();
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             s = q.front();
             q.pop();
+            // ans 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             ans = min(ans, s);
             string t1 = s;
             for (int i = 1; i < n; i += 2) {
@@ -61,6 +64,7 @@ public:
                         for (int k = 0; k < n; k += 2) {
                             s[k] = (s[k] - '0' + a) % 10 + '0';
                         }
+                        // ans 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                         ans = min(ans, s);
                     }
                 } else {
@@ -74,7 +78,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去双端队列、哈希集合。 完整实现位于本题的 C++ 文件。返回处 `return false` 给出了这一版最终取值的位置。
 // 时间 O(100 * n^2) = O(n^2)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-string-after-applying-operations.cpp
 namespace method3 {

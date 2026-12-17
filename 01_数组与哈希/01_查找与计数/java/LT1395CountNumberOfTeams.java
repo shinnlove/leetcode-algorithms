@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1395 · 统计作战单位数 / Count Number of Teams · Medium
+ * 配套笔记  ../LT_1395_数组与哈希_统计作战单位数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5,3,4,1]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1154
  * https://leetcode.cn/problems/count-number-of-teams/
  * 枚举中间元素、树状数组
@@ -46,11 +49,13 @@ public class LT1395CountNumberOfTeams {
                             ++l;
                         }
                     }
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (rating[j] > rating[i]) {
                             ++r;
                         }
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 1 → 2。
                     ans += l * r;
                     ans += (i - l) * (n - i - 1 - r);
                 }
@@ -85,6 +90,7 @@ public class LT1395CountNumberOfTeams {
             public int query(int x) {
                 int s = 0;
                 while (x > 0) {
+                    // 1. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= x & -x;
                 }
@@ -96,7 +102,7 @@ public class LT1395CountNumberOfTeams {
             public int numTeams(int[] rating) {
                 int n = rating.length;
                 int[] nums = rating.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int m = 0;
                 for (int i = 0; i < n; ++i) {
@@ -127,6 +133,7 @@ public class LT1395CountNumberOfTeams {
             private int search(int[] nums, int x) {
                 int l = 0, r = nums.length;
                 while (l < r) {
+                    // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1 → 0 → 2。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -142,7 +149,6 @@ public class LT1395CountNumberOfTeams {
 
     /**
      * 解法 3 · 二分查找、双指针、排序、计数表
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1395_count_number_of_teams/Solution.java
      */
@@ -150,7 +156,7 @@ public class LT1395CountNumberOfTeams {
         public static class Solution {
             public int numTeams(int[] rating) {
                 int[] cp = rating.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 cp 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(cp);
                 // count i, j such that i<j and rating[i]<rating[j]
                 int[][] count = new int[cp.length][2];
@@ -178,6 +184,7 @@ public class LT1395CountNumberOfTeams {
             private int count(int idx, int[] bit) {
                 int sum = 0;
                 while (idx >= 0) {
+                    // 2. 本轮对 sum 的贡献是 bit[idx]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += bit[idx];
                     idx = (idx & (idx + 1)) - 1;
                 }
@@ -189,6 +196,7 @@ public class LT1395CountNumberOfTeams {
                     return;
                 }
                 while (idx < bit.length) {
+                    // 3. bit 以 idx 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     bit[idx] += 1;
                     idx = (idx | (idx + 1));
                 }
@@ -204,6 +212,7 @@ public class LT1395CountNumberOfTeams {
                     } else if (arr[m] < val) {
                         l = m + 1;
                     } else {
+                        // 4. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 1 → 1 → 1。
                         r = m - 1;
                     }
                 }

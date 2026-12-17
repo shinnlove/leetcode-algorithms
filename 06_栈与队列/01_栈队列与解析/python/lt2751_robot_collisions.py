@@ -1,4 +1,7 @@
 # LeetCode 2751 · 机器人碰撞 / Robot Collisions · Hard
+# 配套笔记  ../LT_2751_栈与队列_机器人碰撞.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[2,17,9,15,10],"RRRRR"] → [2,17,9,15,10]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1480
 # https://leetcode.cn/problems/robot-collisions/
 # 栈模拟
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2751.Robot%20Collisions/README.md
 class SolutionV1:
     def survivedRobotsHealths(self, positions, healths, directions):
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  positions=[5,4,3,2,1] → idx=[4,3,2,1,0]。
         idx = sorted(range(len(positions)), key=lambda i: positions[i])
         stk = []
 
@@ -58,7 +61,6 @@ Solution = SolutionV1
 class SolutionV2:
     def survivedRobotsHealths(self, positions: List[int], healths: List[int], directions: str) -> List[int]:
         # 创建一个下标数组，对下标数组排序，这样不会打乱输入顺序
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx = sorted(range(len(positions)), key=lambda i: positions[i])
 
         st = []

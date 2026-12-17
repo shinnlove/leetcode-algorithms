@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3427 · 变长子数组求和 / Sum of Variable Length Subarrays · Easy
+ * 配套笔记  ../LT_3427_前后缀与差分_变长子数组求和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,1]] → 11
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1178
  * https://leetcode.cn/problems/sum-of-variable-length-subarrays/
  * 题解实现
@@ -39,6 +42,7 @@ public class LT3427SumOfVariableLengthSubarrays {
                 }
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 7 → 11。
                     ans += s[i + 1] - s[Math.max(0, i - nums[i])];
                 }
                 return ans;
@@ -49,7 +53,6 @@ public class LT3427SumOfVariableLengthSubarrays {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3427.%20Sum%20of%20Variable%20Length%20Subarrays
      */

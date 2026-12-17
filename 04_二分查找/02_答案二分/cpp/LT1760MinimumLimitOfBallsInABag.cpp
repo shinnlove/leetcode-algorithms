@@ -1,4 +1,7 @@
 // LeetCode 1760 · 袋子里最少数目的球 / Minimum Limit of Balls in a Bag · Medium
+// 配套笔记  ../LT_1760_二分查找_袋子里最少数目的球.md
+// 手算样例 1（参数列表 → 参考结果）  [[9],2] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #672
 // https://leetcode.cn/problems/minimum-limit-of-balls-in-a-bag/
 // 二分查找
@@ -16,14 +19,17 @@ public:
     int minimumSize(vector<int>& nums, int maxOperations) {
         int l = 1, r = ranges::max(nums);
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             long long s = 0;
             for (int x : nums) {
                 s += (x - 1) / mid;
             }
             if (s <= maxOperations) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -33,7 +39,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlog(max(nums)))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1760.%20Minimum%20Limit%20of%20Balls%20in%20a%20Bag
 namespace method2 {
@@ -48,6 +53,7 @@ class Solution {
       if (numOperations(nums, m) <= maxOperations)
         r = m;
       else
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 

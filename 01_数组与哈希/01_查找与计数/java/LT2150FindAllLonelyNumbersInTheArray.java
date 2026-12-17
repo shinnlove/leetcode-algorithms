@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2150 · 找出数组中的所有孤独数字 / Find All Lonely Numbers in the Array · Medium
+ * 配套笔记  ../LT_2150_数组与哈希_找出数组中的所有孤独数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,6,5,8]] → [10,8]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1892
  * https://leetcode.cn/problems/find-all-lonely-numbers-in-the-array/
  * 哈希表
@@ -34,12 +37,14 @@ public class LT2150FindAllLonelyNumbersInTheArray {
             public List<Integer> findLonely(int[] nums) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 List<Integer> ans = new ArrayList<>();
                 for (var e : cnt.entrySet()) {
                     int x = e.getKey(), v = e.getValue();
                     if (v == 1 && !cnt.containsKey(x - 1) && !cnt.containsKey(x + 1)) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [8] → [8,10]。
                         ans.add(x);
                     }
                 }

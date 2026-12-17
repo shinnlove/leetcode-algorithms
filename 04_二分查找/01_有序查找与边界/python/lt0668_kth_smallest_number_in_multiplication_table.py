@@ -1,4 +1,7 @@
 # LeetCode 668 · 乘法表中第k小的数 / Kth Smallest Number in Multiplication Table · Hard
+# 配套笔记  ../LT_0668_二分查找_乘法表中第k小的数.md
+# 手算样例 1（参数列表 → 参考结果）  [3,3,5] → 3
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1287
 # https://leetcode.cn/problems/kth-smallest-number-in-multiplication-table/
 # 二分查找
@@ -24,13 +27,17 @@ class SolutionV1:
     def findKthNumber(self, m: int, n: int, k: int) -> int:
         left, right = 1, m * n
         while left < right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right) >> 1
             cnt = 0
             for i in range(1, m + 1):
+                # 2. 样例 1 中的一步  cnt=0, mid=5, i=1 → cnt=3。
                 cnt += min(mid // i, n)
             if cnt >= k:
+                # 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid
             else:
+                # 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1
         return left
 
@@ -39,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/python/668_Kth_Smallest_Number_in_Multiplication_Table.py
 class SolutionV2:
@@ -54,6 +60,7 @@ class SolutionV2:
             return count >= k
 
         lo, hi = 1, m * n
+        # 当 lo 和 hi 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while lo < hi:
             mi = (lo + hi) // 2
             if not enough(mi):

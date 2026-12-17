@@ -1,4 +1,7 @@
 // LeetCode 2094 · 找出 3 位偶数 / Finding 3-Digit Even Numbers · Easy
+// 配套笔记  ../LT_2094_数组与哈希_找出_3_位偶数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3,0]] → [102,120,130,132,210,230,302,310,312,320]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #819
 // https://leetcode.cn/problems/finding-3-digit-even-numbers/
 // 计数 + 枚举、暴力枚举、回溯
@@ -17,12 +20,14 @@ public:
     vector<int> findEvenNumbers(vector<int>& digits) {
         int cnt[10]{};
         for (int x : digits) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         vector<int> ans;
         for (int x = 100; x < 1000; x += 2) {
             int cnt1[10]{};
             for (int y = x; y; y /= 10) {
+                // 2. cnt1 以 y % 10 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt1[y % 10];
             }
             bool ok = true;
@@ -39,7 +44,6 @@ public:
 }
 
 // 解法 2 · 暴力枚举
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 枚举三位偶数或三个数位；值域固定为 100…998。按输入频次验算时 O(n+1000·3)，辅助 O(10+结果数)；枚举输入下标的基线最多 O(n³)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/270/a/2094.md
 namespace method2 {
@@ -48,6 +52,7 @@ public:
     vector<int> findEvenNumbers(vector<int>& digits) {
         int cnt[10]{};
         for (int d : digits) {
+            // cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d]++;
         }
 
@@ -73,6 +78,7 @@ public:
 }
 
 // 解法 3 · 回溯
+// 以 dfs(i + 1, x * 10 + d) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // - 时间复杂度：$O(n + k 10^k)$，其中 $n$ 是 $digits$ 的长度，$k=3$。 - 空间复杂度：$O(1)$。返回值不计入。$cnt$ 的大小视作 $O(1)$。 前置知识：回溯【基础算法精讲 14】 换一个角度，枚举百位数填什么，十位数填什么，个位数填什么。 - 百位数不能填 $0$。 - 十位数随便填。 - 个位数只能填偶数。 用回溯实现上述枚举，注意填的数字个数必须有剩余，或者说不能超过 $digits$ 中的数字个数。
 // 枚举三位偶数或三个数位；值域固定为 100…998。按输入频次验算时 O(n+1000·3)，辅助 O(10+结果数)；枚举输入下标的基线最多 O(n³)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/270/a/2094.md
@@ -82,6 +88,7 @@ public:
     vector<int> findEvenNumbers(vector<int>& digits) {
         int cnt[10]{};
         for (int d : digits) {
+            // cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[d]++;
         }
 

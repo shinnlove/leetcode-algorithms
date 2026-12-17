@@ -1,4 +1,7 @@
 # LeetCode 366 · 寻找二叉树的叶子节点 / Find Leaves of Binary Tree · Medium
+# 配套笔记  ../LT_0366_二叉树与多叉树_寻找二叉树的叶子节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → [[4,5,3],[2],[1]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1091
 # https://leetcode.cn/problems/find-leaves-of-binary-tree/
 # DFS、逐项迭代
@@ -30,11 +33,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findLeaves(self, root: Optional[TreeNode]) -> list[list[int]]:
         def dfs(root: Optional[TreeNode]) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, r = dfs(root.left), dfs(root.right)
             h = max(l, r)
             if len(ans) == h:
+                # 3. 样例 1 中的一步  ans=[] → ans=[[]]。
                 ans.append([])
             ans[h].append(root.val)
             return h + 1
@@ -44,7 +50,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/366.%20Find%20Leaves%20of%20Binary%20Tree
 class SolutionV2:
@@ -82,6 +87,7 @@ class SolutionV3:
         self.pairs = []
 
         def getHeight(node):
+            # 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return -1
 
@@ -101,7 +107,6 @@ class SolutionV3:
         getHeight(root)
 
         # sort all the (height, val) pairs
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         self.pairs.sort(key=lambda p: p[0])
 
         n = len(self.pairs)

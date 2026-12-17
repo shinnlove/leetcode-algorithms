@@ -1,4 +1,7 @@
 # LeetCode 2523 · 范围内最接近的两个质数 / Closest Prime Numbers in Range · Medium
+# 配套笔记  ../LT_2523_数学与数论_范围内最接近的两个质数.md
+# 手算样例 1（参数列表 → 参考结果）  [10,19] → [11,13]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1083
 # https://leetcode.cn/problems/closest-prime-numbers-in-range/
 # 线性筛、二分查找
@@ -29,12 +32,14 @@ class SolutionV1:
         for i in range(2, right + 1):
             if not st[i]:
                 prime[cnt] = i
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             j = 0
             while prime[j] <= right // i:
                 st[prime[j] * i] = 1
                 if i % prime[j] == 0:
                     break
+                # 2. 样例 1 中的一步  j=0 → j=1。
                 j += 1
         p = [v for v in prime[:cnt] if left <= v <= right]
         mi = inf
@@ -75,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return isPrime` 给出了这一版最终取值的位置。
 # 时间 O(nlog(log n))，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2523.%20Closest%20Prime%20Numbers%20in%20Range
 class SolutionV3:
@@ -92,6 +96,7 @@ class SolutionV3:
 
     for a, b in zip(primes, primes[1:]):
       diff = b - a
+      # 边界自测  令 diff 恰好等于 minDiff，不会进入这一分支。若改变比较符号，最小反例是什么？
       if diff < minDiff:
         minDiff = diff
         num1 = a

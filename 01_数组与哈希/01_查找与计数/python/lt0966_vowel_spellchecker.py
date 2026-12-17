@@ -1,4 +1,7 @@
 # LeetCode 966 · 元音拼写检查器 / Vowel Spellchecker · Medium
+# 配套笔记  ../LT_0966_数组与哈希_元音拼写检查器.md
+# 手算样例 2（参数列表 → 参考结果）  [["yellow"],["YellOw"]] → ["yellow"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #924
 # https://leetcode.cn/problems/vowel-spellchecker/
 # 哈希表、逐项迭代
@@ -33,6 +36,7 @@ class SolutionV1:
         low, pat = {}, {}
         for w in wordlist:
             t = w.lower()
+            # 样例 1 中的一步  t="kite", w="KiTe", low={} → low={"kite":"KiTe"}。
             low.setdefault(t, w)
             pat.setdefault(f(t), w)
 
@@ -53,7 +57,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 预处理精确、小写、元音折叠三种键。令 L 为全部输入单词与查询字符数，哈希版期望 O(L) 时间，字典占词表字符总长的线性空间。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/966.%20Vowel%20Spellchecker
 class SolutionV2:

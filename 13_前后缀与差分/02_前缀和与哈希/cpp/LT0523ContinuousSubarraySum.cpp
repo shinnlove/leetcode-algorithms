@@ -1,4 +1,8 @@
 // LeetCode 523 · 连续的子数组和 / Continuous Subarray Sum · Medium
+// 配套笔记  ../LT_0523_前后缀与差分_连续的子数组和.md
+// 同余外还要求下标距离至少二，保存最早位置。
+// 手算样例 1（参数列表 → 参考结果）  [[23,2,4,6,7],6] → true
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #334
 // https://leetcode.cn/problems/continuous-subarray-sum/
 // 前缀和 + 哈希表、枚举所有候选
@@ -40,6 +44,7 @@ public:
     bool checkSubarraySum(vector<int>& nums, int k) {
         for (int i = 0; i < nums.size() - 1; i++) {
             int sum = nums[i];
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < nums.size(); j++) {
                 sum += nums[j];
                 if (sum % k == 0) return true;
@@ -51,7 +56,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/523.%20Continuous%20Subarray%20Sum
 namespace method3 {

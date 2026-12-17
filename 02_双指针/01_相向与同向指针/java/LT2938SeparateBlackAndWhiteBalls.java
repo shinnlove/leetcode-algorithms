@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2938 · 区分黑球与白球 / Separate Black and White Balls · Medium
+ * 配套笔记  ../LT_2938_双指针_区分黑球与白球.md
+ * 手算样例 1（参数列表 → 参考结果）  ["101"] → 1
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1371
  * https://leetcode.cn/problems/separate-black-and-white-balls/
  * 计数模拟
@@ -38,6 +41,7 @@ public class LT2938SeparateBlackAndWhiteBalls {
                 for (int i = n - 1; i >= 0; --i) {
                     if (s.charAt(i) == '1') {
                         ++cnt;
+                        // 本轮对 ans 的贡献是 n - i - cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += n - i - cnt;
                     }
                 }

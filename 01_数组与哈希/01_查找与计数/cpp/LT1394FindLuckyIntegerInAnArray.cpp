@@ -1,4 +1,7 @@
 // LeetCode 1394 · 找出数组中的幸运数 / Find Lucky Integer in an Array · Easy
+// 配套笔记  ../LT_1394_数组与哈希_找出数组中的幸运数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #940
 // https://leetcode.cn/problems/find-lucky-integer-in-an-array/
 // 计数、排序、Negative Marking
@@ -17,6 +20,7 @@ public:
     int findLucky(vector<int>& arr) {
         int cnt[501]{};
         for (int x : arr) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         for (int x = 500; x; --x) {
@@ -37,7 +41,7 @@ namespace method2 {
 class Solution {
 public:
     int findLucky(vector<int>& arr) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         int streak = 0;
 

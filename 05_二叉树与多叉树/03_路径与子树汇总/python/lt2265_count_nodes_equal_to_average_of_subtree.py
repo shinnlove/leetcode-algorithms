@@ -1,4 +1,7 @@
 # LeetCode 2265 · 统计值等于子树平均值的节点数 / Count Nodes Equal to Average of Subtree · Medium
+# 配套笔记  ../LT_2265_二叉树与多叉树_统计值等于子树平均值的节点数.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,8,5,0,1,null,6]] → 5
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #790
 # https://leetcode.cn/problems/count-nodes-equal-to-average-of-subtree/
 # DFS
@@ -25,11 +28,13 @@ class SolutionV1:
         def dfs(root) -> tuple:
             if not root:
                 return 0, 0
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             ls, ln = dfs(root.left)
             rs, rn = dfs(root.right)
             s = ls + rs + root.val
             n = ln + rn + 1
             nonlocal ans
+            # 2. 样例 1 中的一步  ans=1, s=1, n=1 → ans=2。
             ans += int(s // n == root.val)
             return s, n
 

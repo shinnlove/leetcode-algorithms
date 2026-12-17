@@ -1,4 +1,8 @@
 # LeetCode 166 · 分数到小数 / Fraction to Recurring Decimal · Medium
+# 配套笔记  ../LT_0166_字符串专项_分数到小数.md
+# 余数重复意味着循环节，记录首次出现位置。
+# 手算样例 1（参数列表 → 参考结果）  [1,2] → "0.5"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #501
 # https://leetcode.cn/problems/fraction-to-recurring-decimal/
 # 数学 + 哈希表
@@ -25,6 +29,7 @@ class SolutionV1:
         if numerator == 0:
             return "0"
         ans = []
+        # 样例 1 中的一步  numerator=1, denominator=2 → neg=False。
         neg = (numerator > 0) ^ (denominator > 0)
         if neg:
             ans.append("-")
@@ -51,7 +56,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(logn), 其中 logn is the length of result strings，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/fraction-to-recurring-decimal.cpp
 # Time:  O(logn), where logn is the length of result strings
@@ -72,6 +76,7 @@ class SolutionV2(object):
         result += str(dvd // dvs)
         dvd %= dvs
 
+        # 边界自测  令 dvd 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if dvd > 0:
             result += "."
 

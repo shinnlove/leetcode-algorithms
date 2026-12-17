@@ -1,4 +1,7 @@
 // LeetCode 783 · 二叉搜索树节点最小距离 / Minimum Distance Between BST Nodes · Easy
+// 配套笔记  ../LT_0783_二叉树与多叉树_二叉搜索树节点最小距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #624
 // https://leetcode.cn/problems/minimum-distance-between-bst-nodes/
 // 中序遍历、Morris Traversal
@@ -32,9 +35,11 @@ public:
             if (!root) {
                 return;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             ans = min(ans, root->val - pre);
             pre = root->val;
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
         };
         dfs(root);
@@ -68,6 +73,7 @@ public:
         while (cur) {
             if (!cur->left) {
                 if (prevVal != INT_MAX) {
+                    // res 是滚动维护的历史最小值。新候选 cur->val - prevVal 不能改进时保留原值。
                     res = min(res, cur->val - prevVal);
                 }
                 prevVal = cur->val;
@@ -125,6 +131,7 @@ private:
             return INT_MAX;
         }
         int res = dfs1(root, node);
+        // 1. res 是滚动维护的历史最小值。新候选 dfs(root, node->left) 不能改进时保留原值。
         res = min(res, dfs(root, node->left));
         res = min(res, dfs(root, node->right));
         return res;
@@ -134,10 +141,12 @@ private:
         if (!root) {
             return INT_MAX;
         }
+        // 2. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         if (root != node) {
             res = abs(root->val - node->val);
         }
+        // 3. res 是滚动维护的历史最小值。新候选 dfs1(root->left, node) 不能改进时保留原值。
         res = min(res, dfs1(root->left, node));
         res = min(res, dfs1(root->right, node));
         return res;

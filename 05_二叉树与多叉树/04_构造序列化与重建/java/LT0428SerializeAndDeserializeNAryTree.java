@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 428 · 序列化和反序列化 N 叉树 / Serialize and Deserialize N-ary Tree · Hard
+ * 配套笔记  ../LT_0428_二叉树与多叉树_序列化和反序列化_N_叉树.md
+ * 手算样例 2（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [1,null,3,2,4,null,5,6]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #874
  * https://leetcode.cn/problems/serialize-and-deserialize-n-ary-tree/
  * 层序遍历、Parent Child relationships、深度优先搜索 with Children Sizes
@@ -38,10 +41,10 @@ public class LT0428SerializeAndDeserializeNAryTree {
                 ans.add(String.valueOf(root.val));
                 q.offer(root);
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Node node = q.poll();
                     if (node.children != null) {
                         for (Node child : node.children) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  ["1","2"] → ["1","2","3"] → ["1","2","3","4"] → ["1","2","3","4","5"]。
                             ans.add(String.valueOf(child.val));
                             q.offer(child);
                         }
@@ -107,6 +110,7 @@ public class LT0428SerializeAndDeserializeNAryTree {
             }
 
             private void serializeHelper(Node root, StringBuilder sb, WrappableInt identity, Integer parentId) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -115,6 +119,7 @@ public class LT0428SerializeAndDeserializeNAryTree {
                 sb.append((char) (root.val + '0'));
                 sb.append(parentId != null ? (char) (parentId + '0') : 'N');
 
+                // 2. 样例 1 中，观察本行执行后 currentId 的变化（节选）  1 → 2 → 3 → 4。
                 int currentId = identity.getValue();
                 for (Node child : root.children) {
                     identity.increment();
@@ -123,6 +128,7 @@ public class LT0428SerializeAndDeserializeNAryTree {
             }
 
             public Node deserialize(String data) {
+                // 3. 处理 data 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (data == null || data.isEmpty()) {
                     return null;
                 }
@@ -180,6 +186,7 @@ public class LT0428SerializeAndDeserializeNAryTree {
 
             private void _serializeHelper(Node root, StringBuilder sb) {
 
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -215,6 +222,7 @@ public class LT0428SerializeAndDeserializeNAryTree {
                 // represents the number of children it has.
                 Node node = new Node(data.charAt(index.getValue()) - '0', new ArrayList<Node>());
                 index.increment();
+                // 2. 样例 1 中，观察本行执行后 numChildren 的变化（节选）  4 → 0 → 2 → 0。
                 int numChildren = data.charAt(index.getValue()) - '0';
                 for (int i = 0; i < numChildren; i++) {
                     index.increment();

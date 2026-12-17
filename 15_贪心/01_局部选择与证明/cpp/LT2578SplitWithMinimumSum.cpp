@@ -1,4 +1,7 @@
 // LeetCode 2578 · 最小和分割 / Split With Minimum Sum · Easy
+// 配套笔记  ../LT_2578_贪心_最小和分割.md
+// 手算样例 1（参数列表 → 参考结果）  [4325] → 59
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1418
 // https://leetcode.cn/problems/split-with-minimum-sum/
 // 计数 + 贪心、排序 + 贪心
@@ -17,6 +20,7 @@ public:
         int cnt[10]{};
         int n = 0;
         for (; num; num /= 10) {
+            // 1. cnt 以 num % 10 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[num % 10];
             ++n;
         }
@@ -25,6 +29,7 @@ public:
             while (cnt[j] == 0) {
                 ++j;
             }
+            // 2. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[j];
             ans[i & 1] = ans[i & 1] * 10 + j;
         }
@@ -42,7 +47,7 @@ class Solution {
 public:
     int splitNum(int num) {
         string s = to_string(num);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 s 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(s.begin(), s.end());
         int ans[2]{};
         for (int i = 0; i < s.size(); ++i) {
@@ -54,7 +59,6 @@ public:
 }
 
 // 解法 3 · 排序, 贪心
-// 代码使用排序。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(mlogm), m = O(logn)，空间 O(m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/split-with-minimum-sum.cpp
 namespace method3 {
@@ -69,7 +73,6 @@ public:
         for (; num; num /= 10)  {
             sorted_num.emplace_back(num % 10);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_num), end(sorted_num));
         int result = 0;
         for (int i = 0; i < size(sorted_num); ++i) {

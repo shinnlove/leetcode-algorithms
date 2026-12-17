@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1218 · 最长定差子序列 / Longest Arithmetic Subsequence of Given Difference · Medium
+ * 配套笔记  ../LT_1218_动态规划_最长定差子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],1] → 4
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #931
  * https://leetcode.cn/problems/longest-arithmetic-subsequence-of-given-difference/
  * 动态规划、逐项迭代
@@ -41,6 +44,7 @@ public class LT1218LongestArithmeticSubsequenceOfGivenDifference {
                 Map<Integer, Integer> f = new HashMap<>();
                 int ans = 0;
                 for (int x : arr) {
+                    // 查 f 时，键 x - difference 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     f.put(x, f.getOrDefault(x - difference, 0) + 1);
                     ans = Math.max(ans, f.get(x));
                 }
@@ -51,7 +55,6 @@ public class LT1218LongestArithmeticSubsequenceOfGivenDifference {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 期望 O(n) 时间，索引、频数或栈上最多保留 O(n) 项；按余数开数组时空间为 O(k)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1218.%20Longest%20Arithmetic%20Subsequence%20of%20Given%20Difference
      */
@@ -62,6 +65,7 @@ public class LT1218LongestArithmeticSubsequenceOfGivenDifference {
             Map<Integer, Integer> lengthAt = new HashMap<>();
 
             for (final int a : arr) {
+              // 查 lengthAt 时，键 a - difference 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               lengthAt.put(a, lengthAt.getOrDefault(a - difference, 0) + 1);
               ans = Math.max(ans, lengthAt.get(a));
             }

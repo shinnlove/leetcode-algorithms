@@ -1,4 +1,8 @@
 # LeetCode 66 · 加一 / Plus One · Easy
+# 配套笔记  ../LT_0066_数学与数论_加一.md
+# 数字数组加一，注意连续九与最终扩容。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,2,4]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #137
 # https://leetcode.cn/problems/plus-one/
 # 模拟
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0066.Plus%20One/README.md
 class SolutionV1:
     def plusOne(self, digits: list[int]) -> list[int]:
+        # 样例 1 中的一步  digits=[1,2,3] → n=3。
         n = len(digits)
         for i in range(n - 1, -1, -1):
             digits[i] += 1

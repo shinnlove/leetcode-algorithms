@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 268 · 丢失的数字 / Missing Number · Easy
+ * 配套笔记  ../LT_0268_位运算_丢失的数字.md
+ * 0..n 中只缺一个，可异或抵消。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,0,1]] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #262
  * https://leetcode.cn/problems/missing-number/
  * 位运算、数学、排序
@@ -44,6 +48,7 @@ public class LT0268MissingNumber {
                 int n = nums.length;
                 int ans = n;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 1 → 2。
                     ans ^= (i ^ nums[i]);
                 }
                 return ans;
@@ -63,6 +68,7 @@ public class LT0268MissingNumber {
                 int n = nums.length;
                 int ans = n;
                 for (int i = 0; i < n; ++i) {
+                    // 本轮对 ans 的贡献是 i - nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += i - nums[i];
                 }
                 return ans;
@@ -80,7 +86,7 @@ public class LT0268MissingNumber {
         public static class Solution {
             public int missingNumber(int[] nums) {
                 int n = nums.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 0; i < n; i++) {
                     if (nums[i] != i) {

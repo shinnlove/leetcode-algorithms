@@ -1,4 +1,7 @@
 // LeetCode 661 · 图片平滑器 / Image Smoother · Easy
+// 配套笔记  ../LT_0661_矩阵与模拟_图片平滑器.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,0,1],[1,1,1]]] → [[0,0,0],[0,0,0],[0,0,0]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #897
 // https://leetcode.cn/problems/image-smoother/
 // 直接遍历、Bit Mask
@@ -26,6 +29,7 @@ public:
                             continue;
                         }
                         ++cnt;
+                        // 本轮对 s 的贡献是 img[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += img[x][y];
                     }
                 }
@@ -74,7 +78,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return static_cast<int>(total / count)` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/image-smoother.cpp
 namespace method3 {
@@ -104,6 +107,7 @@ private:
                 const auto& ii = i + r;
                 const auto& jj = j + c;
                 if (0 <= ii && ii < m && 0 <= jj && jj < n) {
+                    // 本轮对 total 的贡献是 M[ii][jj]。手推时保留累加前后的两个值，检查是否多算了一次。
                     total += M[ii][jj];
                     ++count;
                 }

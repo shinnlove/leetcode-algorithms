@@ -1,4 +1,7 @@
 # LeetCode 941 · 有效的山脉数组 / Valid Mountain Array · Easy
+# 配套笔记  ../LT_0941_双指针_有效的山脉数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1]] → false
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #546
 # https://leetcode.cn/problems/valid-mountain-array/
 # 双指针、逐项迭代
@@ -24,17 +27,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def validMountainArray(self, arr: list[int]) -> bool:
         n = len(arr)
+        # 1. 边界自测  令 n 恰好等于 3，不会进入这一分支。若改变比较符号，最小反例是什么？
         if n < 3:
             return False
         i, j = 0, n - 1
         while i + 1 < n - 1 and arr[i] < arr[i + 1]:
+            # 2. 样例 3 中的一步  i=0 → i=1。
             i += 1
         while j - 1 > 0 and arr[j - 1] > arr[j]:
             j -= 1
         return i == j
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return l > 0 and r < len(arr) - 1 and l == r` 给出了这一版最终取值的位置。
 # 指针或累积值顺序推进，共 O(n) 时间、O(1) 辅助；若有两条输入则 n 取两者长度之和。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/941.%20Valid%20Mountain%20Array
 class SolutionV2:

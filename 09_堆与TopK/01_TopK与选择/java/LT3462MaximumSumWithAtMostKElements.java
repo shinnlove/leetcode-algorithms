@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3462 · 提取至多 K 个元素的最大总和 / Maximum Sum With at Most K Elements · Medium
+ * 配套笔记  ../LT_3462_堆与TopK_提取至多_K_个元素的最大总和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]],[1,2],2] → 7
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1464
  * https://leetcode.cn/problems/maximum-sum-with-at-most-k-elements/
  * 贪心 + 优先队列（小根堆）
@@ -37,19 +40,21 @@ public class LT3462MaximumSumWithAtMostKElements {
                 int n = grid.length;
                 for (int i = 0; i < n; ++i) {
                     int[] nums = grid[i];
+                    // 1. 样例 1 中，观察本行执行后 limit 的变化（节选）  1 → 2。
                     int limit = limits[i];
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 2. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                     Arrays.sort(nums);
                     for (int j = 0; j < limit; ++j) {
                         pq.offer(nums[nums.length - j - 1]);
+                        // 3. 先允许第 k+1 个候选进入，再按堆顶的优先级淘汰一项，新加入的也可能马上出局。
                         if (pq.size() > k) {
-                            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                             pq.poll();
                         }
                     }
                 }
                 long ans = 0;
                 for (int x : pq) {
+                    // 4. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += x;
                 }
                 return ans;
@@ -60,7 +65,6 @@ public class LT3462MaximumSumWithAtMostKElements {
 
     /**
      * 解法 2 · 动态规划、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3401_3500/s3462_maximum_sum_with_at_most_k_elements/Solution.java
      */
@@ -69,23 +73,24 @@ public class LT3462MaximumSumWithAtMostKElements {
             public long maxSum(int[][] grid, int[] limits, int k) {
                 int l = 0;
                 for (int limit : limits) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 3。
                     l += limit;
                 }
                 int[] dp = new int[l];
                 int a = 0;
                 for (int i = 0; i < grid.length; i++) {
                     int lim = limits[i];
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Arrays.sort(grid[i]);
                     for (int j = grid[i].length - lim; j < grid[i].length; j++) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[a] = grid[i][j];
                         a++;
                     }
                 }
+                // 2. 直接重排 dp 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(dp);
                 long sum = 0L;
                 for (int i = l - 1; i >= l - k; i--) {
+                    // 3. 本轮对 sum 的贡献是 dp[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += dp[i];
                 }
                 return sum;
@@ -96,7 +101,6 @@ public class LT3462MaximumSumWithAtMostKElements {
 
     /**
      * 解法 3 · 堆、排序
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(nmlog nm)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3462.%20Maximum%20Sum%20With%20at%20Most%20K%20Elements
      */
@@ -107,9 +111,9 @@ public class LT3462MaximumSumWithAtMostKElements {
             Queue<Integer> minHeap = new PriorityQueue<>();
 
             for (int i = 0; i < grid.length; ++i) {
-              // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
               Arrays.sort(grid[i]);
               for (int j = grid[i].length - 1; j >= grid[i].length - limits[i]; --j) {
+                // 1. 样例 1 中，观察本行执行后 minHeap 的变化（节选）  [2] → [2,4] → [2,4,3]。
                 minHeap.offer(grid[i][j]);
                 if (minHeap.size() == k + 1)
                   minHeap.poll();
@@ -117,6 +121,7 @@ public class LT3462MaximumSumWithAtMostKElements {
             }
 
             while (!minHeap.isEmpty())
+              // 2. 本轮对 ans 的贡献是 minHeap.poll()。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += minHeap.poll();
 
             return ans;

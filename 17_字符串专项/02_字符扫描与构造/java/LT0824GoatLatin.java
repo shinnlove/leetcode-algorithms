@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 824 · 山羊拉丁文 / Goat Latin · Easy
+ * 配套笔记  ../LT_0824_字符串专项_山羊拉丁文.md
+ * 手算样例 1（参数列表 → 参考结果）  ["I speak Goat Latin"] → "Imaa peaksmaaa oatGmaaaa atinLmaaaaa"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1619
  * https://leetcode.cn/problems/goat-latin/
  * 逐项迭代、哈希集合
@@ -30,7 +33,6 @@ public class LT0824GoatLatin {
 
     /**
      * 解法 1 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return "aeiouAEIOU".indexOf(c) != -1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/824.%20Goat%20Latin
      */
@@ -41,6 +43,7 @@ public class LT0824GoatLatin {
 
             int i = 1;
             for (final String word : sentence.split(" ")) {
+              // 边界自测  令 i 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (i > 1)
                 sb.append(" ");
               if (isVowel(word.charAt(0)))
@@ -61,7 +64,6 @@ public class LT0824GoatLatin {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n + w^2), n = w * l,，空间 O(l)
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0824.Goat%20Latin/README.md
      */
@@ -85,6 +87,7 @@ public class LT0824GoatLatin {
                         t.append("a");
                     }
                     ++i;
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  ["Imaa"] → ["Imaa","peaksmaaa"] → ["Imaa","peaksmaaa","oatGmaaaa"]。
                     ans.add(t.toString());
                 }
                 return String.join(" ", ans);

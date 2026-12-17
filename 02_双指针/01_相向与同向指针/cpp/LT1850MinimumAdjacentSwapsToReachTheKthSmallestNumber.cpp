@@ -1,4 +1,7 @@
 // LeetCode 1850 · 邻位交换的最小次数 / Minimum Adjacent Swaps to Reach the Kth Smallest Number · Medium
+// 配套笔记  ../LT_1850_双指针_邻位交换的最小次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["5489355142",4] → 2
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1284
 // https://leetcode.cn/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/
 // 求下一个排列 + 逆序对、双指针
@@ -43,7 +46,6 @@ public:
 }
 
 // 解法 2 · 双指针
-// 完整实现位于本题的 C++ 文件。返回处 `return count` 给出了这一版最终取值的位置。
 // 长 n 的数串重复做 k 次 next_permutation 成本 O(kn)，再用邻接交换追齐时最坏 O(n²)，复制可变数字数组 O(n)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1850.%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number
 namespace method2 {
@@ -66,6 +68,7 @@ class Solution {
       j = i;
       while (A[i] != B[j])
         ++j;
+      // 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
       while (i < j) {
         swap(B[j], B[j - 1]);
         --j;

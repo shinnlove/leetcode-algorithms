@@ -1,4 +1,8 @@
 // LeetCode 274 · H 指数 / H-Index · Medium
+// 配套笔记  ../LT_0274_排序与分治_H_指数.md
+// 排序或桶计数后找满足数量阈值的 H 指数。
+// 手算样例 1（参数列表 → 参考结果）  [[3,0,6,1,5]] → 3
+// 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 // 21_排序与分治 / 01_排序实现与比较器 · 全局 #197
 // https://leetcode.cn/problems/h-index/
 // 排序、计数 + 求和、二分查找
@@ -14,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     int hIndex(vector<int>& citations) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(citations.rbegin(), citations.rend());
         for (int h = citations.size(); h; --h) {
             if (citations[h - 1] >= h) {
@@ -38,9 +41,11 @@ public:
         int cnt[n + 1];
         memset(cnt, 0, sizeof(cnt));
         for (int x : citations) {
+            // 1. cnt 以 min(x, n) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[min(x, n)];
         }
         for (int h = n, s = 0;; --h) {
+            // 2. 本轮对 s 的贡献是 cnt[h]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += cnt[h];
             if (s >= h) {
                 return h;
@@ -59,6 +64,7 @@ class Solution {
 public:
     int hIndex(vector<int>& citations) {
         int l = 0, r = citations.size();
+        // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (l < r) {
             int mid = (l + r + 1) >> 1;
             int s = 0;

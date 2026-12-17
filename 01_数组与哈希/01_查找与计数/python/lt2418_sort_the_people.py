@@ -1,4 +1,7 @@
 # LeetCode 2418 · 按身高排序 / Sort the People · Easy
+# 配套笔记  ../LT_2418_数组与哈希_按身高排序.md
+# 手算样例 1（参数列表 → 参考结果）  [["Mary","John","Emma"],[180,165,170]] → ["Mary","Emma","John"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #927
 # https://leetcode.cn/problems/sort-the-people/
 # 排序、题解实现
@@ -22,8 +25,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2418.Sort%20the%20People/README.md
 class SolutionV1:
     def sortPeople(self, names: list[str], heights: list[int]) -> list[str]:
+        # 样例 1 中的一步  heights=[180,165,170] → idx=[0,1,2]。
         idx = list(range(len(heights)))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx.sort(key=lambda i: -heights[i])
         return [names[i] for i in idx]
 
@@ -33,7 +36,6 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2418.Sort%20the%20People/README.md
 class SolutionV2:
     def sortPeople(self, names: list[str], heights: list[int]) -> list[str]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return [name for _, name in sorted(zip(heights, names), reverse=True)]
 
 Solution = SolutionV1

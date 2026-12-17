@@ -1,4 +1,8 @@
 # LeetCode 463 · 岛屿的周长 / Island Perimeter · Easy
+# 配套笔记  ../LT_0463_图与网格搜索_岛屿的周长.md
+# 改为计算陆地与水或边界接触的边数。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,0,0],[1,1,1,0],[0,1,0,0],[1,1,0,0]]] → 16
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #558
 # https://leetcode.cn/problems/island-perimeter/
 # 题解实现、深度优先搜索、广度优先搜索
@@ -28,6 +32,7 @@ class SolutionV1:
         for i in range(m):
             for j in range(n):
                 if grid[i][j] == 1:
+                    # 本轮对 ans 的贡献是 4。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 4
                     if i < m - 1 and grid[i + 1][j] == 1:
                         ans -= 2
@@ -36,6 +41,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The perimeter of an island comes from the edges of land cells that touch either water or the grid boundary. Using DFS, we can traverse all connected land cells starting from any land cell. Each time we step outside the grid or hit water, we've found one edge of the perimeter. By recursively exploring in all four directions and counting these boundary crossings, we accumulate the total perimeter.
 # 时间: O(m * n) 空间: O(m * n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/island-perimeter.md
@@ -68,6 +74,7 @@ class SolutionV3:
     def islandPerimeter(self, grid: List[List[int]]) -> int:
         rows, cols = len(grid), len(grid[0])
         visited = set()
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
 
         def bfs(r, c):
@@ -76,7 +83,6 @@ class SolutionV3:
             perimeter = 0
 
             while queue:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 x, y = queue.popleft()
                 for dx, dy in directions:
                     nx, ny = x + dx, y + dy

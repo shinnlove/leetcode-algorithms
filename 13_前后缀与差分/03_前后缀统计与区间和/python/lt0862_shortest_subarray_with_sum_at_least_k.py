@@ -1,4 +1,8 @@
 # LeetCode 862 · 和至少为 K 的最短子数组 / Shortest Subarray with Sum at Least K · Hard
+# 配套笔记  ../LT_0862_前后缀与差分_和至少为_K_的最短子数组.md
+# 存在负数时普通滑窗失效，前缀和配单调队列。
+# 手算样例 1（参数列表 → 参考结果）  [[1],1] → 1
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #432
 # https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/
 # 前缀和 + 单调队列
@@ -22,12 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0862.Shortest%20Subarray%20with%20Sum%20at%20Least%20K/README.md
 class SolutionV1:
     def shortestSubarray(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[1] → s=[0,1]。
         s = list(accumulate(nums, initial=0))
         q = deque()
         ans = inf
         for i, v in enumerate(s):
             while q and v - s[q[0]] >= k:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
+                # 2. ans 是滚动维护的历史最小值。新候选 i - q.popleft() 不能改进时保留原值。
                 ans = min(ans, i - q.popleft())
             while q and s[q[-1]] >= v:
                 q.pop()

@@ -1,4 +1,8 @@
 # LeetCode 129 · 求根节点到叶节点数字之和 / Sum Root to Leaf Numbers · Medium
+# 配套笔记  ../LT_0129_二叉树与多叉树_求根节点到叶节点数字之和.md
+# 传递十进制路径值，叶子结算。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 25
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #182
 # https://leetcode.cn/problems/sum-root-to-leaf-numbers/
 # DFS、广度优先搜索、Morris Traversal
@@ -30,11 +34,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sumNumbers(self, root: Optional[TreeNode]) -> int:
         def dfs(root, s):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 样例 1 中的一步  s=0, root.val=1, root=节点(1) → s=1。
             s = s * 10 + root.val
             if root.left is None and root.right is None:
                 return s
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.left, s) + dfs(root.right, s)
 
         return dfs(root, 0)
@@ -54,10 +61,10 @@ class SolutionV2:
         res = 0
         q = deque([(root, 0)])
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             cur, num = q.popleft()
             num = num * 10 + cur.val
             if not cur.left and not cur.right:
+                # 本轮对 res 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += num
                 continue
 
@@ -91,6 +98,7 @@ class SolutionV3:
             if not cur.left:
                 num = num * 10 + cur.val
                 if not cur.right:
+                    # 本轮对 res 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += num
                 cur = cur.right
             else:

@@ -1,4 +1,7 @@
 # LeetCode 1943 · 描述绘画结果 / Describe the Painting · Medium
+# 配套笔记  ../LT_1943_前后缀与差分_描述绘画结果.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4,5],[4,7,7],[1,7,9]]] → [[1,4,14],[4,7,16]]
+# 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1569
 # https://leetcode.cn/problems/describe-the-painting/
 # 差分数组、有序集合
@@ -26,9 +29,9 @@ class SolutionV1:
     def splitPainting(self, segments: list[list[int]]) -> list[list[int]]:
         d = defaultdict(int)
         for l, r, c in segments:
+            # 样例 1 中的一步  l=1, c=5 → d[1]=5。
             d[l] += c
             d[r] -= c
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted([[k, v] for k, v in d.items()])
         n = len(s)
         for i in range(1, n):
@@ -36,7 +39,6 @@ class SolutionV1:
         return [[s[i][0], s[i + 1][0], s[i][1]] for i in range(n - 1) if s[i][1]]
 
 # 解法 2 · 有序集合
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(sort + nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1943.%20Describe%20the%20Painting
 from sortedcontainers import SortedDict
@@ -54,6 +56,7 @@ class SolutionV2:
       line[end] = line.get(end, 0) - color
 
     for i, mix in line.items():
+      # 边界自测  令 runningMix 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if runningMix > 0:
         ans.append([prevIndex, i, runningMix])
       runningMix += mix

@@ -1,4 +1,7 @@
 # LeetCode 238 · 除了自身以外数组的乘积 / Product of Array Except Self · Medium
+# 配套笔记  ../LT_0238_前后缀与差分_除了自身以外数组的乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [24,12,8,6]
+# 自测  [2,0,3] 应得到 [0,6,0]。每格只乘严格位于它左右两侧的元素，空侧的乘积为 1。
 # 13_前后缀与差分 / 01_前后缀乘积 · 全局 #19
 # https://leetcode.cn/problems/product-of-array-except-self/
 # 结果数组存前缀积，逆向累乘后缀、独立前缀积与后缀积数组、逐个排除下标并枚举乘积
@@ -30,6 +33,7 @@ class SolutionV1:
             prefix *= nums[i]
         postfix = 1
         for i in range(len(nums) - 1, -1, -1):
+            # 先使用右侧乘积更新答案，再乘当前元素供下一轮使用。
             res[i] *= postfix
             postfix *= nums[i]
         return res

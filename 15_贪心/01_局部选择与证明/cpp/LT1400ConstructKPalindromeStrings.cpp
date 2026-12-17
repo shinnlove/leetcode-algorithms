@@ -1,4 +1,7 @@
 // LeetCode 1400 · 构造 K 个回文字符串 / Construct K Palindrome Strings · Medium
+// 配套笔记  ../LT_1400_贪心_构造_K_个回文字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["annabelle",2] → true
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1417
 // https://leetcode.cn/problems/construct-k-palindrome-strings/
 // 计数
@@ -19,6 +22,7 @@ public:
         }
         int cnt[26]{};
         for (char& c : s) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         int x = 0;
@@ -31,7 +35,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用位集合。 完整实现位于本题的 C++ 文件。返回处 `return odd.count() <= k && k <= s.length()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/construct-k-palindrome-strings.cpp
 namespace method2 {

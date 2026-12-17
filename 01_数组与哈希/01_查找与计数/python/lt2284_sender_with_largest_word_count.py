@@ -1,4 +1,7 @@
 # LeetCode 2284 · 最多单词数的发件人 / Sender With Largest Word Count · Medium
+# 配套笔记  ../LT_2284_数组与哈希_最多单词数的发件人.md
+# 手算样例 2（参数列表 → 参考结果）  [["How is leetcode for everyone","Leetcode is useful for practice"],["Bob","Charlie"]] → "Charlie"
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1925
 # https://leetcode.cn/problems/sender-with-largest-word-count/
 # 哈希表 + 枚举
@@ -25,6 +28,7 @@ class SolutionV1:
         cnt = Counter()
         for message, sender in zip(messages, senders):
             cnt[sender] += message.count(" ") + 1
+        # 样例 1 中的一步  senders[0]="Alice" → ans="Alice"。
         ans = senders[0]
         for k, v in cnt.items():
             if cnt[ans] < v or (cnt[ans] == v and ans < k):

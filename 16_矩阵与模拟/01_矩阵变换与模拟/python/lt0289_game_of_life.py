@@ -1,4 +1,8 @@
 # LeetCode 289 · 生命游戏 / Game of Life · Medium
+# 配套笔记  ../LT_0289_矩阵与模拟_生命游戏.md
+# 同时更新需在单个整数中保留旧态与新态。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]] → [[0,0,0],[1,0,1],[0,1,1],[0,1,0]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #229
 # https://leetcode.cn/problems/game-of-life/
 # 原地标记、位运算
@@ -32,6 +36,7 @@ class SolutionV1:
                         if 0 <= x < m and 0 <= y < n and board[x][y] > 0:
                             live += 1
                 if board[i][j] and (live < 2 or live > 3):
+                    # 样例 1 中的一步  j=1 → board[0][1]=2。
                     board[i][j] = 2
                 if board[i][j] == 0 and live == 3:
                     board[i][j] = -1

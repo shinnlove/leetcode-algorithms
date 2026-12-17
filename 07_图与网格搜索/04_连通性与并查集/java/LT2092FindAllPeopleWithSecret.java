@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2092 · 找出知晓秘密的所有专家 / Find All People With Secret · Hard
+ * 配套笔记  ../LT_2092_图与网格搜索_找出知晓秘密的所有专家.md
+ * 手算样例 1（参数列表 → 参考结果）  [6,[[1,2,5],[2,3,8],[1,5,10]],1] → [0,1,2,3,5]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1836
  * https://leetcode.cn/problems/find-all-people-with-secret/
  * 模拟 + 图遍历、深度优先搜索、迭代 DFS
@@ -42,10 +45,10 @@ public class LT2092FindAllPeopleWithSecret {
         public static class Solution {
             public List<Integer> findAllPeople(int n, int[][] meetings, int firstPerson) {
                 boolean[] vis = new boolean[n];
+                // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[0] = true;
                 vis[firstPerson] = true;
                 int m = meetings.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(meetings, Comparator.comparingInt(a -> a[2]));
                 for (int i = 0; i < m;) {
                     int j = i;
@@ -56,8 +59,10 @@ public class LT2092FindAllPeopleWithSecret {
                     Set<Integer> s = new HashSet<>();
                     for (int k = i; k <= j; ++k) {
                         int x = meetings[k][0], y = meetings[k][1];
+                        // 2. 只有第一次遇到键 x 才创建并写入 g，后续操作都复用同一份值。
                         g.computeIfAbsent(x, key -> new ArrayList<>()).add(y);
                         g.computeIfAbsent(y, key -> new ArrayList<>()).add(x);
+                        // 3. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [2] → [1]。
                         s.add(x);
                         s.add(y);
                     }
@@ -68,10 +73,10 @@ public class LT2092FindAllPeopleWithSecret {
                         }
                     }
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int u = q.poll();
                         for (int v : g.getOrDefault(u, List.of())) {
                             if (!vis[v]) {
+                                // 4. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[v] = true;
                                 q.offer(v);
                             }
@@ -92,6 +97,7 @@ public class LT2092FindAllPeopleWithSecret {
 
     /**
      * 解法 2 · 深度优先搜索
+     * 以 dfs(nei, adj) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * The secret spreads through meetings in chronological order. At each point in time, all meetings happening simultaneously form a graph where people can share secrets with each other. If anyone in a connected group already knows the secret, everyone in that group learns it by the end of that time slot. We process meetings time by time, using DFS to propagate the secret through connected components.
      * 时间: O(m log m + n) 空间: O(m + n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-all-people-with-secret.md
@@ -108,6 +114,7 @@ public class LT2092FindAllPeopleWithSecret {
                 Map<Integer, Map<Integer, List<Integer>>> time_map = new HashMap<>();
 
                 for (int[] meet : meetings) {
+                    // 样例 1 中，观察本行执行后 src 的变化（节选）  1 → 2 → 1。
                     int src = meet[0], dst = meet[1], t = meet[2];
                     time_map.putIfAbsent(t, new HashMap<>());
                     time_map.get(t).putIfAbsent(src, new ArrayList<>());
@@ -117,7 +124,6 @@ public class LT2092FindAllPeopleWithSecret {
                 }
 
                 List<Integer> timeKeys = new ArrayList<>(time_map.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(timeKeys);
                 for (int t : timeKeys) {
                     visit = new HashSet<>();
@@ -149,19 +155,20 @@ public class LT2092FindAllPeopleWithSecret {
     public static class Method3 {
         public static class Solution {
             public List<Integer> findAllPeople(int n, int[][] meetings, int firstPerson) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(meetings, Comparator.comparingInt(a -> a[2]));
                 boolean[] secrets = new boolean[n];
                 secrets[0] = secrets[firstPerson] = true;
 
                 int i = 0, m = meetings.length;
                 while (i < m) {
+                    // 1. 样例 1 中，观察本行执行后 time 的变化（节选）  5 → 8 → 10。
                     int time = meetings[i][2];
                     Map<Integer, List<Integer>> adj = new HashMap<>();
                     Set<Integer> visited = new HashSet<>();
 
                     while (i < m && meetings[i][2] == time) {
                         int u = meetings[i][0], v = meetings[i][1];
+                        // 2. 只有第一次遇到键 u 才创建并写入 adj，后续操作都复用同一份值。
                         adj.computeIfAbsent(u, k -> new ArrayList<>()).add(v);
                         adj.computeIfAbsent(v, k -> new ArrayList<>()).add(u);
                         if (secrets[u]) visited.add(u);

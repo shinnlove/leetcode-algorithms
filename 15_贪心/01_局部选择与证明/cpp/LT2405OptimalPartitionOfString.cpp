@@ -1,4 +1,7 @@
 // LeetCode 2405 · 子字符串的最优划分 / Optimal Partition of String · Medium
+// 配套笔记  ../LT_2405_贪心_子字符串的最优划分.md
+// 手算样例 1（参数列表 → 参考结果）  ["abacaba"] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1219
 // https://leetcode.cn/problems/optimal-partition-of-string/
 // 贪心、贪心 (哈希集合)
@@ -63,6 +66,7 @@ public:
         int res = 1, start = 0;
         for (int i = 0; i < s.size(); i++) {
             int j = s[i] - 'a';
+            // 边界自测  令 lastIdx[j] 恰好等于 start，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (lastIdx[j] >= start) {
                 start = i;
                 res++;

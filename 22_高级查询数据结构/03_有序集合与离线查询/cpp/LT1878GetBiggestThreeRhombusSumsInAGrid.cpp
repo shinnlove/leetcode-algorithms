@@ -1,4 +1,7 @@
 // LeetCode 1878 · 矩阵中最大的三个菱形和 / Get Biggest Three Rhombus Sums in a Grid · Medium
+// 配套笔记  ../LT_1878_高级查询数据结构_矩阵中最大的三个菱形和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[3,4,5,1,3],[3,3,4,2,3],[20,30,200,40,10],[1,5,5,4,1],[4,3,2,2,5]]] → [228,216,211]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1389
 // https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/
 // 枚举菱形中心点 + 前缀和 + 有序集合
@@ -46,7 +49,6 @@ public:
 }
 
 // 解法 2 · 堆、排序、哈希集合
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * n * min(m, n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/get-biggest-three-rhombus-sums-in-a-grid.cpp
 namespace method2 {
@@ -69,6 +71,7 @@ public:
                 right[i][j] += right[i - 1][j - 1];
             }
         }
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> min_heap;
         unordered_set<int> lookup;
         for (int k = 0; k <= (min(size(grid), size(grid[0])) + 1) / 2; ++k) {
@@ -83,7 +86,6 @@ public:
                     lookup.emplace(total);
                     min_heap.emplace(total);
                     if (size(min_heap) == K + 1) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         lookup.erase(min_heap.top()); min_heap.pop();
                     }
                 }
@@ -100,7 +102,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 C++ 文件。返回处 `return sum` 给出了这一版最终取值的位置。
 // 时间 O(n^4)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1878.%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid
 namespace method3 {
@@ -133,14 +134,17 @@ class Solution {
 
     // Go left down.
     for (int k = 0; k < sz; ++k)
+      // 1. 本轮对 sum 的贡献是 grid[--x][++y]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += grid[--x][++y];
 
     // Go right down.
     for (int k = 0; k < sz; ++k)
+      // 2. 本轮对 sum 的贡献是 grid[++x][++y]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += grid[++x][++y];
 
     // Go right up.
     for (int k = 0; k < sz; ++k)
+      // 3. 本轮对 sum 的贡献是 grid[++x][--y]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += grid[++x][--y];
 
     // Go left up.

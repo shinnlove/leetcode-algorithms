@@ -1,4 +1,7 @@
 # LeetCode 2973 · 树中每个节点放置的金币数目 / Find Number of Coins to Place in Tree Nodes · Hard
+# 配套笔记  ../LT_2973_二叉树与多叉树_树中每个节点放置的金币数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[0,3],[0,4],[0,5]],[1,2,3,4,5,6]] → [120,1,1,1,1,1]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1907
 # https://leetcode.cn/problems/find-number-of-coins-to-place-in-tree-nodes/
 # DFS + 排序、显式栈 + 排序
@@ -27,7 +30,7 @@ class SolutionV1:
             for b in g[a]:
                 if b != fa:
                     res.extend(dfs(b, a))
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 1. 直接重排 res 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             res.sort()
             if len(res) >= 3:
                 ans[a] = max(res[-3] * res[-2] * res[-1], res[0] * res[1] * res[-1], 0)
@@ -38,6 +41,7 @@ class SolutionV1:
         n = len(cost)
         g = [[] for _ in range(n)]
         for a, b in edges:
+            # 2. 样例 1 中的一步  b=1, g[0]=[], a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
         ans = [1] * n
@@ -70,7 +74,7 @@ class SolutionV2:
                 for b in g[a]:
                     if b != fa:
                         res.extend(sub[b])
-                # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                # 直接重排 res 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 res.sort()
                 if len(res) >= 3:
                     ans[a] = max(
@@ -86,7 +90,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 显式栈深搜
-# 代码使用显式栈。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-number-of-coins-to-place-in-tree-nodes.cpp
 # Time:  O(n)
@@ -123,7 +126,7 @@ class SolutionV3(object):
                 elif step == 3:
                     new_ret, ret = args
                     ret.extend(new_ret)
-                    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    # 直接重排 ret 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     ret.sort()
                     if len(ret) > 5:
                         ret = ret[:2]+ret[-3:]

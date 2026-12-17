@@ -1,4 +1,7 @@
 // LeetCode 587 · 安装栅栏 / Erect the Fence · Hard
+// 配套笔记  ../LT_0587_数学与数论_安装栅栏.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[2,0],[2,4],[3,3],[4,2]]] → [[1,1],[2,0],[3,3],[2,4],[4,2]]
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #1635
 // https://leetcode.cn/problems/erect-the-fence/
 // Andrew 算法、排序、哈希集合、栈
@@ -17,7 +20,7 @@ public:
     vector<vector<int>> outerTrees(vector<vector<int>>& trees) {
         int n = trees.size();
         if (n < 4) return trees;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 trees 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(trees.begin(), trees.end());
         vector<int> vis(n);
         vector<int> stk(n + 10);
@@ -45,7 +48,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希集合、栈
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/587.%20Erect%20the%20Fence
 namespace method2 {
@@ -55,7 +57,7 @@ class Solution {
   vector<vector<int>> outerTrees(vector<vector<int>>& trees) {
     vector<vector<int>> hull;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 trees 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(trees, ranges::less{}, [](const vector<int>& tree) {
       const int x = tree[0];
       const int y = tree[1];
@@ -129,7 +131,7 @@ public:
         vector<vector<int>> H(2*n);
 
         // Sort points lexicographically
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 P 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(P.begin(), P.end());
 
         // Build lower hull

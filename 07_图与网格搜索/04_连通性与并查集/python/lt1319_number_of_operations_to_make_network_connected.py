@@ -1,4 +1,7 @@
 # LeetCode 1319 · 连通网络的操作次数 / Number of Operations to Make Network Connected · Medium
+# 配套笔记  ../LT_1319_图与网格搜索_连通网络的操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[0,1],[0,2],[1,2]]] → 1
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #547
 # https://leetcode.cn/problems/number-of-operations-to-make-network-connected/
 # 并查集
@@ -24,14 +27,17 @@ class SolutionV1:
     def makeConnected(self, n: int, connections: list[list[int]]) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         cnt = 0
+        # 2. 样例 1 中的一步  n=4 → p=[0,1,2,3]。
         p = list(range(n))
         for a, b in connections:
             pa, pb = find(a), find(b)
             if pa == pb:
+                # 3. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             else:
                 p[pa] = pb
@@ -43,7 +49,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、哈希计数、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(i, lookup) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(／E／ + ／V／)，空间 O(／V／)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-operations-to-make-network-connected.cpp
 

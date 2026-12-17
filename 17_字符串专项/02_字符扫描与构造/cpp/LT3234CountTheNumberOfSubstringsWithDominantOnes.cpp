@@ -1,4 +1,7 @@
 // LeetCode 3234 · 统计 1 显著的字符串的数量 / Count the Number of Substrings With Dominant Ones · Medium
+// 配套笔记  ../LT_3234_字符串专项_统计_1_显著的字符串的数量.md
+// 手算样例 1（参数列表 → 参考结果）  ["00011"] → 5
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #832
 // https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/
 // 预处理 + 枚举、双指针
@@ -43,7 +46,6 @@ public:
 }
 
 // 解法 2 · 双指针
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n√{n})，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3234.%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones
 namespace method2 {
@@ -57,6 +59,7 @@ class Solution {
       int lastInvalidPos = -1;
       vector<int> count(2);
       for (int l = 0, r = 0; r < s.length(); ++r) {
+        // count 以 s[r] - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count[s[r] - '0'];
         // Try to shrink the window to maintain the "minimum" length of the
         // valid substring.

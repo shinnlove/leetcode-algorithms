@@ -1,4 +1,7 @@
 // LeetCode 1106 · 解析布尔表达式 / Parsing A Boolean Expression · Hard
+// 配套笔记  ../LT_1106_栈与队列_解析布尔表达式.md
+// 手算样例 1（参数列表 → 参考结果）  ["&(|(f))"] → false
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #918
 // https://leetcode.cn/problems/parsing-a-boolean-expression/
 // 栈、DFS
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · DFS
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 顺序解析令牌 O(n) 时间，显式或递归栈 O(括号嵌套深度)，保守上界 O(n)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1106.%20Parsing%20A%20Boolean%20Expression
 namespace method2 {

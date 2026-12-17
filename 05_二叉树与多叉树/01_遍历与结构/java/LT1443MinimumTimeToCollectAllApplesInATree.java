@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1443 · 收集树上所有苹果的最少时间 / Minimum Time to Collect All Apples in a Tree · Medium
+ * 配套笔记  ../LT_1443_二叉树与多叉树_收集树上所有苹果的最少时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [7,[[0,1],[0,2],[1,4],[1,5],[2,3],[2,6]],[false,false,true,false,true,true,false]] → 8
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1150
  * https://leetcode.cn/problems/minimum-time-to-collect-all-apples-in-a-tree/
  * DFS、显式栈、Topological Sort (Kahn's Algorithm)
@@ -56,9 +59,11 @@ public class LT1443MinimumTimeToCollectAllApplesInATree {
                 if (vis[u]) {
                     return 0;
                 }
+                // 1. 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[u] = true;
                 int nxtCost = 0;
                 for (int v : g[u]) {
+                    // 2. 样例 1 中，观察本行执行后 nxtCost 的变化（节选）  0 → 0 → 2 → 0。
                     nxtCost += dfs(v, 2, g, hasApple, vis);
                 }
                 if (!hasApple.get(u) && nxtCost == 0) {
@@ -102,6 +107,7 @@ public class LT1443MinimumTimeToCollectAllApplesInATree {
                         int nxt = 0;
                         for (int v : g[u]) {
                             if (v != fa) {
+                                // 样例 1 中，观察本行执行后 nxt 的变化（节选）  0 → 0 → 2 → 4。
                                 nxt += cost[v];
                             }
                         }
@@ -139,6 +145,7 @@ public class LT1443MinimumTimeToCollectAllApplesInATree {
                 Queue<Integer> queue = new LinkedList<>();
                 for (int i = 1; i < n; i++) {
                     if (indegree[i] == 1) {
+                        // 样例 1 中，观察本行执行后 queue 的变化（节选）  [3] → [3,4] → [3,4,5] → [3,4,5,6]。
                         queue.offer(i);
                         indegree[i] = 0;
                     }
@@ -146,7 +153,6 @@ public class LT1443MinimumTimeToCollectAllApplesInATree {
 
                 int[] time = new int[n];
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int node = queue.poll();
                     for (int neighbor : adj[node]) {
                         if (indegree[neighbor] <= 0) {

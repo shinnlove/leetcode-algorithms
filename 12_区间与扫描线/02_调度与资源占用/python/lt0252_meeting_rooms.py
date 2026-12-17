@@ -1,4 +1,8 @@
 # LeetCode 252 · 会议室 / Meeting Rooms · Easy
+# 配套笔记  ../LT_0252_区间与扫描线_会议室.md
+# 只判断是否有时间冲突。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,30],[5,10],[15,20]]] → false
+# 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 # 12_区间与扫描线 / 02_调度与资源占用 · 全局 #283
 # https://leetcode.cn/problems/meeting-rooms/
 # 排序
@@ -22,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0252.Meeting%20Rooms/README.md
 class SolutionV1:
     def canAttendMeetings(self, intervals: list[list[int]]) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         intervals.sort()
         return all(a[1] <= b[0] for a, b in pairwise(intervals))
 

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 84 · 柱状图中最大的矩形 / Largest Rectangle in Histogram · Hard
+ * 配套笔记  ../LT_0084_栈与队列_柱状图中最大的矩形.md
+ * 单调栈确定每根柱子能扩展的范围。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,5,6,2,3]] → 10
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #88
  * https://leetcode.cn/problems/largest-rectangle-in-histogram/
  * 单调栈、分治 (线段树)、枚举所有候选
@@ -48,10 +52,12 @@ public class LT0084LargestRectangleInHistogram {
                 int[] right = new int[n];
                 Arrays.fill(right, n);
                 for (int i = 0; i < n; ++i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && heights[stk.peek()] >= heights[i]) {
                         right[stk.pop()] = i;
                     }
                     left[i] = stk.isEmpty() ? -1 : stk.peek();
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1] → [2,1] → [3,2,1]。
                     stk.push(i);
                 }
                 for (int i = 0; i < n; ++i) {
@@ -78,6 +84,7 @@ public class LT0084LargestRectangleInHistogram {
                 this.n = N;
                 this.A = heights;
                 while (Integer.bitCount(n) != 1) {
+                    // 样例 1 中，观察本行执行后 A 的变化（节选）  [2,1,5,6,2,3,0] → [2,1,5,6,2,3,1000000000,0]。
                     A = java.util.Arrays.copyOf(A, n + 1);
                     A[n] = INF;
                     n++;
@@ -161,6 +168,7 @@ public class LT0084LargestRectangleInHistogram {
                 int maxArea = 0;
 
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 height 的变化（节选）  2 → 1 → 5 → 6。
                     int height = heights[i];
 
                     int rightMost = i + 1;

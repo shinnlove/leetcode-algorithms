@@ -1,4 +1,7 @@
 // LeetCode 1025 · 除数博弈 / Divisor Game · Easy
+// 配套笔记  ../LT_1025_动态规划_除数博弈.md
+// 手算样例 1（参数列表 → 参考结果）  [2] → true
+// 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 // 11_动态规划 / 09_博弈状态 · 全局 #599
 // https://leetcode.cn/problems/divisor-game/
 // 数学归纳法
@@ -20,7 +23,6 @@ public:
 }
 
 // 解法 2 · 动态规划, 数论
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(nlogn)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divisor-game.cpp
 namespace method2 {
@@ -38,16 +40,17 @@ public:
         };
 
         const auto& FACTORS = factors(n);
+        // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<bool> dp(n + 1);
         for (int i = 2; i <= n; ++i) {
             for (const auto& j : FACTORS[i]) {
                 if (j != i && !dp[i - j]) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = true;
                     break;
                 }
             }
         }
+        // 2. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[n];
     }
 };

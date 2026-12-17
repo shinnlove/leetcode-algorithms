@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1483 · 树节点的第 K 个祖先 / Kth Ancestor of a Tree Node · Hard
+ * 配套笔记  ../LT_1483_数据结构设计_树节点的第_K_个祖先.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1171
  * https://leetcode.cn/problems/kth-ancestor-of-a-tree-node/
  * 动态规划 + 倍增、动态规划、位运算
@@ -51,6 +53,7 @@ public class LT1483KthAncestorOfATreeNode {
             public int getKthAncestor(int node, int k) {
                 for (int i = 17; i >= 0; --i) {
                     if (((k >> i) & 1) == 1) {
+                        // 样例 1 中，观察本行执行后 node 的变化（节选）  1 → 0 → 0 → -1。
                         node = p[node][i];
                         if (node == -1) {
                             break;
@@ -70,7 +73,6 @@ public class LT1483KthAncestorOfATreeNode {
 
     /**
      * 解法 2 · 动态规划、位运算
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 时间 O(nlog n)，空间 O(nlog n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1483.%20Kth%20Ancestor%20of%20a%20Tree%20Node
      */
@@ -87,7 +89,6 @@ public class LT1483KthAncestorOfATreeNode {
             for (int j = 1; j < maxLevel; ++j)
               for (int i = 0; i < n; ++i)
                 if (dp[i][j - 1] == -1) // There's no such ancestor.
-                  // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                   dp[i][j] = -1;
                 else // A(i, 2^j) = A(A(i, 2^{j - 1}), 2^{j - 1})
                   dp[i][j] = dp[dp[i][j - 1]][j - 1];

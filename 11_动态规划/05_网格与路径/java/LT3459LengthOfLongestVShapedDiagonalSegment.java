@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3459 · 最长 V 形对角线段的长度 / Length of Longest V-Shaped Diagonal Segment · Hard
+ * 配套笔记  ../LT_3459_动态规划_最长_V_形对角线段的长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,2,1,2,2],[2,0,2,2,0],[2,0,1,1,0],[1,0,2,2,2],[2,0,0,2,2]]] → 5
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #1524
  * https://leetcode.cn/problems/length-of-longest-v-shaped-diagonal-segment/
  * 记忆化搜索
@@ -44,6 +47,7 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
                     for (int j = 0; j < n; j++) {
                         if (grid[i][j] == 1) {
                             for (int k = 0; k < 4; k++) {
+                                // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                                 ans = Math.max(ans, dfs(grid, i, j, k, 1) + 1);
                             }
                         }
@@ -54,10 +58,12 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
 
             private int dfs(int[][] grid, int i, int j, int k, int cnt) {
                 if (f[i][j][k][cnt] != null) {
+                    // 2. 需要交出的状态是 f[i][j][k][cnt]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k][cnt];
                 }
                 int x = i + dirs[k];
                 int y = j + dirs[k + 1];
+                // 3. 样例 1 中，观察本行执行后 target 的变化（节选）  2 → 0 → 2 → 2。
                 int target = grid[i][j] == 1 ? 2 : (2 - grid[i][j]);
                 if (x < 0 || x >= m || y < 0 || y >= n || grid[x][y] != target) {
                     f[i][j][k][cnt] = 0;
@@ -94,6 +100,7 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
                     for (int j = 0; j < n; j++) {
                         if (grid[i][j] == 1) {
                             for (int k = 0; k < 4; k++) { // 枚举起始方向
+                                // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                                 ans = Math.max(ans, dfs(i, j, k, 1, 2, grid, memo) + 1);
                             }
                         }
@@ -109,8 +116,10 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
                 if (i < 0 || i >= grid.length || j < 0 || j >= grid[i].length || grid[i][j] != target) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 mask 的变化（节选）  1 → 1 → 2 → 2。
                 int mask = k << 1 | canTurn;
                 if (memo[i][j][mask] > 0) { // 之前计算过
+                    // 3. 需要交出的状态是 memo[i][j][mask]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][j][mask];
                 }
                 int res = dfs(i, j, k, canTurn, 2 - target, grid, memo) + 1; // 直行
@@ -124,7 +133,6 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
 
     /**
      * 解法 3 · 记忆化
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3401_3500/s3459_length_of_longest_v_shaped_diagonal_segment/Solution.java
      */
@@ -204,9 +212,11 @@ public class LT3459LengthOfLongestVShapedDiagonalSegment {
                             }
                             if (v + memo[k + 3 & 3][i][j] > ans) {
                                 int[] d = directions[k];
+                                // 1. 样例 1 中，观察本行执行后 ni 的变化（节选）  1 → -1 → -1 → 1。
                                 int ni = i - d[0] * v;
                                 int nj = j - d[1] * v;
                                 if (ni >= 0 && nj >= 0 && ni < m && nj < n && grid[ni][nj] == 1) {
+                                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                                     ans = Math.max(ans, v + memo[k + 3 & 3][i][j]);
                                 }
                             }

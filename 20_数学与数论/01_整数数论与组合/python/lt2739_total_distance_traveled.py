@@ -1,4 +1,7 @@
 # LeetCode 2739 · 总行驶距离 / Total Distance Traveled · Easy
+# 配套笔记  ../LT_2739_数学与数论_总行驶距离.md
+# 手算样例 1（参数列表 → 参考结果）  [5,10] → 60
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1601
 # https://leetcode.cn/problems/total-distance-traveled/
 # 模拟
@@ -24,8 +27,10 @@ class SolutionV1:
     def distanceTraveled(self, mainTank: int, additionalTank: int) -> int:
         ans = cur = 0
         while mainTank:
+            # 1. 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cur += 1
             ans += 10
+            # 2. 样例 1 中的一步  mainTank=3 → mainTank=2。
             mainTank -= 1
             if cur % 5 == 0 and additionalTank:
                 additionalTank -= 1

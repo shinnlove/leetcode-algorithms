@@ -1,4 +1,7 @@
 # LeetCode 3234 · 统计 1 显著的字符串的数量 / Count the Number of Substrings With Dominant Ones · Medium
+# 配套笔记  ../LT_3234_字符串专项_统计_1_显著的字符串的数量.md
+# 手算样例 1（参数列表 → 参考结果）  ["00011"] → 5
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #832
 # https://leetcode.cn/problems/count-the-number-of-substrings-with-dominant-ones/
 # 预处理 + 枚举、双指针
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numberOfSubstrings(self, s: str) -> int:
         n = len(s)
+        # 样例 1 中的一步  n=5 → nxt=[5,5,5,5,5,5]。
         nxt = [n] * (n + 1)
         for i in range(n - 1, -1, -1):
             nxt[i] = nxt[i + 1]
@@ -42,7 +46,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(n√{n})，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3234.%20Count%20the%20Number%20of%20Substrings%20With%20Dominant%20Ones
 class SolutionV2:
@@ -59,6 +62,7 @@ class SolutionV2:
       count = [0, 0]
       l = 0
       for r, c in enumerate(s):
+        # count 以 int(c) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         count[int(c)] += 1
         # Try to shrink the window to maintain the "minimum" length of the
         # valid substring.
@@ -84,7 +88,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 双指针, 滑动窗口
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n * sqrt(n)) = O(n^(3/2))，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-the-number-of-substrings-with-dominant-ones.cpp
 
@@ -123,8 +126,10 @@ class Solution_TLEV3(object):
             cnt = [0]*2
             left = curr = 0
             for right in range(len(s)):
+                # 1. cnt 以 s[right] == '1' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[s[right] == '1'] += 1
                 while cnt[0] == c+1:
+                    # 2. cnt 以 s[left] == '1' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[s[left] == '1'] -= 1
                     left += 1
                 if not (cnt[0] == c and cnt[1] >= c**2):

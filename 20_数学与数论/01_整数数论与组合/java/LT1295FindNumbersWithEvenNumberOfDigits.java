@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1295 · 统计位数为偶数的数字 / Find Numbers with Even Number of Digits · Easy
+ * 配套笔记  ../LT_1295_数学与数论_统计位数为偶数的数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [[12,345,2,6,7896]] → 2
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #500
  * https://leetcode.cn/problems/find-numbers-with-even-number-of-digits/
  * 模拟

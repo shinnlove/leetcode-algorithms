@@ -1,4 +1,7 @@
 // LeetCode 2414 · 最长的字母序连续子字符串的长度 / Length of the Longest Alphabetical Continuous Substring · Medium
+// 配套笔记  ../LT_2414_字符串专项_最长的字母序连续子字符串的长度.md
+// 手算样例 1（参数列表 → 参考结果）  ["abacaba"] → 2
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1556
 // https://leetcode.cn/problems/length-of-the-longest-alphabetical-continuous-substring/
 // 一次遍历
@@ -17,6 +20,7 @@ public:
         int ans = 1, cnt = 1;
         for (int i = 1; i < s.size(); ++i) {
             if (s[i] - s[i - 1] == 1) {
+                // ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                 ans = max(ans, ++cnt);
             } else {
                 cnt = 1;

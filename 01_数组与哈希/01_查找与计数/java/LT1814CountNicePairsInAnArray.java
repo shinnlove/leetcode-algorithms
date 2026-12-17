@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1814 · 统计一个数组中好对子的数目 / Count Nice Pairs in an Array · Medium
+ * 配套笔记  ../LT_1814_数组与哈希_统计一个数组中好对子的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[42,11,1,97]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1812
  * https://leetcode.cn/problems/count-nice-pairs-in-an-array/
  * 式子变换 + 哈希表、题解实现
@@ -41,11 +44,13 @@ public class LT1814CountNicePairsInAnArray {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : nums) {
                     int y = x - rev(x);
+                    // 1. cnt 用 y 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(y, 1, Integer::sum);
                 }
                 final int mod = (int) 1e9 + 7;
                 long ans = 0;
                 for (int v : cnt.values()) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                     ans = (ans + (long) v * (v - 1) / 2) % mod;
                 }
                 return (int) ans;
@@ -75,6 +80,7 @@ public class LT1814CountNicePairsInAnArray {
                 int ans = 0;
                 for (int x : nums) {
                     int y = x - rev(x);
+                    // 查 cnt 时，键 y 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans = (ans + cnt.getOrDefault(y, 0)) % mod;
                     cnt.merge(y, 1, Integer::sum);
                 }
@@ -106,6 +112,7 @@ public class LT1814CountNicePairsInAnArray {
             long nicePairs = 0;
             for (int i = 0; i < nums.length; i++) {
                 long diff = nums[i] - reverses[i];
+                // 1. 查 map 时，键 diff 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(diff, map.getOrDefault(diff, 0) + 1);
                 nicePairs = (nicePairs + map.get(nums[i] - reverses[i]) - 1) % 1000000007;
             }
@@ -116,6 +123,7 @@ public class LT1814CountNicePairsInAnArray {
             long[] reverses = new long[nums.length];
             for (int i = 0; i < nums.length; i++) {
                 long reverse = 0;
+                // 2. 样例 1 中，观察本行执行后 num 的变化（节选）  42 → 11 → 1 → 97。
                 int num = nums[i];
                 while (num != 0) {
                     reverse = reverse * 10 + num % 10;

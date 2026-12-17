@@ -1,4 +1,7 @@
 // LeetCode 2140 · 解决智力问题 / Solving Questions With Brainpower · Medium
+// 配套笔记  ../LT_2140_动态规划_解决智力问题.md
+// 手算样例 1（参数列表 → 参考结果）  [[[3,2],[4,3],[4,4],[2,5]]] → 5
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #836
 // https://leetcode.cn/problems/solving-questions-with-brainpower/
 // 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -16,6 +19,7 @@ class Solution {
 public:
     long long mostPoints(vector<vector<int>>& questions) {
         int n = questions.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         long long f[n];
         memset(f, 0, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i) -> long long {
@@ -23,9 +27,11 @@ public:
                 return 0;
             }
             if (f[i]) {
+                // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i];
             }
             int p = questions[i][0], b = questions[i][1];
+            // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             return f[i] = max(p + dfs(i + b + 1), dfs(i + 1));
         };
         return dfs(0);
@@ -42,19 +48,23 @@ class Solution {
 public:
     long long mostPoints(vector<vector<int>>& questions) {
         int n = questions.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         long long f[n + 1];
         memset(f, 0, sizeof(f));
         for (int i = n - 1; ~i; --i) {
             int p = questions[i][0], b = questions[i][1];
             int j = i + b + 1;
+            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i + 1], p + (j > n ? 0 : f[j]));
         }
+        // 3. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0];
     }
 };
 }
 
 // 解法 3 · 动态规划 (自顶向下)
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // The plain recursion has overlapping subproblems since we may compute the maximum points from the same index multiple times. By storing results in a memoization table, we avoid redundant calculations. Each index is computed at most once, giving us linear time complexity.
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/solving-questions-with-brainpower.md
@@ -72,7 +82,7 @@ private:
     long long dfs(int i, vector<vector<int>>& questions) {
         if (i >= questions.size()) return 0;
         if (dp[i] != 0) return dp[i];
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+        // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[i] = max(dfs(i + 1, questions), questions[i][0] + dfs(i + 1 + questions[i][1], questions));
         return dp[i];
     }

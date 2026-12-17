@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 55 · 跳跃游戏 / Jump Game · Medium
+ * 配套笔记  ../LT_0055_贪心_跳跃游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,1,1,4]] → true
+ * 自测  能跳至多指定步数。因此只要最远覆盖范围包含末尾，就不必恰好按最大步数落在末尾。
  * 15_贪心 / 01_局部选择与证明 · 全局 #44
  * https://leetcode.cn/problems/jump-game/
  * 贪心、递归、动态规划 (自顶向下)
@@ -47,6 +50,7 @@ public class LT0055JumpGame {
                     if (mx < i) {
                         return false;
                     }
+                    // mx 是滚动维护的历史最大值。新候选 i + nums[i] 不能改进时保留原值。
                     mx = Math.max(mx, i + nums[i]);
                 }
                 return true;
@@ -56,6 +60,7 @@ public class LT0055JumpGame {
 
     /**
      * 解法 2 · 递归
+     * 以 dfs(nums, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * This problem asks whether we can reach the last index of the array starting from the first index. At every position `i`, the value `nums[i]` tells us the maximum jump length from that index. So from index `i`, we can jump to any index between `i + 1` and `i + nums[i]`. Using recursion, we try all possible jumps from the current index and see if any path eventually reaches the last index. The recursive function represents: "…
      * 时间: O(n!) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game.md
@@ -71,6 +76,7 @@ public class LT0055JumpGame {
                     return true;
                 }
                 int end = Math.min(nums.length - 1, i + nums[i]);
+                // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j <= end; j++) {
                     if (dfs(nums, j)) {
                         return true;
@@ -83,6 +89,7 @@ public class LT0055JumpGame {
 
     /**
      * 解法 3 · 动态规划 (自顶向下)
+     * 以 dfs(nums, 0, memo) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * This problem asks whether we can reach the last index of the array starting from index `0`. At each index `i`, the value `nums[i]` tells us how far we can jump. From there, we can choose any next index within that jump range. The plain recursive approach explores all possible jumps, but it repeats the same work many times. To avoid this, we use top-down dynamic programming (memoization). The recursive function represents: "…
      * 时间: O(n ^ 2) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/jump-game.md
@@ -106,6 +113,7 @@ public class LT0055JumpGame {
                 }
 
                 int end = Math.min(nums.length, i + nums[i] + 1);
+                // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < end; j++) {
                     if (dfs(nums, j, memo)) {
                         memo.put(i, true);

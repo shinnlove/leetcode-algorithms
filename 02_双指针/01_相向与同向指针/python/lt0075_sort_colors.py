@@ -1,4 +1,8 @@
 # LeetCode 75 · 颜色分类 / Sort Colors · Medium
+# 配套笔记  ../LT_0075_双指针_颜色分类.md
+# 三路划分，一次扫描区分三种值。
+# 手算样例 1（参数列表 → 参考结果）  [[2,0,2,1,1,0]] → [0,0,1,1,2,2]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #56
 # https://leetcode.cn/problems/sort-colors/
 # 荷兰国旗三路原地划分、统计三种颜色后回填、通用排序作为基线
@@ -23,8 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sortColors(self, nums: list[int]) -> None:
         i, j, k = -1, len(nums), 0
+        # 1. 边界自测  令 k 恰好等于 j，不会进入循环体。若改变比较符号，最小反例是什么？
         while k < j:
             if nums[k] == 0:
+                # 2. 样例 1 中的一步  i=0 → i=1。
                 i += 1
                 nums[i], nums[k] = nums[k], nums[i]
                 k += 1
@@ -45,11 +51,13 @@ class SolutionV2:
         """
         count = [0] * 3
         for num in nums:
+            # 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num] += 1
 
         index = 0
         for i in range(3):
             while count[i]:
+                # 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[i] -= 1
                 nums[index] = i
                 index += 1
@@ -63,7 +71,7 @@ class SolutionV3:
         """
         Do not return anything, modify nums in-place instead.
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
 
 Solution = SolutionV1

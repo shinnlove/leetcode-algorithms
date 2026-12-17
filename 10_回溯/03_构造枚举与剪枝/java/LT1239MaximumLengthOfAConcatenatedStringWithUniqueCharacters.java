@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1239 · 串联字符串的最大长度 / Maximum Length of a Concatenated String with Unique Characters · Medium
+ * 配套笔记  ../LT_1239_回溯_串联字符串的最大长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [["un","iq","ue"]] → 4
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #778
  * https://leetcode.cn/problems/maximum-length-of-a-concatenated-string-with-unique-characters/
  * 状态压缩 + 位运算、回溯 (哈希集合)、回溯 (Boolean Array)
@@ -60,6 +63,7 @@ public class LT1239MaximumLengthOfAConcatenatedStringWithUniqueCharacters {
                             int y = s.get(i);
                             if ((x & y) == 0) {
                                 s.add(x | y);
+                                // ans 是滚动维护的历史最大值。新候选 Integer.bitCount(x | y) 不能改进时保留原值。
                                 ans = Math.max(ans, Integer.bitCount(x | y));
                             }
                         }
@@ -89,6 +93,7 @@ public class LT1239MaximumLengthOfAConcatenatedStringWithUniqueCharacters {
                     if (charSet.contains(c) || prev.contains(c)) {
                         return true;
                     }
+                    // 样例 1 中，观察本行执行后 prev 的变化（节选）  [u] → [u,n] → [i] → [q,i]。
                     prev.add(c);
                 }
                 return false;
@@ -153,6 +158,7 @@ public class LT1239MaximumLengthOfAConcatenatedStringWithUniqueCharacters {
 
                 int res = 0;
                 if (!overlap(charSet, arr[i])) {
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  2 → 4 → 2 → 4。
                     res = arr[i].length() + backtrack(i + 1, arr, charSet);
                     for (char c : arr[i].toCharArray()) {
                         charSet[getIdx(c)] = false;

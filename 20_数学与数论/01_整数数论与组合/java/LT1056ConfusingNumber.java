@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1056 · 易混淆数 / Confusing Number · Easy
+ * 配套笔记  ../LT_1056_数学与数论_易混淆数.md
+ * 手算样例 1（参数列表 → 参考结果）  [6] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1979
  * https://leetcode.cn/problems/confusing-number/
  * 题解实现
@@ -41,6 +44,7 @@ public class LT1056ConfusingNumber {
                     if (d[v] < 0) {
                         return false;
                     }
+                    // y 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     y = y * 10 + d[v];
                     x /= 10;
                 }
@@ -89,7 +93,6 @@ public class LT1056ConfusingNumber {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按位旋转 d 个十进制数字，时间 O(d)，数字累加版辅助 O(1)，构造字符串时为 O(d)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1056.java
      */

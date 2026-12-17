@@ -1,4 +1,7 @@
 # LeetCode 869 · 重新排序得到 2 的幂 / Reordered Power of 2 · Medium
+# 配套笔记  ../LT_0869_数组与哈希_重新排序得到_2_的幂.md
+# 手算样例 1（参数列表 → 参考结果）  [1] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #788
 # https://leetcode.cn/problems/reordered-power-of-2/
 # 枚举、哈希计数、位运算
@@ -27,6 +30,7 @@ class SolutionV1:
             cnt = [0] * 10
             while x:
                 x, v = divmod(x, 10)
+                # cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[v] += 1
             return cnt
 
@@ -39,7 +43,6 @@ class SolutionV1:
         return False
 
 # 解法 2 · 哈希计数、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 对最多 B 个二次幂比较数位频次，d 为每个数的位数，O(Bd) 时间、固定 10 个计数；保存签名表则为 O(Bd) 空间。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/869.%20Reordered%20Power%20of%202
 class SolutionV2:

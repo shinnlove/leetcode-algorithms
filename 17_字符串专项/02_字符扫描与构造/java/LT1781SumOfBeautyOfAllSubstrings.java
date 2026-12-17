@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1781 · 所有子字符串美丽值之和 / Sum of Beauty of All Substrings · Medium
+ * 配套笔记  ../LT_1781_字符串专项_所有子字符串美丽值之和.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aabcb"] → 5
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #651
  * https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/
  * 枚举 + 计数、题解实现
@@ -41,14 +44,17 @@ public class LT1781SumOfBeautyOfAllSubstrings {
                 for (int i = 0; i < n; ++i) {
                     int[] cnt = new int[26];
                     for (int j = i; j < n; ++j) {
+                        // 1. cnt 以 s.charAt(j) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[s.charAt(j) - 'a'];
                         int mi = 1000, mx = 0;
                         for (int v : cnt) {
                             if (v > 0) {
+                                // 2. mi 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                                 mi = Math.min(mi, v);
                                 mx = Math.max(mx, v);
                             }
                         }
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 1 → 2。
                         ans += mx - mi;
                     }
                 }
@@ -75,18 +81,21 @@ public class LT1781SumOfBeautyOfAllSubstrings {
                     for (int j = i; j < n; ++j) {
                         int k = s.charAt(j) - 'a';
                         freq.merge(cnt[k], -1, Integer::sum);
+                        // 1. cnt 以 k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[k];
                         freq.merge(cnt[k], 1, Integer::sum);
 
                         if (cnt[k] == 1) {
                             mi = 1;
                         }
+                        // 2. 查 freq 时，键 mi 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         if (freq.getOrDefault(mi, 0) == 0) {
                             ++mi;
                         }
                         if (cnt[k] > mx) {
                             mx = cnt[k];
                         }
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 0 → 1 → 2。
                         ans += mx - mi;
                     }
                 }
@@ -98,7 +107,6 @@ public class LT1781SumOfBeautyOfAllSubstrings {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return max` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1781.java
      */
@@ -112,6 +120,7 @@ public class LT1781SumOfBeautyOfAllSubstrings {
             for (int i = 0; i < s.length(); i++) {
                 int[] charCount = new int[26];
                 for (int j = i; j < s.length(); j++) {
+                    // 1. charCount 以 s.charAt(j) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     charCount[s.charAt(j) - 'a']++;
                     // get beauty of s.substring(i, j)
                     int beauty = getMaxCount(charCount) - getMinCount(charCount);
@@ -122,9 +131,11 @@ public class LT1781SumOfBeautyOfAllSubstrings {
         }
 
         private int getMinCount(int[] charCount) {
+            // 2. 给 min 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int min = Integer.MAX_VALUE;
             for (int i = 0; i < 26; i++) {
                 if (charCount[i] != 0) {
+                    // 3. min 是滚动维护的历史最小值。新候选 charCount[i] 不能改进时保留原值。
                     min = Math.min(min, charCount[i]);
                 }
             }
@@ -135,6 +146,7 @@ public class LT1781SumOfBeautyOfAllSubstrings {
             int max = 0;
             for (int i = 0; i < 26; i++) {
                 if (charCount[i] != 0) {
+                    // 4. 样例 1 中，观察本行执行后 max 的变化（节选）  1 → 2 → 2 → 2。
                     max = Math.max(max, charCount[i]);
                 }
             }

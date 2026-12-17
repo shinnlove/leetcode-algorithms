@@ -1,4 +1,7 @@
 # LeetCode 1424 · 对角线遍历 II / Diagonal Traverse II · Medium
+# 配套笔记  ../LT_1424_堆与TopK_对角线遍历_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]]] → [1,4,2,7,5,3,8,6,9]
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #764
 # https://leetcode.cn/problems/diagonal-traverse-ii/
 # 排序
@@ -25,8 +28,9 @@ class SolutionV1:
         arr = []
         for i, row in enumerate(nums):
             for j, v in enumerate(row):
+                # 1. 样例 1 中的一步  i=0, j=0, v=1 → arr=[(0,0,1)]。
                 arr.append((i + j, j, v))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         arr.sort()
         return [v[2] for v in arr]
 
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(m * n)，空间 O(m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/diagonal-traverse-ii.cpp
 # Time:  O(m * n)

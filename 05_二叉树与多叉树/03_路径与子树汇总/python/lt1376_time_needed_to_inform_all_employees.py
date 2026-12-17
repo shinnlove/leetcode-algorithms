@@ -1,4 +1,8 @@
 # LeetCode 1376 · 通知所有员工所需的时间 / Time Needed to Inform All Employees · Medium
+# 配套笔记  ../LT_1376_二叉树与多叉树_通知所有员工所需的时间.md
+# DFS：树形汇报关系下，从负责人把消息传到全员的时间，边权为该员工的通知耗时。 n \le 10^5，不能对每个叶子单独累加路径。
+# 手算样例 1（参数列表 → 参考结果）  [1,0,[-1],[0]] → 0
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1057
 # https://leetcode.cn/problems/time-needed-to-inform-all-employees/
 # DFS、显式栈、广度优先搜索
@@ -28,11 +32,13 @@ class SolutionV1:
         def dfs(i: int) -> int:
             ans = 0
             for j in g[i]:
+                # 1. ans 是滚动维护的历史最大值。新候选 dfs(j) + informTime[i] 不能改进时保留原值。
                 ans = max(ans, dfs(j) + informTime[i])
             return ans
 
         g = defaultdict(list)
         for i, x in enumerate(manager):
+            # 2. 样例 1 中的一步  i=0, g={}, x=-1 → g[-1]=[0]。
             g[x].append(i)
         return dfs(headID)
 
@@ -59,6 +65,7 @@ class SolutionV2:
             else:
                 ans = 0
                 for j in g[i]:
+                    # ans 是滚动维护的历史最大值。新候选 time[j] + informTime[i] 不能改进时保留原值。
                     ans = max(ans, time[j] + informTime[i])
                 time[i] = ans
         return time[headID]
@@ -77,8 +84,8 @@ class SolutionV3:
         res = 0
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node, time = q.popleft()
+            # res 是滚动维护的历史最大值。新候选 time 不能改进时保留原值。
             res = max(res, time)
             for emp in adj[node]:
                 q.append((emp, time + informTime[node]))

@@ -1,4 +1,8 @@
 # LeetCode 150 · 逆波兰表达式求值 / Evaluate Reverse Polish Notation · Medium
+# 配套笔记  ../LT_0150_栈与队列_逆波兰表达式求值.md
+# 逆波兰表达式直接用数值栈，注意减除操作数顺序。
+# 手算样例 1（参数列表 → 参考结果）  [["2","1","+","3","*"]] → 9
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #158
 # https://leetcode.cn/problems/evaluate-reverse-polish-notation/
 # 题解实现、递归、栈
@@ -37,6 +41,7 @@ class SolutionV1:
             if token in opt:
                 s.append(int(opt[token](s.pop(-2), s.pop(-1))))
             else:
+                # 样例 1 中的一步  token="2", s=[] → s=[2]。
                 s.append(int(token))
         return s[0]
 

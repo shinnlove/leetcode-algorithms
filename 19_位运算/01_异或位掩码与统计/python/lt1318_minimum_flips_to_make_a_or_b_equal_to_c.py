@@ -1,4 +1,7 @@
 # LeetCode 1318 · 或运算的最小翻转次数 / Minimum Flips to Make a OR b Equal to c · Medium
+# 配套笔记  ../LT_1318_位运算_或运算的最小翻转次数.md
+# 手算样例 1（参数列表 → 参考结果）  [2,6,5] → 3
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #736
 # https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/
 # 位运算、位异或
@@ -25,12 +28,12 @@ class SolutionV1:
     def minFlips(self, a: int, b: int, c: int) -> int:
         ans = 0
         for i in range(32):
+            # 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             x, y, z = a >> i & 1, b >> i & 1, c >> i & 1
             ans += x + y if z == 0 else int(x == 0 and y == 0)
         return ans
 
 # 解法 2 · 位异或
-# 完整实现位于本题的 Python 文件。返回处 `return number_of_1_bits((a|b)^c) + number_of_1_bits(a&b&~c)` 给出了这一版最终取值的位置。
 # 时间 O(5)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-flips-to-make-a-or-b-equal-to-c.cpp
 # Time:  O(31)
@@ -47,6 +50,7 @@ class SolutionV2(object):
         def number_of_1_bits(n):
             result = 0
             while n:
+                # 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 n &= n-1
                 result += 1
             return result

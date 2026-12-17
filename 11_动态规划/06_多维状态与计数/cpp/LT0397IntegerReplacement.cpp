@@ -1,4 +1,7 @@
 // LeetCode 397 · 整数替换 / Integer Replacement · Medium
+// 配套笔记  ../LT_0397_动态规划_整数替换.md
+// 手算样例 1（参数列表 → 参考结果）  [8] → 3
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #813
 // https://leetcode.cn/problems/integer-replacement/
 // 题解实现
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(logn)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/integer-replacement.cpp
 namespace method2 {

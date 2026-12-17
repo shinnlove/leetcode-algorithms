@@ -1,4 +1,7 @@
 // LeetCode 406 · 根据身高重建队列 / Queue Reconstruction by Height · Medium
+// 配套笔记  ../LT_0406_贪心_根据身高重建队列.md
+// 手算样例 1（参数列表 → 参考结果）  [[[7,0],[4,4],[7,1],[5,0],[6,1],[5,2]]] → [[5,0],[7,0],[5,2],[6,1],[4,4],[7,1]]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #609
 // https://leetcode.cn/problems/queue-reconstruction-by-height/
 // 题解实现、二分查找 + 线段树、二分查找 + Binary Indexed Tree (Fenwick Tree)
@@ -15,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> reconstructQueue(vector<vector<int>>& people) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(people.begin(), people.end(), [](const vector<int>& a, const vector<int>& b) {
             return a[0] > b[0] || (a[0] == b[0] && a[1] < b[1]);
         });
@@ -76,7 +78,6 @@ class Solution {
 public:
     vector<vector<int>> reconstructQueue(vector<vector<int>>& people) {
         int n = people.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(people.begin(), people.end(), [](auto& a, auto& b) {
             return a[0] == b[0] ? a[1] > b[1] : a[0] < b[0];
         });
@@ -85,6 +86,7 @@ public:
         SegmentTree segTree(n);
         for (const auto& p : people) {
             int l = 0, r = n - 1, idx = 0;
+            // 当 l 和 r 指向同一位置，仍要处理这个位置。
             while (l <= r) {
                 int mid = (l + r) >> 1;
                 int cnt = segTree.query(0, mid);
@@ -125,6 +127,7 @@ public:
 
     void update(int index, int val) {
         index++;
+        // 边界自测  令 index 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (index < n) {
             tree[index] += val;
             index += index & -index;
@@ -149,7 +152,6 @@ class Solution {
 public:
     vector<vector<int>> reconstructQueue(vector<vector<int>>& people) {
         int n = people.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(people.begin(), people.end(), [](auto& a, auto& b) {
             return a[0] == b[0] ? a[1] > b[1] : a[0] < b[0];
         });

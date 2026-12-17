@@ -1,4 +1,7 @@
 // LeetCode 3494 · 酿造药水需要的最少总时间 / Find the Minimum Amount of Time to Brew Potions · Medium
+// 配套笔记  ../LT_3494_前后缀与差分_酿造药水需要的最少总时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,5,2,4],[5,1,4,2]] → 110
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #828
 // https://leetcode.cn/problems/find-the-minimum-amount-of-time-to-brew-potions/
 // 递推
@@ -32,7 +35,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return prevWizardDone` 给出了这一版最终取值的位置。
 // 时间 O(nm)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3494.%20Find%20the%20Minimum%20Amount%20of%20Time%20to%20Brew%20Potions
 namespace method2 {

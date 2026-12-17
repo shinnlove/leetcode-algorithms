@@ -1,4 +1,7 @@
 // LeetCode 3362 · 零数组变换 III / Zero Array Transformation III · Medium
+// 配套笔记  ../LT_3362_堆与TopK_零数组变换_III.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,0,2],[[0,2],[0,2],[1,1]]] → 1
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #822
 // https://leetcode.cn/problems/zero-array-transformation-iii/
 // 贪心 + 差分数组 + 优先队列、BFS、排序、有序集合
@@ -15,23 +18,24 @@ namespace method1 {
 class Solution {
 public:
     int maxRemoval(vector<int>& nums, vector<vector<int>>& queries) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 queries 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(queries.begin(), queries.end());
         priority_queue<int> pq;
         int n = nums.size();
         vector<int> d(n + 1, 0);
         int s = 0, j = 0;
         for (int i = 0; i < n; ++i) {
+            // 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += d[i];
             while (j < queries.size() && queries[j][0] <= i) {
                 pq.push(queries[j][1]);
                 ++j;
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (s < nums[i] && !pq.empty() && pq.top() >= i) {
                 ++s;
                 int end = pq.top();
                 pq.pop();
+                // 3. d 以 end + 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --d[end + 1];
             }
             if (s < nums[i]) {
@@ -44,7 +48,6 @@ public:
 }
 
 // 解法 2 · BFS、排序、有序集合
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n + qlog q)，空间 O(q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3362.%20Zero%20Array%20Transformation%20III
 namespace method2 {
@@ -52,16 +55,16 @@ class Solution {
  public:
   int maxRemoval(vector<int>& nums, vector<vector<int>>& queries) {
     int queryIndex = 0;
+    // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<int> available;                        // available `r`s
     priority_queue<int, vector<int>, greater<>> running;  // running `r`s
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 2. 直接重排 queries 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(queries);
 
     for (int i = 0; i < nums.size(); ++i) {
       while (queryIndex < queries.size() && queries[queryIndex][0] <= i)
         available.push(queries[queryIndex++][1]);
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       while (!running.empty() && running.top() < i)
         running.pop();
       while (nums[i] > running.size()) {

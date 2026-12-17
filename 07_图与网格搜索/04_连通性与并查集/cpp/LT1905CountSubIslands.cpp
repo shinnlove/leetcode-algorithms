@@ -1,4 +1,6 @@
 // LeetCode 1905 · 统计子岛屿 / Count Sub Islands · Medium
+// 配套笔记  ../LT_1905_图与网格搜索_统计子岛屿.md
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1562
 // https://leetcode.cn/problems/count-sub-islands/
 // DFS、显式栈、广度优先搜索
@@ -8,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 对 $grid2$ 的每一座岛，需判断其全部陆地是否也落在 $grid1$ 的陆地上。若对每个格子单独比对而不连通，无法以岛为单位计数。 一次 DFS（或 BFS）即可遍历一座岛，并在遍历中把 $grid2$ 置零以免重复访问；同时用 $grid1$ 对应格是否为陆地把该岛标记为合法或非法。 对整张图扫描，每遇到 $grid2$ 中仍为 $1$ 的格子便启动一次搜索，返回值累加即为子岛屿个数。时间与格数成线性。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵 grid1 和 grid2 的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1905.Count%20Sub%20Islands/README.md
@@ -17,6 +20,7 @@ public:
     int countSubIslands(vector<vector<int>>& grid1, vector<vector<int>>& grid2) {
         int m = grid1.size(), n = grid1[0].size();
         int ans = 0;
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         function<int(int, int)> dfs = [&](int i, int j) {
             int ok = grid1[i][j];
@@ -51,6 +55,7 @@ public:
     int countSubIslands(vector<vector<int>>& grid1, vector<vector<int>>& grid2) {
         int m = grid1.size(), n = grid1[0].size();
         int ans = 0;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
@@ -72,6 +77,7 @@ public:
                         }
                     }
                 }
+                // 2. 本轮对 ans 的贡献是 ok。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += ok;
             }
         }
@@ -87,6 +93,7 @@ public:
 namespace method3 {
 class Solution {
     vector<vector<bool>> visit;
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<int> directions = {1, 0, -1, 0, 1};
 
 public:
@@ -114,7 +121,6 @@ private:
         bool res = true;
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [cr, cc] = q.front(); q.pop();
 
             if (grid1[cr][cc] == 0) res = false;

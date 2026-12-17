@@ -1,4 +1,7 @@
 // LeetCode 538 · 把二叉搜索树转换为累加树 / Convert BST to Greater Tree · Medium
+// 配套笔记  ../LT_0538_二叉树与多叉树_把二叉搜索树转换为累加树.md
+// 手算样例 2（参数列表 → 参考结果）  [[0,null,1]] → [1,null,1]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #693
 // https://leetcode.cn/problems/convert-bst-to-greater-tree/
 // 递归、Morris 遍历、显式栈
@@ -33,9 +36,11 @@ public:
 
     void dfs(TreeNode* root) {
         if (!root) return;
+        // 1. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->right);
         s += root->val;
         root->val = s;
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left);
     }
 };

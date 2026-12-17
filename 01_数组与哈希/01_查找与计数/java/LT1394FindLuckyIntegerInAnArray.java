@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1394 · 找出数组中的幸运数 / Find Lucky Integer in an Array · Easy
+ * 配套笔记  ../LT_1394_数组与哈希_找出数组中的幸运数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #940
  * https://leetcode.cn/problems/find-lucky-integer-in-an-array/
  * 计数、排序、Negative Marking
@@ -43,6 +46,7 @@ public class LT1394FindLuckyIntegerInAnArray {
             public int findLucky(int[] arr) {
                 int[] cnt = new int[501];
                 for (int x : arr) {
+                    // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                 }
                 for (int x = cnt.length - 1; x > 0; --x) {
@@ -64,11 +68,12 @@ public class LT1394FindLuckyIntegerInAnArray {
     public static class Method2 {
         public static class Solution {
             public int findLucky(int[] arr) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 int streak = 0;
 
                 for (int i = arr.length - 1; i >= 0; i--) {
+                    // 2. 样例 1 中，观察本行执行后 streak 的变化（节选）  1 → 1 → 1 → 2。
                     streak++;
                     if (i == 0 || arr[i] != arr[i - 1]) {
                         if (arr[i] == streak) {
@@ -93,6 +98,7 @@ public class LT1394FindLuckyIntegerInAnArray {
             public int findLucky(int[] arr) {
                 int n = arr.length;
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 prev 的变化（节选）  0 → 1 → 2 → 3。
                     int prev = i, num = arr[i];
                     while (0 < num && num <= n) {
                         int nxt = arr[num - 1];

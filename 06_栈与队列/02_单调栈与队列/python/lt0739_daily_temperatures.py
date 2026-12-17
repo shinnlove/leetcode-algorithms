@@ -1,4 +1,7 @@
 # LeetCode 739 · 每日温度 / Daily Temperatures · Medium
+# 配套笔记  ../LT_0739_栈与队列_每日温度.md
+# 手算样例 1（参数列表 → 参考结果）  [[73,74,75,71,69,72,76,73]] → [1,1,4,2,1,1,0,0]
+# 自测  题目要求严格更高的气温。[70,70,71] 的答案为 [2,1,0]，相等时仍要继续等待。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #45
 # https://leetcode.cn/problems/daily-temperatures/
 # 单调栈、动态规划、枚举所有候选
@@ -25,8 +28,10 @@ class SolutionV1:
     def dailyTemperatures(self, temperatures: list[int]) -> list[int]:
         stk = []
         n = len(temperatures)
+        # 1. 样例 1 中的一步  n=8 → ans=[0,0,0,0,0,0,0,0]。
         ans = [0] * n
         for i in range(n - 1, -1, -1):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and temperatures[stk[-1]] <= temperatures[i]:
                 stk.pop()
             if stk:
@@ -51,6 +56,7 @@ class SolutionV2:
                     break
                 j += res[j]
 
+            # 边界自测  令 j 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if j < n:
                 res[i] = j - i
         return res
@@ -67,6 +73,7 @@ class SolutionV3:
         for i in range(n):
             count = 1
             j = i + 1
+            # 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
             while j < n:
                 if temperatures[j] > temperatures[i]:
                     break

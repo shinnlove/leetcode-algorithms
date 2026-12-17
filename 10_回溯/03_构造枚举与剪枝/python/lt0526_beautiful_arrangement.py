@@ -1,4 +1,7 @@
 # LeetCode 526 · 优美的排列 / Beautiful Arrangement · Medium
+# 配套笔记  ../LT_0526_回溯_优美的排列.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → 2
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1048
 # https://leetcode.cn/problems/beautiful-arrangement/
 # 回溯
@@ -29,11 +32,13 @@ class SolutionV1:
                 return
             for j in match[i]:
                 if not vis[j]:
+                    # 1. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = True
                     dfs(i + 1)
                     vis[j] = False
 
         ans = 0
+        # 2. 样例 1 中的一步  n=2 → vis=[False,False,False]。
         vis = [False] * (n + 1)
         match = defaultdict(list)
         for i in range(1, n + 1):
@@ -49,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return countArrangementHelper(N, list(range(1, N+1)))` 给出了这一版最终取值的位置。
 # 时间 O(n!)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/beautiful-arrangement.cpp
 # Time:  O(n!)
@@ -63,6 +67,7 @@ class SolutionV2(object):
         :rtype: int
         """
         def countArrangementHelper(n, arr):
+            # 边界自测  令 n 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if n <= 0:
                 return 1
             count = 0

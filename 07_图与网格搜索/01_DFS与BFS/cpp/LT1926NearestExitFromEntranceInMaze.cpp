@@ -1,4 +1,8 @@
 // LeetCode 1926 · 迷宫中离入口最近的出口 / Nearest Exit from Entrance in Maze · Medium
+// 配套笔记  ../LT_1926_图与网格搜索_迷宫中离入口最近的出口.md
+// 四方向最近出口，入口本身不能算出口。
+// 手算样例 1（参数列表 → 参考结果）  [[["+","+",".","+"],[".",".",".","+"],["+","+","+","."]],[1,2]] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #310
 // https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/
 // BFS、状态遍历
@@ -16,13 +20,14 @@ class Solution {
 public:
     int nearestExit(vector<vector<char>>& maze, vector<int>& entrance) {
         int m = maze.size(), n = maze[0].size();
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         queue<pair<int, int>> q;
         q.emplace(entrance[0], entrance[1]);
         maze[entrance[0]][entrance[1]] = '+';
         for (int ans = 1; !q.empty(); ++ans) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int d = 0; d < 4; ++d) {
@@ -80,7 +85,6 @@ public:
 }
 
 // 解法 3 · bi-广度优先搜索 solution
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n)，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/nearest-exit-from-entrance-in-maze.cpp
 namespace method3 {
@@ -102,6 +106,7 @@ private:
 
 public:
     int nearestExit(vector<vector<char>>& maze, vector<int>& entrance) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         static const char visited = '-';
         maze[entrance[0]][entrance[1]] = visited;

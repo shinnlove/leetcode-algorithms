@@ -1,4 +1,7 @@
 # LeetCode 1814 · 统计一个数组中好对子的数目 / Count Nice Pairs in an Array · Medium
+# 配套笔记  ../LT_1814_数组与哈希_统计一个数组中好对子的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[42,11,1,97]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1812
 # https://leetcode.cn/problems/count-nice-pairs-in-an-array/
 # 式子变换 + 哈希表、题解实现
@@ -25,6 +28,7 @@ class SolutionV1:
         def rev(x):
             y = 0
             while x:
+                # 样例 1 中的一步  y=0, x=42 → y=2。
                 y = y * 10 + x % 10
                 x //= 10
             return y
@@ -51,6 +55,7 @@ class SolutionV2:
         cnt = Counter()
         for x in nums:
             y = x - rev(x)
+            # 本轮对 ans 的贡献是 cnt[y]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[y]
             cnt[y] += 1
         return ans % mod
@@ -60,7 +65,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogm), m is max of nums，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-nice-pairs-in-an-array.cpp
 # Time:  O(nlogm), m is max of nums
@@ -88,5 +92,6 @@ class SolutionV3(object):
         lookup = collections.defaultdict(int)
         for num in nums:
             result = (result + lookup[num-rev(num)])%MOD
+            # lookup 以 num-rev(num) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             lookup[num-rev(num)] += 1
         return result

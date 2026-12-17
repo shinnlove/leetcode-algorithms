@@ -1,4 +1,7 @@
 # LeetCode 481 · 神奇字符串 / Magical String · Medium
+# 配套笔记  ../LT_0481_双指针_神奇字符串.md
+# 手算样例 1（参数列表 → 参考结果）  [6] → 3
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1458
 # https://leetcode.cn/problems/magical-string/
 # 模拟构造过程
@@ -25,6 +28,7 @@ class SolutionV1:
         s = [1, 2, 2]
         i = 2
         while len(s) < n:
+            # 样例 1 中的一步  s[-1]=2 → pre=2。
             pre = s[-1]
             cur = 3 - pre
             s += [cur] * s[i]
@@ -36,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return sum(c & 1 for c in itertools.islice(gen(), n))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/magical-string.cpp
 # Time:  O(n)
@@ -55,6 +58,7 @@ class SolutionV2(object):
             for c in 1, 2, 2:
                 yield c
             for i, c in enumerate(gen()):
+                # 边界自测  令 i 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if i > 1:
                     for _ in range(c):
                         yield i % 2 + 1

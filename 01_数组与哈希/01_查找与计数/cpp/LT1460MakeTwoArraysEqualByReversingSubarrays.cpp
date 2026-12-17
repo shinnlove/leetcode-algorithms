@@ -1,4 +1,7 @@
 // LeetCode 1460 · 通过翻转子数组使两个数组相等 / Make Two Arrays Equal by Reversing Subarrays · Easy
+// 配套笔记  ../LT_1460_数组与哈希_通过翻转子数组使两个数组相等.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,4,1,3]] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1900
 // https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/
 // 排序、计数
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     bool canBeEqual(vector<int>& target, vector<int>& arr) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 target 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(target.begin(), target.end());
         sort(arr.begin(), arr.end());
         return target == arr;
@@ -33,9 +36,11 @@ public:
         vector<int> cnt1(1001);
         vector<int> cnt2(1001);
         for (int& v : target) {
+            // 1. cnt1 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt1[v];
         }
         for (int& v : arr) {
+            // 2. cnt2 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[v];
         }
         return cnt1 == cnt2;

@@ -1,4 +1,7 @@
 # LeetCode 207 · 课程表 / Course Schedule · Medium
+# 配套笔记  ../LT_0207_图与网格搜索_课程表.md
+# 手算样例 1（参数列表 → 参考结果）  [2,[[1,0]]] → true
+# 自测  先修关系 [a,b] 表示先读 b 再读 a。没有依赖的课程也要计入总数。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #11
 # https://leetcode.cn/problems/course-schedule/
 # 拓扑排序、Cycle Detection (DFS)、Kosaraju 强连通分量判环
@@ -26,8 +29,10 @@ class SolutionV1:
         g = [[] for _ in range(numCourses)]
         indeg = [0] * numCourses
         for a, b in prerequisites:
+            # 1. b 是先修课，完成它之后才能减少 a 尚需满足的条件数。
             g[b].append(a)
             indeg[a] += 1
+        # 2. 此时所有前置条件已满足，可以加入待修课程。
         q = [i for i, x in enumerate(indeg) if x == 0]
         for i in q:
             numCourses -= 1
@@ -35,9 +40,11 @@ class SolutionV1:
                 indeg[j] -= 1
                 if indeg[j] == 0:
                     q.append(j)
+        # 3. 尚有未完成的课程说明依赖环使它们无法全部解锁。
         return numCourses == 0
 
 # 解法 2 · 三色 DFS 判环
+# 以 dfs(crs) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Each course is a node, and each prerequisite is a directed edge. You can finish all courses only if there is no cycle in this directed graph. A cycle means: - Course A needs B - B needs C - C needs A So you’re stuck forever. We use DFS with cycle detection: - While doing DFS, keep track of courses in the current recursion path. - If we visit a course already in the current path → cycle found. - If a course has no prerequisi…
 # 时间: O(V + E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/course-schedule.md

@@ -1,4 +1,8 @@
 // LeetCode 149 · 直线上最多的点数 / Max Points on a Line · Hard
+// 配套笔记  ../LT_0149_数学与数论_直线上最多的点数.md
+// 用约分后的斜率对计数，处理垂直线与符号。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,3]]] → 3
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #232
 // https://leetcode.cn/problems/max-points-on-a-line/
 // 暴力枚举、枚举 + 哈希表、数学
@@ -19,6 +23,7 @@ public:
         int ans = 1;
         for (int i = 0; i < n; ++i) {
             int x1 = points[i][0], y1 = points[i][1];
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 int x2 = points[j][0], y2 = points[j][1];
                 int cnt = 2;
@@ -28,6 +33,7 @@ public:
                     int b = (y3 - y1) * (x2 - x1);
                     cnt += a == b;
                 }
+                // 2. ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                 ans = max(ans, cnt);
             }
         }
@@ -52,12 +58,14 @@ public:
         for (int i = 0; i < n; ++i) {
             int x1 = points[i][0], y1 = points[i][1];
             unordered_map<string, int> cnt;
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 int x2 = points[j][0], y2 = points[j][1];
                 int dx = x2 - x1, dy = y2 - y1;
                 int g = gcd(dx, dy);
                 string k = to_string(dx / g) + "." + to_string(dy / g);
                 cnt[k]++;
+                // 2. ans 是滚动维护的历史最大值。新候选 cnt[k] + 1 不能改进时保留原值。
                 ans = max(ans, cnt[k] + 1);
             }
         }
@@ -81,6 +89,7 @@ public:
 
         int res = 1;
         for (int i = 0; i < n; i++) {
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; j++) {
                 double slope = getSlope(points[i], points[j]);
                 int cnt = 2;
@@ -89,6 +98,7 @@ public:
                         cnt++;
                     }
                 }
+                // 2. res 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                 res = max(res, cnt);
             }
         }

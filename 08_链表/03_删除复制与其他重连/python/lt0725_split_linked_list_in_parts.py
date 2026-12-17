@@ -1,4 +1,7 @@
 # LeetCode 725 · 分隔链表 / Split Linked List in Parts · Medium
+# 配套笔记  ../LT_0725_链表_分隔链表.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],5] → [[1],[2],[3],[],[]]
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #785
 # https://leetcode.cn/problems/split-linked-list-in-parts/
 # 模拟
@@ -32,12 +35,14 @@ class SolutionV1:
         n = 0
         cur = head
         while cur:
+            # 1. 样例 1 中的一步  n=0 → n=1。
             n += 1
             cur = cur.next
         cnt, mod = divmod(n, k)
         ans = [None] * k
         cur = head
         for i in range(k):
+            # 2. 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if cur is None:
                 break
             ans[i] = cur
@@ -45,6 +50,7 @@ class SolutionV1:
             for _ in range(1, m):
                 cur = cur.next
             nxt = cur.next
+            # 3. 把 cur 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             cur.next = None
             cur = nxt
         return ans

@@ -1,4 +1,7 @@
 // LeetCode 363 · 矩形区域不超过 K 的最大数值和 / Max Sum of Rectangle No Larger Than K · Hard
+// 配套笔记  ../LT_0363_高级查询数据结构_矩形区域不超过_K_的最大数值和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[0,-2,3]],2] → 2
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1386
 // https://leetcode.cn/problems/max-sum-of-rectangle-no-larger-than-k/
 // 枚举边界 + 有序集合、二分查找、前缀和、有序集合
@@ -17,6 +20,7 @@ public:
     int maxSumSubmatrix(vector<vector<int>>& matrix, int k) {
         int m = matrix.size(), n = matrix[0].size();
         const int inf = 1 << 30;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = -inf;
         for (int i = 0; i < m; ++i) {
             vector<int> nums(n);
@@ -28,10 +32,12 @@ public:
                 int s = 0;
                 ts.insert(0);
                 for (int x : nums) {
+                    // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                     auto it = ts.lower_bound(s - k);
                     if (it != ts.end()) {
+                        // 3. ans 是滚动维护的历史最大值。新候选 s - *it 不能改进时保留原值。
                         ans = max(ans, s - *it);
                     }
                     ts.insert(s);
@@ -44,7 +50,6 @@ public:
 }
 
 // 解法 2 · 二分查找、前缀和、有序集合
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(min(m, n)^2 · max(m, n) · logmax(m, n))，空间 O(max(m, n))
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/363.%20Max%20Sum%20of%20Rectangle%20No%20Larger%20Than%20K
 namespace method2 {
@@ -53,6 +58,7 @@ class Solution {
   int maxSumSubmatrix(vector<vector<int>>& matrix, int k) {
     const int m = matrix.size();
     const int n = matrix[0].size();
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MIN;
 
     for (int baseCol = 0; baseCol < n; ++baseCol) {
@@ -69,6 +75,7 @@ class Solution {
           // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
           if (const auto it = accumulate.lower_bound(prefix - k);
               it != accumulate.cend())
+            // 2. ans 是滚动维护的历史最大值。新候选 prefix - *it 不能改进时保留原值。
             ans = max(ans, prefix - *it);
           accumulate.insert(prefix);
         }

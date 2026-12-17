@@ -1,4 +1,7 @@
 // LeetCode 2570 · 合并两个二维数组 - 求和法 / Merge Two 2D Arrays by Summing Values · Easy
+// 配套笔记  ../LT_2570_双指针_合并两个二维数组_-_求和法.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[4,5]],[[1,4],[3,2],[4,1]]] → [[1,6],[2,3],[3,2],[4,6]]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1069
 // https://leetcode.cn/problems/merge-two-2d-arrays-by-summing-values/
 // 计数 + 枚举、逐项迭代
@@ -34,7 +37,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(／nums1／ + ／nums2／)，空间 O(1000) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2570.%20Merge%20Two%202D%20Arrays%20by%20Summing%20Values
 namespace method2 {

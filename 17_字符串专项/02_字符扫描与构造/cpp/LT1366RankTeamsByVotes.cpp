@@ -1,4 +1,7 @@
 // LeetCode 1366 · 通过投票对团队排名 / Rank Teams by Votes · Medium
+// 配套笔记  ../LT_1366_字符串专项_通过投票对团队排名.md
+// 手算样例 1（参数列表 → 参考结果）  [["ABC","ACB","ABC","ACB","ACB"]] → "ACB"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1385
 // https://leetcode.cn/problems/rank-teams-by-votes/
 // 计数 + 自定义排序
@@ -19,11 +22,12 @@ public:
 
         for (const auto& vote : votes) {
             for (int i = 0; i < m; ++i) {
+                // 1. cnt 以 vote[i] - 'A'][i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[vote[i] - 'A'][i];
             }
         }
         string s = votes[0];
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(s, [&](char a, char b) {
             int i = a - 'A', j = b - 'A';
             for (int k = 0; k < m; ++k) {
@@ -39,7 +43,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 代码使用散列表。与首解相比，省去字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * (n + mlogm)), n is the number of votes，空间 O(m^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rank-teams-by-votes.cpp
 namespace method2 {
@@ -57,10 +60,10 @@ public:
         }
         for (const auto& vote : votes) {
             for (int i = 0; i < vote.length(); ++i) {
+                // count 以 vote[i]][i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --count[vote[i]][i];
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(votes[0]), end(votes[0]),
              [&count](const auto& a, const auto& b) {
                  return count[a] < count[b];

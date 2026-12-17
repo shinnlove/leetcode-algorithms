@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 727 · 最小窗口子序列 / Minimum Window Subsequence · Hard
+ * 配套笔记  ../LT_0727_滑动窗口_最小窗口子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcdebdde","bde"] → "bcde"
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1038
  * https://leetcode.cn/problems/minimum-window-subsequence/
  * 动态规划
@@ -63,7 +66,6 @@ public class LT0727MinimumWindowSubsequence {
 
     /**
      * 解法 2 · 位掩码、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return ans == INFINITY ? "" : S.substring(tail - ans, tail)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_727.java
      */
@@ -76,7 +78,6 @@ public class LT0727MinimumWindowSubsequence {
             int[][] dp = new int[S.length() + 1][T.length() + 1];
             int INFINITY = 1 << 29;
             Arrays.fill(dp[0], INFINITY);
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0][0] = 0;
             for (int i = 1; i <= S.length(); i++) {
                 for (int j = 1; j <= T.length(); j++) {
@@ -103,7 +104,6 @@ public class LT0727MinimumWindowSubsequence {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Java 文件。返回处 `return i == T.length()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_727.java
      */
@@ -116,6 +116,7 @@ public class LT0727MinimumWindowSubsequence {
             String result = S;
             for (int i = 0; i < S.length(); i++) {
                 for (int j = i + T.length(); j <= S.length(); j++) {
+                    // 样例 1 中，观察本行执行后 sub 的变化（节选）  "abc" → "abcd" → "abcde" → "abcdeb"。
                     String sub = S.substring(i, j);
                     if (sub.length() < result.length() && isSubsequence(T, sub)) {
                         result = sub;

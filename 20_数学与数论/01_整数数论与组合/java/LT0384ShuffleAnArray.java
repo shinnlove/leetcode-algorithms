@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 384 · 打乱数组 / Shuffle an Array · Medium
+ * 配套笔记  ../LT_0384_数学与数论_打乱数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [["Solution","shuffle","reset","shuffle"],[[[1,2,3]],[],[],[]]] → [null,[3,1,2],[1,2,3],[1,3,2]]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #726
  * https://leetcode.cn/problems/shuffle-an-array/
  * 题解实现

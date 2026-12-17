@@ -1,4 +1,8 @@
 # LeetCode 518 · 零钱兑换 II / Coin Change II · Medium
+# 配套笔记  ../LT_0518_动态规划_零钱兑换_II.md
+# 求组合数，硬币在外层避免把顺序当新方案。
+# 手算样例 1（参数列表 → 参考结果）  [5,[1,2,5]] → 4
+# 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 # 11_动态规划 / 04_背包与计数 · 全局 #267
 # https://leetcode.cn/problems/coin-change-ii/
 # 动态规划(完全背包)、动态规划优化、递归
@@ -28,9 +32,11 @@ class SolutionV1:
         f[0][0] = 1
         for i, x in enumerate(coins, 1):
             for j in range(n + 1):
+                # 1. 样例 1 中的一步  j=0, f[0][0]=1, i=1 → f[1][0]=1。
                 f[i][j] = f[i - 1][j]
                 if j >= x:
                     f[i][j] += f[i][j - x]
+        # 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n]
 
 # 解法 2 · 动态规划优化
@@ -44,15 +50,17 @@ class SolutionV2:
         for x in coins:
             for j in range(x, n + 1):
                 f[j] += f[j - x]
+        # 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 # 解法 3 · 递归
+# 以 dfs(i, a) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem asks us to find the number of different ways to make up a given amount using unlimited coins of given denominations. At every step, we make a choice for the current coin: - skip the coin and move to the next one - use the coin and reduce the remaining amount Recursion is a natural fit here because each choice leads to a smaller subproblem. The recursive function represents: “How many ways can we form amount `a`…
 # 时间: O(2 ^ {max(n, \frac{a}{m})}) 空间: O(max(n, \frac{a}{m}))
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/coin-change-ii.md
 class SolutionV3:
     def change(self, amount: int, coins: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 coins 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         coins.sort()
 
         def dfs(i, a):

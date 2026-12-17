@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2466 · 统计构造好字符串的方案数 / Count Ways To Build Good Strings · Medium
+ * 配套笔记  ../LT_2466_动态规划_统计构造好字符串的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,3,1,1] → 8
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1015
  * https://leetcode.cn/problems/count-ways-to-build-good-strings/
  * 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -63,12 +66,14 @@ public class LT2466CountWaysToBuildGoodStrings {
                     return 0;
                 }
                 if (f[i] != -1) {
+                    // 1. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
                 long ans = 0;
                 if (i >= lo && i <= hi) {
                     ++ans;
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 4 → 8。
                 ans += dfs(i + zero) + dfs(i + one);
                 ans %= MOD;
                 f[i] = (int) ans;
@@ -91,15 +96,19 @@ public class LT2466CountWaysToBuildGoodStrings {
                 // 每次追加 zero 个 0 或 one 个 1，长度落在 [low,high] 才是好串。 high \le 10^5，按追加顺序展开会重复大量长度。 较短的那一档总是先递归。 zero 与 one 都不小于 1，这次调用一定走向更大的长度，最坏调用链长度为 high，栈会溢出。 更长的长度在从 high 往 0 填时已经就绪。令 f[i] 为当前长度已是 i 时的好串数：区间内先计 1，再加上 f[i+zero] 与 f[i+one]，越过 high 的项视为 0。
                 int[] f = new int[high + 1];
                 for (int i = high; i >= 0; --i) {
+                    // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 0 → 0 → 0。
                     long ans = i >= low && i <= high ? 1 : 0;
                     if (i + zero <= high) {
+                        // 2. 本轮对 ans 的贡献是 f[i + zero]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += f[i + zero];
                     }
                     if (i + one <= high) {
+                        // 3. 本轮对 ans 的贡献是 f[i + one]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += f[i + one];
                     }
                     f[i] = (int) (ans % MOD);
                 }
+                // 4. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0];
             }
         }
@@ -107,6 +116,7 @@ public class LT2466CountWaysToBuildGoodStrings {
 
     /**
      * 解法 3 · 动态规划 (自顶向下)
+     * 以 dfs(low, high, zero, one, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * The recursive solution has overlapping subproblems because we may reach the same string length through different paths. For example, adding `zero` then `one` might give the same length as adding `one` then `zero`. Memoization stores the result for each length we have already computed, avoiding redundant calculations.
      * 时间: O(n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-ways-to-build-good-strings.md
@@ -126,10 +136,10 @@ public class LT2466CountWaysToBuildGoodStrings {
                 if (length > high) return 0;
                 if (dp[length] != -1) return dp[length];
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[length] = (length >= low) ? 1 : 0;
                 dp[length] = (dp[length] + dfs(low, high, zero, one, length + zero)) % mod;
                 dp[length] = (dp[length] + dfs(low, high, zero, one, length + one)) % mod;
+                // 需要交出的状态是 dp[length]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[length];
             }
         }

@@ -1,4 +1,7 @@
 # LeetCode 726 · 原子的数量 / Number of Atoms · Hard
+# 配套笔记  ../LT_0726_栈与队列_原子的数量.md
+# 手算样例 1（参数列表 → 参考结果）  ["H2O"] → "H2O"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1119
 # https://leetcode.cn/problems/number-of-atoms/
 # 题解实现
@@ -26,6 +29,7 @@ class SolutionV1:
         stack = []
         multiplier, freq = 1, 0
         i = len(formula) - 1
+        # 1. 边界自测  令 i 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
         while i >= 0:
             c = formula[i]
             if c.islower():
@@ -36,6 +40,7 @@ class SolutionV1:
                 cnt[formula[i : end + 1]] += max(freq, 1) * multiplier
                 freq = 0
             elif c.isupper():
+                # 2. 样例 1 中的一步  c="O", freq=0, multiplier=1 → cnt["O"]=1。
                 cnt[c] += max(freq, 1) * multiplier
                 freq = 0
             elif c.isdigit():
@@ -53,7 +58,6 @@ class SolutionV1:
                 multiplier = stack.pop()
             i -= 1
         ans = []
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for key in sorted(cnt):
             ans.append(key)
             if cnt[key] > 1:
@@ -65,7 +69,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数
-# 代码使用递归调用。与首解相比，省去显式栈。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/726.%20Number%20of%20Atoms
 class SolutionV2:
@@ -74,6 +77,7 @@ class SolutionV2:
       ans = collections.defaultdict(int)
 
       nonlocal i
+      # 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
       while i < n:
         if formula[i] == '(':
           i += 1
@@ -109,7 +113,6 @@ class SolutionV2:
     i = 0
     count = parse()
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for elem in sorted(count.keys()):
       ans += elem
       if count[elem] > 1:
@@ -120,7 +123,6 @@ class SolutionV2:
 
 
 # 解法 3 · 排序、哈希计数、栈
-# 代码使用正则匹配。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-atoms.cpp
 # Time:  O(n)

@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2353 · 设计食物评分系统 / Design a Food Rating System · Medium
+ * 配套笔记  ../LT_2353_数据结构设计_设计食物评分系统.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1182
  * https://leetcode.cn/problems/design-a-food-rating-system/
  * 哈希表 + 有序集合、堆、Sorted Set
@@ -39,8 +41,10 @@ public class LT2353DesignAFoodRatingSystem {
 
             public FoodRatings(String[] foods, String[] cuisines, int[] ratings) {
                 for (int i = 0; i < foods.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 food 的变化（节选）  "kimchi" → "miso" → "sushi" → "moussaka"。
                     String food = foods[i], cuisine = cuisines[i];
                     int rating = ratings[i];
+                    // 2. 只有第一次遇到键 cuisine 才创建并写入 d，后续操作都复用同一份值。
                     d.computeIfAbsent(cuisine, k -> new TreeSet<>(cmp)).add(new Pair<>(rating, food));
                     g.put(food, new Pair<>(rating, cuisine));
                 }
@@ -96,6 +100,7 @@ public class LT2353DesignAFoodRatingSystem {
                 cuisineToHeap = new HashMap<>();
 
                 for (int i = 0; i < foods.length; i++) {
+                    // 样例 1 中，观察本行执行后 foodToRating 的变化（节选）  {"kimchi":9} → {"kimchi":9,"miso":12} → {"kimchi":9,"sushi":8,"miso":12}。
                     foodToRating.put(foods[i], ratings[i]);
                     foodToCuisine.put(foods[i], cuisines[i]);
                     cuisineToHeap
@@ -118,7 +123,6 @@ public class LT2353DesignAFoodRatingSystem {
                     if (foodToRating.get(top.name) == top.rating) {
                         return top.name;
                     }
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     heap.poll();
                 }
                 return "";
@@ -154,6 +158,7 @@ public class LT2353DesignAFoodRatingSystem {
                 cuisineToSortedSet = new HashMap<>();
 
                 for (int i = 0; i < foods.length; i++) {
+                    // 样例 1 中，观察本行执行后 foodToRating 的变化（节选）  {"kimchi":9} → {"kimchi":9,"miso":12} → {"kimchi":9,"sushi":8,"miso":12}。
                     foodToRating.put(foods[i], ratings[i]);
                     foodToCuisine.put(foods[i], cuisines[i]);
                     cuisineToSortedSet.computeIfAbsent(cuisines[i], k -> new TreeSet<>((a, b) -> {

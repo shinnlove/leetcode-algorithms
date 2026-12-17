@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1927 · 求和游戏 / Sum Game · Medium
+ * 配套笔记  ../LT_1927_贪心_求和游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  ["5023"] → false
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1774
  * https://leetcode.cn/problems/sum-game/
  * 分类讨论
@@ -46,6 +49,7 @@ public class LT1927SumGame {
                     if (num.charAt(i) == '?') {
                         cnt2++;
                     } else {
+                        // 样例 1 中，观察本行执行后 s2 的变化（节选）  2 → 5。
                         s2 += num.charAt(i) - '0';
                     }
                 }
@@ -57,7 +61,6 @@ public class LT1927SumGame {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return c == '?' ? 4.5 : c - '0'` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1927.%20Sum%20Game
      */

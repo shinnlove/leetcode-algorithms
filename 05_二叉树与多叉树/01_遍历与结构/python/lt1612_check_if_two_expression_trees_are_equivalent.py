@@ -1,4 +1,7 @@
 # LeetCode 1612 · 检查两棵二叉表达式树是否等价 / Check If Two Expression Trees are Equivalent · Medium
+# 配套笔记  ../LT_1612_二叉树与多叉树_检查两棵二叉表达式树是否等价.md
+# 手算样例 1（参数列表 → 参考结果）  [["+","a","b"],["+","b","a"]] → true
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1794
 # https://leetcode.cn/problems/check-if-two-expression-trees-are-equivalent/
 # 递归、递归（系数向量）、morris traversal
@@ -30,10 +33,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def checkEquivalence(self, root1: 'Node', root2: 'Node') -> bool:
         def dfs(root, v):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if root.val != '+':
                 cnt[root.val] += v
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, v)
             dfs(root.right, v)
 
@@ -56,9 +61,11 @@ class SolutionV2:
     def checkEquivalence(self, root1: 'Node', root2: 'Node') -> bool:
         def dfs(root):
             cnt = [0] * 26
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return cnt
             if root.val in '+-':
+                # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 l, r = dfs(root.left), dfs(root.right)
                 k = 1 if root.val == '+' else -1
                 for i in range(26):
@@ -70,7 +77,6 @@ class SolutionV2:
         return dfs(root1) == dfs(root2)
 
 # 解法 3 · morris traversal
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-if-two-expression-trees-are-equivalent.cpp
 # Time:  O(n)

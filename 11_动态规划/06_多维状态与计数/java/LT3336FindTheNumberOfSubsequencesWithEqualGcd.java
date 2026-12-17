@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3336 · 最大公约数相等的子序列数量 / Find the Number of Subsequences With Equal GCD · Hard
+ * 配套笔记  ../LT_3336_动态规划_最大公约数相等的子序列数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 10
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #963
  * https://leetcode.cn/problems/find-the-number-of-subsequences-with-equal-gcd/
  * 记忆化搜索、动态规划、自顶向下
@@ -34,6 +37,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
 
     /**
      * 解法 1 · 记忆化搜索
+     * 推演 f[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 要统计两段不相交子序列 GCD 相等的方案。 $n,M ≤ 200$，按「下标、第一段 GCD、第二段 GCD」记忆化，状态约为 $n M^2$。 每个元素有三种去向：不选、进入第一段、进入第二段，GCD 用 $\gcd(nums[i], ·)$ 更新；空段的 GCD 约定为 $0$。 终点要求两段 GCD 相等。初始调用含两个空段，答案需减 $1$ 后再取模。 我们设计一个函数 $dfs(i, j, k)$，表示考虑数组下标 $0 \sim i$ 的元素，当前第一个子序列的 GCD 为 $j$、第二个子序列的 GCD 为 $k$ 时的方案数。约定空子序列的 GCD 为 $0$，且 $\gcd(x, 0) = x$。
      * 时间复杂度 O(nm^2 log m)，空间复杂度 O(nm^2)。其中 n 是数组长度， m 是数组中的最大值。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3336.Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD/README.md
@@ -61,6 +65,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
                     return j == k ? 1 : 0;
                 }
                 if (f[i][j][k] != null) {
+                    // 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
                 int x = nums[i - 1];
@@ -89,6 +94,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
                 final int MOD = 1_000_000_007;
                 int m = 0;
                 for (int x : nums) {
+                    // 1. m 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     m = Math.max(m, x);
                 }
                 int[][] f = new int[m + 1][m + 1];
@@ -102,6 +108,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
                             }
                             int v = f[j][k];
                             g[j][k] = (g[j][k] + v) % MOD;
+                            // 2. 样例 1 中，观察本行执行后 gj 的变化（节选）  1 → 2 → 2 → 1。
                             int gj = gcd(j, x), gk = gcd(k, x);
                             g[gj][k] = (g[gj][k] + v) % MOD;
                             g[j][gk] = (g[j][gk] + v) % MOD;
@@ -111,6 +118,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
                 }
                 long ans = 0;
                 for (int i = 0; i <= m; ++i) {
+                    // 3. 本轮对 ans 的贡献是 f[i][i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += f[i][i];
                 }
                 return (int) ((ans - 1 + MOD) % MOD);
@@ -124,7 +132,6 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
 
     /**
      * 解法 3 · 自顶向下
-     * 完整实现位于本题的 Java 文件。返回处 `return b == 0 ? a : gcd(b, a % b)` 给出了这一版最终取值的位置。
      * 时间 O(n · max(nums)^2)，空间 O(n · max(nums)^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3336.%20Find%20the%20Number%20of%20Subsequences%20With%20Equal%20GCD
      */
@@ -137,7 +144,6 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
             // dp[i][x][y] := number of disjoint pairs `seq1` and `seq2` of
             // nums[0..i - 1], where GCD(seq1) == x and GCD(seq2) == y
             int[][][] dp = new int[n + 1][maxNum + 1][maxNum + 1];
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0][0][0] = 1;
 
             for (int i = 0; i < n; ++i)
@@ -158,6 +164,7 @@ public class LT3336FindTheNumberOfSubsequencesWithEqualGcd {
 
             int ans = 0;
             for (int g = 1; g <= maxNum; ++g) {
+              // 本轮对 ans 的贡献是 dp[n][g][g]。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += dp[n][g][g];
               ans %= MOD;
             }

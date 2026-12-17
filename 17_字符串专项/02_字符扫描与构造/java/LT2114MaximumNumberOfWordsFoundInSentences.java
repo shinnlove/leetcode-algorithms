@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2114 · 句子中的最多单词数 / Maximum Number of Words Found in Sentences · Easy
+ * 配套笔记  ../LT_2114_字符串专项_句子中的最多单词数.md
+ * 手算样例 1（参数列表 → 参考结果）  [["alice and bob love leetcode","i think so too","this is great thanks very much"]] → 6
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1026
  * https://leetcode.cn/problems/maximum-number-of-words-found-in-sentences/
  * 空格计数
@@ -40,6 +43,7 @@ public class LT2114MaximumNumberOfWordsFoundInSentences {
                             ++cnt;
                         }
                     }
+                    // ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                     ans = Math.max(ans, cnt);
                 }
                 return ans;
@@ -50,7 +54,6 @@ public class LT2114MaximumNumberOfWordsFoundInSentences {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return wc` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2101_2200/s2114_maximum_number_of_words_found_in_sentences/Solution.java
      */
@@ -59,6 +62,7 @@ public class LT2114MaximumNumberOfWordsFoundInSentences {
             public int mostWordsFound(String[] sentences) {
                 int max = 0;
                 for (String sentence : sentences) {
+                    // 1. max 是滚动维护的历史最大值。新候选 countWords(sentence) 不能改进时保留原值。
                     max = Math.max(max, countWords(sentence));
                 }
                 return max;
@@ -68,6 +72,7 @@ public class LT2114MaximumNumberOfWordsFoundInSentences {
                 int start = 0;
                 int wc = 0;
                 while (start < s.length()) {
+                    // 2. 样例 1 中，观察本行执行后 end 的变化（节选）  0 → 6 → 10 → 14。
                     int end = start;
                     while (end < s.length() && Character.isLetter(s.charAt(end))) {
                         end++;

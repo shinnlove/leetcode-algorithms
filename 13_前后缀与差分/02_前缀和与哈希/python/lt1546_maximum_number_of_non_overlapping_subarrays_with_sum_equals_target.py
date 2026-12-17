@@ -1,4 +1,7 @@
 # LeetCode 1546 · 和为目标值且不重叠的非空子数组的最大数目 / Maximum Number of Non-Overlapping Subarrays With Sum Equals Target · Medium
+# 配套笔记  ../LT_1546_前后缀与差分_和为目标值且不重叠的非空子数组的最大数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,1,1,1],2] → 2
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1791
 # https://leetcode.cn/problems/maximum-number-of-non-overlapping-subarrays-with-sum-equals-target/
 # 贪心 + 前缀和 + 哈希表
@@ -28,11 +31,14 @@ class SolutionV1:
             s = 0
             vis = {0}
             while i < n:
+                # 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += nums[i]
                 if s - target in vis:
+                    # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
                     break
                 i += 1
+                # 3. 样例 1 中的一步  s=1, vis={0} → vis={0,1}。
                 vis.add(s)
             i += 1
         return ans
@@ -42,7 +48,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1546.%20Maximum%20Number%20of%20Non-Overlapping%20Subarrays%20With%20Sum%20Equals%20Target
 class SolutionV2:

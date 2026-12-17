@@ -1,4 +1,7 @@
 # LeetCode 1036 · 逃离大迷宫 / Escape a Large Maze · Hard
+# 配套笔记  ../LT_1036_图与网格搜索_逃离大迷宫.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]],[0,0],[0,2]] → false
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1734
 # https://leetcode.cn/problems/escape-a-large-maze/
 # DFS
@@ -25,6 +28,7 @@ class SolutionV1:
         self, blocked: list[list[int]], source: list[int], target: list[int]
     ) -> bool:
         def dfs(source: list[int], target: list[int], vis: set) -> bool:
+            # 1. 样例 1 中的一步  source=[0,0], vis=set() → vis={(0,0)}。
             vis.add(tuple(source))
             if len(vis) > m:
                 return True
@@ -36,6 +40,7 @@ class SolutionV1:
             return False
 
         s = {(x, y) for x, y in blocked}
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         n = 10**6
         m = len(blocked) ** 2 // 2
@@ -46,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2), n is the number of blocked，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/escape-a-large-maze.cpp
 # Time:  O(n^2), n is the number of blocked
@@ -64,6 +68,7 @@ class SolutionV2(object):
         :rtype: bool
         """
         R, C = 10**6, 10**6
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, -1), (0, 1), (-1, 0), (1, 0)]
 
         def bfs(blocks, source, target):
@@ -73,7 +78,6 @@ class SolutionV2(object):
                 return True
             q = collections.deque([source])
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 source = q.popleft()
                 if source == target:
                     return True

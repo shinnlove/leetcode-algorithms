@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3573 · 买卖股票的最佳时机 V / Best Time to Buy and Sell Stock V · Medium
+ * 配套笔记  ../LT_3573_动态规划_买卖股票的最佳时机_V.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,7,9,8,2],2] → 14
+ * 自测  在同一天写入多个状态时，用表格分开昨日与今日。确认每个转移依赖的是哪一天。
  * 11_动态规划 / 02_状态机与股票 · 全局 #752
  * https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-v/
  * 动态规划、DFS、记忆化
@@ -46,12 +49,15 @@ public class LT3573BestTimeToBuyAndSellStockV {
                 }
                 for (int i = 1; i < n; ++i) {
                     for (int j = 1; j <= k; ++j) {
+                        // 1. 写入 f[i][j][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][0] = Math.max(f[i - 1][j][0],
                             Math.max(f[i - 1][j][1] + prices[i], f[i - 1][j][2] - prices[i]));
+                        // 2. 写入 f[i][j][1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][1] = Math.max(f[i - 1][j][1], f[i - 1][j - 1][0] - prices[i]);
                         f[i][j][2] = Math.max(f[i - 1][j][2], f[i - 1][j - 1][0] + prices[i]);
                     }
                 }
+                // 3. 需要交出的状态是 f[n - 1][k][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n - 1][k][0];
             }
         }
@@ -90,10 +96,13 @@ public class LT3573BestTimeToBuyAndSellStockV {
                     return endState > 0 ? Long.MIN_VALUE / 2 : 0;
                 }
                 if (memo[i][j][endState] != Long.MIN_VALUE) { // 之前计算过
+                    // 1. 需要交出的状态是 memo[i][j][endState]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[i][j][endState];
                 }
+                // 2. 样例 1 中，观察本行执行后 p 的变化（节选）  2 → 8 → 9 → 7。
                 int p = prices[i];
                 if (endState == 0) {
+                    // 3. 写入 memo[i][j][endState] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     return memo[i][j][endState] = Math.max(dfs(i - 1, j, 0), Math.max(dfs(i - 1, j, 1) + p, dfs(i - 1, j, 2) - p));
                 }
                 if (endState == 1) {

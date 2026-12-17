@@ -1,4 +1,8 @@
 // LeetCode 1413 · 逐步求和得到正数的最小值 / Minimum Value to Get Positive Step by Step Sum · Easy
+// 配套笔记  ../LT_1413_前后缀与差分_逐步求和得到正数的最小值.md
+// 最小前缀和：从0累计所有前缀和，最小值为minPrefix。起始值至少为1-minPrefix，并且至少为1，才能保证每个中间和都为正。
+// 手算样例 1（参数列表 → 参考结果）  [[-3,2,-3,4,2]] → 5
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #968
 // https://leetcode.cn/problems/minimum-value-to-get-positive-step-by-step-sum/
 // 题解实现
@@ -16,6 +20,7 @@ public:
     int minStartValue(vector<int>& nums) {
         int s = 0, t = INT_MAX;
         for (int num : nums) {
+            // 本轮对 s 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
             s += num;
             t = min(t, s);
         }
@@ -25,7 +30,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return 1 - min_prefix` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-value-to-get-positive-step-by-step-sum.cpp
 namespace method2 {
@@ -38,6 +42,7 @@ public:
         int min_prefix = 0, prefix = 0;
         for (const auto& num : nums) {
             prefix += num;
+            // min_prefix 是滚动维护的历史最小值。新候选 prefix 不能改进时保留原值。
             min_prefix = min(min_prefix, prefix);
         }
         return 1 - min_prefix;

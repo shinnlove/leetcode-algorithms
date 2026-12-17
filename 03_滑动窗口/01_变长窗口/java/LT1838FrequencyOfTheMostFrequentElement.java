@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1838 · 最高频元素的频数 / Frequency of the Most Frequent Element · Medium
+ * 配套笔记  ../LT_1838_滑动窗口_最高频元素的频数.md
+ * 排序后用窗口总差计算提升到右端值的成本。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,4],5] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #372
  * https://leetcode.cn/problems/frequency-of-the-most-frequent-element/
  * 排序 + 前缀和 + 二分查找、排序 + 双指针、前缀和 + 二分查找
@@ -48,8 +52,7 @@ public class LT1838FrequencyOfTheMostFrequentElement {
                 // 每次把一个元素加一，最多 k 次，求能达到的最大频数。目标值一定是原数组中的某个数，且操作对象应是不大于它的一段连续数。若枚举右端再暴力找左端， n\le 10^5 会超时。 排序后，长度 m 可行则更短也可行，可二分频数。前缀和判断长为 m 的窗口把全部元素抬到右端值的花费是否不超过 k。
                 this.k = k;
                 this.nums = nums;
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int n = nums.length;
                 s = new long[n + 1];
@@ -58,6 +61,7 @@ public class LT1838FrequencyOfTheMostFrequentElement {
                 }
                 int l = 1, r = n;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 3。
                     int mid = (l + r + 1) >> 1;
                     if (check(mid)) {
                         l = mid;
@@ -89,16 +93,17 @@ public class LT1838FrequencyOfTheMostFrequentElement {
         public static class Solution {
             public int maxFrequency(int[] nums, int k) {
                 // 方法一额外需要前缀和与二分。窗口花费随右端增大而单调，可用双指针： i 右移时把窗口内已有元素都抬到 nums[i]，若花费超过 k 则右移 j。线性扫一遍即可得到最大窗口。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int ans = 1;
                 long s = 0;
                 for (int i = 1, j = 0; i < nums.length; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 5。
                     s += 1L * (nums[i] - nums[i - 1]) * (i - j);
                     while (s > k) {
                         s -= nums[i] - nums[j++];
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j + 1);
                 }
                 return ans;
@@ -115,7 +120,7 @@ public class LT1838FrequencyOfTheMostFrequentElement {
     public static class Method3 {
         public static class Solution {
             public int maxFrequency(int[] nums, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int n = nums.length;
                 long[] prefixSum = new long[n + 1];
@@ -127,11 +132,13 @@ public class LT1838FrequencyOfTheMostFrequentElement {
                 for (int i = 0; i < n; i++) {
                     int left = 0, right = i;
                     while (left <= right) {
+                        // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  0 → 0 → 1 → 0。
                         int mid = (left + right) / 2;
                         long curSum = prefixSum[i + 1] - prefixSum[mid];
                         long need = (i - mid + 1) * 1L * nums[i] - curSum;
                         if (need <= k) {
                             right = mid - 1;
+                            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             res = Math.max(res, i - mid + 1);
                         } else {
                             left = mid + 1;

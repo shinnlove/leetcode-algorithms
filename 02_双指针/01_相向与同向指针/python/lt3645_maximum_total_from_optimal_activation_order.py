@@ -1,4 +1,7 @@
 # LeetCode 3645 · 最优激活顺序得到的最大总和 / Maximum Total from Optimal Activation Order · Medium
+# 配套笔记  ../LT_3645_双指针_最优激活顺序得到的最大总和.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,8],[2,1,3]] → 16
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1215
 # https://leetcode.cn/problems/maximum-total-from-optimal-activation-order/
 # 题解实现
@@ -24,10 +27,11 @@ class SolutionV1:
     def maxTotal(self, value: list[int], limit: list[int]) -> int:
         g = defaultdict(list)
         for v, lim in zip(value, limit):
+            # 1. 样例 1 中的一步  v=3, g={}, lim=2 → g[2]=[3]。
             g[lim].append(v)
         ans = 0
         for lim, vs in g.items():
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 2. 先把 vs 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
             vs.sort()
             ans += sum(vs[-lim:])
         return ans
@@ -52,7 +56,6 @@ class SolutionV2(object):
         :rtype: int
         """
         idxs = list(range(len(value)))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idxs.sort(key=lambda x: (limit[x], -value[x]))
         result = cnt = prev = 0
         for i in idxs:
@@ -62,5 +65,6 @@ class SolutionV2(object):
                 prev = l
             if cnt < l:
                 result += v
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
         return result

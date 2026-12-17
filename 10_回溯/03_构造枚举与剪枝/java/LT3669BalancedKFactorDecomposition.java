@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3669 · K 因数分解 / Balanced K-Factor Decomposition · Medium
+ * 配套笔记  ../LT_3669_回溯_K_因数分解.md
+ * 手算样例 1（参数列表 → 参考结果）  [100,2] → [10,10]
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1937
  * https://leetcode.cn/problems/balanced-k-factor-decomposition/
  * 题解实现
@@ -60,9 +63,11 @@ public class LT3669BalancedKFactorDecomposition {
             private void dfs(int i, int x, int mi, int mx) {
                 if (i == 0) {
                     int d = Math.max(mx, x) - Math.min(mi, x);
+                    // 1. 边界自测  令 d 恰好等于 cur，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d < cur) {
                         cur = d;
                         path[i] = x;
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [100,1] → [50,2] → [25,4] → [20,5]。
                         ans = path.clone();
                     }
                     return;

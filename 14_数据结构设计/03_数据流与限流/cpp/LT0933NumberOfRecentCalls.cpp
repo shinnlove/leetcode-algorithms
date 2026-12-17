@@ -1,4 +1,8 @@
 // LeetCode 933 · 最近的请求次数 / Number of Recent Calls · Easy
+// 配套笔记  ../LT_0933_数据结构设计_最近的请求次数.md
+// 时间递增时队列删除窗口外请求。
+// 手算样例 1（参数列表 → 参考结果）  [["RecentCounter","ping","ping","ping","ping"],[[],[1],[100],[3001],[3002]]] → [null,1,2,3,3]
+// 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
 // 14_数据结构设计 / 03_数据流与限流 · 全局 #173
 // https://leetcode.cn/problems/number-of-recent-calls/
 // 队列、二分查找
@@ -20,7 +24,6 @@ public:
 
     int ping(int t) {
         q.push(t);
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         while (q.front() < t - 3000) q.pop();
         return q.size();
     }

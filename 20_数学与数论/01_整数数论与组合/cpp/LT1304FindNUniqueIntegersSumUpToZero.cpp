@@ -1,4 +1,7 @@
 // LeetCode 1304 · 和为零的 N 个不同整数 / Find N Unique Integers Sum up to Zero · Easy
+// 配套笔记  ../LT_1304_数学与数论_和为零的_N_个不同整数.md
+// 手算样例 1（参数列表 → 参考结果）  [5] → [-7,-1,1,3,4]
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #852
 // https://leetcode.cn/problems/find-n-unique-integers-sum-up-to-zero/
 // 构造、构造 + 数学

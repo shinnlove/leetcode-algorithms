@@ -1,4 +1,7 @@
 # LeetCode 3069 · 将元素分配到两个数组中 I / Distribute Elements Into Two Arrays I · Easy
+# 配套笔记  ../LT_3069_双指针_将元素分配到两个数组中_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,3,1]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1008
 # https://leetcode.cn/problems/distribute-elements-into-two-arrays-i/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3069.Distribute%20Elements%20Into%20Two%20Arrays%20I/README.md
 class SolutionV1:
     def resultArray(self, nums: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums[0]=2 → arr1=[2]。
         arr1 = [nums[0]]
         arr2 = [nums[1]]
         for x in nums[2:]:

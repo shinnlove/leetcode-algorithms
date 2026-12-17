@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2290 · 到达角落需要移除障碍物的最小数目 / Minimum Obstacle Removal to Reach Corner · Hard
+ * 配套笔记  ../LT_2290_图与网格搜索_到达角落需要移除障碍物的最小数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1,1],[1,1,0],[1,1,0]]] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1314
  * https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/
  * 双端队列 BFS、堆
@@ -42,10 +45,10 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
                 int m = grid.length, n = grid[0].length;
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {0, 0, 0});
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 boolean[][] vis = new boolean[m][n];
                 while (true) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     var p = q.poll();
                     int i = p[0], j = p[1], k = p[2];
                     if (i == m - 1 && j == n - 1) {
@@ -54,6 +57,7 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
                     if (vis[i][j]) {
                         continue;
                     }
+                    // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = true;
                     for (int h = 0; h < 4; ++h) {
                         int x = i + dirs[h], y = j + dirs[h + 1];
@@ -72,7 +76,6 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
 
     /**
      * 解法 2 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2290.%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner
      */
@@ -92,7 +95,6 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
             while (!minHeap.isEmpty()) {
               final int d = minHeap.peek()[0];
               final int i = minHeap.peek()[1];
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int j = minHeap.poll()[2];
               if (i == m - 1 && j == n - 1)
                 return d;
@@ -117,7 +119,6 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用优先队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2290_minimum_obstacle_removal_to_reach_corner/Solution.java
      */
@@ -126,23 +127,26 @@ public class LT2290MinimumObstacleRemovalToReachCorner {
             public int minimumObstacles(int[][] grid) {
                 int n = grid.length;
                 int m = grid[0].length;
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] dirs = new int[][] {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
                 Queue<State> q = new PriorityQueue<>((a, b) -> Integer.compare(a.removed, b.removed));
                 q.add(new State(0, 0, 0));
                 boolean[][] visited = new boolean[n][m];
+                // 2. 记录已访问的位置 0, 0。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[0][0] = true;
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     State state = q.poll();
                     if (state.r == n - 1 && state.c == m - 1) {
                         return state.removed;
                     }
                     for (int[] d : dirs) {
+                        // 3. 样例 1 中，观察本行执行后 nr 的变化（节选）  0 → 1 → 0 → -1。
                         int nr = state.r + d[0];
                         int nc = state.c + d[1];
                         if (nr < 0 || nc < 0 || nr == n || nc == m || visited[nr][nc]) {
                             continue;
                         }
+                        // 4. 记录已访问的位置 nr, nc。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[nr][nc] = true;
                         State next = new State(nr, nc, state.removed);
                         if (grid[nr][nc] == 1) {

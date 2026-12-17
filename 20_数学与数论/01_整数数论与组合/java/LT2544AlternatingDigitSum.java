@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2544 · 交替数字和 / Alternating Digit Sum · Easy
+ * 配套笔记  ../LT_2544_数学与数论_交替数字和.md
+ * 手算样例 1（参数列表 → 参考结果）  [521] → 4
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1531
  * https://leetcode.cn/problems/alternating-digit-sum/
  * 模拟
@@ -35,6 +38,7 @@ public class LT2544AlternatingDigitSum {
                 int ans = 0, sign = 1;
                 for (char c : String.valueOf(n).toCharArray()) {
                     int x = c - '0';
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  5 → 3 → 4。
                     ans += sign * x;
                     sign *= -1;
                 }
@@ -46,7 +50,6 @@ public class LT2544AlternatingDigitSum {
 
     /**
      * 解法 2 · 乘除取位实现
-     * 代码使用乘除取位。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 处理 d 个十进制位需 O(d) 时间，转字符串时 O(d) 空间、数值取位时 O(1)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2544.java
      */
@@ -58,6 +61,7 @@ public class LT2544AlternatingDigitSum {
             int digits = 0;
             while (n != 0) {
                 n /= 10;
+                // 样例 1 中，观察本行执行后 digits 的变化（节选）  1 → 2 → 3。
                 digits++;
             }
             boolean plus = digits % 2 != 0;

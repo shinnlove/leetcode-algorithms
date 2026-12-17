@@ -1,4 +1,8 @@
 // LeetCode 12 · 整数转罗马数字 / Integer to Roman · Medium
+// 配套笔记  ../LT_0012_数学与数论_整数转罗马数字.md
+// 按数值从大到小贪心拼罗马数字。
+// 手算样例 1（参数列表 → 参考结果）  [3749] → "MMMDCCXLIX"
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #108
 // https://leetcode.cn/problems/integer-to-roman/
 // 贪心
@@ -20,6 +24,7 @@ public:
         for (int i = 0; i < cs.size(); ++i) {
             while (num >= vs[i]) {
                 num -= vs[i];
+                // 本轮对 ans 的贡献是 cs[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cs[i];
             }
         }

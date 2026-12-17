@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1160 · 拼写单词 / Find Words That Can Be Formed by Characters · Easy
+ * 配套笔记  ../LT_1160_字符串专项_拼写单词.md
+ * 手算样例 1（参数列表 → 参考结果）  [["cat","bt","hat","tree"],"atach"] → 6
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #944
  * https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/
  * 计数、Hash Table
@@ -39,6 +42,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
             public int countCharacters(String[] words, String chars) {
                 int[] cnt = new int[26];
                 for (int i = 0; i < chars.length(); ++i) {
+                    // 1. cnt 以 chars.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[chars.charAt(i) - 'a'];
                 }
                 int ans = 0;
@@ -53,6 +57,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
                         }
                     }
                     if (ok) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  3 → 6。
                         ans += w.length();
                     }
                 }
@@ -72,6 +77,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
             public int countCharacters(String[] words, String chars) {
                 int[] count = new int[26];
                 for (char c : chars.toCharArray()) {
+                    // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[c - 'a']++;
                 }
 
@@ -82,6 +88,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
                     boolean good = true;
                     for (int i = 0; i < w.length(); i++) {
                         int j = w.charAt(i) - 'a';
+                        // 2. count 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         count[j]--;
                         if (count[j] < 0) {
                             good = false;
@@ -89,6 +96,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
                         }
                     }
                     if (good) {
+                        // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 6。
                         res += w.length();
                     }
                     for (int i = 0; i < 26; i++) {
@@ -112,12 +120,14 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
             public int countCharacters(String[] words, String chars) {
                 Map<Character, Integer> count = new HashMap<>();
                 for (char c : chars.toCharArray()) {
+                    // 1. 查 count 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(c, count.getOrDefault(c, 0) + 1);
                 }
                 int res = 0;
                 for (String w : words) {
                     Map<Character, Integer> curWord = new HashMap<>();
                     for (char c : w.toCharArray()) {
+                        // 2. 查 curWord 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         curWord.put(c, curWord.getOrDefault(c, 0) + 1);
                     }
                     boolean good = true;
@@ -128,6 +138,7 @@ public class LT1160FindWordsThatCanBeFormedByCharacters {
                         }
                     }
                     if (good) {
+                        // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 6。
                         res += w.length();
                     }
                 }

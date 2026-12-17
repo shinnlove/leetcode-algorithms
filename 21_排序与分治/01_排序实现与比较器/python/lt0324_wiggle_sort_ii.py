@@ -1,4 +1,8 @@
 # LeetCode 324 · 摆动排序 II / Wiggle Sort II · Medium
+# 配套笔记  ../LT_0324_排序与分治_摆动排序_II.md
+# 排序：排序后把较小一半和较大一半分别从大到小填入偶数位、奇数位，尽量把重复值隔开。题目要求严格小于/大于，不是普通非严格摆动。
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,1,1,6,4]] → [1,6,1,5,1,4]
+# 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 # 21_排序与分治 / 01_排序实现与比较器 · 全局 #799
 # https://leetcode.cn/problems/wiggle-sort-ii/
 # 排序、桶排序
@@ -25,7 +29,7 @@ class SolutionV1:
         """
         Do not return anything, modify nums in-place instead.
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  nums=[1,5,1,1,6,4] → arr=[1,1,1,4,5,6]。
         arr = sorted(nums)
         n = len(arr)
         i, j = (n - 1) >> 1, n - 1
@@ -48,6 +52,7 @@ class SolutionV2:
         """
         bucket = [0] * 5001
         for v in nums:
+            # 1. bucket 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             bucket[v] += 1
         n = len(nums)
         j = 5000
@@ -55,6 +60,7 @@ class SolutionV2:
             while bucket[j] == 0:
                 j -= 1
             nums[i] = j
+            # 2. bucket 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             bucket[j] -= 1
         for i in range(0, n, 2):
             while bucket[j] == 0:
@@ -67,7 +73,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return quickSelect(0, len(nums) - 1, k)` 给出了这一版最终取值的位置。
 # 时间 O(n) \to O(n^2)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/324.%20Wiggle%20Sort%20II
 class SolutionV3:
@@ -82,6 +87,7 @@ class SolutionV3:
     j = 0
     k = n - 1
 
+    # 边界自测  令 i 恰好等于 k，仍会进入循环体。若改变比较符号，最小反例是什么？
     while i <= k:
       if nums[A(i)] > median:
         nums[A(i)], nums[A(j)] = nums[A(j)], nums[A(i)]

@@ -1,4 +1,7 @@
 // LeetCode 2029 · 石子游戏 IX / Stone Game IX · Medium
+// 配套笔记  ../LT_2029_贪心_石子游戏_IX.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1]] → true
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1342
 // https://leetcode.cn/problems/stone-game-ix/
 // 贪心 + 分情况讨论、哈希计数
@@ -17,6 +20,7 @@ public:
     bool stoneGameIX(vector<int>& stones) {
         vector<int> c1(3);
         for (int x : stones) {
+            // 1. c1 以 x % 3 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++c1[x % 3];
         }
         vector<int> c2 = {c1[0], c1[2], c1[1]};
@@ -26,6 +30,7 @@ public:
             }
             int r = 1 + min(cnt[1], cnt[2]) * 2 + cnt[0];
             if (cnt[1] > cnt[2]) {
+                // 2. cnt 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[1];
                 ++r;
             }
@@ -37,7 +42,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return abs(count[1] - count[2]) > 2` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(3) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2029.%20Stone%20Game%20IX
 namespace method2 {
@@ -47,6 +51,7 @@ class Solution {
     vector<int> count(3);
 
     for (const int stone : stones)
+      // count 以 stone % 3 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[stone % 3];
 
     if (count[0] % 2 == 0)
@@ -67,6 +72,7 @@ private:
         if (cnt[1] == 0) {
             return false;
         }
+        // 1. cnt 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         cnt[1]--;
         // 第一回合 Alice 移除 1，后面两人交替移除 1 和 2，中途可以插入 cnt[0] 个 0
         int rounds = 1 + min(cnt[1], cnt[2]) * 2 + cnt[0];
@@ -80,6 +86,7 @@ public:
     bool stoneGameIX(vector<int>& stones) {
         int cnt[3]{};
         for (int x : stones) {
+            // 2. cnt 以 x % 3 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x % 3]++;
         }
 

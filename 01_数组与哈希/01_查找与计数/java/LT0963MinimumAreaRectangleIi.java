@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 963 · 最小面积矩形 II / Minimum Area Rectangle II · Medium
+ * 配套笔记  ../LT_0963_数组与哈希_最小面积矩形_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[1,0],[0,1]]] → 2.0
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1633
  * https://leetcode.cn/problems/minimum-area-rectangle-ii/
  * 哈希表 + 枚举、哈希计数
@@ -44,6 +47,7 @@ public class LT0963MinimumAreaRectangleIi {
                 int n = points.length;
                 Set<Integer> s = new HashSet<>(n);
                 for (int[] p : points) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [40003] → [80003,40003] → [40001,80003,40003] → [40001,1,80003,40003]。
                     s.add(f(p[0], p[1]));
                 }
                 double ans = Double.MAX_VALUE;
@@ -63,6 +67,7 @@ public class LT0963MinimumAreaRectangleIi {
                                                 + (long) (y2 - y1) * (y2 - y1);
                                             long hh = (long) (x3 - x1) * (x3 - x1)
                                                 + (long) (y3 - y1) * (y3 - y1);
+                                            // 2. ans 是滚动维护的历史最小值。新候选 Math.sqrt(ww * hh) 不能改进时保留原值。
                                             ans = Math.min(ans, Math.sqrt(ww * hh));
                                         }
                                     }
@@ -82,7 +87,6 @@ public class LT0963MinimumAreaRectangleIi {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n^6)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/963.%20Minimum%20Area%20Rectangle%20II
      */
@@ -95,6 +99,7 @@ public class LT0963MinimumAreaRectangleIi {
 
             for (int[] A : points)
               for (int[] B : points) {
+                // 1. 样例 1 中，观察本行执行后 center 的变化（节选）  131076 → 196611 → 131074 → 65539。
                 int center = hash(A, B);
                 if (centerToPoints.get(center) == null)
                   centerToPoints.put(center, new ArrayList<>());
@@ -113,6 +118,7 @@ public class LT0963MinimumAreaRectangleIi {
                   if ((cx - ax) * (dx - ax) + (cy - ay) * (dy - ay) == 0) {
                     final long squaredArea = dist(ax, ay, cx, cy) * dist(ax, ay, dx, dy);
                     if (squaredArea > 0)
+                      // 2. ans 是滚动维护的历史最小值。新候选 squaredArea 不能改进时保留原值。
                       ans = Math.min(ans, squaredArea);
                   }
                 }
@@ -133,7 +139,6 @@ public class LT0963MinimumAreaRectangleIi {
 
     /**
      * 解法 3 · 哈希表、哈希集合
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0901_1000/s0963_minimum_area_rectangle_ii/Solution.java
      */
@@ -150,8 +155,10 @@ public class LT0963MinimumAreaRectangleIi {
                 double minArea = Double.MAX_VALUE;
                 int n = points.length;
                 for (int i = 0; i < n - 2; i++) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n - 1; j++) {
                         int dx1 = points[j][0] - points[i][0];
+                        // 2. 样例 1 中，观察本行执行后 dy1 的变化（节选）  -1 → -2 → -1。
                         int dy1 = points[j][1] - points[i][1];
                         // get the 3rd point
                         for (int k = j + 1; k < n; k++) {

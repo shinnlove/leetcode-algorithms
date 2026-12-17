@@ -1,4 +1,8 @@
 // LeetCode 280 · 摆动排序 / Wiggle Sort · Medium
+// 配套笔记  ../LT_0280_贪心_摆动排序.md
+// 相邻比较修正摆动：按位置奇偶检查相邻大小关系，不符合时交换相邻元素。修正当前边不会破坏上一条已经成立的边，因为两条边的不等号方向相反。
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,2,1,6,4]] → [3,5,1,6,2,4]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1007
 // https://leetcode.cn/problems/wiggle-sort/
 // 题解实现、Max-堆、排序
@@ -32,13 +36,13 @@ namespace method2 {
 class Solution {
 public:
     void wiggleSort(vector<int>& nums) {
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> maxHeap;
         for (int& num : nums) {
             maxHeap.push(num);
         }
 
         for (int i = 1; i < nums.size(); i += 2) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             nums[i] = maxHeap.top();
             maxHeap.pop();
         }
@@ -58,7 +62,7 @@ namespace method3 {
 class Solution {
 public:
     void wiggleSort(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         for (int i = 1; i < nums.size() - 1; i += 2) {
             swap(nums[i], nums[i + 1]);

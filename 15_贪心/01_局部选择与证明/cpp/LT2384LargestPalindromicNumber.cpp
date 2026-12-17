@@ -1,4 +1,7 @@
 // LeetCode 2384 · 最大回文数字 / Largest Palindromic Number · Medium
+// 配套笔记  ../LT_2384_贪心_最大回文数字.md
+// 手算样例 1（参数列表 → 参考结果）  ["444947137"] → "7449447"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1846
 // https://leetcode.cn/problems/largest-palindromic-number/
 // 统计 + 贪心
@@ -15,11 +18,13 @@ class Solution {
 public:
     string largestPalindromic(string num) {
         vector<int> cnt(10);
+        // 1. cnt 以 c - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char c : num) ++cnt[c - '0'];
         string mid = "";
         for (int i = 9; ~i; --i) {
             if (cnt[i] % 2) {
                 mid += (i + '0');
+                // 2. cnt 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[i];
                 break;
             }
@@ -38,6 +43,7 @@ public:
         }
         string ans = t;
         reverse(ans.begin(), ans.end());
+        // 3. 本轮对 ans 的贡献是 mid + t。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += mid + t;
         return ans == "" ? "0" : ans;
     }
@@ -45,7 +51,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2384.%20Largest%20Palindromic%20Number
 namespace method2 {
@@ -55,6 +60,7 @@ class Solution {
     unordered_map<char, int> count;
 
     for (const char c : num)
+      // count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c];
 
     const string firstHalf = getFirstHalf(count);

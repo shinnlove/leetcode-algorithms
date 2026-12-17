@@ -1,4 +1,7 @@
 // LeetCode 2863 · 最长半递减子数组的长度 / Maximum Length of Semi-Decreasing Subarrays · Medium
+// 配套笔记  ../LT_2863_数组与哈希_最长半递减子数组的长度.md
+// 手算样例 1（参数列表 → 参考结果）  [[7,6,5,4,3,2,1,6,10,11]] → 8
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1743
 // https://leetcode.cn/problems/maximum-length-of-semi-decreasing-subarrays/
 // 哈希表 + 排序、栈
@@ -21,6 +24,7 @@ public:
         }
         int ans = 0, k = 1 << 30;
         for (auto& [_, idx] : d) {
+            // ans 是滚动维护的历史最大值。新候选 idx.back() - k + 1 不能改进时保留原值。
             ans = max(ans, idx.back() - k + 1);
             k = min(k, idx[0]);
         }
@@ -30,7 +34,6 @@ public:
 }
 
 // 解法 2 · 栈
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2863.%20Maximum%20Length%20of%20Semi-Decreasing%20Subarrays
 namespace method2 {
@@ -48,6 +51,7 @@ class Solution {
 
     for (int i = 0; i < nums.size(); ++i)
       while (!stack.empty() && nums[i] > nums[stack.top()])
+        // ans 是滚动维护的历史最大值。新候选 stack.top() - i + 1), stack.pop( 不能改进时保留原值。
         ans = max(ans, stack.top() - i + 1), stack.pop();
 
     return ans;
@@ -56,7 +60,6 @@ class Solution {
 }
 
 // 解法 3 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-length-of-semi-decreasing-subarrays.cpp
 namespace method3 {
@@ -65,7 +68,6 @@ public:
     int maxSubarrayLength(vector<int>& nums) {
         vector<int> idxs(size(nums));
         iota(begin(idxs), end(idxs), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(rbegin(idxs), rend(idxs), [&](const auto& a, const auto& b) { return nums[a] < nums[b]; });
         int result = 0;
         for (int left = 0; left < size(nums); ++left) {

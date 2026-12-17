@@ -1,4 +1,7 @@
 # LeetCode 969 · 煎饼排序 / Pancake Sorting · Medium
+# 配套笔记  ../LT_0969_双指针_煎饼排序.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,4,1]] → [4,2,4,3]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1765
 # https://leetcode.cn/problems/pancake-sorting/
 # 题解实现
@@ -24,6 +27,7 @@ class SolutionV1:
     def pancakeSort(self, arr: list[int]) -> list[int]:
         def reverse(arr, j):
             i = 0
+            # 1. 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while i < j:
                 arr[i], arr[j] = arr[j], arr[i]
                 i, j = i + 1, j - 1
@@ -33,6 +37,7 @@ class SolutionV1:
         for i in range(n - 1, 0, -1):
             j = i
             while j > 0 and arr[j] != i + 1:
+                # 2. 样例 1 中的一步  j=3 → j=2。
                 j -= 1
             if j < i:
                 if j > 0:
@@ -47,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · merge 排序 solution
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/pancake-sorting.cpp
 
@@ -71,6 +75,7 @@ class SolutionV2(object):
                 while r <= mid and idxs[r][0] < idxs[i][0]:
                     tmp.append(idxs[r])
                     r += 1
+                # 边界自测  令 r 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if r <= mid:
                     tmp.append(idxs[i])
                 counts[idxs[i][1]] += r - start
@@ -106,7 +111,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · bit solution
-# 代码使用树状数组。与首解相比，省去反转顺序。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/pancake-sorting.cpp
 # Time:  O(nlogn)
@@ -126,6 +130,7 @@ class BITV3(object):  # 0-indexed.
         i += 1  # Extra one for dummy node.
         ret = 0
         while i > 0:
+            # 本轮对 ret 的贡献是 self.__bit[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ret += self.__bit[i]
             i -= (i & -i)
         return ret

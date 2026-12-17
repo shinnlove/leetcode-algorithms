@@ -1,4 +1,7 @@
 # LeetCode 1154 · 一年中的第几天 / Day of the Year · Easy
+# 配套笔记  ../LT_1154_字符串专项_一年中的第几天.md
+# 手算样例 1（参数列表 → 参考结果）  ["2019-01-09"] → 9
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #983
 # https://leetcode.cn/problems/day-of-the-year/
 # 直接计算
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1154.Day%20of%20the%20Year/README.md
 class SolutionV1:
     def dayOfYear(self, date: str) -> int:
+        # 样例 1 中的一步  date="2019-01-09" → y=2019, m=1, d=9。
         y, m, d = (int(s) for s in date.split('-'))
         v = 29 if y % 400 == 0 or (y % 4 == 0 and y % 100) else 28
         days = [31, v, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -32,7 +36,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return sum(days[:month - 1]) + day` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1154.%20Day%20of%20the%20Year
 class SolutionV2:

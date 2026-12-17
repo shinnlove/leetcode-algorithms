@@ -1,4 +1,7 @@
 # LeetCode 2780 · 合法分割的最小下标 / Minimum Index of a Valid Split · Medium
+# 配套笔记  ../LT_2780_数组与哈希_合法分割的最小下标.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,2]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1863
 # https://leetcode.cn/problems/minimum-index-of-a-valid-split/
 # 哈希表、Boyer-Moore Voting Algorithm、枚举所有候选
@@ -23,10 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2780.Minimum%20Index%20of%20a%20Valid%20Split/README.md
 class SolutionV1:
     def minimumIndex(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[1,2,2,2] → x=2, cnt=3。
         x, cnt = Counter(nums).most_common(1)[0]
         cur = 0
         for i, v in enumerate(nums, 1):
             if v == x:
+                # 2. 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cur += 1
                 if cur * 2 > i and (cnt - cur) * 2 > len(nums) - i:
                     return i - 1
@@ -70,10 +75,12 @@ class SolutionV3:
         for i in range(n - 1):
             left_cnt = defaultdict(int)
             for l in range(i + 1):
+                # 1. left_cnt 以 nums[l] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 left_cnt[nums[l]] += 1
 
             right_cnt = defaultdict(int)
             for r in range(i + 1, n):
+                # 2. right_cnt 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 right_cnt[nums[r]] += 1
 
             for num in left_cnt:

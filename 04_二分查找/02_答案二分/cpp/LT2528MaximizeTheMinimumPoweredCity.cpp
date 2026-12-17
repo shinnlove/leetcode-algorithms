@@ -1,4 +1,7 @@
 // LeetCode 2528 · 最大化城市的最小电量 / Maximize the Minimum Powered City · Hard
+// 配套笔记  ../LT_2528_二分查找_最大化城市的最小电量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,4,5,0],1,2] → 5
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1456
 // https://leetcode.cn/problems/maximize-the-minimum-powered-city/
 // 二分查找 + 差分数组 + 贪心、二分查找、双指针
@@ -50,6 +53,7 @@ public:
         };
         long long left = 0, right = 1e12;
         while (left < right) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             long long mid = (left + right + 1) >> 1;
             if (check(mid, k)) {
                 left = mid;
@@ -63,7 +67,6 @@ public:
 }
 
 // 解法 2 · 二分查找、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(n(\Sigma ／stations[i]／ + k))，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2528.%20Maximize%20the%20Minimum%20Powered%20City
 namespace method2 {
@@ -74,10 +77,13 @@ class Solution {
     long right = accumulate(stations.begin(), stations.end(), 0L) + k + 1;
 
     while (left < right) {
+      // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
       const long mid = (left + right) / 2;
       if (check(stations, r, k, mid))
+        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         left = mid + 1;
       else
+        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
         right = mid;
     }
 

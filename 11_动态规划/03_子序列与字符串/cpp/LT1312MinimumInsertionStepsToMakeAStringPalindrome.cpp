@@ -1,4 +1,7 @@
 // LeetCode 1312 · 让字符串成为回文串的最少插入次数 / Minimum Insertion Steps to Make a String Palindrome · Hard
+// 配套笔记  ../LT_1312_动态规划_让字符串成为回文串的最少插入次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["zzazz"] → 0
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1508
 // https://leetcode.cn/problems/minimum-insertion-steps-to-make-a-string-palindrome/
 // 记忆化搜索、动态规划（区间 DP）、题解实现
@@ -15,6 +18,7 @@ class Solution {
 public:
     int minInsertions(string s) {
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, -1, sizeof(f));
         function<int(int, int)> dfs = [&](int i, int j) -> int {
@@ -22,6 +26,7 @@ public:
                 return 0;
             }
             if (f[i][j] != -1) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
             int ans = 1 << 30;
@@ -46,13 +51,16 @@ class Solution {
 public:
     int minInsertions(string s) {
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, 0, sizeof(f));
         for (int i = n - 2; i >= 0; --i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (s[i] == s[j]) {
                     f[i][j] = f[i + 1][j - 1];
                 } else {
+                    // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i + 1][j], f[i][j - 1]) + 1;
                 }
             }
@@ -71,6 +79,7 @@ class Solution {
 public:
     int minInsertions(string s) {
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][n];
         memset(f, 0, sizeof(f));
         for (int k = 2; k <= n; ++k) {
@@ -79,10 +88,12 @@ public:
                 if (s[i] == s[j]) {
                     f[i][j] = f[i + 1][j - 1];
                 } else {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i + 1][j], f[i][j - 1]) + 1;
                 }
             }
         }
+        // 3. 需要交出的状态是 f[0][n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0][n - 1];
     }
 };

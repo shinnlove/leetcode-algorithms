@@ -1,4 +1,7 @@
 # LeetCode 3668 · 重排完成顺序 / Restore Finishing Order · Easy
+# 配套笔记  ../LT_3668_数组与哈希_重排完成顺序.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,2,5,4],[1,3,4]] → [3,1,4]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1767
 # https://leetcode.cn/problems/restore-finishing-order/
 # 自定义排序、状态遍历
@@ -23,12 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3600-3699/3668.Restore%20Finishing%20Order/README.md
 class SolutionV1:
     def recoverOrder(self, order: list[int], friends: list[int]) -> list[int]:
+        # 样例 1 中的一步  order=[3,1,2,5,4] → d={3:0,1:1,2:2,5:3,4:4}。
         d = {x: i for i, x in enumerate(order)}
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(friends, key=lambda x: d[x])
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return [x for x in order if is_friend[x]]` 给出了这一版最终取值的位置。
 # 时间复杂度：O(n)，其中 n 是 order 的长度。 空间复杂度：O(n) 或 O(m)，其中 m 是 friends 的长度。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/465/a/README.md
 class SolutionV2:
@@ -45,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希表
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + min(8, n))，空间 O(min(8, n))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/restore-finishing-order.cpp
 # Time:  O(n + min(8, n))

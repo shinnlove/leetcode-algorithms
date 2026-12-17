@@ -1,4 +1,7 @@
 // LeetCode 748 · 最短补全词 / Shortest Completing Word · Easy
+// 配套笔记  ../LT_0748_字符串专项_最短补全词.md
+// 手算样例 1（参数列表 → 参考结果）  ["1s3 PSt",["step","steps","stripe","stepple"]] → "steps"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1976
 // https://leetcode.cn/problems/shortest-completing-word/
 // 计数
@@ -17,6 +20,7 @@ public:
         int cnt[26]{};
         for (char& c : licensePlate) {
             if (isalpha(c)) {
+                // 1. cnt 以 tolower(c) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[tolower(c) - 'a'];
             }
         }
@@ -27,6 +31,7 @@ public:
             }
             int t[26]{};
             for (char& c : w) {
+                // 2. t 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++t[c - 'a'];
             }
             bool ok = true;
@@ -46,7 +51,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用递归调用。与首解相比，省去字符编码表。 完整实现位于本题的 C++ 文件。返回处 `return count` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-completing-word.cpp
 namespace method2 {
@@ -82,6 +86,7 @@ private:
         vector<int> count(26);
         for (const auto& c : s) {
             if (isalpha(c)) {
+                // count 以 tolower(c) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[tolower(c) - 'a'];
             }
         }

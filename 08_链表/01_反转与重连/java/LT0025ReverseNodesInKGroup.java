@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 25 · K 个一组翻转链表 / Reverse Nodes in k-Group · Hard
+ * 配套笔记  ../LT_0025_链表_K_个一组翻转链表.md
+ * 先确认够 K 个节点，再反转一组。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [2,1,4,3,5]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #54
  * https://leetcode.cn/problems/reverse-nodes-in-k-group/
  * 模拟、递归翻转当前组并连接后续组、用栈暂存整组节点
@@ -30,18 +34,22 @@ public class LT0025ReverseNodesInKGroup {
             public ListNode reverseKGroup(ListNode head, int k) {
                 // 题目进阶要求额外空间 O(1)。若按组递归翻转， n \le 5000 时时间可以接受，但递归栈会随组数增长，不满足进阶条件。 一组内部就是普通的链表翻转；组与组之间只需记住上一组的尾。真正需要先确认的是当前组是否凑满 k 个——不足则保持原序，够则摘下翻转后再接回。 因此从虚拟头出发，每次先走 k 步探测：若够 k 个则翻转该段并重接；若不够则结束。探测、翻转与重接都是指针操作，额外空间 O(1)。
                 ListNode dummy = new ListNode(0, head);
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 dummy.next = head;
                 ListNode pre = dummy;
                 while (pre != null) {
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(0) → 链节点(1) → 链节点(3)。
                     ListNode cur = pre;
                     for (int i = 0; i < k; i++) {
                         cur = cur.next;
+                        // 3. 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                         if (cur == null) {
                             return dummy.next;
                         }
                     }
                     ListNode node = pre.next;
                     ListNode nxt = cur.next;
+                    // 4. 把 cur 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                     cur.next = null;
                     pre.next = reverse(node);
                     node.next = nxt;
@@ -84,6 +92,7 @@ public class LT0025ReverseNodesInKGroup {
 
         public static class Solution {
             public ListNode reverseKGroup(ListNode head, int k) {
+                // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(1) → 链节点(3) → 链节点(5)。
                 ListNode cur = head;
                 int group = 0;
                 while (cur != null && group < k) {
@@ -95,6 +104,7 @@ public class LT0025ReverseNodesInKGroup {
                     cur = reverseKGroup(cur, k);
                     while (group-- > 0) {
                         ListNode tmp = head.next;
+                        // 2. 把 head 的后继改为 cur。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                         head.next = cur;
                         cur = head;
                         head = tmp;
@@ -115,12 +125,14 @@ public class LT0025ReverseNodesInKGroup {
     public static class Method3 {
         public static class Solution {
             public ListNode reverseKGroup(ListNode h, int k) {
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy=new ListNode(0), tail=dummy;
                 while(h!=null){
                     ListNode start=h; Deque<ListNode> batch=new ArrayDeque<>();
                     while(h!=null && batch.size()<k){batch.push(h);h=h.next;}
                     if(batch.size()<k){tail.next=start;break;}
                     while(!batch.isEmpty()){tail.next=batch.pop();tail=tail.next;}
+                    // 2. 把 tail 的后继改为 h。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                     tail.next=h;
                 }
                 return dummy.next;

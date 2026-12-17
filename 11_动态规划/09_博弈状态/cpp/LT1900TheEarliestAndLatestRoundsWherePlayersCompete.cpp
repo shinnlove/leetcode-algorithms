@@ -1,4 +1,7 @@
 // LeetCode 1900 · 最佳运动员的比拼回合 / The Earliest and Latest Rounds Where Players Compete · Hard
+// 配套笔记  ../LT_1900_动态规划_最佳运动员的比拼回合.md
+// 手算样例 1（参数列表 → 参考结果）  [11,2,4] → [3,4]
+// 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 // 11_动态规划 / 09_博弈状态 · 全局 #1014
 // https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/
 // 记忆化搜索 + 二进制枚举、记忆化、动态规划、优化前
@@ -13,6 +16,7 @@ using namespace std;
 // 当前二进制枚举实现每个状态有O(n·2^(n/2))转移，状态粗略上界O(n³)，故保守时间上界O(n⁴·2^(n/2))，记忆表O(n³)，递归深度O(log n)。不要套用另一种多项式转移的复杂度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1900.The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete/README.md
 namespace method1 {
+// 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
 int f[30][30][31];
 class Solution {
 public:
@@ -59,6 +63,7 @@ private:
             }
 
             vector<int> t = dfs(a, b, c);
+            // 2. min 是滚动维护的历史最小值。新候选 t[0] + 1 不能改进时保留原值。
             min = std::min(min, t[0] + 1);
             max = std::max(max, t[1] + 1);
         }
@@ -78,7 +83,6 @@ private:
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return mem[l][r][k] = {a, b}` 给出了这一版最终取值的位置。
 // 时间 O(n^4)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1900.%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete
 namespace method2 {
@@ -103,13 +107,16 @@ class Solution {
     if (l > r)
       swap(l, r);
     if (mem[l][r][k] != pair<int, int>{0, 0})
+      // 1. 需要交出的状态是 mem[l][r][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[l][r][k];
 
+    // 2. 给 a 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int a = INT_MAX;
     int b = INT_MIN;
 
     // Enumerate all the possible positions.
     for (int i = 1; i <= l; ++i)
+      // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
       for (int j = l - i + 1; j <= r - i; ++j) {
         if (i + j > (k + 1) / 2 || i + j < l + r - k / 2)
           continue;

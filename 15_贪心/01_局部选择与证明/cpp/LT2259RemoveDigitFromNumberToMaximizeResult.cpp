@@ -1,4 +1,7 @@
 // LeetCode 2259 · 移除指定数字得到的最大结果 / Remove Digit From Number to Maximize Result · Easy
+// 配套笔记  ../LT_2259_贪心_移除指定数字得到的最大结果.md
+// 手算样例 1（参数列表 → 参考结果）  ["123","3"] → "12"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1211
 // https://leetcode.cn/problems/remove-digit-from-number-to-maximize-result/
 // 暴力枚举、贪心
@@ -19,6 +22,7 @@ public:
             char d = number[i];
             if (d == digit) {
                 string t = number.substr(0, i) + number.substr(i + 1, n - i);
+                // 边界自测  令 ans 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (ans < t) {
                     ans = t;
                 }

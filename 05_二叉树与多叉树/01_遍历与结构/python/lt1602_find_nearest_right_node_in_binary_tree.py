@@ -1,4 +1,7 @@
 # LeetCode 1602 · 找到二叉树中最近的右侧节点 / Find Nearest Right Node in Binary Tree · Medium
+# 配套笔记  ../LT_1602_二叉树与多叉树_找到二叉树中最近的右侧节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,4,5,6],4] → 5
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1793
 # https://leetcode.cn/problems/find-nearest-right-node-in-binary-tree/
 # BFS、DFS
@@ -28,10 +31,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def findNearestRightNode(self, root: TreeNode, u: TreeNode) -> Optional[TreeNode]:
+        # 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         while q:
             for i in range(len(q) - 1, -1, -1):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.popleft()
                 if root == u:
                     return q[0] if i else None
@@ -54,6 +57,7 @@ class SolutionV2:
     def findNearestRightNode(self, root: TreeNode, u: TreeNode) -> Optional[TreeNode]:
         def dfs(root, i):
             nonlocal d, ans
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None or ans:
                 return
             if d == i:
@@ -62,6 +66,7 @@ class SolutionV2:
             if root == u:
                 d = i
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, i + 1)
             dfs(root.right, i + 1)
 
@@ -75,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return None` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(w)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-nearest-right-node-in-binary-tree.cpp
 # Time:  O(n)

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1514 · 概率最大的路径 / Path with Maximum Probability · Medium
+ * 配套笔记  ../LT_1514_图与网格搜索_概率最大的路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2],[0,2]],[0.5,0.5,0.2],0,2] → 0.25
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1009
  * https://leetcode.cn/problems/path-with-maximum-probability/
  * 堆优化 Dijkstra 算法、Dijkstra's Algorithm - I、Bellman Ford Algorithm
@@ -48,6 +51,7 @@ public class LT1514PathWithMaximumProbability {
                 for (int i = 0; i < edges.length; ++i) {
                     int[] e = edges[i];
                     int a = e[0], b = e[1];
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  0.5 → 0.5 → 0.2。
                     double p = succProb[i];
                     g[a].add(new Pair<>(b, p));
                     g[b].add(new Pair<>(a, p));
@@ -58,10 +62,10 @@ public class LT1514PathWithMaximumProbability {
                     = new PriorityQueue<>(Comparator.comparingDouble(p -> - p.getValue()));
                 pq.offer(new Pair<>(start_node, 1.0));
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Pair<Integer,Double> p = pq.poll();
                     int a = p.getKey();
                     double w = p.getValue();
+                    // 2. 边界自测  令 dist[a] 恰好等于 w，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (dist[a] > w) {
                         continue;
                     }
@@ -102,6 +106,7 @@ public class LT1514PathWithMaximumProbability {
                 for (int i = 0; i < n; i++) adj[i] = new ArrayList<>();
 
                 for (int i = 0; i < edges.length; i++) {
+                    // 样例 1 中，观察本行执行后 src 的变化（节选）  0 → 1 → 0。
                     int src = edges[i][0], dst = edges[i][1];
                     adj[src].add(new Pair(dst, succProb[i]));
                     adj[dst].add(new Pair(src, succProb[i]));
@@ -113,7 +118,6 @@ public class LT1514PathWithMaximumProbability {
                 pq.offer(new Pair(start_node, 1.0));
 
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Pair top = pq.poll();
                     int node = top.node;
                     double curr_prob = top.prob;
@@ -160,6 +164,7 @@ public class LT1514PathWithMaximumProbability {
                 for (int i = 0; i < n; i++) {
                     boolean updated = false;
                     for (int j = 0; j < edges.length; j++) {
+                        // 样例 1 中，观察本行执行后 src 的变化（节选）  0 → 1 → 0 → 0。
                         int src = edges[j][0], dst = edges[j][1];
 
                         if (maxProb[src] * succProb[j] > maxProb[dst]) {

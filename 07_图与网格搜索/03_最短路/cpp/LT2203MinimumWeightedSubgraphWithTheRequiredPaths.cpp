@@ -1,4 +1,7 @@
 // LeetCode 2203 · 包含要求路径的最小带权子图 / Minimum Weighted Subgraph With the Required Paths · Hard
+// 配套笔记  ../LT_2203_图与网格搜索_包含要求路径的最小带权子图.md
+// 手算样例 1（参数列表 → 参考结果）  [6,[[0,2,2],[0,5,6],[1,0,3],[1,4,5],[2,1,1],[2,3,3],[2,3,4],[3,4,2],[4,5,1]],0,1,5] → 9
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1290
 // https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths/
 // 堆
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／V／log ／E／)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2203.%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths
 namespace method1 {
@@ -48,11 +50,11 @@ class Solution {
 
     dist[src] = 0;
     using P = pair<long, int>;  // (d, u)
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<P, vector<P>, greater<>> minHeap;
     minHeap.emplace(dist[src], src);
 
     while (!minHeap.empty()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [d, u] = minHeap.top();
       minHeap.pop();
       if (d > dist[u])

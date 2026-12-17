@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1352 · 最后 K 个数的乘积 / Product of the Last K Numbers · Medium
+ * 配套笔记  ../LT_1352_数据结构设计_最后_K_个数的乘积.md
+ * 前缀乘积遇零重置，查询区间跨零则结果为零。
+ * 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
  * 14_数据结构设计 / 03_数据流与限流 · 全局 #431
  * https://leetcode.cn/problems/product-of-the-last-k-numbers/
  * 前缀积、前缀和
@@ -41,6 +44,7 @@ public class LT1352ProductOfTheLastKNumbers {
                     s.add(1);
                     return;
                 }
+                // 样例 1 中，观察本行执行后 s 的变化（节选）  [1,3] → [1,2] → [1,2,10] → [1,2,10,40]。
                 s.add(s.get(s.size() - 1) * num);
             }
 
@@ -53,7 +57,6 @@ public class LT1352ProductOfTheLastKNumbers {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return k >= prefix.size() ? 0` 给出了这一版最终取值的位置。
      * 时间 Constructor: O(1) add(num: int): O(1) getProduct(k: int): O(1)，空间 O(／add()／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1352.%20Product%20of%20the%20Last%20K%20Numbers
      */

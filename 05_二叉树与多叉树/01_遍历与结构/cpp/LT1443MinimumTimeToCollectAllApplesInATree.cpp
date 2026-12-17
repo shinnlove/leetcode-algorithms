@@ -1,4 +1,7 @@
 // LeetCode 1443 · 收集树上所有苹果的最少时间 / Minimum Time to Collect All Apples in a Tree · Medium
+// 配套笔记  ../LT_1443_二叉树与多叉树_收集树上所有苹果的最少时间.md
+// 手算样例 1（参数列表 → 参考结果）  [7,[[0,1],[0,2],[1,4],[1,5],[2,3],[2,6]],[false,false,true,false,true,true,false]] → 8
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1150
 // https://leetcode.cn/problems/minimum-time-to-collect-all-apples-in-a-tree/
 // DFS、显式栈、Topological Sort (Kahn's Algorithm)
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(0, 0, g, hasApple, vis) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 必须从 $0$ 出发收集全部苹果并返回，每条边走两次（去和回）。 $n≤ 10^5$，只能一遍 DFS。 子树内若既无苹果、子孙也不需继续走，则不必进入。对孩子递归得到的边权（进入该孩子记 $2$）求和，仅当本节点有苹果或子树代价非零时，才把进入边的代价加上返回。根的进入代价为 $0$。
 // n 个树节点，每条边常数次处理，时间 O(n)，辅助 O(n) 上界，递归 DFS 另有 O(树高) 栈。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1443.Minimum%20Time%20to%20Collect%20All%20Apples%20in%20a%20Tree/README.md
@@ -27,6 +31,7 @@ public:
 
     int dfs(int u, int cost, vector<vector<int>>& g, vector<bool>& hasApple, vector<bool>& vis) {
         if (vis[u]) return 0;
+        // 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
         vis[u] = true;
         int nxt = 0;
         for (int& v : g[u]) nxt += dfs(v, 2, g, hasApple, vis);
@@ -107,7 +112,6 @@ public:
 
         vector<int> time(n, 0);
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int node = q.front();
             q.pop();
             for (int neighbor : adj[node]) {

@@ -1,4 +1,7 @@
 # LeetCode 1385 · 两个数组间的距离值 / Find the Distance Value Between Two Arrays · Easy
+# 配套笔记  ../LT_1385_二分查找_两个数组间的距离值.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,5,8],[10,9,1,8],2] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1996
 # https://leetcode.cn/problems/find-the-distance-value-between-two-arrays/
 # 排序 + 二分查找
@@ -22,11 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1385.Find%20the%20Distance%20Value%20Between%20Two%20Arrays/README.md
 class SolutionV1:
     def findTheDistanceValue(self, arr1: list[int], arr2: list[int], d: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 arr2 有序，后面的二分才能根据中点判断整侧元素。
         arr2.sort()
         ans = 0
         for x in arr1:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            # 2. 样例 1 中的一步  arr2=[1,8,9,10], x=4, d=2 → i=1。
             i = bisect_left(arr2, x - d)
             ans += i == len(arr2) or arr2[i] > x + d
         return ans
@@ -36,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn + mlogm)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-distance-value-between-two-arrays.cpp
 import bisect
@@ -48,7 +51,7 @@ class SolutionV2(object):
         :type d: int
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 arr1 有序，后面的二分才能根据中点判断整侧元素。
         arr1.sort(), arr2.sort()
         result, i, j = 0, 0, 0
         while i < len(arr1) and j < len(arr2):

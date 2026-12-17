@@ -1,4 +1,7 @@
 // LeetCode 277 · 搜寻名人 / Find the Celebrity · Medium
+// 配套笔记  ../LT_0277_图与网格搜索_搜寻名人.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,0],[1,1,1]]] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #704
 // https://leetcode.cn/problems/find-the-celebrity/
 // O(n) 遍历、Logical Deduction with Caching、枚举所有候选

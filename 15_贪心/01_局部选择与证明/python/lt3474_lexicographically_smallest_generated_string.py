@@ -1,4 +1,7 @@
 # LeetCode 3474 · 字典序最小的生成字符串 / Lexicographically Smallest Generated String · Hard
+# 配套笔记  ../LT_3474_贪心_字典序最小的生成字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["TFTF","ab"] → "ababa"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1666
 # https://leetcode.cn/problems/lexicographically-smallest-generated-string/
 # 贪心、暴力修改
@@ -25,6 +28,7 @@ class SolutionV1:
     def generateString(self, s: str, t: str) -> str:
         n, m = len(s), len(t)
         ans = ["a"] * (n + m - 1)
+        # 样例 1 中的一步  n=4, m=2 → fixed=[False,False,False,False,False]。
         fixed = [False] * (n + m - 1)
 
         for i, b in enumerate(s):
@@ -96,7 +100,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · kmp, 双指针, 滑动窗口, deque, 贪心
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n + m)，空间 O(n + m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-generated-string.cpp
 # Time:  O(n + m)
@@ -132,6 +135,7 @@ class SolutionV3(object):
             if x != 'T':
                 continue
             diff = i-prev
+            # 边界自测  令 diff 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
             if diff < m:
                 if prefix[m-1]+1 == m-diff:
                     candidate[prev+m:i+m] = str2[m-diff:]
@@ -151,7 +155,6 @@ class SolutionV3(object):
         i, j = m+1, 0
         while i-(m+1) < n:
             while dq and dq[0] < i:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 dq.popleft()
             while j < len(idxs) and idxs[j] <= i+(m-1):
                 dq.append(idxs[j])

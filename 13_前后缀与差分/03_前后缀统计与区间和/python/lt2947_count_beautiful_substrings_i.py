@@ -1,4 +1,7 @@
 # LeetCode 2947 · 统计美丽子字符串 I / Count Beautiful Substrings I · Medium
+# 配套笔记  ../LT_2947_前后缀与差分_统计美丽子字符串_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["baeyh",2] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1670
 # https://leetcode.cn/problems/count-beautiful-substrings-i/
 # 枚举、哈希计数
@@ -30,13 +33,14 @@ class SolutionV1:
             vowels = 0
             for j in range(i, n):
                 vowels += s[j] in vs
+                # 1. 样例 1 中的一步  j=0, i=0, vowels=0 → consonants=1。
                 consonants = j - i + 1 - vowels
                 if vowels == consonants and vowels * consonants % k == 0:
+                    # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／s／ + k)，空间 O(／s／ + k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2947.%20Count%20Beautiful%20Substrings%20I
 class SolutionV2:
@@ -70,7 +74,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 数论, 前缀和, 频数表
-# 代码使用前缀或后缀表、散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + sqrt(k))，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-beautiful-substrings-i.cpp
 # Time:  O(n + sqrt(k))
@@ -96,6 +99,7 @@ class SolutionV3(object):
             cnt = 0
             while x%i == 0:
                 x //= i
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             if cnt:
                 new_k *= i**((cnt+1)//2+int(i == 2))
@@ -105,6 +109,7 @@ class SolutionV3(object):
         result = 0
         for i, p in enumerate(prefix):
             result += cnt[p, i%new_k]
+            # 2. cnt 以 p, i%new_k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[p, i%new_k] += 1
         return result
     

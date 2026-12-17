@@ -1,4 +1,8 @@
 // LeetCode 47 · 全排列 II / Permutations II · Medium
+// 配套笔记  ../LT_0047_回溯_全排列_II.md
+// 输入可重复，排序后跳过同层等值分支。
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → [[1,1,2],[1,2,1],[2,1,1]]
+// 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 // 10_回溯 / 01_排列组合与子集 · 全局 #309
 // https://leetcode.cn/problems/permutations-ii/
 // 排序 + 回溯、回溯 (哈希集合)、Iteration
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> permuteUnique(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(nums);
         int n = nums.size();
         vector<vector<int>> ans;
@@ -31,6 +35,7 @@ public:
                     continue;
                 }
                 t[i] = nums[j];
+                // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[j] = true;
                 dfs(i + 1);
                 vis[j] = false;
@@ -70,6 +75,7 @@ private:
                 nums[i] = INT_MIN;
                 backtrack(nums, perm);
                 nums[i] = temp;
+                // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 perm.pop_back();
             }
         }
@@ -87,7 +93,7 @@ class Solution {
 public:
     vector<vector<int>> permuteUnique(vector<int>& nums) {
         int n = nums.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         vector<vector<int>> res = {nums};
 

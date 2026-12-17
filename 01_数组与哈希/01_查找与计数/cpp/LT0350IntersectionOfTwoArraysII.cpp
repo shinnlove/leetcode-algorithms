@@ -1,4 +1,8 @@
 // LeetCode 350 · 两个数组的交集 II / Intersection of Two Arrays II · Easy
+// 配套笔记  ../LT_0350_数组与哈希_两个数组的交集_II.md
+// 交集保留重复次数，用计数抵消。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],[2,2]] → [2,2]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #455
 // https://leetcode.cn/problems/intersection-of-two-arrays-ii/
 // 哈希表、排序
@@ -17,6 +21,7 @@ public:
     vector<int> intersect(vector<int>& nums1, vector<int>& nums2) {
         unordered_map<int, int> cnt;
         for (int x : nums1) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         vector<int> ans;
@@ -31,7 +36,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m + n)，空间 O(min(m, n))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/intersection-of-two-arrays-ii.cpp
 namespace method2 {
@@ -62,6 +66,7 @@ public:
 
         unordered_map<int, int> lookup;
         for (const auto& i : nums1) {
+            // 1. lookup 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++lookup[i];
         }
 
@@ -69,6 +74,7 @@ public:
         for (const auto& i : nums2) {
             if (lookup[i] > 0) {
                 result.emplace_back(i);
+                // 2. lookup 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --lookup[i];
             }
         }

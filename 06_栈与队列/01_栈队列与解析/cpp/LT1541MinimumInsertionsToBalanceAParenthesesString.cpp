@@ -1,4 +1,7 @@
 // LeetCode 1541 · 平衡括号字符串的最少插入次数 / Minimum Insertions to Balance a Parentheses String · Medium
+// 配套笔记  ../LT_1541_栈与队列_平衡括号字符串的最少插入次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["(()))"] → 1
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #801
 // https://leetcode.cn/problems/minimum-insertions-to-balance-a-parentheses-string/
 // 贪心、逐项迭代
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return neededRight + missingLeft + missingRight` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1541.%20Minimum%20Insertions%20to%20Balance%20a%20Parentheses%20String
 namespace method2 {

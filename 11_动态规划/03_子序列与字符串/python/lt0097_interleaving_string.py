@@ -1,4 +1,8 @@
 # LeetCode 97 · 交错字符串 / Interleaving String · Medium
+# 配套笔记  ../LT_0097_动态规划_交错字符串.md
+# 两个源串顺序必须保留，状态是各取多少字符。
+# 手算样例 1（参数列表 → 参考结果）  ["aabcc","dbbca","aadbbcbcac"] → true
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #161
 # https://leetcode.cn/problems/interleaving-string/
 # 记忆化搜索、动态规划、滚动数组优化
@@ -22,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0097.Interleaving%20String/README.md
 class SolutionV1:
     def isInterleave(self, s1: str, s2: str, s3: str) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> bool:
             if i >= m and j >= n:
                 return True
+            # 2. 样例 1 中的一步  i=1, j=0 → k=1。
             k = i + j
             if i < m and s1[i] == s3[k] and dfs(i + 1, j):
                 return True
@@ -40,6 +45,7 @@ class SolutionV1:
         return dfs(0, 0)
 
 # 解法 2 · 动态规划
+# 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 方法一的递归已经给出转移。改成自底向上：令 $f[i][j]$ 表示 $s_1$ 前 $i$ 个与 $s_2$ 前 $j$ 个能否拼出 $s_3$ 前 $i+j$ 个。空串对空串为真，按 $i$、 $j$ 填表即可，避免递归栈。 我们可以将方法一中的记忆化搜索转化为动态规划。 定义 $f[i][j]$ 表示字符串 $s_1$ 的前 $i$ 个字符和字符串 $s_2$ 的前 $j$ 个字符是否能交错组成字符串 $s_3$ 的前 $i + j$ 个字符。
 # 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是字符串 s_1 和 s_2 的长度。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0097.Interleaving%20String/README.md
@@ -57,6 +63,7 @@ class SolutionV2:
                     f[i][j] = f[i - 1][j]
                 if j and s2[j - 1] == s3[k]:
                     f[i][j] |= f[i][j - 1]
+        # 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n]
 
 # 解法 3 · 滚动数组优化
@@ -76,6 +83,7 @@ class SolutionV3:
                     f[j] &= s1[i - 1] == s3[k]
                 if j:
                     f[j] |= f[j - 1] and s2[j - 1] == s3[k]
+        # 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 Solution = SolutionV1

@@ -1,4 +1,7 @@
 // LeetCode 2090 · 半径为 k 的子数组平均值 / K Radius Subarray Averages · Medium
+// 配套笔记  ../LT_2090_滑动窗口_半径为_k_的子数组平均值.md
+// 手算样例 1（参数列表 → 参考结果）  [[7,4,3,9,1,8,5,2,6],3] → [-1,-1,-1,5,4,4,-1,-1,-1]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1582
 // https://leetcode.cn/problems/k-radius-subarray-averages/
 // 滑动窗口
@@ -18,6 +21,7 @@ public:
         vector<int> ans(n, -1);
         long long s = 0;
         for (int i = 0; i < n; ++i) {
+            // 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
             if (i >= k * 2) {
                 ans[i - k] = s / (k * 2 + 1);
@@ -30,7 +34,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2090.%20K%20Radius%20Subarray%20Averages
 namespace method2 {
@@ -40,6 +43,7 @@ class Solution {
     const int n = nums.size();
     const int size = 2 * k + 1;
     vector<int> ans(n, -1);
+    // 边界自测  令 size 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (size > n)
       return ans;
 

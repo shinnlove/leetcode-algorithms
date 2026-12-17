@@ -1,4 +1,7 @@
 # LeetCode 3567 · 子矩阵的最小绝对差 / Minimum Absolute Difference in Sliding Submatrix · Medium
+# 配套笔记  ../LT_3567_矩阵与模拟_子矩阵的最小绝对差.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,8],[3,-2]],2] → [[2]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1817
 # https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/
 # 枚举
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minAbsDiff(self, grid: list[list[int]], k: int) -> list[list[int]]:
         m, n = len(grid), len(grid[0])
+        # 1. 样例 1 中的一步  n=2, k=2, m=2 → ans=[[0]]。
         ans = [[0] * (n - k + 1) for _ in range(m - k + 1)]
         for i in range(m - k + 1):
             for j in range(n - k + 1):
@@ -30,7 +34,7 @@ class SolutionV1:
                 for x in range(i, i + k):
                     for y in range(j, j + k):
                         nums.append(grid[x][y])
-                # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 nums.sort()
                 d = min((abs(a - b) for a, b in pairwise(nums) if a != b), default=0)
                 ans[i][j] = d
@@ -41,7 +45,6 @@ Solution = SolutionV1
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 2 · 双指针, 滑动窗口, bst
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(m * n * k^2)，空间 O(k^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-absolute-difference-in-sliding-submatrix.cpp
 # Time:  O(m * n * k^2)
@@ -67,6 +70,7 @@ class SolutionV2(object):
                 prev = float("-inf")
                 for x in sl2:
                     if prev != float("-inf") and prev != x:
+                        # mn 是滚动维护的历史最小值。新候选 x-prev 不能改进时保留原值。
                         mn = min(mn, x-prev)
                     prev = x
                 result[i][j] = mn if mn != float("inf") else 0
@@ -87,7 +91,6 @@ class SolutionV2(object):
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 3 · 枚举, 排序
-# 代码使用有序索引。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(m * n * k^2 * logk)，空间 O(k^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-absolute-difference-in-sliding-submatrix.cpp
 from sortedcontainers import SortedList
@@ -101,7 +104,6 @@ class SolutionV3(object):
         result = [[-1]*(len(grid[0])-(k-1)) for _ in range(len(grid)-(k-1))]
         for i in range(len(grid)-(k-1)):
             for j in range(len(grid[0])-(k-1)):
-                # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 vals = sorted({grid[i+di][j+dj] for di in range(k) for dj in range(k)})
                 result[i][j] = min(vals[x+1]-vals[x] for x in range(len(vals)-1)) if len(vals) != 1 else 0
         return result

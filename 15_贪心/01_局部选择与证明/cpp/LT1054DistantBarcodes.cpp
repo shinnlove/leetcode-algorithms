@@ -1,4 +1,7 @@
 // LeetCode 1054 · 距离相等的条形码 / Distant Barcodes · Medium
+// 配套笔记  ../LT_1054_贪心_距离相等的条形码.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1,2,2,2]] → [2,1,2,1,2,1]
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1146
 // https://leetcode.cn/problems/distant-barcodes/
 // 计数 + 排序、哈希计数
@@ -19,9 +22,9 @@ public:
         int cnt[mx + 1];
         memset(cnt, 0, sizeof(cnt));
         for (int x : barcodes) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(barcodes.begin(), barcodes.end(), [&](int a, int b) {
             return cnt[a] > cnt[b] || (cnt[a] == cnt[b] && a < b);
         });
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1054.%20Distant%20Barcodes
 namespace method2 {
@@ -50,6 +52,7 @@ class Solution {
     int i = 0;  // ans' index
 
     for (const int b : barcodes)
+      // count 以 b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[b];
 
     const auto maxIt = ranges::max_element(count);
@@ -72,7 +75,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + klogk), k is the number of distinct barcode，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/distant-barcodes.cpp
 namespace method3 {
@@ -81,13 +83,13 @@ public:
     vector<int> rearrangeBarcodes(vector<int>& barcodes) {
         unordered_map<int, int> cnts;
         for (const auto& barcode : barcodes) {
+            // cnts 以 barcode 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnts[barcode];
         }
         vector<pair<int, int>> sorted_cnts;
         for (const auto& kvp : cnts) {
             sorted_cnts.emplace_back(kvp.second, kvp.first);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(sorted_cnts.begin(), sorted_cnts.end(),
              greater<pair<int, int>>());
         

@@ -1,4 +1,7 @@
 # LeetCode 1726 · 同积元组 / Tuple with Same Product · Medium
+# 配套笔记  ../LT_1726_数组与哈希_同积元组.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,4,6]] → 8
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #878
 # https://leetcode.cn/problems/tuple-with-same-product/
 # 组合数 + 哈希表
@@ -26,6 +29,7 @@ class SolutionV1:
         for i in range(1, len(nums)):
             for j in range(i):
                 x = nums[i] * nums[j]
+                # cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[x] += 1
         return sum(v * (v - 1) // 2 for v in cnt.values()) << 3
 

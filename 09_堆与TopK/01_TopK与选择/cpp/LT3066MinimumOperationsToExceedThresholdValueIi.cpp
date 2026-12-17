@@ -1,4 +1,7 @@
 // LeetCode 3066 · 超过阈值的最少操作数 II / Minimum Operations to Exceed Threshold Value II · Medium
+// 配套笔记  ../LT_3066_堆与TopK_超过阈值的最少操作数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,11,10,1,3],10] → 2
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1253
 // https://leetcode.cn/problems/minimum-operations-to-exceed-threshold-value-ii/
 // 优先队列（小根堆）
@@ -15,12 +18,12 @@ class Solution {
 public:
     int minOperations(vector<int>& nums, int k) {
         using ll = long long;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<ll, vector<ll>, greater<ll>> pq;
         for (int x : nums) {
             pq.push(x);
         }
         int ans = 0;
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         for (; pq.size() > 1 && pq.top() < k; ++ans) {
             ll x = pq.top();
             pq.pop();

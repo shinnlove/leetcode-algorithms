@@ -1,4 +1,7 @@
 # LeetCode 795 · 区间子数组个数 / Number of Subarrays with Bounded Maximum · Medium
+# 配套笔记  ../LT_0795_双指针_区间子数组个数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3],2,3] → 3
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1776
 # https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/
 # 区间计数、单调栈 + 枚举元素计算贡献
@@ -26,6 +29,7 @@ class SolutionV1:
             cnt = t = 0
             for v in nums:
                 t = 0 if v > x else t + 1
+                # 本轮对 cnt 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += t
             return cnt
 
@@ -78,7 +82,6 @@ class SolutionV3(object):
         prev = -1
         for i, a in enumerate(A):
             if a < L and i > 0:
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = dp[i - 1]
             elif a > R:
                 dp[i] = 0

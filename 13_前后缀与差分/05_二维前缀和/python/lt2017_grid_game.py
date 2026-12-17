@@ -1,4 +1,7 @@
 # LeetCode 2017 · 网格游戏 / Grid Game · Medium
+# 配套笔记  ../LT_2017_前后缀与差分_网格游戏.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,5,4],[1,5,1]]] → 4
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #1814
 # https://leetcode.cn/problems/grid-game/
 # 前缀和、枚举所有候选
@@ -27,6 +30,7 @@ class SolutionV1:
         s1, s2 = sum(grid[0]), 0
         for j, v in enumerate(grid[0]):
             s1 -= v
+            # ans 是滚动维护的历史最小值。新候选 max(s1, s2) 不能改进时保留原值。
             ans = min(ans, max(s1, s2))
             s2 += grid[1][j]
         return ans
@@ -55,8 +59,10 @@ class SolutionV2:
                 bottom2 = 0
                 for k in range(j, i):
                     bottom2 += grid[1][k]
+                # 1. robot2 是滚动维护的历史最大值。新候选 top2 + bottom2 不能改进时保留原值。
                 robot2 = max(robot2, top2 + bottom2)
 
+            # 2. res 是滚动维护的历史最小值。新候选 robot2 不能改进时保留原值。
             res = min(res, robot2)
 
         return res

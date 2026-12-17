@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1381 · 设计一个支持增量操作的栈 / Design a Stack With Increment Operation · Medium
+ * 配套笔记  ../LT_1381_数据结构设计_设计一个支持增量操作的栈.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #907
  * https://leetcode.cn/problems/design-a-stack-with-increment-operation/
  * 数组模拟
@@ -38,6 +40,7 @@ public class LT1381DesignAStackWithIncrementOperation {
 
             public void push(int x) {
                 // increment 要把栈底 k 个元素都加 val。若每次扫描栈内，三种操作各 10^3 次尚可，但可以做到 O(1)：差分数组 add[i] 表示位置 i 及以下应加的增量。增量记在第 \min(k,size)-1 位；弹出时把该位增量传给下一层并清零，使懒标记随出栈下沉。
+                // 1. 边界自测  令 i 恰好等于 stk.length，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i < stk.length) {
                     stk[i++] = x;
                 }
@@ -47,6 +50,7 @@ public class LT1381DesignAStackWithIncrementOperation {
                 if (i <= 0) {
                     return -1;
                 }
+                // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 103 → 202 → 201。
                 int ans = stk[--i] + add[i];
                 if (i > 0) {
                     add[i - 1] += add[i];
@@ -66,7 +70,6 @@ public class LT1381DesignAStackWithIncrementOperation {
 
     /**
      * 解法 2 · 栈
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 Constructor: O(1) (C++/Python) ／ O(maxSize) (Java) push(x: int): O(1) pop(): O(1) increment(k: int, x: val): O(1)，空间 O(／push()／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1381.%20Design%20a%20Stack%20With%20Increment%20Operation
      */
@@ -79,6 +82,7 @@ public class LT1381DesignAStackWithIncrementOperation {
           public void push(int x) {
             if (stack.size() == maxSize)
               return;
+            // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [1] → [2,1] → [2,1] → [3,2,1]。
             stack.push(x);
             pendingIncrements.add(0);
           }
@@ -89,6 +93,7 @@ public class LT1381DesignAStackWithIncrementOperation {
             final int i = stack.size() - 1;
             final int pendingIncrement = pendingIncrements.get(i);
             pendingIncrements.remove(i);
+            // 2. 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (i > 0)
               pendingIncrements.set(i - 1, pendingIncrements.get(i - 1) + pendingIncrement);
             return stack.pop() + pendingIncrement;

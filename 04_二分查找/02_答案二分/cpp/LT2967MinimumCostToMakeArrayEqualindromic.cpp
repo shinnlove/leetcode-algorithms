@@ -1,4 +1,7 @@
 // LeetCode 2967 · 使数组成为等数数组的最小代价 / Minimum Cost to Make Array Equalindromic · Medium
+// 配套笔记  ../LT_2967_二分查找_使数组成为等数数组的最小代价.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 6
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1803
 // https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/
 // 预处理 + 排序 + 二分查找
@@ -25,7 +28,7 @@ int init = [] {
         ps[2 * i - 2] = stoll(s + t1);
         ps[2 * i - 1] = stoll(s + t2);
     }
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 ps 有序，后面的二分才能根据中点判断整侧元素。
     sort(ps, ps + 2 * 100000);
     return 0;
 }();
@@ -33,12 +36,14 @@ int init = [] {
 class Solution {
 public:
     long long minimumCost(vector<int>& nums) {
+        // 2. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         int i = lower_bound(ps, ps + 2 * 100000, nums[nums.size() / 2]) - ps;
         auto f = [&](ll x) {
             ll ans = 0;
             for (int& v : nums) {
+                // 3. 本轮对 ans 的贡献是 abs(v - x)。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += abs(v - x);
             }
             return ans;
@@ -55,14 +60,13 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2967.%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic
 namespace method2 {
 class Solution {
  public:
   long long minimumCost(vector<int>& nums) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(nums);
     const int median = nums[nums.size() / 2];
     const int nextPalindrome = getPalindrome(median, /*delta=*/1);
@@ -95,7 +99,6 @@ class Solution {
 }
 
 // 解法 3 · 快速选择, 数学, string
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + logr)，空间 O(logr)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-make-array-equalindromic.cpp
 namespace method3 {

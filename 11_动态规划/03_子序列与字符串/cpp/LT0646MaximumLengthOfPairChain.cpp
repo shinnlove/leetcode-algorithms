@@ -1,4 +1,7 @@
 // LeetCode 646 · 最长数对链 / Maximum Length of Pair Chain · Medium
+// 配套笔记  ../LT_0646_动态规划_最长数对链.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4]]] → 2
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #991
 // https://leetcode.cn/problems/maximum-length-of-pair-chain/
 // 排序 + 贪心、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int findLongestChain(vector<vector<int>>& pairs) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 pairs 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(pairs, {}, [](const auto& p) { return p[1]; });
         int ans = 0, pre = INT_MIN;
         for (const auto& p : pairs) {
@@ -40,8 +43,8 @@ public:
 
     int findLongestChain(vector<vector<int>>& pairs) {
         int n = pairs.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(pairs.begin(), pairs.end(), [](const auto& a, const auto& b) {
+            // 1. 需要交出的状态是 a[1] < b[1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return a[1] < b[1];
         });
 
@@ -55,15 +58,16 @@ private:
             return 0;
         }
         if (dp[i][j + 1] != -1) {
+            // 2. 需要交出的状态是 dp[i][j + 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[i][j + 1];
         }
 
         int res = dfs(pairs, i + 1, j, n);
         if (j == -1 || pairs[j][1] < pairs[i][0]) {
+            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, 1 + dfs(pairs, i + 1, i, n));
         }
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[i][j + 1] = res;
         return res;
     }
@@ -79,17 +83,18 @@ class Solution {
 public:
     int findLongestChain(vector<vector<int>>& pairs) {
         int n = pairs.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(pairs.begin(), pairs.end(), [](const auto& a, const auto& b) {
+            // 1. 需要交出的状态是 a[1] < b[1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return a[1] < b[1];
         });
 
+        // 2. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(n, 1);
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < i; j++) {
                 if (pairs[j][1] < pairs[i][0]) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    // 3. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i] = max(dp[i], dp[j] + 1);
                 }
             }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1749 · 任意子数组和的绝对值的最大值 / Maximum Absolute Sum of Any Subarray · Medium
+ * 配套笔记  ../LT_1749_动态规划_任意子数组和的绝对值的最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,-3,2,3,-4]] → 5
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #670
  * https://leetcode.cn/problems/maximum-absolute-sum-of-any-subarray/
  * 动态规划
@@ -36,8 +39,10 @@ public class LT1749MaximumAbsoluteSumOfAnySubarray {
                 int f = 0, g = 0;
                 int ans = 0;
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 f 的变化（节选）  1 → -2 → 2 → 5。
                     f = Math.max(f, 0) + x;
                     g = Math.min(g, 0) + x;
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, Math.max(f, Math.abs(g)));
                 }
                 return ans;
@@ -48,7 +53,6 @@ public class LT1749MaximumAbsoluteSumOfAnySubarray {
 
     /**
      * 解法 2 · Kadane's
-     * 完整实现位于本题的 Java 文件。返回处 `return maxPrefix - minPrefix` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1749.%20Maximum%20Absolute%20Sum%20of%20Any%20Subarray
      */
@@ -60,8 +64,10 @@ public class LT1749MaximumAbsoluteSumOfAnySubarray {
             int minPrefix = 0;
 
             for (final int num : nums) {
+              // 1. 本轮对 sum 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += num;
               maxPrefix = Math.max(maxPrefix, sum);
+              // 2. minPrefix 是滚动维护的历史最小值。新候选 sum 不能改进时保留原值。
               minPrefix = Math.min(minPrefix, sum);
             }
 

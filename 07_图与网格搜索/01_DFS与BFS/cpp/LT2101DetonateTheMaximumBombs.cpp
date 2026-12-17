@@ -1,4 +1,7 @@
 // LeetCode 2101 · 引爆最多的炸弹 / Detonate the Maximum Bombs · Medium
+// 配套笔记  ../LT_2101_图与网格搜索_引爆最多的炸弹.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,1,3],[6,1,4]]] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1050
 // https://leetcode.cn/problems/detonate-the-maximum-bombs/
 // BFS、深度优先搜索、迭代 DFS
@@ -18,6 +21,7 @@ public:
         int n = bombs.size();
         vector<int> g[n];
         for (int i = 0; i < n - 1; ++i) {
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 auto& p1 = bombs[i];
                 auto& p2 = bombs[j];
@@ -36,15 +40,16 @@ public:
             memset(vis, false, sizeof(vis));
             queue<int> q;
             q.push(k);
+            // 2. 记录已访问的位置 k。若其他路径也能到达这里，需要判断标记的有效期。
             vis[k] = true;
             int cnt = 0;
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 ++cnt;
                 for (int j : g[i]) {
                     if (!vis[j]) {
+                        // 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         q.push(j);
                     }
@@ -72,6 +77,7 @@ public:
         vector<vector<int>> adj(n);
 
         for (int i = 0; i < n; i++) {
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; j++) {
                 long long x1 = bombs[i][0], y1 = bombs[i][1], r1 = bombs[i][2];
                 long long x2 = bombs[j][0], y2 = bombs[j][1], r2 = bombs[j][2];
@@ -89,6 +95,7 @@ public:
         int res = 0;
         for (int i = 0; i < n; i++) {
             unordered_set<int> visit;
+            // 2. res 是滚动维护的历史最大值。新候选 dfs(i, visit, adj) 不能改进时保留原值。
             res = max(res, dfs(i, visit, adj));
         }
         return res;
@@ -118,6 +125,7 @@ public:
 
         for (int i = 0; i < n; i++) {
             int x1 = bombs[i][0], y1 = bombs[i][1], r1 = bombs[i][2];
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; j++) {
                 int x2 = bombs[j][0], y2 = bombs[j][1], r2 = bombs[j][2];
                 long long d = (long long)(x1 - x2) * (x1 - x2) + (long long)(y1 - y2) * (y1 - y2);
@@ -145,6 +153,7 @@ public:
                     }
                 }
             }
+            // 2. res 是滚动维护的历史最大值。新候选 count 不能改进时保留原值。
             res = max(res, count);
         }
         return res;

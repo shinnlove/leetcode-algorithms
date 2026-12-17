@@ -1,4 +1,7 @@
 // LeetCode 994 · 腐烂的橘子 / Rotting Oranges · Medium
+// 配套笔记  ../LT_0994_图与网格搜索_腐烂的橘子.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,1,1],[1,1,0],[0,1,1]]] → 4
+// 自测  所有初始烂橘子在第 0 分钟同时传播。隔着空格无法感染的鲜橘子会令答案为 −1。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #20
 // https://leetcode.cn/problems/rotting-oranges/
 // 多源 BFS 按层传播、按分钟重新扫描网格、从每个新鲜橘子反向寻找最近腐烂源
@@ -29,14 +32,15 @@ public:
             }
         }
         const int dirs[5] = {-1, 0, 1, 0, -1};
+        // 1. 锁定本分钟可传播的橘子数量，新感染的要到下一分钟才能向外传播。
         for (int ans = 1; q.size() && cnt; ++ans) {
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int d = 0; d < 4; ++d) {
                     int x = i + dirs[d], y = j + dirs[d + 1];
                     if (x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1) {
+                        // 2. 入队时立即染色，避免两个邻居同时发现它而重复减少鲜橘子数。
                         grid[x][y] = 2;
                         q.emplace(x, y);
                         if (--cnt == 0) {
@@ -68,6 +72,7 @@ public:
             }
         }
 
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<vector<int>> directions = {{0, 1}, {0, -1},
                                           {1, 0}, {-1, 0}};
 
@@ -117,10 +122,10 @@ public:
         int m=g.size(),n=g[0].size(),best=0;int d[]={0,1,0,-1,0};
         for(int y=0;y<m;y++)for(int x=0;x<n;x++)if(g[y][x]==1){
             queue<array<int,3>> q;q.push({y,x,0});vector<vector<bool>> seen(m,vector<bool>(n));seen[y][x]=true;int found=-1;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             while(!q.empty()){auto [r,c,t]=q.front();q.pop();if(g[r][c]==2){found=t;break;}
                 for(int k=0;k<4;k++){int a=r+d[k],b=c+d[k+1];if(a>=0&&a<m&&b>=0&&b<n&&g[a][b]&&!seen[a][b]){seen[a][b]=true;q.push({a,b,t+1});}}
             }
+            // best 是滚动维护的历史最大值。新候选 found 不能改进时保留原值。
             if(found<0)return -1;best=max(best,found);
         }
         return best;

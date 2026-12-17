@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 737 · 句子相似性 II / Sentence Similarity II · Medium
+ * 配套笔记  ../LT_0737_图与网格搜索_句子相似性_II.md
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1229
  * https://leetcode.cn/problems/sentence-similarity-ii/
  * 题解实现、DFS、哈希计数、哈希集合
@@ -75,6 +77,7 @@ public class LT0737SentenceSimilarityIi {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -84,7 +87,6 @@ public class LT0737SentenceSimilarityIi {
 
     /**
      * 解法 2 · DFS、哈希计数、哈希集合
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(max(／sentence1／, ／sentence2／) · ／similarPairs／)，空间 O(／similarPairs／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/737.%20Sentence%20Similarity%20II
      */

@@ -1,4 +1,7 @@
 # LeetCode 1666 · 改变二叉树的根节点 / Change the Root of a Binary Tree · Medium
+# 配套笔记  ../LT_1666_二叉树与多叉树_改变二叉树的根节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],7] → [7,2,null,5,4,3,6,null,null,null,1,null,null,0,8]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1796
 # https://leetcode.cn/problems/change-the-root-of-a-binary-tree/
 # 自底向上模拟
@@ -33,6 +36,7 @@ class Node:
 
 class SolutionV1:
     def flipBinaryTree(self, root: "Node", leaf: "Node") -> "Node":
+        # 样例 1 中的一步  leaf=节点(7) → cur=节点(7)。
         cur = leaf
         p = cur.parent
         while cur != root:

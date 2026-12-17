@@ -1,4 +1,7 @@
 // LeetCode 2050 · 并行课程 III / Parallel Courses III · Hard
+// 配套笔记  ../LT_2050_图与网格搜索_并行课程_III.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,3]],[3,2,5]] → 8
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #886
 // https://leetcode.cn/problems/parallel-courses-iii/
 // 拓扑排序 + 动态规划、深度优先搜索、迭代 DFS
@@ -30,17 +33,19 @@ public:
             if (v == 0) {
                 q.push(i);
                 f[i] = t;
+                // 1. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = max(ans, t);
             }
         }
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             for (int j : g[i]) {
+                // 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 if (--indeg[j] == 0) {
                     q.push(j);
                 }
+                // 3. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = max(f[j], f[i] + time[j]);
                 ans = max(ans, f[j]);
             }
@@ -75,6 +80,7 @@ public:
 
         int res = 0;
         for (auto& [key, value] : maxTime) {
+            // 1. res 是滚动维护的历史最大值。新候选 value 不能改进时保留原值。
             res = max(res, value);
         }
         return res;
@@ -88,6 +94,7 @@ private:
 
         int res = time[src - 1];
         for (int nei : adj[src]) {
+            // 2. res 是滚动维护的历史最大值。新候选 time[src - 1] + dfs(nei) 不能改进时保留原值。
             res = max(res, time[src - 1] + dfs(nei));
         }
         maxTime[src] = res;
@@ -121,6 +128,7 @@ public:
                     if (processed[node]) {
                         int best = 0;
                         for (int nei : adj[node]) {
+                            // best 是滚动维护的历史最大值。新候选 maxTime[nei] 不能改进时保留原值。
                             best = max(best, maxTime[nei]);
                         }
                         maxTime[node] = time[node] + best;

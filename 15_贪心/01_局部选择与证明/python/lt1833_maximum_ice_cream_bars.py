@@ -1,4 +1,7 @@
 # LeetCode 1833 · 雪糕的最大数量 / Maximum Ice Cream Bars · Medium
+# 配套笔记  ../LT_1833_贪心_雪糕的最大数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,4,1],7] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1345
 # https://leetcode.cn/problems/maximum-ice-cream-bars/
 # 贪心 + 排序、状态遍历
@@ -23,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1833.Maximum%20Ice%20Cream%20Bars/README.md
 class SolutionV1:
     def maxIceCream(self, costs: list[int], coins: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 costs 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         costs.sort()
         for i, c in enumerate(costs):
             if coins < c:
                 return i
+            # 2. 样例 1 中的一步  coins=7, c=1 → coins=6。
             coins -= c
         return len(costs)
 
@@ -40,6 +44,7 @@ class SolutionV2:
         mx = max(costs)
         cnt = [0] * (mx + 1)
         for cost in costs:
+            # 1. cnt 以 cost 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[cost] += 1
 
         # 按照价格从低到高买
@@ -49,6 +54,7 @@ class SolutionV2:
                 break
             num = min(cnt[cost], coins // cost)
             coins -= cost * num  # 买 num 根雪糕
+            # 2. 本轮对 ans 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += num
         return ans
 

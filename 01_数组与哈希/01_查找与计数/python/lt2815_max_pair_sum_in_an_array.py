@@ -1,4 +1,7 @@
 # LeetCode 2815 · 数组中的最大数对和 / Max Pair Sum in an Array · Easy
+# 配套笔记  ../LT_2815_数组与哈希_数组中的最大数对和.md
+# 手算样例 1（参数列表 → 参考结果）  [[51,71,17,24,42]] → 88
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1577
 # https://leetcode.cn/problems/max-pair-sum-in-an-array/
 # 枚举
@@ -27,6 +30,7 @@ class SolutionV1:
             for y in nums[i + 1 :]:
                 v = x + y
                 if ans < v and max(str(x)) == max(str(y)):
+                    # 样例 1 中的一步  v=88 → ans=88。
                     ans = v
         return ans
 
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希表
-# 代码使用乘除取位、散列表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogr)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/max-pair-sum-in-an-array.cpp
 # Time:  O(nlogr)
@@ -52,6 +55,7 @@ class SolutionV2(object):
             result = 0
             while x:
                 x, r = divmod(x, 10)
+                # 1. result 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                 result = max(result, r)
             return result
     
@@ -62,6 +66,7 @@ class SolutionV2(object):
             if mx not in lookup:
                 lookup[mx] = x
                 continue
+            # 2. result 是滚动维护的历史最大值。新候选 lookup[mx]+x 不能改进时保留原值。
             result = max(result, lookup[mx]+x)
             lookup[mx] = max(lookup[mx], x)
         return result
@@ -69,7 +74,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 乘除取位、递归调用实现
-# 代码使用乘除取位、递归调用。 完整实现位于本题的 Python 文件。返回处 `return -1 if ans == 0 else ans` 给出了这一版最终取值的位置。
 # 时间 O(\Sigmalog(nums[i]))，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2815.%20Max%20Pair%20Sum%20in%20an%20Array
 class SolutionV3:
@@ -81,6 +85,7 @@ class SolutionV3:
     def getMaxDigit(num: int) -> int:
       maxDigit = 0
       while num > 0:
+        # 1. maxDigit 是滚动维护的历史最大值。新候选 num % 10 不能改进时保留原值。
         maxDigit = max(maxDigit, num % 10)
         num //= 10
       return maxDigit
@@ -88,6 +93,7 @@ class SolutionV3:
     for num in nums:
       d = getMaxDigit(num)
       if maxNum[d] > 0:
+        # 2. ans 是滚动维护的历史最大值。新候选 num + maxNum[d] 不能改进时保留原值。
         ans = max(ans, num + maxNum[d])
       maxNum[d] = max(maxNum[d], num)
 

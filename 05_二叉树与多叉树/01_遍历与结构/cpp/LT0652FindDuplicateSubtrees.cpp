@@ -1,4 +1,8 @@
 // LeetCode 652 · 寻找重复的子树 / Find Duplicate Subtrees · Medium
+// 配套笔记  ../LT_0652_二叉树与多叉树_寻找重复的子树.md
+// 后序序列化与频数：每棵子树编码为根值、左编码、右编码，空节点也写入标记。编码第二次出现时收录根节点，之后不重复收录同一种结构。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,null,2,4,null,null,4]] → [[2,4],[4]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #607
 // https://leetcode.cn/problems/find-duplicate-subtrees/
 // 后序遍历、枚举所有候选 (DFS)、哈希计数
@@ -9,6 +13,7 @@
 using namespace std;
 
 // 解法 1 · 后序遍历
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 两棵子树相同当结构与值都相同。两两比较子树是平方级，且同构判定本身不便。 后序把子树序列化成字符串，用计数表记录；某序列第一次变成 $2$ 时把根加入答案，避免同一形态重复输出。
 // 序列化子树时链状树可能累计 O(n²) 个字符。时间与存储上界 O(n²)；使用整数签名归并时均可降至期望 O(n)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0652.Find%20Duplicate%20Subtrees/README.md
@@ -36,6 +41,7 @@ public:
 
     string dfs(TreeNode* root) {
         if (!root) return "#";
+        // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         string v = to_string(root->val) + "," + dfs(root->left) + "," + dfs(root->right);
         ++counter[v];
         if (counter[v] == 2) ans.push_back(root);
@@ -70,6 +76,7 @@ public:
 
         for (int i = 0; i < subTree.size(); i++) {
             if (seen.count(subTree[i])) continue;
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < subTree.size(); j++) {
                 if (seen.count(subTree[j])) continue;
 
@@ -97,6 +104,7 @@ private:
     void dfs(TreeNode* root, vector<TreeNode*>& subTree) {
         if (!root) return;
         subTree.push_back(root);
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, subTree);
         dfs(root->right, subTree);
     }
@@ -104,7 +112,6 @@ private:
 }
 
 // 解法 3 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/652.%20Find%20Duplicate%20Subtrees
 namespace method3 {
@@ -120,6 +127,7 @@ class Solution {
  private:
   string encode(TreeNode* root, unordered_map<string, int>& count,
                 vector<TreeNode*>& ans) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return "";
 

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1431 · 拥有最多糖果的孩子 / Kids With the Greatest Number of Candies · Easy
+ * 配套笔记  ../LT_1431_数组与哈希_拥有最多糖果的孩子.md
+ * 预先取全局最大值再逐项比较。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,1,3],3] → [true,true,true,false,true]
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #162
  * https://leetcode.cn/problems/kids-with-the-greatest-number-of-candies/
  * 题解实现
@@ -34,10 +38,12 @@ public class LT1431KidsWithTheGreatestNumberOfCandies {
             public List<Boolean> kidsWithCandies(int[] candies, int extraCandies) {
                 int mx = 0;
                 for (int candy : candies) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 candy 不能改进时保留原值。
                     mx = Math.max(mx, candy);
                 }
                 List<Boolean> res = new ArrayList<>();
                 for (int candy : candies) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [true] → [true,true] → [true,true,true] → [true,true,true,false]。
                     res.add(candy + extraCandies >= mx);
                 }
                 return res;

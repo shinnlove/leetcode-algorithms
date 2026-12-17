@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1508 · 子数组和排序后的区间和 / Range Sum of Sorted Subarray Sums · Medium
+ * 配套笔记  ../LT_1508_二分查找_子数组和排序后的区间和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],4,1,5] → 13
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1737
  * https://leetcode.cn/problems/range-sum-of-sorted-subarray-sums/
  * 模拟
@@ -36,15 +39,17 @@ public class LT1508RangeSumOfSortedSubarraySums {
                 for (int i = 0, k = 0; i < n; ++i) {
                     int s = 0;
                     for (int j = i; j < n; ++j) {
+                        // 1. 本轮对 s 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += nums[j];
                         arr[k++] = s;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(arr);
                 int ans = 0;
                 final int mod = (int) 1e9 + 7;
                 for (int i = left - 1; i < right; ++i) {
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 3 → 6 → 9。
                     ans = (ans + arr[i]) % mod;
                 }
                 return ans;

@@ -1,4 +1,8 @@
 # LeetCode 2149 · 按符号重排数组 / Rearrange Array Elements by Sign · Medium
+# 配套笔记  ../LT_2149_双指针_按符号重排数组.md
+# 正负交替且各自保持相对顺序。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,-2,-5,2,-4]] → [3,-2,1,-5,2,-4]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #393
 # https://leetcode.cn/problems/rearrange-array-elements-by-sign/
 # 双指针、Group Numbers Into Two Arrays、枚举所有候选
@@ -23,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2149.Rearrange%20Array%20Elements%20by%20Sign/README.md
 class SolutionV1:
     def rearrangeArray(self, nums: list[int]) -> list[int]:
+        # 1. 样例 1 中的一步  nums=[3,1,-2,-5,2,-4] → ans=[0,0,0,0,0,0]。
         ans = [0] * len(nums)
         i, j = 0, 1
         for x in nums:
+            # 2. 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if x > 0:
                 ans[i] = x
                 i += 2
@@ -42,6 +48,7 @@ class SolutionV2:
     def rearrangeArray(self, nums: List[int]) -> List[int]:
         pos, neg = [], []
         for num in nums:
+            # 边界自测  令 num 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if num > 0:
                 pos.append(num)
             else:
@@ -71,6 +78,7 @@ class SolutionV3:
                 j += 1
 
             tmp = nums[j]
+            # 边界自测  令 j 恰好等于 i，不会进入循环体。若改变比较符号，最小反例是什么？
             while j > i:
                 nums[j] = nums[j - 1]
                 j -= 1

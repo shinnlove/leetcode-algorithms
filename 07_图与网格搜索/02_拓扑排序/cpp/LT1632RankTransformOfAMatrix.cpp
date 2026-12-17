@@ -1,4 +1,7 @@
 // LeetCode 1632 · 矩阵转换后的排名 / Rank Transform of a Matrix · Hard
+// 配套笔记  ../LT_1632_图与网格搜索_矩阵转换后的排名.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [[1,2],[2,3]]
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1218
 // https://leetcode.cn/problems/rank-transform-of-a-matrix/
 // 排序 + 并查集
@@ -34,6 +37,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -65,7 +69,6 @@ public:
         vector<int> rank(m + n);
         for (auto& [_, ps] : d) {
             for (auto& [i, j] : ps) {
-                // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 uf.unite(i, j + m);
             }
             for (auto& [i, j] : ps) {
@@ -85,7 +88,6 @@ public:
 }
 
 // 解法 2 · 并查集、排序、哈希计数
-// 代码使用散列表。 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(mnlog mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1632.%20Rank%20Transform%20of%20a%20Matrix
 namespace method2 {
@@ -141,6 +143,7 @@ class Solution {
         // Get the maximum rank of all the included rows and columns.
         int maxRank = 0;
         for (const int i : values)
+          // maxRank 是滚动维护的历史最大值。新候选 maxRankSoFar[i] 不能改进时保留原值。
           maxRank = max(maxRank, maxRankSoFar[i]);
         // Update all the rows and columns to maxRank + 1.
         for (const int i : values)

@@ -1,4 +1,7 @@
 // LeetCode 2014 · 重复 K 次的最长子序列 / Longest Subsequence Repeated k Times · Hard
+// 配套笔记  ../LT_2014_回溯_重复_K_次的最长子序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["letsleetcode",2] → "let"
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1032
 // https://leetcode.cn/problems/longest-subsequence-repeated-k-times/
 // BFS
@@ -45,7 +48,6 @@ public:
         q.push("");
         string ans;
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             string cur = q.front();
             q.pop();
             for (char c : cs) {
@@ -62,7 +64,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、回溯
-// 完整实现位于本题的 C++ 文件。返回处 `return false` 给出了这一版最终取值的位置。
 // 时间 O(n * (n/k)!)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-subsequence-repeated-k-times.cpp
 namespace method2 {

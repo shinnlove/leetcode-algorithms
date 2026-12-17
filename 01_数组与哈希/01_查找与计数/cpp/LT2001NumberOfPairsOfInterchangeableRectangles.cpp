@@ -1,4 +1,7 @@
 // LeetCode 2001 · 可互换矩形的组数 / Number of Pairs of Interchangeable Rectangles · Medium
+// 配套笔记  ../LT_2001_数组与哈希_可互换矩形的组数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[4,8],[3,6],[10,20],[15,30]]] → 6
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1778
 // https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/
 // 数学 + 哈希表、哈希表 (两次扫描)、哈希表 (单次扫描)
@@ -23,6 +26,7 @@ public:
             w /= g;
             h /= g;
             long long x = 1LL * w * 100001 + h;
+            // 本轮对 ans 的贡献是 cnt[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[x];
             cnt[x]++;
         }
@@ -42,6 +46,7 @@ public:
         unordered_map<double, int> count;
         for (const auto& rect : rectangles) {
             double ratio = (double) rect[0] / rect[1];
+            // count 以 ratio 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ratio]++;
         }
 
@@ -68,6 +73,7 @@ public:
         long long res = 0;
         for (const auto& rect : rectangles) {
             double ratio = (double) rect[0] / rect[1];
+            // 本轮对 res 的贡献是 count[ratio]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += count[ratio];
             count[ratio]++;
         }

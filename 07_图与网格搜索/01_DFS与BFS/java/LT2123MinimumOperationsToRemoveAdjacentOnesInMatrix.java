@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2123 · 使矩阵中的 1 互不相邻的最小操作数 / Minimum Operations to Remove Adjacent Ones in Matrix · Hard
+ * 配套笔记  ../LT_2123_图与网格搜索_使矩阵中的_1_互不相邻的最小操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,1],[1,1,1]]] → 3
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1962
  * https://leetcode.cn/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/
  * 匈牙利算法、DFS
@@ -47,6 +50,7 @@ public class LT2123MinimumOperationsToRemoveAdjacentOnesInMatrix {
                         if ((i + j) % 2 == 1 && grid[i][j] == 1) {
                             int x = i * n + j;
                             if (i < m - 1 && grid[i + 1][j] == 1) {
+                                // 1. 只有第一次遇到键 x 才创建并写入 g，后续操作都复用同一份值。
                                 g.computeIfAbsent(x, z -> new ArrayList<>()).add(x + n);
                             }
                             if (i > 0 && grid[i - 1][j] == 1) {
@@ -65,6 +69,7 @@ public class LT2123MinimumOperationsToRemoveAdjacentOnesInMatrix {
                 Arrays.fill(match, -1);
                 int ans = 0;
                 for (int i : g.keySet()) {
+                    // 2. 本轮对 ans 的贡献是 find(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += find(i);
                     vis.clear();
                 }
@@ -87,7 +92,6 @@ public class LT2123MinimumOperationsToRemoveAdjacentOnesInMatrix {
 
     /**
      * 解法 2 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(／V／／E／) = O(m^2n^2)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2123.%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix
      */

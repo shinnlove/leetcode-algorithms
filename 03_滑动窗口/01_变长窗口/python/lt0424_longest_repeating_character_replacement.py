@@ -1,4 +1,8 @@
 # LeetCode 424 · 替换后的最长重复字符 / Longest Repeating Character Replacement · Medium
+# 配套笔记  ../LT_0424_滑动窗口_替换后的最长重复字符.md
+# 允许替换 K 个字符，使长度减最大频次不超过 K。
+# 手算样例 1（参数列表 → 参考结果）  ["ABAB",2] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #201
 # https://leetcode.cn/problems/longest-repeating-character-replacement/
 # 双指针、滑动窗口、滑动窗口 (优化)
@@ -26,8 +30,10 @@ class SolutionV1:
         cnt = Counter()
         l = mx = 0
         for r, c in enumerate(s):
+            # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c] += 1
             mx = max(mx, cnt[c])
+            # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             if r - l + 1 - mx > k:
                 cnt[s[l]] -= 1
                 l += 1
@@ -46,8 +52,10 @@ class SolutionV2:
             count = l = 0
             for r in range(len(s)):
                 if s[r] == c:
+                    # 1. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 1
 
+                # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 while (r - l + 1) - count > k:
                     if s[l] == c:
                         count -= 1
@@ -69,8 +77,10 @@ class SolutionV3:
         maxf = 0
         for r in range(len(s)):
             count[s[r]] = 1 + count.get(s[r], 0)
+            # 1. maxf 是滚动维护的历史最大值。新候选 count[s[r]] 不能改进时保留原值。
             maxf = max(maxf, count[s[r]])
 
+            # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             while (r - l + 1) - maxf > k:
                 count[s[l]] -= 1
                 l += 1

@@ -1,4 +1,7 @@
 // LeetCode 1859 · 将句子排序 / Sorting the Sentence · Easy
+// 配套笔记  ../LT_1859_字符串专项_将句子排序.md
+// 手算样例 1（参数列表 → 参考结果）  ["is2 sentence4 This1 a3"] → "This is a sentence"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1486
 // https://leetcode.cn/problems/sorting-the-sentence/
 // 字符串分割、排序
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1859.%20Sorting%20the%20Sentence
 namespace method2 {
@@ -50,7 +52,6 @@ class Solution {
     while (iss >> word)
       words.push_back(word);
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(words, ranges::less(),
                  [](const string& word) { return word.back(); });
 

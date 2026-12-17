@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1846 · 减小和重新排列数组后的最大元素 / Maximum Element After Decreasing and Rearranging · Medium
+ * 配套笔记  ../LT_1846_贪心_减小和重新排列数组后的最大元素.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,1,2,1]] → 2
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1023
  * https://leetcode.cn/problems/maximum-element-after-decreasing-and-rearranging/
  * 排序 + 贪心、状态遍历
@@ -39,8 +42,7 @@ public class LT1846MaximumElementAfterDecreasingAndRearranging {
             public int maximumElementAfterDecrementingAndRearranging(int[] arr) {
                 // 可任意重排并把元素减小（不可增大），要求首项为 1 且相邻差的绝对值不超过 1，同时最大化最大值。增大被禁止，故应尽量少减。 排序后令首项为 1，其后每一项至多比前一项大 1，超过则削到 arr[i-1]+1。这样在满足约束的前提下保留了尽可能大的递增序列，末项即为答案。
                 int n = arr.length;
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先确定 arr 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(arr);
                 arr[0] = 1;
                 int ans = 1;
@@ -64,11 +66,13 @@ public class LT1846MaximumElementAfterDecreasingAndRearranging {
                 int n = arr.length;
                 int[] cnt = new int[n + 1];
                 for (int x : arr) {
+                    // 1. cnt 以 Math.min(x, n) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[Math.min(x, n)]++;
                 }
 
                 int ans = 0;
                 for (int x = 1; x <= n; x++) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 2 → 2。
                     ans = Math.min(ans + cnt[x], x);
                 }
                 return ans;

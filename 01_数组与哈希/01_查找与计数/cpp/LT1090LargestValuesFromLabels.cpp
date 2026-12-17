@@ -1,4 +1,7 @@
 // LeetCode 1090 · 受标签影响的最大值 / Largest Values From Labels · Medium
+// 配套笔记  ../LT_1090_数组与哈希_受标签影响的最大值.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1],[1,1,2,2,3],3,1] → 9
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1787
 // https://leetcode.cn/problems/largest-values-from-labels/
 // 贪心 + 排序 + 哈希表
@@ -19,15 +22,17 @@ public:
         for (int i = 0; i < n; ++i) {
             pairs[i] = {-values[i], labels[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 pairs 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(pairs.begin(), pairs.end());
         unordered_map<int, int> cnt;
         int ans = 0, num = 0;
         for (int i = 0; i < n && num < numWanted; ++i) {
             int v = -pairs[i].first, l = pairs[i].second;
             if (cnt[l] < useLimit) {
+                // 2. cnt 以 l 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[l];
                 ++num;
+                // 3. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += v;
             }
         }

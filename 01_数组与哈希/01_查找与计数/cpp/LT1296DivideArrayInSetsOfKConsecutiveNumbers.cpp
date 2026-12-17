@@ -1,4 +1,7 @@
 // LeetCode 1296 · 划分数组为连续数字的集合 / Divide Array in Sets of K Consecutive Numbers · Medium
+// 配套笔记  ../LT_1296_数组与哈希_划分数组为连续数字的集合.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,4,4,5,6],4] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1442
 // https://leetcode.cn/problems/divide-array-in-sets-of-k-consecutive-numbers/
 // 哈希表 + 排序、有序集合
@@ -17,10 +20,11 @@ public:
         if (nums.size() % k) {
             return false;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(nums);
         unordered_map<int, int> cnt;
         for (int x : nums) {
+            // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         for (int x : nums) {
@@ -53,6 +57,7 @@ public:
         }
         map<int, int> mp;
         for (int x : nums) {
+            // mp 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++mp[x];
         }
         while (!mp.empty()) {

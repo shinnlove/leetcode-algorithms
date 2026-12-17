@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 104 · 二叉树的最大深度 / Maximum Depth of Binary Tree · Easy
+ * 配套笔记  ../LT_0104_二叉树与多叉树_二叉树的最大深度.md
+ * 返回左右子树高度最大值加一。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 3
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #91
  * https://leetcode.cn/problems/maximum-depth-of-binary-tree/
  * 递归、逐层 BFS 计数、显式 DFS 栈携带路径深度
@@ -27,9 +31,11 @@ public class LT0104MaximumDepthOfBinaryTree {
     public static class Method1 {
         public static class Solution {
             public int maxDepth(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 0 → 1。
                 int l = maxDepth(root.left);
                 int r = maxDepth(root.right);
                 return 1 + Math.max(l, r);
@@ -46,6 +52,7 @@ public class LT0104MaximumDepthOfBinaryTree {
     public static class Method2 {
         public static class Solution {
             public int maxDepth(TreeNode root){
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if(root==null)return 0;Deque<TreeNode> q=new ArrayDeque<>();q.add(root);int depth=0;
                 while(!q.isEmpty()){depth++;for(int n=q.size();n>0;n--){TreeNode u=q.remove();if(u.left!=null)q.add(u.left);if(u.right!=null)q.add(u.right);}}
                 return depth;
@@ -64,6 +71,7 @@ public class LT0104MaximumDepthOfBinaryTree {
             public int maxDepth(TreeNode root){
                 record Visit(TreeNode node,int depth){}
                 Deque<Visit> work=new ArrayDeque<>();if(root!=null)work.push(new Visit(root,1));int best=0;
+                // best 是滚动维护的历史最大值。新候选 a.depth() 不能改进时保留原值。
                 while(!work.isEmpty()){Visit a=work.pop();best=Math.max(best,a.depth());
                     if(a.node().left!=null)work.push(new Visit(a.node().left,a.depth()+1));
                     if(a.node().right!=null)work.push(new Visit(a.node().right,a.depth()+1));}

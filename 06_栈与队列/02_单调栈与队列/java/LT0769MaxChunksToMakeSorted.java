@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 769 · 最多能完成排序的块 / Max Chunks To Make Sorted · Medium
+ * 配套笔记  ../LT_0769_栈与队列_最多能完成排序的块.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,3,2,1,0]] → 1
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #700
  * https://leetcode.cn/problems/max-chunks-to-make-sorted/
  * 贪心 + 一次遍历、单调栈
@@ -39,6 +42,7 @@ public class LT0769MaxChunksToMakeSorted {
                 // 数组是 0..n-1 的排列，切块分别排序后应还原。能在 i 切开，当且仅当前 i+1 个数恰好是 0..i。 这等价于前缀最大值等于 i。一遍维护 mx，相等则多一块。
                 int ans = 0, mx = 0;
                 for (int i = 0; i < arr.length; ++i) {
+                    // mx 是滚动维护的历史最大值。新候选 arr[i] 不能改进时保留原值。
                     mx = Math.max(mx, arr[i]);
                     if (i == mx) {
                         ++ans;
@@ -65,6 +69,7 @@ public class LT0769MaxChunksToMakeSorted {
                         stk.push(v);
                     } else {
                         int mx = stk.pop();
+                        // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                         while (!stk.isEmpty() && stk.peek() > v) {
                             stk.pop();
                         }

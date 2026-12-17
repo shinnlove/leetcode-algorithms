@@ -1,4 +1,7 @@
 // LeetCode 2071 · 你可以安排的最多任务数目 / Maximum Number of Tasks You Can Assign · Hard
+// 配套笔记  ../LT_2071_二分查找_你可以安排的最多任务数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,1],[0,3,3],1,1] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1120
 // https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/
 // 贪心 + 二分查找、二分查找、排序、有序集合、BFS、二分查找、排序
@@ -16,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int maxTaskAssign(vector<int>& tasks, vector<int>& workers, int pills, int strength) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
         sort(tasks.begin(), tasks.end());
         sort(workers.begin(), workers.end());
         int n = tasks.size(), m = workers.size();
@@ -44,6 +47,7 @@ public:
             return true;
         };
         while (left < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (left + right + 1) >> 1;
             if (check(mid)) {
                 left = mid;
@@ -57,7 +61,6 @@ public:
 }
 
 // 解法 2 · 二分查找、排序、有序集合
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // n 个任务、m 名工人。排序 O((n+m)log(n+m))，二分分配数并在线性或对数时间维护候选，保守 O((n+m)log²(n+m)) 时间，辅助 O(n+m)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2071.%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign
 namespace method2 {
@@ -69,7 +72,7 @@ class Solution {
     int l = 0;
     int r = min(tasks.size(), workers.size());
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(tasks);
     ranges::sort(workers);
 
@@ -110,6 +113,7 @@ class Solution {
       const int m = (l + r) / 2;
       if (canComplete(m, pills)) {
         ans = m;
+        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
       } else {
         r = m - 1;
@@ -122,14 +126,13 @@ class Solution {
 }
 
 // 解法 3 · BFS、二分查找、排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // n 个任务、m 名工人。排序 O((n+m)log(n+m))，二分分配数并在线性或对数时间维护候选，保守 O((n+m)log²(n+m)) 时间，辅助 O(n+m)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/65/d/2071.md
 namespace method3 {
 class Solution {
 public:
     int maxTaskAssign(vector<int>& tasks, vector<int>& workers, int pills, int strength) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(tasks);
         ranges::sort(workers);
         int m = workers.size();
@@ -167,6 +170,7 @@ public:
 
         int left = 0, right = min((int) tasks.size(), m) + 1;
         while (left + 1 < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + (right - left) / 2;
             (check(mid) ? left : right) = mid;
         }

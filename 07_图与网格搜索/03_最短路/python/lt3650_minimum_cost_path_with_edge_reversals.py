@@ -1,4 +1,7 @@
 # LeetCode 3650 · 边反转的最小路径总成本 / Minimum Cost Path with Edge Reversals · Medium
+# 配套笔记  ../LT_3650_图与网格搜索_边反转的最小路径总成本.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,3],[3,1,1],[2,3,4],[0,2,2]]] → 5
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #661
 # https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/
 # Dijkstra 算法
@@ -24,14 +27,15 @@ class SolutionV1:
     def minCost(self, n: int, edges: list[list[int]]) -> int:
         g = [[] for _ in range(n)]
         for u, v, w in edges:
+            # 1. 样例 1 中的一步  v=1, w=3, g[0]=[] → g[0]=[(1,3)]。
             g[u].append((v, w))
             g[v].append((u, w * 2))
         pq = [(0, 0)]
         dist = [inf] * n
         dist[0] = 0
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             d, u = heappop(pq)
+            # 2. 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
             if d > dist[u]:
                 continue
             if u == n - 1:
@@ -48,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · Dijkstra's algorithm
-# 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(n + elogn)，空间 O(n + e)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-path-with-edge-reversals.cpp
 # Time:  O(n + elogn)
@@ -70,7 +73,6 @@ class SolutionV2(object):
             best[0] = 0
             min_heap = [(best[0], 0)]
             while min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 curr, u = heapq.heappop(min_heap)
                 if curr != best[u]:
                     continue

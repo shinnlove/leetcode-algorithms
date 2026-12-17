@@ -1,4 +1,7 @@
 # LeetCode 1802 · 有界数组中指定下标处的最大值 / Maximum Value at a Given Index in a Bounded Array · Medium
+# 配套笔记  ../LT_1802_二分查找_有界数组中指定下标处的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [4,2,6] → 2
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1140
 # https://leetcode.cn/problems/maximum-value-at-a-given-index-in-a-bounded-array/
 # 二分查找
@@ -29,10 +32,12 @@ class SolutionV1:
 
         left, right = 1, maxSum
         while left < right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right + 1) >> 1
             if sum(mid - 1, index) + sum(mid, n - index) <= maxSum:
                 left = mid
             else:
+                # 2. 样例 1 中的一步  mid=4 → right=3。
                 right = mid - 1
         return left
 

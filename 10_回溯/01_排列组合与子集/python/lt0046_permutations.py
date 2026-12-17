@@ -1,4 +1,8 @@
 # LeetCode 46 · 全排列 / Permutations · Medium
+# 配套笔记  ../LT_0046_回溯_全排列.md
+# 排列需要逐层选择未使用元素。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #55
 # https://leetcode.cn/problems/permutations/
 # DFS（回溯）、递归、Iteration
@@ -25,16 +29,19 @@ class SolutionV1:
     def permute(self, nums: list[int]) -> list[list[int]]:
         def dfs(i: int):
             if i >= n:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             for j, x in enumerate(nums):
                 if not vis[j]:
+                    # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = True
                     t[i] = x
                     dfs(i + 1)
                     vis[j] = False
 
         n = len(nums)
+        # 3. 样例 1 中的一步  n=3 → vis=[False,False,False]。
         vis = [False] * n
         t = [0] * n
         ans = []

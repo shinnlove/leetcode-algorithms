@@ -1,4 +1,7 @@
 # LeetCode 630 · 课程表 III / Course Schedule III · Hard
+# 配套笔记  ../LT_0630_堆与TopK_课程表_III.md
+# 手算样例 1（参数列表 → 参考结果）  [[[100,200],[200,1300],[1000,1250],[2000,3200]]] → 3
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #979
 # https://leetcode.cn/problems/course-schedule-iii/
 # 贪心 + 优先队列（大根堆）
@@ -22,15 +25,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0630.Course%20Schedule%20III/README.md
 class SolutionV1:
     def scheduleCourse(self, courses: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         courses.sort(key=lambda x: x[1])
         pq = []
         s = 0
         for duration, last in courses:
             heappush(pq, -duration)
+            # 1. 本轮对 s 的贡献是 duration。手推时保留累加前后的两个值，检查是否多算了一次。
             s += duration
             while s > last:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
+                # 2. 本轮对 s 的贡献是 heappop(pq)。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += heappop(pq)
         return len(pq)
 

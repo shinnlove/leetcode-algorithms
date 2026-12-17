@@ -1,4 +1,7 @@
 # LeetCode 960 · 删列造序 III / Delete Columns to Make Sorted III · Hard
+# 配套笔记  ../LT_0960_动态规划_删列造序_III.md
+# 手算样例 1（参数列表 → 参考结果）  [["babca","bbazb"]] → 3
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1748
 # https://leetcode.cn/problems/delete-columns-to-make-sorted-iii/
 # 动态规划
@@ -22,11 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0960.Delete%20Columns%20to%20Make%20Sorted%20III/README.md
 class SolutionV1:
     def minDeletionSize(self, strs: list[str]) -> int:
+        # 1. 样例 1 中的一步  strs[0]="babca" → n=5。
         n = len(strs[0])
         f = [1] * n
         for i in range(n):
             for j in range(i):
                 if all(s[j] <= s[i] for s in strs):
+                    # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], f[j] + 1)
         return n - max(f)
 

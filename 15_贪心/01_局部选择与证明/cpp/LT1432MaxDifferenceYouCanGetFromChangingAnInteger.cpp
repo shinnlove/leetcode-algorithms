@@ -1,4 +1,7 @@
 // LeetCode 1432 · 改变一个整数能得到的最大差值 / Max Difference You Can Get From Changing an Integer · Medium
+// 配套笔记  ../LT_1432_贪心_改变一个整数能得到的最大差值.md
+// 手算样例 1（参数列表 → 参考结果）  [555] → 888
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1054
 // https://leetcode.cn/problems/max-difference-you-can-get-from-changing-an-integer/
 // 贪心

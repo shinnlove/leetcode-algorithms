@@ -1,4 +1,7 @@
 # LeetCode 2184 · 建造坚实的砖墙的方法数 / Number of Ways to Build Sturdy Brick Wall · Medium
+# 配套笔记  ../LT_2184_动态规划_建造坚实的砖墙的方法数.md
+# 手算样例 1（参数列表 → 参考结果）  [2,3,[1,2]] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1924
 # https://leetcode.cn/problems/number-of-ways-to-build-sturdy-brick-wall/
 # DFS + 动态规划、动态规划、位运算
@@ -30,6 +33,7 @@ class SolutionV1:
                 s.append(t[:])
                 return
             for x in bricks:
+                # 1. 样例 1 中的一步  x=1, t=[] → t=[1]。
                 t.append(x)
                 dfs(v + x)
                 t.pop()
@@ -57,13 +61,13 @@ class SolutionV1:
         for i in range(n):
             if check(s[i], s[i]):
                 g[i].append(i)
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if check(s[i], s[j]):
                     g[i].append(j)
                     g[j].append(i)
         dp = [[0] * n for _ in range(height)]
         for j in range(n):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0][j] = 1
         for i in range(1, height):
             for j in range(n):
@@ -73,7 +77,6 @@ class SolutionV1:
         return sum(dp[-1]) % mod
 
 # 解法 2 · 动态规划、位运算
-# 完整实现位于本题的 Python 文件。返回处 `return sum(dp) % MOD` 给出了这一版最终取值的位置。
 # 时间 O(n · height), 其中 n = ／rows／，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2184.%20Number%20of%20Ways%20to%20Build%20Sturdy%20Brick%20Wall
 class SolutionV2:
@@ -123,7 +126,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · bitmask, 回溯, 动态规划
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(h * p^2), p is the number of patterns，空间 O(p^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-build-sturdy-brick-wall.cpp
 # Time:  O(h * p^2), p is the number of patterns
@@ -143,6 +145,7 @@ class SolutionV3(object):
             if mask in lookup:
                 return
             lookup.add(mask)
+            # 边界自测  令 total 恰好等于 width，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if total >= width:
                 if total == width:
                     patterns.append(mask^(1<<width))
@@ -155,7 +158,6 @@ class SolutionV3(object):
         adj = [[j for j, r2 in enumerate(patterns) if not (r1 & r2)] for r1 in patterns]
         dp = [[1]*len(patterns), [0]*len(patterns)]
         for i in range(height-1):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(i+1)%2] = [sum(dp[i%2][k] for k in adj[j]) % MOD for j in range(len(patterns))]
         return sum(dp[(height-1)%2]) % MOD
 

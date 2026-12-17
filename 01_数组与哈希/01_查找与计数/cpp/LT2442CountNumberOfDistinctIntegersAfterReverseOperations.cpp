@@ -1,4 +1,7 @@
 // LeetCode 2442 · 反转之后不同整数的数目 / Count Number of Distinct Integers After Reverse Operations · Medium
+// 配套笔记  ../LT_2442_数组与哈希_反转之后不同整数的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,13,10,12,31]] → 6
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1481
 // https://leetcode.cn/problems/count-number-of-distinct-integers-after-reverse-operations/
 // 哈希表

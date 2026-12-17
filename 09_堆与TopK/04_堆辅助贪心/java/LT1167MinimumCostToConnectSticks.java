@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1167 · 连接木棍的最低费用 / Minimum Cost to Connect Sticks · Medium
+ * 配套笔记  ../LT_1167_堆与TopK_连接木棍的最低费用.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,3]] → 14
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #938
  * https://leetcode.cn/problems/minimum-cost-to-connect-sticks/
  * 贪心 + 优先队列（小根堆）
@@ -35,12 +38,13 @@ public class LT1167MinimumCostToConnectSticks {
                 // 合并两根木棍的费用等于长度之和，且新棍会再次参与合并，较长的棍被反复计入。每次选当前最短的两根合并，可使大长度少出现在后续和中。小根堆维护当前长度，弹出两根、压入其和，直到剩一根，累加每次合并费用。
                 PriorityQueue<Integer> pq = new PriorityQueue<>();
                 for (int x : sticks) {
+                    // 1. 样例 1 中，观察本行执行后 pq 的变化（节选）  [2] → [2,4] → [2,4,3]。
                     pq.offer(x);
                 }
                 int ans = 0;
                 while (pq.size() > 1) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int z = pq.poll() + pq.poll();
+                    // 2. 本轮对 ans 的贡献是 z。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += z;
                     pq.offer(z);
                 }

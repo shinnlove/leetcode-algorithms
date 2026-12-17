@@ -1,4 +1,7 @@
 # LeetCode 1506 · 找到 N 叉树的根节点 / Find Root of N-Ary Tree · Medium
+# 配套笔记  ../LT_1506_二叉树与多叉树_找到_N_叉树的根节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [1,null,3,2,4,null,5,6]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1151
 # https://leetcode.cn/problems/find-root-of-n-ary-tree/
 # 位运算、O(n) Space
@@ -34,6 +37,7 @@ class SolutionV1:
     def findRoot(self, tree: list['Node']) -> 'Node':
         x = 0
         for node in tree:
+            # 样例 1 中的一步  x=0, node.val=1, node=节点(1) → x=1。
             x ^= node.val
             for child in node.children:
                 x ^= child.val

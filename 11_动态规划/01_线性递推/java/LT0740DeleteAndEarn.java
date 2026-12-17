@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 740 · 删除并获得点数 / Delete and Earn · Medium
+ * 配套笔记  ../LT_0740_动态规划_删除并获得点数.md
+ * 按值聚合收益，再做相邻数不可同时选的打家劫舍。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,2]] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #388
  * https://leetcode.cn/problems/delete-and-earn/
  * 题解实现、递归、动态规划 (自顶向下)
@@ -52,6 +56,7 @@ public class LT0740DeleteAndEarn {
                 int maxV = 0;
                 for (int x : nums) {
                     sums[x] += x;
+                    // maxV 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     maxV = Math.max(maxV, x);
                 }
 
@@ -73,7 +78,7 @@ public class LT0740DeleteAndEarn {
     public static class Method2 {
         public static class Solution {
             public int deleteAndEarn(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 return dfs(nums, 0);
             }
@@ -81,6 +86,7 @@ public class LT0740DeleteAndEarn {
             private int dfs(int[] nums, int i) {
                 if (i >= nums.length) return 0;
 
+                // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  2 → 3 → 4 → 4。
                 int cur = nums[i], pick = 0;
                 while (i < nums.length && nums[i] == cur) {
                     pick += nums[i];
@@ -92,6 +98,7 @@ public class LT0740DeleteAndEarn {
                     i++;
                 }
 
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = Math.max(res, pick + dfs(nums, i));
                 return res;
             }
@@ -112,11 +119,11 @@ public class LT0740DeleteAndEarn {
             public int deleteAndEarn(int[] nums) {
                 val = new HashMap<>();
                 for (int num : nums) {
+                    // 1. 查 val 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     val.put(num, val.getOrDefault(num, 0) + num);
                 }
 
                 List<Integer> uniqueNums = new ArrayList<>(val.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(uniqueNums);
                 memo = new int[uniqueNums.size()];
                 Arrays.fill(memo, -1);
@@ -128,6 +135,7 @@ public class LT0740DeleteAndEarn {
                 if (i >= nums.size()) return 0;
                 if (memo[i] != -1) return memo[i];
 
+                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  2 → 4 → 3。
                 int res = val.get(nums.get(i));
                 if (i + 1 < nums.size() && nums.get(i) + 1 == nums.get(i + 1)) {
                     res += dfs(nums, i + 2);
@@ -135,6 +143,7 @@ public class LT0740DeleteAndEarn {
                     res += dfs(nums, i + 1);
                 }
 
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = Math.max(res, dfs(nums, i + 1));
                 memo[i] = res;
                 return res;

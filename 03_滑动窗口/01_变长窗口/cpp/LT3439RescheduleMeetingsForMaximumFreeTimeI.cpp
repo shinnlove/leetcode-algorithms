@@ -1,4 +1,7 @@
 // LeetCode 3439 · 重新安排会议得到最多空余时间 I / Reschedule Meetings for Maximum Free Time I · Medium
+// 配套笔记  ../LT_3439_滑动窗口_重新安排会议得到最多空余时间_I.md
+// 手算样例 1（参数列表 → 参考结果）  [5,1,[1,3],[2,5]] → 2
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #773
 // https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-i/
 // 滑动窗口、滑动窗口（空间优化）
@@ -24,8 +27,10 @@ public:
 
         int ans = 0, s = 0;
         for (int i = 0; i <= n; ++i) {
+            // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
             if (i >= k) {
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s);
                 s -= nums[i - k];
             }
@@ -55,8 +60,10 @@ public:
         };
         int ans = 0, s = 0;
         for (int i = 0; i <= n; ++i) {
+            // 1. 本轮对 s 的贡献是 f(i)。手推时保留累加前后的两个值，检查是否多算了一次。
             s += f(i);
             if (i >= k) {
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s);
                 s -= f(i - k);
             }
@@ -67,7 +74,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return gaps` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3439.%20Reschedule%20Meetings%20for%20Maximum%20Free%20Time%20I
 namespace method3 {
@@ -81,6 +87,7 @@ class Solution {
 
     for (int i = k + 1; i < gaps.size(); ++i) {
       windowSum += gaps[i] - gaps[i - k - 1];
+      // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, windowSum);
     }
 

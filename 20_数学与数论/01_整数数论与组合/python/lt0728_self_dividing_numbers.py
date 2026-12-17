@@ -1,4 +1,7 @@
 # LeetCode 728 · 自除数 / Self Dividing Numbers · Easy
+# 配套笔记  ../LT_0728_数学与数论_自除数.md
+# 手算样例 1（参数列表 → 参考结果）  [1,22] → [1,2,3,4,5,6,7,8,9,11,12,15,22]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #951
 # https://leetcode.cn/problems/self-dividing-numbers/
 # 模拟
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def selfDividingNumbers(self, left: int, right: int) -> list[int]:
         def check(x: int) -> bool:
+            # 样例 1 中的一步  x=18 → y=18。
             y = x
             while y:
                 if y % 10 == 0 or x % (y % 10):

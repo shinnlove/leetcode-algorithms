@@ -1,4 +1,7 @@
 # LeetCode 2322 · 从树中删除边的最小分数 / Minimum Score After Removals on a Tree · Hard
+# 配套笔记  ../LT_2322_二叉树与多叉树_从树中删除边的最小分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,5,4,11],[[0,1],[1,2],[1,3],[3,4]]] → 9
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1266
 # https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/
 # DFS + 子树异或和、显式栈 + 子树异或和
@@ -38,11 +41,13 @@ class SolutionV1:
                     res ^= s2
                     mx = max(s ^ s1, s2, s1 ^ s2)
                     mn = min(s ^ s1, s2, s1 ^ s2)
+                    # 1. ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                     ans = min(ans, mx - mn)
             return res
 
         g = defaultdict(list)
         for a, b in edges:
+            # 2. 样例 1 中的一步  b=1, g={}, a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
         s = reduce(lambda x, y: x ^ y, nums)
@@ -106,6 +111,7 @@ class SolutionV2:
                             res ^= s2
                             mx = max(s ^ s1, s2, s1 ^ s2)
                             mn = min(s ^ s1, s2, s1 ^ s2)
+                            # ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                             ans = min(ans, mx - mn)
                     sub[i] = res
 
@@ -121,7 +127,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索 with 递归
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(u, p) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-score-after-removals-on-a-tree.cpp
 
@@ -162,6 +168,7 @@ class SolutionV3(object):
                     a, b, c = nums[0]^nums[j], nums[j]^nums[i], nums[i]
                 else:
                     a, b, c = nums[0]^nums[i]^nums[j], nums[i], nums[j]
+                # result 是滚动维护的历史最小值。新候选 max(a, b, c)-min(a, b, c) 不能改进时保留原值。
                 result = min(result, max(a, b, c)-min(a, b, c))
         return result
             

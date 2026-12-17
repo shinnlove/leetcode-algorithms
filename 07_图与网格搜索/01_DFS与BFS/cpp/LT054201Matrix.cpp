@@ -1,4 +1,8 @@
 // LeetCode 542 · 01 矩阵 / 01 Matrix · Medium
+// 配套笔记  ../LT_0542_图与网格搜索_01_矩阵.md
+// 所有零同时作为距离零的源。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,0],[0,1,0],[0,0,0]]] → [[0,0,0],[0,1,0],[0,0,0]]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #429
 // https://leetcode.cn/problems/01-matrix/
 // BFS
@@ -25,9 +29,9 @@ public:
                 }
             }
         }
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto p = q.front();
             q.pop();
             for (int i = 0; i < 4; ++i) {
@@ -45,7 +49,6 @@ public:
 }
 
 // 解法 2 · 动态规划 solution
-// 完整实现位于本题的 C++ 文件。返回处 `return matrix` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/01-matrix.cpp
 namespace method2 {

@@ -1,4 +1,7 @@
 # LeetCode 3345 · 最小可整除数位乘积 I / Smallest Divisible Digit Product I · Easy
+# 配套笔记  ../LT_3345_数学与数论_最小可整除数位乘积_I.md
+# 手算样例 1（参数列表 → 参考结果）  [10,2] → 10
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #855
 # https://leetcode.cn/problems/smallest-divisible-digit-product-i/
 # 枚举
@@ -24,6 +27,7 @@ class SolutionV1:
     def smallestNumber(self, n: int, t: int) -> int:
         for i in count(n):
             p = 1
+            # 样例 1 中的一步  i=10 → x=10。
             x = i
             while x:
                 p *= x % 10
@@ -36,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return digitProd` 给出了这一版最终取值的位置。
 # 时间 O(10log n) = O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3345.%20Smallest%20Divisible%20Digit%20Product%20I
 class SolutionV2:
@@ -46,6 +49,7 @@ class SolutionV2:
 
   def _getDigitProd(self, num: int) -> int:
     digitProd = 1
+    # 边界自测  令 num 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
     while num > 0:
       digitProd *= num % 10
       num //= 10

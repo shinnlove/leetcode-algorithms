@@ -1,4 +1,7 @@
 # LeetCode 1921 · 消灭怪物的最大数量 / Eliminate Maximum Number of Monsters · Medium
+# 配套笔记  ../LT_1921_贪心_消灭怪物的最大数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,4],[1,1,1]] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1437
 # https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/
 # 排序 + 贪心、Min-堆
@@ -23,9 +26,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1921.Eliminate%20Maximum%20Number%20of%20Monsters/README.md
 class SolutionV1:
     def eliminateMaximum(self, dist: list[int], speed: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         times = sorted((d - 1) // s for d, s in zip(dist, speed))
         for i, t in enumerate(times):
+            # 边界自测  令 t 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
             if t < i:
                 return i
         return len(times)
@@ -42,9 +45,9 @@ class SolutionV2:
 
         res = 0
         while minHeap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             if res >= heapq.heappop(minHeap):
                 return res
+            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
 
         return res

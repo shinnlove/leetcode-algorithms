@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 39 · 组合总和 / Combination Sum · Medium
+ * 配套笔记  ../LT_0039_回溯_组合总和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,6,7],7] → [[2,2,3],[7]]
+ * 自测  候选数可以重复选择，排列顺序却不产生新答案。固定选择次序可以避免 [2,3] 和 [3,2] 重复。
  * 10_回溯 / 01_排列组合与子集 · 全局 #48
  * https://leetcode.cn/problems/combination-sum/
  * 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）
@@ -41,8 +44,7 @@ public class LT0039CombinationSum {
 
             public List<List<Integer>> combinationSum(int[] candidates, int target) {
                 // 对每个数无限次选用或不选，搜完所有和为 target 的序列，在 n \le 30、 target \le 40 时，若不剪枝会搜出大量超过目标和的路径，且不同顺序会被当成不同组合。 组合与顺序无关，同一组数只应出现一次。因此先排序，搜索时只从当前下标向右选取，避免排列重复。排序后若剩余 s 已小于 candidates[i]，其后元素更大，整支可以停止。 dfs(i, s) 从 i 起枚举 j，递归仍从 j 开始，表示该数还能再用。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(candidates);
                 this.candidates = candidates;
                 dfs(0, target);
@@ -51,6 +53,7 @@ public class LT0039CombinationSum {
 
             private void dfs(int i, int s) {
                 if (s == 0) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[2,2,3]] → [[2,2,3],[7]]。
                     ans.add(new ArrayList(t));
                     return;
                 }
@@ -80,8 +83,7 @@ public class LT0039CombinationSum {
 
             public List<List<Integer>> combinationSum(int[] candidates, int target) {
                 // 方法一用循环枚举「下一个选谁」，已经剪枝正确，搜索树是多叉的。我们也可以对当前位置做选或不选：不选则下标变为 i+1，选则留在 i（允许重复使用当前数）。搜索树形状不同，答案相同，只是实现换成二叉树展开。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(candidates);
                 this.candidates = candidates;
                 dfs(0, target);
@@ -90,6 +92,7 @@ public class LT0039CombinationSum {
 
             private void dfs(int i, int s) {
                 if (s == 0) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[7]] → [[7],[2,2,3]]。
                     ans.add(new ArrayList(t));
                     return;
                 }
@@ -130,6 +133,7 @@ public class LT0039CombinationSum {
                     return;
                 }
 
+                // 样例 1 中，观察本行执行后 cur 的变化（节选）  [2] → [2,2] → [2,2,2] → [2,2,2,2]。
                 cur.add(nums[i]);
                 backtrack(nums, target - nums[i], cur, i);
                 cur.remove(cur.size() - 1);

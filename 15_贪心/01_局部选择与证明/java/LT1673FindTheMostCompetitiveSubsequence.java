@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1673 · 找出最具竞争力的子序列 / Find the Most Competitive Subsequence · Medium
+ * 配套笔记  ../LT_1673_贪心_找出最具竞争力的子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,2,6],2] → [2,6]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1567
  * https://leetcode.cn/problems/find-the-most-competitive-subsequence/
  * 栈、逐项迭代
@@ -41,8 +44,10 @@ public class LT1673FindTheMostCompetitiveSubsequence {
                 int n = nums.length;
                 for (int i = 0; i < nums.length; ++i) {
                     while (!stk.isEmpty() && stk.peek() > nums[i] && stk.size() + n - i > k) {
+                        // 1. 样例 1 中，观察本行执行后 stk 的变化（节选）  [3] → []。
                         stk.pop();
                     }
+                    // 2. 边界自测  令 stk.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (stk.size() < k) {
                         stk.push(nums[i]);
                     }
@@ -58,7 +63,6 @@ public class LT1673FindTheMostCompetitiveSubsequence {
 
     /**
      * 解法 2 · 栈
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1673.%20Find%20the%20Most%20Competitive%20Subsequence
      */
@@ -73,6 +77,7 @@ public class LT1673FindTheMostCompetitiveSubsequence {
               // numbers, and we can safely pop an element from stack.
               while (!stack.isEmpty() && stack.peek() > nums[i] && stack.size() - 1 + nums.length - i >= k)
                 stack.pop();
+              // 边界自测  令 stack.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (stack.size() < k)
                 stack.push(nums[i]);
             }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 748 · 最短补全词 / Shortest Completing Word · Easy
+ * 配套笔记  ../LT_0748_字符串专项_最短补全词.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1s3 PSt",["step","steps","stripe","stepple"]] → "steps"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1976
  * https://leetcode.cn/problems/shortest-completing-word/
  * 计数
@@ -46,6 +49,7 @@ public class LT0748ShortestCompletingWord {
                     }
                     int[] t = new int[26];
                     for (int i = 0; i < w.length(); ++i) {
+                        // t 以 w.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         t[w.charAt(i) - 'a']++;
                     }
                     boolean ok = true;
@@ -67,7 +71,6 @@ public class LT0748ShortestCompletingWord {
 
     /**
      * 解法 2 · 哈希计数
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 时间 O(\Sigma ／words[i]／)，空间 O(26)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/748.%20Shortest%20Completing%20Word
      */
@@ -99,6 +102,7 @@ public class LT0748ShortestCompletingWord {
           private int[] getCount(final String word) {
             int[] count = new int[26];
             for (final char c : word.toCharArray())
+              // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[c - 'a'];
             return count;
           }

@@ -16,6 +16,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1657 · 确定两个字符串是否接近 / Determine if Two Strings Are Close · Medium
+ * 配套笔记  ../LT_1657_数组与哈希_确定两个字符串是否接近.md
+ * 字符集合必须相同，频数多重集相同。
+ * 手算样例 1（参数列表 → 参考结果）  ["abc","bca"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #449
  * https://leetcode.cn/problems/determine-if-two-strings-are-close/
  * 计数 + 排序
@@ -39,9 +43,11 @@ public class LT1657DetermineIfTwoStringsAreClose {
                 int[] cnt1 = new int[26];
                 int[] cnt2 = new int[26];
                 for (int i = 0; i < word1.length(); ++i) {
+                    // 1. cnt1 以 word1.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[word1.charAt(i) - 'a'];
                 }
                 for (int i = 0; i < word2.length(); ++i) {
+                    // 2. cnt2 以 word2.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt2[word2.charAt(i) - 'a'];
                 }
                 for (int i = 0; i < 26; ++i) {
@@ -49,10 +55,8 @@ public class LT1657DetermineIfTwoStringsAreClose {
                         return false;
                     }
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 直接重排 cnt1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(cnt1);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
                 Arrays.sort(cnt2);
                 return Arrays.equals(cnt1, cnt2);
             }
@@ -62,7 +66,6 @@ public class LT1657DetermineIfTwoStringsAreClose {
 
     /**
      * 解法 2 · 哈希集合、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1657.java
      */
@@ -74,12 +77,14 @@ public class LT1657DetermineIfTwoStringsAreClose {
             Set<Character> set1 = new HashSet<>();
             Set<Character> set2 = new HashSet<>();
             for (char c : word1.toCharArray()) {
+                // 1. count1 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count1[c - 'a']++;
                 set1.add(c);
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 2. 直接重排 count1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(count1);
             for (char c : word2.toCharArray()) {
+                // 3. count2 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count2[c - 'a']++;
                 set2.add(c);
             }
@@ -93,7 +98,6 @@ public class LT1657DetermineIfTwoStringsAreClose {
 
     /**
      * 解法 3 · 排序、哈希计数
-     * 代码使用字符排序键、散列表。与首解相比，省去字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1657.%20Determine%20if%20Two%20Strings%20Are%20Close
      */
@@ -107,9 +111,11 @@ public class LT1657DetermineIfTwoStringsAreClose {
             Map<Character, Integer> count2 = new HashMap<>();
 
             for (final char c : word1.toCharArray())
+              // 1. count1 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count1.merge(c, 1, Integer::sum);
 
             for (final char c : word2.toCharArray())
+              // 2. count2 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count2.merge(c, 1, Integer::sum);
 
             if (!count1.keySet().equals(count2.keySet()))
@@ -118,7 +124,6 @@ public class LT1657DetermineIfTwoStringsAreClose {
             List<Integer> freqs1 = new ArrayList<>(count1.values());
             List<Integer> freqs2 = new ArrayList<>(count2.values());
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(freqs1);
             Collections.sort(freqs2);
             return freqs1.equals(freqs2);

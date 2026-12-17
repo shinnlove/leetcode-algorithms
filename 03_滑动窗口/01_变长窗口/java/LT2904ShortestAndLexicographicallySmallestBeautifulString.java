@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2904 · 最短且字典序最小的美丽子字符串 / Shortest and Lexicographically Smallest Beautiful String · Medium
+ * 配套笔记  ../LT_2904_滑动窗口_最短且字典序最小的美丽子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["100011001",3] → "11001"
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1532
  * https://leetcode.cn/problems/shortest-and-lexicographically-smallest-beautiful-string/
  * 枚举、双指针
@@ -48,6 +51,7 @@ public class LT2904ShortestAndLexicographicallySmallestBeautifulString {
                         if (cnt == k
                             && ("".equals(ans) || j - i < ans.length()
                                 || (j - i == ans.length() && t.compareTo(ans) < 0))) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  "100011" → "011001" → "11001"。
                             ans = t;
                         }
                     }
@@ -69,6 +73,7 @@ public class LT2904ShortestAndLexicographicallySmallestBeautifulString {
                 int i = 0, j = 0, cnt = 0;
                 int n = s.length();
                 String ans = "";
+                // 1. 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (j < n) {
                     cnt += s.charAt(j) - '0';
                     while (cnt > k || (i < j && s.charAt(i) == '0')) {
@@ -80,6 +85,7 @@ public class LT2904ShortestAndLexicographicallySmallestBeautifulString {
                     if (cnt == k
                         && ("".equals(ans) || j - i < ans.length()
                             || (j - i == ans.length() && t.compareTo(ans) < 0))) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  "100011" → "11001"。
                         ans = t;
                     }
                 }
@@ -91,7 +97,6 @@ public class LT2904ShortestAndLexicographicallySmallestBeautifulString {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return r` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2904_shortest_and_lexicographically_smallest_beautiful_string/Solution.java
      */
@@ -126,6 +131,7 @@ public class LT2904ShortestAndLexicographicallySmallestBeautifulString {
                 j = nextOne(s, j);
                 while (j != -1) {
                     int temp = j - i + 1;
+                    // 边界自测  令 temp 恰好等于 min，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (temp < min) {
                         min = j - i + 1;
                         r = s.substring(i, i + min);

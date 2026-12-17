@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 211 · 添加与搜索单词 - 数据结构设计 / Design Add and Search Words Data Structure · Medium
+ * 配套笔记  ../LT_0211_Trie与字典检索_添加与搜索单词_-_数据结构设计.md
+ * 点可以匹配任意字母，需要分支 DFS。
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #136
  * https://leetcode.cn/problems/design-add-and-search-words-data-structure/
  * 题解实现
@@ -42,6 +45,7 @@ public class LT0211DesignAddAndSearchWordsDataStructure {
             public void addWord(String word) {
                 Trie node = trie;
                 for (char c : word.toCharArray()) {
+                    // 样例 1 中，观察本行执行后 idx 的变化（节选）  1 → 0 → 3 → 3。
                     int idx = c - 'a';
                     if (node.children[idx] == null) {
                         node.children[idx] = new Trie();
@@ -87,7 +91,7 @@ public class LT0211DesignAddAndSearchWordsDataStructure {
 
     /**
      * 解法 2 · 字典树
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(word, 0, root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 长度 L 的单词插入 O(L)，一次搜索访问的 Trie 节点数记 Vq，时间 O(26Vq)，递归栈 O(L)。整树空间与所有单词的总长度成正比。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/211.%20Add%20and%20Search%20Word%20-%20Data%20structure%20design
      */

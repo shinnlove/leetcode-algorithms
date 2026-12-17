@@ -1,4 +1,7 @@
 # LeetCode 1562 · 查找大小为 M 的最新分组 / Find Latest Group of Size M · Medium
+# 配套笔记  ../LT_1562_图与网格搜索_查找大小为_M_的最新分组.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,2,4],1] → 4
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1792
 # https://leetcode.cn/problems/find-latest-group-of-size-m/
 # 并查集、动态维护区间端点的长度
@@ -24,6 +27,7 @@ class SolutionV1:
     def findLatestStep(self, arr: list[int], m: int) -> int:
         def find(x):
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
@@ -37,6 +41,7 @@ class SolutionV1:
         n = len(arr)
         if m == n:
             return n
+        # 2. 样例 1 中的一步  n=5 → vis=[False,False,False,False,False]。
         vis = [False] * n
         p = list(range(n))
         size = [1] * n
@@ -46,12 +51,12 @@ class SolutionV1:
             if v and vis[v - 1]:
                 if size[find(v - 1)] == m:
                     ans = i
-                # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 union(v, v - 1)
             if v < n - 1 and vis[v + 1]:
                 if size[find(v + 1)] == m:
                     ans = i
                 union(v, v + 1)
+            # 3. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
             vis[v] = True
         return ans
 

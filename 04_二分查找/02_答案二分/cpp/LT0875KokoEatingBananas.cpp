@@ -1,4 +1,8 @@
 // LeetCode 875 · 爱吃香蕉的珂珂 / Koko Eating Bananas · Medium
+// 配套笔记  ../LT_0875_二分查找_爱吃香蕉的珂珂.md
+// 速度越大越容易按时吃完，求最小可行速度。
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,7,11],8] → 4
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #82
 // https://leetcode.cn/problems/koko-eating-bananas/
 // 二分查找、枚举所有候选、反向分配小时数，用堆降低当前最大速度
@@ -18,14 +22,17 @@ public:
     int minEatingSpeed(vector<int>& piles, int h) {
         int l = 1, r = ranges::max(piles);
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             int s = 0;
             for (int x : piles) {
                 s += (x + mid - 1) / mid;
             }
             if (s <= h) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -49,6 +56,7 @@ public:
                 totalTime += (pile + speed - 1) / speed;
             }
 
+            // 边界自测  令 totalTime 恰好等于 h，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (totalTime <= h) {
                 return speed;
             }
@@ -67,7 +75,6 @@ class Solution {
 public:
     int minEatingSpeed(vector<int>& piles,int h){
         priority_queue<tuple<long long,long long,long long>>q;for(int p:piles)q.emplace(p,p,1);
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         for(int left=h-(int)piles.size();left>0&&get<0>(q.top())>1;left--){
             auto[s,p,t]=q.top();q.pop();++t;q.emplace((p+t-1)/t,p,t);}
         return get<0>(q.top());

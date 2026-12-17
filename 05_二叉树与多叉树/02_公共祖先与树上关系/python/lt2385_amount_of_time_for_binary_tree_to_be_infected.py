@@ -1,4 +1,7 @@
 # LeetCode 2385 · 感染二叉树需要的总时间 / Amount of Time for Binary Tree to Be Infected · Medium
+# 配套笔记  ../LT_2385_二叉树与多叉树_感染二叉树需要的总时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,5,3,null,4,10,6,9,2],3] → 4
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #729
 # https://leetcode.cn/problems/amount-of-time-for-binary-tree-to-be-infected/
 # 两次 DFS、显式栈、BFS、哈希计数
@@ -30,11 +33,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def amountOfTime(self, root: Optional[TreeNode], start: int) -> int:
         def dfs(node: Optional[TreeNode], fa: Optional[TreeNode]):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return
             if fa:
+                # 2. 样例 1 中的一步  fa.val=1, fa=节点(1), g={} → g[5]=[1]。
                 g[node.val].append(fa.val)
                 g[fa.val].append(node.val)
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left, node)
             dfs(node.right, node)
 
@@ -42,6 +48,7 @@ class SolutionV1:
             ans = 0
             for nxt in g[node]:
                 if nxt != fa:
+                    # 4. ans 是滚动维护的历史最大值。新候选 1 + dfs2(nxt, node) 不能改进时保留原值。
                     ans = max(ans, 1 + dfs2(nxt, node))
             return ans
 
@@ -65,6 +72,7 @@ class SolutionV2:
         stk = [(root, None)]
         while stk:
             node, fa = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if fa:
@@ -87,12 +95,12 @@ class SolutionV2:
             best = 0
             for nxt in nxts:
                 if nxt != fa:
+                    # 2. best 是滚动维护的历史最大值。新候选 1 + dist[nxt] 不能改进时保留原值。
                     best = max(best, 1 + dist[nxt])
             dist[node] = best
         return dist[start]
 
 # 解法 3 · BFS、哈希计数
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2385.%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected
 class SolutionV3:
@@ -103,9 +111,9 @@ class SolutionV3:
     seen = {start}
 
     while q:
+      # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += 1
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         u = q.popleft()
         if u not in graph:
           continue

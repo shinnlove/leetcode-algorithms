@@ -1,4 +1,8 @@
 # LeetCode 605 · 种花问题 / Can Place Flowers · Easy
+# 配套笔记  ../LT_0605_贪心_种花问题.md
+# 当前位置和两邻位都空才种花。
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,0,0,1],1] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #151
 # https://leetcode.cn/problems/can-place-flowers/
 # 贪心
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0605.Can%20Place%20Flowers/README.md
 class SolutionV1:
     def canPlaceFlowers(self, flowerbed: list[int], n: int) -> bool:
+        # 样例 1 中的一步  flowerbed=[1,0,0,0,1] → flowerbed=[0,1,0,0,0,1,0]。
         flowerbed = [0] + flowerbed + [0]
         for i in range(1, len(flowerbed) - 1):
             if sum(flowerbed[i - 1 : i + 2]) == 0:

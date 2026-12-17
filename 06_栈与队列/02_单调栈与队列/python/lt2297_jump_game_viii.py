@@ -1,4 +1,7 @@
 # LeetCode 2297 · 跳跃游戏 VIII / Jump Game VIII · Medium
+# 配套笔记  ../LT_2297_栈与队列_跳跃游戏_VIII.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,4,4,1],[3,7,6,4,2]] → 8
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1720
 # https://leetcode.cn/problems/jump-game-viii/
 # 单调栈 + 动态规划、动态规划
@@ -27,6 +30,7 @@ class SolutionV1:
         g = defaultdict(list)
         stk = []
         for i in range(n - 1, -1, -1):
+            # 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and nums[stk[-1]] < nums[i]:
                 stk.pop()
             if stk:
@@ -41,15 +45,16 @@ class SolutionV1:
                 g[i].append(stk[-1])
             stk.append(i)
 
+        # 2. 样例 1 中的一步  n=5 → f=[inf,inf,inf,inf,inf]。
         f = [inf] * n
         f[0] = 0
         for i in range(n):
             for j in g[i]:
+                # 3. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = min(f[j], f[i] + costs[j])
         return f[n - 1]
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return dp[-1]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2297.%20Jump%20Game%20IX
 class SolutionV2:
@@ -59,11 +64,11 @@ class SolutionV2:
     maxStack = []
     minStack = []
 
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 0
 
     for i, num in enumerate(nums):
       while maxStack and num >= nums[maxStack[-1]]:
+        # 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[i] = min(dp[i], dp[maxStack.pop()] + costs[i])
       while minStack and num < nums[minStack[-1]]:
         dp[i] = min(dp[i], dp[minStack.pop()] + costs[i])

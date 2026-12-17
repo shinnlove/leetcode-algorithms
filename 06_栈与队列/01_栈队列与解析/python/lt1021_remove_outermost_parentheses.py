@@ -1,4 +1,8 @@
 # LeetCode 1021 · 删除最外层的括号 / Remove Outermost Parentheses · Easy
+# 配套笔记  ../LT_1021_栈与队列_删除最外层的括号.md
+# 按深度删除每个原语最外层。
+# 手算样例 1（参数列表 → 参考结果）  ["(()())(())"] → "()()()"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #389
 # https://leetcode.cn/problems/remove-outermost-parentheses/
 # 计数、题解实现
@@ -27,9 +31,11 @@ class SolutionV1:
         for c in s:
             if c == '(':
                 cnt += 1
+                # 1. 边界自测  令 cnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if cnt > 1:
                     ans.append(c)
             else:
+                # 2. 样例 1 中的一步  cnt=1 → cnt=0。
                 cnt -= 1
                 if cnt > 0:
                     ans.append(c)
@@ -46,6 +52,7 @@ class SolutionV2:
         for c in s:
             if c == '(':
                 cnt += 1
+            # 边界自测  令 cnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if cnt > 1:
                 ans.append(c)
             if c == ')':

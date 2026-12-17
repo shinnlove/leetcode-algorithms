@@ -1,4 +1,7 @@
 # LeetCode 2193 · 得到回文串的最少操作次数 / Minimum Number of Moves to Make Palindrome · Hard
+# 配套笔记  ../LT_2193_贪心_得到回文串的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["aabb"] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1857
 # https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/
 # 贪心
@@ -33,11 +36,13 @@ class SolutionV1:
                     while k < j:
                         cs[k], cs[k + 1] = cs[k + 1], cs[k]
                         k += 1
+                        # 1. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += 1
                     j -= 1
                     break
             if not even:
                 ans += n // 2 - i
+            # 2. 样例 1 中的一步  i=0 → i=1。
             i += 1
         return ans
 
@@ -46,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 贪心, bit, fenwick 树
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-moves-to-make-palindrome.cpp
 # Time:  O(nlogn)
@@ -66,6 +70,7 @@ class BITV2(object):  # 0-indexed
         i += 1
         ret = 0
         while i > 0:
+            # 1. 本轮对 ret 的贡献是 self.__bit[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ret += self.__bit[i]
             i -= (i & -i)
         return ret
@@ -87,7 +92,7 @@ class SolutionV2(object):
                 pairs.append((idx[i], idx[~i]))
             if len(idx)%2:
                 targets[idx[len(idx)//2]] = len(s)//2
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先确定 pairs 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         pairs.sort()
         for i, (l, r) in enumerate(pairs):
             targets[l], targets[r] = i, (len(s)-1)-i

@@ -1,4 +1,7 @@
 // LeetCode 39 · 组合总和 / Combination Sum · Medium
+// 配套笔记  ../LT_0039_回溯_组合总和.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,6,7],7] → [[2,2,3],[7]]
+// 自测  候选数可以重复选择，排列顺序却不产生新答案。固定选择次序可以避免 [2,3] 和 [3,2] 重复。
 // 10_回溯 / 01_排列组合与子集 · 全局 #48
 // https://leetcode.cn/problems/combination-sum/
 // 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> ans;
         vector<int> t;
@@ -29,6 +32,7 @@ public:
             for (int j = i; j < candidates.size(); ++j) {
                 t.push_back(candidates[j]);
                 dfs(j, s - candidates[j]);
+                // 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 t.pop_back();
             }
         };
@@ -46,7 +50,7 @@ namespace method2 {
 class Solution {
 public:
     vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> ans;
         vector<int> t;
@@ -61,6 +65,7 @@ public:
             dfs(i + 1, s);
             t.push_back(candidates[i]);
             dfs(i, s - candidates[i]);
+            // 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop_back();
         };
         dfs(0, target);
@@ -94,6 +99,7 @@ public:
 
         cur.push_back(nums[i]);
         backtrack(nums, target - nums[i], cur, i);
+        // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
         cur.pop_back();
         backtrack(nums, target, cur, i + 1);
     }

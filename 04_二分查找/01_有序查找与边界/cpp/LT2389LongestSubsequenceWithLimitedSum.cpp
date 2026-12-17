@@ -1,4 +1,7 @@
 // LeetCode 2389 · 和有限的最长子序列 / Longest Subsequence With Limited Sum · Easy
+// 配套笔记  ../LT_2389_二分查找_和有限的最长子序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,5,2,1],[3,10,21]] → [2,3,4]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1127
 // https://leetcode.cn/problems/longest-subsequence-with-limited-sum/
 // 排序 + 前缀和 + 二分查找、排序 + 离线查询 + 双指针
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> answerQueries(vector<int>& nums, vector<int>& queries) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(nums);
         for (int i = 1; i < nums.size(); i++) {
             nums[i] += nums[i - 1];
@@ -37,7 +40,7 @@ namespace method2 {
 class Solution {
 public:
     vector<int> answerQueries(vector<int>& nums, vector<int>& queries) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int m = queries.size();
         vector<int> idx(m);
@@ -49,6 +52,7 @@ public:
         int s = 0, j = 0;
         for (int i : idx) {
             while (j < nums.size() && s + nums[j] <= queries[i]) {
+                // 2. 本轮对 s 的贡献是 nums[j++]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += nums[j++];
             }
             ans[i] = j;
@@ -59,7 +63,6 @@ public:
 }
 
 // 解法 3 · 排序
-// 代码使用递归调用。与首解相比，省去二分定位。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort(nums) + qn)，空间 O(q)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2389.%20Longest%20Subsequence%20With%20Limited%20Sum
 namespace method3 {
@@ -68,7 +71,7 @@ class Solution {
   vector<int> answerQueries(vector<int>& nums, vector<int>& queries) {
     vector<int> ans;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(nums);
 
     for (const int query : queries)
@@ -81,6 +84,7 @@ class Solution {
   int numOfElementsLessThan(const vector<int>& nums, int query) {
     int sum = 0;
     for (int i = 0; i < nums.size(); ++i) {
+      // 2. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += nums[i];
       if (sum > query)
         return i;

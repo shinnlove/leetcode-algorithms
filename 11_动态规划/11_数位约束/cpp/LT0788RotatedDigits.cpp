@@ -1,4 +1,7 @@
 // LeetCode 788 · 旋转数字 / Rotated Digits · Medium
+// 配套笔记  ../LT_0788_动态规划_旋转数字.md
+// 手算样例 1（参数列表 → 参考结果）  [10] → 4
+// 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 // 11_动态规划 / 11_数位约束 · 全局 #724
 // https://leetcode.cn/problems/rotated-digits/
 // 直接枚举、数位 DP
@@ -31,6 +34,7 @@ public:
         };
         int ans = 0;
         for (int i = 1; i <= n; ++i) {
+            // 本轮对 ans 的贡献是 check(i)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += check(i);
         }
         return ans;
@@ -48,6 +52,7 @@ public:
     int rotatedDigits(int n) {
         string s = to_string(n);
         int m = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][2];
         memset(f, -1, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i, int ok, bool limit) -> int {
@@ -55,6 +60,7 @@ public:
                 return ok;
             }
             if (!limit && f[i][ok] != -1) {
+                // 2. 需要交出的状态是 f[i][ok]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][ok];
             }
             int up = limit ? s[i] - '0' : 9;
@@ -77,7 +83,6 @@ public:
 }
 
 // 解法 3 · 动态规划、哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(logn)，空间 O(logn)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rotated-digits.cpp
 namespace method3 {
@@ -112,6 +117,7 @@ public:
     }
 
 private:
+    // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
     int dp(const vector<int>& A, int i, bool is_prefix_equal, bool is_good,
            unordered_map<tuple<int, bool, bool>, int, TupleHash<int, bool, bool>> *lookup) {
         if (i == A.size()) {

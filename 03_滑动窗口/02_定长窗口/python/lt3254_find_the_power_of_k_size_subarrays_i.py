@@ -1,4 +1,7 @@
 # LeetCode 3254 · 长度为 K 的子数组的能量值 I / Find the Power of K-Size Subarrays I · Medium
+# 配套笔记  ../LT_3254_滑动窗口_长度为_K_的子数组的能量值_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,3,2,5],3] → [3,4,-1,-1,-1]
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #1815
 # https://leetcode.cn/problems/find-the-power-of-k-size-subarrays-i/
 # 递推
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def resultsArray(self, nums: list[int], k: int) -> list[int]:
         n = len(nums)
+        # 样例 1 中的一步  n=7 → f=[1,1,1,1,1,1,1]。
         f = [1] * n
         for i in range(1, n):
             if nums[i] == nums[i - 1] + 1:

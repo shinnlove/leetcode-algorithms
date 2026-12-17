@@ -1,4 +1,7 @@
 // LeetCode 3623 · 统计梯形的数目 I / Count Number of Trapezoids I · Medium
+// 配套笔记  ../LT_3623_数学与数论_统计梯形的数目_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0],[2,0],[3,0],[2,2],[3,2]]] → 3
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #1268
 // https://leetcode.cn/problems/count-number-of-trapezoids-i/
 // 枚举
@@ -23,6 +26,7 @@ public:
         for (auto& [_, v] : cnt) {
             long long t = 1LL * v * (v - 1) / 2;
             ans = (ans + s * t) % mod;
+            // 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
             s += t;
         }
         return (int) ans;

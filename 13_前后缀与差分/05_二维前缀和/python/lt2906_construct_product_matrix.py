@@ -1,4 +1,7 @@
 # LeetCode 2906 · 构造乘积矩阵 / Construct Product Matrix · Medium
+# 配套笔记  ../LT_2906_前后缀与差分_构造乘积矩阵.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [[24,12],[8,6]]
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #1695
 # https://leetcode.cn/problems/construct-product-matrix/
 # 前后缀分解、前缀和
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def constructProductMatrix(self, grid: list[list[int]]) -> list[list[int]]:
         n, m = len(grid), len(grid[0])
+        # 样例 1 中的一步  m=2, n=2 → p=[[0,0],[0,0]]。
         p = [[0] * m for _ in range(n)]
         mod = 12345
         suf = 1
@@ -39,7 +43,6 @@ class SolutionV1:
         return p
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2906.%20Construct%20Product%20Matrix
 class SolutionV2:

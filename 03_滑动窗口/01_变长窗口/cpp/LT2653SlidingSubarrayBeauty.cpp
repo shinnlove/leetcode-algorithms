@@ -1,4 +1,7 @@
 // LeetCode 2653 · 滑动子数组的美丽值 / Sliding Subarray Beauty · Medium
+// 配套笔记  ../LT_2653_滑动窗口_滑动子数组的美丽值.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,-1,-3,-2,3],3,2] → [-1,-2,-2]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1375
 // https://leetcode.cn/problems/sliding-subarray-beauty/
 // 滑动窗口、双优先队列（大小根堆） + 延迟删除、前缀和
@@ -18,12 +21,14 @@ public:
         int n = nums.size();
         int cnt[101]{};
         for (int i = 0; i < k; ++i) {
+            // 1. cnt 以 nums[i] + 50 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[nums[i] + 50];
         }
         vector<int> ans(n - k + 1);
         auto f = [&](int x) {
             int s = 0;
             for (int i = 0; i < 50; ++i) {
+                // 2. 本轮对 s 的贡献是 cnt[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += cnt[i];
                 if (s >= x) {
                     return i - 50;
@@ -34,6 +39,7 @@ public:
         ans[0] = f(x);
         for (int i = k, j = 1; i < n; ++i) {
             ++cnt[nums[i] + 50];
+            // 3. cnt 以 nums[i - k] + 50 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[nums[i - k] + 50];
             ans[j++] = f(x);
         }
@@ -54,7 +60,6 @@ public:
     }
 
     void addNum(int num) {
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         if (smallSize < x || num <= small.top()) {
             small.push(num);
             ++smallSize;
@@ -66,6 +71,7 @@ public:
     }
 
     void removeNum(int num) {
+        // 1. delayed 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++delayed[num];
         if (num <= small.top()) {
             --smallSize;
@@ -86,6 +92,7 @@ public:
     }
 
 private:
+    // 2. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<int> small;
     priority_queue<int, vector<int>, greater<int>> large;
     unordered_map<int, int> delayed;
@@ -147,7 +154,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return 0` 给出了这一版最终取值的位置。
 // 时间 O(50n) = O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2653.%20Sliding%20Subarray%20Beauty
 namespace method3 {
@@ -159,8 +165,10 @@ class Solution {
 
     for (int i = 0; i < nums.size(); ++i) {
       if (nums[i] < 0)
+        // 1. count 以 nums[i] + 50 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count[nums[i] + 50];
       if (i - k >= 0 && nums[i - k] < 0)
+        // 2. count 以 nums[i - k] + 50 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         --count[nums[i - k] + 50];
       if (i + 1 >= k)
         ans.push_back(getXthSmallestNum(count, x));

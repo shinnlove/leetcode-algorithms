@@ -1,4 +1,7 @@
 // LeetCode 3720 · 大于目标字符串的最小字典序排列 / Lexicographically Smallest Permutation Greater Than Target · Medium
+// 配套笔记  ../LT_3720_贪心_大于目标字符串的最小字典序排列.md
+// 手算样例 1（参数列表 → 参考结果）  ["abc","bba"] → "bca"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1020
 // https://leetcode.cn/problems/lexicographically-smallest-permutation-greater-than-target/
 // 匹配前缀后选择最小较大字符、优化前
@@ -31,6 +34,7 @@ public:
 
         vector<int> cnt(26);
         for (const auto& x : s) {
+            // 1. cnt 以 x - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x - 'a'];
         }
         vector<int> tmp(cnt);
@@ -43,6 +47,7 @@ public:
             if (!tmp[target[i] - 'a']) {
                 break;
             }
+            // 2. tmp 以 target[i] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --tmp[target[i] - 'a'];
         }
         string result;
@@ -51,6 +56,7 @@ public:
         }
         for (int i = 0; i < j; ++i) {
             result.push_back(target[i]);
+            // 3. cnt 以 target[i] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[target[i] - 'a'];
         }
         const auto& y = nxt(cnt, target[j]);
@@ -76,6 +82,7 @@ public:
     string lexGreaterPermutation(string s, string target) {
         int left[26]{};
         for (int i = 0; i < s.size(); i++) {
+            // 1. left 以 s[i] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             left[s[i] - 'a']++;
             left[target[i] - 'a']--; // 消耗 s 中的一个字母 target[i]
         }
@@ -102,6 +109,7 @@ public:
                     continue;
                 }
 
+                // 2. left 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 left[j]--;
                 target[i] = 'a' + j;
                 target.resize(i + 1);

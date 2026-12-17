@@ -1,4 +1,7 @@
 // LeetCode 3208 · 交替组 II / Alternating Groups II · Medium
+// 配套笔记  ../LT_3208_滑动窗口_交替组_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,0,1,0],3] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1013
 // https://leetcode.cn/problems/alternating-groups-ii/
 // 一次遍历、逐项迭代
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3208.%20Alternating%20Groups%20II
 namespace method2 {
@@ -45,6 +47,7 @@ class Solution {
     for (int i = 0; i < n + k - 2; ++i) {
       alternating =
           colors[i % n] == colors[(i - 1 + n) % n] ? 1 : alternating + 1;
+      // 边界自测  令 alternating 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if (alternating >= k)
         ++ans;
     }

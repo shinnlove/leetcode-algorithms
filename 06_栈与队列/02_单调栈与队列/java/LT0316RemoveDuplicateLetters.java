@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 316 · 去除重复字母 / Remove Duplicate Letters · Medium
+ * 配套笔记  ../LT_0316_栈与队列_去除重复字母.md
+ * 每个字符一次，只有后面还会出现时才能弹出。
+ * 手算样例 1（参数列表 → 参考结果）  ["bcabc"] → "abc"
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #246
  * https://leetcode.cn/problems/remove-duplicate-letters/
  * 栈、哈希计数
@@ -55,6 +59,7 @@ public class LT0316RemoveDuplicateLetters {
                     while (!stk.isEmpty() && stk.peek() > c && last[stk.peek() - 'a'] > i) {
                         mask ^= 1 << (stk.pop() - 'a');
                     }
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [b] → [c,b] → [a] → [b,a]。
                     stk.push(c);
                     mask |= 1 << (c - 'a');
                 }
@@ -69,7 +74,6 @@ public class LT0316RemoveDuplicateLetters {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return sb.charAt(sb.length() - 1)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/316.%20Remove%20Duplicate%20Letters
      */
@@ -107,7 +111,6 @@ public class LT0316RemoveDuplicateLetters {
 
     /**
      * 解法 3 · 单调栈
-     * 完整实现位于本题的 Java 文件。返回处 `return stringBuilder.toString()` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/08-1-Stack/3-Monotonic-Stack/0316-remove-duplicate-letters/src/Solution2.java
      */
@@ -118,6 +121,7 @@ public class LT0316RemoveDuplicateLetters {
 
             public String removeDuplicateLetters(String s) {
                 int len = s.length();
+                // 1. 边界自测  令 len 恰好等于 2，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (len < 2) {
                     return s;
                 }
@@ -134,6 +138,7 @@ public class LT0316RemoveDuplicateLetters {
                 // 栈中有的字符记录在这里
                 boolean[] visited = new boolean[26];
                 for (int i = 0; i < len; i++) {
+                    // 2. 样例 1 中，观察本行执行后 currentChar 的变化（节选）  b → c → a → b。
                     char currentChar = charArray[i];
                     // 如果栈中已经存在，就跳过
                     if (visited[currentChar - 'a']) {

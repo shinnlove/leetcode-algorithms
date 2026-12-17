@@ -1,4 +1,7 @@
 // LeetCode 2594 · 修车的最少时间 / Minimum Time to Repair Cars · Medium
+// 配套笔记  ../LT_2594_二分查找_修车的最少时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,3,1],10] → 16
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #688
 // https://leetcode.cn/problems/minimum-time-to-repair-cars/
 // 二分查找
@@ -16,14 +19,17 @@ public:
     long long repairCars(vector<int>& ranks, int cars) {
         long long left = 0, right = 1LL * ranks[0] * cars * cars;
         while (left < right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             long long mid = (left + right) >> 1;
             long long cnt = 0;
             for (int r : ranks) {
                 cnt += sqrt(mid / r);
             }
             if (cnt >= cars) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }
@@ -33,7 +39,6 @@ public:
 }
 
 // 解法 2 · 二分查找、哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return right` 给出了这一版最终取值的位置。
 // 参数二分最多 O(log(R+1)) 轮，R 是候选值域宽度。每轮线性检查 n 项，时间 O(n log(R+1))，计数变量 O(1)，若排序另有预处理。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/100/d/README.md
 namespace method2 {
@@ -42,11 +47,13 @@ public:
     long long repairCars(vector<int> &ranks, int cars) {
         int min_r = ranks[0], cnt[101]{}; // 数组比哈希表更快
         for (int r : ranks) {
+            // 1. min_r 是滚动维护的历史最小值。新候选 r 不能改进时保留原值。
             min_r = min(min_r, r);
             cnt[r]++;
         }
         long long left = 0, right = 1LL * min_r * cars * cars;
         while (left + 1 < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             long long mid = (left + right) / 2, s = 0;
             for (int r = min_r; r <= 100 && s < cars; r++) // 至多循环 100 次
                 s += (long long) sqrt(mid / r) * cnt[r];
@@ -58,7 +65,6 @@ public:
 }
 
 // 解法 3 · 频数表, 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(mx * log(mn * c^2)) = O(mx * (logc + log(mn))), c = cars, mx = max(ranks), mn = min(ranks)，空间 O(mx)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-time-to-repair-cars.cpp
 namespace method3 {
@@ -84,10 +90,12 @@ public:
         })->first;
         int64_t left = 1, right = mn * cars * cars;
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             const auto& mid = left + (right - left) / 2;
             if (check(mid)) {
                 right = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }

@@ -1,4 +1,7 @@
 # LeetCode 386 · 字典序排数 / Lexicographical Numbers · Medium
+# 配套笔记  ../LT_0386_Trie与字典检索_字典序排数.md
+# 手算样例 1（参数列表 → 参考结果）  [13] → [1,10,11,12,13,2,3,4,5,6,7,8,9]
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #740
 # https://leetcode.cn/problems/lexicographical-numbers/
 # 迭代
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = []
         v = 1
         for _ in range(n):
+            # 样例 1 中的一步  v=1, ans=[] → ans=[1]。
             ans.append(v)
             if v * 10 <= n:
                 v *= 10

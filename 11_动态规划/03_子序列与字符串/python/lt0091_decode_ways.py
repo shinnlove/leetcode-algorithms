@@ -1,4 +1,8 @@
 # LeetCode 91 · 解码方法 / Decode Ways · Medium
+# 配套笔记  ../LT_0091_动态规划_解码方法.md
+# 一位与两位解码都必须合法，零不能独立解码。
+# 手算样例 1（参数列表 → 参考结果）  ["12"] → 2
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #280
 # https://leetcode.cn/problems/decode-ways/
 # 动态规划、动态规划优化、递归
@@ -24,12 +28,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numDecodings(self, s: str) -> int:
         n = len(s)
+        # 1. 样例 1 中的一步  n=2 → f=[1,0,0]。
         f = [1] + [0] * n
         for i, c in enumerate(s, 1):
             if c != "0":
                 f[i] = f[i - 1]
             if i > 1 and s[i - 2] != "0" and int(s[i - 2 : i]) <= 26:
                 f[i] += f[i - 2]
+        # 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 # 解法 2 · 动态规划优化
@@ -47,6 +53,7 @@ class SolutionV2:
         return g
 
 # 解法 3 · 递归
+# 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Each digit (or pair of digits) in the string can be mapped to a letter: - `"1"` → `"A"`, `"2"` → `"B"`, …, `"26"` → `"Z"` At any index `i`, you only have two possible decoding choices: 1. Take one digit (`s[i]`) → valid if it’s not `'0'` 2. Take two digits (`s[i:i+2]`) → valid if it forms a number between `10` and `26` So the problem naturally breaks into subproblems: > “How many ways can I decode the substring starting at …
 # 时间: O(2 ^ n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/decode-ways.md
@@ -63,6 +70,7 @@ class SolutionV3:
             if i < len(s) - 1:
                 if (s[i] == '1' or
                    (s[i] == '2' and s[i + 1] < '7')):
+                    # 本轮对 res 的贡献是 dfs(i + 2)。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += dfs(i + 2)
 
             return res

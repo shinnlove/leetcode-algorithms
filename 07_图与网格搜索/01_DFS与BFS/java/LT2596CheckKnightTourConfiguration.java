@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2596 · 检查骑士巡视方案 / Check Knight Tour Configuration · Medium
+ * 配套笔记  ../LT_2596_图与网格搜索_检查骑士巡视方案.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,11,16,5,20],[17,4,19,10,15],[12,1,8,21,6],[3,18,23,14,9],[24,13,2,7,22]]] → true
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1025
  * https://leetcode.cn/problems/check-knight-tour-configuration/
  * 模拟
@@ -46,6 +49,7 @@ public class LT2596CheckKnightTourConfiguration {
                 for (int i = 1; i < n * n; ++i) {
                     int[] p1 = pos[i - 1];
                     int[] p2 = pos[i];
+                    // 样例 1 中，观察本行执行后 dx 的变化（节选）  2 → 2 → 1 → 2。
                     int dx = Math.abs(p1[0] - p2[0]);
                     int dy = Math.abs(p1[1] - p2[1]);
                     boolean ok = (dx == 1 && dy == 2) || (dx == 2 && dy == 1);

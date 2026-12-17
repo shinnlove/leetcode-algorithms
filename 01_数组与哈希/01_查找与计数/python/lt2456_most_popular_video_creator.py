@@ -1,4 +1,7 @@
 # LeetCode 2456 · 最流行的视频创作者 / Most Popular Video Creator · Medium
+# 配套笔记  ../LT_2456_数组与哈希_最流行的视频创作者.md
+# 手算样例 2（参数列表 → 参考结果）  [["alice","alice","alice"],["a","b","c"],[1,2,2]] → [["alice","b"]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1770
 # https://leetcode.cn/problems/most-popular-video-creator/
 # 哈希表、逐项迭代
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 哈希表
+# 先从 d[c] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # $n ≤ 10^5$，按创作者聚合总播放量，并记录其播放最高、字典序最小的视频。哈希表 $cnt$ 累加播放， $d$ 保存当前最优视频下标；再取总播放的最大值，筛出并列的创作者。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为视频数量。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2456.Most%20Popular%20Video%20Creator/README.md
@@ -28,6 +32,7 @@ class SolutionV1:
         cnt = defaultdict(int)
         d = defaultdict(int)
         for k, (c, i, v) in enumerate(zip(creators, ids, views)):
+            # 样例 1 中的一步  c="alice", v=5 → cnt["alice"]=5。
             cnt[c] += v
             if c not in d or views[d[c]] < v or (views[d[c]] == v and ids[d[c]] > i):
                 d[c] = k
@@ -35,7 +40,6 @@ class SolutionV1:
         return [[c, ids[d[c]]] for c, x in cnt.items() if x == mx]
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2456.%20Most%20Popular%20Video%20Creator
 class CreatorV2:
@@ -56,10 +60,12 @@ class SolutionV2:
     for name, id, view in zip(creators, ids, views):
       if name not in nameToCreator:
         nameToCreator[name] = CreatorV2(view, id, view)
+        # 1. maxPopularity 是滚动维护的历史最大值。新候选 view 不能改进时保留原值。
         maxPopularity = max(maxPopularity, view)
         continue
       creator = nameToCreator[name]
       creator.popularity += view
+      # 2. maxPopularity 是滚动维护的历史最大值。新候选 creator.popularity 不能改进时保留原值。
       maxPopularity = max(maxPopularity, creator.popularity)
       if (creator.maxView < view or
               creator.maxView == view and creator.videoId > id):

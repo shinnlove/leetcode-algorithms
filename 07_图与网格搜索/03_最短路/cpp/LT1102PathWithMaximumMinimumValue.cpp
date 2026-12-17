@@ -1,4 +1,7 @@
 // LeetCode 1102 · 得分最高的路径 / Path With Maximum Minimum Value · Medium
+// 配套笔记  ../LT_1102_图与网格搜索_得分最高的路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[5,4,5],[1,2,6],[7,4,6]]] → 4
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #995
 // https://leetcode.cn/problems/path-with-maximum-minimum-value/
 // 排序 + 并查集、题解实现
@@ -24,15 +27,17 @@ public:
             }
         }
         function<int(int)> find = [&](int x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             return p[x] == x ? x : p[x] = find(p[x]);
         };
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(q.begin(), q.end(), greater<tuple<int, int, int>>());
         int ans = 0;
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         bool vis[m][n];
         memset(vis, false, sizeof(vis));
         for (auto& [v, i, j] : q) {
+            // 3. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i][j] = true;
             ans = v;
             for (int k = 0; k < 4; ++k) {
@@ -78,6 +83,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -98,19 +104,19 @@ public:
                 q.emplace_back(grid[i][j], i, j);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(q.begin(), q.end(), greater<tuple<int, int, int>>());
         int ans = 0;
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         bool vis[m][n];
         memset(vis, false, sizeof(vis));
         for (auto& [v, i, j] : q) {
+            // 3. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i][j] = true;
             ans = v;
             for (int k = 0; k < 4; ++k) {
                 int x = i + dirs[k], y = j + dirs[k + 1];
                 if (x >= 0 && x < m && y >= 0 && y < n && vis[x][y]) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.unite(x * n + y, i * n + j);
                 }
             }
@@ -124,7 +130,6 @@ public:
 }
 
 // 解法 3 · 堆、二分查找、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(m * n * log(m * n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/path-with-maximum-minimum-value.cpp
 namespace method3 {
@@ -155,9 +160,10 @@ public:
                 }
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 vals 有序，后面的二分才能根据中点判断整侧元素。
         sort(vals.begin(), vals.end());
         vals.erase(unique(vals.begin(), vals.end()), vals.end());
+        // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int left = 0, right = vals.size() - 1;
         while (left <= right) {
             const auto& mid = left + (right - left) / 2;

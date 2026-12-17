@@ -1,4 +1,7 @@
 # LeetCode 2327 · 知道秘密的人数 / Number of People Aware of a Secret · Medium
+# 配套笔记  ../LT_2327_动态规划_知道秘密的人数.md
+# 手算样例 1（参数列表 → 参考结果）  [6,2,4] → 5
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1323
 # https://leetcode.cn/problems/number-of-people-aware-of-a-secret/
 # 差分数组、动态规划、前缀和
@@ -30,6 +33,7 @@ class SolutionV1:
         cnt[1] = 1
         for i in range(1, n + 1):
             if cnt[i]:
+                # 样例 1 中的一步  d[1]=0, i=1, cnt[1]=1 → d[1]=1。
                 d[i] += cnt[i]
                 d[i + forget] -= cnt[i]
                 nxt = i + delay
@@ -40,7 +44,7 @@ class SolutionV1:
         return sum(d[: n + 1]) % mod
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return sum(dp[-forget:]) % MOD` 给出了这一版最终取值的位置。
+# 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2327.%20Number%20of%20People%20Aware%20of%20a%20Secret
 class SolutionV2:
@@ -49,7 +53,6 @@ class SolutionV2:
     share = 0
     # dp[i] := the number of people know the secret at day i
     dp = [0] * n  # Maps day i to i + 1.
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0] = 1
 
     for i in range(1, n):

@@ -1,4 +1,7 @@
 # LeetCode 3727 · 最大交替平方和 / Maximum Alternating Sum of Squares · Medium
+# 配套笔记  ../LT_3727_贪心_最大交替平方和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 12
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #989
 # https://leetcode.cn/problems/maximum-alternating-sum-of-squares/
 # 排序
@@ -22,8 +25,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3700-3799/3727.Maximum%20Alternating%20Sum%20of%20Squares/README.md
 class SolutionV1:
     def maxAlternatingSum(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[1,2,3] → nums=[1,4,9]。
         nums = [x * x for x in nums]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         ans, m = 0, len(nums) >> 1
         for i, x in enumerate(nums):
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 贪心, 快速选择
-# 完整实现位于本题的 Python 文件。返回处 `return sum(arr)-2*sum(arr[i] for i in range(len(arr)//2))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-alternating-sum-of-squares.cpp
 # Time:  O(n)
@@ -54,6 +57,7 @@ class SolutionV2(object):
         def nth_element(nums, n, left=0, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

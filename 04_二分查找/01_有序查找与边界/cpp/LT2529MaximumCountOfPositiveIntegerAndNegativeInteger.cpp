@@ -1,4 +1,8 @@
 // LeetCode 2529 · 正整数和负整数的最大计数 / Maximum Count of Positive Integer and Negative Integer · Easy
+// 配套笔记  ../LT_2529_二分查找_正整数和负整数的最大计数.md
+// 遍历：求正数个数与负数个数的较大值， 0 不计。 n\le 10^5，一次遍历即可分别累加。
+// 手算样例 1（参数列表 → 参考结果）  [[-2,-1,-1,1,2,3]] → 3
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1033
 // https://leetcode.cn/problems/maximum-count-of-positive-integer-and-negative-integer/
 // 遍历、二分查找
@@ -16,6 +20,7 @@ public:
     int maximumCount(vector<int>& nums) {
         int a = 0, b = 0;
         for (int x : nums) {
+            // 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x > 0) {
                 ++a;
             } else if (x < 0) {
@@ -37,6 +42,7 @@ public:
     int maximumCount(vector<int>& nums) {
         // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         int a = nums.end() - lower_bound(nums.begin(), nums.end(), 1);
+        // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
         int b = lower_bound(nums.begin(), nums.end(), 0) - nums.begin();
         return max(a, b);
     }

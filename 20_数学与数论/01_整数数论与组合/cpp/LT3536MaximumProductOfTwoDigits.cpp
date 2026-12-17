@@ -1,4 +1,7 @@
 // LeetCode 3536 · 两个数字的最大乘积 / Maximum Product of Two Digits · Easy
+// 配套笔记  ../LT_3536_数学与数论_两个数字的最大乘积.md
+// 手算样例 1（参数列表 → 参考结果）  [31] → 3
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #972
 // https://leetcode.cn/problems/maximum-product-of-two-digits/
 // 找到最大和次大数字、排序
@@ -18,6 +21,7 @@ public:
         int a = 0, b = 0;
         for (; n; n /= 10) {
             int x = n % 10;
+            // 边界自测  令 a 恰好等于 x，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (a < x) {
                 b = a;
                 a = x;
@@ -31,7 +35,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3536.%20Maximum%20Product%20of%20Two%20Digits
 namespace method2 {
@@ -39,7 +42,7 @@ class Solution {
  public:
   int maxProduct(int n) {
     string s = to_string(n);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(s);
     const int sz = s.length();
     return (s[sz - 1] - '0') * (s[sz - 2] - '0');

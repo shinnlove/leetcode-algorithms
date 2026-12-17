@@ -1,4 +1,6 @@
 # LeetCode 295 · 数据流的中位数 / Find Median from Data Stream · Hard
+# 配套笔记  ../LT_0295_堆与TopK_数据流的中位数.md
+# 自测  偶数个数时需要中间两项。若两项都接近整数上限，先扩展数值类型再相加。
 # 09_堆与TopK / 03_双堆与中位数 · 全局 #37
 # https://leetcode.cn/problems/find-median-from-data-stream/
 # 大小根堆（优先队列）、维护有序数组，插入时二分定位、追加写入，在查询时复制排序
@@ -29,7 +31,6 @@ class MedianFinderV1:
     def addNum(self, num: int) -> None:
         heappush(self.minq, -heappushpop(self.maxq, -num))
         if len(self.minq) - len(self.maxq) > 1:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             heappush(self.maxq, -heappop(self.minq))
 
     def findMedian(self) -> float:
@@ -62,7 +63,6 @@ class MedianFinderV3:
     def __init__(self): self.values=[]
     def addNum(self,num): self.values.append(num)
     def findMedian(self):
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         a=sorted(self.values); n=len(a)
         return (a[(n-1)//2]+a[n//2])/2
 

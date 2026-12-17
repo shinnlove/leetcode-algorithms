@@ -1,4 +1,7 @@
 // LeetCode 1311 · 获取你好友已观看的视频 / Get Watched Videos by Your Friends · Medium
+// 配套笔记  ../LT_1311_图与网格搜索_获取你好友已观看的视频.md
+// 手算样例 1（参数列表 → 参考结果）  [[["A","B"],["C"],["B","C"],["D"]],[[1,2],[0,3],[0,3],[1,2]],0,1] → ["B","C"]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1492
 // https://leetcode.cn/problems/get-watched-videos-by-your-friends/
 // BFS
@@ -17,14 +20,16 @@ public:
         queue<int> q{{id}};
         int n = friends.size();
         vector<bool> vis(n);
+        // 1. 记录已访问的位置 id。若其他路径也能到达这里，需要判断标记的有效期。
         vis[id] = true;
         while (level--) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 for (int j : friends[i]) {
                     if (!vis[j]) {
+                        // 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         q.push(j);
                     }
@@ -43,7 +48,6 @@ public:
         for (const auto& [key, _] : cnt) {
             ans.push_back(key);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(ans.begin(), ans.end(), [&cnt](const string& a, const string& b) {
             return cnt[a] == cnt[b] ? a < b : cnt[a] < cnt[b];
         });
@@ -53,7 +57,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数、哈希集合
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + vlogv), v is the number of the level videos，空间 O(w)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/get-watched-videos-by-your-friends.cpp
 namespace method2 {
@@ -90,7 +93,6 @@ public:
                   [](const auto& x) {
                       return x.first;
                   });
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(result.begin(), result.end(),
              [&count](const auto& a, const auto& b) {
                  return make_pair(count[a], a) < make_pair(count[b], b);
@@ -101,7 +103,6 @@ public:
 }
 
 // 解法 3 · 广度优先搜索、排序、哈希计数
-// 代码使用哈希集合。与首解相比，省去排序。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1311.%20Get%20Watched%20Videos%20by%20Your%20Friends
 namespace method3 {
@@ -113,15 +114,16 @@ class Solution {
     vector<string> ans;
     queue<int> q{{id}};
     vector<bool> seen(friends.size());
+    // 1. 记录已访问的位置 id。若其他路径也能到达这里，需要判断标记的有效期。
     seen[id] = true;
     unordered_map<string, int> count;
     set<pair<int, string>> freqAndVideo;
 
     for (int i = 0; i < level; ++i)
       for (int sz = q.size(); sz > 0; --sz) {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         for (const int friend_ : friends[q.front()])
           if (!seen[friend_]) {
+            // 2. 记录已访问的位置 friend_。若其他路径也能到达这里，需要判断标记的有效期。
             seen[friend_] = true;
             q.push(friend_);
           }

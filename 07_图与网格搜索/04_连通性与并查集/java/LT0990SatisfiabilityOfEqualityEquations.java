@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 990 · 等式方程的可满足性 / Satisfiability of Equality Equations · Medium
+ * 配套笔记  ../LT_0990_图与网格搜索_等式方程的可满足性.md
+ * 等式先合并再检查不等式：先只处理==关系，把必须相等的字母并为同组；第二遍检查每条!=是否落在同组。顺序交错处理可能在后续合并后漏掉冲突。
+ * 手算样例 1（参数列表 → 参考结果）  [["a==b","b!=a"]] → false
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #746
  * https://leetcode.cn/problems/satisfiability-of-equality-equations/
  * 题解实现、并查集
@@ -61,6 +65,7 @@ public class LT0990SatisfiabilityOfEqualityEquations {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -70,7 +75,6 @@ public class LT0990SatisfiabilityOfEqualityEquations {
 
     /**
      * 解法 2 · 并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/990.%20Satisfiability%20of%20Equality%20Equations
      */
@@ -133,7 +137,6 @@ public class LT0990SatisfiabilityOfEqualityEquations {
 
     /**
      * 解法 3 · 优先队列、并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 设 V 个节点、E 条关系。建索引并并查集合并，无秩信息时用 O((V+E)log(V+1)) 的保守摊还界，空间 O(V+E)。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/10-Union-Find/1-Basic/0990-satisfiability-of-equality-equations/src/Solution.java
      */
@@ -148,7 +151,6 @@ public class LT0990SatisfiabilityOfEqualityEquations {
                     if (charArray[1] == '=') {
                         int index1 = charArray[0] - 'a';
                         int index2 = charArray[3] - 'a';
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         unionFind.union(index1, index2);
                     }
                 }

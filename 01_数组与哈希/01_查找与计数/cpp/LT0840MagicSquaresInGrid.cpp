@@ -1,4 +1,7 @@
 // LeetCode 840 · 矩阵中的幻方 / Magic Squares In Grid · Medium
+// 配套笔记  ../LT_0840_数组与哈希_矩阵中的幻方.md
+// 手算样例 1（参数列表 → 参考结果）  [[[4,3,8,4],[9,5,1,9],[2,7,6,2]]] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1031
 // https://leetcode.cn/problems/magic-squares-in-grid/
 // 枚举、逐项迭代、位运算
@@ -64,7 +67,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return string("4381672943816729").find(s) != string::npos ||` 给出了这一版最终取值的位置。
 // 时间 O(n^2)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/840.%20Magic%20Squares%20In%20Grid
 namespace method2 {

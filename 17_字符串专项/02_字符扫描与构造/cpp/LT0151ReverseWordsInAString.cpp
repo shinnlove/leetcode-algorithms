@@ -1,4 +1,8 @@
 // LeetCode 151 · 反转字符串中的单词 / Reverse Words in a String · Medium
+// 配套笔记  ../LT_0151_字符串专项_反转字符串中的单词.md
+// 反转单词顺序并规范空格。
+// 手算样例 1（参数列表 → 参考结果）  ["the sky is blue"] → "blue is sky the"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #63
 // https://leetcode.cn/problems/reverse-words-in-a-string/
 // 单词边界切分后逆序输出、从右向左扫描，直接按目标顺序拼接、整串反转，再逐词反转并压紧空格
@@ -18,6 +22,7 @@ public:
         int i = 0;
         int j = 0;
         int n = s.size();
+        // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < n) {
             while (i < n && s[i] == ' ') {
                 ++i;

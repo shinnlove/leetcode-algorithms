@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 694 · 不同岛屿的数量 / Number of Distinct Islands · Medium
+ * 配套笔记  ../LT_0694_图与网格搜索_不同岛屿的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,0,0,0],[1,1,0,0,0],[0,0,0,1,1],[0,0,0,1,1]]] → 1
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #576
  * https://leetcode.cn/problems/number-of-distinct-islands/
  * 哈希表 + DFS
@@ -25,6 +28,7 @@ public class LT0694NumberOfDistinctIslands {
 
     /**
      * 解法 1 · 哈希表 + DFS
+     * 以 dfs(i, j, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 两座岛相同当且仅当平移后重合，旋转镜像不算。记录相对坐标要对齐起点。 DFS 把前进方向与回溯方向都写入路径串，形状不同则序列不同。哈希集合去重后计数。访问过的陆地改成 $0$。 我们遍历网格中的每个位置 $(i, j)$，如果该位置为 $1$，则以其为起始节点开始进行深度优先搜索，过程中将 $1$ 修改为 $0$，并且将搜索的方向记录下来，等搜索结束后将方向序列加入哈希表中，最后返回哈希表中不同方向序列的数量即可。
      * 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为网格的行数和列数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0694.Number%20of%20Distinct%20Islands/README.md
@@ -57,6 +61,7 @@ public class LT0694NumberOfDistinctIslands {
             private void dfs(int i, int j, int k) {
                 grid[i][j] = 0;
                 path.append(k);
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int h = 1; h < 5; ++h) {
                     int x = i + dirs[h - 1];
@@ -97,6 +102,7 @@ public class LT0694NumberOfDistinctIslands {
                         // Translate the island we just found to the top left.
                         int minCol = grid[0].length - 1;
                         for (int i = 0; i < currentIsland.size(); i++) {
+                            // 1. minCol 是滚动维护的历史最小值。新候选 currentIsland.get(i)[1] 不能改进时保留原值。
                             minCol = Math.min(minCol, currentIsland.get(i)[1]);
                         }
                         for (int[] cell : currentIsland) {
@@ -116,6 +122,7 @@ public class LT0694NumberOfDistinctIslands {
             private void dfs(int row, int col) {
                 if (row < 0 || col < 0 || row >= grid.length || col >= grid[0].length) return;
                 if (seen[row][col] || grid[row][col] == 0) return;
+                // 2. 记录已访问的位置 row, col。若其他路径也能到达这里，需要判断标记的有效期。
                 seen[row][col] = true;
                 currentIsland.add(new int[]{row, col});
                 dfs(row + 1, col);

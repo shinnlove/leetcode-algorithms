@@ -1,4 +1,7 @@
 # LeetCode 1512 · 好数对的数目 / Number of Good Pairs · Easy
+# 配套笔记  ../LT_1512_数组与哈希_好数对的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,1,3]] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #541
 # https://leetcode.cn/problems/number-of-good-pairs/
 # 计数、枚举所有候选
@@ -26,6 +29,7 @@ class SolutionV1:
         ans = 0
         cnt = Counter()
         for x in nums:
+            # 本轮对 ans 的贡献是 cnt[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[x]
             cnt[x] += 1
         return ans
@@ -38,8 +42,10 @@ class SolutionV2:
     def numIdenticalPairs(self, nums: List[int]) -> int:
         res = 0
         for i in range(len(nums)):
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 if nums[i] == nums[j]:
+                    # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
         return res
 

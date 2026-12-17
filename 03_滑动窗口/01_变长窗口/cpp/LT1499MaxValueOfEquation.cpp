@@ -1,4 +1,7 @@
 // LeetCode 1499 · 满足不等式的最大值 / Max Value of Equation · Hard
+// 配套笔记  ../LT_1499_滑动窗口_满足不等式的最大值.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,0],[5,10],[6,-10]],1] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1916
 // https://leetcode.cn/problems/max-value-of-equation/
 // 优先队列（大根堆）、单调队列
@@ -18,11 +21,11 @@ public:
         priority_queue<pair<int, int>> pq;
         for (auto& p : points) {
             int x = p[0], y = p[1];
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (pq.size() && x - pq.top().second > k) {
                 pq.pop();
             }
             if (pq.size()) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, x + y + pq.top().first);
             }
             pq.emplace(y - x, x);
@@ -48,6 +51,7 @@ public:
                 q.pop_front();
             }
             if (!q.empty()) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, x + y + q.front().second - q.front().first);
             }
             while (!q.empty() && y - x >= q.back().second - q.back().first) {
@@ -61,13 +65,13 @@ public:
 }
 
 // 解法 3 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1499.%20Max%20Value%20of%20Equation
 namespace method3 {
 class Solution {
  public:
   int findMaxValueOfEquation(vector<vector<int>>& points, int k) {
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MIN;
     deque<pair<int, int>> maxQ;  // (y - x, x) max queue
 
@@ -78,6 +82,7 @@ class Solution {
       while (!maxQ.empty() && x - maxQ.front().second > k)
         maxQ.pop_front();
       if (!maxQ.empty())
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, x + y + maxQ.front().first);
       // Remove the points that contribute less value and have a bigger x.
       while (!maxQ.empty() && y - x >= maxQ.back().first)

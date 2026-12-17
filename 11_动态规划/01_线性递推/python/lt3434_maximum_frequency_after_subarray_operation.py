@@ -1,4 +1,7 @@
 # LeetCode 3434 · 子数组操作后的最大频率 / Maximum Frequency After Subarray Operation · Medium
+# 配套笔记  ../LT_3434_动态规划_子数组操作后的最大频率.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6],1] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1089
 # https://leetcode.cn/problems/maximum-frequency-after-subarray-operation/
 # 枚举所有候选、Kadane's Algorithm - I、Kadane's Algorithm - II
@@ -24,6 +27,7 @@ class SolutionV1:
     def maxFrequency(self, nums: List[int], k: int) -> int:
         n = len(nums)
         cntK = nums.count(k)
+        # 1. 样例 1 中的一步  cntK=1 → res=1。
         res = cntK
 
         for num in range(1, 51):
@@ -32,9 +36,11 @@ class SolutionV1:
                 tmp, cnt = cntK, 0
                 for j in range(i, n):
                     if nums[j] == num:
+                        # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += 1
                     elif nums[j] == k:
                         cntK -= 1
+                    # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, cnt + cntK)
 
                 cntK = tmp
@@ -56,9 +62,11 @@ class SolutionV2:
             cnt = 0
             for num in nums:
                 if num == i:
+                    # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                 if num == k:
                     cnt -= 1
+                # 2. cnt 是滚动维护的历史最大值。新候选 0 不能改进时保留原值。
                 cnt = max(cnt, 0)
                 res = max(res, cntK + cnt)
         return res
@@ -73,6 +81,7 @@ class SolutionV3:
         res = 0
         for num in nums:
             cnt[num] = max(cnt[num], cnt[k]) + 1
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, cnt[num] - cnt[k])
         return cnt[k] + res
 

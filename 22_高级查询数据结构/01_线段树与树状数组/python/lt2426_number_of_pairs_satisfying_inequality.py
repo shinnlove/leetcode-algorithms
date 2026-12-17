@@ -1,4 +1,7 @@
 # LeetCode 2426 · 满足不等式的数对数目 / Number of Pairs Satisfying Inequality · Hard
+# 配套笔记  ../LT_2426_高级查询数据结构_满足不等式的数对数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,5],[2,2,1],1] → 3
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1153
 # https://leetcode.cn/problems/number-of-pairs-satisfying-inequality/
 # 树状数组
@@ -31,6 +34,7 @@ class BinaryIndexedTreeV1:
 
     @staticmethod
     def lowbit(x):
+        # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
         return x & -x
 
     def update(self, x, delta):
@@ -41,6 +45,7 @@ class BinaryIndexedTreeV1:
     def query(self, x):
         s = 0
         while x:
+            # 2. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= BinaryIndexedTreeV1.lowbit(x)
         return s
@@ -51,13 +56,13 @@ class SolutionV1:
         tree = BinaryIndexedTreeV1(10**5)
         ans = 0
         for a, b in zip(nums1, nums2):
+            # 3. 样例 1 中的一步  a=3, b=2 → v=1。
             v = a - b
             ans += tree.query(v + diff + 40000)
             tree.update(v + 40000, 1)
         return ans
 
 # 解法 2 · 有序集合, 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-pairs-satisfying-inequality.cpp
 # Time:  O(nlogn)
@@ -98,12 +103,14 @@ class BITV2(object):  # 0-indexed.
         i += 1  # Extra one for dummy node.
         while i < len(self.__bit):
             self.__bit[i] += val
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             i += (i & -i)
 
     def query(self, i):
         i += 1  # Extra one for dummy node.
         ret = 0
         while i > 0:
+            # 2. 本轮对 ret 的贡献是 self.__bit[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ret += self.__bit[i]
             i -= (i & -i)
         return ret

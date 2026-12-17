@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 296 · 最佳的碰头地点 / Best Meeting Point · Hard
+ * 配套笔记  ../LT_0296_排序与分治_最佳的碰头地点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 6
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1051
  * https://leetcode.cn/problems/best-meeting-point/
  * 排序 + 中位数、逐项迭代
@@ -44,12 +47,12 @@ public class LT0296BestMeetingPoint {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         if (grid[i][j] == 1) {
+                            // 1. 样例 1 中，观察本行执行后 rows 的变化（节选）  [0] → [0,0] → [0,0,2]。
                             rows.add(i);
                             cols.add(j);
                         }
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(cols);
                 int i = rows.get(rows.size() >> 1);
                 int j = cols.get(cols.size() >> 1);
@@ -59,6 +62,7 @@ public class LT0296BestMeetingPoint {
             private int f(List<Integer> arr, int x) {
                 int s = 0;
                 for (int v : arr) {
+                    // 2. 本轮对 s 的贡献是 Math.abs(v - x)。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += Math.abs(v - x);
                 }
                 return s;
@@ -68,7 +72,6 @@ public class LT0296BestMeetingPoint {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return sum` 给出了这一版最终取值的位置。
      * 时间 O(mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/296.%20Best%20Meeting%20Point
      */
@@ -97,6 +100,7 @@ public class LT0296BestMeetingPoint {
           private int minTotalDistance(List<Integer> grid) {
             int sum = 0;
             int i = 0;
+            // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = grid.size() - 1;
             while (i < j)
               sum += grid.get(j--) - grid.get(i++);

@@ -1,4 +1,7 @@
 // LeetCode 3814 · 预算下的最大总容量 / Maximum Capacity Within Budget · Medium
+// 配套笔记  ../LT_3814_高级查询数据结构_预算下的最大总容量.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,8,5,3],[1,5,2,7],8] → 8
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1608
 // https://leetcode.cn/problems/maximum-capacity-within-budget/
 // 排序 + 有序集合、优化前：二分查找
@@ -25,12 +28,13 @@ public:
         if (arr.empty()) {
             return 0;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         multiset<pair<int, int>> remain;
         for (int i = 0; i < arr.size(); i++) {
             remain.insert({arr[i].second, i});
         }
+        // 2. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = 0, j = arr.size() - 1;
         int ans = prev(remain.end())->first;
         while (i < j) {
@@ -64,7 +68,7 @@ public:
                 a.emplace_back(costs[i], capacity[i]);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 a 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(a, {}, &pair<int, int>::first); // 按照价格从小到大排序
 
         vector<int> pre_max(a.size() + 1);
@@ -83,7 +87,6 @@ public:
 }
 
 // 解法 3 · 哈希表, 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n + b)，空间 O(b)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-capacity-within-budget.cpp
 namespace method3 {
@@ -110,6 +113,7 @@ public:
             if (costs[i] > mid) {
                 continue;
             }
+            // result 是滚动维护的历史最大值。新候选 mx + capacity[i] 不能改进时保留原值。
             result = max(result, mx + capacity[i]);
             mx = max(mx, capacity[i]);
         }

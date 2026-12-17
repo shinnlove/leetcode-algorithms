@@ -1,4 +1,7 @@
 // LeetCode 3976 · 乘以系数后最大子数组和 / Maximum Subarray Sum After Multiplier · Medium
+// 配套笔记  ../LT_3976_动态规划_乘以系数后最大子数组和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,-2,3,4,-5],2] → 14
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1548
 // https://leetcode.cn/problems/maximum-subarray-sum-after-multiplier/
 // 动态规划
@@ -24,13 +27,16 @@ public:
         }
 
         f[0][0] = 0;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long ans = inf;
 
         for (int i = 1; i <= n; i++) {
             long long x = nums[i - 1];
 
+            // 2. 写入 f[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i][0] = max(f[i - 1][0], 0LL) + x;
             f[i][1] = max({f[i - 1][0], f[i - 1][1], 0LL}) + x * k;
+            // 3. 写入 f[i][2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i][2] = max({f[i - 1][0], f[i - 1][2], 0LL}) + (x / k);
             f[i][3] = max({f[i - 1][1], f[i - 1][2], f[i - 1][3]}) + x;
 
@@ -43,7 +49,6 @@ public:
 }
 
 // 解法 2 · 动态规划, kadane's algorithm
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-subarray-sum-after-multiplier.cpp
 namespace method2 {
@@ -66,6 +71,7 @@ public:
                 max({dp[DIV], dp[INIT], static_cast<int64_t>(0)}) + x / k,
                 max({dp[DONE], dp[MULT], dp[DIV], static_cast<int64_t>(0)}) + x,
             };
+            // result 是滚动维护的历史最大值。新候选 ranges::max(dp) 不能改进时保留原值。
             result = max(result, ranges::max(dp));
         }
         return result;

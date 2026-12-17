@@ -1,4 +1,7 @@
 // LeetCode 3403 · 从盒子中找出字典序最大的字符串 I / Find the Lexicographically Largest String From the Box I · Medium
+// 配套笔记  ../LT_3403_双指针_从盒子中找出字典序最大的字符串_I.md
+// 手算样例 1（参数列表 → 参考结果）  ["dbca",2] → "dbc"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #925
 // https://leetcode.cn/problems/find-the-lexicographically-largest-string-from-the-box-i/
 // 枚举子串左端点
@@ -21,6 +24,7 @@ public:
         string ans = "";
         for (int i = 0; i < n; ++i) {
             string t = word.substr(i, min(n - i, n - (numFriends - 1)));
+            // 边界自测  令 ans 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (ans < t) {
                 ans = t;
             }
@@ -31,7 +35,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return s.substr(i)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3403.%20Find%20the%20Lexicographically%20Largest%20String%20From%20the%20Box%20I
 namespace method2 {

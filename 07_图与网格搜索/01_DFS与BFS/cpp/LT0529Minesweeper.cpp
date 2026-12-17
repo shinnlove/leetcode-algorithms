@@ -1,4 +1,7 @@
 // LeetCode 529 · 扫雷游戏 / Minesweeper · Medium
+// 配套笔记  ../LT_0529_图与网格搜索_扫雷游戏.md
+// 按相邻地雷计数决定是否继续扩展。
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #504
 // https://leetcode.cn/problems/minesweeper/
 // DFS
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 扫雷规则是：点到雷则标 `X`；否则统计八邻地雷数，有雷则写成数字，无数则标 `B` 并向四周空白继续展开。模拟一次点击即可，不必搜索整盘。 点中 `M` 直接改 `X`。否则 DFS：先数邻雷，有则写数字并停止，否则写 `B` 并对相邻 `E` 递归。每个格子至多展开一次，保证不会重复搜索。 我们记 $click = (i, j)$，如果 $board[i][j]$ 等于 `'M'`，那么直接将 $board[i][j]$ 的值改为 `'X'` 即可。否则，我们需要统计 $board[i][j]$ 周围的地雷数量 $cnt$，如果 $cnt$ 不为 $0$，那么将 $board[i][j]$ 的值改为 $cnt$ 的字符串形式。否则，将 $board[i][j]$ 的值改为 `'B'`，并且递归地搜索处理 $board[i][j]$ 周围的未挖出的方块。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是二维数组 board 的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0529.Minesweeper/README.md
@@ -51,7 +55,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索
-// 完整实现位于本题的 C++ 文件。返回处 `return board` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minesweeper.cpp
 namespace method2 {

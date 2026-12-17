@@ -1,4 +1,7 @@
 # LeetCode 3097 · 或值至少为 K 的最短子数组 II / Shortest Subarray With OR at Least K II · Medium
+# 配套笔记  ../LT_3097_滑动窗口_或值至少为_K_的最短子数组_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],2] → 1
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1586
 # https://leetcode.cn/problems/shortest-subarray-with-or-at-least-k-ii/
 # 双指针 + 计数、哈希计数、位运算、LogTrick
@@ -26,18 +29,22 @@ class SolutionV1:
     def minimumSubarrayLength(self, nums: list[int], k: int) -> int:
         n = len(nums)
         cnt = [0] * 32
+        # 1. 样例 1 中的一步  n=3 → ans=4。
         ans = n + 1
         s = i = 0
         for j, x in enumerate(nums):
             s |= x
             for h in range(32):
                 if x >> h & 1:
+                    # 2. cnt 以 h 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[h] += 1
             while s >= k and i <= j:
+                # 3. ans 是滚动维护的历史最小值。新候选 j - i + 1 不能改进时保留原值。
                 ans = min(ans, j - i + 1)
                 y = nums[i]
                 for h in range(32):
                     if y >> h & 1:
+                        # 4. cnt 以 h 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         cnt[h] -= 1
                         if cnt[h] == 0:
                             s ^= 1 << h
@@ -45,7 +52,6 @@ class SolutionV1:
         return -1 if ans > n else ans
 
 # 解法 2 · 哈希计数、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(30n) = O(n)，空间 O(30) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3097.%20Shortest%20Subarray%20With%20OR%20at%20Least%20K%20II
 class SolutionV2:
@@ -59,6 +65,7 @@ class SolutionV2:
     for r, num in enumerate(nums):
       ors = self._orNum(ors, num, count)
       while ors >= k and l <= r:
+        # 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         ans = min(ans, r - l + 1)
         ors = self._undoOrNum(ors, nums[l], count)
         l += 1
@@ -68,6 +75,7 @@ class SolutionV2:
   def _orNum(self, ors: int, num: int, count: dict[int, int]) -> int:
     for i in range(30):
       if num >> i & 1:
+        # 2. count 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         count[i] += 1
         if count[i] == 1:
           ors += 1 << i
@@ -76,6 +84,7 @@ class SolutionV2:
   def _undoOrNum(self, ors: int, num: int, count: dict[int, int]) -> int:
     for i in range(30):
       if num >> i & 1:
+        # 3. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         count[i] -= 1
         if count[i] == 0:
           ors -= 1 << i
@@ -96,6 +105,7 @@ class SolutionV3:
                     break
                 nums[j] |= x
                 if nums[j] >= k:
+                    # ans 是滚动维护的历史最小值。新候选 i - j + 1 不能改进时保留原值。
                     ans = min(ans, i - j + 1)
         return ans if ans < inf else -1
 

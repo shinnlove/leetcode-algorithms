@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1648 · 销售价值减少的颜色球 / Sell Diminishing-Valued Colored Balls · Medium
+ * 配套笔记  ../LT_1648_二分查找_销售价值减少的颜色球.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5],4] → 14
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1446
  * https://leetcode.cn/problems/sell-diminishing-valued-colored-balls/
  * 贪心 + 优化模拟
@@ -34,7 +37,7 @@ public class LT1648SellDiminishingValuedColoredBalls {
             private static final int MOD = (int) 1e9 + 7;
 
             public int maxProfit(int[] inventory, int orders) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 inventory 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(inventory);
                 int n = inventory.length;
                 for (int i = 0, j = n - 1; i < j; ++i, --j) {
@@ -48,6 +51,7 @@ public class LT1648SellDiminishingValuedColoredBalls {
                     while (i < n && inventory[i] >= inventory[0]) {
                         ++i;
                     }
+                    // 2. 样例 1 中，观察本行执行后 nxt 的变化（节选）  2 → 0。
                     int nxt = i < n ? inventory[i] : 0;
                     int cnt = i;
                     long x = inventory[0] - nxt;
@@ -77,7 +81,6 @@ public class LT1648SellDiminishingValuedColoredBalls {
 
     /**
      * 解法 2 · 排序
-     * 代码使用递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1648.%20Sell%20Diminishing-Valued%20Colored%20Balls
      */
@@ -88,7 +91,7 @@ public class LT1648SellDiminishingValuedColoredBalls {
             long ans = 0;
             long largestCount = 1;
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 inventory 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(inventory);
 
             for (int i = inventory.length - 1; i >= 0; --i, ++largestCount)

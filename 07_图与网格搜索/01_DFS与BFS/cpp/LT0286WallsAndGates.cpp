@@ -1,4 +1,8 @@
 // LeetCode 286 · 墙与门 / Walls and Gates · Medium
+// 配套笔记  ../LT_0286_图与网格搜索_墙与门.md
+// 所有门同时入队，只更新未到达空房间。
+// 手算样例 2（参数列表 → 参考结果）  [[[-1]]] → [[-1]]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #270
 // https://leetcode.cn/problems/walls-and-gates/
 // 题解实现
@@ -22,11 +26,12 @@ public:
                 if (rooms[i][j] == 0)
                     q.emplace(i, j);
         int d = 0;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
             ++d;
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int i = q.size(); i > 0; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto p = q.front();
                 q.pop();
                 for (int j = 0; j < 4; ++j) {
@@ -67,7 +72,6 @@ public:
         queue<vector<int>> que;
         que.push({x, y});
         while (!que.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             vector<int> cur = que.front(); que.pop();
             for (auto& dir : dirs) {
                 int newx = cur[0] + dir[0];
@@ -82,6 +86,7 @@ public:
     }
 private:
     int M, N;
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<vector<int>> dirs = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}};
 };
 }

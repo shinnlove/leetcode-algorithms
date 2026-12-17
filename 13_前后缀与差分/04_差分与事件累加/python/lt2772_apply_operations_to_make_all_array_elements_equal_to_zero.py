@@ -1,4 +1,7 @@
 # LeetCode 2772 · 使数组中的所有元素都等于零 / Apply Operations to Make All Array Elements Equal to Zero · Medium
+# 配套笔记  ../LT_2772_前后缀与差分_使数组中的所有元素都等于零.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,1,1,0],3] → true
+# 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1621
 # https://leetcode.cn/problems/apply-operations-to-make-all-array-elements-equal-to-zero/
 # 差分数组 + 前缀和、BFS
@@ -24,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def checkArray(self, nums: list[int], k: int) -> bool:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=6 → d=[0,0,0,0,0,0,0]。
         d = [0] * (n + 1)
         s = 0
         for i, x in enumerate(nums):
+            # 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += d[i]
             x += s
             if x == 0:
@@ -38,7 +43,6 @@ class SolutionV1:
         return True
 
 # 解法 2 · BFS
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2772.%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero
 class SolutionV2:
@@ -51,8 +55,8 @@ class SolutionV2:
     dq = collections.deque()
 
     for i, num in enumerate(nums):
+      # 边界自测  令 i 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if i >= k:
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         needDecrease -= dq.popleft()
       if nums[i] < needDecrease:
         return False

@@ -1,4 +1,8 @@
 // LeetCode 1482 · 制作 m 束花所需的最少天数 / Minimum Number of Days to Make m Bouquets · Medium
+// 配套笔记  ../LT_1482_二分查找_制作_m_束花所需的最少天数.md
+// 时间越晚可制作花束越多。
+// 手算样例 1（参数列表 → 参考结果）  [[1,10,3,10,2],3,1] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #332
 // https://leetcode.cn/problems/minimum-number-of-days-to-make-m-bouquets/
 // 二分查找
@@ -28,10 +32,13 @@ public:
             return cnt >= m;
         };
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             if (check(mid)) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -41,7 +48,6 @@ public:
 }
 
 // 解法 2 · 二分查找、双指针
-// 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlog (max(bloomDay)))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1482.%20Minimum%20Number%20of%20Days%20to%20Make%20m%20Bouquets
 namespace method2 {
@@ -55,10 +61,13 @@ class Solution {
     int r = ranges::max(bloomDay);
 
     while (l < r) {
+      // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
       const int mid = (l + r) / 2;
       if (getBouquetCount(bloomDay, k, mid) >= m)
+        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
         r = mid;
       else
+        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = mid + 1;
     }
 

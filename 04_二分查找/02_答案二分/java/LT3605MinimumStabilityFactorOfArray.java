@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3605 · 数组的最小稳定性因子 / Minimum Stability Factor of Array · Hard
+ * 配套笔记  ../LT_3605_二分查找_数组的最小稳定性因子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,10],1] → 1
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1881
  * https://leetcode.cn/problems/minimum-stability-factor-of-array/
  * 二分答案与区间 GCD
@@ -37,6 +40,7 @@ public class LT3605MinimumStabilityFactorOfArray {
                 for(int k=1;k<K;k++)for(int i=0;i+(1<<k)<=n;i++)st[k][i]=gcd(st[k-1][i],st[k-1][i+(1<<(k-1))]);
                 int lo=0,hi=n;while(lo<hi){int m=(lo+hi)/2,len=m+1,k=31-Integer.numberOfLeadingZeros(len),edits=0;
                     for(int i=0;i+len<=n;){int g=gcd(st[k][i],st[k][i+len-(1<<k)]);if(g>1){edits++;i+=len;}else i++;}
+                    // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     if(edits<=maxC)hi=m;else lo=m+1;
                 }return lo;
             }
@@ -56,8 +60,10 @@ public class LT3605MinimumStabilityFactorOfArray {
                 int left = -1;
                 int right = nums.length / (maxC + 1);
                 while (left + 1 < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = left + (right - left) / 2;
                     if (check(nums, maxC, mid)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;
@@ -121,7 +127,6 @@ public class LT3605MinimumStabilityFactorOfArray {
 
     /**
      * 解法 3 · 二分查找、位掩码
-     * 代码使用二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3605_minimum_stability_factor_of_array/Solution.java
      */
@@ -132,6 +137,7 @@ public class LT3605MinimumStabilityFactorOfArray {
                 int cnt = 0;
                 int idx = 0;
                 while (idx < n) {
+                    // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 3。
                     cnt += nums[idx] >= 2 ? 1 : 0;
                     idx++;
                 }
@@ -178,6 +184,7 @@ public class LT3605MinimumStabilityFactorOfArray {
                 int right = n;
                 int result = n;
                 while (left <= right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = left + ((right - left) >> 1);
                     boolean valid = isValid(nums, maxC, mid, logs, table);
                     result = valid ? mid : result;

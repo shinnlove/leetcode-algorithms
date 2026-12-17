@@ -1,4 +1,8 @@
 # LeetCode 763 · 划分字母区间 / Partition Labels · Medium
+# 配套笔记  ../LT_0763_贪心_划分字母区间.md
+# 每个字符的最后位置决定当前分段最远边界。
+# 手算样例 1（参数列表 → 参考结果）  ["ababcbacadefegdehijhklij"] → [9,7,8]
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #207
 # https://leetcode.cn/problems/partition-labels/
 # 贪心
@@ -26,8 +30,10 @@ class SolutionV1:
         mx = j = 0
         ans = []
         for i, c in enumerate(s):
+            # 1. mx 是滚动维护的历史最大值。新候选 last[c] 不能改进时保留原值。
             mx = max(mx, last[c])
             if mx == i:
+                # 2. 样例 1 中的一步  i=8, j=0, ans=[] → ans=[9]。
                 ans.append(i - j + 1)
                 j = i + 1
         return ans

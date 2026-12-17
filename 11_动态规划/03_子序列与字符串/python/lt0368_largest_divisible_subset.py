@@ -1,4 +1,8 @@
 # LeetCode 368 · 最大整除子集 / Largest Divisible Subset · Medium
+# 配套笔记  ../LT_0368_动态规划_最大整除子集.md
+# 可连接条件由小于变为整除，并记录前驱恢复集合。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,2]
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #423
 # https://leetcode.cn/problems/largest-divisible-subset/
 # 排序 + 动态规划、动态规划 (自顶向下)、动态规划 (自顶向下) 空间压缩
@@ -23,14 +27,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0368.Largest%20Divisible%20Subset/README.md
 class SolutionV1:
     def largestDivisibleSubset(self, nums: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         n = len(nums)
+        # 2. 样例 1 中的一步  n=3 → f=[1,1,1]。
         f = [1] * n
         k = 0
         for i in range(n):
             for j in range(i):
                 if nums[i] % nums[j] == 0:
+                    # 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], f[j] + 1)
             if f[k] < f[i]:
                 k = i
@@ -50,7 +56,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-divisible-subset.md
 class SolutionV2:
     def largestDivisibleSubset(self, nums: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         cache = {}  # (i, prevIndex) -> List
 
@@ -58,6 +64,7 @@ class SolutionV2:
             if i == len(nums):
                 return []
             if (i, prevIndex) in cache:
+                # 2. 需要交出的状态是 cache[(i, prevIndex)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[(i, prevIndex)]
 
             res = dfs(i + 1, prevIndex)  # Skip nums[i]
@@ -76,15 +83,17 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/largest-divisible-subset.md
 class SolutionV3:
     def largestDivisibleSubset(self, nums: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         cache = {}
 
         def dfs(i):
             if i in cache:
+                # 2. 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[i]
 
             res = [nums[i]]
+            # 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 if nums[j] % nums[i] == 0:
                     tmp = [nums[i]] + dfs(j)

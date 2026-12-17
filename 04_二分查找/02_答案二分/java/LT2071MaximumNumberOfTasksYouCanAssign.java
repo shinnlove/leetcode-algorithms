@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2071 · 你可以安排的最多任务数目 / Maximum Number of Tasks You Can Assign · Hard
+ * 配套笔记  ../LT_2071_二分查找_你可以安排的最多任务数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,1],[0,3,3],1,1] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1120
  * https://leetcode.cn/problems/maximum-number-of-tasks-you-can-assign/
  * 贪心 + 二分查找、二分查找、排序、有序集合、BFS、二分查找、排序
@@ -49,7 +52,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
             private int n;
 
             public int maxTaskAssign(int[] tasks, int[] workers, int pills, int strength) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(tasks);
                 Arrays.sort(workers);
                 this.tasks = tasks;
@@ -60,6 +63,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
                 m = workers.length;
                 int left = 0, right = Math.min(m, n);
                 while (left < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right + 1) >> 1;
                     if (check(mid)) {
                         left = mid;
@@ -76,6 +80,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
                 int p = pills;
                 for (int j = m - x; j < m; ++j) {
                     while (i < x && tasks[i] <= workers[j] + strength) {
+                        // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,2] → [1] → [2]。
                         q.offer(tasks[i++]);
                     }
                     if (q.isEmpty()) {
@@ -97,7 +102,6 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
 
     /**
      * 解法 2 · 二分查找、排序、有序集合
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * n 个任务、m 名工人。排序 O((n+m)log(n+m))，二分分配数并在线性或对数时间维护候选，保守 O((n+m)log²(n+m)) 时间，辅助 O(n+m)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2071.%20Maximum%20Number%20of%20Tasks%20You%20Can%20Assign
      */
@@ -108,7 +112,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
             int l = 0;
             int r = Math.min(tasks.length, workers.length);
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(tasks);
             Arrays.sort(workers);
 
@@ -116,6 +120,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
               final int m = (l + r) / 2;
               if (canComplete(tasks, workers, pills, strength, m)) {
                 ans = m;
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
 
               } else {
@@ -131,6 +136,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
             // k strongest workers
             TreeMap<Integer, Integer> sortedWorkers = new TreeMap<>();
             for (int i = workers.length - k; i < workers.length; ++i)
+              // 3. sortedWorkers 用 workers[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               sortedWorkers.merge(workers[i], 1, Integer::sum);
 
             // Out of the k smallest tasks, start from the biggest one.
@@ -138,6 +144,7 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
               // Find the first worker that has strength >= tasks[i].
               Integer lo = sortedWorkers.ceilingKey(tasks[i]);
               if (lo != null) {
+                // 4. 样例 1 中，观察本行执行后 sortedWorkers 的变化（节选）  {3:0} → {3:1} → {3:0} → {0:1,3:1}。
                 sortedWorkers.merge(lo, -1, Integer::sum);
                 if (sortedWorkers.get(lo) == 0) {
                   sortedWorkers.remove(lo);
@@ -166,24 +173,26 @@ public class LT2071MaximumNumberOfTasksYouCanAssign {
 
     /**
      * 解法 3 · BFS、二分查找、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * n 个任务、m 名工人。排序 O((n+m)log(n+m))，二分分配数并在线性或对数时间维护候选，保守 O((n+m)log²(n+m)) 时间，辅助 O(n+m)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/65/d/2071.md
      */
     public static class Method3 {
         public static class Solution {
             public int maxTaskAssign(int[] tasks, int[] workers, int pills, int strength) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 tasks 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(tasks);
                 Arrays.sort(workers);
 
                 int left = 0;
                 int right = Math.min(tasks.length, workers.length) + 1;
                 while (left + 1 < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (check(tasks, workers, pills, strength, mid)) {
+                        // 3. 样例 1 中，观察本行执行后 left 的变化（节选）  2 → 3。
                         left = mid;
                     } else {
+                        // 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     }
                 }

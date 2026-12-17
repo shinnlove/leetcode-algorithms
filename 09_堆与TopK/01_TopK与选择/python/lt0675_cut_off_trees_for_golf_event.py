@@ -1,4 +1,7 @@
 # LeetCode 675 · 为高尔夫比赛砍树 / Cut Off Trees for Golf Event · Hard
+# 配套笔记  ../LT_0675_堆与TopK_为高尔夫比赛砍树.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0,0,4],[7,6,5]]] → 6
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1855
 # https://leetcode.cn/problems/cut-off-trees-for-golf-event/
 # BFS + 优先队列（A\* 算法）
@@ -29,7 +32,6 @@ class SolutionV1:
             q = [(f(i, j, x, y), i, j)]
             dist = {i * n + j: 0}
             while q:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 _, i, j = heappop(q)
                 step = dist[i * n + j]
                 if (i, j) == (x, y):
@@ -39,6 +41,7 @@ class SolutionV1:
                     if 0 <= c < m and 0 <= d < n and forest[c][d] > 0:
                         if c * n + d not in dist or dist[c * n + d] > step + 1:
                             dist[c * n + d] = step + 1
+                            # 1. 样例 1 中的一步  q=[], dist[1]=1, c=0 → q=[(1,0,1)]。
                             heappush(q, (dist[c * n + d] + f(c, d, x, y), c, d))
             return -1
 
@@ -46,7 +49,7 @@ class SolutionV1:
         trees = [
             (forest[i][j], i, j) for i in range(m) for j in range(n) if forest[i][j] > 1
         ]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 trees 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         trees.sort()
         i = j = 0
         ans = 0
@@ -54,6 +57,7 @@ class SolutionV1:
             t = bfs(i, j, x, y)
             if t == -1:
                 return -1
+            # 3. 本轮对 ans 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += t
             i, j = x, y
         return ans
@@ -63,7 +67,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆、广度优先搜索、哈希集合
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(t * (logt + m * n)), t is the number of trees，空间 O(t + m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cut-off-trees-for-golf-event.cpp
 # Time:  O(t * (logt + m * n)), t is the number of trees
@@ -114,9 +117,9 @@ class SolutionV2(object):
         start = (0, 0)
         result = 0
         while min_heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             tree = heapq.heappop(min_heap)
             step = minStep(start, tree[1])
+            # 边界自测  令 step 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if step < 0:
                 return -1
             result += step
@@ -139,7 +142,6 @@ class Solution_TLEV2(object):
             while q:
                 size = len(q)
                 for _ in range(size):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     (i, j) = q.popleft()
                     if (i, j) == p2:
                         return min_steps

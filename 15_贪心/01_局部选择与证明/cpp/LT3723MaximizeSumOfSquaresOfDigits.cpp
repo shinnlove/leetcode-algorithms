@@ -1,4 +1,7 @@
 // LeetCode 3723 · 数位平方和的最大值 / Maximize Sum of Squares of Digits · Medium
+// 配套笔记  ../LT_3723_贪心_数位平方和的最大值.md
+// 手算样例 1（参数列表 → 参考结果）  [2,3] → "30"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1511
 // https://leetcode.cn/problems/maximize-sum-of-squares-of-digits/
 // 贪心
@@ -19,6 +22,7 @@ public:
         }
         int k = sum / 9, s = sum % 9;
         string ans(k, '9');
+        // 边界自测  令 s 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (s > 0) {
             ans += char('0' + s);
         }

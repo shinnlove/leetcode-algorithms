@@ -1,4 +1,7 @@
 # LeetCode 296 · 最佳的碰头地点 / Best Meeting Point · Hard
+# 配套笔记  ../LT_0296_排序与分治_最佳的碰头地点.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 6
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1051
 # https://leetcode.cn/problems/best-meeting-point/
 # 排序 + 中位数、逐项迭代
@@ -30,16 +33,16 @@ class SolutionV1:
         for i, row in enumerate(grid):
             for j, v in enumerate(row):
                 if v:
+                    # 1. 样例 1 中的一步  i=0, rows=[] → rows=[0]。
                     rows.append(i)
                     cols.append(j)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 cols 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         cols.sort()
         i = rows[len(rows) >> 1]
         j = cols[len(cols) >> 1]
         return f(rows, i) + f(cols, j)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return minTotalDistance(I) + minTotalDistance(J)` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/296.%20Best%20Meeting%20Point
 class SolutionV2:
@@ -55,6 +58,7 @@ class SolutionV2:
       summ = 0
       i = 0
       j = len(grid) - 1
+      # 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
       while i < j:
         summ += grid[j] - grid[i]
         i += 1

@@ -1,4 +1,6 @@
 // LeetCode 1381 · 设计一个支持增量操作的栈 / Design a Stack With Increment Operation · Medium
+// 配套笔记  ../LT_1381_数据结构设计_设计一个支持增量操作的栈.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #907
 // https://leetcode.cn/problems/design-a-stack-with-increment-operation/
 // 数组模拟
@@ -20,6 +22,7 @@ public:
     }
 
     void push(int x) {
+        // 边界自测  令 i 恰好等于 stk.size()，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (i < stk.size()) {
             stk[i++] = x;
         }

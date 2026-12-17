@@ -1,4 +1,7 @@
 // LeetCode 3733 · 完成所有送货任务的最少时间 / Minimum Time to Complete All Deliveries · Medium
+// 配套笔记  ../LT_3733_二分查找_完成所有送货任务的最少时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,1],[2,3]] → 5
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1360
 // https://leetcode.cn/problems/minimum-time-to-complete-all-deliveries/
 // 二分最短时间与最小公倍数
@@ -20,10 +23,12 @@ public:
     long long minimumTime(vector<int>& d, vector<int>& r) {
         const auto& binary_search = [](int64_t left, int64_t right, const auto& check) {
             while (left <= right) {
+                // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 const auto& mid = left + (right - left) / 2;
                 if (check(mid)) {
                     right = mid - 1;
                 } else {
+                    // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid + 1;
                 }
             }

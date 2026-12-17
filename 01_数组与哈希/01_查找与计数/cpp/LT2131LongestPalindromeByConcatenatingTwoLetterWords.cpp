@@ -1,4 +1,7 @@
 // LeetCode 2131 · 连接两字母单词得到的最长回文串 / Longest Palindrome by Concatenating Two Letter Words · Medium
+// 配套笔记  ../LT_2131_数组与哈希_连接两字母单词得到的最长回文串.md
+// 手算样例 1（参数列表 → 参考结果）  [["lc","cl","gg"]] → 6
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1068
 // https://leetcode.cn/problems/longest-palindrome-by-concatenating-two-letter-words/
 // 贪心 + 哈希表、逐项迭代
@@ -35,7 +38,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(26^2) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2131.%20Longest%20Palindrome%20by%20Concatenating%20Two%20Letter%20Words
 namespace method2 {
@@ -49,9 +51,11 @@ class Solution {
       const int i = word[0] - 'a';
       const int j = word[1] - 'a';
       if (count[j][i]) {
+        // 1. 本轮对 ans 的贡献是 4。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 4;
         --count[j][i];
       } else {
+        // 2. count 以 i][j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count[i][j];
       }
     }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 729 · 我的日程安排表 I / My Calendar I · Medium
+ * 配套笔记  ../LT_0729_区间与扫描线_我的日程安排表_I.md
+ * 有序集合：日程不可重叠，端点可达 10^9，调用约 1000 次。每次与已预订区间线性比较可以通过，但查找插入点更适合有序结构。
+ * 手算样例 1（参数列表 → 参考结果）  [["MyCalendar","book","book","book"],[[],[10,20],[15,25],[20,30]]] → [null,true,false,true]
+ * 自测  试着先加入一个冲突区间，再提交一个合法区间。失败的更新是否会影响下一次决策？
  * 12_区间与扫描线 / 03_日程与动态区间 · 全局 #530
  * https://leetcode.cn/problems/my-calendar-i/
  * 有序集合、Iteration、二分查找 Tree
@@ -39,6 +43,7 @@ public class LT0729MyCalendarI {
                 if (e != null && e.getValue() < endTime) {
                     return false;
                 }
+                // 样例 1 中，观察本行执行后 tm 的变化（节选）  {20:10} → {20:10,30:20}。
                 tm.put(endTime, startTime);
                 return true;
             }

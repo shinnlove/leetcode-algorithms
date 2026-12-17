@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3414 · 不重叠区间的最大得分 / Maximum Score of Non-overlapping Intervals · Hard
+ * 配套笔记  ../LT_3414_动态规划_不重叠区间的最大得分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]] → [2,3]
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #780
  * https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/
  * 排序 + 二分查找 + 动态规划、记忆化、动态规划、二分查找、二分查找、排序
@@ -49,8 +52,6 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
                     List<Integer> e = intervals.get(i);
                     arr[i] = new int[] {e.get(0), e.get(1), e.get(2), i};
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr,
                     (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
                 int[] nxt = new int[n];
@@ -78,12 +79,14 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
                         }
                     }
                 }
+                // 1. 需要交出的状态是 g[0][4]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return g[0][4];
             }
 
             private int search(int[][] arr, int x, int l) {
                 int r = arr.length;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 2 → 1 → 4。
                     int mid = (l + r) >> 1;
                     if (arr[mid][0] > x) {
                         r = mid;
@@ -114,6 +117,7 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
                 int m = Math.min(a.length, b.length);
                 for (int i = 0; i < m; ++i) {
                     if (a[i] != b[i]) {
+                        // 3. 需要交出的状态是 a[i] < b[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                         return a[i] < b[i];
                     }
                 }
@@ -124,7 +128,6 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
 
     /**
      * 解法 2 · 记忆化、动态规划、二分查找
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3414.%20Maximum%20Score%20of%20Non-overlapping%20Intervals
      */
@@ -137,7 +140,6 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
               List<Integer> interval = intervals.get(i);
               indexedIntervals.add(new Interval(interval.get(0), interval.get(1), interval.get(2), i));
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             indexedIntervals.sort(Comparator.comparingInt(Interval::left));
             T[][] memo = new T[indexedIntervals.size()][5];
             return dp(indexedIntervals, memo, 0, 4).selected.stream().mapToInt(Integer::intValue).toArray();
@@ -150,6 +152,7 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
             if (i == intervals.size() || quota == 0)
               return new T(0, List.of());
             if (memo[i][quota] != null)
+              // 1. 需要交出的状态是 memo[i][quota]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return memo[i][quota];
 
             T skip = dp(intervals, memo, i + 1, quota);
@@ -171,6 +174,7 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
 
           // Binary searches the first interval that starts after `rightBoundary`.
           private int findFirstGreater(List<Interval> intervals, int startFrom, int rightBoundary) {
+            // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  6 → 5 → 6 → 4。
             int l = startFrom;
             int r = intervals.size();
             while (l < r) {
@@ -215,7 +219,6 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
                     List<Integer> interval = intervals.get(i);
                     a[i] = new Tuple(interval.get(0), interval.get(1), interval.get(2), i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(a, (p, q) -> p.r - q.r);
 
                 Pair[][] f = new Pair[n + 1][5];
@@ -225,8 +228,10 @@ public class LT3414MaximumScoreOfNonOverlappingIntervals {
                     int k = search(a, i, t.l);
                     f[i + 1][0] = new Pair(0, new ArrayList<>());
                     for (int j = 1; j < 5; j++) {
+                        // 1. 样例 1 中，观察本行执行后 s1 的变化（节选）  0 → 0 → 0 → 0。
                         long s1 = f[i][j].sum;
                         long s2 = f[k + 1][j - 1].sum + t.weight;
+                        // 2. 边界自测  令 s1 恰好等于 s2，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (s1 > s2) {
                             f[i + 1][j] = f[i][j];
                             continue;

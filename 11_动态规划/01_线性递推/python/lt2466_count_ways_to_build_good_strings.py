@@ -1,4 +1,7 @@
 # LeetCode 2466 · 统计构造好字符串的方案数 / Count Ways To Build Good Strings · Medium
+# 配套笔记  ../LT_2466_动态规划_统计构造好字符串的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [3,3,1,1] → 8
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1015
 # https://leetcode.cn/problems/count-ways-to-build-good-strings/
 # 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -23,13 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2466.Count%20Ways%20To%20Build%20Good%20Strings/README.md
 class SolutionV1:
     def countGoodStrings(self, low: int, high: int, zero: int, one: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i):
             if i > high:
                 return 0
             ans = 0
             if low <= i <= high:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             ans += dfs(i + zero) + dfs(i + one)
             return ans % mod
@@ -48,13 +52,17 @@ class SolutionV2:
         for i in range(high, -1, -1):
             ans = int(low <= i <= high)
             if i + zero <= high:
+                # 1. 本轮对 ans 的贡献是 f[i + zero]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += f[i + zero]
             if i + one <= high:
+                # 2. 本轮对 ans 的贡献是 f[i + one]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += f[i + one]
             f[i] = ans % mod
+        # 3. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0]
 
 # 解法 3 · 动态规划 (自顶向下)
+# 以 dfs(length) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The recursive solution has overlapping subproblems because we may reach the same string length through different paths. For example, adding `zero` then `one` might give the same length as adding `one` then `zero`. Memoization stores the result for each length we have already computed, avoiding redundant calculations.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-ways-to-build-good-strings.md
@@ -67,9 +75,9 @@ class SolutionV3:
             if length > high:
                 return 0
             if length in dp:
+                # 需要交出的状态是 dp[length]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[length]
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[length] = 1 if length >= low else 0
             dp[length] += dfs(length + zero) + dfs(length + one)
             return dp[length] % mod

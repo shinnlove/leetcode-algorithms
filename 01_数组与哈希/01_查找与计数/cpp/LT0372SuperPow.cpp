@@ -1,4 +1,7 @@
 // LeetCode 372 · 超级次方 / Super Pow · Medium
+// 配套笔记  ../LT_0372_数组与哈希_超级次方.md
+// 手算样例 1（参数列表 → 参考结果）  [2,[3]] → 8
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1484
 // https://leetcode.cn/problems/super-pow/
 // 快速幂
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return modPow(x * x % kMod, (n / 2)) % kMod` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/372.%20Super%20Pow
 namespace method2 {

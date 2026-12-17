@@ -1,4 +1,7 @@
 # LeetCode 2099 · 找到和最大的长度为 K 的子序列 / Find Subsequence of Length K With the Largest Sum · Easy
+# 配套笔记  ../LT_2099_堆与TopK_找到和最大的长度为_K_的子序列.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3,3],2] → [3,3]
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #717
 # https://leetcode.cn/problems/find-subsequence-of-length-k-with-the-largest-sum/
 # 排序
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2099.Find%20Subsequence%20of%20Length%20K%20With%20the%20Largest%20Sum/README.md
 class SolutionV1:
     def maxSubsequence(self, nums: list[int], k: int) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  nums=[2,1,3,3], k=2 → idx=[2,3]。
         idx = sorted(range(len(nums)), key=lambda i: nums[i])[-k:]
         return [nums[i] for i in sorted(idx)]
 
@@ -31,7 +34,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 快速选择 solution
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-subsequence-of-length-k-with-the-largest-sum.cpp
 # Time:  O(n)
@@ -51,6 +53,7 @@ class SolutionV2(object):
         def nth_element(nums, n, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

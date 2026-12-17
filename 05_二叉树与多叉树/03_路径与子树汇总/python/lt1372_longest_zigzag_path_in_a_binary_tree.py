@@ -1,4 +1,7 @@
 # LeetCode 1372 · 二叉树中的最长交错路径 / Longest ZigZag Path in a Binary Tree · Medium
+# 配套笔记  ../LT_1372_二叉树与多叉树_二叉树中的最长交错路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,1,1,1,null,null,1,1,null,1,null,null,null,1]] → 3
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #723
 # https://leetcode.cn/problems/longest-zigzag-path-in-a-binary-tree/
 # DFS、显式栈
@@ -29,11 +32,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def longestZigZag(self, root: TreeNode) -> int:
         def dfs(root, l, r):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             nonlocal ans
+            # 2. ans 是滚动维护的历史最大值。新候选 l, r 不能改进时保留原值。
             ans = max(ans, l, r)
             dfs(root.left, r + 1, 0)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right, 0, l + 1)
 
         ans = 0
@@ -56,8 +62,10 @@ class SolutionV2:
         stk = [(root, 0, 0)]
         while stk:
             node, l, r = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
+            # 2. ans 是滚动维护的历史最大值。新候选 l, r 不能改进时保留原值。
             ans = max(ans, l, r)
             stk.append((node.right, 0, l + 1))
             stk.append((node.left, r + 1, 0))

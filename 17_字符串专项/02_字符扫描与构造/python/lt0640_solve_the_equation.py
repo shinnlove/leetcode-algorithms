@@ -1,4 +1,7 @@
 # LeetCode 640 · 求解方程 / Solve the Equation · Medium
+# 配套笔记  ../LT_0640_字符串专项_求解方程.md
+# 手算样例 1（参数列表 → 参考结果）  ["x+5-3+x=6+x-2"] → "x=2"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1475
 # https://leetcode.cn/problems/solve-the-equation/
 # 逐项迭代
@@ -17,7 +20,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return "x=" + str(constant // coefficient)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/640.%20Solve%20the%20Equation
 class SolutionV1:
@@ -30,6 +32,7 @@ class SolutionV1:
 
       for i, c in enumerate(s):
         if c.isdigit():
+          # 1. num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
           num = num * 10 + int(c)
         elif c in '+-':
           constant += sign * num
@@ -38,6 +41,7 @@ class SolutionV1:
         else:
           if i > 0 and num == 0 and s[i - 1] == '0':
             continue
+          # 2. 样例 1 中的一步  coefficient=0, num=0, sign=1 → coefficient=1。
           coefficient += sign if num == 0 else sign * num
           num = 0
 
@@ -60,7 +64,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 正则匹配实现
-# 代码使用正则匹配。与首解相比，省去递归调用。 完整实现位于本题的 Python 文件。返回处 `return 'x=%d' % (b / a) if a else 'No solution' if b else 'Infinite solutions'` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/solve-the-equation.cpp
 # Time:  O(n)

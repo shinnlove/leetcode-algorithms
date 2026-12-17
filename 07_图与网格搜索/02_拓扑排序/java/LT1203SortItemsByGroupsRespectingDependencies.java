@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1203 · 项目管理 / Sort Items by Groups Respecting Dependencies · Hard
+ * 配套笔记  ../LT_1203_图与网格搜索_项目管理.md
+ * 手算样例 1（参数列表 → 参考结果）  [8,2,[-1,-1,1,0,0,1,0,-1],[[],[6],[5],[6],[3,6],[],[],[]]] → [6,3,4,1,5,2,0,7]
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1247
  * https://leetcode.cn/problems/sort-items-by-groups-respecting-dependencies/
  * 拓扑排序、Topological Sort (DFS)
@@ -68,6 +71,7 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
                 }
                 List<Integer> items = new ArrayList<>();
                 for (int i = 0; i < n + m; ++i) {
+                    // 样例 1 中，观察本行执行后 items 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                     items.add(i);
                 }
                 var groupOrder = topoSort(groupDegree, groupGraph, items);
@@ -95,7 +99,6 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
                 }
                 List<Integer> ans = new ArrayList<>();
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     ans.add(i);
                     for (int j : graph[i]) {
@@ -182,12 +185,14 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
             private boolean dfs(int node, List<Integer>[] adj, int[] visited, List<Integer> topo) {
                 if (visited[node] == 1) return true;
                 if (visited[node] == 2) return false;
+                // 1. 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[node] = 1;
                 for (int neighbor : adj[node]) {
                     if (dfs(neighbor, adj, visited, topo)) {
                         return true;
                     }
                 }
+                // 2. 样例 1 中，观察本行执行后 topo 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,4]。
                 topo.add(node);
                 visited[node] = 2;
                 return false;
@@ -198,7 +203,6 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
 
     /**
      * 解法 3 · 单调栈
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1201_1300/s1203_sort_items_by_groups_respecting_dependencies/Solution.java
      */
@@ -228,6 +232,7 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
                     topo.add(v);
                     ArrayList<Integer> edges = adj.get(v);
                     for (int nbr : edges) {
+                        // 1. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         indegree[nbr]--;
                         if (indegree[nbr] == 0) {
                             q.push(nbr);
@@ -249,6 +254,7 @@ public class LT1203SortItemsByGroupsRespectingDependencies {
                 ArrayList<ArrayList<Integer>> graph = new ArrayList<>();
                 int nodes = n + 2 * m;
                 for (int i = 0; i < nodes; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 graph 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     graph.add(new ArrayList<>());
                 }
                 for (int i = 0; i < n; ++i) {

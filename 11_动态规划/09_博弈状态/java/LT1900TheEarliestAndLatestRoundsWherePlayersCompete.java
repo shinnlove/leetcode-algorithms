@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1900 · 最佳运动员的比拼回合 / The Earliest and Latest Rounds Where Players Compete · Hard
+ * 配套笔记  ../LT_1900_动态规划_最佳运动员的比拼回合.md
+ * 手算样例 1（参数列表 → 参考结果）  [11,2,4] → [3,4]
+ * 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
  * 11_动态规划 / 09_博弈状态 · 全局 #1014
  * https://leetcode.cn/problems/the-earliest-and-latest-rounds-where-players-compete/
  * 记忆化搜索 + 二进制枚举、记忆化、动态规划、优化前
@@ -35,6 +38,7 @@ public class LT1900TheEarliestAndLatestRoundsWherePlayersCompete {
 
     /**
      * 解法 1 · 记忆化搜索 + 二进制枚举
+     * 推演 f[l][r][n] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 状态是当前人数与两名指定选手的位置。枚举其他对局胜者，强制两名选手晋级，再按原顺序压缩到下一轮；当两人首尾相对即下一场相遇。 我们定义一个函数 $dfs(l, r, n)$，表示在当前回合中，编号为 $l$ 和 $r$ 的运动员在 $n$ 名运动员中比拼的最早和最晚回合数。 函数 $dfs(l, r, n)$ 的执行逻辑如下： 1. 如果 $l + r = n - 1$，说明两名运动员在当前回合中比拼，返回 $[1, 1]$。 2. 如果 $f[l][r][n] \neq 0$，说明之前已经计算过这个状态，直接返回结果。 3. 初始化最早回合数为正无穷大，最晚回合数为负无穷大。 4. 计算当前回合中前半部分的运动员数目 $m = n / 2$。 5. 枚举前半部分的所有可能的胜者组合（使用二进制枚举），对于每一种组合： - 根据当前组合确定哪些运动员获胜。 - 确定当前回合中编号为 $l$ 和 $r$ 的运动员在当前回合中的位置。
      * 当前二进制枚举实现每个状态有O(n·2^(n/2))转移，状态粗略上界O(n³)，故保守时间上界O(n⁴·2^(n/2))，记忆表O(n³)，递归深度O(log n)。不要套用另一种多项式转移的复杂度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1900.The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete/README.md
@@ -85,6 +89,7 @@ public class LT1900TheEarliestAndLatestRoundsWherePlayersCompete {
                         }
                     }
                     int[] t = dfs(a, b, c);
+                    // min 是滚动维护的历史最小值。新候选 t[0] + 1 不能改进时保留原值。
                     min = Math.min(min, t[0] + 1);
                     max = Math.max(max, t[1] + 1);
                 }
@@ -104,7 +109,6 @@ public class LT1900TheEarliestAndLatestRoundsWherePlayersCompete {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return mem[l][r][k] = new int[] {a, b}` 给出了这一版最终取值的位置。
      * 时间 O(n^4)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1900.%20The%20Earliest%20and%20Latest%20Rounds%20Where%20Players%20Compete
      */
@@ -124,13 +128,16 @@ public class LT1900TheEarliestAndLatestRoundsWherePlayersCompete {
             if (l > r)
               return solve(r, l, k, mem);
             if (!Arrays.equals(mem[l][r][k], new int[] {0, 0}))
+              // 1. 需要交出的状态是 mem[l][r][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[l][r][k];
 
+            // 2. 给 a 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int a = Integer.MAX_VALUE;
             int b = Integer.MIN_VALUE;
 
             // Enumerate all the possible positions.
             for (int i = 1; i <= l; ++i)
+              // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
               for (int j = l - i + 1; j <= r - i; ++j) {
                 if (i + j > (k + 1) / 2 || i + j < l + r - k / 2)
                   continue;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 324 · 摆动排序 II / Wiggle Sort II · Medium
+ * 配套笔记  ../LT_0324_排序与分治_摆动排序_II.md
+ * 排序：排序后把较小一半和较大一半分别从大到小填入偶数位、奇数位，尽量把重复值隔开。题目要求严格小于/大于，不是普通非严格摆动。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,1,1,6,4]] → [1,6,1,5,1,4]
+ * 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
  * 21_排序与分治 / 01_排序实现与比较器 · 全局 #799
  * https://leetcode.cn/problems/wiggle-sort-ii/
  * 排序、桶排序
@@ -38,8 +42,7 @@ public class LT0324WiggleSortII {
             public void wiggleSort(int[] nums) {
                 // 排序后把较小一半和较大一半分别从大到小填入偶数位、奇数位，尽量把重复值隔开。题目要求严格小于/大于，不是普通非严格摆动。
                 int[] arr = nums.clone();
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 int n = nums.length;
                 int i = (n - 1) >> 1, j = n - 1;
@@ -66,6 +69,7 @@ public class LT0324WiggleSortII {
                 // 排序后把较小一半和较大一半分别从大到小填入偶数位、奇数位，尽量把重复值隔开。题目要求严格小于/大于，不是普通非严格摆动。
                 int[] bucket = new int[5001];
                 for (int v : nums) {
+                    // 1. bucket 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++bucket[v];
                 }
                 int n = nums.length;
@@ -75,6 +79,7 @@ public class LT0324WiggleSortII {
                         --j;
                     }
                     nums[i] = j;
+                    // 2. bucket 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     --bucket[j];
                 }
                 for (int i = 0; i < n; i += 2) {
@@ -91,7 +96,6 @@ public class LT0324WiggleSortII {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return quickSelect(nums, nextSwapped + 1, r, k - count)` 给出了这一版最终取值的位置。
      * 时间 O(n) \to O(n^2)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/324.%20Wiggle%20Sort%20II
      */
@@ -123,6 +127,7 @@ public class LT0324WiggleSortII {
 
             int nextSwapped = l;
             for (int i = l; i < r; ++i)
+              // 边界自测  令 nums[i] 恰好等于 pivot，仍会进入这一分支。若改变比较符号，最小反例是什么？
               if (nums[i] >= pivot)
                 swap(nums, nextSwapped++, i);
             swap(nums, nextSwapped, r);

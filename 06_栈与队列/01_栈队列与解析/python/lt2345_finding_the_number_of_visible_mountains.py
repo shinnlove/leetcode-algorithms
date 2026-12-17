@@ -1,4 +1,7 @@
 # LeetCode 2345 · 寻找可见山的数量 / Finding the Number of Visible Mountains · Medium
+# 配套笔记  ../LT_2345_栈与队列_寻找可见山的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,2],[6,3],[5,4]]] → 2
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1742
 # https://leetcode.cn/problems/finding-the-number-of-visible-mountains/
 # 区间排序 + 遍历
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2345.Finding%20the%20Number%20of%20Visible%20Mountains/README.md
 class SolutionV1:
     def visibleMountains(self, peaks: list[list[int]]) -> int:
+        # 1. 样例 1 中的一步  peaks=[[2,2],[6,3],[5,4]] → arr=[(0,4),(3,9),(1,9)]。
         arr = [(x - y, x + y) for x, y in peaks]
         cnt = Counter(arr)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr.sort(key=lambda x: (x[0], -x[1]))
         ans, cur = 0, -inf
         for l, r in arr:
+            # 2. 边界自测  令 r 恰好等于 cur，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if r <= cur:
                 continue
             cur = r
@@ -40,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序, 单调栈
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/finding-the-number-of-visible-mountains.cpp
 
@@ -55,10 +58,11 @@ class SolutionV2(object):
             x2, y2 = b
             return x2-y2 <= x1-y1 and x1+y1 <= x2+y2
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 peaks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         peaks.sort()
         stk = []
         for i in range(len(peaks)):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and is_covered(peaks[stk[-1]], peaks[i]):
                 stk.pop()
             if (i-1 == -1 or peaks[i-1] != peaks[i]) and (not stk or not is_covered(peaks[i], peaks[stk[-1]])):  # not duplicted and not covered
@@ -77,12 +81,12 @@ class SolutionV3:
     ans = 0
     maxRightFoot = 0
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     peaks.sort(key=lambda x: (x[0] - x[1], -x[0]))
 
     for i, peak in enumerate(peaks):
       overlapWithNext = i + 1 < len(peaks) and peak == peaks[i + 1]
       currRightFoot = peak[0] + peak[1]
+      # 边界自测  令 currRightFoot 恰好等于 maxRightFoot，不会进入这一分支。若改变比较符号，最小反例是什么？
       if currRightFoot > maxRightFoot:
         if not overlapWithNext:
           ans += 1

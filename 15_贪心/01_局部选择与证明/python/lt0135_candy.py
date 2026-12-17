@@ -1,4 +1,8 @@
 # LeetCode 135 · 分发糖果 / Candy · Hard
+# 配套笔记  ../LT_0135_贪心_分发糖果.md
+# 左右相邻约束都必须满足，两遍扫描取较大值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,2]] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #134
 # https://leetcode.cn/problems/candy/
 # 两次遍历、枚举所有候选
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def candy(self, ratings: list[int]) -> int:
         n = len(ratings)
+        # 样例 1 中的一步  n=3 → left=[1,1,1]。
         left = [1] * n
         right = [1] * n
         for i in range(1, n):
@@ -50,11 +55,13 @@ class SolutionV2:
                 arr[i + 1] = arr[i] + 1
             elif arr[i] == arr[i + 1]:
                 arr[i + 1] = arr[i]
+                # 1. arr 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 arr[i] += 1
                 for j in range(i - 1, -1, -1):
                     if ratings[j] > ratings[j + 1]:
                         if arr[j + 1] < arr[j]:
                             break
+                        # 2. arr 以 j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         arr[j] += 1
 
         return sum(arr)

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2410 · 运动员和训练师的最大匹配数 / Maximum Matching of Players With Trainers · Medium
+ * 配套笔记  ../LT_2410_双指针_运动员和训练师的最大匹配数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,7,9],[8,2,5,8]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #847
  * https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/
  * 贪心 + 双指针、贪心 + 双指针（遍历训练师）
@@ -37,10 +40,9 @@ public class LT2410MaximumMatchingOfPlayersWithTrainers {
         public static class Solution {
             public int matchPlayersAndTrainers(int[] players, int[] trainers) {
                 // n,m \le 10^5，两两尝试配对会超时。训练师若能匹配更弱的运动员，也就能匹配更强的运动员，所以应把刚好够用的训练师分给当前最弱的运动员。 两边按能力升序排列后，从弱到强处理运动员，训练师指针只向前走：能力不足的跳过，遇到第一个够用的就配上一对。总时间由排序决定。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 players 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(players);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
+                // 2. 先把 trainers 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(trainers);
                 int m = players.length, n = trainers.length;
                 for (int i = 0, j = 0; i < m; ++i, ++j) {
@@ -66,10 +68,9 @@ public class LT2410MaximumMatchingOfPlayersWithTrainers {
         public static class Solution {
             public int matchPlayersAndTrainers(int[] players, int[] trainers) {
                 // 方法一在处理每名运动员时，还要用内层循环跳过能力不足的训练师，训练师用完则提前返回。改成遍历训练师之后，这两步都可以省去。 两边按能力升序排列，从弱到强查看训练师，指针停在最弱的未匹配运动员上。训练师能力不足时，剩余运动员只会更强，直接跳过。能力足够就完成匹配，指针前进一步。指针最终的位置就是匹配数，复杂度与方法一相同。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 players 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(players);
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
+                // 2. 先把 trainers 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(trainers);
                 int j = 0, m = players.length;
                 for (int t : trainers) {

@@ -1,4 +1,7 @@
 # LeetCode 1760 · 袋子里最少数目的球 / Minimum Limit of Balls in a Bag · Medium
+# 配套笔记  ../LT_1760_二分查找_袋子里最少数目的球.md
+# 手算样例 1（参数列表 → 参考结果）  [[9],2] → 3
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #672
 # https://leetcode.cn/problems/minimum-limit-of-balls-in-a-bag/
 # 二分查找

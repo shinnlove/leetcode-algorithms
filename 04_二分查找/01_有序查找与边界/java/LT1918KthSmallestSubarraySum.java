@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1918 · 第 K 小的子数组和 / Kth Smallest Subarray Sum · Medium
+ * 配套笔记  ../LT_1918_二分查找_第_K_小的子数组和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3],4] → 3
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1687
  * https://leetcode.cn/problems/kth-smallest-subarray-sum/
  * 二分查找 + 双指针
@@ -34,12 +37,15 @@ public class LT1918KthSmallestSubarraySum {
             public int kthSmallestSubarraySum(int[] nums, int k) {
                 int l = 1 << 30, r = 0;
                 for (int x : nums) {
+                    // 1. l 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                     l = Math.min(l, x);
                     r += x;
                 }
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (f(nums, mid) >= k) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -56,6 +62,7 @@ public class LT1918KthSmallestSubarraySum {
                     while (t > s) {
                         t -= nums[j++];
                     }
+                    // 4. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 3 → 4 → 1。
                     cnt += i - j + 1;
                 }
                 return cnt;

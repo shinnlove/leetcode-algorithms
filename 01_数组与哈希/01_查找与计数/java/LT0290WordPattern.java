@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 290 · 单词规律 / Word Pattern · Easy
+ * 配套笔记  ../LT_0290_数组与哈希_单词规律.md
+ * 把字符映射对象改为单词。
+ * 手算样例 1（参数列表 → 参考结果）  ["abba","dog cat cat dog"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #205
  * https://leetcode.cn/problems/word-pattern/
  * 哈希表、哈希集合
@@ -49,6 +53,7 @@ public class LT0290WordPattern {
                     if (!d1.getOrDefault(a, b).equals(b) || d2.getOrDefault(b, a) != a) {
                         return false;
                     }
+                    // 样例 1 中，观察本行执行后 d1 的变化（节选）  {a:"dog"} → {a:"dog",b:"cat"} → {a:"dog",b:"cat"} → {a:"dog",b:"cat"}。
                     d1.put(a, b);
                     d2.put(b, a);
                 }
@@ -83,6 +88,7 @@ public class LT0290WordPattern {
                         if (store.contains(words[i])) {
                             return false;
                         }
+                        // 样例 1 中，观察本行执行后 charToWord 的变化（节选）  {a:0} → {a:0,b:1}。
                         charToWord.put(c, i);
                         store.add(words[i]);
                     }

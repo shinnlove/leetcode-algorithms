@@ -1,4 +1,8 @@
 // LeetCode 387 · 字符串中的第一个唯一字符 / First Unique Character in a String · Easy
+// 配套笔记  ../LT_0387_数组与哈希_字符串中的第一个唯一字符.md
+// 找首个频数为一的位置。
+// 手算样例 1（参数列表 → 参考结果）  ["leetcode"] → 0
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #268
 // https://leetcode.cn/problems/first-unique-character-in-a-string/
 // 计数、Iteration、枚举所有候选
@@ -17,6 +21,7 @@ public:
     int firstUniqChar(string s) {
         int cnt[26]{};
         for (char& c : s) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         int n = s.size();
@@ -43,6 +48,7 @@ public:
         for (char ch = 'a'; ch <= 'z'; ch++) {
             int firstIndex = s.find(ch);
             if (firstIndex != string::npos && s.rfind(ch) == firstIndex) {
+                // res 是滚动维护的历史最小值。新候选 firstIndex 不能改进时保留原值。
                 res = min(res, firstIndex);
             }
         }

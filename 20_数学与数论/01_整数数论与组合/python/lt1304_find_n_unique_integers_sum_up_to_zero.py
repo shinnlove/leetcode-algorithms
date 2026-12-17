@@ -1,4 +1,7 @@
 # LeetCode 1304 · 和为零的 N 个不同整数 / Find N Unique Integers Sum up to Zero · Easy
+# 配套笔记  ../LT_1304_数学与数论_和为零的_N_个不同整数.md
+# 手算样例 1（参数列表 → 参考结果）  [5] → [-7,-1,1,3,4]
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #852
 # https://leetcode.cn/problems/find-n-unique-integers-sum-up-to-zero/
 # 构造、构造 + 数学
@@ -24,6 +27,7 @@ class SolutionV1:
     def sumZero(self, n: int) -> list[int]:
         ans = []
         for i in range(n >> 1):
+            # 样例 1 中的一步  i=0, ans=[] → ans=[1]。
             ans.append(i + 1)
             ans.append(-(i + 1))
         if n & 1:
@@ -45,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 前后缀
-# 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
 # 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/python/1304_Find_N_Unique_Integers_Sum_up_to_Zero.py
 class SolutionV3:

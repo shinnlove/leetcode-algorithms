@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3047 · 求交集区域内的最大正方形面积 / Find the Largest Area of Square Inside Two Rectangles · Medium
+ * 配套笔记  ../LT_3047_数学与数论_求交集区域内的最大正方形面积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,1]],[[3,3],[4,4],[6,6]]] → 1
+ * 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
  * 20_数学与数论 / 02_几何 · 全局 #1296
  * https://leetcode.cn/problems/find-the-largest-area-of-square-inside-two-rectangles/
  * 枚举、优化前
@@ -39,8 +42,10 @@ public class LT3047FindTheLargestAreaOfSquareInsideTwoRectangles {
             public long largestSquareArea(int[][] bottomLeft, int[][] topRight) {
                 long ans = 0;
                 for (int i = 0; i < bottomLeft.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 x1 的变化（节选）  1 → 2 → 3。
                     int x1 = bottomLeft[i][0], y1 = bottomLeft[i][1];
                     int x2 = topRight[i][0], y2 = topRight[i][1];
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < bottomLeft.length; ++j) {
                         int x3 = bottomLeft[j][0], y3 = bottomLeft[j][1];
                         int x4 = topRight[j][0], y4 = topRight[j][1];
@@ -48,6 +53,7 @@ public class LT3047FindTheLargestAreaOfSquareInsideTwoRectangles {
                         int h = Math.min(y2, y4) - Math.max(y1, y3);
                         int e = Math.min(w, h);
                         if (e > 0) {
+                            // 3. ans 是滚动维护的历史最大值。新候选 1L * e * e 不能改进时保留原值。
                             ans = Math.max(ans, 1L * e * e);
                         }
                     }
@@ -73,9 +79,11 @@ public class LT3047FindTheLargestAreaOfSquareInsideTwoRectangles {
                     for (int j = 0; j < i; j++) {
                         int[] b2 = bottomLeft[j];
                         int[] t2 = topRight[j];
+                        // 1. 样例 1 中，观察本行执行后 width 的变化（节选）  1 → 0 → 1。
                         int width = Math.min(t1[0], t2[0]) - Math.max(b1[0], b2[0]);
                         int height = Math.min(t1[1], t2[1]) - Math.max(b1[1], b2[1]);
                         int side = Math.min(width, height);
+                        // 2. maxSide 是滚动维护的历史最大值。新候选 side 不能改进时保留原值。
                         maxSide = Math.max(maxSide, side);
                     }
                 }

@@ -1,4 +1,8 @@
 // LeetCode 315 · 计算右侧小于当前元素的个数 / Count of Smaller Numbers After Self · Hard
+// 配套笔记  ../LT_0315_排序与分治_计算右侧小于当前元素的个数.md
+// 归并或树状数组统计右侧更小元素。
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,6,1]] → [2,1,1,0]
+// 自测  先画出左右两段，拆开计算段内与跨段贡献，避免在归并后又统计一遍段内贡献。
 // 21_排序与分治 / 02_归并与分治计数 · 全局 #419
 // https://leetcode.cn/problems/count-of-smaller-numbers-after-self/
 // 树状数组、线段树、Fenwick 树
@@ -31,6 +35,7 @@ public:
     int query(int x) {
         int s = 0;
         while (x > 0) {
+            // 1. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c[x];
             x -= lowbit(x);
         }
@@ -47,7 +52,7 @@ public:
     vector<int> countSmaller(vector<int>& nums) {
         unordered_set<int> s(nums.begin(), nums.end());
         vector<int> alls(s.begin(), s.end());
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 alls 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(alls.begin(), alls.end());
         unordered_map<int, int> m;
         int n = alls.size();
@@ -127,7 +132,7 @@ public:
     vector<int> countSmaller(vector<int>& nums) {
         unordered_set<int> s(nums.begin(), nums.end());
         vector<int> alls(s.begin(), s.end());
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 alls 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(alls.begin(), alls.end());
         unordered_map<int, int> m;
         int n = alls.size();
@@ -145,7 +150,6 @@ public:
 }
 
 // 解法 3 · Fenwick 树
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/315.%20Count%20of%20Smaller%20Numbers%20After%20Self
 namespace method3 {
@@ -170,6 +174,7 @@ class Solution {
 
  private:
   void mergeSort(vector<Item>& items, int l, int r, vector<int>& ans) {
+    // 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
     if (l >= r)
       return;
 
@@ -180,7 +185,6 @@ class Solution {
   }
 
   void merge(vector<Item>& items, int l, int m, int r, vector<int>& ans) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     vector<Item> sorted(r - l + 1);
     int k = 0;           // sorted's index
     int i = l;           // left's index

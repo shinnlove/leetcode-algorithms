@@ -1,4 +1,7 @@
 # LeetCode 1509 · 三次操作后最大值与最小值的最小差 / Minimum Difference Between Largest and Smallest Value in Three Moves · Medium
+# 配套笔记  ../LT_1509_贪心_三次操作后最大值与最小值的最小差.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,3,2,4]] → 0
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1408
 # https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/
 # 排序 + 贪心
@@ -25,11 +28,12 @@ class SolutionV1:
         n = len(nums)
         if n < 5:
             return 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         nums.sort()
         ans = inf
         for l in range(4):
             r = 3 - l
+            # 2. ans 是滚动维护的历史最小值。新候选 nums[n - 1 - r] - nums[l] 不能改进时保留原值。
             ans = min(ans, nums[n - 1 - r] - nums[l])
         return ans
 
@@ -38,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 代码使用选择算法、递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n + klogk)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-difference-between-largest-and-smallest-value-in-three-moves.cpp
 # Time:  O(n + klogk)
@@ -65,6 +68,7 @@ class SolutionV2(object):
                 nums[right], nums[new_pivot_idx] = nums[new_pivot_idx], nums[right]
                 return new_pivot_idx
 
+            # 当 left 和 right 指向同一位置，仍要处理这个位置。
             while left <= right:
                 pivot_idx = random.randint(left, right)
                 new_pivot_idx = partition_around_pivot(left, right, pivot_idx, nums, compare)
@@ -79,7 +83,6 @@ class SolutionV2(object):
         if len(nums) <= k:
             return 0
         nth_element(nums, 0, k, len(nums)-1)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums[:k] = sorted(nums[:k])
         nth_element(nums, k, max(k, len(nums)-k), len(nums)-1)
         nums[-k:] = sorted(nums[-k:])

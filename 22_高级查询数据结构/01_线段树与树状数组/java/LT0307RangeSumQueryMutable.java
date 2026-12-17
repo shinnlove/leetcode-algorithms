@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 307 · 区域和检索 - 数组可修改 / Range Sum Query - Mutable · Medium
+ * 配套笔记  ../LT_0307_高级查询数据结构_区域和检索_-_数组可修改.md
+ * 手算样例 1（参数列表 → 参考结果）  [["NumArray","sumRange","update","sumRange"],[[[1,3,5]],[0,2],[1,2],[0,2]]] → [null,9,null,8]
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #961
  * https://leetcode.cn/problems/range-sum-query-mutable/
  * 树状数组、线段树、枚举所有候选
@@ -40,6 +43,7 @@ public class LT0307RangeSumQueryMutable {
                 // 相对 303 题，本题需在单点修改后仍能快速求区间和。若每次修改后重建前缀和，或每次询问线性扫描，均无法同时把两类操作压到对数级。 树状数组用低位差分维护前缀和： update 沿 x+=x\&-x 向上加增量， query 沿 x-=x\&-x 向下取前缀。区间和写成两个前缀之差；修改时先读出旧值再写入差值。构造按位插入即可。
                 while (x <= n) {
                     c[x] += delta;
+                    // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     x += x & -x;
                 }
             }
@@ -47,6 +51,7 @@ public class LT0307RangeSumQueryMutable {
             public int query(int x) {
                 int s = 0;
                 while (x > 0) {
+                    // 2. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= x & -x;
                 }
@@ -111,6 +116,7 @@ public class LT0307RangeSumQueryMutable {
                     tr[u].v = nums[l - 1];
                     return;
                 }
+                // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1。
                 int mid = (l + r) >> 1;
                 build(u << 1, l, mid);
                 build(u << 1 | 1, mid + 1, r);
@@ -123,6 +129,7 @@ public class LT0307RangeSumQueryMutable {
                     return;
                 }
                 int mid = (tr[u].l + tr[u].r) >> 1;
+                // 2. 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x <= mid) {
                     modify(u << 1, x, v);
                 } else {
@@ -189,6 +196,7 @@ public class LT0307RangeSumQueryMutable {
             public int sumRange(int left, int right) {
                 int res = 0;
                 for (int i = left; i <= right; i++) {
+                    // 本轮对 res 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += nums[i];
                 }
                 return res;

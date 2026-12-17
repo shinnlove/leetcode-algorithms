@@ -1,4 +1,7 @@
 # LeetCode 1680 · 连接连续二进制数字 / Concatenation of Consecutive Binary Numbers · Medium
+# 配套笔记  ../LT_1680_位运算_连接连续二进制数字.md
+# 手算样例 1（参数列表 → 参考结果）  [1] → 1
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1377
 # https://leetcode.cn/problems/concatenation-of-consecutive-binary-numbers/
 # 位运算、位运算（优化）、暴力

@@ -1,4 +1,8 @@
 # LeetCode 1456 · 定长子串中元音的最大数目 / Maximum Number of Vowels in a Substring of Given Length · Medium
+# 配套笔记  ../LT_1456_滑动窗口_定长子串中元音的最大数目.md
+# 固定窗口统计元音。
+# 手算样例 1（参数列表 → 参考结果）  ["abciiidef",3] → 3
+# 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 # 03_滑动窗口 / 02_定长窗口 · 全局 #213
 # https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/
 # 滑动窗口、Prefix Count、滑动窗口 (Bit Mask)
@@ -27,6 +31,7 @@ class SolutionV1:
         ans = cnt = sum(c in vowels for c in s[:k])
         for i in range(k, len(s)):
             cnt += int(s[i] in vowels) - int(s[i - k] in vowels)
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, cnt)
         return ans
 
@@ -43,6 +48,7 @@ class SolutionV2:
 
         res = 0
         for i in range(k, len(s) + 1):
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, prefix[i] - prefix[i - k])
 
         return res
@@ -63,9 +69,11 @@ class SolutionV3:
         l = cnt = res = 0
         for r in range(len(s)):
             cnt += ((mask >> getId(s[r])) & 1)
+            # 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             if r - l + 1 > k:
                 cnt -= ((mask >> getId(s[l])) & 1)
                 l += 1
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, cnt)
         return res
 

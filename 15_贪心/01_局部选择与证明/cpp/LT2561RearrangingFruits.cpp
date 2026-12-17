@@ -1,4 +1,7 @@
 // LeetCode 2561 · 重排水果 / Rearranging Fruits · Hard
+// 配套笔记  ../LT_2561_贪心_重排水果.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,2,2],[1,4,1,2]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #807
 // https://leetcode.cn/problems/rearranging-fruits/
 // 贪心 + 构造
@@ -17,6 +20,7 @@ public:
         int n = basket1.size();
         unordered_map<int, int> cnt;
         for (int i = 0; i < n; ++i) {
+            // 1. cnt 以 basket1[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[basket1[i]]++;
             cnt[basket2[i]]--;
         }
@@ -29,9 +33,10 @@ public:
             for (int i = abs(v) / 2; i; --i) {
                 nums.push_back(x);
             }
+            // 2. mi 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
             mi = min(mi, x);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 3. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(nums);
         int m = nums.size();
         long long ans = 0;
@@ -44,7 +49,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 Quickselect: O(n), Sort: O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2561.%20Rearranging%20Fruits
 namespace method2 {
@@ -55,9 +59,11 @@ class Solution {
     unordered_map<int, int> count;
 
     for (const int b : basket1)
+      // 1. count 以 b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[b];
 
     for (const int b : basket2)
+      // 2. count 以 b 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
       --count[b];
 
     for (const auto& [num, freq] : count) {

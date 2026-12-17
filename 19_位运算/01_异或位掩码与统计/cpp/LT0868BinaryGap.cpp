@@ -1,4 +1,7 @@
 // LeetCode 868 · 二进制间距 / Binary Gap · Easy
+// 配套笔记  ../LT_0868_位运算_二进制间距.md
+// 手算样例 1（参数列表 → 参考结果）  [22] → 2
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1075
 // https://leetcode.cn/problems/binary-gap/
 // 位运算、逐项迭代
@@ -18,6 +21,7 @@ public:
         int ans = 0;
         for (int pre = 100, cur = 0; n != 0; n >>= 1) {
             if (n & 1) {
+                // ans 是滚动维护的历史最大值。新候选 cur - pre 不能改进时保留原值。
                 ans = max(ans, cur - pre);
                 pre = cur;
             }
@@ -29,7 +33,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(log n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/868.%20Binary%20Gap
 namespace method2 {
@@ -41,6 +44,7 @@ class Solution {
     // d := the distance between any two 1s
     for (int d = -32; n; n /= 2, ++d)
       if (n % 2 == 1) {
+        // ans 是滚动维护的历史最大值。新候选 d 不能改进时保留原值。
         ans = max(ans, d);
         d = 0;
       }

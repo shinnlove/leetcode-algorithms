@@ -1,4 +1,8 @@
 // LeetCode 853 · 车队 / Car Fleet · Medium
+// 配套笔记  ../LT_0853_栈与队列_车队.md
+// 先按位置排序，追上前车后合并为一个车队。
+// 手算样例 1（参数列表 → 参考结果）  [12,[10,8,0,5,3],[2,4,1,1,3]] → 3
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #495
 // https://leetcode.cn/problems/car-fleet/
 // 排序
@@ -17,7 +21,6 @@ public:
         int n = position.size();
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return position[i] > position[j];
         });
@@ -25,6 +28,7 @@ public:
         double pre = 0;
         for (int i : idx) {
             double t = 1.0 * (target - position[i]) / speed[i];
+            // 边界自测  令 t 恰好等于 pre，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (t > pre) {
                 ++ans;
                 pre = t;
@@ -47,7 +51,6 @@ public:
         for (int i = 0; i < position.size(); i++) {
             pair.push_back({position[i], speed[i]});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(pair.rbegin(), pair.rend());
         vector<double> stack;
         for (auto& p : pair) {

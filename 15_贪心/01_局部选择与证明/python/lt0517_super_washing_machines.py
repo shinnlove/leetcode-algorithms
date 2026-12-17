@@ -1,4 +1,7 @@
 # LeetCode 517 · 超级洗衣机 / Super Washing Machines · Hard
+# 配套笔记  ../LT_0517_贪心_超级洗衣机.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,5]] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1382
 # https://leetcode.cn/problems/super-washing-machines/
 # 贪心
@@ -29,6 +32,7 @@ class SolutionV1:
         ans = s = 0
         for x in machines:
             x -= k
+            # 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             ans = max(ans, abs(s), x)
         return ans

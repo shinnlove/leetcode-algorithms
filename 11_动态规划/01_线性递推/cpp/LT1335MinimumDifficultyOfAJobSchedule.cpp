@@ -1,4 +1,7 @@
 // LeetCode 1335 · 工作计划的最低难度 / Minimum Difficulty of a Job Schedule · Hard
+// 配套笔记  ../LT_1335_动态规划_工作计划的最低难度.md
+// 手算样例 1（参数列表 → 参考结果）  [[6,5,4,3,2,1],2] → 7
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1495
 // https://leetcode.cn/problems/minimum-difficulty-of-a-job-schedule/
 // 动态规划、动态规划 (自顶向下)、动态规划 (自顶向下 Optimized)
@@ -16,6 +19,7 @@ class Solution {
 public:
     int minDifficulty(vector<int>& jobDifficulty, int d) {
         int n = jobDifficulty.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1][d + 1];
         memset(f, 0x3f, sizeof(f));
         f[0][0] = 0;
@@ -23,6 +27,7 @@ public:
             for (int j = 1; j <= min(d, i); ++j) {
                 int mx = 0;
                 for (int k = i; k; --k) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 jobDifficulty[k - 1] 不能改进时保留原值。
                     mx = max(mx, jobDifficulty[k - 1]);
                     f[i][j] = min(f[i][j], f[k - 1][j - 1] + mx);
                 }
@@ -34,6 +39,7 @@ public:
 }
 
 // 解法 2 · 动态规划 (自顶向下)
+// 以 dfs(0, d, -1, jobDifficulty) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We need to split `n` jobs across `d` days, where each day must have at least one job, and the difficulty of a day is the maximum difficulty among all jobs scheduled that day. This is a classic partitioning problem. At each step, we decide how many consecutive jobs to assign to the current day, then recursively solve for the remaining jobs and days. We track the maximum job difficulty seen so far for the current day and expl…
 // 时间: O(n * d * m) 空间: O(n * d * m)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-difficulty-of-a-job-schedule.md
@@ -52,7 +58,6 @@ class Solution {
             maxSoFar + dfs(i + 1, d - 1, -1, jobDifficulty)
         );
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[i][d][curMax + 1] = res;
         return res;
     }
@@ -94,14 +99,15 @@ private:
         int maxi = jobDifficulty[i];
         if (d == 1) {
             for (int j = i; j < n; j++) {
+                // 1. maxi 是滚动维护的历史最大值。新候选 jobDifficulty[j] 不能改进时保留原值。
                 maxi = max(maxi, jobDifficulty[j]);
             }
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][d] = maxi;
             return maxi;
         }
 
         int res = INT_MAX / 2;
+        // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
         for (int j = i + 1; j < n; j++) {
             res = min(res, maxi + dfs(j, d - 1, jobDifficulty));
             maxi = max(maxi, jobDifficulty[j]);

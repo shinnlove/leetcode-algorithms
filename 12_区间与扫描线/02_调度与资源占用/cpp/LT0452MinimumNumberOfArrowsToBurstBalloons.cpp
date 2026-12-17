@@ -1,4 +1,8 @@
 // LeetCode 452 · 用最少数量的箭引爆气球 / Minimum Number of Arrows to Burst Balloons · Medium
+// 配套笔记  ../LT_0452_区间与扫描线_用最少数量的箭引爆气球.md
+// 气球共享射击点，边界接触仍可同箭。
+// 手算样例 1（参数列表 → 参考结果）  [[[10,16],[2,8],[1,6],[7,12]]] → 2
+// 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 // 12_区间与扫描线 / 02_调度与资源占用 · 全局 #191
 // https://leetcode.cn/problems/minimum-number-of-arrows-to-burst-balloons/
 // 排序 + 贪心
@@ -14,7 +18,6 @@ namespace method1 {
 class Solution {
 public:
     int findMinArrowShots(vector<vector<int>>& points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(points.begin(), points.end(), [](vector<int>& a, vector<int>& b) {
             return a[1] < b[1];
         });
@@ -22,6 +25,7 @@ public:
         long long last = -(1LL << 60);
         for (auto& p : points) {
             int a = p[0], b = p[1];
+            // 边界自测  令 a 恰好等于 last，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (a > last) {
                 ++ans;
                 last = b;
@@ -40,7 +44,7 @@ namespace method2 {
 class Solution {
 public:
     int findMinArrowShots(vector<vector<int>>& points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 points 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(points.begin(), points.end());
         int res = points.size(), prevEnd = points[0][1];
 

@@ -1,4 +1,8 @@
 // LeetCode 101 · 对称二叉树 / Symmetric Tree · Easy
+// 配套笔记  ../LT_0101_二叉树与多叉树_对称二叉树.md
+// 改为左右镜像对应。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,4,4,3]] → true
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #99
 // https://leetcode.cn/problems/symmetric-tree/
 // 递归、广度优先搜索、逐项迭代
@@ -34,6 +38,7 @@ public:
             if (!root1 || !root2 || root1->val != root2->val) {
                 return false;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root1->left, root2->right) && dfs(root1->right, root2->left);
         };
         return dfs(root->left, root->right);
@@ -67,7 +72,6 @@ public:
 
         while (!queue.empty()) {
             for (int i = queue.size(); i > 0; i--) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [left, right] = queue.front();
                 queue.pop();
 
@@ -86,7 +90,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return p->val == q->val && //` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/101.%20Symmetric%20Tree
 namespace method3 {

@@ -1,4 +1,7 @@
 // LeetCode 3090 · 每个字符最多出现两次的最长子字符串 / Maximum Length Substring With Two Occurrences · Easy
+// 配套笔记  ../LT_3090_滑动窗口_每个字符最多出现两次的最长子字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["bcbbbcba"] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #577
 // https://leetcode.cn/problems/maximum-length-substring-with-two-occurrences/
 // 双指针、哈希计数
@@ -19,10 +22,13 @@ public:
         int cnt[26]{};
         for (int l = 0, r = 0; r < s.size(); ++r) {
             int idx = s[r] - 'a';
+            // 1. cnt 以 idx 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[idx];
             while (cnt[idx] > 2) {
+                // 2. cnt 以 s[l++] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[s[l++] - 'a'];
             }
+            // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans = max(ans, r - l + 1);
         }
         return ans;
@@ -31,7 +37,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3090.%20Maximum%20Length%20Substring%20With%20Two%20Occurrences
 namespace method2 {
@@ -42,8 +47,10 @@ class Solution {
     vector<int> count(26);
 
     for (int l = 0, r = 0; r < s.length(); ++r) {
+      // 1. count 以 s[r] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[s[r] - 'a'];
       while (count[s[r] - 'a'] > 2)
+        // 2. count 以 s[l++] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         --count[s[l++] - 'a'];
       ans = max(ans, r - l + 1);
     }

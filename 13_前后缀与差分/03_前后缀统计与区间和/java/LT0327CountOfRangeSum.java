@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 327 · 区间和的个数 / Count of Range Sum · Hard
+ * 配套笔记  ../LT_0327_前后缀与差分_区间和的个数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-2,5,-1],-2,2] → 3
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #545
  * https://leetcode.cn/problems/count-of-range-sum/
  * 前缀和 + 树状数组、前缀和、分治
@@ -60,6 +63,7 @@ public class LT0327CountOfRangeSum {
             public int query(int x) {
                 int s = 0;
                 while (x != 0) {
+                    // 1. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= x & -x;
                 }
@@ -80,8 +84,7 @@ public class LT0327CountOfRangeSum {
                     arr[j + 1] = s[i] - lower;
                     arr[j + 2] = s[i] - upper;
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 int m = 0;
                 for (int i = 0; i < arr.length; ++i) {
@@ -103,6 +106,7 @@ public class LT0327CountOfRangeSum {
             private int search(long[] nums, int r, long x) {
                 int l = 0;
                 while (l < r) {
+                    // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  4 → 2 → 1 → 0。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -117,7 +121,6 @@ public class LT0327CountOfRangeSum {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/327.%20Count%20of%20Range%20Sum
      */
@@ -156,6 +159,7 @@ public class LT0327CountOfRangeSum {
                 ++lo;
               while (hi <= r && prefix[hi] - prefix[i] <= upper)
                 ++hi;
+              // 本轮对 ans 的贡献是 hi - lo。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += hi - lo;
             }
 
@@ -185,7 +189,6 @@ public class LT0327CountOfRangeSum {
 
     /**
      * 解法 3 · 分治
-     * 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 时间 O(nlogn)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0301_0400/s0327_count_of_range_sum/Solution.java
      */
@@ -204,6 +207,7 @@ public class LT0327CountOfRangeSum {
                 if (end - start <= 1) {
                     return 0;
                 }
+                // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1 → 3。
                 int mid = (start + end) / 2;
                 int count =
                         countWhileMergeSort(sums, start, mid, lower, upper)
@@ -224,6 +228,7 @@ public class LT0327CountOfRangeSum {
                         cache[r++] = sums[t++];
                     }
                     cache[r] = sums[i];
+                    // 2. 本轮对 count 的贡献是 j - k。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += j - k;
                     r++;
                 }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 82 · 删除排序链表中的重复元素 II / Remove Duplicates from Sorted List II · Medium
+ * 配套笔记  ../LT_0082_链表_删除排序链表中的重复元素_II.md
+ * 整组重复值都要删除。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,4,4,5]] → [1,2,5]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #156
  * https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/
  * 一次遍历
@@ -30,6 +34,7 @@ public class LT0082RemoveDuplicatesFromSortedListII {
             public ListNode deleteDuplicates(ListNode head) {
                 // 用哈希表统计频次，再重建一条只含出现一次的节点，可以得到答案， n \le 300 时间也足够。这样做没有利用「已排序、重复必然相邻」，还需要 O(n) 额外空间。 同一值在链表中挤成一段，扫到一段就能决定整段去留。头节点也可能被删除，因此引入哑节点；整段都删时前驱不能跟着前进。为此让 pre 停在上一段保留节点， cur 滑过当前值段：若 pre.next 仍是 cur，说明这段只有一个，前驱前进；否则整段丢弃。
                 ListNode dummy = new ListNode(0, head);
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode pre = dummy;
                 ListNode cur = head;
                 while (cur != null) {
@@ -37,6 +42,7 @@ public class LT0082RemoveDuplicatesFromSortedListII {
                         cur = cur.next;
                     }
                     if (pre.next == cur) {
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  链节点(1) → 链节点(2) → 链节点(5)。
                         pre = cur;
                     } else {
                         pre.next = cur.next;

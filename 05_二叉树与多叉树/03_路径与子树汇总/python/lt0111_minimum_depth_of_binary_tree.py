@@ -1,4 +1,8 @@
 # LeetCode 111 · 二叉树的最小深度 / Minimum Depth of Binary Tree · Easy
+# 配套笔记  ../LT_0111_二叉树与多叉树_二叉树的最小深度.md
+# 最小深度不能把不存在的子树当作零高度候选。
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 2
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #414
 # https://leetcode.cn/problems/minimum-depth-of-binary-tree/
 # 递归、BFS、自顶向下 深度优先搜索
@@ -29,6 +33,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def minDepth(self, root: Optional[TreeNode]) -> int:
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         if root.left is None:
@@ -49,14 +54,15 @@ class SolutionV1:
 #         self.right = right
 class SolutionV2:
     def minDepth(self, root: Optional[TreeNode]) -> int:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         q = deque([root])
         ans = 0
         while 1:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if node.left is None and node.right is None:
                     return ans
@@ -66,7 +72,6 @@ class SolutionV2:
                     q.append(node.right)
 
 # 解法 3 · 自顶向下 深度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/111.%20Minimum%20Depth%20of%20Binary%20Tree
 class SolutionV3:
@@ -79,7 +84,6 @@ class SolutionV3:
     step = 1
     while q:
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         node = q.popleft()
         if not node.left and not node.right:
           return step

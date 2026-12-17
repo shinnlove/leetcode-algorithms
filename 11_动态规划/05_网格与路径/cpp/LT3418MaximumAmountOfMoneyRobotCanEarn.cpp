@@ -1,4 +1,7 @@
 // LeetCode 3418 · 机器人可以获得的最大金币数 / Maximum Amount of Money Robot Can Earn · Medium
+// 配套笔记  ../LT_3418_动态规划_机器人可以获得的最大金币数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1,-1],[1,-2,3],[2,-3,4]]] → 8
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1697
 // https://leetcode.cn/problems/maximum-amount-of-money-robot-can-earn/
 // 记忆化搜索、动态规划、二、1:1 翻译成递推
@@ -9,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 记忆化搜索
+// 推演 f[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 机器人从左上走到右下，只能向右或向下，并至多感化两次强盗（把负格当作 $0$）。网格 $500× 500$，若再乘上感化次数，状态量约为 $500× 500× 3$，记忆化可行。 朴素路径计数不含「在此格是否动用一次感化」这一维，会把不同剩余次数的最优混在一起。 状态 $(i,j,k)$ 表示从该格出发、仍可感化 $k$ 次的最大收益。转移先加上本格金币再走向下或右；若本格为负且 $k>0$，还可不取本格金币并消耗一次感化。终点按剩余次数决定是否把负数抬成 $0$。
 // 时间复杂度 O(mnk)，空间复杂度 O(mnk)。其中 m 和 n 分别是二维数组 coins 的行数和列数，而 k 是感化机会的状态数，本题中 k = 3。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3418.Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn/README.md
@@ -23,6 +27,7 @@ public:
                 return INT_MIN / 2;
             }
             if (f[i][j][k] != -1) {
+                // 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][k];
             }
             if (i == m - 1 && j == n - 1) {
@@ -40,7 +45,7 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp[m - 1][n - 1])` 给出了这一版最终取值的位置。
+// 推演 dp[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3418.%20Maximum%20Amount%20of%20Money%20Robot%20Can%20Earn
 namespace method2 {
@@ -55,7 +60,6 @@ class Solution {
         m, vector<vector<int>>(n, vector<int>(4, -INT_MAX / 2)));
 
     // Base case: the robot starts at the top-left corner.
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[0][0][2] = coins[0][0];
     if (coins[0][0] < 0)
       dp[0][0][1] = 0;  // Neutralize the robber.
@@ -64,6 +68,7 @@ class Solution {
       for (int j = 0; j < n; ++j)
         for (int k = 0; k < 3; ++k) {
           if (i > 0)
+            // 写入 dp[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i][j][k] = max({dp[i][j][k], dp[i - 1][j][k] + coins[i][j],
                                dp[i - 1][j][k + 1]});
           if (j > 0)
@@ -90,13 +95,16 @@ public:
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
                 int x = coins[i][j];
+                // 1. 写入 f[i + 1][j + 1][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i + 1][j + 1][0] = max(f[i + 1][j][0], f[i][j + 1][0]) + x;
                 f[i + 1][j + 1][1] = max({f[i + 1][j][1] + x, f[i][j + 1][1] + x,
                                           f[i + 1][j][0], f[i][j + 1][0]});
+                // 2. 写入 f[i + 1][j + 1][2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i + 1][j + 1][2] = max({f[i + 1][j][2] + x, f[i][j + 1][2] + x,
                                           f[i + 1][j][1], f[i][j + 1][1]});
             }
         }
+        // 3. 需要交出的状态是 f[m][n][2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n][2];
     }
 };

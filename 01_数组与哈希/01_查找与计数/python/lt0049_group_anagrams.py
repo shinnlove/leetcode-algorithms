@@ -1,4 +1,7 @@
 # LeetCode 49 · 字母异位词分组 / Group Anagrams · Medium
+# 配套笔记  ../LT_0049_数组与哈希_字母异位词分组.md
+# 手算样例 1（参数列表 → 参考结果）  [["eat","tea","tan","ate","nat","bat"]] → [["bat"],["nat","tan"],["ate","eat","tea"]]
+# 自测  eat 与 tea 有相同字符及重数。仅比较字符集合会把 abb 与 aab 误分到同组。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #17
 # https://leetcode.cn/problems/group-anagrams/
 # 哈希表、计数、全局排序后按相邻键分组
@@ -24,7 +27,7 @@ class SolutionV1:
     def groupAnagrams(self, strs: list[str]) -> list[list[str]]:
         d = defaultdict(list)
         for s in strs:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 样例 1 中的一步  s="eat" → k="aet"。
             k = ''.join(sorted(s))
             d[k].append(s)
         return list(d.values())
@@ -39,6 +42,7 @@ class SolutionV2:
         for s in strs:
             cnt = [0] * 26
             for c in s:
+                # cnt 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[ord(c) - ord('a')] += 1
             d[tuple(cnt)].append(s)
         return list(d.values())
@@ -49,7 +53,6 @@ class SolutionV2:
 # 本版依据题面条件独立编写
 class SolutionV3:
     def groupAnagrams(self, strs):
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         records = sorted((''.join(sorted(w)), w) for w in strs)
         groups = []
         previous = None

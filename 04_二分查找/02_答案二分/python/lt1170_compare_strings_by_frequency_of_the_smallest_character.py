@@ -1,4 +1,7 @@
 # LeetCode 1170 · 比较字符串最小字母出现频次 / Compare Strings by Frequency of the Smallest Character · Medium
+# 配套笔记  ../LT_1170_二分查找_比较字符串最小字母出现频次.md
+# 手算样例 1（参数列表 → 参考结果）  [["cbd"],["zaaaz"]] → [1]
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1788
 # https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/
 # 排序 + 二分查找、排序
@@ -24,17 +27,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numSmallerByFrequency(self, queries: list[str], words: list[str]) -> list[int]:
         def f(s: str) -> int:
+            # 样例 1 中的一步  s="zaaaz" → cnt={"z":2,"a":3}。
             cnt = Counter(s)
             return next(cnt[c] for c in ascii_lowercase if cnt[c])
 
         n = len(words)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(f(w) for w in words)
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
         return [n - bisect_right(nums, f(q)) for q in queries]
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(sort)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1170.%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character
 class SolutionV2:
@@ -44,7 +46,6 @@ class SolutionV2:
       words: list[str],
   ) -> list[int]:
     ans = []
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     wordsFreq = sorted([word.count(min(word)) for word in words])
 
     for q in queries:
@@ -75,7 +76,6 @@ class SolutionV3(object):
         :type words: List[str]
         :rtype: List[int]
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words_freq = sorted(word.count(min(word)) for word in words)
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
         return [len(words)-bisect.bisect_right(words_freq, query.count(min(query))) \

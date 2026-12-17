@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1700 · 无法吃午餐的学生数量 / Number of Students Unable to Eat Lunch · Easy
+ * 配套笔记  ../LT_1700_栈与队列_无法吃午餐的学生数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,0,0],[0,1,0,1]] → 0
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #589
  * https://leetcode.cn/problems/number-of-students-unable-to-eat-lunch/
  * 计数、Queue、Iteration
@@ -67,6 +70,7 @@ public class LT1700NumberOfStudentsUnableToEatLunch {
                 int n = students.length;
                 Queue<Integer> q = new LinkedList<>();
                 for (int student : students) {
+                    // 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,1] → [1,1,0] → [1,1,0,0]。
                     q.offer(student);
                 }
 
@@ -74,7 +78,6 @@ public class LT1700NumberOfStudentsUnableToEatLunch {
                 for (int sandwich : sandwiches) {
                     int cnt = 0;
                     while (cnt < n && q.peek() != sandwich) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         q.offer(q.poll());
                         cnt++;
                     }
@@ -106,6 +109,7 @@ public class LT1700NumberOfStudentsUnableToEatLunch {
                 for (int sandwich : sandwiches) {
                     int cnt = 0;
                     while (cnt < n && students[idx] != sandwich) {
+                        // 样例 1 中，观察本行执行后 idx 的变化（节选）  1 → 2 → 3 → 4。
                         idx++;
                         idx %= n;
                         cnt++;

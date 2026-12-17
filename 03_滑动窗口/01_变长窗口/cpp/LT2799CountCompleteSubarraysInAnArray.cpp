@@ -1,4 +1,7 @@
 // LeetCode 2799 · 统计完全子数组的数目 / Count Complete Subarrays in an Array · Medium
+// 配套笔记  ../LT_2799_滑动窗口_统计完全子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,1,2,2]] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #612
 // https://leetcode.cn/problems/count-complete-subarrays-in-an-array/
 // 哈希表 + 枚举、哈希表 + 双指针
@@ -47,8 +50,10 @@ public:
         d.clear();
         int ans = 0, n = nums.size();
         for (int i = 0, j = 0; j < n; ++j) {
+            // 1. d 以 nums[j] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             d[nums[j]]++;
             while (d.size() == cnt) {
+                // 2. 本轮对 ans 的贡献是 n - j。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += n - j;
                 if (--d[nums[i]] == 0) {
                     d.erase(nums[i]);
@@ -62,7 +67,6 @@ public:
 }
 
 // 解法 3 · 频数表, 双指针, 滑动窗口
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-complete-subarrays-in-an-array.cpp
 namespace method3 {
@@ -77,6 +81,7 @@ public:
         int result = 0, left = 0;
         unordered_map<int, int> cnt;
         for (int right = 0; right < size(nums); ++right) {
+            // cnt 以 nums[right] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[nums[right]];
             for (; size(cnt) == size(nums_set); ++left) {
                 if (--cnt[nums[left]] == 0) {

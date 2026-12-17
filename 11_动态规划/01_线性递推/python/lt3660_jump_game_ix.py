@@ -1,4 +1,7 @@
 # LeetCode 3660 · 跳跃游戏 IX / Jump Game IX · Medium
+# 配套笔记  ../LT_3660_动态规划_跳跃游戏_IX.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,2,3]
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1472
 # https://leetcode.cn/problems/jump-game-ix/
 # 动态规划
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxValue(self, nums: list[int]) -> list[int]:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=3 → ans=[0,0,0]。
         ans = [0] * n
         pre_max = [nums[0]] * n
         for i in range(1, n):
@@ -30,6 +34,7 @@ class SolutionV1:
         suf_min = inf
         for i in range(n - 1, -1, -1):
             ans[i] = ans[i + 1] if pre_max[i] > suf_min else pre_max[i]
+            # 2. suf_min 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
             suf_min = min(suf_min, nums[i])
         return ans
 
@@ -38,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · graph, 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/jump-game-ix.cpp
 
@@ -54,6 +58,7 @@ class SolutionV2(object):
         result = [0]*len(nums)
         mx = left = 0
         for right in range(len(nums)):
+            # mx 是滚动维护的历史最大值。新候选 nums[right] 不能改进时保留原值。
             mx = max(mx, nums[right])
             if mx > suffix[right+1]:
                 continue

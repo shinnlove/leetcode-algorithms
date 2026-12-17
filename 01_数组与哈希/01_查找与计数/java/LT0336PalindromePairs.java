@@ -13,9 +13,12 @@ import java.util.stream.*;
 
 /**
  * LeetCode 336 · 回文对 / Palindrome Pairs · Hard
+ * 配套笔记  ../LT_0336_数组与哈希_回文对.md
+ * 手算样例 1（参数列表 → 参考结果）  [["abcd","dcba","lls","s","sssll"]] → [[0,1],[1,0],[3,2],[2,4]]
+ * 自测  单词 s 和 lls 按哪种次序拼接才是回文？如果一个词为空串，两种次序可能都要保留。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1160
  * https://leetcode.cn/problems/palindrome-pairs/
- * 逐项迭代
+ * 逆串哈希与回文切分、前缀树、哈希表
  * https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
  */
 public class LT0336PalindromePairs {
@@ -24,9 +27,8 @@ public class LT0336PalindromePairs {
     }
 
     /**
-     * 解法 1 · 哈希计数与位运算
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
-     * 时间 O(nk^2), 其中 n = ／words／ and k = ／words[i]，空间 O(nk)
+     * 解法 1 · 逆串哈希与回文切分
+     * 设 n 为词数、k 为最大词长。期望时间 O(nk² + n)，额外空间 O(nk + n)，不计输出。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
      */
     public static class Method1 {
@@ -58,6 +60,7 @@ public class LT0336PalindromePairs {
 
           private boolean isPalindrome(final String word) {
             int l = 0;
+            // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int r = word.length() - 1;
             while (l < r)
               if (word.charAt(l++) != word.charAt(r--))
@@ -113,6 +116,7 @@ public class LT0336PalindromePairs {
                 }
                 List<List<Integer>> ans = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 w 的变化（节选）  "abcd" → "dcba" → "lls" → "s"。
                     String w = words[i];
                     int m = w.length();
                     for (int j = 0; j <= m; ++j) {
@@ -158,6 +162,7 @@ public class LT0336PalindromePairs {
 
     /**
      * 解法 3 · 哈希表
+     * 先从 words[i] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
      * 两词拼接为回文。若枚举所有有序对再检测，词数与长度乘积过大。把一词切开，若一侧已是回文，则另一侧的逆串若在词表中即可配对。 哈希表记下每个词的下标。对 $w$ 的每个切点，前缀为回文则找后缀逆，后缀为回文则找前缀逆；切点 $j=0$ 只计一侧以免空串重复。代码按切点同时检查两侧。
      * 时间复杂度 O(Σ ／w_i／^2)，空间复杂度 O(Σ ／w_i／)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0336.Palindrome%20Pairs/README.md
@@ -171,6 +176,7 @@ public class LT0336PalindromePairs {
                 }
                 List<List<Integer>> ans = new ArrayList<>();
                 for (int i = 0; i < words.length; ++i) {
+                    // 样例 1 中，观察本行执行后 w 的变化（节选）  "abcd" → "dcba" → "lls" → "s"。
                     String w = words[i];
                     int m = w.length();
                     for (int j = 0; j <= m; ++j) {

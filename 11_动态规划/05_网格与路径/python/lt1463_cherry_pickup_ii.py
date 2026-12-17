@@ -1,4 +1,7 @@
 # LeetCode 1463 · 摘樱桃 II / Cherry Pickup II · Hard
+# 配套笔记  ../LT_1463_动态规划_摘樱桃_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[3,1,1],[2,5,1],[1,5,5],[2,1,1]]] → 24
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #633
 # https://leetcode.cn/problems/cherry-pickup-ii/
 # 动态规划、动态规划（空间优化）、递归
@@ -25,6 +28,7 @@ class SolutionV1:
     def cherryPickup(self, grid: list[list[int]]) -> int:
         m, n = len(grid), len(grid[0])
         f = [[[-1] * n for _ in range(n)] for _ in range(m)]
+        # 1. 样例 1 中的一步  n=3, grid[0][0]=3, grid[0][2]=1 → f[0][0][2]=4。
         f[0][0][n - 1] = grid[0][0] + grid[0][n - 1]
         for i in range(1, m):
             for j1 in range(n):
@@ -33,6 +37,7 @@ class SolutionV1:
                     for y1 in range(j1 - 1, j1 + 2):
                         for y2 in range(j2 - 1, j2 + 2):
                             if 0 <= y1 < n and 0 <= y2 < n and f[i - 1][y1][y2] != -1:
+                                # 2. 写入 f[i][j1][j2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[i][j1][j2] = max(f[i][j1][j2], f[i - 1][y1][y2] + x)
         return max(f[-1][j1][j2] for j1, j2 in product(range(n), range(n)))
 
@@ -58,6 +63,7 @@ class SolutionV2:
         return max(f[j1][j2] for j1, j2 in product(range(n), range(n)))
 
 # 解法 3 · 递归
+# 以 dfs(r, c1, c2) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Two robots start at the top corners of the grid and move down simultaneously, one row at a time. At each row, each robot can move diagonally left, straight down, or diagonally right. We track both robot positions and explore all 9 combinations of moves (3 choices for robot 1 times 3 choices for robot 2). If both robots land on the same cell, we only count the cherries once. We enforce `c1 <= c2` to avoid duplicate states si…
 # 时间: O(m * 9 ^ n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/cherry-pickup-ii.md
@@ -74,6 +80,7 @@ class SolutionV3:
             res = 0
             for c1_d in [-1, 0, 1]:
                 for c2_d in [-1, 0, 1]:
+                    # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, dfs(r + 1, c1 + c1_d, c2 + c2_d))
 
             return res + grid[r][c1] + (grid[r][c2] if c1 != c2 else 0)

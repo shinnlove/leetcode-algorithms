@@ -1,4 +1,7 @@
 # LeetCode 2114 · 句子中的最多单词数 / Maximum Number of Words Found in Sentences · Easy
+# 配套笔记  ../LT_2114_字符串专项_句子中的最多单词数.md
+# 手算样例 1（参数列表 → 参考结果）  [["alice and bob love leetcode","i think so too","this is great thanks very much"]] → 6
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1026
 # https://leetcode.cn/problems/maximum-number-of-words-found-in-sentences/
 # 空格计数

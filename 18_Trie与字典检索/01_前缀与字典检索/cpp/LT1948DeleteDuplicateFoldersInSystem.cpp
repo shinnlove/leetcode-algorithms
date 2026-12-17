@@ -1,4 +1,7 @@
 // LeetCode 1948 · 删除系统中的重复文件夹 / Delete Duplicate Folders in System · Hard
+// 配套笔记  ../LT_1948_Trie与字典检索_删除系统中的重复文件夹.md
+// 手算样例 1（参数列表 → 参考结果）  [[["a"],["c"],["d"],["a","b"],["c","b"],["d","a"]]] → [["d"],["d","a"]]
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1752
 // https://leetcode.cn/problems/delete-duplicate-folders-in-system/
 // 字典树 + DFS、排序、哈希计数
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 字典树 + DFS
+// 以 dfs(child.second) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 两棵子树结构（含子文件夹名）相同则整棵删除。路径条数与深度较大，不能两两序列化比较所有子树对。 先把路径插入字典树，再 DFS 把每个结点的子树编码为排序后的字符串。相同编码的结点互相标记删除。 第二次 DFS 跳过已删结点，收集仍存在的根到叶路径。
 // 目录节点 n，签名字符串总长 S。后序编码并哈希子树，字节点排序累计至多 O(n log n) 次键比较，时间 O(S+n log n)，存储 O(S+n)，深链可使 S 达 O(n²)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1948.Delete%20Duplicate%20Folders%20in%20System/README.md
@@ -42,7 +46,7 @@ public:
             for (auto& child : node->children) {
                 subs.push_back(child.first + "(" + dfs(child.second) + ")");
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 subs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(subs.begin(), subs.end());
             string s = "";
             for (auto& sub : subs) s += sub;
@@ -81,7 +85,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数
-// 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * m * l + l * tlogt + l * t^2), m is the max number of folders in a path,，空间 O(l * t^2)；时间 O(10 · \Sigma ／paths[i][j]／)，空间 O(10 · \Sigma ／paths[i][j]／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-duplicate-folders-in-system.cpp
 namespace method2 {
@@ -152,7 +155,6 @@ private:
 }
 
 // 解法 3 · 字典树、排序、哈希计数
-// 代码使用递归调用。与首解相比，省去字符排序键。 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(10 · \Sigma ／paths[i][j]／)，空间 O(10 · \Sigma ／paths[i][j]／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1948.%20Delete%20Duplicate%20Folders%20in%20System
 namespace method3 {
@@ -168,7 +170,7 @@ class Solution {
     vector<string> path;
     unordered_map<string, vector<shared_ptr<TrieNode>>> subtreeToNodes;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 paths 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(paths);
 
     for (const vector<string>& path : paths) {

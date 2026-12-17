@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2148 · 元素计数 / Count Elements With Strictly Smaller and Greater Elements  · Easy
+ * 配套笔记  ../LT_2148_排序与分治_元素计数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[11,7,2,15]] → 2
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1753
  * https://leetcode.cn/problems/count-elements-with-strictly-smaller-and-greater-elements/
  * 求最小值和最大值
@@ -38,6 +41,7 @@ public class LT2148CountElementsWithStrictlySmallerAndGreaterElements {
                 int ans = 0;
                 for (int x : nums) {
                     if (mi < x && x < mx) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                         ans++;
                     }
                 }
@@ -49,7 +53,6 @@ public class LT2148CountElementsWithStrictlySmallerAndGreaterElements {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表、有序索引。 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2148.java
      */
@@ -58,6 +61,7 @@ public class LT2148CountElementsWithStrictlySmallerAndGreaterElements {
         public int countElements(int[] nums) {
             TreeMap<Integer, Integer> treeMap = new TreeMap<>();
             for (int num : nums) {
+                // 1. 查 treeMap 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 treeMap.put(num, treeMap.getOrDefault(num, 0) + 1);
             }
             int ans = 0;
@@ -65,6 +69,7 @@ public class LT2148CountElementsWithStrictlySmallerAndGreaterElements {
             int len = treeMap.size();
             for (int key : treeMap.keySet()) {
                 if (i != 0 && i != len - 1) {
+                    // 2. 本轮对 ans 的贡献是 treeMap.get(key)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += treeMap.get(key);
                 }
                 i++;

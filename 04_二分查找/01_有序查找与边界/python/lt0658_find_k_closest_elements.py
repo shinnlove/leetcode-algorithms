@@ -1,4 +1,8 @@
 # LeetCode 658 · 找到 K 个最接近的元素 / Find K Closest Elements · Medium
+# 配套笔记  ../LT_0658_二分查找_找到_K_个最接近的元素.md
+# 寻找最优长度 K 的连续区间。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],4,3] → [1,2,3,4]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #255
 # https://leetcode.cn/problems/find-k-closest-elements/
 # 排序、双指针、二分查找
@@ -22,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0658.Find%20K%20Closest%20Elements/README.md
 class SolutionV1:
     def findClosestElements(self, arr: list[int], k: int, x: int) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  arr=[1,2,3,4,5] → arr=[3,2,4,1,5]。
         arr.sort(key=lambda v: abs(v - x))
         return sorted(arr[:k])
 
@@ -48,10 +52,13 @@ class SolutionV3:
     def findClosestElements(self, arr: list[int], k: int, x: int) -> list[int]:
         left, right = 0, len(arr) - k
         while left < right:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right) >> 1
             if x - arr[mid] <= arr[mid + k] - x:
+                # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid
             else:
+                # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1
         return arr[left : left + k]
 

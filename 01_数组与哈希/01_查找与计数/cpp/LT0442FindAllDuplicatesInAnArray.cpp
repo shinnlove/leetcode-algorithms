@@ -1,4 +1,8 @@
 // LeetCode 442 · 数组中重复的数据 / Find All Duplicates in an Array · Medium
+// 配套笔记  ../LT_0442_数组与哈希_数组中重复的数据.md
+// 标记第二次访问即可识别重复。
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,2,7,8,2,3,1]] → [2,3]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #375
 // https://leetcode.cn/problems/find-all-duplicates-in-an-array/
 // 题解实现、排序、哈希集合
@@ -40,7 +44,7 @@ namespace method2 {
 class Solution {
 public:
     vector<int> findDuplicates(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         vector<int> res;
 

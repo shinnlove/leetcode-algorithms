@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 975 · 奇偶跳 / Odd Even Jump · Hard
+ * 配套笔记  ../LT_0975_高级查询数据结构_奇偶跳.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,13,12,14,15]] → 2
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1141
  * https://leetcode.cn/problems/odd-even-jump/
  * 有序集合 + 记忆化搜索、有序集合 + 动态规划
@@ -30,6 +33,7 @@ public class LT0975OddEvenJump {
 
     /**
      * 解法 1 · 有序集合 + 记忆化搜索
+     * 以 dfs(i, 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 奇数跳去右侧不小于当前值的最小者，偶数跳去不大于当前值的最大者，问有多少起点能到终点。从每个位置模拟跳跃会重复经过同一状态。从右往左用有序集合记下已出现的值与下标，即可 $O(log n)$ 求出下一步 $g[i][0/1]$。能否到达只取决于 $(i,\text{奇偶})$，记忆化搜索即可。
      * 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为数组长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0975.Odd%20Even%20Jump/README.md
@@ -50,6 +54,7 @@ public class LT0975OddEvenJump {
                     g[i][1] = hi == null ? -1 : hi.getValue();
                     var lo = tm.floorEntry(arr[i]);
                     g[i][0] = lo == null ? -1 : lo.getValue();
+                    // 样例 1 中，观察本行执行后 tm 的变化（节选）  {15:4} → {14:3,15:4} → {12:2,14:3,15:4} → {12:2,13:1,14:3,15:4}。
                     tm.put(arr[i], i);
                 }
                 int ans = 0;
@@ -91,6 +96,7 @@ public class LT0975OddEvenJump {
                     g[i][1] = hi == null ? -1 : hi.getValue();
                     var lo = tm.floorEntry(arr[i]);
                     g[i][0] = lo == null ? -1 : lo.getValue();
+                    // 样例 1 中，观察本行执行后 tm 的变化（节选）  {15:4} → {14:3,15:4} → {12:2,14:3,15:4} → {12:2,13:1,14:3,15:4}。
                     tm.put(arr[i], i);
                 }
                 boolean[][] f = new boolean[n][2];
@@ -135,6 +141,7 @@ public class LT0975OddEvenJump {
                 odd[size - 1] = even[size - 1] = true;
                 int count = 1;
                 for (int i = size - 2; i >= 0; i--) {
+                    // 样例 1 中，观察本行执行后 curVal 的变化（节选）  14 → 12 → 13 → 10。
                     int curVal = arr[i];
                     int maxS = findMaxS(curVal);
                     int minL = findMinL(curVal);

@@ -1,4 +1,8 @@
 # LeetCode 225 · 用队列实现栈 / Implement Stack using Queues · Easy
+# 配套笔记  ../LT_0225_栈与队列_用队列实现栈.md
+# 队列轮转把新元素放到可先出的位置。
+# 手算样例 1（参数列表 → 参考结果）  [["MyStack","push","push","top","pop","empty"],[[],[1],[2],[],[],[]]] → [null,null,null,2,2,false]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #364
 # https://leetcode.cn/problems/implement-stack-using-queues/
 # 两个队列
@@ -28,7 +32,6 @@ class MyStackV1:
     def push(self, x: int) -> None:
         self.q2.append(x)
         while self.q1:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             self.q2.append(self.q1.popleft())
         self.q1, self.q2 = self.q2, self.q1
 

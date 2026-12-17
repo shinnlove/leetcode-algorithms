@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1850 · 邻位交换的最小次数 / Minimum Adjacent Swaps to Reach the Kth Smallest Number · Medium
+ * 配套笔记  ../LT_1850_双指针_邻位交换的最小次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["5489355142",4] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1284
  * https://leetcode.cn/problems/minimum-adjacent-swaps-to-reach-the-kth-smallest-number/
  * 求下一个排列 + 逆序对、双指针
@@ -69,6 +72,7 @@ public class LT1850MinimumAdjacentSwapsToReachTheKthSmallestNumber {
                 while (i >= 0 && nums[i] >= nums[i + 1]) {
                     --i;
                 }
+                // 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i < 0) {
                     return false;
                 }
@@ -93,7 +97,6 @@ public class LT1850MinimumAdjacentSwapsToReachTheKthSmallestNumber {
 
     /**
      * 解法 2 · 双指针
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 长 n 的数串重复做 k 次 next_permutation 成本 O(kn)，再用邻接交换追齐时最坏 O(n²)，复制可变数字数组 O(n)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1850.%20Minimum%20Adjacent%20Swaps%20to%20Reach%20the%20Kth%20Smallest%20Number
      */
@@ -123,6 +126,7 @@ public class LT1850MinimumAdjacentSwapsToReachTheKthSmallestNumber {
                 break;
 
             // From the back to the front, find the first num > nums[i] and swap it with nums[i].
+            // 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (i >= 0)
               for (int j = n - 1; j > i; --j)
                 if (nums[j] > nums[i]) {

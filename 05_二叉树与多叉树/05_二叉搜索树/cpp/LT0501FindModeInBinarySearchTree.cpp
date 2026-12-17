@@ -1,4 +1,7 @@
 // LeetCode 501 · 二叉搜索树中的众数 / Find Mode in Binary Search Tree · Easy
+// 配套笔记  ../LT_0501_二叉树与多叉树_二叉搜索树中的众数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,2,2]] → [2]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #582
 // https://leetcode.cn/problems/find-mode-in-binary-search-tree/
 // 题解实现、显式栈中序遍历、逐项迭代
@@ -36,6 +39,7 @@ public:
 
     void dfs(TreeNode* root) {
         if (!root) return;
+        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left);
         cnt = prev != nullptr && prev->val == root->val ? cnt + 1 : 1;
         if (cnt > mx) {
@@ -45,6 +49,7 @@ public:
         } else if (cnt == mx)
             ans.push_back(root->val);
         prev = root;
+        // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->right);
     }
 };
@@ -85,6 +90,7 @@ public:
                 continue;
             }
             cnt = has && prev == node->val ? cnt + 1 : 1;
+            // 边界自测  令 cnt 恰好等于 mx，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt > mx) {
                 ans.clear();
                 ans.push_back(node->val);
@@ -102,7 +108,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(log n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/501.%20Find%20Mode%20in%20Binary%20Search%20Tree
 namespace method3 {
@@ -121,6 +126,7 @@ class Solution {
   TreeNode* pred = nullptr;
 
   void inorder(TreeNode* root, int& count, int& maxCount, vector<int>& ans) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return;
 

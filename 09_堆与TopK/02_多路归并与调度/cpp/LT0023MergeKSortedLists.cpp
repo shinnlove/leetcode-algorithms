@@ -1,4 +1,7 @@
 // LeetCode 23 · 合并 K 个升序链表 / Merge k Sorted Lists · Hard
+// 配套笔记  ../LT_0023_堆与TopK_合并_K_个升序链表.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4,5],[1,3,4],[2,6]]] → [1,1,2,3,4,4,5,6]
+// 自测  空链表没有候选头节点。相等值可能出现在多条链上，合并时必须逐个保留。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #28
 // https://leetcode.cn/problems/merge-k-sorted-lists/
 // 优先队列（小根堆）、Iteration、Merge Lists One By One
@@ -35,7 +38,6 @@ public:
         ListNode* dummy = new ListNode();
         ListNode* cur = dummy;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ListNode* node = pq.top();
             pq.pop();
             if (node->next) {

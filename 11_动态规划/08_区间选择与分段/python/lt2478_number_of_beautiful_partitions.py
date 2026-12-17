@@ -1,4 +1,7 @@
 # LeetCode 2478 · 完美分割的方案数 / Number of Beautiful Partitions · Hard
+# 配套笔记  ../LT_2478_动态规划_完美分割的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  ["23542185131",3,2] → 3
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #1993
 # https://leetcode.cn/problems/number-of-beautiful-partitions/
 # 动态规划、记忆化、动态规划
@@ -34,13 +37,14 @@ class SolutionV1:
         for i, c in enumerate(s, 1):
             if i >= minLength and c not in primes and (i == n or s[i] in primes):
                 for j in range(1, k + 1):
+                    # 1. 样例 1 中的一步  j=1, g[2][0]=1, i=4 → f[4][1]=1。
                     f[i][j] = g[i - minLength][j - 1]
             for j in range(k + 1):
                 g[i][j] = (g[i - 1][j] + f[i][j]) % mod
+        # 2. 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][k]
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(nk)，空间 O(nk)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2478.%20Number%20of%20Beautiful%20Partitions
 class SolutionV2:
@@ -53,7 +57,7 @@ class SolutionV2:
 
     MOD = 1_000_000_007
 
-    # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+    # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
     @lru_cache(None)
     def dp(i: int, k: int) -> int:
       """
@@ -81,6 +85,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
+# 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # --- 定义 $f[i][j]$ 表示把 $s$ 的前 $j$ 个字符分割成 $i$ 段的方案数（每段需要满足题目的后两个要求）。 定义 $j$ 为分割点，等价于 $s[j]$ 不是质数且 $s[j+1]$ 是质数。 如果 $j$ 是分割点，那么可以考虑枚举第 $i-1$ 段与第 $i$ 段的分割点 $j'$，需满足 $j-j'≥ minLength$。 累加所有 $f[i-1][j']$，记作 $sum$，那么 $f[i][j]=sum$。 每个 $f[i][j]$ 都要这样累加就太慢了，需要优化。 我们可以从小到大同时遍历 $j'$ 和 $j$，一边更新 $sum$，一边计算 $f[i][j]$，具体见代码。 为方便计算，定义初始值 $f[0][0] = 1$，表示空串的 $0$ 个分割算作一种方案。因为这个原因，要把所有下标 $j$ 向后移动一位。 答案为 $f[k][n]$，这里 $n$ 为 $s$ 的长度。
 # 时间复杂度：O(k(n-kl))，其中 n 为 s 的长度。 空间复杂度：O(kn)。注：也可以用滚动数组优化至 O(n)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/320/d/README.md
@@ -104,4 +109,5 @@ class SolutionV3:
             for j in range(i * l, n - (k - i) * l + 1):
                 if can_partition(j - l): sum = (sum + f[i - 1][j - l]) % MOD  # j'=j-l 双指针
                 if can_partition(j): f[i][j] = sum
+        # 需要交出的状态是 f[k][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[k][n]

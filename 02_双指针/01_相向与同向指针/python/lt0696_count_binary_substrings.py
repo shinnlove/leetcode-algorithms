@@ -1,4 +1,8 @@
 # LeetCode 696 · 计数二进制子串 / Count Binary Substrings · Easy
+# 配套笔记  ../LT_0696_双指针_计数二进制子串.md
+# 相邻 0/1 段贡献为两段长度较小值。
+# 手算样例 1（参数列表 → 参考结果）  ["00110011"] → 6
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #436
 # https://leetcode.cn/problems/count-binary-substrings/
 # 遍历计数
@@ -25,9 +29,11 @@ class SolutionV1:
         n = len(s)
         ans = i = 0
         pre = 0
+        # 1. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             j = i + 1
             while j < n and s[j] == s[i]:
+                # 2. 样例 1 中的一步  j=1 → j=2。
                 j += 1
             cur = j - i
             ans += min(pre, cur)

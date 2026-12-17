@@ -13,9 +13,13 @@ import java.util.stream.*;
 
 /**
  * LeetCode 116 · 填充每个节点的下一个右侧节点指针 / Populating Next Right Pointers in Each Node · Medium
+ * 配套笔记  ../LT_0116_二叉树与多叉树_填充每个节点的下一个右侧节点指针.md
+ * 完美二叉树能直接连接兄弟与跨父节点。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7]] → {"unparsed":"[1,#,2,3,#,4,5,6,7,#]"}
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #301
  * https://leetcode.cn/problems/populating-next-right-pointers-in-each-node/
- * BFS、DFS、递归
+ * BFS、DFS、利用 next 逐层迭代
  * https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0116.Populating%20Next%20Right%20Pointers%20in%20Each%20Node/README.md
  * https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/116.%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node
  */
@@ -39,7 +43,6 @@ public class LT0116PopulatingNextRightPointersInEachNode {
                     Node p = null;
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         Node node = q.poll();
                         if (p != null) {
                             p.next = node;
@@ -69,12 +72,14 @@ public class LT0116PopulatingNextRightPointersInEachNode {
             public Node connect(Node root) {
                 // 方法一要用队列保存整层。完美二叉树中，一个节点的左右孩子相邻，右孩子的下一个是兄弟的左孩子。父层的 next 已经连好，可以当作遍历下一层的线索，递归把相邻指针接上，不再需要队列。
                 if (root != null) {
+                    // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     dfs(root.left, root.right);
                 }
                 return root;
             }
 
             private void dfs(Node left, Node right) {
+                // 2. 处理 left 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (left == null || right == null) {
                     return;
                 }
@@ -87,9 +92,8 @@ public class LT0116PopulatingNextRightPointersInEachNode {
     }
 
     /**
-     * 解法 3 · 递归
-     * 完整实现位于本题的 Java 文件。返回处 `return root` 给出了这一版最终取值的位置。
-     * 时间 O(n)，空间 O(h)
+     * 解法 3 · 利用 next 逐层迭代
+     * 时间 O(n)，辅助空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/116.%20Populating%20Next%20Right%20Pointers%20in%20Each%20Node
      */
     public static class Method3 {

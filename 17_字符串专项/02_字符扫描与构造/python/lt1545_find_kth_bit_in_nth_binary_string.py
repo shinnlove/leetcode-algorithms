@@ -1,4 +1,7 @@
 # LeetCode 1545 · 找出第 N 个二进制字符串中的第 K 位 / Find Kth Bit in Nth Binary String · Medium
+# 配套笔记  ../LT_1545_字符串专项_找出第_N_个二进制字符串中的第_K_位.md
+# 手算样例 1（参数列表 → 参考结果）  [3,1] → "0"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #753
 # https://leetcode.cn/problems/find-kth-bit-in-nth-binary-string/
 # 分类讨论 + 递归、逐项迭代、递归写法
@@ -19,6 +22,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 分类讨论 + 递归
+# 以 dfs(n - 1, k) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # $S_n$ 由 $S_{n-1}+$「 $1$」 $+$反转取反的 $S_{n-1}$ 构成，长度 $2^n-1$。 $n≤ 20$，整串长达百万，不必真正构造。 第 $k$ 位若为 $1$ 则必是中点（ $k$ 为 $2$ 的幂）；若在左半，等于 $S_{n-1}$ 的第 $k$ 位；若在右半，等于左半对称位取反。按这三种情况递归，深度为 $n$。 我们可以发现，对于 $S_n$，其前半部分和 $S_{n-1}$ 是一样的，而后半部分是 $S_{n-1}$ 的反转取反。因此我们可以设计一个函数 $dfs(n, k)$，表示第 $n$ 个字符串的第 $k$ 位字符。答案即为 $dfs(n, k)$。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为题目给定的 n。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1545.Find%20Kth%20Bit%20in%20Nth%20Binary%20String/README.md
@@ -37,7 +41,6 @@ class SolutionV1:
         return str(dfs(n, k))
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return '1' if self.findKthBit(n - 1, midIndex * 2 - k) == '0' else '0'` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1545.%20Find%20Kth%20Bit%20in%20Nth%20Binary%20String
 class SolutionV2:
@@ -47,6 +50,7 @@ class SolutionV2:
     midIndex = pow(2, n - 1)  # 1-indexed
     if k == midIndex:
       return '1'
+    # 边界自测  令 k 恰好等于 midIndex，不会进入这一分支。若改变比较符号，最小反例是什么？
     if k < midIndex:
       return self.findKthBit(n - 1, k)
     return '1' if self.findKthBit(n - 1, midIndex * 2 - k) == '0' else '0'

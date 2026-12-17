@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1590 · 使数组和能被 P 整除 / Make Sum Divisible by P · Medium
+ * 配套笔记  ../LT_1590_前后缀与差分_使数组和能被_P_整除.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,4,2],6] → 1
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #659
  * https://leetcode.cn/problems/make-sum-divisible-by-p/
  * 前缀和 + 哈希表、枚举所有候选
@@ -51,9 +54,11 @@ public class LT1590MakeSumDivisibleByP {
                 int ans = n;
                 int cur = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  3 → 4 → 2 → 4。
                     cur = (cur + nums[i]) % p;
                     int target = (cur - k + p) % p;
                     if (last.containsKey(target)) {
+                        // 2. ans 是滚动维护的历史最小值。新候选 i - last.get(target) 不能改进时保留原值。
                         ans = Math.min(ans, i - last.get(target));
                     }
                     last.put(cur, i);
@@ -81,6 +86,7 @@ public class LT1590MakeSumDivisibleByP {
                 for (int l = 1; l < n; l++) {
                     long curSum = 0;
                     for (int i = 0; i < n; i++) {
+                        // 样例 1 中，观察本行执行后 curSum 的变化（节选）  3 → 4 → 5。
                         curSum += nums[i];
                         if (i >= l) curSum -= nums[i - l];
 
@@ -115,9 +121,11 @@ public class LT1590MakeSumDivisibleByP {
                 map.put(0, -1);
 
                 for (int i = 0; i < nums.length; i++) {
+                    // 1. 样例 1 中，观察本行执行后 curSum 的变化（节选）  3 → 4 → 2 → 4。
                     curSum = (curSum + nums[i]) % p;
                     int prefix = (int)((curSum - remain + p) % p);
                     if (map.containsKey(prefix)) {
+                        // 2. res 是滚动维护的历史最小值。新候选 i - map.get(prefix) 不能改进时保留原值。
                         res = Math.min(res, i - map.get(prefix));
                     }
                     map.put((int)curSum, i);

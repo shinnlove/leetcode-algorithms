@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 230 · 二叉搜索树中第 K 小的元素 / Kth Smallest Element in a BST · Medium
+ * 配套笔记  ../LT_0230_二叉树与多叉树_二叉搜索树中第_K_小的元素.md
+ * 利用中序第 K 个访问位置。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,4,null,2],1] → 1
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #102
  * https://leetcode.cn/problems/kth-smallest-element-in-a-bst/
  * 中序遍历、预处理结点数、Inorder Traversal
@@ -33,6 +37,7 @@ public class LT0230KthSmallestElementInABST {
                 Deque<TreeNode> stk = new ArrayDeque<>();
                 while (root != null || !stk.isEmpty()) {
                     if (root != null) {
+                        // 样例 1 中，观察本行执行后 stk 的变化（节选）  [树节点(3)] → [树节点(1),树节点(3)]。
                         stk.push(root);
                         root = root.left;
                     } else {
@@ -90,6 +95,7 @@ public class LT0230KthSmallestElementInABST {
             }
 
             private int count(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -132,12 +138,15 @@ public class LT0230KthSmallestElementInABST {
             }
 
             private void dfs(TreeNode node, List<Integer> arr) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
 
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, arr);
                 arr.add(node.val);
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.right, arr);
             }
         }

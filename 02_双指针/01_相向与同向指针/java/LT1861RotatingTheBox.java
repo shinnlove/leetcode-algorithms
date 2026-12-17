@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1861 · 旋转盒子 / Rotating the Box · Medium
+ * 配套笔记  ../LT_1861_双指针_旋转盒子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["#",".","#"]]] → [["."],["#"],["#"]]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #721
  * https://leetcode.cn/problems/rotating-the-box/
  * 队列模拟、双指针 - I、双指针 - II

@@ -1,4 +1,7 @@
 // LeetCode 1703 · 得到连续 K 个 1 的最少相邻交换次数 / Minimum Adjacent Swaps for K Consecutive Ones · Hard
+// 配套笔记  ../LT_1703_滑动窗口_得到连续_K_个_1_的最少相邻交换次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,0,1,0,1],2] → 1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1261
 // https://leetcode.cn/problems/minimum-adjacent-swaps-for-k-consecutive-ones/
 // 前缀和 + 中位数枚举
@@ -35,6 +38,7 @@ public:
             long rs = s[i + 1 + y] - s[i + 1];
             long a = (j + j - x + 1L) * x / 2 - ls;
             long b = rs - (j + 1L + j + y) * y / 2;
+            // ans 是滚动维护的历史最小值。新候选 a + b 不能改进时保留原值。
             ans = min(ans, a + b);
         }
         return ans;
@@ -43,7 +47,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-adjacent-swaps-for-k-consecutive-ones.cpp
 namespace method2 {

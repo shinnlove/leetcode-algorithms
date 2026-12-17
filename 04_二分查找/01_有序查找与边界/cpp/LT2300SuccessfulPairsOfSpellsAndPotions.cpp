@@ -1,4 +1,8 @@
 // LeetCode 2300 · 咒语和药水的成功对数 / Successful Pairs of Spells and Potions · Medium
+// 配套笔记  ../LT_2300_二分查找_咒语和药水的成功对数.md
+// 对每个咒语找首个合格药水。
+// 手算样例 1（参数列表 → 参考结果）  [[5,1,3],[1,2,3,4,5],7] → [4,0,3]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #308
 // https://leetcode.cn/problems/successful-pairs-of-spells-and-potions/
 // 排序 + 二分查找、排序 + 双指针、排序 + 双指针 (优化)
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> successfulPairs(vector<int>& spells, vector<int>& potions, long long success) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 potions 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(potions);
         const int m = potions.size();
         vector<int> ans;
@@ -42,7 +46,7 @@ public:
         int n = spells.size(), m = potions.size();
         vector<int> S = spells;
         unordered_map<int, int> count;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 spells 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(spells.begin(), spells.end());
         sort(potions.begin(), potions.end());
 
@@ -76,11 +80,11 @@ public:
         vector<int> sIdx(n);
         for (int i = 0; i < n; i++) sIdx[i] = i;
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(sIdx.begin(), sIdx.end(), [&](int a, int b) {
             return spells[a] < spells[b];
         });
 
+        // 先把 potions 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(potions.begin(), potions.end());
 
         int j = m - 1;

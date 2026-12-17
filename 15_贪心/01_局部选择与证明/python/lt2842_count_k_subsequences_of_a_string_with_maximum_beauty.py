@@ -1,4 +1,7 @@
 # LeetCode 2842 · 统计一个字符串的 k 子序列美丽值最大的数目 / Count K-Subsequences of a String With Maximum Beauty · Hard
+# 配套笔记  ../LT_2842_贪心_统计一个字符串的_k_子序列美丽值最大的数目.md
+# 手算样例 1（参数列表 → 参考结果）  ["bcca",2] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1921
 # https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/
 # 贪心 + 组合数学
@@ -22,11 +25,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2842.Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty/README.md
 class SolutionV1:
     def countKSubsequencesWithMaxBeauty(self, s: str, k: int) -> int:
+        # 样例 1 中的一步  s="bcca" → f={"b":1,"c":2,"a":1}。
         f = Counter(s)
         if len(f) < k:
             return 0
         mod = 10**9 + 7
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         vs = sorted(f.values(), reverse=True)
         val = vs[k - 1]
         x = vs.count(val)

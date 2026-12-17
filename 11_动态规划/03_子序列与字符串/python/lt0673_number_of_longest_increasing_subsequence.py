@@ -1,4 +1,8 @@
 # LeetCode 673 · 最长递增子序列的个数 / Number of Longest Increasing Subsequence · Medium
+# 配套笔记  ../LT_0673_动态规划_最长递增子序列的个数.md
+# 还要计数，不能直接使用只保留最小末尾的 tails。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,7]] → 2
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #401
 # https://leetcode.cn/problems/number-of-longest-increasing-subsequence/
 # 动态规划、树状数组、递归
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findNumberOfLIS(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=5 → f=[1,1,1,1,1]。
         f = [1] * n
         cnt = [1] * n
         mx = 0
@@ -39,6 +44,7 @@ class SolutionV1:
                 mx = f[i]
                 ans = cnt[i]
             elif mx == f[i]:
+                # 2. 本轮对 ans 的贡献是 cnt[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[i]
         return ans
 
@@ -70,6 +76,7 @@ class BinaryIndexedTreeV2:
                 v = self.c[x]
                 cnt = self.d[x]
             elif self.c[x] == v:
+                # 本轮对 cnt 的贡献是 self.d[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += self.d[x]
             x -= x & -x
         return v, cnt
@@ -77,7 +84,6 @@ class BinaryIndexedTreeV2:
 
 class SolutionV2:
     def findNumberOfLIS(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(set(nums))
         m = len(arr)
         tree = BinaryIndexedTreeV2(m)
@@ -103,8 +109,10 @@ class SolutionV3:
                 LIS = length
                 res = 1
             elif LIS == length:
+                # 1. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
 
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 if nums[j] <= nums[i]:
                     continue

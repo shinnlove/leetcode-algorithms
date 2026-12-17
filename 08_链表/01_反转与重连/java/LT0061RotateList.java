@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 61 · 旋转链表 / Rotate List · Medium
+ * 配套笔记  ../LT_0061_链表_旋转链表.md
+ * 首尾成环后按长度取新断点。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [4,5,1,2,3]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #154
  * https://leetcode.cn/problems/rotate-list/
  * 快慢指针 + 链表拼接
@@ -44,6 +48,7 @@ public class LT0061RotateList {
                 ListNode fast = head;
                 ListNode slow = head;
                 while (k-- > 0) {
+                    // 1. 样例 1 中，观察本行执行后 fast 的变化（节选）  链节点(2) → 链节点(3)。
                     fast = fast.next;
                 }
                 while (fast.next != null) {
@@ -51,6 +56,7 @@ public class LT0061RotateList {
                     slow = slow.next;
                 }
                 ListNode ans = slow.next;
+                // 2. 把 slow 的后继改为 null。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 slow.next = null;
                 fast.next = head;
                 return ans;

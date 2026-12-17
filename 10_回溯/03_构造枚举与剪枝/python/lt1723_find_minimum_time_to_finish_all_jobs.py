@@ -1,4 +1,7 @@
 # LeetCode 1723 · 完成所有工作的最短时间 / Find Minimum Time to Finish All Jobs · Hard
+# 配套笔记  ../LT_1723_回溯_完成所有工作的最短时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,3],3] → 3
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #935
 # https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs/
 # DFS + 剪枝
@@ -25,6 +28,7 @@ class SolutionV1:
         def dfs(i):
             nonlocal ans
             if i == len(jobs):
+                # 1. ans 是滚动维护的历史最小值。新候选 max(cnt) 不能改进时保留原值。
                 ans = min(ans, max(cnt))
                 return
             for j in range(k):
@@ -36,8 +40,8 @@ class SolutionV1:
                 if cnt[j] == 0:
                     break
 
+        # 2. 样例 1 中的一步  k=3 → cnt=[0,0,0]。
         cnt = [0] * k
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         jobs.sort(reverse=True)
         ans = inf
         dfs(0)
@@ -48,7 +52,7 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、排序
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+# 以 dfs(s + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(k^{／jobs／})，空间 O(k)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1723.%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs
 class SolutionV2:
@@ -57,12 +61,12 @@ class SolutionV2:
     times = [0] * k  # times[i] := accumulate time of workers[i]
 
     # Assign the most time-consuming job first.
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     jobs.sort(reverse=True)
 
     def dfs(s: int) -> None:
       nonlocal ans
       if s == len(jobs):
+        # ans 是滚动维护的历史最小值。新候选 max(times) 不能改进时保留原值。
         ans = min(ans, max(times))
         return
       for i in range(k):
@@ -81,7 +85,6 @@ class SolutionV2:
     return ans
 
 # 解法 3 · 二分查找、排序、回溯
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(k^n * logr), the real complexity should be much less, but hard to analyze，空间 O(n + k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-minimum-time-to-finish-all-jobs.cpp
 # Time:  O(k^n * logr), the real complexity shoud be much less, but hard to analyze
@@ -107,9 +110,9 @@ class SolutionV3(object):
                     break
             return False
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         jobs.sort(reverse=True)
         left, right = max(jobs), sum(jobs)
+        # 当 left 和 right 指向同一位置，仍要处理这个位置。
         while left <= right:
             mid = left + (right-left)//2
             if backtracking(jobs, 0, mid, [0]*k):

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2024 · 考试的最大困扰度 / Maximize the Confusion of an Exam · Medium
+ * 配套笔记  ../LT_2024_滑动窗口_考试的最大困扰度.md
+ * 手算样例 1（参数列表 → 参考结果）  ["TTFF",2] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #916
  * https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/
  * 滑动窗口、哈希计数
@@ -50,6 +53,7 @@ public class LT2024MaximizeTheConfusionOfAnExam {
                 int l = 0, cnt = 0;
                 for (char ch : s) {
                     cnt += ch == c ? 1 : 0;
+                    // 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cnt > k) {
                         cnt -= s[l++] == c ? 1 : 0;
                     }
@@ -61,7 +65,6 @@ public class LT2024MaximizeTheConfusionOfAnExam {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(2) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2024.%20Maximize%20the%20Confusion%20of%20an%20Exam
      */
@@ -74,8 +77,10 @@ public class LT2024MaximizeTheConfusionOfAnExam {
 
             for (int l = 0, r = 0; r < answerKey.length(); ++r) {
               maxCount = Math.max(maxCount, ++count[answerKey.charAt(r) == 'T' ? 1 : 0]);
+              // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
               while (maxCount + k < r - l + 1)
                 --count[answerKey.charAt(l++) == 'T' ? 1 : 0];
+              // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 4。
               ans = Math.max(ans, r - l + 1);
             }
 

@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 773 · 滑动谜题 / Sliding Puzzle · Hard
+ * 配套笔记  ../LT_0773_动态规划_滑动谜题.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,0,5]]] → 1
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #1095
  * https://leetcode.cn/problems/sliding-puzzle/
  * BFS、A* 算法
@@ -57,7 +60,6 @@ public class LT0773SlidingPuzzle {
                 while (!q.isEmpty()) {
                     ++ans;
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         String x = q.poll();
                         setb(x);
                         for (String y : next()) {
@@ -112,6 +114,7 @@ public class LT0773SlidingPuzzle {
                     int y = j + dirs[k + 1];
                     if (x >= 0 && x < 2 && y >= 0 && y < 3) {
                         swap(i, j, x, y);
+                        // 样例 1 中，观察本行执行后 res 的变化（节选）  ["103425"] → ["103425","123450"] → ["103425","123450","123045"]。
                         res.add(gets());
                         swap(i, j, x, y);
                     }
@@ -144,6 +147,7 @@ public class LT0773SlidingPuzzle {
                 String seq = "";
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
+                        // 1. 样例 1 中，观察本行执行后 start 的变化（节选）  "1" → "12" → "123" → "1234"。
                         start += board[i][j];
                         if (board[i][j] != 0) {
                             seq += board[i][j];
@@ -160,7 +164,6 @@ public class LT0773SlidingPuzzle {
                 q.offer(new Pair<>(f(start), start));
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     String state = q.poll().getValue();
                     int step = dist.get(state);
                     if (end.equals(state)) {
@@ -192,6 +195,7 @@ public class LT0773SlidingPuzzle {
                 arr[j] = t;
             }
 
+            // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
             private int f(String s) {
                 int ans = 0;
                 for (int i = 0; i < m * n; ++i) {
@@ -207,6 +211,7 @@ public class LT0773SlidingPuzzle {
                 int n = s.length();
                 int cnt = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (s.charAt(i) > s.charAt(j)) {
                             ++cnt;
@@ -256,9 +261,9 @@ public class LT0773SlidingPuzzle {
                     };
             int level = 0;
             while (!q.isEmpty()) {
+                // 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 3。
                 int size = q.size();
                 for (int i = 0; i < size; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String curr = q.poll();
                     if (curr.equals(target)) {
                         return level;

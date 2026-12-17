@@ -1,4 +1,7 @@
 // LeetCode 1329 · 将矩阵按对角线排序 / Sort the Matrix Diagonally · Medium
+// 配套笔记  ../LT_1329_矩阵与模拟_将矩阵按对角线排序.md
+// 手算样例 1（参数列表 → 参考结果）  [[[3,3,1,1],[2,2,1,2],[1,1,1,2]]] → [[1,1,1,1],[1,2,2,2],[1,2,3,3]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1931
 // https://leetcode.cn/problems/sort-the-matrix-diagonally/
 // 排序
@@ -22,7 +25,6 @@ public:
             }
         }
         for (auto& e : g) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(e.rbegin(), e.rend());
         }
         for (int i = 0; i < m; ++i) {
@@ -37,7 +39,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1329.%20Sort%20the%20Matrix%20Diagonally
 namespace method2 {
@@ -63,7 +64,6 @@ class Solution {
 }
 
 // 解法 3 · 字符排序键、散列表实现
-// 代码使用字符排序键、散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n * log(min(m, n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-the-matrix-diagonally.cpp
 namespace method3 {
@@ -80,7 +80,7 @@ public:
             }
         }
         for (auto& [_, v] : lookup) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 v 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(v.begin(), v.end());
         }
         for (int i = mat.size() - 1; i >= 0; --i) {

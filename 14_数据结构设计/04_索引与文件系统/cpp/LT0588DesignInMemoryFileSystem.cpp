@@ -1,4 +1,6 @@
 // LeetCode 588 · 设计内存文件系统 / Design In-Memory File System · Hard
+// 配套笔记  ../LT_0588_数据结构设计_设计内存文件系统.md
+// 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
 // 14_数据结构设计 / 04_索引与文件系统 · 全局 #574
 // https://leetcode.cn/problems/design-in-memory-file-system/
 // Using separate Directory and File List、Using unified Directory and File List
@@ -74,7 +76,7 @@ public:
             files.push_back(pair.first);
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 files 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(files.begin(), files.end());
         return files;
     }
@@ -155,7 +157,7 @@ public:
         for (auto& p : t->files) {
             files.push_back(p.first);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 files 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(files.begin(), files.end());
         return files;
     }

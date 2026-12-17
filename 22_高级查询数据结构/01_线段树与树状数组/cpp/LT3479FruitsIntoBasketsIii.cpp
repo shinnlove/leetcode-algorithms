@@ -1,4 +1,7 @@
 // LeetCode 3479 · 水果成篮 III / Fruits Into Baskets III · Medium
+// 配套笔记  ../LT_3479_高级查询数据结构_水果成篮_III.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,5],[3,5,4]] → 1
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1402
 // https://leetcode.cn/problems/fruits-into-baskets-iii/
 // 线段树二分
@@ -39,6 +42,7 @@ public:
             return;
         }
         int mid = (l + r) >> 1;
+        // 边界自测  令 i 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (i <= mid) {
             modify(u * 2, l, mid, i, v);
         } else {
@@ -86,7 +90,6 @@ public:
 }
 
 // 解法 2 · 线段树, 二分查找
-// 完整实现位于本题的 C++ 文件。返回处 `return i - base` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/fruits-into-baskets-iii.cpp
 namespace method2 {
@@ -127,6 +130,7 @@ private:
         void update(int i, int h) {
             int x = base + i;
             tree[x] = h;
+            // 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
             while (x > 1) {
                 x /= 2;
                 tree[x] = max(tree[x * 2], tree[x * 2 + 1]);

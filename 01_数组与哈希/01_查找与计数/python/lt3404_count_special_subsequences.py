@@ -1,4 +1,7 @@
 # LeetCode 3404 · 统计特殊子序列的数目 / Count Special Subsequences · Medium
+# 配套笔记  ../LT_3404_数组与哈希_统计特殊子序列的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,3,6,1]] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1903
 # https://leetcode.cn/problems/count-special-subsequences/
 # 题解实现、逐项迭代
@@ -26,10 +29,12 @@ class SolutionV1:
         n = len(nums)
         cnt = defaultdict(int)
         for r in range(4, n - 2):
+            # 1. 样例 1 中的一步  nums[4]=3, r=4 → c=3。
             c = nums[r]
             for s in range(r + 2, n):
                 d = nums[s]
                 g = gcd(c, d)
+                # 2. cnt 以 (d // g, c // g) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[(d // g, c // g)] += 1
         ans = 0
         for q in range(2, n - 4):
@@ -42,11 +47,11 @@ class SolutionV1:
             for s in range(q + 4, n):
                 d = nums[s]
                 g = gcd(c, d)
+                # 3. cnt 以 (d // g, c // g) 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[(d // g, c // g)] -= 1
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n^2 · max(nums))，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3404.%20Count%20Special%20Subsequences
 class SolutionV2:
@@ -74,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 频数表, 数论
-# 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2 * logr)，空间 O(n^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-special-subsequences.cpp
 import collections
@@ -95,6 +99,7 @@ class SolutionV3(object):
             q = r-2
             for p in range((q-2)+1):
                 g = gcd(nums[p], nums[q])
+                # cnt 以 nums[p]//g, nums[q]//g 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[nums[p]//g, nums[q]//g] += 1
             for s in range(r+2, len(nums)):
                 g = gcd(nums[s], nums[r])

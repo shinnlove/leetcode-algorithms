@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1249 · 移除无效的括号 / Minimum Remove to Make Valid Parentheses · Medium
+ * 配套笔记  ../LT_1249_栈与队列_移除无效的括号.md
+ * 移除不可能配对的括号，返回任一合法结果。
+ * 手算样例 1（参数列表 → 参考结果）  ["lee(t(c)o)de)"] → "lee(t(c)o)de"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #305
  * https://leetcode.cn/problems/minimum-remove-to-make-valid-parentheses/
  * 两遍扫描、栈、Without 栈
@@ -54,6 +58,7 @@ public class LT1249MinimumRemoveToMakeValidParentheses {
                     } else if (c == ')') {
                         --x;
                     }
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [l] → [e,l] → [e,e,l] → [(,e,e,l]。
                     stk.push(c);
                 }
                 StringBuilder ans = new StringBuilder();
@@ -90,6 +95,7 @@ public class LT1249MinimumRemoveToMakeValidParentheses {
                 for (char c : s.toCharArray()) {
                     if (c == '(') {
                         res.append(c);
+                        // 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2。
                         cnt++;
                     } else if (c == ')' && cnt > 0) {
                         res.append(c);
@@ -128,6 +134,7 @@ public class LT1249MinimumRemoveToMakeValidParentheses {
                 for (int i = 0; i < s.length(); i++) {
                     char c = s.charAt(i);
                     if (c == '(') {
+                        // 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2。
                         cnt++;
                     } else if (c == ')' && cnt > 0) {
                         cnt--;

@@ -1,4 +1,7 @@
 // LeetCode 2641 · 二叉树的堂兄弟节点 II / Cousins in Binary Tree II · Medium
+// 配套笔记  ../LT_2641_二叉树与多叉树_二叉树的堂兄弟节点_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,9,1,10,null,7]] → [0,0,0,7,7,null,11]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1166
 // https://leetcode.cn/problems/cousins-in-binary-tree-ii/
 // 两次 DFS、BFS、状态遍历

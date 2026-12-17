@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2163 · 删除元素后和的最小差值 / Minimum Difference in Sums After Removal of Elements · Hard
+ * 配套笔记  ../LT_2163_堆与TopK_删除元素后和的最小差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,2]] → -1
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #706
  * https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/
  * 优先队列（大小根堆）+ 前后缀和 + 枚举分割点
@@ -41,10 +44,10 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 for (int i = 1; i <= n * 2; ++i) {
                     int x = nums[i - 1];
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     pq.offer(x);
                     if (pq.size() > n) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         s -= pq.poll();
                     }
                     pre[i] = s;
@@ -54,16 +57,17 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
                 pq = new PriorityQueue<>();
                 for (int i = m; i > n; --i) {
                     int x = nums[i - 1];
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  2 → 3。
                     s += x;
                     pq.offer(x);
                     if (pq.size() > n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         s -= pq.poll();
                     }
                     suf[i] = s;
                 }
                 long ans = 1L << 60;
                 for (int i = n; i <= n * 2; ++i) {
+                    // 3. ans 是滚动维护的历史最小值。新候选 pre[i] - suf[i + 1] 不能改进时保留原值。
                     ans = Math.min(ans, pre[i] - suf[i + 1]);
                 }
                 return ans;
@@ -74,7 +78,6 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
 
     /**
      * 解法 2 · 堆
-     * 代码使用双端队列。与首解相比，省去位集合。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2163.%20Minimum%20Difference%20in%20Sums%20After%20Removal%20of%20Elements
      */
@@ -93,6 +96,7 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
             long[] minLeftSum = new long[nums.length];
 
             for (int i = 0; i < 2 * n; ++i) {
+              // 1. 样例 1 中，观察本行执行后 maxHeap 的变化（节选）  [3] → [3,1]。
               maxHeap.offer(nums[i]);
               leftSum += nums[i];
               if (maxHeap.size() == n + 1)
@@ -107,6 +111,7 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
               if (minHeap.size() == n + 1)
                 rightSum -= minHeap.poll();
               if (minHeap.size() == n)
+                // 2. ans 是滚动维护的历史最小值。新候选 minLeftSum[i - 1] - rightSum 不能改进时保留原值。
                 ans = Math.min(ans, minLeftSum[i - 1] - rightSum);
             }
 
@@ -132,10 +137,10 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
                 long[] rightMemo = new long[nums.length];
                 long current = 0L;
                 for (int i = 0; i <= 2 * n - 1; i++) {
+                    // 1. 样例 1 中，观察本行执行后 current 的变化（节选）  3 → 4。
                     current += nums[i];
                     maxHeap.add(nums[i]);
                     if (maxHeap.size() > n) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         int removed = maxHeap.poll();
                         current -= removed;
                         leftMemo[i] = current;
@@ -149,7 +154,6 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
                     current += nums[i];
                     minHeap.add(nums[i]);
                     if (minHeap.size() > n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int removed = minHeap.poll();
                         current -= removed;
                     }
@@ -159,6 +163,7 @@ public class LT2163MinimumDifferenceInSumsAfterRemovalOfElements {
                 }
                 long min = Long.MAX_VALUE;
                 for (int i = n - 1; i <= 2 * n - 1; i++) {
+                    // 2. min 是滚动维护的历史最小值。新候选 leftMemo[i] - rightMemo[i + 1] 不能改进时保留原值。
                     min = Math.min(min, leftMemo[i] - rightMemo[i + 1]);
                 }
                 return min;

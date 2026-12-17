@@ -1,4 +1,7 @@
 // LeetCode 691 · 贴纸拼词 / Stickers to Spell Word · Hard
+// 配套笔记  ../LT_0691_动态规划_贴纸拼词.md
+// 手算样例 1（参数列表 → 参考结果）  [["with","example","science"],"thehat"] → 3
+// 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 // 11_动态规划 / 12_状态压缩 · 全局 #1424
 // https://leetcode.cn/problems/stickers-to-spell-word/
 // BFS + 状态压缩、动态规划 (自顶向下) - I、动态规划 (自顶向下) - II
@@ -21,7 +24,6 @@ public:
         vis[0] = true;
         for (int ans = 0; q.size(); ++ans) {
             for (int m = q.size(); m; --m) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int cur = q.front();
                 q.pop();
                 if (cur == (1 << n) - 1) {
@@ -36,6 +38,7 @@ public:
                     for (int i = 0; i < n; ++i) {
                         int j = target[i] - 'a';
                         if ((cur >> i & 1) == 0 && cnt[j] > 0) {
+                            // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                             nxt |= 1 << i;
                             --cnt[j];
                         }
@@ -95,17 +98,19 @@ private:
         }
 
         if (!remainT.empty()) {
+            // 1. 给 used 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int used = INT_MAX;
             for (const auto& s : stickCount) {
                 if (!s.count(remainT[0])) continue;
                 int curr = dfs(remainT, unordered_map<char, int>(s));
                 if (curr != INT_MAX) {
+                    // 2. used 是滚动维护的历史最小值。新候选 curr 不能改进时保留原值。
                     used = min(used, curr);
                 }
             }
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[remainT] = used;
             if (used != INT_MAX && res != INT_MAX) {
+                // 3. 本轮对 res 的贡献是 used。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += used;
             } else {
                 res = INT_MAX;
@@ -129,7 +134,6 @@ private:
 
 public:
     int minStickers(vector<string>& stickers, string target) {
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[""] = 0;
         for (const string& s : stickers) {
             unordered_map<char, int> counter;
@@ -139,7 +143,7 @@ public:
             stickCount.push_back(counter);
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 target 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(target.begin(), target.end());
         int ans = dfs(target);
         return ans == INT_MAX ? -1 : ans;
@@ -147,6 +151,7 @@ public:
 
     int dfs(const string& t) {
         if (dp.find(t) != dp.end()) {
+            // 2. 需要交出的状态是 dp[t]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[t];
         }
 
@@ -155,6 +160,7 @@ public:
             tarMp[c]++;
         }
 
+        // 3. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (auto& s : stickCount) {
             if (s.find(t[0]) == s.end()) {

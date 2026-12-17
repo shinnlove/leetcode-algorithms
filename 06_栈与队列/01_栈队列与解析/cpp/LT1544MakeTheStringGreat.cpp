@@ -1,4 +1,7 @@
 // LeetCode 1544 · 整理字符串 / Make The String Great · Easy
+// 配套笔记  ../LT_1544_栈与队列_整理字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["leEeetcode"] → "leetcode"
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1269
 // https://leetcode.cn/problems/make-the-string-great/
 // 栈模拟、双指针、枚举所有候选
@@ -59,6 +62,7 @@ public:
     string makeGood(string s) {
         int n = s.length();
         int i = 0;
+        // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < n) {
             if (i > 0 && s[i] != s[i - 1] && tolower(s[i]) == tolower(s[i - 1])) {
                 s = s.substr(0, i - 1) + s.substr(i + 1);

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2115 · 从给定原材料中找到所有可以做出的菜 / Find All Possible Recipes from Given Supplies · Medium
+ * 配套笔记  ../LT_2115_图与网格搜索_从给定原材料中找到所有可以做出的菜.md
+ * 手算样例 1（参数列表 → 参考结果）  [["bread"],[["yeast","flour"]],["yeast","flour","corn"]] → ["bread"]
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #626
  * https://leetcode.cn/problems/find-all-possible-recipes-from-given-supplies/
  * 拓扑排序、BFS、哈希计数、哈希集合
@@ -43,12 +46,14 @@ public class LT2115FindAllPossibleRecipesFromGivenSupplies {
                 Map<String, Integer> indeg = new HashMap<>();
                 for (int i = 0; i < recipes.length; ++i) {
                     for (String v : ingredients.get(i)) {
+                        // 1. 只有第一次遇到键 v 才创建并写入 g，后续操作都复用同一份值。
                         g.computeIfAbsent(v, k -> new ArrayList<>()).add(recipes[i]);
                     }
                     indeg.put(recipes[i], ingredients.get(i).size());
                 }
                 Deque<String> q = new ArrayDeque<>();
                 for (String s : supplies) {
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  ["yeast"] → ["yeast","flour"] → ["yeast","flour","corn"]。
                     q.offer(s);
                 }
                 List<String> ans = new ArrayList<>();
@@ -71,7 +76,6 @@ public class LT2115FindAllPossibleRecipesFromGivenSupplies {
 
     /**
      * 解法 2 · BFS、哈希计数、哈希集合
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2115.%20Find%20All%20Possible%20Recipes%20from%20Given%20Supplies
      */
@@ -92,16 +96,17 @@ public class LT2115FindAllPossibleRecipesFromGivenSupplies {
                 if (!suppliesSet.contains(ingredient)) {
                   graph.putIfAbsent(ingredient, new ArrayList<>());
                   graph.get(ingredient).add(recipes[i]);
+                  // 1. inDegrees 用 recipes[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                   inDegrees.merge(recipes[i], 1, Integer::sum);
                 }
 
             // Perform topological sorting.
             Queue<String> q = Arrays.stream(recipes)
+                                  // 2. 查 inDegrees 时，键 recipe 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                                   .filter(recipe -> inDegrees.getOrDefault(recipe, 0) == 0)
                                   .collect(Collectors.toCollection(ArrayDeque::new));
 
             while (!q.isEmpty()) {
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final String u = q.poll();
               ans.add(u);
               if (!graph.containsKey(u))

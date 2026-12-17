@@ -1,4 +1,8 @@
 # LeetCode 912 · 排序数组 / Sort an Array · Medium
+# 配套笔记  ../LT_0912_排序与分治_排序数组.md
+# 掌握稳定归并或原地快速排序，并说明最坏复杂度。
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → [1,2,3,5]
+# 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 # 21_排序与分治 / 01_排序实现与比较器 · 全局 #244
 # https://leetcode.cn/problems/sort-an-array/
 # 快速排序、归并排序、堆 Sort
@@ -24,8 +28,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sortArray(self, nums: list[int]) -> list[int]:
         def quick_sort(l, r):
+            # 1. 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if l >= r:
                 return
+            # 2. 样例 1 中的一步  nums=[5,2,3,1], l=0, r=3 → x=2。
             x = nums[randint(l, r)]
             i, j, k = l - 1, r + 1, l
             while k < j:
@@ -50,6 +56,7 @@ class SolutionV1:
 class SolutionV2:
     def sortArray(self, nums: list[int]) -> list[int]:
         def merge_sort(l, r):
+            # 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if l >= r:
                 return
             mid = (l + r) >> 1

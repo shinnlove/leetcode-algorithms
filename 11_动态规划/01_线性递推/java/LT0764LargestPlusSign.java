@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 764 · 最大加号标志 / Largest Plus Sign · Medium
+ * 配套笔记  ../LT_0764_动态规划_最大加号标志.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[4,2]]] → 2
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1973
  * https://leetcode.cn/problems/largest-plus-sign/
  * 动态规划
@@ -39,18 +42,20 @@ public class LT0764LargestPlusSign {
                     Arrays.fill(e, n);
                 }
                 for (var e : mines) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[e[0]][e[1]] = 0;
                 }
                 for (int i = 0; i < n; ++i) {
                     int left = 0, right = 0, up = 0, down = 0;
                     for (int j = 0, k = n - 1; j < n; ++j, --k) {
+                        // 1. 样例 1 中，观察本行执行后 left 的变化（节选）  1 → 2 → 3 → 4。
                         left = dp[i][j] > 0 ? left + 1 : 0;
                         right = dp[i][k] > 0 ? right + 1 : 0;
                         up = dp[j][i] > 0 ? up + 1 : 0;
                         down = dp[k][i] > 0 ? down + 1 : 0;
+                        // 2. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[i][j] = Math.min(dp[i][j], left);
                         dp[i][k] = Math.min(dp[i][k], right);
+                        // 3. 写入 dp[j][i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[j][i] = Math.min(dp[j][i], up);
                         dp[k][i] = Math.min(dp[k][i], down);
                     }
@@ -63,7 +68,6 @@ public class LT0764LargestPlusSign {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0764_largest_plus_sign/Solution.java
      */
@@ -82,6 +86,7 @@ public class LT0764LargestPlusSign {
                 // For Left and Up only
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < n; j++) {
+                        // 1. 样例 1 中，观察本行执行后 i1 的变化（节选）  0 → 1 → 2 → 3。
                         int i1 = j == 0 ? 0 : left[i][j - 1];
                         left[i][j] = mat[i][j] ? 0 : 1 + i1;
                         int i2 = i == 0 ? 0 : up[i - 1][j];
@@ -96,6 +101,7 @@ public class LT0764LargestPlusSign {
                         int i2 = i == n - 1 ? 0 : down[i + 1][j];
                         down[i][j] = mat[i][j] ? 0 : 1 + i2;
                         int x = Math.min(Math.min(left[i][j], up[i][j]), Math.min(right[i][j], down[i][j]));
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, x);
                     }
                 }
@@ -106,7 +112,6 @@ public class LT0764LargestPlusSign {
 
     /**
      * 解法 3 · 动态规划、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(N^2)，辅助 O(N^2)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_764.java
      */
@@ -130,14 +135,15 @@ public class LT0764LargestPlusSign {
             for (int row = 0; row < N; row++) {
                 int count = 0;
                 for (int col = 0; col < N; col++) {
+                    // 1. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2 → 3 → 4。
                     count = banned.contains(row * N + col) ? 0 : count + 1;
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[row][col] = count;
                 }
 
                 count = 0;
                 for (int col = N - 1; col >= 0; col--) {
                     count = banned.contains(row * N + col) ? 0 : count + 1;
+                    // 2. 写入 dp[row][col] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[row][col] = Math.min(dp[row][col], count);
                 }
             }
@@ -154,6 +160,7 @@ public class LT0764LargestPlusSign {
                 for (int row = N - 1; row >= 0; row--) {
                     count = banned.contains(row * N + col) ? 0 : count + 1;
                     dp[row][col] = Math.min(dp[row][col], count);
+                    // 3. result 是滚动维护的历史最大值。新候选 dp[row][col] 不能改进时保留原值。
                     result = Math.max(result, dp[row][col]);
                 }
             }

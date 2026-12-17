@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2319 · 判断矩阵是否是一个 X 矩阵 / Check if Matrix Is X-Matrix · Easy
+ * 配套笔记  ../LT_2319_矩阵与模拟_判断矩阵是否是一个_X_矩阵.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,0,0,1],[0,3,1,0],[0,5,2,0],[4,0,0,2]]] → true
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1754
  * https://leetcode.cn/problems/check-if-matrix-is-x-matrix/
  * 模拟

@@ -1,4 +1,7 @@
 # LeetCode 3302 · 字典序最小的合法序列 / Find the Lexicographically Smallest Valid Sequence · Medium
+# 配套笔记  ../LT_3302_动态规划_字典序最小的合法序列.md
+# 手算样例 1（参数列表 → 参考结果）  ["vbcca","abc"] → [0,1,2]
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #787
 # https://leetcode.cn/problems/find-the-lexicographically-smallest-valid-sequence/
 # 贪心 + 双指针、逐项迭代
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def validSequence(self, word1: str, word2: str) -> list[int]:
         m, n = len(word1), len(word2)
+        # 样例 1 中的一步  m=5 → suf=[0,0,0,0,0,0]。
         suf = [0] * (m + 1)
         suf[m] = n
         j = n - 1
@@ -46,7 +50,6 @@ class SolutionV1:
         return []
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return ans if j == len(word2) else []` 给出了这一版最终取值的位置。
 # 时间 O(／word1／ + ／word2／)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3302.%20Find%20the%20Lexicographically%20Smallest%20Valid%20Sequence
 class SolutionV2:

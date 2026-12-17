@@ -1,4 +1,7 @@
 // LeetCode 916 · 单词子集 / Word Subsets · Medium
+// 配套笔记  ../LT_0916_数组与哈希_单词子集.md
+// 手算样例 1（参数列表 → 参考结果）  [["amazon","apple","facebook","google","leetcode"],["e","o"]] → ["facebook","google","leetcode"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #748
 // https://leetcode.cn/problems/word-subsets/
 // 计数、枚举所有候选
@@ -20,6 +23,7 @@ public:
         for (auto& b : words2) {
             memset(t, 0, sizeof t);
             for (auto& c : b) {
+                // t 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 t[c - 'a']++;
             }
             for (int i = 0; i < 26; ++i) {
@@ -86,7 +90,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/916.%20Word%20Subsets
 namespace method3 {
@@ -113,6 +116,7 @@ class Solution {
   vector<int> counter(const string& s) {
     vector<int> count(26);
     for (char c : s)
+      // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c - 'a'];
     return count;
   }

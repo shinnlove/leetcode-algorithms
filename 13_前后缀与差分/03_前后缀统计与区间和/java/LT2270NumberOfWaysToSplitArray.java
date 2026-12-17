@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2270 · 分割数组的方案数 / Number of Ways to Split Array · Medium
+ * 配套笔记  ../LT_2270_前后缀与差分_分割数组的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,4,-8,7]] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #768
  * https://leetcode.cn/problems/number-of-ways-to-split-array/
  * 前缀和、枚举所有候选
@@ -40,12 +43,14 @@ public class LT2270NumberOfWaysToSplitArray {
                 // 合法分割要求左段和不少于右段和，且右段非空。 n \le 10^5，不能对每个切点重新求和。左右两段之和等于总和 s，条件即前缀和 t \ge s-t。 先算 s，再扫前 n-1 个元素累加 t 并计数。一遍线性完成。
                 long s = 0;
                 for (int x : nums) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 long t = 0;
                 int ans = 0;
                 for (int i = 0; i + 1 < nums.length; ++i) {
                     t += nums[i];
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 2。
                     ans += t >= s - t ? 1 : 0;
                 }
                 return ans;
@@ -68,10 +73,12 @@ public class LT2270NumberOfWaysToSplitArray {
                 for (int i = 0; i < n - 1; i++) {
                     long leftSum = 0;
                     for (int j = 0; j <= i; j++) {
+                        // 1. 样例 1 中，观察本行执行后 leftSum 的变化（节选）  10 → 10 → 14 → 10。
                         leftSum += nums[j];
                     }
 
                     long rightSum = 0;
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         rightSum += nums[j];
                     }
@@ -89,7 +96,6 @@ public class LT2270NumberOfWaysToSplitArray {
 
     /**
      * 解法 3 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return ways` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2270.java
      */
@@ -108,11 +114,13 @@ public class LT2270NumberOfWaysToSplitArray {
             long firstHalf = presum[0];
             long secondHalf = presum[nums.length - 1] - presum[0];
             for (int i = 0; i < nums.length - 1; ) {
+                // 1. 边界自测  令 firstHalf 恰好等于 secondHalf，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (firstHalf >= secondHalf) {
                     ways++;
                 }
                 i++;
                 if (i < nums.length - 1) {
+                    // 2. 样例 1 中，观察本行执行后 firstHalf 的变化（节选）  14 → 6。
                     firstHalf = presum[i];
                     secondHalf = presum[nums.length - 1] - presum[i];
                 }

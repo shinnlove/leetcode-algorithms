@@ -1,4 +1,8 @@
 # LeetCode 1448 · 统计二叉树中好节点的数目 / Count Good Nodes in Binary Tree · Medium
+# 配套笔记  ../LT_1448_二叉树与多叉树_统计二叉树中好节点的数目.md
+# 沿路径传递此前最大值。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,4,3,null,1,5]] → 4
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #314
 # https://leetcode.cn/problems/count-good-nodes-in-binary-tree/
 # DFS、显式栈、广度优先搜索
@@ -30,12 +34,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def goodNodes(self, root: TreeNode) -> int:
         def dfs(root: TreeNode, mx: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             nonlocal ans
             if mx <= root.val:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 mx = root.val
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, mx)
             dfs(root.right, mx)
 
@@ -59,9 +66,11 @@ class SolutionV2:
         stk = [(root, -1000000)]
         while stk:
             node, mx = stk.pop()
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             if mx <= node.val:
+                # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 mx = node.val
             stk.append((node.right, mx))
@@ -87,9 +96,9 @@ class SolutionV3:
         q.append((root,-float('inf')))
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node,maxval = q.popleft()
             if node.val >= maxval:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
 
             if node.left:

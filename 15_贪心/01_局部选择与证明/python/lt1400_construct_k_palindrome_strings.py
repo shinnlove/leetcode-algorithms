@@ -1,4 +1,7 @@
 # LeetCode 1400 · 构造 K 个回文字符串 / Construct K Palindrome Strings · Medium
+# 配套笔记  ../LT_1400_贪心_构造_K_个回文字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["annabelle",2] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1417
 # https://leetcode.cn/problems/construct-k-palindrome-strings/
 # 计数
@@ -24,6 +27,7 @@ class SolutionV1:
     def canConstruct(self, s: str, k: int) -> bool:
         if len(s) < k:
             return False
+        # 样例 1 中的一步  s="annabelle" → cnt={"a":2,"n":2,"b":1,"e":2,"l":2}。
         cnt = Counter(s)
         return sum(v & 1 for v in cnt.values()) <= k
 

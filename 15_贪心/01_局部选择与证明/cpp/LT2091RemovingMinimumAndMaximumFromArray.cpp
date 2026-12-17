@@ -1,4 +1,7 @@
 // LeetCode 2091 · 从数组中移除最大值和最小值 / Removing Minimum and Maximum From Array · Medium
+// 配套笔记  ../LT_2091_贪心_从数组中移除最大值和最小值.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,10,7,5,4,1,8,6]] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1861
 // https://leetcode.cn/problems/removing-minimum-and-maximum-from-array/
 // 题解实现
@@ -19,6 +22,7 @@ public:
             if (nums[i] < nums[mi]) mi = i;
             if (nums[i] > nums[mx]) mx = i;
         }
+        // 边界自测  令 mi 恰好等于 mx，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (mi > mx) {
             int t = mi;
             mi = mx;

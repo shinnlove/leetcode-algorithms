@@ -1,4 +1,6 @@
 # LeetCode 497 · 非重叠矩形中的随机点 / Random Point in Non-overlapping Rectangles · Medium
+# 配套笔记  ../LT_0497_二分查找_非重叠矩形中的随机点.md
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1642
 # https://leetcode.cn/problems/random-point-in-non-overlapping-rectangles/
 # 前缀和 + 二分查找
@@ -44,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找、前缀和
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 Constructor: O(n) pick(): O(log n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/497.%20Random%20Point%20in%20Non-overlapping%20Rectangles
 class SolutionV2:

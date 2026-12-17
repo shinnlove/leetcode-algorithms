@@ -1,4 +1,7 @@
 # LeetCode 3068 · 最大节点价值之和 / Find the Maximum Sum of Node Values · Hard
+# 配套笔记  ../LT_3068_二叉树与多叉树_最大节点价值之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1],3,[[0,1],[0,2]]] → 6
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1430
 # https://leetcode.cn/problems/find-the-maximum-sum-of-node-values/
 # 动态规划、深度优先搜索、动态规划 (自顶向下)
@@ -29,6 +32,7 @@ class SolutionV1:
         return f0
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(node, par) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A key insight is that applying XOR with `k` on an edge affects both endpoints. If we apply the operation on the same edge twice, the effects cancel out. This means we can effectively choose any pair of nodes to XOR (not just adjacent ones) by applying operations along the path between them. For each node, we have two choices: keep its original value or XOR it with `k`. However, since each operation affects two nodes simulta…
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-the-maximum-sum-of-node-values.md
@@ -56,6 +60,7 @@ class SolutionV2:
         return dfs(0, -1)[0]
 
 # 解法 3 · 动态规划 (自顶向下)
+# 以 dfs(i, xorCnt) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Since we must XOR an even number of nodes, we can ignore the tree structure entirely and treat this as a selection problem. For each node, we decide whether to XOR it or not, while tracking whether we have selected an odd or even count so far. This naturally leads to a DP formulation where the state is the current index and the parity of nodes XORed.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-the-maximum-sum-of-node-values.md
@@ -69,7 +74,6 @@ class SolutionV3:
 
             res = nums[i] + dfs(i + 1, xorCnt)
             res = max(res, (nums[i] ^ k) + dfs(i + 1, xorCnt ^ 1))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][xorCnt] = res
             return res
 

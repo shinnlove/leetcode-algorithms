@@ -1,4 +1,7 @@
 // LeetCode 3462 · 提取至多 K 个元素的最大总和 / Maximum Sum With at Most K Elements · Medium
+// 配套笔记  ../LT_3462_堆与TopK_提取至多_K_个元素的最大总和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]],[1,2],2] → 7
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1464
 // https://leetcode.cn/problems/maximum-sum-with-at-most-k-elements/
 // 贪心 + 优先队列（小根堆）
@@ -14,17 +17,19 @@ namespace method1 {
 class Solution {
 public:
     long long maxSum(vector<vector<int>>& grid, vector<int>& limits, int k) {
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> pq;
         int n = grid.size();
 
         for (int i = 0; i < n; ++i) {
             vector<int> nums = grid[i];
             int limit = limits[i];
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 2. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
             ranges::sort(nums);
 
             for (int j = 0; j < limit; ++j) {
                 pq.push(nums[nums.size() - j - 1]);
+                // 3. 先允许第 k+1 个候选进入，再按堆顶的优先级淘汰一项，新加入的也可能马上出局。
                 if (pq.size() > k) {
                     pq.pop();
                 }
@@ -33,7 +38,6 @@ public:
 
         long long ans = 0;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ans += pq.top();
             pq.pop();
         }
@@ -44,7 +48,6 @@ public:
 }
 
 // 解法 2 · 贪心, 快速选择
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n * m)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-sum-with-at-most-k-elements.cpp
 namespace method2 {

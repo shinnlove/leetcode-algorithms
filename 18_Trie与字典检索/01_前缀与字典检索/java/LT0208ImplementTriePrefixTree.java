@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 208 · 实现 Trie (前缀树) / Implement Trie (Prefix Tree) · Medium
+ * 配套笔记  ../LT_0208_Trie与字典检索_实现_Trie_(前缀树).md
+ * 插入查找前缀，终止标记区分完整词与前缀。
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #76
  * https://leetcode.cn/problems/implement-trie-prefix-tree/
  * 按字符建 Trie 节点、分别保存完整词与所有非空前缀、对有序词表查询前缀下界
@@ -37,6 +40,7 @@ public class LT0208ImplementTriePrefixTree {
                 // 多次查询公共前缀时，若对每个单词扫描全部已插入词，则会重复比较相同前缀。字符均为小写，可用 26 叉树按字符分层。 插入时沿路径创建结点并在末尾置 isEnd；查询前缀走同一路径，search 再检查终点是否为词尾。
                 Trie node = this;
                 for (char c : word.toCharArray()) {
+                    // 样例 1 中，观察本行执行后 idx 的变化（节选）  0 → 15 → 15 → 11。
                     int idx = c - 'a';
                     if (node.children[idx] == null) {
                         node.children[idx] = new Trie();

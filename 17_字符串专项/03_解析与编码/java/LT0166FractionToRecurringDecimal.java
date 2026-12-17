@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 166 · 分数到小数 / Fraction to Recurring Decimal · Medium
+ * 配套笔记  ../LT_0166_字符串专项_分数到小数.md
+ * 余数重复意味着循环节，记录首次出现位置。
+ * 手算样例 1（参数列表 → 参考结果）  [1,2] → "0.5"
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #501
  * https://leetcode.cn/problems/fraction-to-recurring-decimal/
  * 数学 + 哈希表

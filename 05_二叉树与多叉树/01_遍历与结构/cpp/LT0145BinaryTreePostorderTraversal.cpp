@@ -1,4 +1,8 @@
 // LeetCode 145 · 二叉树的后序遍历 / Binary Tree Postorder Traversal · Easy
+// 配套笔记  ../LT_0145_二叉树与多叉树_二叉树的后序遍历.md
+// 递归：后序是「左、右、根」。递归先走完左右再记录根。 n\le 100，递归栈可以接受。进阶要求迭代。
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [3,2,1]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #619
 // https://leetcode.cn/problems/binary-tree-postorder-traversal/
 // 递归、栈实现后序遍历、Morris 实现后序遍历
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 递归
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 后序是「左、右、根」。递归先走完左右再记录根。 $n≤ 100$，递归栈可以接受。进阶要求迭代。 我们先递归左右子树，然后再访问根节点。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数，空间复杂度主要取决于递归调用的栈空间。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0145.Binary%20Tree%20Postorder%20Traversal/README.md
@@ -30,6 +35,7 @@ public:
             if (!root) {
                 return;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             dfs(root->right);
             ans.push_back(root->val);

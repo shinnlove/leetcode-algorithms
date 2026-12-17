@@ -1,4 +1,8 @@
 # LeetCode 301 · 删除无效的括号 / Remove Invalid Parentheses · Hard
+# 配套笔记  ../LT_0301_回溯_删除无效的括号.md
+# 要求最少删除且返回所有结果，需去重与剪枝。
+# 手算样例 1（参数列表 → 参考结果）  ["()())()"] → ["(())()","()()()"]
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #368
 # https://leetcode.cn/problems/remove-invalid-parentheses/
 # DFS + 剪枝、BFS
@@ -18,6 +22,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS + 剪枝
+# 以 dfs(i, l, r, lcnt, rcnt, t) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 合法串须删除最少括号且枚举全部最优结果。若对每个括号独立选择删或不删，长度为 $n$ 时分支过多，且多数路径删除次数并不最小。 先扫描得到必须删除的左、右括号下界 $l$、 $r$。搜索时维护剩余删除额度与当前左右括号计数：剩余字符不足以删完、或右括号已多于左括号，则剪枝。每个位置优先尝试删除（额度允许时），再选择保留，并用集合去重。因此只展开删除次数恰好为最小的路径。 我们首先处理得到字符串 $s$ 待删除的左、右括号的最小数量，分别记为 $l$ 和 $r$。 然后我们设计一个递归函数 `dfs(i, l, r, lcnt, rcnt, t)`，其中： - `i` 表示当前处理到字符串 $s$ 的第 $i$ 个字符； - `l` 和 `r` 分别表示剩余待删除的左、右括号的数量； - `t` 表示当前得到的字符串； - `lcnt` 和 `rcnt` 分别表示当前得到的字符串中左、右括号的数量。 递归函数的逻辑如下：
 # 时间复杂度 O(n 2^n)，空间复杂度 O(n)。长度为 n 的字符串有 2^n 种可能的删除方式，每种删除方式需要 O(n) 的时间复制字符串。因此总时间复杂度为 O(n 2^n)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0301.Remove%20Invalid%20Parentheses/README.md
@@ -39,6 +44,7 @@ class SolutionV1:
         l = r = 0
         for c in s:
             if c == '(':
+                # 样例 1 中的一步  l=0 → l=1。
                 l += 1
             elif c == ')':
                 if l:
@@ -86,7 +92,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(s, 0, l, r) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(2^n)，空间 O(n + ／ans／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/301.%20Remove%20Invalid%20Parentheses
 class SolutionV3:

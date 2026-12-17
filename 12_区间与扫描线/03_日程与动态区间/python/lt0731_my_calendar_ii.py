@@ -1,4 +1,6 @@
 # LeetCode 731 · 我的日程安排表 II / My Calendar II · Medium
+# 配套笔记  ../LT_0731_区间与扫描线_我的日程安排表_II.md
+# 自测  试着先加入一个冲突区间，再提交一个合法区间。失败的更新是否会影响下一次决策？
 # 12_区间与扫描线 / 03_日程与动态区间 · 全局 #1065
 # https://leetcode.cn/problems/my-calendar-ii/
 # 差分、线段树
@@ -30,6 +32,7 @@ class MyCalendarTwoV1:
         self.sd[endTime] = self.sd.get(endTime, 0) - 1
         s = 0
         for v in self.sd.values():
+            # 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v
             if s > 2:
                 self.sd[startTime] -= 1
@@ -87,8 +90,10 @@ class SegmentTreeV2:
         self.pushdown(node)
         v = 0
         if l <= node.mid:
+            # 1. v 是滚动维护的历史最大值。新候选 self.query(l, r, node.left) 不能改进时保留原值。
             v = max(v, self.query(l, r, node.left))
         if r > node.mid:
+            # 2. v 是滚动维护的历史最大值。新候选 self.query(l, r, node.right) 不能改进时保留原值。
             v = max(v, self.query(l, r, node.right))
         return v
 

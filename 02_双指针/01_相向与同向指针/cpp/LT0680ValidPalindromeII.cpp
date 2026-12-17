@@ -1,4 +1,8 @@
 // LeetCode 680 · 验证回文串 II / Valid Palindrome II · Easy
+// 配套笔记  ../LT_0680_双指针_验证回文串_II.md
+// 首次不等时只允许跳过左边或右边一次。
+// 手算样例 1（参数列表 → 参考结果）  ["aba"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #175
 // https://leetcode.cn/problems/valid-palindrome-ii/
 // 双指针、枚举所有候选、逐项迭代
@@ -58,6 +62,7 @@ public:
 
 private:
     bool isPalindrome(const string& s) {
+        // right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int left = 0, right = s.size() - 1;
         while (left < right) {
             if (s[left] != s[right]) {
@@ -72,7 +77,6 @@ private:
 }
 
 // 解法 3 · 双指针
-// 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/680.%20Valid%20Palindrome%20II
 namespace method3 {
@@ -88,6 +92,7 @@ class Solution {
 
  private:
   bool validPalindrome(const string& s, int l, int r) {
+    // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while (l < r)
       if (s[l++] != s[r--])
         return false;

@@ -1,4 +1,8 @@
 # LeetCode 350 · 两个数组的交集 II / Intersection of Two Arrays II · Easy
+# 配套笔记  ../LT_0350_数组与哈希_两个数组的交集_II.md
+# 交集保留重复次数，用计数抵消。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],[2,2]] → [2,2]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #455
 # https://leetcode.cn/problems/intersection-of-two-arrays-ii/
 # 哈希表、排序
@@ -23,16 +27,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0350.Intersection%20of%20Two%20Arrays%20II/README.md
 class SolutionV1:
     def intersect(self, nums1: list[int], nums2: list[int]) -> list[int]:
+        # 1. 样例 1 中的一步  nums1=[1,2,2,1] → cnt={1:2,2:2}。
         cnt = Counter(nums1)
         ans = []
         for x in nums2:
             if cnt[x]:
                 ans.append(x)
+                # 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[x] -= 1
         return ans
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(m + n)，空间 O(min(m, n))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/intersection-of-two-arrays-ii.cpp
 import collections
@@ -43,7 +48,7 @@ class SolutionV2(object):
         :type nums2: List[int]
         :rtype: List[int]
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums1.sort(), nums2.sort()  # Make sure it is sorted, doesn't count in time.
 
         res = []
@@ -69,7 +74,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找、排序、双指针
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(m + n)，空间 O(min(m, n))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/intersection-of-two-arrays-ii.cpp
 import collections
@@ -92,7 +96,7 @@ class SolutionV3(object):
                     left = mid + 1
             return left
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums1.sort(), nums2.sort()  # Make sure it is sorted, doesn't count in time.
 
         res = []

@@ -1,4 +1,7 @@
 // LeetCode 2817 · 限制条件下元素之间的最小绝对差 / Minimum Absolute Difference Between Elements With Constraint · Medium
+// 配套笔记  ../LT_2817_二分查找_限制条件下元素之间的最小绝对差.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,2,4],2] → 0
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #865
 // https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/
 // 有序集合
@@ -21,10 +24,12 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto it = s.lower_bound(nums[i]);
             if (it != s.end()) {
+                // 1. ans 是滚动维护的历史最小值。新候选 *it - nums[i] 不能改进时保留原值。
                 ans = min(ans, *it - nums[i]);
             }
             if (it != s.begin()) {
                 --it;
+                // 2. ans 是滚动维护的历史最小值。新候选 nums[i] - *it 不能改进时保留原值。
                 ans = min(ans, nums[i] - *it);
             }
         }
@@ -34,13 +39,13 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2817.%20Minimum%20Absolute%20Difference%20Between%20Elements%20With%20Constraint
 namespace method2 {
 class Solution {
  public:
   int minAbsoluteDifference(vector<int>& nums, int x) {
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MAX;
     set<int> seen;
 
@@ -50,8 +55,10 @@ class Solution {
       // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
       const auto it = seen.lower_bound(nums[i]);
       if (it != seen.cend())
+        // 2. ans 是滚动维护的历史最小值。新候选 *it - nums[i] 不能改进时保留原值。
         ans = min(ans, *it - nums[i]);
       if (it != seen.cbegin())
+        // 3. ans 是滚动维护的历史最小值。新候选 nums[i] - *prev(it) 不能改进时保留原值。
         ans = min(ans, nums[i] - *prev(it));
     }
 

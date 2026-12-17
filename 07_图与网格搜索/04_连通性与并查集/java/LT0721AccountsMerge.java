@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 721 · 账户合并 / Accounts Merge · Medium
+ * 配套笔记  ../LT_0721_图与网格搜索_账户合并.md
+ * 同邮箱触发账户合并，注意名字相同不代表同一人。
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #237
  * https://leetcode.cn/problems/accounts-merge/
  * 并查集 + 哈希表、深度优先搜索、广度优先搜索
@@ -55,6 +58,7 @@ public class LT0721AccountsMerge {
             public int find(int x) {
                 // 同一人的多个账户会通过共享邮箱连通，需要按人合并邮箱并排序。账户数约 1000，若两两比较邮箱集合，既慢也难维护姓名。 连通关系发生在「账户」这一层：两个账户只要出现同一个邮箱就应合并。并查集按账户下标连边，邮箱到首次出现账户的映射用来发现这条边。 合并后再按根下标把邮箱收入集合，姓名取该根账户的名字，最后对邮箱排序输出。查找带路径压缩，总代价接近线性对数。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -85,7 +89,6 @@ public class LT0721AccountsMerge {
                     for (int j = 1; j < accounts.get(i).size(); ++j) {
                         String email = accounts.get(i).get(j);
                         if (d.containsKey(email)) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             uf.union(i, d.get(email));
                         } else {
                             d.put(email, i);
@@ -95,13 +98,13 @@ public class LT0721AccountsMerge {
                 Map<Integer, Set<String>> g = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
                     int root = uf.find(i);
+                    // 2. 只有第一次遇到键 root 才创建并写入 g，后续操作都复用同一份值。
                     g.computeIfAbsent(root, k -> new HashSet<>())
                         .addAll(accounts.get(i).subList(1, accounts.get(i).size()));
                 }
                 List<List<String>> ans = new ArrayList<>();
                 for (Map.Entry<Integer, Set<String>> e : g.entrySet()) {
                     List<String> emails = new ArrayList<>(e.getValue());
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(emails);
                     ans.add(new ArrayList<>());
                     ans.get(ans.size() - 1).add(accounts.get(e.getKey()).get(0));
@@ -139,6 +142,7 @@ public class LT0721AccountsMerge {
                         if (!emailIdx.containsKey(email)) {
                             emails.add(email);
                             emailIdx.put(email, m);
+                            // 1. 样例 1 中，观察本行执行后 emailToAcc 的变化（节选）  {0:0} → {0:0,1:0} → {0:0,1:0,2:1} → {0:0,1:0,2:1,3:2}。
                             emailToAcc.put(m, accId);
                             m++;
                         }
@@ -175,7 +179,6 @@ public class LT0721AccountsMerge {
                 List<List<String>> res = new ArrayList<>();
                 for (int accId : emailGroup.keySet()) {
                     List<String> group = emailGroup.get(accId);
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(group);
                     List<String> merged = new ArrayList<>();
                     merged.add(accounts.get(accId).get(0));
@@ -187,6 +190,7 @@ public class LT0721AccountsMerge {
             }
 
             private void dfs(int node, int accId) {
+                // 2. 记录已访问的位置 node。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[node] = true;
                 emailGroup.get(accId).add(emails.get(node));
                 for (int neighbor : adj.get(node)) {
@@ -225,6 +229,7 @@ public class LT0721AccountsMerge {
                         if (!emailIdx.containsKey(email)) {
                             emails.add(email);
                             emailIdx.put(email, m);
+                            // 1. 样例 1 中，观察本行执行后 emailToAcc 的变化（节选）  {0:0} → {0:0,1:0} → {0:0,1:0,2:1} → {0:0,1:0,2:1,3:2}。
                             emailToAcc.put(m, accId);
                             m++;
                         }
@@ -261,7 +266,6 @@ public class LT0721AccountsMerge {
                 List<List<String>> res = new ArrayList<>();
                 for (int accId : emailGroup.keySet()) {
                     List<String> group = emailGroup.get(accId);
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(group);
                     List<String> merged = new ArrayList<>();
                     merged.add(accounts.get(accId).get(0));
@@ -275,14 +279,15 @@ public class LT0721AccountsMerge {
             private void bfs(int start, int accId) {
                 Queue<Integer> queue = new LinkedList<>();
                 queue.offer(start);
+                // 2. 记录已访问的位置 start。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[start] = true;
 
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int node = queue.poll();
                     emailGroup.get(accId).add(emails.get(node));
                     for (int neighbor : adj.get(node)) {
                         if (!visited[neighbor]) {
+                            // 3. 记录已访问的位置 neighbor。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[neighbor] = true;
                             queue.offer(neighbor);
                         }

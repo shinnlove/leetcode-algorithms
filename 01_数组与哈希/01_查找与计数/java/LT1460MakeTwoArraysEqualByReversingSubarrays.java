@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1460 · 通过翻转子数组使两个数组相等 / Make Two Arrays Equal by Reversing Subarrays · Easy
+ * 配套笔记  ../LT_1460_数组与哈希_通过翻转子数组使两个数组相等.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,4,1,3]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1900
  * https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/
  * 排序、计数
@@ -38,7 +41,7 @@ public class LT1460MakeTwoArraysEqualByReversingSubarrays {
     public static class Method1 {
         public static class Solution {
             public boolean canBeEqual(int[] target, int[] arr) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 target 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(target);
                 Arrays.sort(arr);
                 return Arrays.equals(target, arr);
@@ -58,9 +61,11 @@ public class LT1460MakeTwoArraysEqualByReversingSubarrays {
                 int[] cnt1 = new int[1001];
                 int[] cnt2 = new int[1001];
                 for (int v : target) {
+                    // 1. cnt1 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[v];
                 }
                 for (int v : arr) {
+                    // 2. cnt2 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt2[v];
                 }
                 return Arrays.equals(cnt1, cnt2);
@@ -71,7 +76,6 @@ public class LT1460MakeTwoArraysEqualByReversingSubarrays {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用散列表。与首解相比，省去排序。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1460.java
      */
@@ -80,6 +84,7 @@ public class LT1460MakeTwoArraysEqualByReversingSubarrays {
         public boolean canBeEqual(int[] target, int[] arr) {
             Map<Integer, Integer> map = new HashMap<>();
             for (int num : target) {
+                // 查 map 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(num, map.getOrDefault(num, 0) + 1);
             }
             for (int num : arr) {

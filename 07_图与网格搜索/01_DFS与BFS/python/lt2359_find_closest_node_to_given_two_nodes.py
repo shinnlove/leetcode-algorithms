@@ -1,4 +1,7 @@
 # LeetCode 2359 · 找到离给定两个节点最近的节点 / Find Closest Node to Given Two Nodes · Medium
+# 配套笔记  ../LT_2359_图与网格搜索_找到离给定两个节点最近的节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,-1],0,1] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1267
 # https://leetcode.cn/problems/find-closest-node-to-given-two-nodes/
 # BFS + 枚举公共点、深度优先搜索、迭代 深度优先搜索
@@ -28,7 +31,6 @@ class SolutionV1:
             dist[i] = 0
             q = deque([i])
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 for j in g[i]:
                     if dist[j] == inf:
@@ -39,6 +41,7 @@ class SolutionV1:
         g = defaultdict(list)
         for i, j in enumerate(edges):
             if j != -1:
+                # 样例 1 中的一步  j=2, g={}, i=0 → g[0]=[2]。
                 g[i].append(j)
         n = len(edges)
         d1 = f(node1)
@@ -51,6 +54,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 深度优先搜索
+# 以 dfs(node, dist) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # DFS achieves the same goal as BFS here. Starting from each source node, we recursively follow edges and record distances. The graph structure (each node has at most one outgoing edge) means DFS naturally follows the single path from each source without branching.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-closest-node-to-given-two-nodes.md
@@ -81,6 +85,7 @@ class SolutionV2:
         return res
 
 # 解法 3 · 迭代 深度优先搜索
+# 以 dfs(node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Since each node has exactly one outgoing edge, we can replace recursion with a simple while loop. Starting from each source, we follow edges iteratively until we reach `-1` or a visited node. This avoids recursion overhead while computing the same distances.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-closest-node-to-given-two-nodes.md

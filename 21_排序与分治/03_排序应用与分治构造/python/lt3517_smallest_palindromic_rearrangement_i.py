@@ -1,4 +1,7 @@
 # LeetCode 3517 · 最小回文排列 I / Smallest Palindromic Rearrangement I · Medium
+# 配套笔记  ../LT_3517_排序与分治_最小回文排列_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["z"] → "z"
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #711
 # https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/
 # 计数、排序
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3517.Smallest%20Palindromic%20Rearrangement%20I/README.md
 class SolutionV1:
     def smallestPalindrome(self, s: str) -> str:
+        # 样例 1 中的一步  s="z" → cnt={"z":1}。
         cnt = Counter(s)
         t = []
         ch = ""
@@ -37,13 +41,11 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3517.%20Smallest%20Palindromic%20Rearrangement%20I
 class SolutionV2:
   def smallestPalindrome(self, s: str) -> str:
     n = len(s)
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     sortedHalf = sorted(s[:n // 2])
     return ''.join(sortedHalf +
                    ([s[n // 2]] if n % 2 else []) +
@@ -69,6 +71,7 @@ class SolutionV3(object):
         """
         cnt = [0]*26
         for i in range(len(s)//2):
+            # cnt 以 ord(s[i])-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(s[i])-ord('a')] += 1
         result = [chr(ord('a')+i)*c for i, c in enumerate(cnt)]
         if len(s)%2:

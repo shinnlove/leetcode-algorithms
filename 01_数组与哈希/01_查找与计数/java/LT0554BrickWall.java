@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 554 · 砖墙 / Brick Wall · Medium
+ * 配套笔记  ../LT_0554_数组与哈希_砖墙.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,2,1],[3,1,2],[1,3,2],[2,4],[3,1,2],[1,3,1,1]]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #800
  * https://leetcode.cn/problems/brick-wall/
  * 哈希表 + 前缀和、枚举所有候选、哈希计数、前缀和
@@ -47,12 +50,14 @@ public class LT0554BrickWall {
                 for (List<Integer> row : wall) {
                     long s = 0;
                     for (int i = 0; i + 1 < row.size(); ++i) {
+                        // 1. 本轮对 s 的贡献是 row.get(i)。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += row.get(i);
                         cnt.merge(s, 1, Integer::sum);
                     }
                 }
                 int mx = 0;
                 for (Integer x : cnt.values()) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
                 return wall.size() - mx;
@@ -80,6 +85,7 @@ public class LT0554BrickWall {
                     gaps.add(new ArrayList<>());
                     int gap = 0;
                     for (int brick : wall.get(i)) {
+                        // 1. 样例 1 中，观察本行执行后 gap 的变化（节选）  1 → 3 → 5 → 6。
                         gap += brick;
                         gaps.get(i).add(gap);
                     }
@@ -93,6 +99,7 @@ public class LT0554BrickWall {
                             cuts++;
                         }
                     }
+                    // 2. res 是滚动维护的历史最小值。新候选 cuts 不能改进时保留原值。
                     res = Math.min(res, cuts);
                 }
 
@@ -103,7 +110,6 @@ public class LT0554BrickWall {
 
     /**
      * 解法 3 · 哈希计数、前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n), 其中 n = ／\text{bricks}／，空间
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/554.%20Brick%20Wall
      */
@@ -117,6 +123,7 @@ public class LT0554BrickWall {
               int prefix = 0;
               for (int i = 0; i < row.size() - 1; ++i) {
                 prefix += row.get(i);
+                // count 用 prefix 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 maxFreq = Math.max(maxFreq, count.merge(prefix, 1, Integer::sum));
               }
             }

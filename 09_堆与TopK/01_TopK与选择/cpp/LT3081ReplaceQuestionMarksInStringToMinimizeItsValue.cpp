@@ -1,4 +1,7 @@
 // LeetCode 3081 · 替换字符串中的问号使分数最小 / Replace Question Marks in String to Minimize Its Value · Medium
+// 配套笔记  ../LT_3081_堆与TopK_替换字符串中的问号使分数最小.md
+// 手算样例 1（参数列表 → 参考结果）  ["???"] → "abc"
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1671
 // https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/
 // 贪心 + 优先队列、贪心
@@ -21,22 +24,23 @@ public:
             if (c == '?') {
                 ++k;
             } else {
+                // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[c - 'a'];
             }
         }
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
         for (int i = 0; i < 26; ++i) {
             pq.push({cnt[i], i});
         }
         vector<int> t(k);
         for (int i = 0; i < k; ++i) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [v, c] = pq.top();
             pq.pop();
             t[i] = c;
             pq.push({v + 1, c});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 3. 先确定 t 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(t.begin(), t.end());
         int j = 0;
         for (char& c : s) {
@@ -50,7 +54,6 @@ public:
 }
 
 // 解法 2 · 贪心, 计数排序, 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(n + n * log(26))，空间 O(26)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/replace-question-marks-in-string-to-minimize-its-value.cpp
 namespace method2 {
@@ -72,18 +75,20 @@ public:
             if (x == '?') {
                 continue;
             }
+            // 1. cnt 以 x - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x - 'a'];
         }
         vector<pair<int, int>> pairs(size(cnt));
         for (int i = 0; i < size(cnt); ++i) {
             pairs[i] = {cnt[i], i};
         }
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap(cbegin(pairs), cend(pairs));
         vector<int> cnt2(26);
         const int total = count(cbegin(s), cend(s), '?');
         for (int _ = 0; _ < total; ++_) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [c, i] = min_heap.top(); min_heap.pop();
+            // 3. cnt2 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt2[i];
             min_heap.emplace(c + 1, i);
         }

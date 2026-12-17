@@ -1,4 +1,7 @@
 # LeetCode 2422 · 使用合并操作将数组转换为回文序列 / Merge Operations to Turn Array Into a Palindrome · Medium
+# 配套笔记  ../LT_2422_双指针_使用合并操作将数组转换为回文序列.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,3,2,1,2,3,1]] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1721
 # https://leetcode.cn/problems/merge-operations-to-turn-array-into-a-palindrome/
 # 贪心 + 双指针
@@ -29,8 +32,10 @@ class SolutionV1:
             if a < b:
                 i += 1
                 a += nums[i]
+                # 1. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             elif b < a:
+                # 2. 样例 1 中的一步  j=6 → j=5。
                 j -= 1
                 b += nums[j]
                 ans += 1

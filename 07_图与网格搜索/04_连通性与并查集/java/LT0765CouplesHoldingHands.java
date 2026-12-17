@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 765 · 情侣牵手 / Couples Holding Hands · Hard
+ * 配套笔记  ../LT_0765_图与网格搜索_情侣牵手.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,2,1,3]] → 1
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1319
  * https://leetcode.cn/problems/couples-holding-hands/
  * 并查集
@@ -54,6 +57,7 @@ public class LT0765CouplesHoldingHands {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];

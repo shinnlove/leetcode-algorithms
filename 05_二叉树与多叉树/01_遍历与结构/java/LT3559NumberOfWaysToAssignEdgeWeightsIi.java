@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3559 · 给边赋权值的方案数 II / Number of Ways to Assign Edge Weights II · Hard
+ * 配套笔记  ../LT_3559_二叉树与多叉树_给边赋权值的方案数_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2]],[[1,1],[1,2]]] → [0,1]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1454
  * https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-ii/
  * LCA + 数学、DFS
@@ -54,7 +57,6 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
                 Deque<Integer> q = new ArrayDeque<>();
                 q.offer(1);
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     f[i][0] = p[i];
                     for (int j = 1; j < m; ++j) {
@@ -97,6 +99,7 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
                     if (x != y) {
                         x = p[x];
                     }
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  0 → 1。
                     int d = depth[u] + depth[v] - 2 * depth[x];
                     ans[i] = d == 0 ? 0 : pow2[d - 1];
                 }
@@ -107,7 +110,6 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
 
     /**
      * 解法 2 · DFS
-     * 先把关系映射到代表元，再对代表元做合并或比较。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(nlog n + qlog n)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3559.%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20II
      */
@@ -199,7 +201,6 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
 
     /**
      * 解法 3 · 位异或
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3559_number_of_ways_to_assign_edge_weights_ii/Solution.java
      */
@@ -222,6 +223,7 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
             }
 
             public int lift(int u, int diff) {
+                // 1. 边界自测  令 diff 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (diff > 0) {
                     int rightmost = diff ^ (diff & (diff - 1));
                     int jump = (int) (Math.log(rightmost) / Math.log(2));
@@ -260,6 +262,7 @@ public class LT3559NumberOfWaysToAssignEdgeWeightsIi {
                 adj = new ArrayList<>();
                 level = new int[n];
                 for (int i = 0; i < n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 adj 的变化（节选）  [[]] → [[],[]]。
                     adj.add(new ArrayList<>());
                 }
                 for (int[] i : edges) {

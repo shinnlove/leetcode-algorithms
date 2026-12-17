@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 695 · 岛屿的最大面积 / Max Area of Island · Medium
+ * 配套笔记  ../LT_0695_图与网格搜索_岛屿的最大面积.md
+ * 每个连通块还要累计面积。
+ * 手算样例 2（参数列表 → 参考结果）  [[[0,0,0,0,0,0,0,0]]] → 0
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #235
  * https://leetcode.cn/problems/max-area-of-island/
  * DFS、广度优先搜索、并查集
@@ -52,6 +56,7 @@ public class LT0695MaxAreaOfIsland {
                 int ans = 0;
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
+                        // 1. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                         ans = Math.max(ans, dfs(i, j));
                     }
                 }
@@ -64,6 +69,7 @@ public class LT0695MaxAreaOfIsland {
                 }
                 int ans = 1;
                 grid[i][j] = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; ++k) {
                     int x = i + dirs[k], y = j + dirs[k + 1];
@@ -84,6 +90,7 @@ public class LT0695MaxAreaOfIsland {
      */
     public static class Method2 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private static final int[][] directions = {{1, 0}, {-1, 0},
                                                        {0, 1}, {0, -1}};
 
@@ -94,6 +101,7 @@ public class LT0695MaxAreaOfIsland {
                 for (int r = 0; r < ROWS; r++) {
                     for (int c = 0; c < COLS; c++) {
                         if (grid[r][c] == 1) {
+                            // 2. area 是滚动维护的历史最大值。新候选 bfs(grid, r, c) 不能改进时保留原值。
                             area = Math.max(area, bfs(grid, r, c));
                         }
                     }
@@ -109,8 +117,8 @@ public class LT0695MaxAreaOfIsland {
                 int res = 1;
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] node = q.poll();
+                    // 3. 样例 1 中，观察本行执行后 row 的变化（节选）  0 → 0 → 1 → 1。
                     int row = node[0], col = node[1];
 
                     for (int[] dir : directions) {
@@ -179,6 +187,7 @@ public class LT0695MaxAreaOfIsland {
                 int COLS = grid[0].length;
                 DSU dsu = new DSU(ROWS * COLS);
 
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
                 int area = 0;
 
@@ -186,14 +195,15 @@ public class LT0695MaxAreaOfIsland {
                     for (int c = 0; c < COLS; c++) {
                         if (grid[r][c] == 1) {
                             for (int[] d : directions) {
+                                // 2. 样例 1 中，观察本行执行后 nr 的变化（节选）  1 → -1 → 0 → 0。
                                 int nr = r + d[0];
                                 int nc = c + d[1];
                                 if (nr >= 0 && nc >= 0 && nr < ROWS &&
                                     nc < COLS && grid[nr][nc] == 1) {
-                                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                                     dsu.union(r * COLS + c, nr * COLS + nc);
                                 }
                             }
+                            // 3. area 是滚动维护的历史最大值。新候选 dsu.getSize(r * COLS + c) 不能改进时保留原值。
                             area = Math.max(area, dsu.getSize(r * COLS + c));
                         }
                     }

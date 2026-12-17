@@ -1,4 +1,6 @@
 // LeetCode 353 · 贪吃蛇 / Design Snake Game · Medium
+// 配套笔记  ../LT_0353_数据结构设计_贪吃蛇.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #970
 // https://leetcode.cn/problems/design-snake-game/
 // 双端队列模拟

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 916 · 单词子集 / Word Subsets · Medium
+ * 配套笔记  ../LT_0916_数组与哈希_单词子集.md
+ * 手算样例 1（参数列表 → 参考结果）  [["amazon","apple","facebook","google","leetcode"],["e","o"]] → ["facebook","google","leetcode"]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #748
  * https://leetcode.cn/problems/word-subsets/
  * 计数、枚举所有候选
@@ -42,6 +45,7 @@ public class LT0916WordSubsets {
                 for (String b : words2) {
                     int[] t = new int[26];
                     for (int i = 0; i < b.length(); ++i) {
+                        // 1. t 以 b.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         t[b.charAt(i) - 'a']++;
                     }
                     for (int i = 0; i < 26; ++i) {
@@ -52,6 +56,7 @@ public class LT0916WordSubsets {
                 for (String a : words1) {
                     int[] t = new int[26];
                     for (int i = 0; i < a.length(); ++i) {
+                        // 2. t 以 a.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         t[a.charAt(i) - 'a']++;
                     }
                     boolean ok = true;
@@ -62,6 +67,7 @@ public class LT0916WordSubsets {
                         }
                     }
                     if (ok) {
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  ["facebook"] → ["facebook","google"] → ["facebook","google","leetcode"]。
                         ans.add(a);
                     }
                 }
@@ -111,7 +117,6 @@ public class LT0916WordSubsets {
 
     /**
      * 解法 3 · 哈希计数
-     * 代码使用字符排序键、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/916.%20Word%20Subsets
      */
@@ -137,6 +142,7 @@ public class LT0916WordSubsets {
           private int[] counter(final String s) {
             int[] count = new int[26];
             for (char c : s.toCharArray())
+              // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[c - 'a'];
             return count;
           }

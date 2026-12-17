@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1024 · 视频拼接 / Video Stitching · Medium
+ * 配套笔记  ../LT_1024_贪心_视频拼接.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,2],[4,6],[8,10],[1,9],[1,5],[5,9]],10] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1230
  * https://leetcode.cn/problems/video-stitching/
  * 贪心、排序
@@ -46,12 +49,14 @@ public class LT1024VideoStitching {
                 }
                 int ans = 0, mx = 0, pre = 0;
                 for (int i = 0; i < time; ++i) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 last[i] 不能改进时保留原值。
                     mx = Math.max(mx, last[i]);
                     if (mx <= i) {
                         return -1;
                     }
                     if (pre == i) {
                         ++ans;
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  2 → 9 → 10。
                         pre = mx;
                     }
                 }
@@ -62,7 +67,6 @@ public class LT1024VideoStitching {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(nlog n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1024.%20Video%20Stitching
      */
@@ -73,16 +77,17 @@ public class LT1024VideoStitching {
             int end = 0;
             int farthest = 0;
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(clips, Comparator.comparingInt(clip -> clip[0]));
 
             int i = 0;
             while (farthest < time) {
               while (i < clips.length && clips[i][0] <= end)
+                // 1. farthest 是滚动维护的历史最大值。新候选 clips[i++][1] 不能改进时保留原值。
                 farthest = Math.max(farthest, clips[i++][1]);
               if (end == farthest)
                 return -1;
               ++ans;
+              // 2. 样例 1 中，观察本行执行后 end 的变化（节选）  2 → 9 → 10。
               end = farthest;
             }
 

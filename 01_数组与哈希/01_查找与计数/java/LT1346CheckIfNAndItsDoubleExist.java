@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1346 · 检查整数及其两倍数是否存在 / Check If N and Its Double Exist · Easy
+ * 配套笔记  ../LT_1346_数组与哈希_检查整数及其两倍数是否存在.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,2,5,3]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #510
  * https://leetcode.cn/problems/check-if-n-and-its-double-exist/
  * 哈希表
@@ -37,6 +40,7 @@ public class LT1346CheckIfNAndItsDoubleExist {
                     if (s.contains(x * 2) || ((x % 2 == 0 && s.contains(x / 2)))) {
                         return true;
                     }
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [10] → [2,10]。
                     s.add(x);
                 }
                 return false;
@@ -47,7 +51,6 @@ public class LT1346CheckIfNAndItsDoubleExist {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1346_check_if_n_and_its_double_exist/Solution.java
      */

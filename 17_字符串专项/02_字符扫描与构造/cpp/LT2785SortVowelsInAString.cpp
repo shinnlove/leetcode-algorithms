@@ -1,4 +1,7 @@
 // LeetCode 2785 · 将字符串中的元音字母排序 / Sort Vowels in a String · Medium
+// 配套笔记  ../LT_2785_字符串专项_将字符串中的元音字母排序.md
+// 手算样例 1（参数列表 → 参考结果）  ["lEetcOde"] → "lEOtcede"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1205
 // https://leetcode.cn/problems/sort-vowels-in-a-string/
 // 排序、哈希计数
@@ -22,7 +25,7 @@ public:
                 vs.push_back(c);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 vs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(vs);
         for (int i = 0, j = 0; i < s.size(); ++i) {
             char d = tolower(s[i]);
@@ -47,6 +50,7 @@ public:
         int cnt['u' + 1]{};
         for (char ch : s) {
             if (VOWEL_MASK >> (ch & 31) & 1) {
+                // 1. cnt 以 ch 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[ch]++;
             }
         }
@@ -61,6 +65,7 @@ public:
                 j = j == 'Z' ? 'a' : j + 1;
             }
             ch = j;
+            // 2. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[j]--;
         }
         return s;
@@ -69,7 +74,6 @@ public:
 }
 
 // 解法 3 · 计数排序
-// 代码使用反转顺序、散列表。与首解相比，省去排序。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-vowels-in-a-string.cpp
 namespace method3 {
@@ -87,6 +91,7 @@ public:
             const int max_num = *max_element(cbegin(*nums), cend(*nums));
             vector<int> count(max_num + 1);
             for (const auto& num : *nums) {
+                // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[num];
             }
             for (int i = 1; i < size(count); ++i) {
@@ -94,6 +99,7 @@ public:
             }
             for (int i = size(*nums) - 1; i >= 0; --i) {  // inplace but unstable sort
                 while ((*nums)[i] >= 0) {
+                    // 2. count 以 (*nums)[i] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     --count[(*nums)[i]];
                     const int j = count[(*nums)[i]];
                     tie((*nums)[i], (*nums)[j]) = pair((*nums)[j], ~(*nums)[i]);

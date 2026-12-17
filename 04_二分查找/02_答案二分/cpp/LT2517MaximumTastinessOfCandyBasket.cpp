@@ -1,4 +1,7 @@
 // LeetCode 2517 · 礼盒的最大甜蜜度 / Maximum Tastiness of Candy Basket · Medium
+// 配套笔记  ../LT_2517_二分查找_礼盒的最大甜蜜度.md
+// 手算样例 1（参数列表 → 参考结果）  [[13,5,1,8,21,2],3] → 8
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1841
 // https://leetcode.cn/problems/maximum-tastiness-of-candy-basket/
 // 贪心 + 二分查找、二分查找、排序
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int maximumTastiness(vector<int>& price, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 price 有序，后面的二分才能根据中点判断整侧元素。
         sort(price.begin(), price.end());
         int l = 0, r = price.back() - price[0];
         auto check = [&](int x) -> bool {
@@ -29,6 +32,7 @@ public:
             return cnt >= k;
         };
         while (l < r) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r + 1) >> 1;
             if (check(mid)) {
                 l = mid;
@@ -42,14 +46,13 @@ public:
 }
 
 // 解法 2 · 二分查找、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(sort + n · (max(price) - min(price)))，空间 O(sort + 1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2517.%20Maximum%20Tastiness%20of%20Candy%20Basket
 namespace method2 {
 class Solution {
  public:
   int maximumTastiness(vector<int>& price, int k) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 price 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(price);
 
     int l = 0;
@@ -60,6 +63,7 @@ class Solution {
       if (numBaskets(price, m) < k)
         r = m;
       else
+        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 

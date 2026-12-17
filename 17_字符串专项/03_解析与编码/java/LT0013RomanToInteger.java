@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 13 · 罗马数字转整数 / Roman to Integer · Easy
+ * 配套笔记  ../LT_0013_字符串专项_罗马数字转整数.md
+ * 较小数字在较大数字左侧时相减。
+ * 手算样例 1（参数列表 → 参考结果）  ["III"] → 3
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #84
  * https://leetcode.cn/problems/roman-to-integer/
  * 哈希表 + 模拟、优先消费六个减法双字符、按千百十个位的合法串贪心消耗
@@ -43,6 +47,7 @@ public class LT0013RomanToInteger {
                 int[] vs = {1, 5, 10, 50, 100, 500, 1000};
                 Map<Character, Integer> d = new HashMap<>();
                 for (int i = 0; i < vs.length; ++i) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  {I:1} → {V:5,I:1} → {V:5,X:10,I:1} → {V:5,X:10,I:1,L:50}。
                     d.put(cs.charAt(i), vs[i]);
                 }
                 int n = s.length();

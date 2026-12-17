@@ -1,4 +1,7 @@
 # LeetCode 357 · 统计各位数字都不同的数字个数 / Count Numbers with Unique Digits · Medium
+# 配套笔记  ../LT_0357_回溯_统计各位数字都不同的数字个数.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → 91
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #854
 # https://leetcode.cn/problems/count-numbers-with-unique-digits/
 # 状态压缩 + 数位 DP、逐项迭代
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0357.Count%20Numbers%20with%20Unique%20Digits/README.md
 class SolutionV1:
     def countNumbersWithUniqueDigits(self, n: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, mask: int, lead: bool) -> int:
             if i < 0:
@@ -33,6 +36,7 @@ class SolutionV1:
                 if mask >> j & 1:
                     continue
                 if lead and j == 0:
+                    # 2. 样例 1 中的一步  ans=0, i=0, mask=0 → ans=1。
                     ans += dfs(i - 1, mask, True)
                 else:
                     ans += dfs(i - 1, mask | 1 << j, False)
@@ -41,7 +45,6 @@ class SolutionV1:
         return dfs(n - 1, 0, True)
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(9)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/357.%20Count%20Numbers%20with%20Unique%20Digits
 class SolutionV2:

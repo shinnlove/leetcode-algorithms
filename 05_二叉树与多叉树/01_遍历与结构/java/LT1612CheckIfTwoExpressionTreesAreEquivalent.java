@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1612 · 检查两棵二叉表达式树是否等价 / Check If Two Expression Trees are Equivalent · Medium
+ * 配套笔记  ../LT_1612_二叉树与多叉树_检查两棵二叉表达式树是否等价.md
+ * 手算样例 1（参数列表 → 参考结果）  [["+","a","b"],["+","b","a"]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1794
  * https://leetcode.cn/problems/check-if-two-expression-trees-are-equivalent/
  * 递归、递归（系数向量）、morris traversal
@@ -57,12 +60,14 @@ public class LT1612CheckIfTwoExpressionTreesAreEquivalent {
             }
 
             private void dfs(Node root, int v) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (root.val != '+') {
                     cnt[root.val - 'a'] += v;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, v);
                 dfs(root.right, v);
             }
@@ -105,10 +110,12 @@ public class LT1612CheckIfTwoExpressionTreesAreEquivalent {
 
             private int[] dfs(Node root) {
                 int[] cnt = new int[26];
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return cnt;
                 }
                 if (root.val == '+' || root.val == '-') {
+                    // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     int[] l = dfs(root.left);
                     int[] r = dfs(root.right);
                     int k = root.val == '+' ? 1 : -1;
@@ -125,7 +132,6 @@ public class LT1612CheckIfTwoExpressionTreesAreEquivalent {
 
     /**
      * 解法 3 · morris traversal
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1612.java
      */
@@ -140,11 +146,13 @@ public class LT1612CheckIfTwoExpressionTreesAreEquivalent {
         }
 
         private Map<Character, Integer> inorder(Node root, Map<Character, Integer> map) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return map;
             }
             inorder(root.left, map);
             if (root.left == null && root.right == null && root.val != '+') {
+                // 2. 查 map 时，键 (char)root.val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put((char)root.val, map.getOrDefault((char)root.val, 0) + 1);
             }
             inorder(root.right, map);

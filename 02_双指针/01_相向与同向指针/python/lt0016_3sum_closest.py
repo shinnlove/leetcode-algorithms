@@ -1,4 +1,8 @@
 # LeetCode 16 · 最接近的三数之和 / 3Sum Closest · Medium
+# 配套笔记  ../LT_0016_双指针_最接近的三数之和.md
+# 目标改为距离最小，保留当前最优和。
+# 手算样例 1（参数列表 → 参考结果）  [[-1,2,1,-4],1] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #203
 # https://leetcode.cn/problems/3sum-closest/
 # 排序 + 双指针
@@ -22,13 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0016.3Sum%20Closest/README.md
 class SolutionV1:
     def threeSumClosest(self, nums: list[int], target: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         n = len(nums)
         ans = inf
         for i, v in enumerate(nums):
             j, k = i + 1, n - 1
             while j < k:
+                # 2. 样例 1 中的一步  v=-4, nums[1]=-1, j=1 → t=-3。
                 t = v + nums[j] + nums[k]
                 if t == target:
                     return t

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1325 · 删除给定值的叶子节点 / Delete Leaves With a Given Value · Medium
+ * 配套笔记  ../LT_1325_二叉树与多叉树_删除给定值的叶子节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,null,2,4],2] → [1,null,3,null,4]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1159
  * https://leetcode.cn/problems/delete-leaves-with-a-given-value/
  * 递归、迭代 Postorder Traversal、迭代 Postorder Traversal (优化)
@@ -44,6 +47,7 @@ public class LT1325DeleteLeavesWithAGivenValue {
          */
         public static class Solution {
             public TreeNode removeLeafNodes(TreeNode root, int target) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
@@ -88,10 +92,12 @@ public class LT1325DeleteLeavesWithAGivenValue {
                 stack.push(root);
 
                 while (!stack.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(3) → 树节点(4) → 树节点(2)。
                     TreeNode node = stack.pop();
                     if (node.left == null && node.right == null) {
                         if (node.val == target) {
                             TreeNode p = parents.get(node);
+                            // 2. 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                             if (p == null) {
                                 return null;
                             }
@@ -145,6 +151,7 @@ public class LT1325DeleteLeavesWithAGivenValue {
          */
         public static class Solution {
             public TreeNode removeLeafNodes(TreeNode root, int target) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return null;
 
                 Stack<TreeNode> stack = new Stack<>();
@@ -152,6 +159,7 @@ public class LT1325DeleteLeavesWithAGivenValue {
 
                 while (!stack.isEmpty() || cur != null) {
                     while (cur != null) {
+                        // 2. 样例 1 中，观察本行执行后 stack 的变化（节选）  [树节点(1)] → [树节点(1),树节点(2)] → [树节点(1),树节点(2),树节点(2)] → [树节点(1),树节点(3)]。
                         stack.push(cur);
                         cur = cur.left;
                     }

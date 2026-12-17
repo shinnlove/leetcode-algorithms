@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1038 · 从二叉搜索树到更大和树 / Binary Search Tree to Greater Sum Tree · Medium
+ * 配套笔记  ../LT_1038_二叉树与多叉树_从二叉搜索树到更大和树.md
+ * 手算样例 2（参数列表 → 参考结果）  [[0,null,1]] → [1,null,1]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1092
  * https://leetcode.cn/problems/binary-search-tree-to-greater-sum-tree/
  * 递归、Morris 遍历
@@ -50,12 +53,15 @@ public class LT1038BinarySearchTreeToGreaterSumTree {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right);
                 s += root.val;
                 root.val = s;
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
             }
         }
@@ -89,10 +95,12 @@ public class LT1038BinarySearchTreeToGreaterSumTree {
                 TreeNode node = root;
                 while (root != null) {
                     if (root.right == null) {
+                        // 1. 本轮对 s 的贡献是 root.val。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += root.val;
                         root.val = s;
                         root = root.left;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 next 的变化（节选）  树节点(6) → 树节点(7) → 树节点(8) → 树节点(8)。
                         TreeNode next = root.right;
                         while (next.left != null && next.left != root) {
                             next = next.left;

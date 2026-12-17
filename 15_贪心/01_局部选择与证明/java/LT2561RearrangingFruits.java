@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2561 · 重排水果 / Rearranging Fruits · Hard
+ * 配套笔记  ../LT_2561_贪心_重排水果.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,2,2],[1,4,1,2]] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #807
  * https://leetcode.cn/problems/rearranging-fruits/
  * 贪心 + 构造
@@ -36,6 +39,7 @@ public class LT2561RearrangingFruits {
                 int n = basket1.length;
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. cnt 用 basket1[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(basket1[i], 1, Integer::sum);
                     cnt.merge(basket2[i], -1, Integer::sum);
                 }
@@ -47,11 +51,12 @@ public class LT2561RearrangingFruits {
                         return -1;
                     }
                     for (int i = Math.abs(v) / 2; i > 0; --i) {
+                        // 2. 样例 1 中，观察本行执行后 nums 的变化（节选）  [1] → [1,2]。
                         nums.add(x);
                     }
+                    // 3. mi 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                     mi = Math.min(mi, x);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(nums);
                 int m = nums.size();
                 long ans = 0;
@@ -78,6 +83,7 @@ public class LT2561RearrangingFruits {
             Map<Integer, Integer> count = new HashMap<>();
 
             for (final int b : basket1)
+              // count 用 b 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(b, 1, Integer::sum);
 
             for (final int b : basket2)
@@ -94,7 +100,6 @@ public class LT2561RearrangingFruits {
 
             final int minNum =
                 Math.min(Arrays.stream(basket1).min().getAsInt(), Arrays.stream(basket2).min().getAsInt());
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(swapped);
 
             for (int i = 0; i < swapped.size() / 2; ++i)

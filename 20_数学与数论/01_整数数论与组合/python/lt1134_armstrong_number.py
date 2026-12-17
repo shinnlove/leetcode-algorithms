@@ -1,4 +1,7 @@
 # LeetCode 1134 · 阿姆斯特朗数 / Armstrong Number · Easy
+# 配套笔记  ../LT_1134_数学与数论_阿姆斯特朗数.md
+# 手算样例 1（参数列表 → 参考结果）  [153] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1954
 # https://leetcode.cn/problems/armstrong-number/
 # 模拟
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1134.Armstrong%20Number/README.md
 class SolutionV1:
     def isArmstrong(self, n: int) -> bool:
+        # 样例 1 中的一步  n=153 → k=3。
         k = len(str(n))
         s, x = 0, n
         while x:

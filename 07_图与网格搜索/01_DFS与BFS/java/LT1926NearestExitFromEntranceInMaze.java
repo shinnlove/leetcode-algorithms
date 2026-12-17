@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1926 · 迷宫中离入口最近的出口 / Nearest Exit from Entrance in Maze · Medium
+ * 配套笔记  ../LT_1926_图与网格搜索_迷宫中离入口最近的出口.md
+ * 四方向最近出口，入口本身不能算出口。
+ * 手算样例 1（参数列表 → 参考结果）  [[["+","+",".","+"],[".",".",".","+"],["+","+","+","."]],[1,2]] → 1
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #310
  * https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/
  * BFS、状态遍历
@@ -39,6 +43,7 @@ public class LT1926NearestExitFromEntranceInMaze {
             public int nearestExit(char[][] maze, int[] entrance) {
                 // 最近出口是无权网格最短路。DFS 或按路径长度排序都不如按层扩展稳定。入口本身若在边界上也不算出口。 从入口 BFS，把走过的空格改为墙以免再入队。首次走到边界空格时的层数即为答案；队列空则不可达。 层内先弹出再扩四邻，保证步数按距离递增。
                 int m = maze.length, n = maze[0].length;
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(entrance);
@@ -46,7 +51,6 @@ public class LT1926NearestExitFromEntranceInMaze {
                 for (int ans = 1; !q.isEmpty(); ++ans) {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] p = q.poll();
                         for (int d = 0; d < 4; ++d) {
                             int x = p[0] + dirs[d], y = p[1] + dirs[d + 1];

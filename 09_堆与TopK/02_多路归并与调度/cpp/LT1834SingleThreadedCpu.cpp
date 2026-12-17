@@ -1,4 +1,8 @@
 // LeetCode 1834 · 单线程 CPU / Single-Threaded CPU · Medium
+// 配套笔记  ../LT_1834_堆与TopK_单线程_CPU.md
+// 按到达时间排序，再按耗时和编号选任务。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,4],[3,2],[4,1]]] → [0,2,3,1]
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #359
 // https://leetcode.cn/problems/single-threaded-cpu/
 // 排序 + 优先队列（小根堆）
@@ -16,20 +20,21 @@ public:
     vector<int> getOrder(vector<vector<int>>& tasks) {
         int n = 0;
         for (auto& task : tasks) task.push_back(n++);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 tasks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(tasks.begin(), tasks.end());
         using pii = pair<int, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> q;
         int i = 0;
         long long t = 0;
         vector<int> ans;
         while (!q.empty() || i < n) {
+            // 3. t 是滚动维护的历史最大值。新候选 (long long) tasks[i][0] 不能改进时保留原值。
             if (q.empty()) t = max(t, (long long) tasks[i][0]);
             while (i < n && tasks[i][0] <= t) {
                 q.push({tasks[i][1], tasks[i][2]});
                 ++i;
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [pt, j] = q.top();
             q.pop();
             ans.push_back(j);
@@ -48,6 +53,7 @@ namespace method2 {
 class Solution {
 public:
     vector<int> getOrder(vector<vector<int>>& tasks) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> available;
         priority_queue<array<int, 3>, vector<array<int, 3>>, greater<>> pending;
 
@@ -59,7 +65,6 @@ public:
         vector<int> res;
         long long time = 0;
         while (!pending.empty() || !available.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pending.empty() && pending.top()[0] <= time) {
                 auto [enqueueTime, processTime, index] = pending.top();
                 pending.pop();

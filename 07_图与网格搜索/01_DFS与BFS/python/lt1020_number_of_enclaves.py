@@ -1,4 +1,7 @@
 # LeetCode 1020 · 飞地的数量 / Number of Enclaves · Medium
+# 配套笔记  ../LT_1020_图与网格搜索_飞地的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]] → 3
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #871
 # https://leetcode.cn/problems/number-of-enclaves/
 # DFS、BFS、显式栈
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numEnclaves(self, grid: list[list[int]]) -> int:
         def dfs(i: int, j: int):
+            # 1. 样例 1 中的一步  j=0 → grid[1][0]=0。
             grid[i][j] = 0
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -30,6 +34,7 @@ class SolutionV1:
                     dfs(x, y)
 
         m, n = len(grid), len(grid[0])
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         for j in range(n):
             for i in (0, m - 1):
@@ -59,9 +64,9 @@ class SolutionV2:
                 if grid[i][j]:
                     q.append((i, j))
                     grid[i][j] = 0
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -88,6 +93,7 @@ class SolutionV3:
                         stk.append((x, y))
 
         m, n = len(grid), len(grid[0])
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         for j in range(n):
             for i in (0, m - 1):

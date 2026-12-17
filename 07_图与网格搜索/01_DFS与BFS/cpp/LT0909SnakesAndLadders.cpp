@@ -1,4 +1,8 @@
 // LeetCode 909 · 蛇梯棋 / Snakes and Ladders · Medium
+// 配套笔记  ../LT_0909_图与网格搜索_蛇梯棋.md
+// 棋盘落点可能再跳转，注意只触发一次蛇梯。
+// 手算样例 2（参数列表 → 参考结果）  [[[-1,-1],[-1,3]]] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #171
 // https://leetcode.cn/problems/snakes-and-ladders/
 // BFS
@@ -18,11 +22,12 @@ public:
         queue<int> q{{1}};
         int m = n * n;
         vector<bool> vis(m + 1);
+        // 1. 记录已访问的位置 1。若其他路径也能到达这里，需要判断标记的有效期。
         vis[1] = true;
 
         for (int ans = 0; !q.empty(); ++ans) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k > 0; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int x = q.front();
                 q.pop();
                 if (x == m) {
@@ -36,6 +41,7 @@ public:
                     i = n - i - 1;
                     int z = board[i][j] == -1 ? y : board[i][j];
                     if (!vis[z]) {
+                        // 3. 记录已访问的位置 z。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[z] = true;
                         q.push(z);
                     }
@@ -61,7 +67,6 @@ public:
         unordered_set<int> visit;
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [square, moves] = q.front(); q.pop();
 
             for (int i = 1; i <= 6; i++) {

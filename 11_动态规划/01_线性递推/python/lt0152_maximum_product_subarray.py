@@ -1,4 +1,8 @@
 # LeetCode 152 · 乘积最大子数组 / Maximum Product Subarray · Medium
+# 配套笔记  ../LT_0152_动态规划_乘积最大子数组.md
+# 负数会翻转大小关系，必须同时维护最大与最小乘积。
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,-2,4]] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #100
 # https://leetcode.cn/problems/maximum-product-subarray/
 # 动态规划、Prefix & 后缀、枚举所有候选
@@ -23,11 +27,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0152.Maximum%20Product%20Subarray/README.md
 class SolutionV1:
     def maxProduct(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums[0]=2 → ans=2, f=2, g=2。
         ans = f = g = nums[0]
         for x in nums[1:]:
             ff, gg = f, g
             f = max(x, ff * x, gg * x)
             g = min(x, ff * x, gg * x)
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f)
         return ans
 
@@ -43,6 +49,7 @@ class SolutionV2:
         for i in range(n):
             prefix = nums[i] * (prefix or 1)
             suffix = nums[n - 1 - i] * (suffix or 1)
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, max(prefix, suffix))
         return res
 
@@ -56,6 +63,7 @@ class SolutionV3:
 
         for i in range(len(nums)):
             cur = nums[i]
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, cur)
             for j in range(i + 1, len(nums)):
                 cur *= nums[j]

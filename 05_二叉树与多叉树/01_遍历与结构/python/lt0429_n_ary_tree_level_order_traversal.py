@@ -1,4 +1,7 @@
 # LeetCode 429 · N 叉树的层序遍历 / N-ary Tree Level Order Traversal · Medium
+# 配套笔记  ../LT_0429_二叉树与多叉树_N_叉树的层序遍历.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [[1],[3,2,4],[5,6]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1771
 # https://leetcode.cn/problems/n-ary-tree-level-order-traversal/
 # BFS、DFS
@@ -32,13 +35,15 @@ class Node:
 class SolutionV1:
     def levelOrder(self, root: 'Node') -> list[list[int]]:
         ans = []
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
+        # 2. 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         while q:
             t = []
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.popleft()
                 t.append(root.val)
                 q.extend(root.children)
@@ -46,6 +51,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · DFS
+# 以 dfs(root, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 方法一依赖队列。若按深度递归，把节点值追加到 $ans[i]$，层数不足时先扩一层，同样能得到层序。 少一个队列，递归栈承担层信息；同一层仍按孩子从左到右的访问顺序写入。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为 N 叉树的节点数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0429.N-ary%20Tree%20Level%20Order%20Traversal/README.md
@@ -61,6 +67,7 @@ class Node:
 class SolutionV2:
     def levelOrder(self, root: 'Node') -> list[list[int]]:
         def dfs(root, i):
+            # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if len(ans) <= i:
@@ -78,7 +85,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(w)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/n-ary-tree-level-order-traversal.cpp
 # Time:  O(n)

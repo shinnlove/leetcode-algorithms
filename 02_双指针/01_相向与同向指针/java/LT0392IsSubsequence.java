@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 392 · 判断子序列 / Is Subsequence · Easy
+ * 配套笔记  ../LT_0392_双指针_判断子序列.md
+ * 只向前推进目标指针，判断子序列。
+ * 手算样例 1（参数列表 → 参考结果）  ["abc","ahbgdc"] → true
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #106
  * https://leetcode.cn/problems/is-subsequence/
  * 双指针、递归、动态规划 (自顶向下)

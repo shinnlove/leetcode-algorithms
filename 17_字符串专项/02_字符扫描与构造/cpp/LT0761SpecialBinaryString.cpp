@@ -1,4 +1,7 @@
 // LeetCode 761 · 特殊的二进制字符串 / Special Binary String · Hard
+// 配套笔记  ../LT_0761_字符串专项_特殊的二进制字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["11011000"] → "11100100"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1512
 // https://leetcode.cn/problems/special-binary-string/
 // 递归 + 排序
@@ -26,7 +29,6 @@ public:
                 j = i + 1;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(ans.begin(), ans.end(), greater<string>{});
         return accumulate(ans.begin(), ans.end(), ""s);
     }
@@ -34,7 +36,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/761.%20Special%20Binary%20String
 namespace method2 {
@@ -53,7 +54,6 @@ class Solution {
       }
     }
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(specials, greater<>());
     return join(specials);
   }

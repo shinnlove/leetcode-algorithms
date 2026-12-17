@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 549 · 二叉树最长连续序列 II / Binary Tree Longest Consecutive Sequence II · Medium
+ * 配套笔记  ../LT_0549_二叉树与多叉树_二叉树最长连续序列_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 2
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1187
  * https://leetcode.cn/problems/binary-tree-longest-consecutive-sequence-ii/
  * 题解实现、Single traversal
@@ -52,10 +55,12 @@ public class LT0549BinaryTreeLongestConsecutiveSequenceIi {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[] {0, 0};
                 }
                 int incr = 1, decr = 1;
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] left = dfs(root.left);
                 int[] right = dfs(root.right);
                 if (root.left != null) {
@@ -68,6 +73,7 @@ public class LT0549BinaryTreeLongestConsecutiveSequenceIi {
                 }
                 if (root.right != null) {
                     if (root.right.val + 1 == root.val) {
+                        // 3. incr 是滚动维护的历史最大值。新候选 right[0] + 1 不能改进时保留原值。
                         incr = Math.max(incr, right[0] + 1);
                     }
                     if (root.right.val - 1 == root.val) {
@@ -96,6 +102,7 @@ public class LT0549BinaryTreeLongestConsecutiveSequenceIi {
             }
 
             public int[] longestPath(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[] {0,0};
                 }
@@ -113,8 +120,10 @@ public class LT0549BinaryTreeLongestConsecutiveSequenceIi {
                 if (root.right != null) {
                     int[] right = longestPath(root.right);
                     if (root.val == root.right.val + 1) {
+                        // 2. dcr 是滚动维护的历史最大值。新候选 right[1] + 1 不能改进时保留原值。
                         dcr = Math.max(dcr, right[1] + 1);
                     } else if (root.val == root.right.val - 1) {
+                        // 3. inr 是滚动维护的历史最大值。新候选 right[0] + 1 不能改进时保留原值。
                         inr = Math.max(inr, right[0] + 1);
                     }
                 }

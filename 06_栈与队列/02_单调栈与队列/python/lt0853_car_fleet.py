@@ -1,4 +1,8 @@
 # LeetCode 853 · 车队 / Car Fleet · Medium
+# 配套笔记  ../LT_0853_栈与队列_车队.md
+# 先按位置排序，追上前车后合并为一个车队。
+# 手算样例 1（参数列表 → 参考结果）  [12,[10,8,0,5,3],[2,4,1,1,3]] → 3
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #495
 # https://leetcode.cn/problems/car-fleet/
 # 排序
@@ -22,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0853.Car%20Fleet/README.md
 class SolutionV1:
     def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  position=[10,8,0,5,3] → idx=[2,4,3,1,0]。
         idx = sorted(range(len(position)), key=lambda i: position[i])
         ans = pre = 0
         for i in idx[::-1]:
             t = (target - position[i]) / speed[i]
+            # 2. 边界自测  令 t 恰好等于 pre，不会进入这一分支。若改变比较符号，最小反例是什么？
             if t > pre:
                 ans += 1
                 pre = t
@@ -43,7 +48,6 @@ Solution = SolutionV1
 class SolutionV2:
     def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:
         pair = [(p, s) for p, s in zip(position, speed)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         pair.sort(reverse=True)
         stack = []
         for p, s in pair:  # Reverse Sorted Order

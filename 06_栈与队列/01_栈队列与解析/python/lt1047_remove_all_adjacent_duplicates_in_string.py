@@ -1,4 +1,8 @@
 # LeetCode 1047 · 删除字符串中的所有相邻重复项 / Remove All Adjacent Duplicates In String · Easy
+# 配套笔记  ../LT_1047_栈与队列_删除字符串中的所有相邻重复项.md
+# 相邻相同字符两两抵消。
+# 手算样例 1（参数列表 → 参考结果）  ["abbaca"] → "ca"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #345
 # https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/
 # 栈、状态遍历
@@ -28,6 +32,7 @@ class SolutionV1:
             if stk and stk[-1] == c:
                 stk.pop()
             else:
+                # 样例 1 中的一步  c="a", stk=[] → stk=["a"]。
                 stk.append(c)
         return ''.join(stk)
 

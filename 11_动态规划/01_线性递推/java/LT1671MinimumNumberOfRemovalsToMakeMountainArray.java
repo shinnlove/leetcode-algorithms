@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1671 · 得到山形数组的最少删除次数 / Minimum Number of Removals to Make Mountain Array · Hard
+ * 配套笔记  ../LT_1671_动态规划_得到山形数组的最少删除次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,1]] → 0
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1829
  * https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/
  * 动态规划、动态规划、二分查找
@@ -53,6 +56,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                     }
                 }
                 for (int i = n - 2; i >= 0; --i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         if (nums[i] > nums[j]) {
                             right[i] = Math.max(right[i], right[j] + 1);
@@ -62,6 +66,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
                     if (left[i] > 1 && right[i] > 1) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, left[i] + right[i] - 1);
                     }
                 }
@@ -72,7 +77,6 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
 
     /**
      * 解法 2 · 动态规划、二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1671.%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array
      */
@@ -85,6 +89,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
 
             for (int i = 0; i < nums.length; ++i)
               if (l[i] > 1 && r[i] > 1)
+                // 1. maxMountainSeq 是滚动维护的历史最大值。新候选 l[i] + r[i] - 1 不能改进时保留原值。
                 maxMountainSeq = Math.max(maxMountainSeq, l[i] + r[i] - 1);
 
             return nums.length - maxMountainSeq;
@@ -103,7 +108,6 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                 tails.add(num);
               else
                 tails.set(firstGreaterEqual(tails, num), num);
-              // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
               dp[i] = tails.size();
             }
             return dp;
@@ -117,6 +121,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
           private int[] reversed(int[] nums) {
             int[] arr = nums.clone();
             int l = 0;
+            // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int r = nums.length - 1;
             while (l < r)
               swap(arr, l++, r--);
@@ -134,7 +139,6 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
 
     /**
      * 解法 3 · 二分查找、动态规划、哈希集合
-     * 代码使用二分定位、哈希集合。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1671_minimum_number_of_removals_to_make_mountain_array/Solution.java
      */
@@ -151,6 +155,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                 // calculate longest increasing subsequence
                 for (int i = 0; i < n - 1; i++) {
                     if (lis.isEmpty() || lis.get(lis.size() - 1) < nums[i]) {
+                        // 1. 样例 1 中，观察本行执行后 lis 的变化（节选）  [1] → [1,3]。
                         lis.add(nums[i]);
                     } else {
                         int idx = Collections.binarySearch(lis, nums[i]);
@@ -158,7 +163,6 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                             lis.set(-idx - 1, nums[i]);
                         }
                     }
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = lis.size();
                 }
                 lis = new ArrayList<>();
@@ -174,6 +178,7 @@ public class LT1671MinimumNumberOfRemovalsToMakeMountainArray {
                     }
                     dp2[i] = lis.size();
                     if (dp[i] > 1 && dp2[i] > 1) {
+                        // 2. lbs 是滚动维护的历史最大值。新候选 dp[i] + dp2[i] - 1 不能改进时保留原值。
                         lbs = Math.max(lbs, dp[i] + dp2[i] - 1);
                     }
                 }

@@ -1,4 +1,8 @@
 # LeetCode 767 · 重构字符串 / Reorganize String · Medium
+# 配套笔记  ../LT_0767_堆与TopK_重构字符串.md
+# 当前最高频字符不能与上一个相同，用堆或隔位填充。
+# 手算样例 1（参数列表 → 参考结果）  ["aab"] → "aba"
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #371
 # https://leetcode.cn/problems/reorganize-string/
 # 哈希表、贪心 + 哈希表 + 优先队列（大根堆）、Frequency Count
@@ -25,6 +29,7 @@ class SolutionV1:
     def reorganizeString(self, s: str) -> str:
         n = len(s)
         cnt = Counter(s)
+        # 1. 样例 1 中的一步  cnt={"a":2,"b":1} → mx=2。
         mx = max(cnt.values())
         if mx > (n + 1) // 2:
             return ''
@@ -35,6 +40,7 @@ class SolutionV1:
                 ans[i] = k
                 v -= 1
                 i += 2
+                # 2. 边界自测  令 i 恰好等于 n，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if i >= n:
                     i = 1
         return ''.join(ans)
@@ -53,13 +59,11 @@ class SolutionV2:
         q = deque()
         ans = []
         while h:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             v, c = heappop(h)
             v *= -1
             ans.append(c)
             q.append((v - 1, c))
             if len(q) >= k:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 w, c = q.popleft()
                 if w:
                     heappush(h, (-w, c))
@@ -73,6 +77,7 @@ class SolutionV3:
     def reorganizeString(self, s: str) -> str:
         freq = [0] * 26
         for char in s:
+            # 1. freq 以 ord(char) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freq[ord(char) - ord('a')] += 1
 
         max_freq = max(freq)
@@ -84,6 +89,7 @@ class SolutionV3:
             maxIdx = freq.index(max(freq))
             char = chr(maxIdx + ord('a'))
             res.append(char)
+            # 2. freq 以 maxIdx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             freq[maxIdx] -= 1
             if freq[maxIdx] == 0:
                 continue
@@ -94,6 +100,7 @@ class SolutionV3:
             char = chr(nextMaxIdx + ord('a'))
             res.append(char)
             freq[maxIdx] = tmp
+            # 3. freq 以 nextMaxIdx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             freq[nextMaxIdx] -= 1
 
         return ''.join(res)

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 493 · 翻转对 / Reverse Pairs · Hard
+ * 配套笔记  ../LT_0493_排序与分治_翻转对.md
+ * 归并时统计跨半区的翻转对，比较用 long。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,2,3,1]] → 2
+ * 自测  先画出左右两段，拆开计算段内与跨段贡献，避免在归并后又统计一遍段内贡献。
  * 21_排序与分治 / 02_归并与分治计数 · 全局 #220
  * https://leetcode.cn/problems/reverse-pairs/
  * 归并排序、树状数组、线段树
@@ -54,6 +58,7 @@ public class LT0493ReversePairs {
                 if (l >= r) {
                     return 0;
                 }
+                // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1 → 0 → 3。
                 int mid = (l + r) >> 1;
                 int ans = mergeSort(l, mid) + mergeSort(mid + 1, r);
                 int i = l, j = mid + 1, k = 0;
@@ -61,6 +66,7 @@ public class LT0493ReversePairs {
                     if (nums[i] <= nums[j] * 2L) {
                         ++i;
                     } else {
+                        // 2. 本轮对 ans 的贡献是 mid - i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += mid - i + 1;
                         ++j;
                     }
@@ -100,6 +106,7 @@ public class LT0493ReversePairs {
                 // 方法一改写数组。离散化 nums 与 2\,nums 后，从右向左把 2\,nums[j] 插入树状数组，查询小于 nums[i] 的个数，即右侧有多少 j 满足条件。 不破坏原数组相对位置的语义之外的结构，动态维护「已扫过的 2\,nums」。
                 TreeSet<Long> ts = new TreeSet<>();
                 for (int num : nums) {
+                    // 1. 样例 1 中，观察本行执行后 ts 的变化（节选）  [1] → [1,2,3] → [1,2,3,6] → [1,2,3,4,6]。
                     ts.add((long) num);
                     ts.add((long) num * 2);
                 }
@@ -112,6 +119,7 @@ public class LT0493ReversePairs {
                 int ans = 0;
                 for (int i = nums.length - 1; i >= 0; --i) {
                     int x = m.get((long) nums[i]);
+                    // 2. 本轮对 ans 的贡献是 tree.query(x - 1)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += tree.query(x - 1);
                     tree.update(m.get((long) nums[i] * 2), 1);
                 }
@@ -138,6 +146,7 @@ public class LT0493ReversePairs {
             public int query(int x) {
                 int s = 0;
                 while (x > 0) {
+                    // 3. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= lowbit(x);
                 }
@@ -162,6 +171,7 @@ public class LT0493ReversePairs {
                 // 树状数组换成线段树，仍是离散化后从右插入 2\,nums、查询小于 nums[i] 的点数。功能相同，结点显式表示区间。
                 TreeSet<Long> ts = new TreeSet<>();
                 for (int num : nums) {
+                    // 1. 样例 1 中，观察本行执行后 ts 的变化（节选）  [1] → [1,2,3] → [1,2,3,6] → [1,2,3,4,6]。
                     ts.add((long) num);
                     ts.add((long) num * 2);
                 }
@@ -215,6 +225,7 @@ public class LT0493ReversePairs {
                     return;
                 }
                 int mid = (tr[u].l + tr[u].r) >> 1;
+                // 2. 边界自测  令 x 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x <= mid) {
                     modify(u << 1, x, v);
                 } else {

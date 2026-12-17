@@ -1,4 +1,7 @@
 # LeetCode 2040 · 两个有序数组的第 K 小乘积 / Kth Smallest Product of Two Sorted Arrays · Hard
+# 配套笔记  ../LT_2040_二分查找_两个有序数组的第_K_小乘积.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5],[3,4],2] → 8
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1445
 # https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/
 # 二分查找、枚举所有候选
@@ -31,11 +34,13 @@ class SolutionV1:
                     # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
                     cnt += bisect_right(nums2, p / x)
                 elif x < 0:
+                    # 1. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
                     cnt += n - bisect_left(nums2, p / x)
                 else:
                     cnt += n * int(p >= 0)
             return cnt
 
+        # 2. 样例 1 中的一步  nums1[0]=2, nums1[-1]=5, nums2[0]=3 → mx=20。
         mx = max(abs(nums1[0]), abs(nums1[-1])) * max(abs(nums2[0]), abs(nums2[-1]))
         return bisect_left(range(-mx, mx + 1), k, key=count) - mx
 
@@ -51,7 +56,7 @@ class SolutionV2:
             for j in range(len(nums2)):
                 prod.append(nums1[i] * nums2[j])
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 prod 有序，后面的二分才能根据中点判断整侧元素。
         prod.sort()
         return prod[k - 1]
 
@@ -83,6 +88,7 @@ class SolutionV3:
                 if nums1[i] * nums2[j] > prod:
                     i += 1
                 else:
+                    # 1. 本轮对 cnt 的贡献是 (pos1 - i)。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += (pos1 - i)
                     j -= 1
 
@@ -92,6 +98,7 @@ class SolutionV3:
                 if nums1[i] * nums2[j] > prod:
                     j -= 1
                 else:
+                    # 2. 本轮对 cnt 的贡献是 (j - pos2 + 1)。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += (j - pos2 + 1)
                     i += 1
 
@@ -101,6 +108,7 @@ class SolutionV3:
                 if nums1[i] * nums2[j] > prod:
                     j += 1
                 else:
+                    # 3. 本轮对 cnt 的贡献是 (n2 - j)。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += (n2 - j)
                     i += 1
 

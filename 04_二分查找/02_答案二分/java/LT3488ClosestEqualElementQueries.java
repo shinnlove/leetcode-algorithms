@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3488 · 距离最小相等元素查询 / Closest Equal Element Queries · Medium
+ * 配套笔记  ../LT_3488_二分查找_距离最小相等元素查询.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,1,4,1,3,2],[0,3,5]] → [2,-1,3]
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1381
  * https://leetcode.cn/problems/closest-equal-element-queries/
  * 环形数组 + 哈希表、逐项迭代、二分查找
@@ -53,6 +56,7 @@ public class LT3488ClosestEqualElementQueries {
                     if (left.containsKey(x)) {
                         d[i] = Math.min(d[i], i - left.get(x));
                     }
+                    // 样例 1 中，观察本行执行后 left 的变化（节选）  {1:0} → {1:0,3:1} → {1:2,3:1} → {1:2,3:1,4:3}。
                     left.put(x, i);
                 }
 
@@ -80,7 +84,6 @@ public class LT3488ClosestEqualElementQueries {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3488.%20Closest%20Equal%20Element%20Queries
      */
@@ -104,6 +107,7 @@ public class LT3488ClosestEqualElementQueries {
                 minDist[index] = Math.min(minDist[index], d);
                 minDist[prevIndex] = Math.min(minDist[prevIndex], d);
               }
+              // 样例 1 中，观察本行执行后 lastSeen 的变化（节选）  {1:0} → {1:0,3:1} → {1:2,3:1} → {1:2,3:1,4:3}。
               lastSeen.put(num, i);
             }
 
@@ -133,6 +137,7 @@ public class LT3488ClosestEqualElementQueries {
                 for (List<Integer> p : indices.values()) {
                     // 前后各加一个哨兵
                     int i0 = p.get(0);
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  [-3,0,2,4] → [-1,6] → [-2,1,5] → [-4,3]。
                     p.add(0, p.get(p.size() - 1) - n);
                     p.add(i0 + n);
                 }

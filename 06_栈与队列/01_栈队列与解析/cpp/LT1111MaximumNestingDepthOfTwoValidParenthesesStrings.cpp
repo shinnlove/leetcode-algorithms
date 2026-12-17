@@ -1,4 +1,7 @@
 // LeetCode 1111 · 有效括号的嵌套深度 / Maximum Nesting Depth of Two Valid Parentheses Strings · Medium
+// 配套笔记  ../LT_1111_栈与队列_有效括号的嵌套深度.md
+// 手算样例 1（参数列表 → 参考结果）  ["(()())"] → [0,1,1,1,1,0]
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #936
 // https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/
 // 贪心

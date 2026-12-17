@@ -1,4 +1,7 @@
 # LeetCode 1625 · 执行操作后字典序最小的字符串 / Lexicographically Smallest String After Applying Operations · Medium
+# 配套笔记  ../LT_1625_图与网格搜索_执行操作后字典序最小的字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["5525",9,2] → "2050"
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1840
 # https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/
 # BFS、枚举
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1625.Lexicographically%20Smallest%20String%20After%20Applying%20Operations/README.md
 class SolutionV1:
     def findLexSmallestString(self, s: str, a: int, b: int) -> str:
+        # 1. 样例 1 中的一步  s="5525" → q=["5525"]。
         q = deque([s])
         vis = {s}
         ans = s
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             s = q.popleft()
+            # 2. 边界自测  令 ans 恰好等于 s，不会进入这一分支。若改变比较符号，最小反例是什么？
             if ans > s:
                 ans = s
             t1 = ''.join(
@@ -59,6 +63,7 @@ class SolutionV2:
                         for k in range(0, n, 2):
                             s[k] = str((int(s[k]) + a) % 10)
                         t = ''.join(s)
+                        # 边界自测  令 ans 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if ans > t:
                             ans = t
                 else:
@@ -72,7 +77,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。与首解相比，省去双端队列。 完整实现位于本题的 Python 文件。返回处 `return "".join(result)` 给出了这一版最终取值的位置。
 # 时间 O(100 * n^2) = O(n^2)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-string-after-applying-operations.cpp
 # Time:  O(100 * n^2) = O(n^2)
@@ -108,6 +112,7 @@ class SolutionV3(object):
                     if less(s, i, best_rotate):  # O(n) time
                         best_rotate = i
                     i = (i+b)%len(s)
+                # result 是滚动维护的历史最小值。新候选 s[best_rotate:] + s[:best_rotate] 不能改进时保留原值。
                 result = min(result, s[best_rotate:] + s[:best_rotate])
                 for k in range(1, len(s), 2):  # flip odd index
                     s[k] = str((int(s[k])+a) % 10)

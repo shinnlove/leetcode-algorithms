@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1343 · 大小为 K 且平均值大于等于阈值的子数组数目 / Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold · Medium
+ * 配套笔记  ../LT_1343_滑动窗口_大小为_K_且平均值大于等于阈值的子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,2,2,5,5,5,8],3,4] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #817
  * https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/
  * 滑动窗口、枚举所有候选
@@ -41,10 +44,12 @@ public class LT1343NumberOfSubArraysOfSizeKAndAverageGreaterThanOrEqualToThresho
                 threshold *= k;
                 int s = 0;
                 for (int i = 0; i < k; ++i) {
+                    // 1. 本轮对 s 的贡献是 arr[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += arr[i];
                 }
                 int ans = s >= threshold ? 1 : 0;
                 for (int i = k; i < arr.length; ++i) {
+                    // 2. 本轮对 s 的贡献是 arr[i] - arr[i - k]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += arr[i] - arr[i - k];
                     ans += s >= threshold ? 1 : 0;
                 }
@@ -67,11 +72,13 @@ public class LT1343NumberOfSubArraysOfSizeKAndAverageGreaterThanOrEqualToThresho
                 for (int r = k - 1; r < arr.length; r++) {
                     int sum = 0;
                     for (int i = l; i <= r; i++) {
+                        // 1. 本轮对 sum 的贡献是 arr[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += arr[i];
                     }
                     if (sum / k >= threshold) {
                         res++;
                     }
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                     l++;
                 }
                 return res;
@@ -96,6 +103,7 @@ public class LT1343NumberOfSubArraysOfSizeKAndAverageGreaterThanOrEqualToThresho
 
                 int res = 0, l = 0;
                 for (int r = k - 1; r < arr.length; r++) {
+                    // 样例 1 中，观察本行执行后 sum 的变化（节选）  6 → 6 → 9 → 12。
                     int sum = prefixSum[r + 1] - prefixSum[l];
                     if (sum / k >= threshold) {
                         res++;

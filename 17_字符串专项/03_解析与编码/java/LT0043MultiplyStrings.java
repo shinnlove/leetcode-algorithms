@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 43 · 字符串相乘 / Multiply Strings · Medium
+ * 配套笔记  ../LT_0043_字符串专项_字符串相乘.md
+ * 逐位乘法把乘积累积到对应结果位。
+ * 手算样例 1（参数列表 → 参考结果）  ["2","3"] → "6"
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #242
  * https://leetcode.cn/problems/multiply-strings/
  * 数学乘法模拟
@@ -124,7 +128,6 @@ public class LT0043MultiplyStrings {
 
     /**
      * 解法 3 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return convertToStr(res, i)` 给出了这一版最终取值的位置。
      * m、n 位逐位相乘最多 mn 次乘加，时间 O(mn)，结果与进位数组 O(m+n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0001_0100/s0043_multiply_strings/Solution.java
      */
@@ -173,6 +176,7 @@ public class LT0043MultiplyStrings {
                     i++;
                 }
 
+                // 边界自测  令 i 恰好等于 index，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i > index) {
                     return "0";
                 } else {

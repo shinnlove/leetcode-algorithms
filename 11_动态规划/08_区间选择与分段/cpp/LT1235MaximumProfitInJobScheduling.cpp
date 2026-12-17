@@ -1,4 +1,8 @@
 // LeetCode 1235 · 规划兼职工作 / Maximum Profit in Job Scheduling · Hard
+// 配套笔记  ../LT_1235_动态规划_规划兼职工作.md
+// 工作按结束时间排序，用二分找到可衔接前驱。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3],[3,4,5,6],[50,10,40,70]] → 120
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #325
 // https://leetcode.cn/problems/maximum-profit-in-job-scheduling/
 // 记忆化搜索 + 二分查找、动态规划 + 二分查找、动态规划 (自顶向下)
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 记忆化搜索 + 二分查找
+// 推演 f[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 工作区间不可重叠， $n ≤ 5× 10^4$，按时间枚举子集不可行。做到第 $i$ 份与否只影响其后开始时间不早于其结束时间的工作。 按开始时间排序后， $dfs(i)$ 在「跳过 $i$」与「做 $i$ 再跳到第一份 $start≥ end_i$ 的工作」之间取大。后者的下标用二分在有序开始时间上查找。记忆化使每个 $i$ 只算一次。 我们先将工作按照开始时间从小到大排序，然后设计一个函数 $dfs(i)$ 表示从第 $i$ 份工作开始，可以获得的最大报酬。答案即为 $dfs(0)$。 函数 $dfs(i)$ 的计算过程如下： 对于第 $i$ 份工作，我们可以选择做，也可以选择不做。如果不做，最大报酬就是 $dfs(i + 1)$；如果做，我们可以通过二分查找，找到在第 $i$ 份工作结束时间之后开始的第一份工作，记为 $j$，那么最大报酬就是 $profit[i] + dfs(j)$。取两者的较大值即可。
 // 时间复杂度 O(n log n)。其中 n 是工作的数量。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1200-1299/1235.Maximum%20Profit%20in%20Job%20Scheduling/README.md
@@ -18,7 +23,7 @@ public:
         int n = profit.size();
         vector<tuple<int, int, int>> jobs(n);
         for (int i = 0; i < n; ++i) jobs[i] = {startTime[i], endTime[i], profit[i]};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 jobs 有序，后面的二分才能根据中点判断整侧元素。
         sort(jobs.begin(), jobs.end());
         vector<int> f(n);
         function<int(int)> dfs = [&](int i) -> int {
@@ -48,16 +53,17 @@ public:
         int n = profit.size();
         vector<tuple<int, int, int>> jobs(n);
         for (int i = 0; i < n; ++i) jobs[i] = {endTime[i], startTime[i], profit[i]};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 jobs 有序，后面的二分才能根据中点判断整侧元素。
         sort(jobs.begin(), jobs.end());
         vector<int> dp(n + 1);
         for (int i = 0; i < n; ++i) {
             auto [_, s, p] = jobs[i];
             // 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             int j = upper_bound(jobs.begin(), jobs.begin() + i, s, [&](int x, auto& job) -> bool { return x < get<0>(job); }) - jobs.begin();
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            // 2. 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i + 1] = max(dp[i], dp[j] + p);
         }
+        // 3. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[n];
     }
 };
@@ -81,7 +87,7 @@ public:
         for (int i = 0; i < n; i++) {
             intervals[i] = {startTime[i], endTime[i], profit[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(intervals.begin(), intervals.end());
 
         return dfs(0);
@@ -93,6 +99,7 @@ private:
             return 0;
         }
         if (cache[i] != -1) {
+            // 2. 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return cache[i];
         }
 

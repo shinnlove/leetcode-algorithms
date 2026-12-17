@@ -1,4 +1,8 @@
 # LeetCode 349 · 两个数组的交集 / Intersection of Two Arrays · Easy
+# 配套笔记  ../LT_0349_数组与哈希_两个数组的交集.md
+# 交集只保留不同值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1],[2,2]] → [2]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #253
 # https://leetcode.cn/problems/intersection-of-two-arrays/
 # 哈希表或数组、排序 + 双指针、哈希表
@@ -31,7 +35,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-two-arrays.md
 class SolutionV2:
     def intersection(self, nums1: List[int], nums2: List[int]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums1.sort()
         nums2.sort()
 
@@ -51,6 +55,7 @@ class SolutionV2:
         return res
 
 # 解法 3 · 哈希表
+# 先从 seen[num] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # We use a hash map to track which elements from `nums1` we have seen. We mark each element with value `1`. When iterating through `nums2`, if we find a marked element, we add it to the result and set its value to `0` to prevent duplicates.
 # 时间: O(n + m) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-two-arrays.md

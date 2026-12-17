@@ -1,4 +1,7 @@
 # LeetCode 1871 · 跳跃游戏 VII / Jump Game VII · Medium
+# 配套笔记  ../LT_1871_滑动窗口_跳跃游戏_VII.md
+# 手算样例 1（参数列表 → 参考结果）  ["011010",2,3] → true
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #627
 # https://leetcode.cn/problems/jump-game-vii/
 # 前缀和 + 动态规划、广度优先搜索、动态规划 (滑动窗口)
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def canReach(self, s: str, minJump: int, maxJump: int) -> bool:
         n = len(s)
+        # 样例 1 中的一步  n=6 → pre=[0,0,0,0,0,0,0]。
         pre = [0] * (n + 1)
         pre[1] = 1
         f = [True] + [False] * (n - 1)
@@ -44,7 +48,6 @@ class SolutionV2:
         farthest = 0
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             start = max(i + minJump, farthest + 1)
             for j in range(start, min(i + maxJump + 1, len(s))):
@@ -67,11 +70,11 @@ class SolutionV3:
             return False
 
         dp = [False] * n
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = True
         cnt = 0
         for i in range(1, n):
             if i >= minJump and dp[i - minJump]:
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             if i > maxJump and dp[i - maxJump - 1]:
                 cnt -= 1

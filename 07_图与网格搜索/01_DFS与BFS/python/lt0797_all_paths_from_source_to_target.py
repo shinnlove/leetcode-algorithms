@@ -1,4 +1,7 @@
 # LeetCode 797 · 所有可能的路径 / All Paths From Source to Target · Medium
+# 配套笔记  ../LT_0797_图与网格搜索_所有可能的路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3],[3],[]]] → [[0,1,3],[0,2,3]]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #635
 # https://leetcode.cn/problems/all-paths-from-source-to-target/
 # BFS、DFS
@@ -27,18 +30,18 @@ class SolutionV1:
         q = deque([[0]])
         ans = []
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             path = q.popleft()
             u = path[-1]
             if u == n - 1:
                 ans.append(path)
                 continue
             for v in graph[u]:
+                # 样例 1 中的一步  path=[0], v=1, q=[] → q=[[0,1]]。
                 q.append(path + [v])
         return ans
 
 # 解法 2 · DFS
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(v, path + [v]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n · 2^n)，空间 O(n · 2^n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/797.%20All%20Paths%20From%20Source%20to%20Target
 class SolutionV2:

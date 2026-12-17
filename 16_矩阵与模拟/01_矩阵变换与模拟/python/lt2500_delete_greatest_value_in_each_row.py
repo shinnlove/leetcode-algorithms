@@ -1,4 +1,7 @@
 # LeetCode 2500 · 删除每行中的最大值 / Delete Greatest Value in Each Row · Easy
+# 配套笔记  ../LT_2500_矩阵与模拟_删除每行中的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,4],[3,3,1]]] → 8
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1755
 # https://leetcode.cn/problems/delete-greatest-value-in-each-row/
 # 排序
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def deleteGreatestValue(self, grid: list[list[int]]) -> int:
         for row in grid:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 row 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             row.sort()
         return sum(max(col) for col in zip(*grid))
 

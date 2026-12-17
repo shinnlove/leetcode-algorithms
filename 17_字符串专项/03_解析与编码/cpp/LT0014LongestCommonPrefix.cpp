@@ -1,4 +1,8 @@
 // LeetCode 14 · 最长公共前缀 / Longest Common Prefix · Easy
+// 配套笔记  ../LT_0014_字符串专项_最长公共前缀.md
+// 逐列比较多个字符串公共前缀。
+// 手算样例 1（参数列表 → 参考结果）  [["flower","flow","flight"]] → "fl"
+// 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 // 17_字符串专项 / 03_解析与编码 · 全局 #67
 // https://leetcode.cn/problems/longest-common-prefix/
 // 字符比较、Horizontal Scanning、排序
@@ -64,7 +68,7 @@ public:
             return strs[0];
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 strs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(strs.begin(), strs.end());
         for (int i = 0; i < min(strs[0].length(), strs.back().length()); i++) {
             if (strs[0][i] != strs.back()[i]) {

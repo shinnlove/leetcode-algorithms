@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1102 · 得分最高的路径 / Path With Maximum Minimum Value · Medium
+ * 配套笔记  ../LT_1102_图与网格搜索_得分最高的路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[5,4,5],[1,2,6],[7,4,6]]] → 4
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #995
  * https://leetcode.cn/problems/path-with-maximum-minimum-value/
  * 排序 + 并查集、题解实现
@@ -51,13 +54,14 @@ public class LT1102PathWithMaximumMinimumValue {
                         p[i * n + j] = i * n + j;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 q.sort((a, b) -> b[0] - a[0]);
                 boolean[][] vis = new boolean[m][n];
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 int ans = 0;
                 for (int i = 0; find(0) != find(m * n - 1); ++i) {
                     int[] t = q.get(i);
+                    // 2. 记录已访问的位置 t[1], t[2]。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[t[1]][t[2]] = true;
                     ans = t[0];
                     for (int k = 0; k < 4; ++k) {
@@ -72,6 +76,7 @@ public class LT1102PathWithMaximumMinimumValue {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 3. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -101,12 +106,14 @@ public class LT1102PathWithMaximumMinimumValue {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public void union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  5 → 8 → 8 → 0。
                 int pa = find(a), pb = find(b);
                 if (pa != pb) {
                     if (size[pa] > size[pb]) {
@@ -130,19 +137,19 @@ public class LT1102PathWithMaximumMinimumValue {
                         q.add(new int[] {grid[i][j], i, j});
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 q.sort((a, b) -> b[0] - a[0]);
                 boolean[][] vis = new boolean[m][n];
+                // 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 int ans = 0;
                 for (int i = 0; uf.find(0) != uf.find(m * n - 1); ++i) {
                     int[] t = q.get(i);
+                    // 4. 记录已访问的位置 t[1], t[2]。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[t[1]][t[2]] = true;
                     ans = t[0];
                     for (int k = 0; k < 4; ++k) {
                         int x = t[1] + dirs[k], y = t[2] + dirs[k + 1];
                         if (x >= 0 && x < m && y >= 0 && y < n && vis[x][y]) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             uf.union(x * n + y, t[1] * n + t[2]);
                         }
                     }
@@ -155,7 +162,6 @@ public class LT1102PathWithMaximumMinimumValue {
 
     /**
      * 解法 3 · 优先队列、并查集、队列
-     * 先把关系映射到代表元，再对代表元做合并或比较。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/12-Backtracking-And-DFS/Type-3-FloodFill/1102-path-with-maximum-minimum-value/src/Solution4.java
      */
@@ -175,15 +181,17 @@ public class LT1102PathWithMaximumMinimumValue {
                 // [坐标，数值]
                 PriorityQueue<int[]> maxHeap = new PriorityQueue<>((o1, o2) -> -o1[1] + o2[1]);
                 maxHeap.offer(new int[]{0, A[0][0]});
+                // 1. 记录已访问的位置 0, 0。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[0][0] = true;
 
                 int res = Math.min(A[0][0], A[rows - 1][cols - 1]);
                 while (!maxHeap.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] front = maxHeap.poll();
+                    // 2. 样例 1 中，观察本行执行后 currentX 的变化（节选）  0 → 0 → 0 → 1。
                     int currentX = front[0] / cols;
                     int currentY = front[0] % cols;
 
+                    // 3. res 是滚动维护的历史最小值。新候选 front[1] 不能改进时保留原值。
                     res = Math.min(res, front[1]);
                     if (currentX == rows - 1 && currentY == cols - 1) {
                         return res;
@@ -194,6 +202,7 @@ public class LT1102PathWithMaximumMinimumValue {
                         int newY = currentY + direction[1];
                         if (inArea(newX, newY) && !visited[newX][newY]) {
                             maxHeap.offer(new int[]{newX * cols + newY, A[newX][newY]});
+                            // 4. 记录已访问的位置 newX, newY。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[newX][newY] = true;
                         }
                     }

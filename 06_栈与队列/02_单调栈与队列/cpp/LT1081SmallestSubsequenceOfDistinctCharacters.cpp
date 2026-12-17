@@ -1,4 +1,8 @@
 // LeetCode 1081 · 不同字符的最小子序列 / Smallest Subsequence of Distinct Characters · Medium
+// 配套笔记  ../LT_1081_栈与队列_不同字符的最小子序列.md
+// 与去重字母同一贪心栈模型。
+// 手算样例 1（参数列表 → 参考结果）  ["bcabc"] → "abc"
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #354
 // https://leetcode.cn/problems/smallest-subsequence-of-distinct-characters/
 // 栈、哈希计数
@@ -40,7 +44,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1081.%20Smallest%20Subsequence%20of%20Distinct%20Characters
 namespace method2 {
@@ -72,7 +75,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数、哈希集合、栈
-// 代码使用显式栈。与首解相比，省去位集合、数位或集合异或。 完整实现位于本题的 C++ 文件。返回处 `return stk` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/smallest-subsequence-of-distinct-characters.cpp
 namespace method3 {

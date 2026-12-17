@@ -1,4 +1,7 @@
 # LeetCode 3498 · 字符串的反转度 / Reverse Degree of a String · Easy
+# 配套笔记  ../LT_3498_字符串专项_字符串的反转度.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc"] → 148
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1221
 # https://leetcode.cn/problems/reverse-degree-of-a-string/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         ans = 0
         for i, c in enumerate(s, 1):
             x = 26 - (ord(c) - ord("a"))
+            # 样例 1 中的一步  ans=0, i=1, x=26 → ans=26。
             ans += i * x
         return ans
 
@@ -33,7 +37,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 字符编码表实现
-# 代码使用字符编码表。 完整实现位于本题的 Python 文件。返回处 `return sum((26 - (ord(c) - ord('a'))) * (i + 1)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3498.%20Reverse%20Degree%20of%20a%20String
 class SolutionV2:

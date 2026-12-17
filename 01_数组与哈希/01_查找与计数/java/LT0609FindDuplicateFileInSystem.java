@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 609 · 在系统中查找重复文件 / Find Duplicate File in System · Medium
+ * 配套笔记  ../LT_0609_数组与哈希_在系统中查找重复文件.md
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #966
  * https://leetcode.cn/problems/find-duplicate-file-in-system/
  * 哈希表
@@ -38,8 +40,10 @@ public class LT0609FindDuplicateFileInSystem {
                     String[] ps = p.split(" ");
                     for (int i = 1; i < ps.length; ++i) {
                         int j = ps[i].indexOf('(');
+                        // 1. 样例 1 中，观察本行执行后 content 的变化（节选）  "abcd" → "efgh" → "abcd" → "efgh"。
                         String content = ps[i].substring(j + 1, ps[i].length() - 1);
                         String name = ps[0] + '/' + ps[i].substring(0, j);
+                        // 2. 只有第一次遇到键 content 才创建并写入 d，后续操作都复用同一份值。
                         d.computeIfAbsent(content, k -> new ArrayList<>()).add(name);
                     }
                 }

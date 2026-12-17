@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2259 · 移除指定数字得到的最大结果 / Remove Digit From Number to Maximize Result · Easy
+ * 配套笔记  ../LT_2259_贪心_移除指定数字得到的最大结果.md
+ * 手算样例 1（参数列表 → 参考结果）  ["123","3"] → "12"
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1211
  * https://leetcode.cn/problems/remove-digit-from-number-to-maximize-result/
  * 暴力枚举、贪心
@@ -41,6 +44,7 @@ public class LT2259RemoveDigitFromNumberToMaximizeResult {
             public String removeDigit(String number, char digit) {
                 String ans = "0";
                 for (int i = 0, n = number.length(); i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 2 → 3。
                     char d = number.charAt(i);
                     if (d == digit) {
                         String t = number.substring(0, i) + number.substring(i + 1);
@@ -66,6 +70,7 @@ public class LT2259RemoveDigitFromNumberToMaximizeResult {
                 int last = -1;
                 int n = number.length();
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 2 → 3。
                     char d = number.charAt(i);
                     if (d == digit) {
                         last = i;
@@ -82,7 +87,6 @@ public class LT2259RemoveDigitFromNumberToMaximizeResult {
 
     /**
      * 解法 3 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2259.java
      */
@@ -100,7 +104,6 @@ public class LT2259RemoveDigitFromNumberToMaximizeResult {
                     sb.setLength(0);
                 }
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(nums, Collections.reverseOrder());
             return nums.get(0);
         }

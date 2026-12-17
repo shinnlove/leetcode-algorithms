@@ -1,4 +1,7 @@
 # LeetCode 1882 · 使用服务器处理任务 / Process Tasks Using Servers · Medium
+# 配套笔记  ../LT_1882_堆与TopK_使用服务器处理任务.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,3,2],[1,2,3,2,1,2]] → [2,2,0,2,1,2]
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1656
 # https://leetcode.cn/problems/process-tasks-using-servers/
 # 优先队列（小根堆）、枚举所有候选 (模拟)
@@ -23,13 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1882.Process%20Tasks%20Using%20Servers/README.md
 class SolutionV1:
     def assignTasks(self, servers: list[int], tasks: list[int]) -> list[int]:
+        # 样例 1 中的一步  servers=[3,3,2] → idle=[(3,0),(3,1),(2,2)]。
         idle = [(x, i) for i, x in enumerate(servers)]
         heapify(idle)
         busy = []
         ans = []
         for j, t in enumerate(tasks):
             while busy and busy[0][0] <= j:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 _, s, i = heappop(busy)
                 heappush(idle, (s, i))
             if idle:
@@ -54,6 +57,7 @@ class SolutionV2:
         time = 0
 
         for t in range(m):
+            # time 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             time = max(time, t)
 
             for i in range(n):
@@ -100,12 +104,12 @@ class SolutionV3:
         # 把已经完成任务的服务器从 busy 移至 idle
         def release() -> None:
             while busy and busy[0][0] <= now:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 _, i = heappop(busy)
                 heappush(idle, (servers[i], i))
 
         # 依次处理每个任务
         for i, t in enumerate(tasks):
+            # now 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
             now = max(now, i)
             release()
             if not idle:

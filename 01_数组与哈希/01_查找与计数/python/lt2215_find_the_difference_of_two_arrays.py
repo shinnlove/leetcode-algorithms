@@ -1,4 +1,8 @@
 # LeetCode 2215 · 找出两数组的不同 / Find the Difference of Two Arrays · Easy
+# 配套笔记  ../LT_2215_数组与哈希_找出两数组的不同.md
+# 双向集合差。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[2,4,6]] → [[1,3],[4,6]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #269
 # https://leetcode.cn/problems/find-the-difference-of-two-arrays/
 # 哈希表、排序、枚举所有候选
@@ -32,7 +36,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-the-difference-of-two-arrays.md
 class SolutionV2:
     def findDifference(self, nums1: list[int], nums2: list[int]) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums1.sort()
         nums2.sort()
 

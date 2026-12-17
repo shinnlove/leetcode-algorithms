@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 731 · 我的日程安排表 II / My Calendar II · Medium
+ * 配套笔记  ../LT_0731_区间与扫描线_我的日程安排表_II.md
+ * 自测  试着先加入一个冲突区间，再提交一个合法区间。失败的更新是否会影响下一次决策？
  * 12_区间与扫描线 / 03_日程与动态区间 · 全局 #1065
  * https://leetcode.cn/problems/my-calendar-ii/
  * 差分、线段树
@@ -35,12 +37,15 @@ public class LT0731MyCalendarII {
             public boolean book(int startTime, int endTime) {
                 // 允许双重预订、禁止三重。端点仍到 10^9，调用 1000 次。若维护每个已订区间再两两查重，需要额外记录双重区间，实现较碎。 覆盖次数随时间的变化可用差分数组描述：起点 +1、终点 -1。扫描有序时间点上的前缀和，一旦超过 2 便拒绝并回滚本次差分。 值域大，用有序字典代替数组即可。每次预订扫描当前关键点，时间 O(n)，总 O(n^2)，在 1000 次调用下可通过。
                 tm.merge(startTime, 1, Integer::sum);
+                // 1. 样例 1 中，观察本行执行后 tm 的变化（节选）  {10:1,20:-1} → {10:1,20:-1,50:1,60:-1}。
                 tm.merge(endTime, -1, Integer::sum);
                 int s = 0;
                 for (int v : tm.values()) {
+                    // 2. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += v;
                     if (s > 2) {
                         tm.merge(startTime, -1, Integer::sum);
+                        // 3. tm 用 endTime 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         tm.merge(endTime, 1, Integer::sum);
                         return false;
                     }
@@ -116,9 +121,11 @@ public class LT0731MyCalendarII {
                 pushdown(node);
                 int v = 0;
                 if (l <= node.mid) {
+                    // 1. v 是滚动维护的历史最大值。新候选 query(l, r, node.left) 不能改进时保留原值。
                     v = Math.max(v, query(l, r, node.left));
                 }
                 if (r > node.mid) {
+                    // 2. v 是滚动维护的历史最大值。新候选 query(l, r, node.right) 不能改进时保留原值。
                     v = Math.max(v, query(l, r, node.right));
                 }
                 return v;

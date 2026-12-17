@@ -1,4 +1,7 @@
 // LeetCode 2434 · 使用机器人打印字典序最小的字符串 / Using a Robot to Print the Lexicographically Smallest String · Medium
+// 配套笔记  ../LT_2434_贪心_使用机器人打印字典序最小的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["zza"] → "azz"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1109
 // https://leetcode.cn/problems/using-a-robot-to-print-the-lexicographically-smallest-string/
 // 贪心 + 栈、状态遍历、哈希计数
@@ -17,15 +20,18 @@ class Solution {
 public:
     string robotWithString(string s) {
         int cnt[26] = {0};
+        // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char& c : s) ++cnt[c - 'a'];
         char mi = 'a';
         string stk;
         string ans;
         for (char& c : s) {
+            // 2. cnt 以 c - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[c - 'a'];
             while (mi < 'z' && cnt[mi - 'a'] == 0) ++mi;
             stk += c;
             while (!stk.empty() && stk.back() <= mi) {
+                // 3. 本轮对 ans 的贡献是 stk.back()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += stk.back();
                 stk.pop_back();
             }
@@ -56,6 +62,7 @@ public:
         for (int i = 0; i < n; i++) {
             st.push(s[i]);
             while (!st.empty() && st.top() <= suf_min[i + 1]) {
+                // 本轮对 ans 的贡献是 st.top()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += st.top();
                 st.pop();
             }
@@ -75,13 +82,16 @@ public:
     string robotWithString(string s) {
         string ans;
         int cnt[26]{}, min = 0; // min 表示剩余最小字母
+        // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char c : s) ++cnt[c - 'a'];
         stack<char> st;
         for (char c : s) {
+            // 2. cnt 以 c - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             --cnt[c - 'a'];
             while (min < 25 && cnt[min] == 0) ++min;
             st.push(c);
             while (!st.empty() && st.top() - 'a' <= min) {
+                // 3. 本轮对 ans 的贡献是 st.top()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += st.top();
                 st.pop();
             }

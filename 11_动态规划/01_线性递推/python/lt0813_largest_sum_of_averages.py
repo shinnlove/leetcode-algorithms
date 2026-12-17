@@ -1,4 +1,7 @@
 # LeetCode 813 · 最大平均值和的分组 / Largest Sum of Averages · Medium
+# 配套笔记  ../LT_0813_动态规划_最大平均值和的分组.md
+# 手算样例 1（参数列表 → 参考结果）  [[9,1,2,3,9],3] → 20.0
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1179
 # https://leetcode.cn/problems/largest-sum-of-averages/
 # 前缀和 + 记忆化搜索、动态规划
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0813.Largest%20Sum%20of%20Averages/README.md
 class SolutionV1:
     def largestSumOfAverages(self, nums: list[int], k: int) -> float:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, k: int) -> float:
             if i == n:
@@ -30,15 +33,18 @@ class SolutionV1:
             if k == 1:
                 return (s[n] - s[i]) / (n - i)
             ans = 0
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 ans = max(ans, (s[j] - s[i]) / (j - i) + dfs(j, k - 1))
             return ans
 
         n = len(nums)
+        # 3. 样例 1 中的一步  nums=[9,1,2,3,9] → s=[0,9,10,12,15,24]。
         s = list(accumulate(nums, initial=0))
         return dfs(0, k)
 
 # 解法 2 · 动态规划
+# 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 记忆化搜索的递归深度与枚举顺序可以改写成递推，去掉递归常数。 $f[i][j]$ 表示前 $i$ 个数分成 $j$ 组的最大平均值和，内层枚举上一组分界 $h$。 边界 $f[i][1]$ 即前 $i$ 个数的平均值。答案为 $f[n][k]$，复杂度同为 $O(n^2k)$。
 # 时间复杂度 O(n^2k)，空间复杂度 O(nk)。其中 n 表示数组 nums 的长度。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0813.Largest%20Sum%20of%20Averages/README.md
@@ -51,6 +57,7 @@ class SolutionV2:
             f[i][1] = s[i] / i
             for j in range(2, min(i + 1, k + 1)):
                 for h in range(i):
+                    # 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[h][j - 1] + (s[i] - s[h]) / (i - h))
         return f[n][k]
 
@@ -82,4 +89,5 @@ class SolutionV3:
         if k == 1: return sum_[n] / n
         for i in range(k - 1, n):
             m_[k][n] = max(m_[k][n], self.LSA(A, sum_, m_, i, k - 1) + (sum_[n] - sum_[i]) / (n - i))
+        # 需要交出的状态是 m_[k][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return m_[k][n]

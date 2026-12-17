@@ -1,4 +1,7 @@
 # LeetCode 1344 · 时钟指针的夹角 / Angle Between Hands of a Clock · Medium
+# 配套笔记  ../LT_1344_数学与数论_时钟指针的夹角.md
+# 手算样例 1（参数列表 → 参考结果）  [12,30] → 165
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #548
 # https://leetcode.cn/problems/angle-between-hands-of-a-clock/
 # 数学
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1344.Angle%20Between%20Hands%20of%20a%20Clock/README.md
 class SolutionV1:
     def angleClock(self, hour: int, minutes: int) -> float:
+        # 样例 1 中的一步  hour=12, minutes=30 → h=375.0。
         h = 30 * hour + 0.5 * minutes
         m = 6 * minutes
         diff = abs(h - m)

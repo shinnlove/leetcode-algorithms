@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2 · 两数相加 / Add Two Numbers · Medium
+ * 配套笔记  ../LT_0002_链表_两数相加.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,3],[5,6,4]] → [7,0,8]
+ * 自测  两个链表长度可以不同。即使刚好同时走完，末尾仍可能有进位，例如 [9] 加 [1] 得 [0,1]。
  * 08_链表 / 02_合并与排序 · 全局 #29
  * https://leetcode.cn/problems/add-two-numbers/
  * 迭代逐位加法、携带进位的递归、按四位十进制分块加法
@@ -38,10 +41,12 @@ public class LT0002AddTwoNumbers {
          */
         public static class Solution {
             public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy = new ListNode(0);
                 int carry = 0;
                 ListNode cur = dummy;
                 while (l1 != null || l2 != null || carry != 0) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  7 → 10 → 8。
                     int s = (l1 == null ? 0 : l1.val) + (l2 == null ? 0 : l2.val) + carry;
                     carry = s / 10;
                     cur.next = new ListNode(s % 10);
@@ -74,6 +79,7 @@ public class LT0002AddTwoNumbers {
 
         public static class Solution {
             public ListNode add(ListNode l1, ListNode l2, int carry) {
+                // 1. 处理 l1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (l1 == null && l2 == null && carry == 0) {
                     return null;
                 }
@@ -81,6 +87,7 @@ public class LT0002AddTwoNumbers {
                 int v1 = 0;
                 int v2 = 0;
                 if (l1 != null) {
+                    // 2. 样例 1 中，观察本行执行后 v1 的变化（节选）  2 → 4 → 3。
                     v1 = l1.val;
                 }
                 if (l2 != null) {
@@ -108,6 +115,7 @@ public class LT0002AddTwoNumbers {
 
     /**
      * 解法 3 · 按四位十进制分块加法
+     * 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
      * 把相邻四个逆序数字打包成一个万进制块。以 10000 为基数进位，拆回链表时每个非最高块必须输出四位，包括零。
      * 设较长链长为 n。三种实现均为 O(n) 时间、O(n) 辅助空间。
      * 本版依据题面条件独立编写

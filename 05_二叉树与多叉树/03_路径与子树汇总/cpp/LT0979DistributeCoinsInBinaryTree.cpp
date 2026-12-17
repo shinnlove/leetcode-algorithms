@@ -1,4 +1,7 @@
 // LeetCode 979 · 在二叉树中分配硬币 / Distribute Coins in Binary Tree · Medium
+// 配套笔记  ../LT_0979_二叉树与多叉树_在二叉树中分配硬币.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,0,0]] → 2
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #566
 // https://leetcode.cn/problems/distribute-coins-in-binary-tree/
 // DFS、广度优先搜索、迭代 DFS
@@ -31,8 +34,10 @@ public:
             if (!root) {
                 return 0;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             int left = dfs(root->left);
             int right = dfs(root->right);
+            // 2. 本轮对 ans 的贡献是 abs(left) + abs(right)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += abs(left) + abs(right);
             return left + right + root->val - 1;
         };
@@ -68,7 +73,6 @@ public:
 
         q.push(root);
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             TreeNode* node = q.front();
             q.pop();
             nodes.push_back(node);

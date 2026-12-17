@@ -1,4 +1,8 @@
 // LeetCode 344 · 反转字符串 / Reverse String · Easy
+// 配套笔记  ../LT_0344_双指针_反转字符串.md
+// 原地反转全部字符。
+// 手算样例 1（参数列表 → 参考结果）  [["h","e","l","l","o"]] → ["o","l","l","e","h"]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #263
 // https://leetcode.cn/problems/reverse-string/
 // 双指针、Array、递归
@@ -54,6 +58,7 @@ public:
 
 private:
     void reverse(vector<char>& s, int l, int r) {
+        // 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (l < r) {
             reverse(s, l + 1, r - 1);
             swap(s[l], s[r]);

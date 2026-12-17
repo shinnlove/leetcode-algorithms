@@ -1,4 +1,7 @@
 // LeetCode 1671 · 得到山形数组的最少删除次数 / Minimum Number of Removals to Make Mountain Array · Hard
+// 配套笔记  ../LT_1671_动态规划_得到山形数组的最少删除次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,1]] → 0
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1829
 // https://leetcode.cn/problems/minimum-number-of-removals-to-make-mountain-array/
 // 动态规划、动态规划、二分查找
@@ -25,6 +28,7 @@ public:
             }
         }
         for (int i = n - 2; i >= 0; --i) {
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (nums[i] > nums[j]) {
                     right[i] = max(right[i], right[j] + 1);
@@ -34,6 +38,7 @@ public:
         int ans = 0;
         for (int i = 0; i < n; ++i) {
             if (left[i] > 1 && right[i] > 1) {
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, left[i] + right[i] - 1);
             }
         }
@@ -43,7 +48,6 @@ public:
 }
 
 // 解法 2 · 动态规划、二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1671.%20Minimum%20Number%20of%20Removals%20to%20Make%20Mountain%20Array
 namespace method2 {
@@ -56,6 +60,7 @@ class Solution {
 
     for (int i = 0; i < nums.size(); ++i)
       if (l[i] > 1 && r[i] > 1)
+        // maxMountainSeq 是滚动维护的历史最大值。新候选 l[i] + r[i] - 1 不能改进时保留原值。
         maxMountainSeq = max(maxMountainSeq, l[i] + r[i] - 1);
 
     return nums.size() - maxMountainSeq;
@@ -91,7 +96,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-removals-to-make-mountain-array.cpp
 namespace method3 {
@@ -116,6 +120,7 @@ public:
         lis.clear();
         int max_len = 0;
         for (int i = size(nums) - 1; i > 0; --i) {
+            // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             auto it = lower_bound(begin(lis), end(lis), nums[i]);
             max_len = max(max_len, left_lis_len[i] + int(distance(begin(lis), it)));
             if (it == end(lis)) {

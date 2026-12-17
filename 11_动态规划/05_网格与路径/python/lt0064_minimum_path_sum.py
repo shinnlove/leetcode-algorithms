@@ -1,4 +1,8 @@
 # LeetCode 64 · 最小路径和 / Minimum Path Sum · Medium
+# 配套笔记  ../LT_0064_动态规划_最小路径和.md
+# 路径数量变为最小权重和。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3,1],[1,5,1],[4,2,1]]] → 7
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #93
 # https://leetcode.cn/problems/minimum-path-sum/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minPathSum(self, grid: list[list[int]]) -> int:
         m, n = len(grid), len(grid[0])
+        # 1. 样例 1 中的一步  n=3, m=3 → f=[[0,0,0],[0,0,0],[0,0,0]]。
         f = [[0] * n for _ in range(m)]
         f[0][0] = grid[0][0]
         for i in range(1, m):
@@ -32,10 +37,12 @@ class SolutionV1:
             f[0][j] = f[0][j - 1] + grid[0][j]
         for i in range(1, m):
             for j in range(1, n):
+                # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = min(f[i - 1][j], f[i][j - 1]) + grid[i][j]
         return f[-1][-1]
 
 # 解法 2 · 递归
+# 以 dfs(r, c) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # From any cell, we can only move right or down. To find the minimum path sum to the bottom-right corner, we consider both choices and take the minimum. At the destination cell, we simply return its value. This naturally leads to a recursive solution where we explore all possible paths by branching at each cell.
 # 时间: O(2 ^ {m + n}) 空间: O(m + n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-path-sum.md
@@ -43,6 +50,7 @@ class SolutionV2:
     def minPathSum(self, grid: List[List[int]]) -> int:
         def dfs(r, c):
             if r == len(grid) - 1 and c == len(grid[0]) - 1:
+                # 需要交出的状态是 grid[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return grid[r][c]
             if r == len(grid) or c == len(grid[0]):
                 return float('inf')
@@ -61,13 +69,15 @@ class SolutionV3:
 
         def dfs(r, c):
             if r == m - 1 and c == n - 1:
+                # 1. 需要交出的状态是 grid[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return grid[r][c]
             if r == m or c == n:
                 return float('inf')
             if dp[r][c] != -1:
+                # 2. 需要交出的状态是 dp[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[r][c]
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            # 3. 写入 dp[r][c] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[r][c] = grid[r][c] + min(dfs(r + 1, c), dfs(r, c + 1))
             return dp[r][c]
 

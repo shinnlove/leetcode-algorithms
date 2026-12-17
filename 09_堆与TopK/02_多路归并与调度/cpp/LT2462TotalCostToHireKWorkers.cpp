@@ -1,4 +1,7 @@
 // LeetCode 2462 · 雇佣 K 位工人的总代价 / Total Cost to Hire K Workers · Medium
+// 配套笔记  ../LT_2462_堆与TopK_雇佣_K_位工人的总代价.md
+// 手算样例 1（参数列表 → 参考结果）  [[17,12,10,2,7,2,11,20,8],3,4] → 11
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #1016
 // https://leetcode.cn/problems/total-cost-to-hire-k-workers/
 // 优先队列（小根堆）、堆, 双指针
@@ -17,11 +20,12 @@ public:
     long long totalCost(vector<int>& costs, int k, int candidates) {
         int n = costs.size();
         if (candidates * 2 > n) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 costs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(costs.begin(), costs.end());
             return accumulate(costs.begin(), costs.begin() + k, 0LL);
         }
         using pii = pair<int, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> pq;
         for (int i = 0; i < candidates; ++i) {
             pq.emplace(costs[i], i);
@@ -30,9 +34,9 @@ public:
         long long ans = 0;
         int l = candidates, r = n - candidates - 1;
         while (k--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [cost, i] = pq.top();
             pq.pop();
+            // 3. 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cost;
             if (l > r) {
                 continue;
@@ -49,7 +53,6 @@ public:
 }
 
 // 解法 2 · 堆, 双指针
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(c + klogc)，空间 O(c)；时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/total-cost-to-hire-k-workers.cpp
 namespace method2 {
@@ -62,11 +65,11 @@ public:
     long long totalCost(vector<int>& costs, int k, int candidates) {
         int left = candidates;
         int right = max(static_cast<int>(size(costs)) - candidates, candidates) - 1;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> min_heap1(cbegin(costs), cbegin(costs) + left);
         priority_queue<int, vector<int>, greater<int>> min_heap2(cbegin(costs) + right + 1, cend(costs));
         int64_t result = 0;
         while (k--) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             if (empty(min_heap2) || (!empty(min_heap1) && min_heap1.top() <= min_heap2.top())) {
                 result += min_heap1.top(); min_heap1.pop();
                 if (left <= right) {

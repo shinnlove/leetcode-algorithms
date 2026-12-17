@@ -1,4 +1,7 @@
 // LeetCode 2119 · 反转两次的数字 / A Number After a Double Reversal · Easy
+// 配套笔记  ../LT_2119_数学与数论_反转两次的数字.md
+// 手算样例 1（参数列表 → 参考结果）  [526] → true
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1097
 // https://leetcode.cn/problems/a-number-after-a-double-reversal/
 // 数学
@@ -20,7 +23,6 @@ public:
 }
 
 // 解法 2 · Heuristic
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return reversed` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2119.%20A%20Number%20After%20a%20Double%20Reversal
 namespace method2 {
@@ -36,6 +38,7 @@ class Solution {
   int getReversed(int num) {
     int reversed = 0;
     while (num > 0) {
+      // reversed 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
       reversed = reversed * 10 + num % 10;
       num /= 10;
     }

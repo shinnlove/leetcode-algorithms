@@ -1,4 +1,8 @@
 # LeetCode 490 · 迷宫 / The Maze · Medium
+# 配套笔记  ../LT_0490_图与网格搜索_迷宫.md
+# 滚动到墙后的状态搜索：状态只记录球停下的位置。从当前位置沿四方向滚动到墙，再把停点加入搜索。经过终点但不能停下不算成功；访问标记针对停点。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → true
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #578
 # https://leetcode.cn/problems/the-maze/
 # DFS、BFS
@@ -17,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 球沿一个方向滚到墙前才停下，判断能否停在终点。逐步走格会把「路过」和「停下」混在一起。 DFS：从当前停点沿四向一直滚到障碍或边界，对停点递归。访问数组标记停点，避免重复。终点被访问过则可达。 内层 $while$ 只滚动、不标记路过的格子，状态空间是停点而不是每一个空格。
 # R×C 个停靠点，每个方向最多滚动 max(R,C) 步。时间 O(RC·max(R,C))，辅助 O(RC)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0490.The%20Maze/README.md
@@ -27,6 +32,7 @@ class SolutionV1:
         def dfs(i, j):
             if vis[i][j]:
                 return
+            # 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i][j] = True
             if [i, j] == destination:
                 return
@@ -54,7 +60,6 @@ class SolutionV2:
         rs, cs = start
         vis = {(rs, cs)}
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in [[0, -1], [0, 1], [-1, 0], [1, 0]]:
                 x, y = i, j
@@ -72,7 +77,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(max(r, c) * w)，空间 O(w)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-maze.cpp
 # Time:  O(max(r, c) * w)
@@ -103,7 +107,6 @@ class SolutionV3(object):
         queue = collections.deque([start])
         visited = set()
         while queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = queue.popleft()
             if node in visited: continue
             if node == destination:

@@ -1,4 +1,8 @@
 # LeetCode 547 · 省份数量 / Number of Provinces · Medium
+# 配套笔记  ../LT_0547_图与网格搜索_省份数量.md
+# 邻接矩阵表示连通关系。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[1,1,0],[0,0,1]]] → 2
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #167
 # https://leetcode.cn/problems/number-of-provinces/
 # DFS、并查集、广度优先搜索
@@ -24,17 +28,20 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findCircleNum(self, isConnected: list[list[int]]) -> int:
         def dfs(i: int):
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             for j, x in enumerate(isConnected[i]):
                 if not vis[j] and x:
                     dfs(j)
 
+        # 2. 样例 1 中的一步  isConnected=[[1,1,0],[1,1,0],[0,0,1]] → n=3。
         n = len(isConnected)
         vis = [False] * n
         ans = 0
         for i in range(n):
             if not vis[i]:
                 dfs(i)
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 
@@ -46,6 +53,7 @@ class SolutionV2:
     def findCircleNum(self, isConnected: list[list[int]]) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
@@ -53,6 +61,7 @@ class SolutionV2:
         p = list(range(n))
         ans = n
         for i in range(n):
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if isConnected[i][j]:
                     pa, pb = find(i), find(j)
@@ -74,14 +83,15 @@ class SolutionV3:
 
         for i in range(n):
             if not visited[i]:
+                # 1. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
                 visited[i] = True
                 q.append(i)
                 while q:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     node = q.popleft()
                     for nei in range(n):
                         if isConnected[node][nei] and not visited[nei]:
+                            # 2. 记录已访问的位置 nei。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[nei] = True
                             q.append(nei)
 

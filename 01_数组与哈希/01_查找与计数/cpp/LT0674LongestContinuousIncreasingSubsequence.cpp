@@ -1,4 +1,7 @@
 // LeetCode 674 · 最长连续递增序列 / Longest Continuous Increasing Subsequence · Easy
+// 配套笔记  ../LT_0674_数组与哈希_最长连续递增序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,7]] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #760
 // https://leetcode.cn/problems/longest-continuous-increasing-subsequence/
 // 一次遍历、双指针
@@ -17,6 +20,7 @@ public:
         int ans = 1;
         for (int i = 1, cnt = 1; i < nums.size(); ++i) {
             if (nums[i - 1] < nums[i]) {
+                // ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                 ans = max(ans, ++cnt);
             } else {
                 cnt = 1;
@@ -42,6 +46,7 @@ public:
             while (j < n && nums[j - 1] < nums[j]) {
                 ++j;
             }
+            // ans 是滚动维护的历史最大值。新候选 j - i 不能改进时保留原值。
             ans = max(ans, j - i);
             i = j;
         }

@@ -1,4 +1,7 @@
 // LeetCode 2503 · 矩阵查询可获得的最大分数 / Maximum Number of Points From Grid Queries · Hard
+// 配套笔记  ../LT_2503_高级查询数据结构_矩阵查询可获得的最大分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[2,5,7],[3,5,1]],[5,6,2]] → [5,8,1]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1213
 // https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/
 // 离线查询 + BFS + 优先队列（小根堆）
@@ -19,20 +22,20 @@ public:
         int k = queries.size();
         vector<pair<int, int>> qs(k);
         for (int i = 0; i < k; ++i) qs[i] = {queries[i], i};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 qs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(qs.begin(), qs.end());
         vector<int> ans(k);
         int m = grid.size(), n = grid[0].size();
         bool vis[m][n];
         memset(vis, 0, sizeof vis);
         vis[0][0] = true;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<tuple<int, int, int>>> q;
         q.push({grid[0][0], 0, 0});
         int cnt = 0;
         for (auto& e : qs) {
             int v = e.first;
             k = e.second;
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!q.empty() && get<0>(q.top()) < v) {
                 auto [_, i, j] = q.top();
                 q.pop();
@@ -53,7 +56,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索, 堆, 前缀和, 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 // 时间 O((m * n + q) * log(m * n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-points-from-grid-queries.cpp
 namespace method2 {
@@ -66,6 +68,7 @@ public:
     vector<int> maxPoints(vector<vector<int>>& grid, vector<int>& queries) {
         static const vector<pair<int, int>> directions = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<tuple<int, int, int>>> min_heap;
         min_heap.emplace(grid[0][0], 0, 0);
         vector<vector<bool>> lookup(size(grid), vector<bool>(size(grid[0])));
@@ -73,8 +76,8 @@ public:
         unordered_map<int, int> cnt;
         int mx = 0;
         while (!empty(min_heap)) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [curr, i, j] = min_heap.top(); min_heap.pop();
+            // 2. mx 是滚动维护的历史最大值。新候选 curr 不能改进时保留原值。
             mx = max(mx, curr);
             ++cnt[mx];
             for (const auto& [di, dj] : directions) {
@@ -92,7 +95,6 @@ public:
         for (const auto& [k, _] : cnt) {
             vals.emplace_back(k);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(vals), end(vals));
         vector<int> prefix(size(vals) + 1);
         for (int i = 0; i < size(vals); ++i) {
@@ -109,7 +111,6 @@ public:
 }
 
 // 解法 3 · 堆、排序
-// 代码使用二维状态表、前缀或后缀表。与首解相比，省去字符排序键。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(mnlog mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2503.%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries
 namespace method3 {
@@ -141,9 +142,9 @@ class Solution {
 
     for (const auto& [queryIndex, query] : getIndexedQueries(queries)) {
       while (!minHeap.empty()) {
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         const auto [i, j, val] = minHeap.top();
         minHeap.pop();
+        // 边界自测  令 val 恰好等于 query，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (val >= query) {
           // The smallest neighbor is still larger than `query`, so no need to
           // keep exploring. Re-push (i, j, grid[i][j]) back to the `minHeap`.
@@ -173,7 +174,6 @@ class Solution {
     vector<IndexedQuery> indexedQueries;
     for (int i = 0; i < queries.size(); ++i)
       indexedQueries.push_back({i, queries[i]});
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(
         indexedQueries, ranges::less{},
         [](const IndexedQuery& indexedQuery) { return indexedQuery.query; });

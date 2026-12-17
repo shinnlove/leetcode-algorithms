@@ -1,4 +1,7 @@
 # LeetCode 2144 · 打折购买糖果的最小开销 / Minimum Cost of Buying Candies With Discount · Easy
+# 配套笔记  ../LT_2144_贪心_打折购买糖果的最小开销.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1246
 # https://leetcode.cn/problems/minimum-cost-of-buying-candies-with-discount/
 # 贪心
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2144.Minimum%20Cost%20of%20Buying%20Candies%20With%20Discount/README.md
 class SolutionV1:
     def minimumCost(self, cost: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  cost=[1,2,3] → cost=[3,2,1]。
         cost.sort(reverse=True)
         return sum(cost) - sum(cost[2::3])
 

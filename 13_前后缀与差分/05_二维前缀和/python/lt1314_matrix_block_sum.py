@@ -1,4 +1,7 @@
 # LeetCode 1314 · 矩阵区域和 / Matrix Block Sum · Medium
+# 配套笔记  ../LT_1314_前后缀与差分_矩阵区域和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],1] → [[12,21,16],[27,45,33],[24,39,28]]
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #889
 # https://leetcode.cn/problems/matrix-block-sum/
 # 二维前缀和
@@ -26,6 +29,7 @@ class SolutionV1:
         s = [[0] * (n + 1) for _ in range(m + 1)]
         for i, row in enumerate(mat, 1):
             for j, x in enumerate(row, 1):
+                # 样例 1 中的一步  j=1, s[0][1]=0, i=1 → s[1][1]=1。
                 s[i][j] = s[i - 1][j] + s[i][j - 1] - s[i - 1][j - 1] + x
         ans = [[0] * n for _ in range(m)]
         for i in range(m):
@@ -42,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1314.%20Matrix%20Block%20Sum
 class SolutionV2:

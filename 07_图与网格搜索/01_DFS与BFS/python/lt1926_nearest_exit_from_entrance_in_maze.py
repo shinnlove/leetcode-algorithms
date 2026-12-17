@@ -1,4 +1,8 @@
 # LeetCode 1926 · 迷宫中离入口最近的出口 / Nearest Exit from Entrance in Maze · Medium
+# 配套笔记  ../LT_1926_图与网格搜索_迷宫中离入口最近的出口.md
+# 四方向最近出口，入口本身不能算出口。
+# 手算样例 1（参数列表 → 参考结果）  [[["+","+",".","+"],[".",".",".","+"],["+","+","+","."]],[1,2]] → 1
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #310
 # https://leetcode.cn/problems/nearest-exit-from-entrance-in-maze/
 # BFS、状态遍历
@@ -25,13 +29,14 @@ class SolutionV1:
     def nearestExit(self, maze: list[list[str]], entrance: list[int]) -> int:
         m, n = len(maze), len(maze[0])
         i, j = entrance
+        # 1. 样例 1 中的一步  i=1, j=2 → q=[(1,2)]。
         q = deque([(i, j)])
         maze[i][j] = "+"
         ans = 0
         while q:
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in [[0, -1], [0, 1], [-1, 0], [1, 0]]:
                     x, y = i + a, j + b
@@ -67,6 +72,7 @@ class SolutionV2:
                             return ans
                         vis[x][y] = True  # 访问标记
                         q.append((x, y))
+            # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1  # 无法到达终点
 
@@ -75,7 +81,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · bi-广度优先搜索 solution
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n)，空间 O(m + n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/nearest-exit-from-entrance-in-maze.cpp
 # Time:  O(m * n)
@@ -89,6 +94,7 @@ class SolutionV3(object):
         :type entrance: List[int]
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
         visited = ' '
         entrance = tuple(entrance)

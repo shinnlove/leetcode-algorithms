@@ -1,4 +1,7 @@
 # LeetCode 1740 · 找到二叉树中的距离 / Find Distance in a Binary Tree · Medium
+# 配套笔记  ../LT_1740_二叉树与多叉树_找到二叉树中的距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,0] → 3
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1625
 # https://leetcode.cn/problems/find-distance-in-a-binary-tree/
 # 题解实现、逐项迭代
@@ -30,12 +33,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findDistance(self, root: Optional[TreeNode], p: int, q: int) -> int:
         def lca(root, p, q):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None or root.val in [p, q]:
                 return root
             left = lca(root.left, p, q)
             right = lca(root.right, p, q)
+            # 2. 处理 left 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if left is None:
                 return right
+            # 3. 处理 right 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if right is None:
                 return left
             return root
@@ -54,7 +60,6 @@ class SolutionV1:
         return dfs(g, p) + dfs(g, q)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return dist(lca, p) + dist(lca, q)` 给出了这一版最终取值的位置。
 # 时间 O(h)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1740.%20Find%20Distance%20in%20a%20Binary%20Tree
 class SolutionV2:
@@ -85,7 +90,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 栈
-# 代码使用显式栈。 完整实现位于本题的 Python 文件。返回处 `return iter_dfs(root, p, q)` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-distance-in-a-binary-tree.cpp
 # Time:  O(n)

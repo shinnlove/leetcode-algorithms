@@ -1,4 +1,8 @@
 // LeetCode 131 · 分割回文串 / Palindrome Partitioning · Medium
+// 配套笔记  ../LT_0131_回溯_分割回文串.md
+// 先判定回文，再枚举切分位置。
+// 手算样例 1（参数列表 → 参考结果）  ["aab"] → [["a","a","b"],["aa","b"]]
+// 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 // 10_回溯 / 02_约束搜索与剪枝 · 全局 #148
 // https://leetcode.cn/problems/palindrome-partitioning/
 // 预处理 + DFS(回溯)
@@ -18,6 +22,7 @@ public:
         bool f[n][n];
         memset(f, true, sizeof(f));
         for (int i = n - 1; i >= 0; --i) {
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 f[i][j] = s[i] == s[j] && f[i + 1][j - 1];
             }
@@ -33,6 +38,7 @@ public:
                 if (f[i][j]) {
                     t.emplace_back(s.substr(i, j - i + 1));
                     dfs(j + 1);
+                    // 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                     t.pop_back();
                 }
             }
@@ -44,6 +50,7 @@ public:
 }
 
 // 解法 2 · 回溯 (动态规划)
+// 以 dfs(0, s, part, res) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // In plain backtracking, we repeatedly check whether substrings are palindromes, which costs extra time. To optimize this, we precompute all palindrome substrings once using Dynamic Programming (DP). Idea: - First, build a DP table `dp[i][j]` that tells whether `s[i..j]` is a palindrome. - Then use backtracking just like before, but instead of checking palindromes on the fly, we directly look up `dp[i][j]`. This makes backtra…
 // 时间: O(n * 2 ^ n) 空间:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning.md
@@ -56,7 +63,6 @@ public:
         dp.resize(n, vector<bool>(n));
         for (int l = 1; l <= n; l++) {
             for (int i = 0; i <= n - l; i++) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][i + l - 1] = (s[i] == s[i + l - 1] &&
                                     (i + 1 > (i + l - 2) ||
                                     dp[i + 1][i + l - 2]));
@@ -79,6 +85,7 @@ private:
             if (dp[i][j]) {
                 part.push_back(s.substr(i, j - i + 1));
                 dfs(j + 1, s, part, res);
+                // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 part.pop_back();
             }
         }
@@ -87,6 +94,7 @@ private:
 }
 
 // 解法 3 · 递归
+// 以 dfs(s, dp, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // This approach combines Dynamic Programming and pure recursion (return-based). - We first precompute all palindromic substrings using DP. - Then we use recursion where each recursive call: - returns all valid palindrome partitions starting from a given index. - Instead of maintaining a global result or path, each recursive call builds and returns its own list of partitions, which makes the logic clean and declarative. Think …
 // 时间: O(n * 2 ^ n) 空间:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning.md
@@ -98,7 +106,6 @@ public:
         vector<vector<bool>> dp(n, vector<bool>(n, false));
         for (int l = 1; l <= n; l++) {
             for (int i = 0; i <= n - l; i++) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][i + l - 1] = (s[i] == s[i + l - 1] &&
                                     (i + 1 > (i + l - 2) ||
                                     dp[i + 1][i + l - 2]));

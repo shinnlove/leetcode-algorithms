@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1396 · 设计地铁系统 / Design Underground System · Medium
+ * 配套笔记  ../LT_1396_数据结构设计_设计地铁系统.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1777
  * https://leetcode.cn/problems/design-underground-system/
  * 哈希表、Two 哈希表 + Hashing、哈希计数
@@ -37,6 +39,7 @@ public class LT1396DesignUndergroundSystem {
             }
 
             public void checkIn(int id, String stationName, int t) {
+                // 样例 1 中，观察本行执行后 ts 的变化（节选）  {45:3} → {32:8,45:3} → {32:8,27:10,45:3} → {32:8,10:24,27:10,45:3}。
                 ts.put(id, t);
                 names.put(id, stationName);
             }
@@ -88,6 +91,7 @@ public class LT1396DesignUndergroundSystem {
                 String combined = s1 + "," + s2;
 
                 for (char c : combined.toCharArray()) {
+                    // 样例 1 中，观察本行执行后 h1 的变化（节选）  -20 → 165 → 34390 → 1047450。
                     h1 = (h1 + (c - 96) * p1) % MOD1;
                     h2 = (h2 + (c - 96) * p2) % MOD2;
                     p1 = (p1 * BASE1) % MOD1;
@@ -119,7 +123,6 @@ public class LT1396DesignUndergroundSystem {
 
     /**
      * 解法 3 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(1)，空间 O(／passengers／ + ／stations／^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1396.%20Design%20Underground%20System
      */

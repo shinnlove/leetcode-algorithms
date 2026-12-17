@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2739 · 总行驶距离 / Total Distance Traveled · Easy
+ * 配套笔记  ../LT_2739_数学与数论_总行驶距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,10] → 60
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1601
  * https://leetcode.cn/problems/total-distance-traveled/
  * 模拟
@@ -35,6 +38,7 @@ public class LT2739TotalDistanceTraveled {
                 int ans = 0, cur = 0;
                 while (mainTank > 0) {
                     cur++;
+                    // 本轮对 ans 的贡献是 10。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 10;
                     mainTank--;
                     if (cur % 5 == 0 && additionalTank > 0) {

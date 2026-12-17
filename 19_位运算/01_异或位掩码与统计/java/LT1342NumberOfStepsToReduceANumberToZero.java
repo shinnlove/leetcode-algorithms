@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1342 · 将数字变成 0 的操作次数 / Number of Steps to Reduce a Number to Zero · Easy
+ * 配套笔记  ../LT_1342_位运算_将数字变成_0_的操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [14] → 6
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #744
  * https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-to-zero/
  * 题解实现
@@ -35,6 +38,7 @@ public class LT1342NumberOfStepsToReduceANumberToZero {
             public int numberOfSteps(int num) {
                 int ans = 0;
                 while (num != 0) {
+                    // 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                     num = (num & 1) == 1 ? num - 1 : num >> 1;
                     ++ans;
                 }
@@ -46,7 +50,6 @@ public class LT1342NumberOfStepsToReduceANumberToZero {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return subtractSteps + divideSteps` 给出了这一版最终取值的位置。
      * 时间 O(1)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1342.%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero
      */

@@ -1,4 +1,7 @@
 # LeetCode 3781 · 二进制交换后的最大分数 / Maximum Score After Binary Swaps · Medium
+# 配套笔记  ../LT_3781_堆与TopK_二进制交换后的最大分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,5,2,3],"01010"] → 7
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1726
 # https://leetcode.cn/problems/maximum-score-after-binary-swaps/
 # 优先队列（大根堆）
@@ -25,9 +28,9 @@ class SolutionV1:
         ans = 0
         pq = []
         for x, c in zip(nums, s):
+            # 样例 1 中的一步  pq=[], x=2 → pq=[-2]。
             heappush(pq, -x)
             if c == "1":
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 ans -= heappop(pq)
         return ans
 

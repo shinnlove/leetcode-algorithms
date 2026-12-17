@@ -1,4 +1,7 @@
 # LeetCode 2250 · 统计包含每个点的矩形数目 / Count Number of Rectangles Containing Each Point · Medium
+# 配套笔记  ../LT_2250_二分查找_统计包含每个点的矩形数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[2,5]],[[2,1],[1,4]]] → [2,1]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #930
 # https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/
 # 排序 + 二分、按纵坐标排序
@@ -28,9 +31,9 @@ class SolutionV1:
     ) -> list[int]:
         d = defaultdict(list)
         for x, y in rectangles:
+            # 样例 1 中的一步  x=1, d={}, y=2 → d[2]=[1]。
             d[y].append(x)
         for y in d.keys():
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             d[y].sort()
         ans = []
         for x, y in points:
@@ -50,7 +53,6 @@ from sortedcontainers import SortedList
 
 class SolutionV2:
     def countRectangles(self, rectangles: List[List[int]], points: List[List[int]]) -> List[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         rectangles.sort(key=lambda r: -r[1])
         n = len(points)
         ans = [0] * n
@@ -90,7 +92,7 @@ class SolutionV3(object):
         for x, y in rectangles:
             buckets[y].append(x)
         for bucket in buckets:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 先使 bucket 有序，后面的二分才能根据中点判断整侧元素。
             bucket.sort()
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         return [sum(len(buckets[y])-bisect.bisect_left(buckets[y], x) for y in range(y, max_y+1))

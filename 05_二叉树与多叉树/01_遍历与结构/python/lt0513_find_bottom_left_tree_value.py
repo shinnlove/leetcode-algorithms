@@ -1,4 +1,8 @@
 # LeetCode 513 · 找树左下角的值 / Find Bottom Left Tree Value · Medium
+# 配套笔记  ../LT_0513_二叉树与多叉树_找树左下角的值.md
+# BFS：BFS每层开始记录队首，最后一次就是最深层最左节点。DFS保持先左后右，仅在首次到达更深层时更新答案。
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → 1
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #876
 # https://leetcode.cn/problems/find-bottom-left-tree-value/
 # BFS、DFS、Morris Traversal
@@ -29,12 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def findBottomLeftValue(self, root: Optional[TreeNode]) -> int:
+        # 1. 样例 1 中的一步  root=节点(2) → q=[节点(2)]。
         q = deque([root])
         ans = 0
         while q:
             ans = q[0].val
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if node.left:
                     q.append(node.left)
@@ -55,8 +60,10 @@ class SolutionV1:
 class SolutionV2:
     def findBottomLeftValue(self, root: Optional[TreeNode]) -> int:
         def dfs(root, curr):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, curr + 1)
             dfs(root.right, curr + 1)
             nonlocal ans, mx
@@ -85,6 +92,7 @@ class SolutionV3:
 
         while cur:
             if not cur.left:
+                # 边界自测  令 curDepth 恰好等于 maxDepth，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if curDepth > maxDepth:
                     maxDepth, res = curDepth, cur.val
                 cur = cur.right

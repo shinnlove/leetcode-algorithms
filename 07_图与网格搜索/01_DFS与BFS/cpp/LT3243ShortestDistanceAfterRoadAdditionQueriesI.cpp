@@ -1,4 +1,7 @@
 // LeetCode 3243 · 新增道路查询后的最短距离 I / Shortest Distance After Road Addition Queries I · Medium
+// 配套笔记  ../LT_3243_图与网格搜索_新增道路查询后的最短距离_I.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[2,4],[0,2],[0,4]]] → [3,2,1]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1564
 // https://leetcode.cn/problems/shortest-distance-after-road-addition-queries-i/
 // BFS、按节点编号做 DAG 最短路、增量传播发生改善的距离
@@ -22,10 +25,11 @@ public:
         auto bfs = [&](int i) -> int {
             queue<int> q{{i}};
             vector<bool> vis(n);
+            // 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = true;
             for (int d = 0;; ++d) {
+                // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                 for (int k = q.size(); k; --k) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int u = q.front();
                     q.pop();
                     if (u == n - 1) {
@@ -33,6 +37,7 @@ public:
                     }
                     for (int v : g[u]) {
                         if (!vis[v]) {
+                            // 3. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[v] = true;
                             q.push(v);
                         }

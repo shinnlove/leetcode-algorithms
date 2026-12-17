@@ -1,4 +1,7 @@
 # LeetCode 1765 · 地图中的最高点 / Map of Highest Peak · Medium
+# 配套笔记  ../LT_1765_图与网格搜索_地图中的最高点.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,0]]] → [[1,0],[2,1]]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #980
 # https://leetcode.cn/problems/map-of-highest-peak/
 # BFS、题解实现
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def highestPeak(self, isWater: list[list[int]]) -> list[list[int]]:
         m, n = len(isWater), len(isWater[0])
+        # 样例 1 中的一步  n=2, m=2 → ans=[[-1,-1],[-1,-1]]。
         ans = [[-1] * n for _ in range(m)]
         q = deque()
         for i, row in enumerate(isWater):
@@ -31,7 +35,6 @@ class SolutionV1:
                     q.append((i, j))
                     ans[i][j] = 0
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in pairwise((-1, 0, 1, 0, -1)):
                 x, y = i + a, j + b
@@ -55,8 +58,8 @@ class SolutionV2:
                     q.append((i, j))
                     ans[i][j] = 0
         while q:
+            # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in pairwise((-1, 0, 1, 0, -1)):
                     x, y = i + a, j + b
@@ -70,7 +73,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return isWater` 给出了这一版最终取值的位置。
 # 时间 O(m * n)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/map-of-highest-peak.cpp
 # Time:  O(m * n)
@@ -82,6 +84,7 @@ class SolutionV3(object):
         :type isWater: List[List[int]]
         :rtype: List[List[int]]
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
         q = []

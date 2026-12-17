@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 741 · 摘樱桃 / Cherry Pickup · Hard
+ * 配套笔记  ../LT_0741_动态规划_摘樱桃.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1,-1],[1,0,-1],[1,1,1]]] → 5
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #833
  * https://leetcode.cn/problems/cherry-pickup/
  * 动态规划、递归、动态规划 (自顶向下)
@@ -48,6 +51,7 @@ public class LT0741CherryPickup {
                 for (int k = 1; k < n * 2 - 1; ++k) {
                     for (int i1 = 0; i1 < n; ++i1) {
                         for (int i2 = 0; i2 < n; ++i2) {
+                            // 1. 样例 1 中，观察本行执行后 j1 的变化（节选）  1 → 1 → 1 → 0。
                             int j1 = k - i1, j2 = k - i2;
                             f[k][i1][i2] = Integer.MIN_VALUE;
                             if (j1 < 0 || j1 >= n || j2 < 0 || j2 >= n || grid[i1][j1] == -1
@@ -61,6 +65,7 @@ public class LT0741CherryPickup {
                             for (int x1 = i1 - 1; x1 <= i1; ++x1) {
                                 for (int x2 = i2 - 1; x2 <= i2; ++x2) {
                                     if (x1 >= 0 && x2 >= 0) {
+                                        // 2. 写入 f[k][i1][i2] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                         f[k][i1][i2] = Math.max(f[k][i1][i2], f[k - 1][x1][x2] + t);
                                     }
                                 }
@@ -91,11 +96,14 @@ public class LT0741CherryPickup {
                     return -1000;
 
                 if (r1 == n - 1 && c1 == n - 1 && r2 == n - 1 && c2 == n - 1)
+                    // 1. 需要交出的状态是 grid[r1][c1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return grid[r1][c1];
 
                 int res = dfs(r1 + 1, c1, r2 + 1, c2, grid, n);
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = Math.max(res, dfs(r1 + 1, c1, r2, c2 + 1, grid, n));
                 res = Math.max(res, dfs(r1, c1 + 1, r2 + 1, c2, grid, n));
+                // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 1 → 2。
                 res = Math.max(res, dfs(r1, c1 + 1, r2, c2 + 1, grid, n));
                 res += grid[r1][c1] + grid[r2][c2];
                 if (r1 == r2 && c1 == c2) res -= grid[r1][c1];
@@ -134,18 +142,21 @@ public class LT0741CherryPickup {
                     return -1000;
                 }
                 if (r1 == n - 1 && c1 == n - 1 && r2 == n - 1 && c2 == n - 1) {
+                    // 1. 需要交出的状态是 grid[r1][c1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return grid[r1][c1];
                 }
                 if (dp[r1][c1][r2][c2] != Integer.MIN_VALUE) {
+                    // 2. 需要交出的状态是 dp[r1][c1][r2][c2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[r1][c1][r2][c2];
                 }
                 int res = dfs(r1 + 1, c1, r2 + 1, c2);
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = Math.max(res, dfs(r1 + 1, c1, r2, c2 + 1));
                 res = Math.max(res, dfs(r1, c1 + 1, r2 + 1, c2));
+                // 4. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 2 → 2。
                 res = Math.max(res, dfs(r1, c1 + 1, r2, c2 + 1));
                 res += grid[r1][c1] + grid[r2][c2];
                 if (r1 == r2 && c1 == c2) res -= grid[r1][c1];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[r1][c1][r2][c2] = res;
                 return res;
             }

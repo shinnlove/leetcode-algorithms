@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2257 · 统计网格图中没有被保卫的格子数 / Count Unguarded Cells in the Grid · Medium
+ * 配套笔记  ../LT_2257_矩阵与模拟_统计网格图中没有被保卫的格子数.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,6,[[0,0],[1,1],[2,3]],[[0,1],[2,2],[1,4]]] → 7
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #990
  * https://leetcode.cn/problems/count-unguarded-cells-in-the-grid/
  * 模拟
@@ -40,6 +43,7 @@ public class LT2257CountUnguardedCellsInTheGrid {
                 for (int[] e : walls) {
                     g[e[0]][e[1]] = 2;
                 }
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int[] e : guards) {
                     for (int k = 0; k < 4; ++k) {
@@ -68,7 +72,6 @@ public class LT2257CountUnguardedCellsInTheGrid {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2257_count_unguarded_cells_in_the_grid/Solution.java
      */
@@ -78,6 +81,7 @@ public class LT2257CountUnguardedCellsInTheGrid {
                 char[][] matrix = new char[m][n];
                 int result = 0;
                 for (int i = 0; i <= guards.length - 1; i++) {
+                    // 1. 样例 1 中，观察本行执行后 guardRow 的变化（节选）  0 → 1 → 2。
                     int guardRow = guards[i][0];
                     int guardCol = guards[i][1];
                     matrix[guardRow][guardCol] = 'G';
@@ -123,6 +127,7 @@ public class LT2257CountUnguardedCellsInTheGrid {
             }
 
             private void extracted1(char[][] matrix, int currentRow, int currentCol) {
+                // 2. 边界自测  令 currentRow 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while (currentRow >= 0) {
                     if (matrix[currentRow][currentCol] != 'W' && matrix[currentRow][currentCol] != 'G') {
                         matrix[currentRow][currentCol] = 'R';

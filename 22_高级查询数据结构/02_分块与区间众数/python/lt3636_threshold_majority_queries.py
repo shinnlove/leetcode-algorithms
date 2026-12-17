@@ -1,4 +1,7 @@
 # LeetCode 3636 · 查询超过阈值频率最高元素 / Threshold Majority Queries · Hard
+# 配套笔记  ../LT_3636_高级查询数据结构_查询超过阈值频率最高元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,1,1],[[0,5,4],[0,3,3],[2,3,2]]] → [1,-1,2]
+# 自测  分开处理完整块和两端的零散部分。若端点恰好落在同一个块里，避免重复累计。
 # 22_高级查询数据结构 / 02_分块与区间众数 · 全局 #775
 # https://leetcode.cn/problems/threshold-majority-queries/
 # 静态区间众数：Java分块，Python/C++离线莫队、优化前
@@ -53,6 +56,7 @@ class SolutionV1(object):
                     cnt2[cnt[idx]] += 1
 
             def get_ans(t):  # Time: O(A) = O(N)
+                # 1. 边界自测  令 max_freq[0] 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if max_freq[0] < t:
                     return -1
                 i = next(i for i in range(len(cnt)) if cnt[i] == max_freq[0])
@@ -64,7 +68,6 @@ class SolutionV1(object):
             result = [-1]*len(queries)
             block_size = int(len(nums)**0.5)+1  # O(S) = O(sqrt(N))
             idxs = list(range(len(queries)))
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             idxs.sort(key=lambda x: (queries[x][0]//block_size, queries[x][1] if (queries[x][0]//block_size)&1 else -queries[x][1]))  # Time: O(QlogQ)
             left, right = 0, -1
             for i in idxs:  # Time: O((N / S) * N * F + S * Q * F + Q * A) = O((N + Q) * sqrt(N) + Q * N), O(S) = O(sqrt(N)), O(F) = O(logN), O(A) = O(N)
@@ -84,6 +87,7 @@ class SolutionV1(object):
                 result[i] = get_ans(t)
             return result
 
+        # 2. 样例 1 中的一步  nums=[1,1,2,2,1,1] → sorted_nums=[1,2]。
         sorted_nums = sorted(set(nums))
         num_to_idx = {x:i for i, x in enumerate(sorted_nums)}
         return mo_s_algorithm()
@@ -171,6 +175,7 @@ class SolutionV2:
             if c > max_cnt:
                 max_cnt, min_val = c, x
             elif c == max_cnt:
+                # min_val 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                 min_val = min(min_val, x)
 
         ans = [-1] * m
@@ -195,7 +200,6 @@ class SolutionV2:
             cnt.clear()
             max_cnt = 0
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         qs.sort(key=lambda q: (q[0], q[2]))
 
         for i, (bid, ql, qr, threshold, qid) in enumerate(qs):

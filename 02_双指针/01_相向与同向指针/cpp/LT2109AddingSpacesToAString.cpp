@@ -1,4 +1,7 @@
 // LeetCode 2109 · 向字符串添加空格 / Adding Spaces to a String · Medium
+// 配套笔记  ../LT_2109_双指针_向字符串添加空格.md
+// 手算样例 1（参数列表 → 参考结果）  ["LeetcodeHelpsMeLearn",[8,13,15]] → "Leetcode Helps Me Learn"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #895
 // https://leetcode.cn/problems/adding-spaces-to-a-string/
 // 双指针、逐项迭代
@@ -21,6 +24,7 @@ public:
                 ans += ' ';
                 ++j;
             }
+            // 本轮对 ans 的贡献是 s[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += s[i];
         }
         return ans;

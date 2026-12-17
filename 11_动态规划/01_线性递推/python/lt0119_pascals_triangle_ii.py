@@ -1,4 +1,8 @@
 # LeetCode 119 · 杨辉三角 II / Pascal's Triangle II · Easy
+# 配套笔记  ../LT_0119_动态规划_杨辉三角_II.md
+# 只保留一行时必须从右往左更新。
+# 手算样例 1（参数列表 → 参考结果）  [3] → [1,3,3,1]
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #465
 # https://leetcode.cn/problems/pascals-triangle-ii/
 # 递推、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0119.Pascal%27s%20Triangle%20II/README.md
 class SolutionV1:
     def getRow(self, rowIndex: int) -> list[int]:
+        # 样例 1 中的一步  rowIndex=3 → f=[1,1,1,1]。
         f = [1] * (rowIndex + 1)
         for i in range(2, rowIndex + 1):
             for j in range(i - 1, 0, -1):
@@ -57,6 +62,7 @@ class SolutionV3:
         for i in range(2, rowIndex + 1):
             for j in range(1, i):
                 res[i][j] = res[i - 1][j - 1] + res[i - 1][j]
+        # 需要交出的状态是 res[rowIndex]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return res[rowIndex]
 
 Solution = SolutionV1

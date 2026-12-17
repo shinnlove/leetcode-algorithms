@@ -1,4 +1,7 @@
 # LeetCode 241 · 为运算表达式设计优先级 / Different Ways to Add Parentheses · Medium
+# 配套笔记  ../LT_0241_动态规划_为运算表达式设计优先级.md
+# 手算样例 1（参数列表 → 参考结果）  ["2-1-1"] → [0,2]
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1199
 # https://leetcode.cn/problems/different-ways-to-add-parentheses/
 # 记忆化搜索
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0241.Different%20Ways%20to%20Add%20Parentheses/README.md
 class SolutionV1:
     def diffWaysToCompute(self, expression: str) -> list[int]:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(exp):
             if exp.isdigit():
@@ -34,6 +37,7 @@ class SolutionV1:
                     for a in left:
                         for b in right:
                             if c == '-':
+                                # 2. 样例 1 中的一步  a=1, b=1, ans=[] → ans=[0]。
                                 ans.append(a - b)
                             elif c == '+':
                                 ans.append(a + b)
@@ -48,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 记忆化
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(2^n)，空间 O(n · 2^n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/241.%20Different%20Ways%20to%20Add%20Parentheses
 class SolutionV2:
@@ -65,7 +68,6 @@ class SolutionV2:
     return ans or [int(expression)]
 
 # 解法 3 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return diffWaysToComputeRecu(0, len(nums) - 1)` 给出了这一版最终取值的位置。
 # 时间 O(n * (C(2n, n) - C(2n, n - 1))), this is at most，空间 O(n * (C(2n, n) - C(2n, n - 1)))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/different-ways-to-add-parentheses.cpp
 # Time:  O(n * 4^n / n^(3/2)) ~= n * Catalan numbers = n * (C(2n, n) - C(2n, n - 1)),
@@ -91,6 +93,7 @@ class SolutionV3(object):
             if left == right:
                 return [nums[left]]
             if lookup[left][right]:
+                # 需要交出的状态是 lookup[left][right]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return lookup[left][right]
             lookup[left][right] = [ops[i](x, y)
                                    for i in range(left, right)

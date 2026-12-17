@@ -1,4 +1,7 @@
 # LeetCode 1382 · 将二叉搜索树变平衡 / Balance a Binary Search Tree · Medium
+# 配套笔记  ../LT_1382_二叉树与多叉树_将二叉搜索树变平衡.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,2,null,3,null,4,null,null]] → [2,1,3,null,null,null,4]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #689
 # https://leetcode.cn/problems/balance-a-binary-search-tree/
 # 中序遍历 + 构造平衡二叉树、逐项迭代
@@ -30,10 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def balanceBST(self, root: TreeNode) -> TreeNode:
         def dfs(root: TreeNode):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             nums.append(root.val)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
 
         def build(i: int, j: int) -> TreeNode:
@@ -41,6 +47,7 @@ class SolutionV1:
                 return None
             mid = (i + j) >> 1
             left = build(i, mid - 1)
+            # 4. 样例 1 中的一步  mid=0, j=0 → right=None。
             right = build(mid + 1, j)
             return TreeNode(nums[mid], left, right)
 
@@ -49,7 +56,6 @@ class SolutionV1:
         return build(0, len(nums) - 1)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return build(0, len(nums) - 1)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1382.%20Balance%20a%20Binary%20Search%20Tree
 class SolutionV2:
@@ -67,6 +73,7 @@ class SolutionV2:
 
     # Same as 108. Convert Sorted Array to Binary Search Tree
     def build(l: int, r: int) -> TreeNode | None:
+      # 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
       if l > r:
         return None
       m = (l + r) // 2

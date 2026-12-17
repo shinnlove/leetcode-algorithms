@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3483 · 不同三位偶数的数目 / Unique 3-Digit Even Numbers · Easy
+ * 配套笔记  ../LT_3483_数组与哈希_不同三位偶数的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 12
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #867
  * https://leetcode.cn/problems/unique-3-digit-even-numbers/
  * 哈希表 + 枚举、哈希集合、回溯、枚举个位数 + 组合数学
@@ -56,6 +59,7 @@ public class LT3483Unique3DigitEvenNumbers {
                             if (digits[k] == 0 || k == i || k == j) {
                                 continue;
                             }
+                            // 样例 1 中，观察本行执行后 s 的变化（节选）  [312] → [312,412] → [132,312,412] → [432,132,312,412]。
                             s.add(digits[k] * 100 + digits[j] * 10 + digits[i]);
                         }
                     }
@@ -67,7 +71,6 @@ public class LT3483Unique3DigitEvenNumbers {
 
     /**
      * 解法 2 · 哈希集合、回溯
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(n^3)，空间 O(n^3)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3483.%20Unique%203-Digit%20Even%20Numbers
      */
@@ -77,7 +80,7 @@ public class LT3483Unique3DigitEvenNumbers {
             Set<Integer> nums = new HashSet<>();
             int[] perm = digits.clone();
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 perm 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(perm);
 
             do {
@@ -85,6 +88,7 @@ public class LT3483Unique3DigitEvenNumbers {
               final int b = perm[1];
               final int c = perm[2];
               if (a != 0 && c % 2 == 0) {
+                // 2. 样例 1 中，观察本行执行后 nums 的变化（节选）  [124] → [132,124] → [132,134,124] → [132,134,124,142]。
                 nums.add(a * 100 + b * 10 + c);
               }
             } while (nextPermutation(perm));
@@ -141,6 +145,7 @@ public class LT3483Unique3DigitEvenNumbers {
             public int totalNumbers(int[] digits) {
                 int[] cnt = new int[10];
                 for (int d : digits) {
+                    // 1. cnt 以 d 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[d]++;
                 }
 
@@ -151,6 +156,7 @@ public class LT3483Unique3DigitEvenNumbers {
                     if (cnt[d] == 0) {
                         continue;
                     }
+                    // 2. 样例 1 中，观察本行执行后 kinds 的变化（节选）  1 → 2 → 3 → 4。
                     kinds++;
                     if (d > 0) {
                         nonZeros++;

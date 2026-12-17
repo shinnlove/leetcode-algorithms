@@ -1,4 +1,7 @@
 // LeetCode 1109 · 航班预订统计 / Corporate Flight Bookings · Medium
+// 配套笔记  ../LT_1109_前后缀与差分_航班预订统计.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,10],[2,3,20],[2,5,25]],5] → [10,55,45,25,25]
+// 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 // 13_前后缀与差分 / 04_差分与事件累加 · 全局 #908
 // https://leetcode.cn/problems/corporate-flight-bookings/
 // 差分数组、树状数组 + 差分思想
@@ -18,6 +21,7 @@ public:
         for (auto& e : bookings) {
             int first = e[0], last = e[1], seats = e[2];
             ans[first - 1] += seats;
+            // 边界自测  令 last 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (last < n) {
                 ans[last] -= seats;
             }
@@ -51,6 +55,7 @@ public:
     int query(int x) {
         int s = 0;
         while (x) {
+            // 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c[x];
             x -= x & -x;
         }

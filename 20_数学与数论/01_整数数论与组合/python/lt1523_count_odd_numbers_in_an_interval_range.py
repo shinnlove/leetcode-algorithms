@@ -1,4 +1,7 @@
 # LeetCode 1523 · 在区间范围内统计奇数数目 / Count Odd Numbers in an Interval Range · Easy
+# 配套笔记  ../LT_1523_数学与数论_在区间范围内统计奇数数目.md
+# 手算样例 1（参数列表 → 参考结果）  [3,7] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #676
 # https://leetcode.cn/problems/count-odd-numbers-in-an-interval-range/
 # 前缀和思想、数学、枚举所有候选
@@ -34,6 +37,7 @@ class SolutionV2:
         length = high - low + 1
         count = length // 2
         if length % 2 and low % 2:
+            # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             count += 1
         return count
 

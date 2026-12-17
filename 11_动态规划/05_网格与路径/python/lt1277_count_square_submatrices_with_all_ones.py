@@ -1,4 +1,7 @@
 # LeetCode 1277 · 统计全为 1 的正方形子矩阵 / Count Square Submatrices with All Ones · Medium
+# 配套笔记  ../LT_1277_动态规划_统计全为_1_的正方形子矩阵.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,1,1],[1,1,1,1],[0,1,1,1]]] → 15
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #521
 # https://leetcode.cn/problems/count-square-submatrices-with-all-ones/
 # 动态规划
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countSquares(self, matrix: list[list[int]]) -> int:
         m, n = len(matrix), len(matrix[0])
+        # 1. 样例 1 中的一步  n=4, m=3 → f=[[0,0,0,0],[0,0,0,0],[0,0,0,0]]。
         f = [[0] * n for _ in range(m)]
         ans = 0
         for i, row in enumerate(matrix):
@@ -32,6 +36,7 @@ class SolutionV1:
                 if i == 0 or j == 0:
                     f[i][j] = 1
                 else:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = min(f[i - 1][j - 1], f[i - 1][j], f[i][j - 1]) + 1
                 ans += f[i][j]
         return ans
@@ -70,5 +75,6 @@ class SolutionV2:
                     heights[j] = 0  # 柱子高度为 0
                 else:
                     heights[j] += 1  # 柱子高度加一
+            # 本轮对 ans 的贡献是 self.solve(heights)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += self.solve(heights)
         return ans

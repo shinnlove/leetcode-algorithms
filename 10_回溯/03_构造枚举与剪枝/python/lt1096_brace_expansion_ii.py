@@ -1,4 +1,7 @@
 # LeetCode 1096 · 花括号展开 II / Brace Expansion II · Hard
+# 配套笔记  ../LT_1096_回溯_花括号展开_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["{a,b}{c,{d,e}}"] → ["ac","ad","ae","bc","bd","be"]
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1132
 # https://leetcode.cn/problems/brace-expansion-ii/
 # 递归、语法分析、写法二：用栈模拟递归
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 递归
+# 以 dfs(exp) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 表达式含并、连接与多层花括号，求展开后的去重有序集合。表达式长 $≤ 60$，可递归把最内层花括号展开后拼回再处理。 找到第一个 `}` 及其匹配的 `{`，前缀 $a$、选项 $b_i$、后缀 $c$ 拼成 $a+b_i+c$ 继续递归；不再含括号则加入集合。 集合去重后排序输出。
 # 时间复杂度 O(3^{n/6})，空间复杂度 O(n 3^{n/7})。其中 n 为表达式 expression 的长度。最坏时间出现在 \{\ldots\{a,b,c\},a,b\} 这种逐层套上三路并集的表达式上：每增加 6 个字符，递归树就大约变成原来的 3 倍，各层字符串长度之和为 \Theta(3^{n/6})。连续拼接的 \{a,b,c\} 会生成 \Theta(3^{n/7}) 个长度为 O(n) 的字符串，去重后的结果集占 O(n 3^{n/7}) 空间，排序它们的开销是 O(n^2 3^{n/7})，仍低于上面的时间上界。递归栈深度为 O(n)，栈上字符串共 O(n^2)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1096.Brace%20Expansion%20II/README.md
@@ -26,6 +30,7 @@ class SolutionV1:
         def dfs(exp):
             j = exp.find('}')
             if j == -1:
+                # 样例 1 中的一步  exp="bd", s={"ad","bc","ac","ae"} → s={"ad","ae","ac","bd","bc"}。
                 s.add(exp)
                 return
             i = exp.rfind('{', 0, j)
@@ -35,7 +40,6 @@ class SolutionV1:
 
         s = set()
         dfs(expression)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(s)
 
 # 解法 2 · 语法分析
@@ -67,7 +71,6 @@ class SolutionV2:
             return res, i
 
         ans, _ = expr(0)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(ans)
 
 # 解法 3 · 写法二：用栈模拟递归
@@ -96,7 +99,6 @@ class SolutionV3:
                 res, cur = stack.pop()  # 从栈中恢复递归之前保存的局部变量
                 cur = {s + t for s in cur for t in sub_res}  # 计算 cur 和 sub_res 的笛卡尔积
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(res | cur)
 
 Solution = SolutionV1

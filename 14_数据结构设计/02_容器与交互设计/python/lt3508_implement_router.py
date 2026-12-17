@@ -1,4 +1,6 @@
 # LeetCode 3508 · 设计路由器 / Implement Router · Medium
+# 配套笔记  ../LT_3508_数据结构设计_设计路由器.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1485
 # https://leetcode.cn/problems/implement-router/
 # 哈希表 + 队列 + 二分查找
@@ -43,7 +45,6 @@ class RouterV1:
     def forwardPacket(self) -> list[int]:
         if not self.q:
             return []
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         s, d, t = self.q.popleft()
         self.vis.remove(self.f(s, d, t))
         self.idx[d] += 1
@@ -57,6 +58,7 @@ class RouterV1:
         k = self.idx[destination]
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         i = bisect_left(ls, startTime, k)
+        # 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
         j = bisect_left(ls, endTime + 1, k)
         return j - i
 

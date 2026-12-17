@@ -1,4 +1,7 @@
 # LeetCode 211 · 添加与搜索单词 - 数据结构设计 / Design Add and Search Words Data Structure · Medium
+# 配套笔记  ../LT_0211_Trie与字典检索_添加与搜索单词_-_数据结构设计.md
+# 点可以匹配任意字母，需要分支 DFS。
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #136
 # https://leetcode.cn/problems/design-add-and-search-words-data-structure/
 # 题解实现

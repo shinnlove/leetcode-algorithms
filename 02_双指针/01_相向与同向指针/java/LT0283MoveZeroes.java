@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 283 · 移动零 / Move Zeroes · Easy
+ * 配套笔记  ../LT_0283_双指针_移动零.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0,3,12]] → [1,3,12,0,0]
+ * 自测  非零元素的相对顺序必须保留。测试 [0,1,0,2]，结果应为 [1,2,0,0]。
  * 02_双指针 / 01_相向与同向指针 · 全局 #47
  * https://leetcode.cn/problems/move-zeroes/
  * 交换非零元素到写指针、压紧非零元素后统一补零、缓冲区稳定收集后回写
@@ -67,6 +70,7 @@ public class LT0283MoveZeroes {
                     }
                 }
 
+                // 边界自测  令 l 恰好等于 nums.length，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (l < nums.length) {
                     nums[l++] = 0;
                 }
@@ -91,6 +95,7 @@ public class LT0283MoveZeroes {
                 }
 
                 for (int i = 0; i < nums.length; i++) {
+                    // 边界自测  令 i 恰好等于 tmp.size()，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (i < tmp.size()) {
                         nums[i] = tmp.get(i);
                     } else {

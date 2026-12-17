@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2772 · 使数组中的所有元素都等于零 / Apply Operations to Make All Array Elements Equal to Zero · Medium
+ * 配套笔记  ../LT_2772_前后缀与差分_使数组中的所有元素都等于零.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,3,1,1,0],3] → true
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1621
  * https://leetcode.cn/problems/apply-operations-to-make-all-array-elements-equal-to-zero/
  * 差分数组 + 前缀和、BFS
@@ -41,6 +44,7 @@ public class LT2772ApplyOperationsToMakeAllArrayElementsEqualToZero {
                 int[] d = new int[n + 1];
                 int s = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += d[i];
                     nums[i] += s;
                     if (nums[i] == 0) {
@@ -49,6 +53,7 @@ public class LT2772ApplyOperationsToMakeAllArrayElementsEqualToZero {
                     if (nums[i] < 0 || i + k > n) {
                         return false;
                     }
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  -2 → -3。
                     s -= nums[i];
                     d[i + k] += nums[i];
                 }
@@ -59,7 +64,6 @@ public class LT2772ApplyOperationsToMakeAllArrayElementsEqualToZero {
 
     /**
      * 解法 2 · BFS
-     * 完整实现位于本题的 Java 文件。返回处 `return dq.getLast() == 0` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2772.%20Apply%20Operations%20to%20Make%20All%20Array%20Elements%20Equal%20to%20Zero
      */
@@ -74,12 +78,14 @@ public class LT2772ApplyOperationsToMakeAllArrayElementsEqualToZero {
             Deque<Integer> dq = new ArrayDeque<>();
 
             for (int i = 0; i < nums.length; ++i) {
+              // 1. 边界自测  令 i 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
               if (i >= k)
                 needDecrease -= dq.pollFirst();
               if (nums[i] < needDecrease)
                 return false;
               final int decreasedNum = nums[i] - needDecrease;
               dq.offerLast(decreasedNum);
+              // 2. 样例 1 中，观察本行执行后 needDecrease 的变化（节选）  2 → 2 → 3 → 1。
               needDecrease += decreasedNum;
             }
 

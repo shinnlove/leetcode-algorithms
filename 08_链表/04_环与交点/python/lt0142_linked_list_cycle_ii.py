@@ -1,4 +1,8 @@
 # LeetCode 142 · 环形链表 II / Linked List Cycle II · Medium
+# 配套笔记  ../LT_0142_链表_环形链表_II.md
+# 相遇后从头和相遇点同步走到环入口。
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,0,-4],1] → {"unparsed":"tail connects to node index 1"}
+# 自测  两个节点的值相等不能证明引用相同。请用节点身份判断何时真正相遇。
 # 08_链表 / 04_环与交点 · 全局 #140
 # https://leetcode.cn/problems/linked-list-cycle-ii/
 # 快慢指针、哈希集合
@@ -33,8 +37,10 @@ class SolutionV1:
         fast = slow = head
         while fast and fast.next:
             slow = slow.next
+            # 1. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
             fast = fast.next.next
             if slow == fast:
+                # 2. 样例 1 中的一步  head=3→2→0→-4→↩2 → ans=3→2→0→-4→↩2。
                 ans = head
                 while ans != slow:
                     ans = ans.next
@@ -42,6 +48,7 @@ class SolutionV1:
                 return ans
 
 # 解法 2 · 哈希集合
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # If we visit the same node twice, that node must be the start of the cycle. We can track all visited nodes in a set. The first node we encounter that's already in the set is the cycle's entry point. If we reach the end of the list without revisiting any node, there's no cycle.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/linked-list-cycle-ii.md

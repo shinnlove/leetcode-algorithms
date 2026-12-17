@@ -1,4 +1,7 @@
 # LeetCode 2062 · 统计字符串中的元音子字符串 / Count Vowel Substrings of a String · Easy
+# 配套笔记  ../LT_2062_数组与哈希_统计字符串中的元音子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["aeiouu"] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1432
 # https://leetcode.cn/problems/count-vowel-substrings-of-a-string/
 # 暴力枚举 + 哈希表、哈希计数
@@ -30,12 +33,12 @@ class SolutionV1:
             for c in word[i:]:
                 if c not in s:
                     break
+                # 样例 1 中的一步  c="a", t=set() → t={"a"}。
                 t.add(c)
                 ans += len(t) == 5
         return ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2062.%20Count%20Vowel%20Substrings%20of%20a%20String
 class SolutionV2:
@@ -54,10 +57,12 @@ class SolutionV2:
           k = goal
           count = collections.Counter()
           continue
+        # 1. count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         count[c] += 1
         if count[c] == 1:
           k -= 1
         while k == -1:
+          # 2. count 以 word[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
           count[word[l]] -= 1
           if count[word[l]] == 0:
             k += 1
@@ -73,7 +78,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数、哈希集合
-# 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-vowel-substrings-of-a-string.cpp
 # Time:  O(n)
@@ -98,8 +102,10 @@ class SolutionV3(object):
                     cnt = collections.Counter()
                     left = right = i+1
                     continue
+                # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[c] += 1
                 while len(cnt) > k-1:
+                    # 2. cnt 以 word[right] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[word[right]] -= 1
                     if not cnt[word[right]]:
                         del cnt[word[right]]

@@ -1,4 +1,7 @@
 # LeetCode 744 · 寻找比目标字母大的最小字母 / Find Smallest Letter Greater Than Target · Easy
+# 配套笔记  ../LT_0744_二分查找_寻找比目标字母大的最小字母.md
+# 手算样例 1（参数列表 → 参考结果）  [["c","f","j"],"a"] → "c"
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #640
 # https://leetcode.cn/problems/find-smallest-letter-greater-than-target/
 # 二分查找
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def nextGreatestLetter(self, letters: list[str], target: str) -> str:
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
+        # 样例 1 中的一步  letters=["c","f","j"], target="a" → i=0。
         i = bisect_right(letters, ord(target), key=lambda c: ord(c))
         return letters[i % len(letters)]
 

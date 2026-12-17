@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1047 · 删除字符串中的所有相邻重复项 / Remove All Adjacent Duplicates In String · Easy
+ * 配套笔记  ../LT_1047_栈与队列_删除字符串中的所有相邻重复项.md
+ * 相邻相同字符两两抵消。
+ * 手算样例 1（参数列表 → 参考结果）  ["abbaca"] → "ca"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #345
  * https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string/
  * 栈、状态遍历
@@ -65,6 +69,7 @@ public class LT1047RemoveAllAdjacentDuplicatesInString {
                 int size = 0;
                 for (char ch : s.toCharArray()) {
                     if (size > 0 && st[size - 1] == ch) {
+                        // 样例 1 中，观察本行执行后 size 的变化（节选）  1 → 0。
                         size--;
                     } else {
                         st[size++] = ch;
@@ -78,7 +83,6 @@ public class LT1047RemoveAllAdjacentDuplicatesInString {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return sb.toString()` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1047.java
      */

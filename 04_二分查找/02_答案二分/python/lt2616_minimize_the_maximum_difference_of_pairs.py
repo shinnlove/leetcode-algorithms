@@ -1,4 +1,7 @@
 # LeetCode 2616 · 最小化数对的最大差值 / Minimize the Maximum Difference of Pairs · Medium
+# 配套笔记  ../LT_2616_二分查找_最小化数对的最大差值.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,1,2,7,1,3],2] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #594
 # https://leetcode.cn/problems/minimize-the-maximum-difference-of-pairs/
 # 二分查找 + 贪心、贪心 + 动态规划 (自顶向下) (May Exceed Time Limit)、贪心 + 动态规划 (自底向上)
@@ -27,13 +30,15 @@ class SolutionV1:
             cnt = i = 0
             while i < len(nums) - 1:
                 if nums[i + 1] - nums[i] <= diff:
+                    # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     i += 2
                 else:
+                    # 2. 样例 1 中的一步  i=4 → i=5。
                     i += 1
             return cnt >= p
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         return bisect_left(range(nums[-1] - nums[0] + 1), True, key=check)
@@ -45,7 +50,7 @@ class SolutionV1:
 class SolutionV2:
     def minimizeMax(self, nums: List[int], p: int) -> int:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         dp = {}
 
@@ -59,7 +64,7 @@ class SolutionV2:
 
             take = max(nums[i + 1] - nums[i], dfs(i + 2, pairs + 1))
             skip = dfs(i + 1, pairs)
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            # 2. 写入 dp[(i, pairs)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[(i, pairs)] = min(take, skip)
             return dp[(i, pairs)]
 
@@ -72,12 +77,11 @@ class SolutionV2:
 class SolutionV3:
     def minimizeMax(self, nums: List[int], p: int) -> int:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
 
         dp = [[float('inf')] * (p + 1) for _ in range(n + 1)]
         for i in range(n + 1):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i][0] = 0
 
         for i in range(n - 2, -1, -1):
@@ -87,6 +91,7 @@ class SolutionV3:
                     take = max(nums[i + 1] - nums[i], dp[i + 2][pairs - 1])
 
                 skip = dp[i + 1][pairs]
+                # 2. 写入 dp[i][pairs] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][pairs] = min(take, skip)
 
         return dp[0][p]

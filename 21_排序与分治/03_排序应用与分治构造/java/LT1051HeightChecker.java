@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1051 · 高度检查器 / Height Checker · Easy
+ * 配套笔记  ../LT_1051_排序与分治_高度检查器.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,4,2,1,3]] → 3
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #987
  * https://leetcode.cn/problems/height-checker/
  * 排序、计数排序
@@ -37,7 +40,7 @@ public class LT1051HeightChecker {
         public static class Solution {
             public int heightChecker(int[] heights) {
                 int[] expected = heights.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 expected 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(expected);
                 int ans = 0;
                 for (int i = 0; i < heights.length; ++i) {
@@ -61,11 +64,13 @@ public class LT1051HeightChecker {
             public int heightChecker(int[] heights) {
                 int[] cnt = new int[101];
                 for (int h : heights) {
+                    // 1. cnt 以 h 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[h];
                 }
                 int ans = 0;
                 for (int i = 0, j = 0; i < 101; ++i) {
                     while (cnt[i] > 0) {
+                        // 2. cnt 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --cnt[i];
                         if (heights[j++] != i) {
                             ++ans;

@@ -1,4 +1,7 @@
 # LeetCode 1182 · 与目标颜色间的最短距离 / Shortest Distance to Target Color · Medium
+# 配套笔记  ../LT_1182_二分查找_与目标颜色间的最短距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2,1,3,2,2,3,3],[[1,3],[2,2],[6,1]]] → [3,0,3]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1789
 # https://leetcode.cn/problems/shortest-distance-to-target-color/
 # 预处理
@@ -28,6 +31,7 @@ class SolutionV1:
         right = [[inf] * 3 for _ in range(n + 1)]
         for i in range(n - 1, -1, -1):
             for j in range(3):
+                # 样例 1 中的一步  j=0, right[9][0]=inf, i=8 → right[8][0]=inf。
                 right[i][j] = right[i + 1][j]
             right[i][colors[i] - 1] = i
         left = [[-inf] * 3 for _ in range(n + 1)]
@@ -46,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return [abs(dp[color-1][i]-i) if dp[color-1][i] != -1 else -1 \` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-distance-to-target-color.cpp
 # Time:  O(n)
@@ -60,7 +63,6 @@ class SolutionV2(object):
         :rtype: List[int]
         """
         dp = [[-1 for _ in range(len(colors))] for _ in range(3)]
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[colors[0]-1][0] = 0
         for i in range(1, len(colors)):
             for color in range(3):

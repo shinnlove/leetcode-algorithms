@@ -1,4 +1,7 @@
 # LeetCode 1145 · 二叉树着色游戏 / Binary Tree Coloring Game · Medium
+# 配套笔记  ../LT_1145_二叉树与多叉树_二叉树着色游戏.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10,11],11,3] → true
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1327
 # https://leetcode.cn/problems/binary-tree-coloring-game/
 # DFS
@@ -29,8 +32,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def btreeGameWinningMove(self, root: Optional[TreeNode], n: int, x: int) -> bool:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None or root.val == x:
                 return root
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.left) or dfs(root.right)
 
         def count(root):
@@ -47,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return blue > n-blue` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-tree-coloring-game.cpp
 # Time:  O(n)

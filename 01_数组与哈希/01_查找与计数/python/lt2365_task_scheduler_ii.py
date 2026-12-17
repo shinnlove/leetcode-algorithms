@@ -1,4 +1,7 @@
 # LeetCode 2365 · 任务调度器 II / Task Scheduler II · Medium
+# 配套笔记  ../LT_2365_数组与哈希_任务调度器_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,3,1],3] → 9
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #932
 # https://leetcode.cn/problems/task-scheduler-ii/
 # 哈希表 + 模拟
@@ -25,8 +28,10 @@ class SolutionV1:
         day = defaultdict(int)
         ans = 0
         for task in tasks:
+            # 1. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             ans = max(ans, day[task])
+            # 2. 样例 1 中的一步  task=1, ans=1, space=3 → day[1]=5。
             day[task] = ans + space + 1
         return ans
 

@@ -1,4 +1,7 @@
 // LeetCode 3414 · 不重叠区间的最大得分 / Maximum Score of Non-overlapping Intervals · Hard
+// 配套笔记  ../LT_3414_动态规划_不重叠区间的最大得分.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]] → [2,3]
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #780
 // https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/
 // 排序 + 二分查找 + 动态规划、记忆化、动态规划、二分查找、二分查找、排序
@@ -21,7 +24,7 @@ public:
         for (int i = 0; i < n; ++i) {
             arr[i] = {intervals[i][0], intervals[i][1], intervals[i][2], i};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(arr);
         vector<int> nxt(n);
         for (int i = 0; i < n; ++i) {
@@ -55,13 +58,13 @@ public:
                 }
             }
         }
+        // 2. 需要交出的状态是 g[0][4]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return g[0][4];
     }
 };
 }
 
 // 解法 2 · 记忆化、动态规划、二分查找
-// 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3414.%20Maximum%20Score%20of%20Non-overlapping%20Intervals
 namespace method2 {
@@ -76,7 +79,7 @@ class Solution {
     vector<Interval> intervals;
     for (int i = 0; i < input.size(); ++i)
       intervals.emplace_back(input[i][0], input[i][1], input[i][2], i);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 intervals 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(intervals);
     vector<vector<T>> memo(intervals.size(), vector<T>(5));
     return dp(intervals, memo, 0, 4).selected;
@@ -90,6 +93,7 @@ class Solution {
     if (i == intervals.size() || quota == 0)
       return T();
     if (memo[i][quota].weight > 0)
+      // 2. 需要交出的状态是 memo[i][quota]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return memo[i][quota];
 
     T skip = dp(intervals, memo, i + 1, quota);
@@ -100,6 +104,7 @@ class Solution {
 
     vector<int> newSelected = nextRes.selected;
     newSelected.push_back(originalIndex);
+    // 3. 先使 newSelected 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(newSelected);
     T pick(static_cast<long>(weight) + nextRes.weight, newSelected);
     return memo[i][quota] =
@@ -140,7 +145,7 @@ public:
         for (int i = 0; i < n; i++) {
             a[i] = {intervals[i][0], intervals[i][1], intervals[i][2], i};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 a 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(a, {}, &tuple::r);
 
         vector<array<pair<long long, vector<int>>, 5>> f(n + 1);
@@ -158,6 +163,7 @@ public:
                 }
                 vector<int> new_id = f[k][j - 1].second;
                 new_id.push_back(idx);
+                // 2. 先使 new_id 有序，后面的二分才能根据中点判断整侧元素。
                 ranges::sort(new_id);
                 if (s1 == s2 && f[i][j].second < new_id) {
                     new_id = f[i][j].second;

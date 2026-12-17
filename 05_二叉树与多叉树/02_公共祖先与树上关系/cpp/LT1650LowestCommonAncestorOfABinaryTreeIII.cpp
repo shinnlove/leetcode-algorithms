@@ -1,4 +1,8 @@
 // LeetCode 1650 · 二叉树的最近公共祖先 III / Lowest Common Ancestor of a Binary Tree III · Medium
+// 配套笔记  ../LT_1650_二叉树与多叉树_二叉树的最近公共祖先_III.md
+// 有 parent 后转为两条祖先链求交点。
+// 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,1] → 3
+// 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 // 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #333
 // https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iii/
 // 哈希表、双指针、Iteration - I
@@ -89,6 +93,7 @@ class Solution {
 public:
     Node* lowestCommonAncestor(Node* p, Node* q) {
         int h1 = height(p), h2 = height(q);
+        // 边界自测  令 h2 恰好等于 h1，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (h2 < h1) {
             swap(p, q);
             swap(h1, h2);

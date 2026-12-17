@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 733 · 图像渲染 / Flood Fill · Easy
+ * 配套笔记  ../LT_0733_图与网格搜索_图像渲染.md
+ * 从指定起点扩散同色连通块，旧色等于新色要提前返回。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,1,0],[1,0,1]],1,1,2] → [[2,2,2],[2,2,0],[2,0,1]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #339
  * https://leetcode.cn/problems/flood-fill/
  * DFS、BFS
@@ -29,6 +33,7 @@ public class LT0733FloodFill {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(sr, sc) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 从起点把四连通的同色像素改成目标色。网格规模有限，一次遍历即可。起点颜色已是目标色时不应再走，否则会无限重入。 连通块是图上的四邻域，深度优先把每个仍为原色 $oc$ 的邻居改掉即可，改色本身兼作访问标记。 先记下 $oc$，仅当它与 $color$ 不同时从 $(sr,sc)$ 递归。时间与连通块大小成正比。 我们记初始像素的颜色为 $oc$，如果 $oc$ 不等于目标颜色 $color$，我们就从 $(sr, sc)$ 开始深度优先搜索，将所有符合条件的像素点的颜色都更改成目标颜色。
      * 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为二维数组 image 的行数和列数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0733.Flood%20Fill/README.md
@@ -38,6 +43,7 @@ public class LT0733FloodFill {
             private int[][] image;
             private int oc;
             private int color;
+            // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
 
             public int[][] floodFill(int[][] image, int sr, int sc, int color) {
@@ -79,9 +85,9 @@ public class LT0733FloodFill {
                 q.offer(new int[] {sr, sc});
                 int oc = image[sr][sc];
                 image[sr][sc] = color;
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -101,7 +107,6 @@ public class LT0733FloodFill {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 令 N 为输入格子或存储元素总数。每个状态处理常数个方向，时间 O(N)，辅助队列、DP 表或显式缓冲上界 O(N)，滚动行可更低。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0733_flood_fill/Solution.java
      */
@@ -114,6 +119,7 @@ public class LT0733FloodFill {
             }
 
             private void helper(int[][] img, int r, int c, int n, int o) {
+                // 边界自测  令 r 恰好等于 img.length，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (r >= img.length
                         || c >= img[0].length
                         || r < 0

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2211 · 统计道路上的碰撞次数 / Count Collisions on a Road · Medium
+ * 配套笔记  ../LT_2211_栈与队列_统计道路上的碰撞次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["RLRSLL"] → 5
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1862
  * https://leetcode.cn/problems/count-collisions-on-a-road/
  * 脑筋急转弯
@@ -45,6 +48,7 @@ public class LT2211CountCollisionsOnARoad {
                 }
                 int ans = r - l + 1;
                 for (int i = l; i <= r; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  6 → 6 → 6 → 5。
                     ans -= s[i] == 'S' ? 1 : 0;
                 }
                 return ans;
@@ -55,7 +59,6 @@ public class LT2211CountCollisionsOnARoad {
 
     /**
      * 解法 2 · 单调栈
-     * 代码使用双端队列、显式栈。 完整实现位于本题的 Java 文件。返回处 `return collision` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2211_count_collisions_on_a_road/Solution.java
      */
@@ -79,6 +82,7 @@ public class LT2211CountCollisionsOnARoad {
                             }
                             collision += 1;
                             direction[i] = 'S';
+                            // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                             while (!stack.isEmpty()) {
                                 collision++;
                                 stack.pop();
@@ -98,6 +102,7 @@ public class LT2211CountCollisionsOnARoad {
                             direction[i] = 'S';
                         }
                     }
+                    // 2. 样例 1 中，观察本行执行后 prevc 的变化（节选）  R → S → R → S。
                     prevc = direction[i];
                 }
                 return collision;

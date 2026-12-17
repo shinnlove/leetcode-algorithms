@@ -1,4 +1,7 @@
 // LeetCode 1176 · 健身计划评估 / Diet Plan Performance · Easy
+// 配套笔记  ../LT_1176_滑动窗口_健身计划评估.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],1,3,3] → 0
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1956
 // https://leetcode.cn/problems/diet-plan-performance/
 // 前缀和、滑动窗口、枚举所有候选
@@ -24,6 +27,7 @@ public:
         int ans = 0;
         for (int i = 0; i < n - k + 1; ++i) {
             int t = s[i + k] - s[i];
+            // 边界自测  令 t 恰好等于 lower，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (t < lower) {
                 --ans;
             } else if (t > upper) {
@@ -46,6 +50,7 @@ public:
         int n = calories.size();
         int s = accumulate(calories.begin(), calories.begin() + k, 0);
         int ans = 0;
+        // 边界自测  令 s 恰好等于 lower，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (s < lower) {
             --ans;
         } else if (s > upper) {
@@ -65,7 +70,6 @@ public:
 }
 
 // 解法 3 · 枚举所有候选
-// 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间: O(n * k) 空间: O(1) extra space.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/diet-plan-performance.md
 namespace method3 {
@@ -76,6 +80,7 @@ public:
         for (int i = 0; i + k <= calories.size(); i++) {
             int total = 0;
             for (int j = i; j < i + k; j++) {
+                // 本轮对 total 的贡献是 calories[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += calories[j];
             }
             if (total < lower) {

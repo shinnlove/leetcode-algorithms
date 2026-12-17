@@ -1,4 +1,7 @@
 // LeetCode 1160 · 拼写单词 / Find Words That Can Be Formed by Characters · Easy
+// 配套笔记  ../LT_1160_字符串专项_拼写单词.md
+// 手算样例 1（参数列表 → 参考结果）  [["cat","bt","hat","tree"],"atach"] → 6
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #944
 // https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/
 // 计数、Hash Table
@@ -17,6 +20,7 @@ public:
     int countCharacters(vector<string>& words, string chars) {
         int cnt[26]{};
         for (char& c : chars) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
         int ans = 0;
@@ -49,6 +53,7 @@ public:
     int countCharacters(vector<string>& words, string chars) {
         vector<int> count(26, 0);
         for (char c : chars) {
+            // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[c - 'a']++;
         }
 
@@ -59,6 +64,7 @@ public:
             bool good = true;
             for (char& c : w) {
                 int i = c - 'a';
+                // 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[i]--;
                 if (count[i] < 0) {
                     good = false;

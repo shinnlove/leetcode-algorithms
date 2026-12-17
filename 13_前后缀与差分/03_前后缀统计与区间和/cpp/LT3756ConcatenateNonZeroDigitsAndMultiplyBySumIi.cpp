@@ -1,4 +1,7 @@
 // LeetCode 3756 · 连接非零数字并乘以其数字和 II / Concatenate Non-Zero Digits and Multiply by Sum II · Medium
+// 配套笔记  ../LT_3756_前后缀与差分_连接非零数字并乘以其数字和_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["10203004",[[0,7],[1,3],[4,6]]] → [12340,4,9]
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1388
 // https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/
 // 前缀和

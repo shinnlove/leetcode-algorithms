@@ -1,4 +1,7 @@
 # LeetCode 1788 · 最大化花园的美观度 / Maximize the Beauty of the Garden · Hard
+# 配套笔记  ../LT_1788_前后缀与差分_最大化花园的美观度.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1,2]] → 8
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1960
 # https://leetcode.cn/problems/maximize-the-beauty-of-the-garden/
 # 哈希表 + 前缀和、哈希计数、前缀和
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1788.Maximize%20the%20Beauty%20of%20the%20Garden/README.md
 class SolutionV1:
     def maximumBeauty(self, flowers: list[int]) -> int:
+        # 1. 样例 1 中的一步  flowers=[1,2,3,1,2] → s=[0,0,0,0,0,0]。
         s = [0] * (len(flowers) + 1)
         d = {}
         ans = -inf
         for i, v in enumerate(flowers):
             if v in d:
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s[i] - s[d[v] + 1] + v * 2)
             else:
                 d[v] = i
@@ -35,7 +40,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 哈希计数、前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1788.%20Maximize%20the%20Beauty%20of%20the%20Garden
 class SolutionV2:
@@ -46,6 +50,7 @@ class SolutionV2:
 
     for flower in flowers:
       if flower in flowerToPrefix:
+        # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, prefix - flowerToPrefix[flower] + flower * 2)
       prefix += max(0, flower)
       flowerToPrefix.setdefault(flower, prefix)

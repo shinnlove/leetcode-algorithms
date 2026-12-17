@@ -1,4 +1,7 @@
 // LeetCode 2089 · 找出数组排序后的目标下标 / Find Target Indices After Sorting Array · Easy
+// 配套笔记  ../LT_2089_二分查找_找出数组排序后的目标下标.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,5,2,3],2] → [1,2]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #620
 // https://leetcode.cn/problems/find-target-indices-after-sorting-array/
 // 排序、计数
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> targetIndices(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         vector<int> ans;
         for (int i = 0; i < nums.size(); ++i) {
@@ -37,6 +40,7 @@ public:
     vector<int> targetIndices(vector<int>& nums, int target) {
         int less = 0, equal = 0;
         for (int x : nums) {
+            // 边界自测  令 x 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x < target) {
                 ++less;
             } else if (x == target) {

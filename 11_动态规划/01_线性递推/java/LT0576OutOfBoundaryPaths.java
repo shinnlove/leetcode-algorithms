@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 576 · 出界的路径数 / Out of Boundary Paths · Medium
+ * 配套笔记  ../LT_0576_动态规划_出界的路径数.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,2,2,0,0] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1898
  * https://leetcode.cn/problems/out-of-boundary-paths/
  * 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -59,12 +62,14 @@ public class LT0576OutOfBoundaryPaths {
                     return 0;
                 }
                 if (f[i][j][k] != null) {
+                    // 1. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
                 int ans = 0;
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 for (int d = 0; d < 4; ++d) {
                     int x = i + dirs[d], y = j + dirs[d + 1];
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 1 → 2 → 2。
                     ans = (ans + dfs(x, y, k - 1)) % mod;
                 }
                 return f[i][j][k] = ans;
@@ -88,11 +93,11 @@ public class LT0576OutOfBoundaryPaths {
                 if (moves == 0) return 0;
                 if (dp[r][c][moves] != -1) return dp[r][c][moves];
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[r][c][moves] = (
                     (dfs(r + 1, c, moves - 1, m, n) + dfs(r - 1, c, moves - 1, m, n)) % MOD +
                     (dfs(r, c + 1, moves - 1, m, n) + dfs(r, c - 1, moves - 1, m, n)) % MOD
                 ) % MOD;
+                // 需要交出的状态是 dp[r][c][moves]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[r][c][moves];
             }
 
@@ -123,12 +128,12 @@ public class LT0576OutOfBoundaryPaths {
                 for (int moves = 1; moves <= maxMove; moves++) {
                     for (int r = 0; r < m; r++) {
                         for (int c = 0; c < n; c++) {
+                            // 样例 1 中，观察本行执行后 up 的变化（节选）  1 → 1 → 0 → 0。
                             long up = (r > 0) ? dp[r - 1][c][moves - 1] : 1;
                             long down = (r < m - 1) ? dp[r + 1][c][moves - 1] : 1;
                             long left = (c > 0) ? dp[r][c - 1][moves - 1] : 1;
                             long right = (c < n - 1) ? dp[r][c + 1][moves - 1] : 1;
 
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                             dp[r][c][moves] = (int) ((up + down + left + right) % MOD);
                         }
                     }

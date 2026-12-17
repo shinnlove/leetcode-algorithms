@@ -1,4 +1,7 @@
 // LeetCode 978 · 最长湍流子数组 / Longest Turbulent Subarray · Medium
+// 配套笔记  ../LT_0978_动态规划_最长湍流子数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[9,4,2,10,7,8,8,1,9]] → 5
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1423
 // https://leetcode.cn/problems/longest-turbulent-subarray/
 // 动态规划、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -43,6 +46,7 @@ public:
 
         int maxLen = 1;
         for (int i = 0; i < n; i++) {
+            // 1. maxLen 是滚动维护的历史最大值。新候选 dfs(i, true, arr) 不能改进时保留原值。
             maxLen = max(maxLen, dfs(i, true, arr));
             maxLen = max(maxLen, dfs(i, false, arr));
         }
@@ -54,6 +58,7 @@ public:
         int signIndex = sign ? 1 : 0;
         if (i == arr.size() - 1) return 1;
         if (memo[i][signIndex] != -1) {
+            // 2. 需要交出的状态是 memo[i][signIndex]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return memo[i][signIndex];
         }
 
@@ -85,11 +90,11 @@ public:
 
         for (int i = 1; i < n; ++i) {
             if (arr[i] > arr[i - 1]) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][1] = dp[i - 1][0] + 1;
             } else if (arr[i] < arr[i - 1]) {
                 dp[i][0] = dp[i - 1][1] + 1;
             }
+            // maxLen 是滚动维护的历史最大值。新候选 max(dp[i][0], dp[i][1]) 不能改进时保留原值。
             maxLen = max(maxLen, max(dp[i][0], dp[i][1]));
         }
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 333 · 最大二叉搜索子树 / Largest BST Subtree · Medium
+ * 配套笔记  ../LT_0333_二叉树与多叉树_最大二叉搜索子树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,5,15,1,8,null,7]] → 3
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1756
  * https://leetcode.cn/problems/largest-bst-subtree/
  * 题解实现、Pre-Order Traversal、Pre-Order Traversal Optimized
@@ -52,12 +55,15 @@ public class LT0333LargestBstSubtree {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[] {Integer.MAX_VALUE, Integer.MIN_VALUE, 0};
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] left = dfs(root.left);
                 int[] right = dfs(root.right);
                 if (left[1] < root.val && root.val < right[0]) {
+                    // 3. ans 是滚动维护的历史最大值。新候选 left[2] + right[2] + 1 不能改进时保留原值。
                     ans = Math.max(ans, left[2] + right[2] + 1);
                     return new int[] {
                         Math.min(root.val, left[0]), Math.max(root.val, right[1]), left[2] + right[2] + 1};
@@ -141,6 +147,7 @@ public class LT0333LargestBstSubtree {
             }
 
             public int largestBSTSubtree(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -193,6 +200,7 @@ public class LT0333LargestBstSubtree {
             }
 
             private int countNodes(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }

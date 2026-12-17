@@ -1,4 +1,7 @@
 # LeetCode 3501 · 操作后最大活跃区段数 II / Maximize Active Section with Trade II · Hard
+# 配套笔记  ../LT_3501_二分查找_操作后最大活跃区段数_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["01",[[0,1]]] → [1]
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1822
 # https://leetcode.cn/problems/maximize-active-section-with-trade-ii/
 # ST 表
@@ -25,6 +28,7 @@ class SolutionV1:
         self, s: str, queries: list[list[int]]
     ) -> list[int]:
         n = len(s)
+        # 1. 样例 1 中的一步  s="01" → active=1。
         active = s.count('1')
         if '0' not in s:
             return [active] * len(queries)
@@ -63,10 +67,13 @@ class SolutionV1:
             end = iR - (s[R] == '0')
             best = active
             if start < end:
+                # 2. best 是滚动维护的历史最大值。新候选 active + query(start, end - 1) 不能改进时保留原值。
                 best = max(best, active + query(start, end - 1))
             if s[L] == '0' and s[R] == '0' and iL + 1 == iR:
+                # 3. best 是滚动维护的历史最大值。新候选 active + cntL + cntR 不能改进时保留原值。
                 best = max(best, active + cntL + cntR)
             if s[L] == '0' and iL + 1 < iR + (s[R] == '1'):
+                # 4. best 是滚动维护的历史最大值。新候选 active + cntL + zeros[iL + 1][1] 不能改进时保留原值。
                 best = max(best, active + cntL + zeros[iL + 1][1])
             if s[R] == '0' and iL < iR - 1:
                 best = max(best, active + cntR + zeros[iR - 1][1])

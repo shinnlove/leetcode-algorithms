@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 386 · 字典序排数 / Lexicographical Numbers · Medium
+ * 配套笔记  ../LT_0386_Trie与字典检索_字典序排数.md
+ * 手算样例 1（参数列表 → 参考结果）  [13] → [1,10,11,12,13,2,3,4,5,6,7,8,9]
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #740
  * https://leetcode.cn/problems/lexicographical-numbers/
  * 迭代
@@ -38,6 +41,7 @@ public class LT0386LexicographicalNumbers {
                 List<Integer> ans = new ArrayList<>(n);
                 int v = 1;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,10] → [1,10,11] → [1,10,11,12]。
                     ans.add(v);
                     if (v * 10 <= n) {
                         v *= 10;
@@ -56,7 +60,7 @@ public class LT0386LexicographicalNumbers {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(lst, n, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0301_0400/s0386_lexicographical_numbers/Solution.java
      */
@@ -70,6 +74,7 @@ public class LT0386LexicographicalNumbers {
 
             private void dfs(List<Integer> lst, int n, int num) {
                 for (int i = 0; i <= 9; i++) {
+                    // 样例 1 中，观察本行执行后 cur 的变化（节选）  0 → 1 → 10 → 100。
                     int cur = 10 * num + i;
                     // get rid of 0
                     if (cur == 0) {

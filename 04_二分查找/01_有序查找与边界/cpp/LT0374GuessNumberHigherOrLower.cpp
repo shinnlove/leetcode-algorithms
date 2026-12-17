@@ -1,4 +1,8 @@
 // LeetCode 374 · 猜数字大小 / Guess Number Higher or Lower · Easy
+// 配套笔记  ../LT_0374_二分查找_猜数字大小.md
+// 通过外部比较 API 缩小范围。
+// 手算样例 1（参数列表 → 参考结果）  [10,6] → 6
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #238
 // https://leetcode.cn/problems/guess-number-higher-or-lower/
 // 二分查找、二分查找、双指针
@@ -26,10 +30,13 @@ public:
     int guessNumber(int n) {
         int left = 1, right = n;
         while (left < right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + ((right - left) >> 1);
             if (guess(mid) <= 0) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }
@@ -39,7 +46,6 @@ public:
 }
 
 // 解法 2 · 二分查找、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(log n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/374.%20Guess%20Number%20Higher%20or%20Lower
 namespace method2 {
@@ -67,6 +73,7 @@ class Solution {
       if (guess(m) <= 0)  // -1, 0
         r = m;
       else
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 

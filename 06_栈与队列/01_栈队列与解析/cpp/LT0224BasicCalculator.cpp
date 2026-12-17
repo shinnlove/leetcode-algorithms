@@ -1,4 +1,8 @@
 // LeetCode 224 · 基本计算器 / Basic Calculator · Hard
+// 配套笔记  ../LT_0224_栈与队列_基本计算器.md
+// 支持括号和加减，保存符号上下文。
+// 手算样例 1（参数列表 → 参考结果）  ["1 + 1"] → 2
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #113
 // https://leetcode.cn/problems/basic-calculator/
 // 栈
@@ -22,6 +26,7 @@ public:
                 int x = 0;
                 int j = i;
                 while (j < n && isdigit(s[j])) {
+                    // x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     x = x * 10 + (s[j] - '0');
                     ++j;
                 }
@@ -49,7 +54,6 @@ public:
 }
 
 // 解法 2 · 散列表、递归调用实现
-// 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/basic-calculator.cpp
 namespace method2 {
@@ -67,6 +71,7 @@ public:
         int64_t operand = 0;
         for (int i = 0; i < size(s); ++i) {
             if (isdigit(s[i])) {
+                // operand 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 operand = operand * 10 + s[i] - '0';
                 if (i + 1 == size(s) || !isdigit(s[i + 1])) {
                     operands.emplace(operand);
@@ -113,7 +118,6 @@ private:
 }
 
 // 解法 3 · 反转顺序、递归调用实现
-// 代码使用反转顺序、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return operands.top()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/basic-calculator.cpp
 namespace method3 {

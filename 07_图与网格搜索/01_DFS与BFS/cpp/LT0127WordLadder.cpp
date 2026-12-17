@@ -1,4 +1,8 @@
 // LeetCode 127 · 单词接龙 / Word Ladder · Hard
+// 配套笔记  ../LT_0127_图与网格搜索_单词接龙.md
+// 单词每次改一个字符，BFS 求最少变换。
+// 手算样例 1（参数列表 → 参考结果）  ["hit","cog",["hot","dot","dog","lot","log","cog"]] → 5
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #52
 // https://leetcode.cn/problems/word-ladder/
 // BFS、双向 BFS、哈希集合
@@ -20,8 +24,8 @@ public:
         int ans = 1;
         while (!q.empty()) {
             ++ans;
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int i = q.size(); i > 0; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 string s = q.front();
                 q.pop();
                 for (int j = 0; j < s.size(); ++j) {
@@ -66,8 +70,8 @@ public:
     }
 
     int extend(unordered_map<string, int>& m1, unordered_map<string, int>& m2, queue<string>& q, unordered_set<string>& words) {
+        // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
         for (int i = q.size(); i > 0; --i) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             string s = q.front();
             int step = m1[s];
             q.pop();
@@ -89,7 +93,6 @@ public:
 }
 
 // 解法 3 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(b^d), b is the branch factor of bfs, d is the result depth，空间 O(w * l), w is the number of words, l is the max length of words
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/word-ladder.cpp
 namespace method3 {

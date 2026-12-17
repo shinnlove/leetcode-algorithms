@@ -1,4 +1,7 @@
 // LeetCode 2976 · 转换字符串的最小成本 I / Minimum Cost to Convert String I · Medium
+// 配套笔记  ../LT_2976_图与网格搜索_转换字符串的最小成本_I.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcd","acbe",["a","b","c","c","e","d"],["b","c","b","e","b","e"],[2,5,5,1,2,20]] → 28
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1696
 // https://leetcode.cn/problems/minimum-cost-to-convert-string-i/
 // Floyd 算法
@@ -45,6 +48,7 @@ public:
                 if (g[x][y] >= inf) {
                     return -1;
                 }
+                // 本轮对 ans 的贡献是 g[x][y]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += g[x][y];
             }
         }
@@ -54,7 +58,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(／original／ + 26^3 + ／source／)，空间 O(26^2 + ／source／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2976.%20Minimum%20Cost%20to%20Convert%20String%20I
 namespace method2 {
@@ -86,6 +89,7 @@ class Solution {
       const int v = target[i] - 'a';
       if (dist[u][v] == LONG_MAX)
         return -1;
+      // 本轮对 ans 的贡献是 dist[u][v]。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += dist[u][v];
     }
 
@@ -95,7 +99,6 @@ class Solution {
 }
 
 // 解法 3 · Dijkstra's algorithm, 记忆化
-// 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 // 时间 O(o + k * eloge + n), k = len(set(original)), e is the number of edges reachable from a given node u，空间 O(o + k * v), v is the number of nodes reachable from a given node u
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-convert-string-i.cpp
 namespace method3 {
@@ -119,10 +122,10 @@ public:
         }
         const auto& dijkstra = [&](int start) {
             unordered_map<int, int> best = {{start, 0}};
+            // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
             priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
             min_heap.emplace(0, start);
             while (!empty(min_heap)) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 const auto [curr, u] = min_heap.top(); min_heap.pop();
                 if (curr > best[u]) {
                     continue;

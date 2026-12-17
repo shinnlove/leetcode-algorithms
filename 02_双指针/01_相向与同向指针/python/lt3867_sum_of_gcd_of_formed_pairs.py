@@ -1,4 +1,7 @@
 # LeetCode 3867 · 数对的最大公约数之和 / Sum of GCD of Formed Pairs · Medium
+# 配套笔记  ../LT_3867_双指针_数对的最大公约数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,6,4]] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1237
 # https://leetcode.cn/problems/sum-of-gcd-of-formed-pairs/
 # 模拟、前缀和, 排序, 双指针
@@ -24,17 +27,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def gcdSum(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=3 → prefix_gcd=[0,0,0]。
         prefix_gcd = [0] * n
         mx = 0
         for i, x in enumerate(nums):
+            # 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
             prefix_gcd[i] = gcd(x, mx)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 先把 prefix_gcd 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         prefix_gcd.sort()
         return sum(gcd(prefix_gcd[i], prefix_gcd[-i - 1]) for i in range(n // 2))
 
 # 解法 2 · 前缀和, 排序, 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlogr)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-gcd-of-formed-pairs.cpp
 # Time:  O(nlogr)
@@ -55,9 +59,10 @@ class SolutionV2(object):
         mx = 0
         prefix = []
         for x in nums:
+            # 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
             prefix.append(gcd(mx, x))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先把 prefix 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         prefix.sort()
         result = 0
         left, right = 0, len(nums)-1
@@ -81,9 +86,10 @@ class SolutionV3:
         pre = [0] * n
         mx = 0
         for i, x in enumerate(nums):
+            # 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
             pre[i] = gcd(x, mx)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先把 pre 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         pre.sort()
         return sum(gcd(pre[i], pre[-1 - i]) for i in range(n // 2))

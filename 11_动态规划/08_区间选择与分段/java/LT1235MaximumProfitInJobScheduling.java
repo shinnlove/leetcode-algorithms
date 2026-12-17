@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1235 · 规划兼职工作 / Maximum Profit in Job Scheduling · Hard
+ * 配套笔记  ../LT_1235_动态规划_规划兼职工作.md
+ * 工作按结束时间排序，用二分找到可衔接前驱。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3],[3,4,5,6],[50,10,40,70]] → 120
+ * 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
  * 11_动态规划 / 08_区间选择与分段 · 全局 #325
  * https://leetcode.cn/problems/maximum-profit-in-job-scheduling/
  * 记忆化搜索 + 二分查找、动态规划 + 二分查找、动态规划 (自顶向下)
@@ -51,8 +55,6 @@ public class LT1235MaximumProfitInJobScheduling {
                 for (int i = 0; i < n; ++i) {
                     jobs[i] = new int[] {startTime[i], endTime[i], profit[i]};
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(jobs, (a, b) -> a[0] - b[0]);
                 f = new int[n];
                 return dfs(0);
@@ -63,8 +65,10 @@ public class LT1235MaximumProfitInJobScheduling {
                     return 0;
                 }
                 if (f[i] != 0) {
+                    // 1. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
+                // 2. 样例 1 中，观察本行执行后 e 的变化（节选）  3 → 4 → 5 → 6。
                 int e = jobs[i][1], p = jobs[i][2];
                 int j = search(jobs, e, i + 1);
                 int ans = Math.max(dfs(i + 1), p + dfs(j));
@@ -102,21 +106,21 @@ public class LT1235MaximumProfitInJobScheduling {
                 for (int i = 0; i < n; ++i) {
                     jobs[i] = new int[] {startTime[i], endTime[i], profit[i]};
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(jobs, (a, b) -> a[1] - b[1]);
                 int[] dp = new int[n + 1];
                 for (int i = 0; i < n; ++i) {
                     int j = search(jobs, jobs[i][0], i);
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    // 1. 写入 dp[i + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i + 1] = Math.max(dp[i], dp[j] + jobs[i][2]);
                 }
+                // 2. 需要交出的状态是 dp[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[n];
             }
 
             private int search(int[][] jobs, int x, int n) {
                 int left = 0, right = n;
                 while (left < right) {
+                    // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  0 → 1 → 0 → 1。
                     int mid = (left + right) >> 1;
                     if (jobs[mid][1] > x) {
                         right = mid;
@@ -131,6 +135,7 @@ public class LT1235MaximumProfitInJobScheduling {
 
     /**
      * 解法 3 · 动态规划 (自顶向下)
+     * 推演 cache[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * This is a classic interval scheduling problem. For each job, we have two choices: skip it or take it. If we take a job, we earn its profit but must skip all overlapping jobs. By sorting jobs by start time and using memoization, we can efficiently explore all valid schedules.
      * 时间: O(n ^ 2) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-profit-in-job-scheduling.md
@@ -149,7 +154,6 @@ public class LT1235MaximumProfitInJobScheduling {
                 for (int i = 0; i < n; i++) {
                     intervals[i] = new int[]{startTime[i], endTime[i], profit[i]};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));
 
                 return dfs(0);
@@ -160,6 +164,7 @@ public class LT1235MaximumProfitInJobScheduling {
                     return 0;
                 }
                 if (cache[i] != -1) {
+                    // 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return cache[i];
                 }
 

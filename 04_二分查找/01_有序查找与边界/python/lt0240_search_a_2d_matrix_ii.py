@@ -1,4 +1,8 @@
 # LeetCode 240 · 搜索二维矩阵 II / Search a 2D Matrix II · Medium
+# 配套笔记  ../LT_0240_二分查找_搜索二维矩阵_II.md
+# 仅行列各自有序，从角落一次排除一行或一列。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],5] → true
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #114
 # https://leetcode.cn/problems/search-a-2d-matrix-ii/
 # 二分查找、从左下角或右上角搜索
@@ -24,6 +28,7 @@ class SolutionV1:
     def searchMatrix(self, matrix: list[list[int]], target: int) -> bool:
         for row in matrix:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            # 样例 1 中的一步  row=[1,4,7,11,15], target=5 → j=2。
             j = bisect_left(row, target)
             if j < len(matrix[0]) and row[j] == target:
                 return True

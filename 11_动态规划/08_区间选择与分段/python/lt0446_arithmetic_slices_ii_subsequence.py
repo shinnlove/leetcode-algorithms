@@ -1,4 +1,7 @@
 # LeetCode 446 · 等差数列划分 II - 子序列 / Arithmetic Slices II - Subsequence · Hard
+# 配套笔记  ../LT_0446_动态规划_等差数列划分_II_-_子序列.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,6,8,10]] → 7
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #1573
 # https://leetcode.cn/problems/arithmetic-slices-ii-subsequence/
 # 动态规划 + 哈希表、动态规划 (自底向上)、动态规划 (Optimization) - I
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0446.Arithmetic%20Slices%20II%20-%20Subsequence/README.md
 class SolutionV1:
     def numberOfArithmeticSlices(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[2,4,6,8,10] → f=[{},{},{},{},{}]。
         f = [defaultdict(int) for _ in nums]
         ans = 0
         for i, x in enumerate(nums):
             for j, y in enumerate(nums[:i]):
                 d = x - y
+                # 2. 本轮对 ans 的贡献是 f[j][d]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += f[j][d]
                 f[i][d] += f[j][d] + 1
         return ans
@@ -44,8 +49,8 @@ class SolutionV2:
         for i in range(n):
             for j in range(i):
                 diff = nums[i] - nums[j]
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][diff] += 1 + dp[j][diff]
+                # 本轮对 res 的贡献是 dp[j][diff]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += dp[j][diff]
 
         return res
@@ -65,8 +70,8 @@ class SolutionV3:
                 diff = nums[i] - nums[j]
                 cnt = dp[j].get(diff, 0)
                 if nums[i] + diff in s:
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][diff] += cnt + 1
+                # 本轮对 res 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += cnt
 
         return res

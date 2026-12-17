@@ -1,4 +1,7 @@
 # LeetCode 3349 · 检测相邻递增子数组 I / Adjacent Increasing Subarrays Detection I · Easy
+# 配套笔记  ../LT_3349_数组与哈希_检测相邻递增子数组_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,7,8,9,2,3,4,3,1],3] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1223
 # https://leetcode.cn/problems/adjacent-increasing-subarrays-detection-i/
 # 一次遍历
@@ -24,8 +27,10 @@ class SolutionV1:
     def hasIncreasingSubarrays(self, nums: list[int], k: int) -> bool:
         mx = pre = cur = 0
         for i, x in enumerate(nums):
+            # 1. 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cur += 1
             if i == len(nums) - 1 or x >= nums[i + 1]:
+                # 2. mx 是滚动维护的历史最大值。新候选 cur // 2, min(pre, cur) 不能改进时保留原值。
                 mx = max(mx, cur // 2, min(pre, cur))
                 pre, cur = cur, 0
         return mx >= k

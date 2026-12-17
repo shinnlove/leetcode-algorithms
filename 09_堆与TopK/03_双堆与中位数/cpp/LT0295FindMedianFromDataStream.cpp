@@ -1,4 +1,6 @@
 // LeetCode 295 · 数据流的中位数 / Find Median from Data Stream · Hard
+// 配套笔记  ../LT_0295_堆与TopK_数据流的中位数.md
+// 自测  偶数个数时需要中间两项。若两项都接近整数上限，先扩展数值类型再相加。
 // 09_堆与TopK / 03_双堆与中位数 · 全局 #37
 // https://leetcode.cn/problems/find-median-from-data-stream/
 // 大小根堆（优先队列）、维护有序数组，插入时二分定位、追加写入，在查询时复制排序
@@ -19,7 +21,6 @@ public:
 
     void addNum(int num) {
         maxQ.push(num);
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         minQ.push(maxQ.top());
         maxQ.pop();
 
@@ -34,6 +35,7 @@ public:
     }
 
 private:
+    // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<int> maxQ;
     priority_queue<int, vector<int>, greater<int>> minQ;
 };
@@ -54,6 +56,7 @@ namespace method2 {
 class MedianFinder {
     vector<int>a;
 public:
+    // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
     void addNum(int n){a.insert(lower_bound(a.begin(),a.end(),n),n);}
     double findMedian(){size_t n=a.size();return ((long long)a[(n-1)/2]+a[n/2])/2.0;}
 };
@@ -68,7 +71,6 @@ class MedianFinder {
     vector<int>a;
 public:
     void addNum(int n){a.push_back(n);}
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     double findMedian(){auto s=a;sort(s.begin(),s.end());size_t n=s.size();return ((long long)s[(n-1)/2]+s[n/2])/2.0;}
 };
 }

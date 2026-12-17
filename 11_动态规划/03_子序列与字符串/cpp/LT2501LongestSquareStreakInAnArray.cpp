@@ -1,4 +1,7 @@
 // LeetCode 2501 · 数组中最长的方波 / Longest Square Streak in an Array · Medium
+// 配套笔记  ../LT_2501_动态规划_数组中最长的方波.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,6,16,8,2]] → 3
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1018
 // https://leetcode.cn/problems/longest-square-streak-in-an-array/
 // 哈希表 + 枚举、记忆化搜索
@@ -22,6 +25,7 @@ public:
                 ++t;
             }
             if (t > 1) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, t);
             }
         }
@@ -46,12 +50,14 @@ public:
                 return 0;
             }
             if (f.contains(x)) {
+                // 1. 需要交出的状态是 f[x]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[x];
             }
             f[x] = 1 + dfs(x * x);
             return f[x];
         };
         for (long long x : s) {
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, dfs(x));
         }
         return ans < 2 ? -1 : ans;
@@ -60,25 +66,24 @@ public:
 }
 
 // 解法 3 · 动态规划
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 推演 dp[x] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-square-streak-in-an-array.cpp
 namespace method3 {
 class Solution {
 public:
     int longestSquareStreak(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(nums), end(nums));
         unordered_map<int, int> dp;
         int result = 0;
         for (const auto& x : nums) {
             const int sqrt_x = static_cast<int>(sqrt(x));
             if (sqrt_x * sqrt_x == x) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[x] = dp[sqrt_x] + 1;
             } else {
                 dp[x] = 1;
             }
+            // result 是滚动维护的历史最大值。新候选 dp[x] 不能改进时保留原值。
             result = max(result, dp[x]);
         }
         return result != 1 ? result : -1;

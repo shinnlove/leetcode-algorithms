@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3721 · 最长平衡子数组 II / Longest Balanced Subarray II · Hard
+ * 配套笔记  ../LT_3721_高级查询数据结构_最长平衡子数组_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5,4,3]] → 4
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1315
  * https://leetcode.cn/problems/longest-balanced-subarray-ii/
  * 线段树 + 前缀和 + 哈希表
@@ -75,6 +78,7 @@ public class LT3721LongestBalancedSubarrayIi {
                     tr[u].mn = tr[u].mx = 0;
                     tr[u].lazy = 0;
                     if (l == r) return;
+                    // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 1 → 0 → 3。
                     int mid = (l + r) >> 1;
                     build(u << 1, l, mid);
                     build(u << 1 | 1, mid + 1, r);
@@ -159,6 +163,7 @@ public class LT3721LongestBalancedSubarrayIi {
 
                     // Find earliest position with the same prefix sum
                     int pos = st.query(1, now);
+                    // 2. ans 是滚动维护的历史最大值。新候选 i - pos 不能改进时保留原值。
                     ans = Math.max(ans, i - pos);
                 }
 
@@ -248,10 +253,12 @@ public class LT3721LongestBalancedSubarrayIi {
                     if (mp.containsKey(x)) {
                         prev = mp.get(x);
                     }
+                    // 1. 样例 1 中，观察本行执行后 change 的变化（节选）  -1 → 1 → -1 → 1。
                     int change = x % 2 == 0 ? -1 : 1;
                     seg.update(0, 0, n - 1, prev + 1, i, change);
                     int temp = seg.find(0, 0, n - 1, 0, i);
                     if (temp != -1) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 i - temp + 1 不能改进时保留原值。
                         ans = Math.max(ans, i - temp + 1);
                     }
                     mp.put(x, i);

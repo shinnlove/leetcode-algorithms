@@ -1,4 +1,8 @@
 # LeetCode 1293 · 网格中的最短路径 / Shortest Path in a Grid with Obstacles Elimination · Hard
+# 配套笔记  ../LT_1293_图与网格搜索_网格中的最短路径.md
+# 状态还要记录剩余消障碍额度，单纯坐标去重不够。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]],1] → 6
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #352
 # https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/
 # 题解实现
@@ -29,9 +33,9 @@ class SolutionV1:
         vis = {(0, 0, k)}
         ans = 0
         while q:
+            # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j, k = q.popleft()
                 for a, b in [[0, -1], [0, 1], [1, 0], [-1, 0]]:
                     x, y = i + a, j + b
@@ -51,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return a_star(grid, (0, 0), (len(grid)-1, len(grid[0])-1), k)` 给出了这一版最终取值的位置。
 # 时间 O(m * n * k)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-path-in-a-grid-with-obstacles-elimination.cpp
 # Time:  O(m * n * k)
@@ -65,6 +68,7 @@ class SolutionV2(object):
         :type k: int
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
         def dot(a, b):
             return a[0]*b[0]+a[1]*b[1]

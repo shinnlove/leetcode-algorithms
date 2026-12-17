@@ -1,4 +1,7 @@
 // LeetCode 1514 · 概率最大的路径 / Path with Maximum Probability · Medium
+// 配套笔记  ../LT_1514_图与网格搜索_概率最大的路径.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2],[0,2]],[0.5,0.5,0.2],0,2] → 0.25
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1009
 // https://leetcode.cn/problems/path-with-maximum-probability/
 // 堆优化 Dijkstra 算法、Dijkstra's Algorithm - I、Bellman Ford Algorithm
@@ -25,10 +28,10 @@ public:
         }
         vector<double> dist(n);
         dist[start_node] = 1;
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<pdi> pq;
         pq.emplace(1, start_node);
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [w, a] = pq.top();
             pq.pop();
             if (dist[a] > w) {
@@ -68,7 +71,6 @@ public:
         pq.emplace(1.0, start_node);
 
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [curr_prob, node] = pq.top(); pq.pop();
 
             if (node == end_node) return curr_prob;
@@ -76,6 +78,7 @@ public:
 
             for (auto& [nei, edge_prob] : adj[node]) {
                 double new_prob = curr_prob * edge_prob;
+                // 边界自测  令 new_prob 恰好等于 maxProb[nei]，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (new_prob > maxProb[nei]) {
                     maxProb[nei] = new_prob;
                     pq.emplace(new_prob, nei);

@@ -1,4 +1,7 @@
 // LeetCode 1027 · 最长等差数列 / Longest Arithmetic Subsequence · Medium
+// 配套笔记  ../LT_1027_动态规划_最长等差数列.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,9,12]] → 4
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1098
 // https://leetcode.cn/problems/longest-arithmetic-subsequence/
 // 动态规划
@@ -15,12 +18,14 @@ class Solution {
 public:
     int longestArithSeqLength(vector<int>& nums) {
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][1001];
         memset(f, 0, sizeof(f));
         int ans = 0;
         for (int i = 1; i < n; ++i) {
             for (int k = 0; k < i; ++k) {
                 int j = nums[i] - nums[k] + 500;
+                // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = max(f[i][j], f[k][j] + 1);
                 ans = max(ans, f[i][j]);
             }

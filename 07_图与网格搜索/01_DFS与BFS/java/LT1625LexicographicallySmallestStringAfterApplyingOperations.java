@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1625 · 执行操作后字典序最小的字符串 / Lexicographically Smallest String After Applying Operations · Medium
+ * 配套笔记  ../LT_1625_图与网格搜索_执行操作后字典序最小的字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["5525",9,2] → "2050"
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1840
  * https://leetcode.cn/problems/lexicographically-smallest-string-after-applying-operations/
  * BFS、枚举
@@ -44,7 +47,6 @@ public class LT1625LexicographicallySmallestStringAfterApplyingOperations {
                 String ans = s;
                 int n = s.length();
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     s = q.poll();
                     if (ans.compareTo(s) > 0) {
                         ans = s;
@@ -53,6 +55,7 @@ public class LT1625LexicographicallySmallestStringAfterApplyingOperations {
                     for (int i = 1; i < n; i += 2) {
                         cs[i] = (char) (((cs[i] - '0' + a) % 10) + '0');
                     }
+                    // 样例 1 中，观察本行执行后 t1 的变化（节选）  "5424" → "5323" → "2454" → "5222"。
                     String t1 = String.valueOf(cs);
                     String t2 = s.substring(n - b) + s.substring(0, n - b);
                     for (String t : List.of(t1, t2)) {
@@ -78,6 +81,7 @@ public class LT1625LexicographicallySmallestStringAfterApplyingOperations {
                 int n = s.length();
                 String ans = s;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "2555" → "5525" → "2555" → "5525"。
                     s = s.substring(b) + s.substring(0, b);
                     char[] cs = s.toCharArray();
                     for (int j = 0; j < 10; ++j) {
@@ -110,7 +114,7 @@ public class LT1625LexicographicallySmallestStringAfterApplyingOperations {
 
     /**
      * 解法 3 · 哈希集合、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 以 dfs(one, a, b, set) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * S 为实际可达字符串个数，每个状态产生两种长度 n 的后继。时间与辅助空间 O(nS)，S 受旋转周期及十进制加法周期限制。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1625_lexicographically_smallest_string_after_applying_operations/Solution.java
      */
@@ -133,6 +137,7 @@ public class LT1625LexicographicallySmallestStringAfterApplyingOperations {
             private String add(String s, int a) {
                 char[] temp = s.toCharArray();
                 for (int i = 1; i < temp.length; i = i + 2) {
+                    // 样例 1 中，观察本行执行后 val 的变化（节选）  5 → 5 → 4 → 4。
                     int val = temp[i] - '0';
                     val = (val + a) % 10;
                     temp[i] = (char) (val + '0');

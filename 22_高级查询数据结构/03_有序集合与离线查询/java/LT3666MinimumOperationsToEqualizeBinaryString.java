@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3666 · 使二进制字符串全为 1 的最少操作次数 / Minimum Operations to Equalize Binary String · Hard
+ * 配套笔记  ../LT_3666_高级查询数据结构_使二进制字符串全为_1_的最少操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["110",1] → 1
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1502
  * https://leetcode.cn/problems/minimum-operations-to-equalize-binary-string/
  * BFS + 有序集合
@@ -56,7 +59,6 @@ public class LT3666MinimumOperationsToEqualizeBinaryString {
                 int ans = 0;
                 while (!q.isEmpty()) {
                     for (int size = q.size(); size > 0; --size) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int cur = q.poll();
                         if (cur == 0) {
                             return ans;
@@ -69,6 +71,7 @@ public class LT3666MinimumOperationsToEqualizeBinaryString {
 
                         Integer next = t.ceiling(l);
                         while (next != null && next <= r) {
+                            // 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,2]。
                             q.offer(next);
                             t.remove(next);
                             next = t.ceiling(l);
@@ -85,7 +88,6 @@ public class LT3666MinimumOperationsToEqualizeBinaryString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return best == Long.MAX_VALUE ? -1 : (int) best` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3666_minimum_operations_to_equalize_binary_string/Solution.java
      */
@@ -117,6 +119,7 @@ public class LT3666MinimumOperationsToEqualizeBinaryString {
                     long b2;
                     b2 = (mismatch + (n - k) - 1L) / (n - k);
                     long lb = Math.max(b1, b2);
+                    // 边界自测  令 lb 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (lb < 1) {
                         lb = 1;
                     }

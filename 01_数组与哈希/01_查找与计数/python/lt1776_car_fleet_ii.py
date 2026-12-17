@@ -1,4 +1,7 @@
 # LeetCode 1776 · 车队 II / Car Fleet II · Hard
+# 配套笔记  ../LT_1776_数组与哈希_车队_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[4,3],[7,2]]] → [1.0,-1.0,3.0,-1.0]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1334
 # https://leetcode.cn/problems/car-fleet-ii/
 # 栈、状态遍历
@@ -25,6 +28,7 @@ class SolutionV1:
     def getCollisionTimes(self, cars: list[list[int]]) -> list[float]:
         stk = []
         n = len(cars)
+        # 样例 1 中的一步  n=4 → ans=[-1,-1,-1,-1]。
         ans = [-1] * n
         for i in range(n - 1, -1, -1):
             while stk:
@@ -51,6 +55,7 @@ class SolutionV2:
             while st:
                 j = st[-1]
                 q, w = cars[j]
+                # 边界自测  令 v 恰好等于 w，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if v > w:
                     t = (q - p) / (v - w)
                     if ans[j] < 0 or t <= ans[j]:  # 车 i 与车 j 相遇

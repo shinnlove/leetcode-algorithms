@@ -1,4 +1,8 @@
 # LeetCode 67 · 二进制求和 / Add Binary · Medium
+# 配套笔记  ../LT_0067_字符串专项_二进制求和.md
+# 二进制逐位加法，进位按二分解。
+# 手算样例 1（参数列表 → 参考结果）  ["11","1"] → "100"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #138
 # https://leetcode.cn/problems/add-binary/
 # 模拟
@@ -25,6 +29,7 @@ class SolutionV1:
         ans = []
         i, j, carry = len(a) - 1, len(b) - 1, 0
         while i >= 0 or j >= 0 or carry:
+            # 样例 1 中的一步  carry=0, i=1, a[1]="1" → carry=2。
             carry += (0 if i < 0 else int(a[i])) + (0 if j < 0 else int(b[j]))
             carry, v = divmod(carry, 2)
             ans.append(str(v))

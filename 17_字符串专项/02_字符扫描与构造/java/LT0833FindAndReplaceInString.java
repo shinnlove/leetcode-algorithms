@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 833 · 字符串中的查找与替换 / Find And Replace in String · Medium
+ * 配套笔记  ../LT_0833_字符串专项_字符串中的查找与替换.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd",[0,2],["a","cd"],["eee","ffff"]] → "eeebffff"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1768
  * https://leetcode.cn/problems/find-and-replace-in-string/
  * 模拟、排序
@@ -64,7 +67,6 @@ public class LT0833FindAndReplaceInString {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(nlog n + n／s／), 其中 n = ／indices／，空间 O(n + ／s／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/833.%20Find%20And%20Replace%20in%20String
      */
@@ -77,7 +79,6 @@ public class LT0833FindAndReplaceInString {
             for (int i = 0; i < indices.length; ++i)
               operations[i] = new Operation(indices[i], sources[i], targets[i]);
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(operations, Comparator.comparing(Operation::index, Comparator.reverseOrder())
                                         .thenComparing(Operation::source, Comparator.reverseOrder())
                                         .thenComparing(Operation::target, Comparator.reverseOrder()));
@@ -95,7 +96,6 @@ public class LT0833FindAndReplaceInString {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0833_find_and_replace_in_string/Solution.java
      */
@@ -105,9 +105,11 @@ public class LT0833FindAndReplaceInString {
                 StringBuilder sb = new StringBuilder();
                 Map<Integer, Integer> stringIndexToKIndex = new HashMap<>();
                 for (int i = 0; i < indices.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 stringIndexToKIndex 的变化（节选）  {0:0} → {0:0,2:1}。
                     stringIndexToKIndex.put(indices[i], i);
                 }
                 int indexIntoS = 0;
+                // 2. 边界自测  令 indexIntoS 恰好等于 s.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (indexIntoS < s.length()) {
                     if (stringIndexToKIndex.containsKey(indexIntoS)) {
                         String substringInSources = sources[stringIndexToKIndex.get(indexIntoS)];

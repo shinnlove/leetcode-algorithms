@@ -1,4 +1,7 @@
 // LeetCode 1169 · 查询无效交易 / Invalid Transactions · Medium
+// 配套笔记  ../LT_1169_数组与哈希_查询无效交易.md
+// 手算样例 1（参数列表 → 参考结果）  [["alice,20,800,mtv","alice,50,100,beijing"]] → ["alice,20,800,mtv","alice,50,100,beijing"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1451
 // https://leetcode.cn/problems/invalid-transactions/
 // 哈希表 + 模拟、哈希计数
@@ -24,6 +27,7 @@ public:
             int amount = stoi(e[2]);
             string city = e[3];
             d[name].push_back({time, city, i});
+            // 边界自测  令 amount 恰好等于 1000，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (amount > 1000) {
                 idx.insert(i);
             }
@@ -54,7 +58,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1169.%20Invalid%20Transactions
 namespace method2 {
@@ -108,7 +111,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/invalid-transactions.cpp
 namespace method3 {
@@ -125,7 +127,6 @@ public:
             const auto& t = split(transaction, ',');
             trans.emplace_back(t[0], stoi(t[1]), stoi(t[2]), t[3]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(trans.begin(), trans.end(),
              [](const auto& a, const auto& b) {
                  return get<1>(a) < get<1>(b);
@@ -168,6 +169,7 @@ private:
         auto end = string::npos;
         do {
             const auto& start = end + 1;
+            // 在 s 中查找 delim, start。用 find 查询可以避免下标访问在缺失时插入新键。
             end = s.find(delim, start);
             result.emplace_back(s.substr(start, end - start));
         } while (end != string::npos); 

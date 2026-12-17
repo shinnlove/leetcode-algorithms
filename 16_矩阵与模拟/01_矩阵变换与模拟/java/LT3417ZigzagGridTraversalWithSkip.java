@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3417 · 跳过交替单元格的之字形遍历 / Zigzag Grid Traversal With Skip · Easy
+ * 配套笔记  ../LT_3417_矩阵与模拟_跳过交替单元格的之字形遍历.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [1,4]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1677
  * https://leetcode.cn/problems/zigzag-grid-traversal-with-skip/
  * 模拟
@@ -40,6 +43,7 @@ public class LT3417ZigzagGridTraversalWithSkip {
                     }
                     for (int x : grid[i]) {
                         if (ok) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,4]。
                             ans.add(x);
                         }
                         ok = !ok;

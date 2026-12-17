@@ -1,4 +1,7 @@
 # LeetCode 1074 · 元素和为目标值的子矩阵数量 / Number of Submatrices That Sum to Target · Hard
+# 配套笔记  ../LT_1074_前后缀与差分_元素和为目标值的子矩阵数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,0],[1,1,1],[0,1,0]],0] → 4
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #774
 # https://leetcode.cn/problems/number-of-submatrices-that-sum-to-target/
 # 枚举上下边界 + 前缀和 + 哈希表、Two Dimensional 前缀和、枚举所有候选
@@ -28,8 +31,10 @@ class SolutionV1:
             d[0] = 1
             cnt = s = 0
             for x in nums:
+                # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x
                 cnt += d[s - target]
+                # 2. d 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 d[s] += 1
             return cnt
 
@@ -40,6 +45,7 @@ class SolutionV1:
             for j in range(i, m):
                 for k in range(n):
                     col[k] += matrix[j][k]
+                # 3. 本轮对 ans 的贡献是 f(col)。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += f(col)
         return ans
 
@@ -69,6 +75,7 @@ class SolutionV2:
                         top_left = sub_sum[r1 - 1][c1 - 1] if min(r1, c1) > 0 else 0
                         cur_sum = sub_sum[r2][c2] - top - left + top_left
                         if cur_sum == target:
+                            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             res += 1
         return res
 
@@ -91,6 +98,7 @@ class SolutionV3:
                                 subSum += matrix[r][c]
 
                         if subSum == target:
+                            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                             res += 1
 
         return res

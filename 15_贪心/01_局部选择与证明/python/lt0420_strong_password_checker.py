@@ -1,4 +1,7 @@
 # LeetCode 420 · 强密码检验器 / Strong Password Checker · Hard
+# 配套笔记  ../LT_0420_贪心_强密码检验器.md
+# 手算样例 1（参数列表 → 参考结果）  ["a"] → 5
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1104
 # https://leetcode.cn/problems/strong-password-checker/
 # 题解实现
@@ -33,6 +36,7 @@ class SolutionV1:
                     c = 1
             return a + b + c
 
+        # 1. 样例 1 中的一步  password="a" → types=1。
         types = countTypes(password)
         n = len(password)
         if n < 6:
@@ -42,6 +46,7 @@ class SolutionV1:
             prev = '~'
             for curr in password:
                 if curr == prev:
+                    # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                 else:
                     replace += cnt // 3

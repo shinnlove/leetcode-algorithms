@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1029 · 两地调度 / Two City Scheduling · Medium
+ * 配套笔记  ../LT_1029_贪心_两地调度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[10,20],[30,200],[400,50],[30,20]]] → 110
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #557
  * https://leetcode.cn/problems/two-city-scheduling/
  * 排序 + 贪心、递归、动态规划 (自顶向下)
@@ -42,12 +45,11 @@ public class LT1029TwoCityScheduling {
         public static class Solution {
             public int twoCitySchedCost(int[][] costs) {
                 // 从 2n 人中选 n 个去 A、其余去 B，子集枚举不可行。先让所有人去 B，再改派 n 人去 A，总费用的变化是 aCost-bCost。 减少量越大（差值越小）的人越应该改去 A。按 aCost-bCost 升序排序后，前 n 人去 A、后 n 人去 B，即为最优分配。 排序后对半求和即可。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(costs, (a, b) -> { return a[0] - a[1] - (b[0] - b[1]); });
                 int ans = 0;
                 int n = costs.length >> 1;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  50 → 110。
                     ans += costs[i][0] + costs[i + n][1];
                 }
                 return ans;
@@ -73,12 +75,14 @@ public class LT1029TwoCityScheduling {
                     return 0;
                 }
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 if (aCount > 0) {
                     res = costs[i][0] + dfs(costs, i + 1, aCount - 1, bCount);
                 }
 
                 if (bCount > 0) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  20 → 70 → 20 → 80。
                     res = Math.min(res, costs[i][1] + dfs(costs, i + 1, aCount, bCount - 1));
                 }
 
@@ -114,15 +118,16 @@ public class LT1029TwoCityScheduling {
                     return dp[aCount][bCount];
                 }
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 if (aCount > 0) {
                     res = costs[i][0] + dfs(costs, i + 1, aCount - 1, bCount);
                 }
                 if (bCount > 0) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  20 → 70 → 80 → 100。
                     res = Math.min(res, costs[i][1] + dfs(costs, i + 1, aCount, bCount - 1));
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[aCount][bCount] = res;
                 return res;
             }

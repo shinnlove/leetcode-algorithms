@@ -1,4 +1,8 @@
 # LeetCode 1283 · 使结果不超过阈值的最小除数 / Find the Smallest Divisor Given a Threshold · Medium
+# 配套笔记  ../LT_1283_二分查找_使结果不超过阈值的最小除数.md
+# 除数越大向上取整的总和越小。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,5,9],6] → 5
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #390
 # https://leetcode.cn/problems/find-the-smallest-divisor-given-a-threshold/
 # 二分查找
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def smallestDivisor(self, nums: list[int], threshold: int) -> int:
         def f(v: int) -> bool:
+            # 样例 1 中的一步  v=4 → v=5。
             v += 1
             return sum((x + v - 1) // v for x in nums) <= threshold
 

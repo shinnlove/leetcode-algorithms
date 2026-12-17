@@ -1,4 +1,7 @@
 // LeetCode 3676 · 碗子数组的数目 / Count Bowl Subarrays · Medium
+// 配套笔记  ../LT_3676_栈与队列_碗子数组的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,3,1,4]] → 2
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #1148
 // https://leetcode.cn/problems/count-bowl-subarrays/
 // 单调栈计数、状态遍历
@@ -22,6 +25,7 @@ public:
         int result = 0;
         vector<int> stk;
         for (int i = 0; i < size(nums); ++i) {
+            // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!empty(stk) && nums[stk.back()] < nums[i]) {
                 stk.pop_back();
                 if (!empty(stk)) {

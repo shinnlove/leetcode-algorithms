@@ -1,4 +1,7 @@
 # LeetCode 1444 · 切披萨的方案数 / Number of Ways of Cutting a Pizza · Hard
+# 配套笔记  ../LT_1444_动态规划_切披萨的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [["A..","AAA","..."],3] → 3
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1887
 # https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/
 # 二维前缀和 + 记忆化搜索、记忆化、动态规划、前缀和
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1444.Number%20of%20Ways%20of%20Cutting%20a%20Pizza/README.md
 class SolutionV1:
     def ways(self, pizza: list[str], k: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> int:
             if k == 0:
@@ -42,11 +45,11 @@ class SolutionV1:
         s = [[0] * (n + 1) for _ in range(m + 1)]
         for i, row in enumerate(pizza, 1):
             for j, c in enumerate(row, 1):
+                # 2. 样例 1 中的一步  j=1, s[0][1]=0, i=1 → s[1][1]=1。
                 s[i][j] = s[i - 1][j] + s[i][j - 1] - s[i - 1][j - 1] + int(c == 'A')
         return dfs(0, 0, k - 1)
 
 # 解法 2 · 记忆化、动态规划、前缀和
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(MNk · (M + N))，空间 O(MNk)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1444.%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza
 class SolutionV2:
@@ -91,7 +94,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 动态规划、前缀和
-# 代码使用前缀或后缀表、反转顺序。与首解相比，省去记忆化、递归调用。 完整实现位于本题的 Python 文件。返回处 `return dp[0][0][k-1]` 给出了这一版最终取值的位置。
+# 推演 dp[i][j][m] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 时间 O(m * n * k * (m + n))，空间 O(m * n * k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-of-cutting-a-pizza.cpp
 # Time:  O(m * n * k * (m + n))
@@ -114,7 +117,6 @@ class SolutionV3(object):
         dp = [[[0]*k for _ in range(len(pizza[0]))] for _ in range(len(pizza))]
         for i in reversed(range(len(pizza))):
             for j in reversed(range(len(pizza[0]))):
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][j][0] = 1
                 for m in range(1, k):
                     for n in range(i+1, len(pizza)):
@@ -129,4 +131,5 @@ class SolutionV3(object):
                         if prefix[i][n] == 0:
                             break
                         dp[i][j][m] = (dp[i][j][m] + dp[i][n][m-1]) % MOD
+        # 需要交出的状态是 dp[0][0][k-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][0][k-1]

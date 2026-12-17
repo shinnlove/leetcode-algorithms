@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2608 · 图中的最短环 / Shortest Cycle in a Graph · Hard
+ * 配套笔记  ../LT_2608_图与网格搜索_图中的最短环.md
+ * 手算样例 1（参数列表 → 参考结果）  [7,[[0,1],[1,2],[2,0],[3,4],[4,5],[5,6],[6,3]]] → 3
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1618
  * https://leetcode.cn/problems/shortest-cycle-in-a-graph/
  * 枚举删除的边 + BFS、枚举点 + BFS
@@ -48,9 +51,11 @@ public class LT2608ShortestCycleInAGraph {
                     g[u].add(v);
                     g[v].add(u);
                 }
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = inf;
                 for (var e : edges) {
                     int u = e[0], v = e[1];
+                    // 2. ans 是滚动维护的历史最小值。新候选 bfs(u, v) 不能改进时保留原值。
                     ans = Math.min(ans, bfs(u, v));
                 }
                 return ans < inf ? ans : -1;
@@ -61,9 +66,9 @@ public class LT2608ShortestCycleInAGraph {
                 Arrays.fill(dist, inf);
                 dist[u] = 0;
                 Deque<Integer> q = new ArrayDeque<>();
+                // 3. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [1] → [2] → [3]。
                 q.offer(u);
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     for (int j : g[i]) {
                         if ((i == u && j == v) || (i == v && j == u) || dist[j] != inf) {
@@ -97,8 +102,10 @@ public class LT2608ShortestCycleInAGraph {
                     g[u].add(v);
                     g[v].add(u);
                 }
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = inf;
                 for (int i = 0; i < n; ++i) {
+                    // 2. ans 是滚动维护的历史最小值。新候选 bfs(i) 不能改进时保留原值。
                     ans = Math.min(ans, bfs(i));
                 }
                 return ans < inf ? ans : -1;
@@ -112,15 +119,16 @@ public class LT2608ShortestCycleInAGraph {
                 q.offer(new int[] {u, -1});
                 int ans = inf;
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     var p = q.poll();
                     u = p[0];
+                    // 3. 样例 1 中，观察本行执行后 fa 的变化（节选）  -1 → 0 → 0 → -1。
                     int fa = p[1];
                     for (int v : g[u]) {
                         if (dist[v] < 0) {
                             dist[v] = dist[u] + 1;
                             q.offer(new int[] {v, u});
                         } else if (v != fa) {
+                            // 4. ans 是滚动维护的历史最小值。新候选 dist[u] + dist[v] + 1 不能改进时保留原值。
                             ans = Math.min(ans, dist[u] + dist[v] + 1);
                         }
                     }
@@ -133,7 +141,6 @@ public class LT2608ShortestCycleInAGraph {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return output == 1001 ? -1 : output` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2601_2700/s2608_shortest_cycle_in_a_graph/Solution.java
      */
@@ -168,6 +175,7 @@ public class LT2608ShortestCycleInAGraph {
                         if (ranks[n] > r + 1) {
                             findShortestCycle(nexts, n, c, r + 1, ranks);
                         } else if (ranks[c] > ranks[n]) {
+                            // output 是滚动维护的历史最小值。新候选 ranks[c] - ranks[n] + 1 不能改进时保留原值。
                             output = Math.min(output, ranks[c] - ranks[n] + 1);
                         }
                     }

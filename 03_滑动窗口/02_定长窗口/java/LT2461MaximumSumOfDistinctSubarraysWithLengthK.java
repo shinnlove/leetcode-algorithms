@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2461 · 长度为 K 子数组中的最大和 / Maximum Sum of Distinct Subarrays With Length K · Medium
+ * 配套笔记  ../LT_2461_滑动窗口_长度为_K_子数组中的最大和.md
+ * 固定 k 且元素互异，同时维护和与计数。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,4,2,9,9,9],3] → 15
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #425
  * https://leetcode.cn/problems/maximum-sum-of-distinct-subarrays-with-length-k/
  * 滑动窗口 + 哈希表
@@ -39,17 +43,21 @@ public class LT2461MaximumSumOfDistinctSubarraysWithLengthK {
                 Map<Integer, Integer> cnt = new HashMap<>(k);
                 long s = 0;
                 for (int i = 0; i < k; ++i) {
+                    // 1. cnt 用 nums[i] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(nums[i], 1, Integer::sum);
                     s += nums[i];
                 }
                 long ans = cnt.size() == k ? s : 0;
                 for (int i = k; i < n; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {4:1,5:1,1:1,2:1} → {9:1,2:1,4:1,5:1} → {9:2,2:1,4:1} → {9:3,2:1}。
                     cnt.merge(nums[i], 1, Integer::sum);
                     if (cnt.merge(nums[i - k], -1, Integer::sum) == 0) {
                         cnt.remove(nums[i - k]);
                     }
+                    // 3. 本轮对 s 的贡献是 nums[i] - nums[i - k]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i] - nums[i - k];
                     if (cnt.size() == k) {
+                        // 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, s);
                     }
                 }
@@ -61,7 +69,6 @@ public class LT2461MaximumSumOfDistinctSubarraysWithLengthK {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2461_maximum_sum_of_distinct_subarrays_with_length_k/Solution.java
      */
@@ -79,10 +86,12 @@ public class LT2461MaximumSumOfDistinctSubarraysWithLengthK {
                         seen.remove(val);
                         current -= val;
                     }
+                    // 1. 样例 1 中，观察本行执行后 seen 的变化（节选）  [1] → [1,5] → [1,4,5] → [2,4,5]。
                     seen.add(nums[j]);
                     current += nums[j];
                     j++;
                     if (seen.size() == k) {
+                        // 2. sum 是滚动维护的历史最大值。新候选 current 不能改进时保留原值。
                         sum = Math.max(sum, current);
                         current -= nums[i];
                         seen.remove(nums[i]);

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3372 · 连接两棵树后最大目标节点数目 I / Maximize the Number of Target Nodes After Connecting Trees I · Medium
+ * 配套笔记  ../LT_3372_二叉树与多叉树_连接两棵树后最大目标节点数目_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,1],[0,2],[2,3],[2,4]],[[0,1],[0,2],[0,3],[2,7],[1,4],[4,5],[4,6]],2] → [9,7,9,8,8]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1930
  * https://leetcode.cn/problems/maximize-the-number-of-target-nodes-after-connecting-trees-i/
  * 枚举 + DFS、枚举 + 显式栈、逐项迭代
@@ -45,6 +48,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
                 int m = edges2.length + 1;
                 int t = 0;
                 for (int i = 0; i < m; ++i) {
+                    // 1. t 是滚动维护的历史最大值。新候选 dfs(g2, i, -1, k - 1) 不能改进时保留原值。
                     t = Math.max(t, dfs(g2, i, -1, k - 1));
                 }
                 var g1 = build(edges1);
@@ -76,6 +80,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
                 int cnt = 1;
                 for (int b : g[a]) {
                     if (b != fa) {
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 1 → 3。
                         cnt += dfs(g, b, a, d - 1);
                     }
                 }
@@ -86,6 +91,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
 
     /**
      * 解法 2 · 枚举 + 显式栈
+     * 以 dfs(g2, i, -1, k - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 把第一棵树的节点 $i$ 连到第二棵树的某个节点 $j$，目标节点是距离不超过 $k$ 的点。 $n, m, k ≤ 1000$，对每个起点各走一遍是 $O(n^2 + m^2)$，约束内可行。 从起点递归进入孩子、剩余深度每次减一，链上 $k$ 接近 $n$ 时调用深度就是 $n$，会超出递归栈。点数只与“是否落在预算内”有关，与兄弟的访问顺序无关。 因此每个起点改用显式栈，栈帧是 $(\text{节点}, \text{父节点}, \text{剩余深度})$。弹出时计入该点；剩余深度为 $0$ 就不再扩展，否则把另一侧邻居以剩余深度减一压入。第二棵树的预算是 $k - 1$，与 $i$ 无关，取最大值后再加到第一棵每个起点上。
      * 时间复杂度 O(n^2 + m^2)，空间复杂度 O(n + m)。其中 n 和 m 分别为两棵树的节点数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3372.Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20I/README.md
@@ -97,6 +103,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
                 int m = edges2.length + 1;
                 int t = 0;
                 for (int i = 0; i < m; ++i) {
+                    // t 是滚动维护的历史最大值。新候选 dfs(g2, i, -1, k - 1) 不能改进时保留原值。
                     t = Math.max(t, dfs(g2, i, -1, k - 1));
                 }
                 var g1 = build(edges1);
@@ -148,7 +155,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
 
     /**
      * 解法 3 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(graph2, i, -1, k - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 O(k(n + m))，空间 O(n + m)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3372.%20Maximize%20the%20Number%20of%20Target%20Nodes%20After%20Connecting%20Trees%20I
      */
@@ -162,6 +169,7 @@ public class LT3372MaximizeTheNumberOfTargetNodesAfterConnectingTreesI {
 
             if (k > 0)
               for (int i = 0; i < edges2.length + 1; ++i)
+                // maxReachableInGraph2 是滚动维护的历史最大值。新候选 dfs(graph2, i, -1, k - 1) 不能改进时保留原值。
                 maxReachableInGraph2 = Math.max(maxReachableInGraph2, dfs(graph2, i, -1, k - 1));
 
             for (int i = 0; i < edges1.length + 1; ++i)

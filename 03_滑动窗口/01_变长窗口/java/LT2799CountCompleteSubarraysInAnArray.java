@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2799 · 统计完全子数组的数目 / Count Complete Subarrays in an Array · Medium
+ * 配套笔记  ../LT_2799_滑动窗口_统计完全子数组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,1,2,2]] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #612
  * https://leetcode.cn/problems/count-complete-subarrays-in-an-array/
  * 哈希表 + 枚举、哈希表 + 双指针
@@ -39,6 +42,7 @@ public class LT2799CountCompleteSubarraysInAnArray {
                 // 完全子数组须包含原数组的全部不同元素。枚举左右端点后对每个窗口建集合，在 n\le 1000 下可以接受。 先求出全局种类数 cnt，再枚举左端、向右扩张集合，一旦种类数达到 cnt 就计入一个完全子数组。
                 Set<Integer> s = new HashSet<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,3] → [1,3] → [1,2,3]。
                     s.add(x);
                 }
                 int cnt = s.size();
@@ -69,14 +73,17 @@ public class LT2799CountCompleteSubarraysInAnArray {
                 // 方法一对每个左端重建集合，重复统计同一窗口。种类数随右端单调不减：右端纳入新元素后，一旦窗口已完全，以该右端为结尾、左端不超过当前 i 的子数组都完全，个数为 n-j；再右移左端并维护计数。
                 Map<Integer, Integer> d = new HashMap<>();
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  {1:1} → {1:1,3:1} → {1:1,3:1} → {1:1,2:1,3:1}。
                     d.put(x, 1);
                 }
                 int cnt = d.size();
                 int ans = 0, n = nums.length;
                 d.clear();
                 for (int i = 0, j = 0; j < n; ++j) {
+                    // 2. d 用 nums[j] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     d.merge(nums[j], 1, Integer::sum);
                     while (d.size() == cnt) {
+                        // 3. 本轮对 ans 的贡献是 n - j。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += n - j;
                         if (d.merge(nums[i], -1, Integer::sum) == 0) {
                             d.remove(nums[i]);
@@ -92,7 +99,6 @@ public class LT2799CountCompleteSubarraysInAnArray {
 
     /**
      * 解法 3 · 哈希计数、哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2799.%20Count%20Complete%20Subarrays%20in%20an%20Array
      */

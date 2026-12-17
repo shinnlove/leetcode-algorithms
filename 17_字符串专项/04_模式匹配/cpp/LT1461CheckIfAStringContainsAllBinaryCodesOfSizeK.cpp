@@ -1,4 +1,7 @@
 // LeetCode 1461 · 检查一个字符串是否包含所有长度为 K 的二进制子串 / Check If a String Contains All Binary Codes of Size K · Medium
+// 配套笔记  ../LT_1461_字符串专项_检查一个字符串是否包含所有长度为_K_的二进制子串.md
+// 手算样例 1（参数列表 → 参考结果）  ["00110110",2] → true
+// 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 // 17_字符串专项 / 04_模式匹配 · 全局 #779
 // https://leetcode.cn/problems/check-if-a-string-contains-all-binary-codes-of-size-k/
 // 哈希表、滑动窗口、哈希集合

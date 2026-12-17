@@ -1,4 +1,7 @@
 # LeetCode 2967 · 使数组成为等数数组的最小代价 / Minimum Cost to Make Array Equalindromic · Medium
+# 配套笔记  ../LT_2967_二分查找_使数组成为等数数组的最小代价.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 6
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1803
 # https://leetcode.cn/problems/minimum-cost-to-make-array-equalindromic/
 # 预处理 + 排序 + 二分查找
@@ -27,7 +30,7 @@ for i in range(1, 10**5 + 1):
     t2 = s[:-1][::-1]
     psV1.append(int(s + t1))
     psV1.append(int(s + t2))
-# 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+# 1. 先使 psV1 有序，后面的二分才能根据中点判断整侧元素。
 psV1.sort()
 
 
@@ -36,8 +39,10 @@ class SolutionV1:
         def f(x: int) -> int:
             return sum(abs(v - x) for v in nums)
 
+        # 2. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+        # 3. 样例 1 中的一步  nums=[1,2,3,4,5] → i=2。
         i = bisect_left(psV1, nums[len(nums) // 2])
         return min(f(psV1[j]) for j in range(i - 1, i + 2) if 0 <= j < len(psV1))
 
@@ -46,12 +51,11 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(sort)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2967.%20Minimum%20Cost%20to%20Make%20Array%20Equalindromic
 class SolutionV2:
   def minimumCost(self, nums: list[int]) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
     nums.sort()
     median = nums[len(nums) // 2]
     nextPalindrome = self._getPalindrome(median, delta=1)
@@ -74,7 +78,6 @@ class SolutionV2:
     return original == original[::-1]
 
 # 解法 3 · 快速选择, 数学, string
-# 完整实现位于本题的 Python 文件。返回处 `return min(sum(abs(x-p) for x in nums) for p in nearest_palindromic(median))` 给出了这一版最终取值的位置。
 # 时间 O(n + logr)，空间 O(logr)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-make-array-equalindromic.cpp
 # Time:  O(n + logr)
@@ -94,6 +97,7 @@ class SolutionV3(object):
         def nth_element(nums, n, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

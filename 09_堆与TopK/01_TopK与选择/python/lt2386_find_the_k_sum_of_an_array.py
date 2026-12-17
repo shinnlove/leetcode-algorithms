@@ -1,4 +1,7 @@
 # LeetCode 2386 · 找出数组的第 K 大和 / Find the K-Sum of an Array · Hard
+# 配套笔记  ../LT_2386_堆与TopK_找出数组的第_K_大和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,-2],5] → 2
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1681
 # https://leetcode.cn/problems/find-the-k-sum-of-an-array/
 # 优先队列（小根堆）、二分答案 + 暴搜
@@ -26,14 +29,14 @@ class SolutionV1:
         mx = 0
         for i, x in enumerate(nums):
             if x > 0:
+                # 1. 样例 1 中的一步  mx=0, x=2 → mx=2。
                 mx += x
             else:
                 nums[i] = -x
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         h = [(0, 0)]
         for _ in range(k - 1):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             s, i = heappop(h)
             if i < len(nums):
                 heappush(h, (s + nums[i], i + 1))
@@ -50,10 +53,11 @@ class SolutionV2:
         s = 0
         for i, x in enumerate(nums):
             if x >= 0:
+                # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x
             else:
                 nums[i] = -x
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
 
         def check(sum_limit: int) -> bool:

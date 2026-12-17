@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1170 · 比较字符串最小字母出现频次 / Compare Strings by Frequency of the Smallest Character · Medium
+ * 配套笔记  ../LT_1170_二分查找_比较字符串最小字母出现频次.md
+ * 手算样例 1（参数列表 → 参考结果）  [["cbd"],["zaaaz"]] → [1]
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1788
  * https://leetcode.cn/problems/compare-strings-by-frequency-of-the-smallest-character/
  * 排序 + 二分查找、排序
@@ -43,7 +46,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
                 for (int i = 0; i < n; ++i) {
                     nums[i] = f(words[i]);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int m = queries.length;
                 int[] ans = new int[m];
@@ -51,8 +54,10 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
                     int x = f(queries[i]);
                     int l = 0, r = n;
                     while (l < r) {
+                        // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                         int mid = (l + r) >> 1;
                         if (nums[mid] > x) {
+                            // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                             r = mid;
                         } else {
                             l = mid + 1;
@@ -80,7 +85,6 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
 
     /**
      * 解法 2 · 排序
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1170.%20Compare%20Strings%20by%20Frequency%20of%20the%20Smallest%20Character
      */
@@ -92,7 +96,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
 
             for (int i = 0; i < words.length; ++i)
               wordsFreq[i] = f(words[i]);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 先使 wordsFreq 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(wordsFreq);
 
             for (int i = 0; i < queries.length; ++i) {
@@ -109,6 +113,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
 
             for (final char c : word.toCharArray())
               if (c < currentChar) {
+                // 2. 样例 1 中，观察本行执行后 currentChar 的变化（节选）  z → a → c → b。
                 currentChar = c;
                 count = 1;
               } else if (c == currentChar) {
@@ -124,6 +129,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
               if (nums[m] > value)
                 r = m;
               else
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
             return l;
@@ -134,7 +140,6 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
 
     /**
      * 解法 3 · 二分查找、排序
-     * 代码使用字符排序键。与首解相比，省去字符编码表。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1170.java
      */
@@ -155,7 +160,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
             for (int i = 0; i < words.length; i++) {
                 wordsMinFrequecies[i] = computeLowestFrequency(words[i]);
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 先使 wordsMinFrequecies 有序，后面的二分才能根据中点判断整侧元素。
             Arrays.sort(wordsMinFrequecies);
 
             int[] result = new int[queries.length];
@@ -167,8 +172,10 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
 
         private int binarySearch(int[] nums, int target) {
             int left = 0;
+            // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = nums.length - 1;
             while (left <= right) {
+                // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 int mid = (left + right) / 2;
                 if (nums[mid] <= target) {
                     left = mid + 1;
@@ -182,6 +189,7 @@ public class LT1170CompareStringsByFrequencyOfTheSmallestCharacter {
         private int computeLowestFrequency(String string) {
             char[] str = string.toCharArray();
             Arrays.sort(str);
+            // 4. 样例 1 中，观察本行执行后 sortedString 的变化（节选）  "bcd" → "aaazz"。
             String sortedString = new String(str);
             int frequency = 1;
             for (int i = 1; i < sortedString.length(); i++) {

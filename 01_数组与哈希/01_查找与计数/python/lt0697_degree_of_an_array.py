@@ -1,4 +1,7 @@
 # LeetCode 697 · 数组的度 / Degree of an Array · Easy
+# 配套笔记  ../LT_0697_数组与哈希_数组的度.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,1]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1536
 # https://leetcode.cn/problems/degree-of-an-array/
 # 哈希表
@@ -17,12 +20,14 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 哈希表
+# 先从 left[v] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # 数组的度是众数出现次数，要最短子数组保持同一度。该子数组必须覆盖某个众数的首次与末次出现。 计数得度，再记每个值的左右端点。只对达到度的值算 $right-left+1$，取最小。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为数组长度。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0697.Degree%20of%20an%20Array/README.md
 class SolutionV1:
     def findShortestSubArray(self, nums: list[int]) -> int:
         cnt = Counter(nums)
+        # 样例 1 中的一步  cnt={1:2,2:2,3:1} → degree=2。
         degree = cnt.most_common()[0][1]
         left, right = {}, {}
         for i, v in enumerate(nums):
@@ -61,6 +66,7 @@ class SolutionV2(object):
         for most_number in most_numbers:
             appear = [i for i,num in enumerate(nums) if num == most_number]
             appear_scale = max(appear) - min(appear) + 1
+            # 边界自测  令 appear_scale 恰好等于 scale，不会进入这一分支。若改变比较符号，最小反例是什么？
             if appear_scale < scale:
                 scale = appear_scale
         return scale
@@ -83,5 +89,4 @@ class SolutionV3:
                 count[num] = (count[num][0] + 1, count[num][1], i)
         heap = [(-times, end - start + 1) for times, start, end in count.values()]
         heapq.heapify(heap)
-        # 取出当前优先级最高的候选，后续更新可能产生新的候选。
         return heapq.heappop(heap)[1]

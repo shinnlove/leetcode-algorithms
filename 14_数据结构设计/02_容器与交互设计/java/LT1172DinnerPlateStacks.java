@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1172 · 餐盘栈 / Dinner Plate Stacks · Hard
+ * 配套笔记  ../LT_1172_数据结构设计_餐盘栈.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1826
  * https://leetcode.cn/problems/dinner-plate-stacks/
  * 栈数组 + 有序集合、堆、栈
@@ -38,8 +40,10 @@ public class LT1172DinnerPlateStacks {
 
             public void push(int val) {
                 if (notFull.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 stacks 的变化（节选）  [[]] → [[2,1],[]] → [[2,1],[4,3],[]]。
                     stacks.add(new ArrayDeque<>());
                     stacks.get(stacks.size() - 1).push(val);
+                    // 2. 边界自测  令 capacity 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (capacity > 1) {
                         notFull.add(stacks.size() - 1);
                     }
@@ -84,7 +88,6 @@ public class LT1172DinnerPlateStacks {
 
     /**
      * 解法 2 · 堆、栈
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 Constructor: O(1) push(val: int): O(log n) pop(): O(log n) popAtStack(index: int): O(log n)，空间 O(／push()／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1172.%20Dinner%20Plate%20Stacks
      */
@@ -104,7 +107,6 @@ public class LT1172DinnerPlateStacks {
             stacks.get(index).push(val);
             // If the stack pushed is full, remove its candidacy from `minHeap`.
             if (stacks.get(index).size() == capacity) {
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               minHeap.poll();
               // If `minHeap` is empty, the next available stack index is |stacks|.
               if (minHeap.isEmpty())

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2468 · 根据限制分割消息 / Split Message Based on Limit · Hard
+ * 配套笔记  ../LT_2468_字符串专项_根据限制分割消息.md
+ * 手算样例 2（参数列表 → 参考结果）  ["short message",15] → ["short mess<1/2>","age<2/2>"]
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1928
  * https://leetcode.cn/problems/split-message-based-on-limit/
  * 枚举分段数量 + 模拟
@@ -37,6 +40,7 @@ public class LT2468SplitMessageBasedOnLimit {
                 String[] ans = new String[0];
                 for (int k = 1; k <= n; ++k) {
                     int lk = (k + "").length();
+                    // 样例 1 中，观察本行执行后 sa 的变化（节选）  1 → 2 → 3 → 4。
                     sa += lk;
                     int sb = lk * k;
                     int sc = 3 * k;
@@ -60,7 +64,6 @@ public class LT2468SplitMessageBasedOnLimit {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return String.valueOf(num).length()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2468.%20Split%20Message%20Based%20on%20Limit
      */
@@ -79,6 +82,7 @@ public class LT2468SplitMessageBasedOnLimit {
               // then it's impossible that the length of "*<b/b>" <= limit.
               if (sz(b) * 2 + 3 >= limit)
                 return new String[] {};
+              // 样例 1 中，观察本行执行后 aLength 的变化（节选）  2 → 3 → 4 → 5。
               aLength += sz(++b);
             }
 

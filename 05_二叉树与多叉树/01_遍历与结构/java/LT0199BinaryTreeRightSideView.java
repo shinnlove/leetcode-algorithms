@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 199 · 二叉树的右视图 / Binary Tree Right Side View · Medium
+ * 配套笔记  ../LT_0199_二叉树与多叉树_二叉树的右视图.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,5,null,4]] → [1,3,4]
+ * 自测  右视图按深度选最右节点。即使根有右孩子，更深一层的最右节点仍可能位于左子树。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #25
  * https://leetcode.cn/problems/binary-tree-right-side-view/
  * BFS、DFS、自底向上合并左右子树视图
@@ -31,16 +34,17 @@ public class LT0199BinaryTreeRightSideView {
             public List<Integer> rightSideView(TreeNode root) {
                 // 从右侧看，每层只看到最右边的节点。 n\le 100。层序时先把右孩子入队，则队头就是该层最右节点，记下后即可扫完本层。不必事后再取每层末尾。
                 List<Integer> ans = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
                 Deque<TreeNode> q = new ArrayDeque<>();
                 q.offer(root);
                 while (!q.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,3] → [1,3,4]。
                     ans.add(q.peekFirst().val);
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
                         if (node.right != null) {
                             q.offer(node.right);
@@ -72,12 +76,15 @@ public class LT0199BinaryTreeRightSideView {
             }
 
             private void dfs(TreeNode root, int depth) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (ans.size() == depth) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,3] → [1,3,4]。
                     ans.add(root.val);
                 }
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right, depth + 1);
                 dfs(root.left, depth + 1);
             }
@@ -93,6 +100,7 @@ public class LT0199BinaryTreeRightSideView {
     public static class Method3 {
         public static class Solution {
             public List<Integer> rightSideView(TreeNode r){
+                // 处理 r 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if(r==null)return new ArrayList<>();
                 List<Integer> left=rightSideView(r.left), right=rightSideView(r.right);
                 List<Integer> out=new ArrayList<>();out.add(r.val);out.addAll(right);

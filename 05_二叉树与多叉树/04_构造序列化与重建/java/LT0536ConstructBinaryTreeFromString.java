@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 536 · 从字符串生成二叉树 / Construct Binary Tree from String · Medium
+ * 配套笔记  ../LT_0536_二叉树与多叉树_从字符串生成二叉树.md
+ * 括号计数划分子树：先解析根值，之后用括号深度定位左右子树字符串边界，递归构造。负数和多位数字作为整体解析，空字符串对应空节点。
+ * 手算样例 1（参数列表 → 参考结果）  ["4(2(3)(1))(6(5))"] → [4,2,6,3,1,5]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #981
  * https://leetcode.cn/problems/construct-binary-tree-from-string/
  * 题解实现
@@ -52,6 +56,7 @@ public class LT0536ConstructBinaryTreeFromString {
                 if ("".equals(s)) {
                     return null;
                 }
+                // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  1 → 1 → -1 → -1。
                 int p = s.indexOf("(");
                 if (p == -1) {
                     return new TreeNode(Integer.parseInt(s));
@@ -67,9 +72,11 @@ public class LT0536ConstructBinaryTreeFromString {
                     }
                     if (cnt == 0) {
                         if (start == p) {
+                            // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                             root.left = dfs(s.substring(start + 1, i));
                             start = i + 1;
                         } else {
+                            // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                             root.right = dfs(s.substring(start + 1, i));
                         }
                     }
@@ -82,7 +89,6 @@ public class LT0536ConstructBinaryTreeFromString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return cur` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_536.java
      */
@@ -95,6 +101,7 @@ public class LT0536ConstructBinaryTreeFromString {
             if (s.equals("")) {
                 return null;
             }
+            // 样例 1 中，观察本行执行后 firstParen 的变化（节选）  1 → 1 → -1 → -1。
             int firstParen = s.indexOf("(");
             int val =
                     firstParen == -1
@@ -128,7 +135,6 @@ public class LT0536ConstructBinaryTreeFromString {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用双端队列、显式栈。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return stack.isEmpty() ? null : stack.peek()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_536.java
      */
@@ -147,6 +153,7 @@ public class LT0536ConstructBinaryTreeFromString {
                     while (i + 1 < s.length() && s.charAt(i + 1) >= '0' && s.charAt(i + 1) <= '9') {
                         i++;
                     }
+                    // 样例 1 中，观察本行执行后 curr 的变化（节选）  树节点(4) → 树节点(2) → 树节点(3) → 树节点(1)。
                     TreeNode curr = new TreeNode(Integer.valueOf(s.substring(j, i + 1)));
                     if (!stack.isEmpty()) {
                         TreeNode parent = stack.peek();

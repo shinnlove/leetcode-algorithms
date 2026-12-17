@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 6 · Z 字形变换 / Zigzag Conversion · Medium
+ * 配套笔记  ../LT_0006_字符串专项_Z_字形变换.md
+ * 按行上下折返模拟字符归属。
+ * 手算样例 1（参数列表 → 参考结果）  ["PAYPALISHIRING",3] → "PAHNAPLSIIGYIR"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #149
  * https://leetcode.cn/problems/zigzag-conversion/
  * 模拟

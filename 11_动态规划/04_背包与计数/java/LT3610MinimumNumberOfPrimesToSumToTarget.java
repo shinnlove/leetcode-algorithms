@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3610 · 目标和所需的最小质数个数 / Minimum Number of Primes to Sum to Target · Medium
+ * 配套笔记  ../LT_3610_动态规划_目标和所需的最小质数个数.md
+ * 手算样例 1（参数列表 → 参考结果）  [10,2] → 4
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #1872
  * https://leetcode.cn/problems/minimum-number-of-primes-to-sum-to-target/
  * 预处理 + 动态规划
@@ -47,6 +50,7 @@ public class LT3610MinimumNumberOfPrimesToSumToTarget {
                         }
                     }
                     if (is_prime) {
+                        // 1. 样例 1 中，观察本行执行后 primes 的变化（节选）  [2] → [2,3] → [2,3,5] → [2,3,5,7]。
                         primes.add(x);
                     }
                     x++;
@@ -60,6 +64,7 @@ public class LT3610MinimumNumberOfPrimesToSumToTarget {
                 f[0] = 0;
                 for (int x : primes.subList(0, m)) {
                     for (int i = x; i <= n; i++) {
+                        // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i] = Math.min(f[i], f[i - x] + 1);
                     }
                 }

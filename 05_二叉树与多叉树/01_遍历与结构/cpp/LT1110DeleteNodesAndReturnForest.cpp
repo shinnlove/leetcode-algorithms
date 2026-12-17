@@ -1,4 +1,7 @@
 // LeetCode 1110 · 删点成林 / Delete Nodes And Return Forest · Medium
+// 配套笔记  ../LT_1110_二叉树与多叉树_删点成林.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7],[3,5]] → [[1,2,null,4],[6],[7]]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #572
 // https://leetcode.cn/problems/delete-nodes-and-return-forest/
 // DFS、哈希集合
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 删除若干结点后，原树裂成森林；新根是「自身未删，且父结点被删（或本为原根）」的结点。后序 DFS 先处理完左右子树，再决定当前结点是否删除：若删除，则仍然存活的孩子各自成为新树的根。 待删集合放入哈希表，判断为期望常数时间。根若未被删除，最后再加入答案。 我们先用哈希表或者一个长度为 $1001$ 的数组 $s$ 记录所有需要删除的节点。 接下来，设计一个函数 $dfs(root)$，它会返回以 $root$ 为根的子树中，删除所有需要删除的节点后的树的根节点。函数 $dfs(root)$ 的执行逻辑如下： - 如果 $root$ 为空，那么我们返回空； - 否则，我们递归执行 $dfs(root.left)$ 和 $dfs(root.right)$，并将返回值分别赋给 $root.left$ 和 $root.right$。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1110.Delete%20Nodes%20And%20Return%20Forest/README.md
@@ -36,6 +40,7 @@ public:
             if (!root) {
                 return nullptr;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root->left = dfs(root->left);
             root->right = dfs(root->right);
             if (!s[root->val]) {
@@ -58,7 +63,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，辅助 O(h + d), d is the number of to_delete
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-nodes-and-return-forest.cpp
 namespace method2 {
@@ -103,7 +107,6 @@ private:
 }
 
 // 解法 3 · 深度优先搜索、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(h + ／toDelete／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1110.%20Delete%20Nodes%20And%20Return%20Forest
 namespace method3 {
@@ -118,6 +121,7 @@ class Solution {
  private:
   TreeNode* dfs(TreeNode*& root, const unordered_set<int>&& toDeleteSet,
                 bool isRoot, vector<TreeNode*>& ans) {
+    // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return nullptr;
 
@@ -127,6 +131,7 @@ class Solution {
 
     // If root is deleted, both children have the possibility to be a new root
     root->left = dfs(root->left, std::move(toDeleteSet), deleted, ans);
+    // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
     root->right = dfs(root->right, std::move(toDeleteSet), deleted, ans);
     return deleted ? nullptr : root;
   }

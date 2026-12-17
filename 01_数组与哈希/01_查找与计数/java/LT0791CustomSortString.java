@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 791 · 自定义字符串排序 / Custom Sort String · Medium
+ * 配套笔记  ../LT_0791_数组与哈希_自定义字符串排序.md
+ * 手算样例 1（参数列表 → 参考结果）  ["cba","abcd"] → "cbad"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #593
  * https://leetcode.cn/problems/custom-sort-string/
  * 自定义排序、字符计数、Frequency Count
@@ -48,9 +51,9 @@ public class LT0791CustomSortString {
                 }
                 List<Character> cs = new ArrayList<>();
                 for (int i = 0; i < s.length(); ++i) {
+                    // 样例 1 中，观察本行执行后 cs 的变化（节选）  [a] → [a,b] → [a,b,c] → [a,b,c,d]。
                     cs.add(s.charAt(i));
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 cs.sort((a, b) -> d[a - 'a'] - d[b - 'a']);
                 return cs.stream().map(String::valueOf).collect(Collectors.joining());
             }
@@ -69,6 +72,7 @@ public class LT0791CustomSortString {
                 // 排序多了 n\log n。先计数，再按 order 依次输出对应个数，剩余字符任意追加，线性即可。
                 int[] cnt = new int[26];
                 for (int i = 0; i < s.length(); ++i) {
+                    // cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                 }
                 StringBuilder ans = new StringBuilder();
@@ -99,14 +103,17 @@ public class LT0791CustomSortString {
             public String customSortString(String order, String s) {
                 int[] count = new int[26];
                 for (char c : s.toCharArray()) {
+                    // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[c - 'a']++;
                 }
 
                 StringBuilder res = new StringBuilder();
                 for (char c : order.toCharArray()) {
+                    // 2. 样例 1 中，观察本行执行后 idx 的变化（节选）  2 → 1 → 0。
                     int idx = c - 'a';
                     while (count[idx] > 0) {
                         res.append(c);
+                        // 3. count 以 idx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         count[idx]--;
                     }
                 }

@@ -1,4 +1,7 @@
 // LeetCode 3471 · 找出最大的几近缺失整数 / Find the Largest Almost Missing Integer · Easy
+// 配套笔记  ../LT_3471_数组与哈希_找出最大的几近缺失整数.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,9,2,1,7],3] → 7
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1259
 // https://leetcode.cn/problems/find-the-largest-almost-missing-integer/
 // 分情况讨论
@@ -17,11 +20,13 @@ public:
         if (k == 1) {
             unordered_map<int, int> cnt;
             for (int x : nums) {
+                // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[x];
             }
             int ans = -1;
             for (auto& [x, v] : cnt) {
                 if (v == 1) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     ans = max(ans, x);
                 }
             }
@@ -45,7 +50,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用递归调用。与首解相比，省去散列表。 完整实现位于本题的 C++ 文件。返回处 `return count` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(50) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3471.%20Find%20the%20Largest%20Almost%20Missing%20Integer
 namespace method2 {
@@ -67,6 +71,7 @@ class Solution {
     int maxUnique = -1;
     for (const int num : nums)
       if (count[num] == 1)
+        // 1. maxUnique 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
         maxUnique = max(maxUnique, num);
     return maxUnique;
   }
@@ -75,6 +80,7 @@ class Solution {
     constexpr int kMax = 50;
     vector<int> count(kMax + 1);
     for (const int num : nums)
+      // 2. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[num];
     return count;
   }

@@ -1,4 +1,7 @@
 // LeetCode 3660 · 跳跃游戏 IX / Jump Game IX · Medium
+// 配套笔记  ../LT_3660_动态规划_跳跃游戏_IX.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,2,3]
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1472
 // https://leetcode.cn/problems/jump-game-ix/
 // 动态规划
@@ -23,6 +26,7 @@ public:
         int sufMin = 1 << 30;
         for (int i = n - 1; i >= 0; --i) {
             ans[i] = preMax[i] > sufMin ? ans[i + 1] : preMax[i];
+            // sufMin 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
             sufMin = min(sufMin, nums[i]);
         }
         return ans;
@@ -31,7 +35,6 @@ public:
 }
 
 // 解法 2 · graph, 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/jump-game-ix.cpp
 namespace method2 {
@@ -51,6 +54,7 @@ public:
             if (result[i] > mn) {
                 result[i] = result[i + 1];
             }
+            // mn 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
             mn = min(mn, nums[i]);
         }
         return result;

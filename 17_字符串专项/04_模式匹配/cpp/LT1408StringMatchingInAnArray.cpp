@@ -1,4 +1,7 @@
 // LeetCode 1408 · 数组中的字符串匹配 / String Matching in an Array · Easy
+// 配套笔记  ../LT_1408_字符串专项_数组中的字符串匹配.md
+// 手算样例 1（参数列表 → 参考结果）  [["mass","as","hero","superhero"]] → ["as","hero"]
+// 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 // 17_字符串专项 / 04_模式匹配 · 全局 #827
 // https://leetcode.cn/problems/string-matching-in-an-array/
 // 暴力枚举、排序、Knuth-Morris-Pratt (KMP) Algorithm
@@ -39,12 +42,12 @@ class Solution {
 public:
     vector<string> stringMatching(vector<string>& words) {
         vector<string> res;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(words.begin(), words.end(), [](const string& a, const string& b) {
             return a.length() < b.length();
         });
 
         for (int i = 0; i < words.size(); i++) {
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < words.size(); j++) {
                 if (words[j].find(words[i]) != string::npos) {
                     res.push_back(words[i]);
@@ -67,12 +70,12 @@ class Solution {
 public:
     vector<string> stringMatching(vector<string>& words) {
         vector<string> res;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(words.begin(), words.end(), [](const string& a, const string& b) {
             return a.length() < b.length();
         });
 
         for (int i = 0; i < words.size(); i++) {
+            // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < words.size(); j++) {
                 if (kmp(words[j], words[i]) != -1) {
                     res.push_back(words[i]);

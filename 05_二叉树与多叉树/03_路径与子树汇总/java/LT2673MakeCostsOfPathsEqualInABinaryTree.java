@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2673 · 使二叉树所有路径值相等的最小代价 / Make Costs of Paths Equal in a Binary Tree · Medium
+ * 配套笔记  ../LT_2673_二叉树与多叉树_使二叉树所有路径值相等的最小代价.md
+ * 手算样例 1（参数列表 → 参考结果）  [7,[1,5,2,2,3,3,1]] → 6
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1929
  * https://leetcode.cn/problems/make-costs-of-paths-equal-in-a-binary-tree/
  * 贪心、逐项迭代
@@ -39,6 +42,7 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
             public int minIncrements(int n, int[] cost) {
                 int ans = 0;
                 for (int i = n >> 1; i > 0; --i) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  6 → 4 → 2。
                     int l = i << 1, r = i << 1 | 1;
                     ans += Math.abs(cost[l - 1] - cost[r - 1]);
                     cost[i - 1] += Math.max(cost[l - 1], cost[r - 1]);
@@ -50,7 +54,6 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2673.%20Make%20Costs%20of%20Paths%20Equal%20in%20a%20Binary%20Tree
      */
@@ -62,6 +65,7 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
             for (int i = n / 2 - 1; i >= 0; --i) {
               final int l = i * 2 + 1;
               final int r = i * 2 + 2;
+              // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 3 → 6。
               ans += Math.abs(cost[l] - cost[r]);
               // Record the information in the parent from the children. So, there's need to actually
               // update the values in the children.
@@ -76,7 +80,6 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
 
     /**
      * 解法 3 · 中序
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return root.costSumFromRootToThisNode` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2673.java
      */
@@ -120,6 +123,7 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
         }
 
         private void preOrderToIncrementCost(TreeNodeWithCost root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return;
             }
@@ -144,9 +148,11 @@ public class LT2673MakeCostsOfPathsEqualInABinaryTree {
         }
 
         private int postOrderFindMaxCostForEachNode(TreeNodeWithCost node) {
+            // 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (node == null) {
                 return 0;
             }
+            // 3. 样例 1 中，观察本行执行后 leftMaxCost 的变化（节选）  0 → 8 → 0 → 9。
             int leftMaxCost = postOrderFindMaxCostForEachNode(node.left);
             int rightMaxCost = postOrderFindMaxCostForEachNode(node.right);
             if (leftMaxCost == 0 && rightMaxCost == 0) {

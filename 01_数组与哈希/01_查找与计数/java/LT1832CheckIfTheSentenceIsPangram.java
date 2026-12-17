@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1832 · 判断句子是否为全字母句 / Check if the Sentence Is Pangram · Easy
+ * 配套笔记  ../LT_1832_数组与哈希_判断句子是否为全字母句.md
+ * 手算样例 1（参数列表 → 参考结果）  ["thequickbrownfoxjumpsoverthelazydog"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #702
  * https://leetcode.cn/problems/check-if-the-sentence-is-pangram/
  * 数组或哈希表、位运算
@@ -61,6 +64,7 @@ public class LT1832CheckIfTheSentenceIsPangram {
             public boolean checkIfPangram(String sentence) {
                 int mask = 0;
                 for (int i = 0; i < sentence.length(); ++i) {
+                    // 样例 1 中，观察本行执行后 mask 的变化（节选）  524288 → 524416 → 524432 → 589968。
                     mask |= 1 << (sentence.charAt(i) - 'a');
                 }
                 return mask == (1 << 26) - 1;
@@ -71,7 +75,6 @@ public class LT1832CheckIfTheSentenceIsPangram {
 
     /**
      * 解法 3 · Bit
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1832.%20Check%20if%20the%20Sentence%20Is%20Pangram
      */

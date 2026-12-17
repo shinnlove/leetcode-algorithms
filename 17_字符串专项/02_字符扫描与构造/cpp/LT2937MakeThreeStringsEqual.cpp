@@ -1,4 +1,7 @@
 // LeetCode 2937 · 使三个字符串相等 / Make Three Strings Equal · Easy
+// 配套笔记  ../LT_2937_字符串专项_使三个字符串相等.md
+// 手算样例 1（参数列表 → 参考结果）  ["abc","abb","ab"] → 2
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1966
 // https://leetcode.cn/problems/make-three-strings-equal/
 // 枚举

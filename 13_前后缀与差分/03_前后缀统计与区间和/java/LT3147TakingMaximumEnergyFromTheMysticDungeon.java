@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3147 · 从魔法师身上吸取的最大能量 / Taking Maximum Energy From the Mystic Dungeon · Medium
+ * 配套笔记  ../LT_3147_前后缀与差分_从魔法师身上吸取的最大能量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,2,-10,-5,1],3] → 3
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1316
  * https://leetcode.cn/problems/taking-maximum-energy-from-the-mystic-dungeon/
  * 枚举 + 逆序遍历、动态规划、前缀和
@@ -46,6 +49,7 @@ public class LT3147TakingMaximumEnergyFromTheMysticDungeon {
                 int n = energy.length;
                 for (int i = n - k; i < n; ++i) {
                     for (int j = i, s = 0; j >= 0; j -= k) {
+                        // 本轮对 s 的贡献是 energy[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += energy[j];
                         ans = Math.max(ans, s);
                     }
@@ -57,7 +61,6 @@ public class LT3147TakingMaximumEnergyFromTheMysticDungeon {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return Arrays.stream(dp).max().getAsInt()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3147.%20Taking%20Maximum%20Energy%20From%20the%20Mystic%20Dungeon
      */
@@ -82,11 +85,13 @@ public class LT3147TakingMaximumEnergyFromTheMysticDungeon {
         public static class Solution {
             public int maximumEnergy(int[] energy, int k) {
                 int n = energy.length;
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 for (int i = n - k; i < n; i++) { // 枚举终点 i
                     int sufSum = 0;
                     for (int j = i; j >= 0; j -= k) {
                         sufSum += energy[j]; // 计算后缀和
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         ans = Math.max(ans, sufSum);
                     }
                 }

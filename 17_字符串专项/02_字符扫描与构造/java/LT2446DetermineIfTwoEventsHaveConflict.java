@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2446 · 判断两个事件是否存在冲突 / Determine if Two Events Have Conflict · Easy
+ * 配套笔记  ../LT_2446_字符串专项_判断两个事件是否存在冲突.md
+ * 手算样例 1（参数列表 → 参考结果）  [["01:15","02:00"],["02:00","03:00"]] → true
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1920
  * https://leetcode.cn/problems/determine-if-two-events-have-conflict/
  * 字符串比较
@@ -40,7 +43,6 @@ public class LT2446DetermineIfTwoEventsHaveConflict {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return 60 * hours + minutes` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2446_determine_if_two_events_have_conflict/Solution.java
      */
@@ -62,8 +64,10 @@ public class LT2446DetermineIfTwoEventsHaveConflict {
                     if (timestamp.charAt(i) == ':') {
                         isHours = false;
                     } else if (isHours) {
+                        // 1. hours 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         hours = hours * 10 + Character.getNumericValue(timestamp.charAt(i));
                     } else {
+                        // 2. minutes 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         minutes = minutes * 10 + Character.getNumericValue(timestamp.charAt(i));
                     }
                 }

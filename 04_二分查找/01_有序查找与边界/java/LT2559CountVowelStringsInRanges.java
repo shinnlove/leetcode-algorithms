@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2559 · 统计范围内的元音字符串数 / Count Vowel Strings in Ranges · Medium
+ * 配套笔记  ../LT_2559_二分查找_统计范围内的元音字符串数.md
+ * 手算样例 1（参数列表 → 参考结果）  [["aba","bcb","ece","aa","e"],[[0,2],[1,4],[1,1]]] → [2,3,0]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1208
  * https://leetcode.cn/problems/count-vowel-strings-in-ranges/
  * 预处理 + 二分查找、前缀和、前缀和 + Bitmask
@@ -47,6 +50,7 @@ public class LT2559CountVowelStringsInRanges {
                 for (int i = 0; i < words.length; ++i) {
                     char a = words[i].charAt(0), b = words[i].charAt(words[i].length() - 1);
                     if (vowels.contains(a) && vowels.contains(b)) {
+                        // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [0] → [0,2] → [0,2,3] → [0,2,3,4]。
                         nums.add(i);
                     }
                 }
@@ -62,10 +66,13 @@ public class LT2559CountVowelStringsInRanges {
             private int search(int x) {
                 int l = 0, r = nums.size();
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums.get(mid) >= x) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -93,6 +100,7 @@ public class LT2559CountVowelStringsInRanges {
                 int m = queries.length;
                 int[] ans = new int[m];
                 for (int i = 0; i < m; ++i) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 1。
                     int l = queries[i][0], r = queries[i][1];
                     ans[i] = s[r + 1] - s[l];
                 }
@@ -112,6 +120,7 @@ public class LT2559CountVowelStringsInRanges {
             public int[] vowelStrings(String[] words, int[][] queries) {
                 int vowels = 0;
                 for (char c : "aeiou".toCharArray()) {
+                    // 样例 1 中，观察本行执行后 vowels 的变化（节选）  1 → 17 → 273 → 16657。
                     vowels |= 1 << (c - 'a');
                 }
 

@@ -1,4 +1,7 @@
 # LeetCode 2498 · 青蛙过河 II / Frog Jump II · Medium
+# 配套笔记  ../LT_2498_二分查找_青蛙过河_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,2,5,6,7]] → 5
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1136
 # https://leetcode.cn/problems/frog-jump-ii/
 # 脑筋急转弯
@@ -22,8 +25,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2498.Frog%20Jump%20II/README.md
 class SolutionV1:
     def maxJump(self, stones: list[int]) -> int:
+        # 1. 样例 1 中的一步  stones[1]=2, stones[0]=0 → ans=2。
         ans = stones[1] - stones[0]
         for i in range(2, len(stones)):
+            # 2. ans 是滚动维护的历史最大值。新候选 stones[i] - stones[i - 2] 不能改进时保留原值。
             ans = max(ans, stones[i] - stones[i - 2])
         return ans
 

@@ -1,4 +1,7 @@
 # LeetCode 1593 · 拆分字符串使唯一子字符串的数目最大 / Split a String Into the Max Number of Unique Substrings · Medium
+# 配套笔记  ../LT_1593_回溯_拆分字符串使唯一子字符串的数目最大.md
+# 手算样例 1（参数列表 → 参考结果）  ["ababccc"] → 5
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #1214
 # https://leetcode.cn/problems/split-a-string-into-the-max-number-of-unique-substrings/
 # 回溯 + 剪枝
@@ -27,10 +30,13 @@ class SolutionV1:
             if len(st) + len(s) - i <= ans:
                 return
             if i >= len(s):
+                # 1. ans 是滚动维护的历史最大值。新候选 len(st) 不能改进时保留原值。
                 ans = max(ans, len(st))
                 return
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(s) + 1):
                 if s[i:j] not in st:
+                    # 3. 样例 1 中的一步  s="ababccc", i=0, j=1 → st={"a"}。
                     st.add(s[i:j])
                     dfs(j)
                     st.remove(s[i:j])
@@ -45,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希集合、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * 2^(n - 1))，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/split-a-string-into-the-max-number-of-unique-substrings.cpp
 # Time:  O(n * 2^(n - 1))
@@ -60,6 +65,7 @@ class SolutionV2(object):
         def popcount(n):
             count = 0
             while n:
+                # 1. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 n &= n-1
                 count += 1
             return count
@@ -82,6 +88,7 @@ class SolutionV2(object):
                     curr = []
                 base >>= 1
             else:
+                # 2. result 是滚动维护的历史最大值。新候选 len(lookup) 不能改进时保留原值。
                 result = max(result, len(lookup))
                 mask += 1
         return result

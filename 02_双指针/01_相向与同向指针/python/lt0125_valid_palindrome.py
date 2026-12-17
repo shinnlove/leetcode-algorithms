@@ -1,4 +1,8 @@
 # LeetCode 125 · 验证回文串 / Valid Palindrome · Easy
+# 配套笔记  ../LT_0125_双指针_验证回文串.md
+# 跳过非字母数字并忽略大小写。
+# 手算样例 1（参数列表 → 参考结果）  ["A man, a plan, a canal: Panama"] → true
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #58
 # https://leetcode.cn/problems/valid-palindrome/
 # 双指针、过滤并反转后整体比较、用显式栈比较过滤后的前后半段
@@ -23,8 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def isPalindrome(self, s: str) -> bool:
         i, j = 0, len(s) - 1
+        # 1. 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while i < j:
             if not s[i].isalnum():
+                # 2. 样例 1 中的一步  i=1 → i=2。
                 i += 1
             elif not s[j].isalnum():
                 j -= 1

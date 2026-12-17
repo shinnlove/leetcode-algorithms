@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1202 · 交换字符串中的元素 / Smallest String With Swaps · Medium
+ * 配套笔记  ../LT_1202_图与网格搜索_交换字符串中的元素.md
+ * 手算样例 1（参数列表 → 参考结果）  ["dcab",[[0,3],[1,2]]] → "bacd"
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1328
  * https://leetcode.cn/problems/smallest-string-with-swaps/
  * 并查集、DFS、排序
@@ -55,10 +58,10 @@ public class LT1202SmallestStringWithSwaps {
                     d[find(i)].add(cs[i]);
                 }
                 for (var e : d) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     e.sort((a, b) -> b - a);
                 }
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 e 的变化（节选）  [d,b] → [c,a] → [c] → [d]。
                     var e = d[find(i)];
                     cs[i] = e.remove(e.size() - 1);
                 }
@@ -67,6 +70,7 @@ public class LT1202SmallestStringWithSwaps {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -104,7 +108,6 @@ public class LT1202SmallestStringWithSwaps {
 
                     idx.clear();
                     dfs(start, g, vis, idx);
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(idx); // 下标从小到大排序
 
                     int m = idx.size();
@@ -112,6 +115,7 @@ public class LT1202SmallestStringWithSwaps {
                     for (int i = 0; i < m; i++) {
                         t[i] = s[idx.get(i)];
                     }
+                    // 1. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(t); // 字母从小到大排序
 
                     // 小的字母填入小的下标，大的字母填入大的下标
@@ -124,6 +128,7 @@ public class LT1202SmallestStringWithSwaps {
             }
 
             private void dfs(int x, List<Integer>[] g, boolean[] vis, List<Integer> idx) {
+                // 2. 记录已访问的位置 x。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[x] = true;
                 idx.add(x); // 收集这个连通块的下标
                 for (int y : g[x]) {
@@ -138,7 +143,6 @@ public class LT1202SmallestStringWithSwaps {
 
     /**
      * 解法 3 · 并查集、排序、哈希计数
-     * 先把关系映射到代表元，再对代表元做合并或比较。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
      * 时间 O(nlog^* n + sort(s))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1202.%20Smallest%20String%20With%20Swaps
      */

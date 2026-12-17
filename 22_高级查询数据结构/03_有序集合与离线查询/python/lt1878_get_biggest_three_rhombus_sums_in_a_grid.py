@@ -1,4 +1,7 @@
 # LeetCode 1878 · 矩阵中最大的三个菱形和 / Get Biggest Three Rhombus Sums in a Grid · Medium
+# 配套笔记  ../LT_1878_高级查询数据结构_矩阵中最大的三个菱形和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[3,4,5,1,3],[3,3,4,2,3],[20,30,200,40,10],[1,5,5,4,1],[4,3,2,2,5]]] → [228,216,211]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1389
 # https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/
 # 枚举菱形中心点 + 前缀和 + 有序集合
@@ -32,6 +35,7 @@ class SolutionV1:
         s2 = [[0] * (n + 2) for _ in range(m + 1)]
         for i, row in enumerate(grid, 1):
             for j, x in enumerate(row, 1):
+                # 样例 1 中的一步  j=1, s1[0][0]=0, i=1 → s1[1][1]=3。
                 s1[i][j] = s1[i - 1][j - 1] + x
                 s2[i][j] = s2[i - 1][j + 1] + x
         ss = SortedSet()
@@ -52,7 +56,6 @@ class SolutionV1:
         return list(ss)[::-1]
 
 # 解法 2 · 堆、排序、哈希集合
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(m * n * min(m, n))，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/get-biggest-three-rhombus-sums-in-a-grid.cpp
 # Time:  O(m * n * min(m, n))
@@ -88,9 +91,7 @@ class SolutionV2(object):
                     lookup.add(total)
                     heapq.heappush(min_heap, total)
                     if len(min_heap) == K+1:                        
-                        # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         lookup.remove(heapq.heappop(min_heap))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         min_heap.sort(reverse=True)
         return min_heap
 

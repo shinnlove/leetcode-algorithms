@@ -1,4 +1,7 @@
 # LeetCode 3666 · 使二进制字符串全为 1 的最少操作次数 / Minimum Operations to Equalize Binary String · Hard
+# 配套笔记  ../LT_3666_高级查询数据结构_使二进制字符串全为_1_的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["110",1] → 1
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1502
 # https://leetcode.cn/problems/minimum-operations-to-equalize-binary-string/
 # BFS + 有序集合
@@ -26,6 +29,7 @@ class SolutionV1:
         n = len(s)
         ts = [SortedSet() for _ in range(2)]
         for i in range(n + 1):
+            # 1. 样例 1 中的一步  i=0, ts[0]=set() → ts[0]={0}。
             ts[i % 2].add(i)
         cnt0 = s.count('0')
         ts[cnt0 % 2].remove(cnt0)
@@ -33,7 +37,6 @@ class SolutionV1:
         ans = 0
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 cur = q.popleft()
                 if cur == 0:
                     return ans
@@ -45,6 +48,7 @@ class SolutionV1:
                 while j < len(t) and t[j] <= r:
                     q.append(t[j])
                     t.remove(t[j])
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -53,7 +57,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 数学
-# 完整实现位于本题的 Python 文件。返回处 `return result if result != float("inf") else -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-equalize-binary-string.cpp
 # Time:  O(n)
@@ -78,6 +81,7 @@ class SolutionV2(object):
             i = max(ceil_divide(zero, k), ceil_divide(len(s)-zero, len(s)-k))
             if (i&1) == 0:
                 i += 1
+            # result 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
             result = min(result, i)
         if (zero&1) == 0:
             i = max(ceil_divide(zero, k), ceil_divide(zero, len(s)-k))

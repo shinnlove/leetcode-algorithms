@@ -1,4 +1,8 @@
 # LeetCode 221 · 最大正方形 / Maximal Square · Medium
+# 配套笔记  ../LT_0221_动态规划_最大正方形.md
+# 正方形边长是左上左上角三个状态最小值加一。
+# 手算样例 1（参数列表 → 参考结果）  [[["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]] → 4
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #90
 # https://leetcode.cn/problems/maximal-square/
 # 动态规划、动态规划 (自顶向下)、枚举所有候选
@@ -29,12 +33,13 @@ class SolutionV1:
         for i in range(m):
             for j in range(n):
                 if matrix[i][j] == '1':
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    # 写入 dp[i + 1][j + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i + 1][j + 1] = min(dp[i][j + 1], dp[i + 1][j], dp[i][j]) + 1
                     mx = max(mx, dp[i + 1][j + 1])
         return mx * mx
 
 # 解法 2 · 动态规划 (自顶向下)
+# 以 dfs(r, c) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We can define a recursive function where `dp(r, c)` returns the side length of the largest square whose top-left corner is at `(r, c)`. For a cell with `'1'`, the answer depends on how far we can extend to the right, down, and diagonally. The limiting factor is the minimum of these three directions. We memoize results to avoid redundant computation, then scan all cells to find the maximum value.
 # 时间: O(m * n) 空间: O(m * n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximal-square.md
@@ -53,6 +58,7 @@ class SolutionV2:
                 cache[(r, c)] = 0
                 if matrix[r][c] == "1":
                     cache[(r, c)] = 1 + min(down, right, diag)
+            # 需要交出的状态是 cache[(r, c)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return cache[(r, c)]
 
         dfs(0, 0)
@@ -88,6 +94,7 @@ class SolutionV3:
 
                     if not flag:
                         break
+                    # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, k * k)
                     k += 1
 

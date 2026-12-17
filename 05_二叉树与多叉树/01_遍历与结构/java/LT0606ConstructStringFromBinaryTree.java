@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 606 · 根据二叉树创建字符串 / Construct String from Binary Tree · Medium
+ * 配套笔记  ../LT_0606_二叉树与多叉树_根据二叉树创建字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → "1(2(4))(3)"
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1133
  * https://leetcode.cn/problems/construct-string-from-binary-tree/
  * 题解实现、显式栈前序遍历
@@ -43,6 +46,7 @@ public class LT0606ConstructStringFromBinaryTree {
          */
         public static class Solution {
             public String tree2str(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return "";
                 }
@@ -96,8 +100,10 @@ public class LT0606ConstructStringFromBinaryTree {
                 stk.push(new Frame(root, 0));
                 while (!stk.isEmpty()) {
                     Frame cur = stk.pop();
+                    // 1. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(2) → 树节点(4) → 树节点(2)。
                     TreeNode node = cur.node;
                     if (cur.state == 0) {
+                        // 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                         if (node == null) {
                             continue;
                         }
@@ -131,7 +137,6 @@ public class LT0606ConstructStringFromBinaryTree {
 
     /**
      * 解法 3 · 深度优先搜索
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/606.%20Construct%20String%20from%20Binary%20Tree
      */
@@ -142,9 +147,11 @@ public class LT0606ConstructStringFromBinaryTree {
           }
 
           private String dfs(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return "";
             if (root.right != null)
+              // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
               return root.val + "(" + dfs(root.left) + ")(" + dfs(root.right) + ")";
             if (root.left != null)
               return root.val + "(" + dfs(root.left) + ")";

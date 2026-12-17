@@ -1,4 +1,8 @@
 # LeetCode 1358 · 包含所有三种字符的子字符串数目 / Number of Substrings Containing All Three Characters · Medium
+# 配套笔记  ../LT_1358_滑动窗口_包含所有三种字符的子字符串数目.md
+# 每个合法右端点累计所有可行左端点。
+# 手算样例 1（参数列表 → 参考结果）  ["abcabc"] → 10
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #467
 # https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/
 # 一次遍历、滑动窗口
@@ -25,6 +29,7 @@ class SolutionV1:
         d = {"a": -1, "b": -1, "c": -1}
         ans = 0
         for i, c in enumerate(s):
+            # 样例 1 中的一步  c="b", i=1 → d["b"]=1。
             d[c] = i
             ans += min(d["a"], d["b"], d["c"]) + 1
         return ans
@@ -38,10 +43,13 @@ class SolutionV2:
         ans = l = 0
         cnt = Counter()
         for r, c in enumerate(s):
+            # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c] += 1
             while cnt['a'] and cnt['b'] and cnt['c']:
+                # 2. cnt 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[l]] -= 1
                 l += 1
+            # 3. 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += l
         return ans
 
@@ -50,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 字符编码表实现
-# 代码使用字符编码表。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-substrings-containing-all-three-characters.cpp
 # Time:  O(n)

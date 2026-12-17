@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 532 · 数组中的 k-diff 数对 / K-diff Pairs in an Array · Medium
+ * 配套笔记  ../LT_0532_二分查找_数组中的_k-diff_数对.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,4,1,5],2] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1044
  * https://leetcode.cn/problems/k-diff-pairs-in-an-array/
  * 哈希表、逐项迭代
@@ -47,6 +50,7 @@ public class LT0532KDiffPairsInAnArray {
                     if (vis.contains(x + k)) {
                         ans.add(x);
                     }
+                    // 样例 1 中，观察本行执行后 vis 的变化（节选）  [3] → [1,3] → [1,3,4] → [1,3,4]。
                     vis.add(x);
                 }
                 return ans.size();
@@ -56,7 +60,6 @@ public class LT0532KDiffPairsInAnArray {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/532.%20K-diff%20Pairs%20in%20an%20Array
      */
@@ -73,6 +76,7 @@ public class LT0532KDiffPairsInAnArray {
               final int target = nums[i] + k;
               if (numToIndex.containsKey(target) && numToIndex.get(target) != i) {
                 ++ans;
+                // 样例 1 中，观察本行执行后 numToIndex 的变化（节选）  {1:3,3:0,4:2} → {1:3,4:2}。
                 numToIndex.remove(target);
               }
             }

@@ -1,4 +1,7 @@
 # LeetCode 2048 · 下一个更大的数值平衡数 / Next Greater Numerically Balanced Number · Medium
+# 配套笔记  ../LT_2048_回溯_下一个更大的数值平衡数.md
+# 手算样例 1（参数列表 → 参考结果）  [1] → 22
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1239
 # https://leetcode.cn/problems/next-greater-numerically-balanced-number/
 # 枚举
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def nextBeautifulNumber(self, n: int) -> int:
         for x in count(n + 1):
+            # 样例 1 中的一步  x=2 → y=2。
             y = x
             cnt = [0] * 10
             while y:
@@ -36,7 +40,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找、排序、哈希集合
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(logc) = O(1)，空间 O(c) = O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/next-greater-numerically-balanced-number.cpp
 # Time:  O(logc) = O(1)
@@ -70,7 +73,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 双指针
-# 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(l * c) = O(1), c is the count of all balanced's permutations, l is the max length of permutations，空间 O(l * b) = O(1), b is the count of balanced
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/next-greater-numerically-balanced-number.cpp
 import bisect
@@ -118,6 +120,7 @@ class SolutionV3(object):
             if len(x) < len(s):
                 continue
             if len(x) > len(s):
+                # result 是滚动维护的历史最小值。新候选 int("".join(x)) 不能改进时保留原值。
                 result = min(result, int("".join(x)))
                 continue
             while True:

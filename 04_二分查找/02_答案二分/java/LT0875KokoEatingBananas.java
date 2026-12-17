@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 875 · 爱吃香蕉的珂珂 / Koko Eating Bananas · Medium
+ * 配套笔记  ../LT_0875_二分查找_爱吃香蕉的珂珂.md
+ * 速度越大越容易按时吃完，求最小可行速度。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,6,7,11],8] → 4
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #82
  * https://leetcode.cn/problems/koko-eating-bananas/
  * 二分查找、枚举所有候选、反向分配小时数，用堆降低当前最大速度
@@ -43,14 +47,18 @@ public class LT0875KokoEatingBananas {
                 // 速度 k 越大，耗时越少，要在 h 小时内吃完的最小 k。 h 与堆大小达 10^9，枚举 k 不可行，但「能否在 h 小时吃完」对 k 单调。 在 [1,\max piles] 上二分，判定函数把每堆按 k 向上取整后求和。第一个使判定为真的速度即答案。
                 int l = 1, r = (int) 1e9;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     int s = 0;
                     for (int x : piles) {
+                        // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 2 → 3 → 4。
                         s += (x + mid - 1) / mid;
                     }
                     if (s <= h) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -72,9 +80,11 @@ public class LT0875KokoEatingBananas {
                 while (true) {
                     long totalTime = 0;
                     for (int pile : piles) {
+                        // 1. 样例 1 中，观察本行执行后 totalTime 的变化（节选）  3 → 9 → 16 → 27。
                         totalTime += (int) Math.ceil((double) pile / speed);
                     }
 
+                    // 2. 边界自测  令 totalTime 恰好等于 h，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (totalTime <= h) {
                         return speed;
                     }

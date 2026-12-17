@@ -1,4 +1,7 @@
 # LeetCode 364 · 嵌套列表加权和 II / Nested List Weight Sum II · Medium
+# 配套笔记  ../LT_0364_图与网格搜索_嵌套列表加权和_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],2,[1,1]]] → 8
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1240
 # https://leetcode.cn/problems/nested-list-weight-sum-ii/
 # DFS、BFS
@@ -57,8 +60,10 @@ class SolutionV1:
     def depthSumInverse(self, nestedList: list[NestedInteger]) -> int:
         def dfs(x, d):
             nonlocal maxDepth, s, ws
+            # 1. maxDepth 是滚动维护的历史最大值。新候选 d 不能改进时保留原值。
             maxDepth = max(maxDepth, d)
             if x.isInteger():
+                # 2. 本轮对 s 的贡献是 x.getInteger()。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += x.getInteger()
                 ws += x.getInteger() * d
             else:
@@ -71,7 +76,6 @@ class SolutionV1:
         return (maxDepth + 1) * s - ws
 
 # 解法 2 · BFS
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/364.%20Nested%20List%20Weight%20Sum%20II
 class SolutionV2:
@@ -81,14 +85,15 @@ class SolutionV2:
     q = collections.deque(nestedList)
 
     while q:
+      # 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         ni = q.popleft()
         if ni.isInteger():
           prevSum += ni.getInteger()
         else:
           for nextNi in ni.getList():
             q.append(nextNi)
+      # 2. 本轮对 ans 的贡献是 prevSum。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += prevSum
 
     return ans
@@ -98,7 +103,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return sum` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/nested-list-weight-sum-ii.cpp
 # Time:  O(n)

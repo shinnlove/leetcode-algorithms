@@ -1,4 +1,7 @@
 # LeetCode 2392 · 给定条件下构造矩阵 / Build a Matrix With Conditions · Hard
+# 配套笔记  ../LT_2392_图与网格搜索_给定条件下构造矩阵.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[3,2]],[[2,1],[3,2]]] → [[3,0,0],[0,0,1],[0,2,0]]
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1869
 # https://leetcode.cn/problems/build-a-matrix-with-conditions/
 # 拓扑排序、Topological Sort (DFS)
@@ -29,16 +32,17 @@ class SolutionV1:
             g = defaultdict(list)
             indeg = [0] * (k + 1)
             for a, b in cond:
+                # 1. 样例 1 中的一步  b=2, g={}, a=1 → g[1]=[2]。
                 g[a].append(b)
                 indeg[b] += 1
             q = deque([i for i, v in enumerate(indeg[1:], 1) if v == 0])
             res = []
             while q:
                 for _ in range(len(q)):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     i = q.popleft()
                     res.append(i)
                     for j in g[i]:
+                        # 2. 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         indeg[j] -= 1
                         if indeg[j] == 0:
                             q.append(j)
@@ -128,10 +132,10 @@ class SolutionV3:
                     q.append(i)
 
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 order.append(node)
                 for nei in adj[node]:
+                    # 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     indegree[nei] -= 1
                     if not indegree[nei]:
                         q.append(nei)

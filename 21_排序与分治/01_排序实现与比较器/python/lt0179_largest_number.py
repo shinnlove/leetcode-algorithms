@@ -1,4 +1,8 @@
 # LeetCode 179 · 最大数 / Largest Number · Medium
+# 配套笔记  ../LT_0179_排序与分治_最大数.md
+# 字符串拼接比较 ab 和 ba，而非数值直接比较。
+# 手算样例 1（参数列表 → 参考结果）  [[10,2]] → "210"
+# 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 # 21_排序与分治 / 01_排序实现与比较器 · 全局 #223
 # https://leetcode.cn/problems/largest-number/
 # 自定义排序、枚举所有候选
@@ -23,8 +27,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0179.Largest%20Number/README.md
 class SolutionV1:
     def largestNumber(self, nums: list[int]) -> str:
+        # 样例 1 中的一步  nums=[10,2] → nums=["10","2"]。
         nums = [str(v) for v in nums]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums.sort(key=cmp_to_key(lambda a, b: 1 if a + b < b + a else -1))
         return "0" if nums[0] == "0" else "".join(nums)
 

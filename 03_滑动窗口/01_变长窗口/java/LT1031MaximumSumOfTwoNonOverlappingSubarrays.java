@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1031 · 两个无重叠子数组的最大和 / Maximum Sum of Two Non-Overlapping Subarrays · Medium
+ * 配套笔记  ../LT_1031_滑动窗口_两个无重叠子数组的最大和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,6,5,2,2,5,1,9,4],1,2] → 20
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1349
  * https://leetcode.cn/problems/maximum-sum-of-two-non-overlapping-subarrays/
  * 前缀和 + 枚举、逐项迭代
@@ -44,10 +47,12 @@ public class LT1031MaximumSumOfTwoNonOverlappingSubarrays {
                 }
                 int ans = 0;
                 for (int i = firstLen, t = 0; i + secondLen - 1 < n; ++i) {
+                    // 1. t 是滚动维护的历史最大值。新候选 s[i] - s[i - firstLen] 不能改进时保留原值。
                     t = Math.max(t, s[i] - s[i - firstLen]);
                     ans = Math.max(ans, t + s[i + secondLen] - s[i]);
                 }
                 for (int i = secondLen, t = 0; i + firstLen - 1 < n; ++i) {
+                    // 2. t 是滚动维护的历史最大值。新候选 s[i] - s[i - secondLen] 不能改进时保留原值。
                     t = Math.max(t, s[i] - s[i - secondLen]);
                     ans = Math.max(ans, t + s[i + firstLen] - s[i]);
                 }
@@ -58,7 +63,6 @@ public class LT1031MaximumSumOfTwoNonOverlappingSubarrays {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 前缀或分组累计使每个元素只处理常数次。总时间 O(n)，数组型预处理 O(n) 空间，若滚动保存可更低。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1031.%20Maximum%20Sum%20of%20Two%20Non-Overlapping%20Subarrays
      */
@@ -74,6 +78,7 @@ public class LT1031MaximumSumOfTwoNonOverlappingSubarrays {
             int sum = 0;
 
             for (int i = 0; i < n; ++i) {
+              // 1. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += nums[i];
               if (i >= l)
                 sum -= nums[i - l];
@@ -85,6 +90,7 @@ public class LT1031MaximumSumOfTwoNonOverlappingSubarrays {
             sum = 0;
 
             for (int i = n - 1; i >= 0; --i) {
+              // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  4 → 13 → 14 → 15。
               sum += nums[i];
               if (i <= n - r - 1)
                 sum -= nums[i + r];
@@ -95,6 +101,7 @@ public class LT1031MaximumSumOfTwoNonOverlappingSubarrays {
             int ans = 0;
 
             for (int i = 0; i < n - 1; ++i)
+              // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, left[i] + right[i + 1]);
 
             return ans;

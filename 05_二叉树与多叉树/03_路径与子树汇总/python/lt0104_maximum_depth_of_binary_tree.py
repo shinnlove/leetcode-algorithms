@@ -1,4 +1,8 @@
 # LeetCode 104 · 二叉树的最大深度 / Maximum Depth of Binary Tree · Easy
+# 配套笔记  ../LT_0104_二叉树与多叉树_二叉树的最大深度.md
+# 返回左右子树高度最大值加一。
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 3
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #91
 # https://leetcode.cn/problems/maximum-depth-of-binary-tree/
 # 递归、逐层 BFS 计数、显式 DFS 栈携带路径深度
@@ -28,6 +32,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def maxDepth(self, root: TreeNode) -> int:
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return 0
         l, r = self.maxDepth(root.left), self.maxDepth(root.right)
@@ -56,6 +61,7 @@ class SolutionV3:
         best = 0
         while work:
             node, depth = work.pop()
+            # best 是滚动维护的历史最大值。新候选 depth 不能改进时保留原值。
             best = max(best, depth)
             if node.left: work.append((node.left, depth + 1))
             if node.right: work.append((node.right, depth + 1))

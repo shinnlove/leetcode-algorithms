@@ -1,4 +1,7 @@
 # LeetCode 1751 · 最多可以参加的会议数目 II / Maximum Number of Events That Can Be Attended II · Hard
+# 配套笔记  ../LT_1751_二分查找_最多可以参加的会议数目_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,4],[3,4,3],[2,3,1]],2] → 7
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1245
 # https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/
 # 记忆化搜索 + 二分查找、动态规划 + 二分查找、记忆化、动态规划、排序
@@ -23,20 +26,22 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1751.Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II/README.md
 class SolutionV1:
     def maxValue(self, events: list[list[int]], k: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, k: int) -> int:
             if i >= len(events):
                 return 0
+            # 2. 样例 1 中的一步  events[0]=[1,2,4], i=0 → ed=2, val=4。
             _, ed, val = events[i]
             ans = dfs(i + 1, k)
             if k:
                 # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
                 j = bisect_right(events, ed, lo=i + 1, key=lambda x: x[0])
+                # 3. ans 是滚动维护的历史最大值。新候选 dfs(j, k - 1) + val 不能改进时保留原值。
                 ans = max(ans, dfs(j, k - 1) + val)
             return ans
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 4. 先使 events 有序，后面的二分才能根据中点判断整侧元素。
         events.sort()
         return dfs(0, k)
 
@@ -46,7 +51,6 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1751.Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II/README.md
 class SolutionV2:
     def maxValue(self, events: list[list[int]], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         events.sort(key=lambda x: x[1])
         n = len(events)
         f = [[0] * (k + 1) for _ in range(n + 1)]
@@ -54,16 +58,16 @@ class SolutionV2:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             p = bisect_left(events, st, hi=i - 1, key=lambda x: x[1])
             for j in range(1, k + 1):
+                # 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = max(f[i - 1][j], f[p][j - 1] + val)
         return f[n][k]
 
 # 解法 3 · 记忆化、动态规划、排序
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nklog n)，空间 O(nk)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1751.%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II
 class SolutionV3:
   def maxValue(self, events: list[list[int]], k: int) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 先使 events 有序，后面的二分才能根据中点判断整侧元素。
     events.sort()
 
     @functools.lru_cache(None)

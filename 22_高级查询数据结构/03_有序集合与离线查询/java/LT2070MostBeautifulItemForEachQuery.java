@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2070 · 每一个查询的最大美丽值 / Most Beautiful Item for Each Query · Medium
+ * 配套笔记  ../LT_2070_高级查询数据结构_每一个查询的最大美丽值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,2],[2,4],[5,6],[3,5]],[1,2,3,4,5,6]] → [2,4,5,5,6,6]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1538
  * https://leetcode.cn/problems/most-beautiful-item-for-each-query/
  * 排序 + 离线查询、排序 + 二分查找
@@ -36,7 +39,6 @@ public class LT2070MostBeautifulItemForEachQuery {
     public static class Method1 {
         public static class Solution {
             public int[] maximumBeauty(int[][] items, int[] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(items, (a, b) -> a[0] - b[0]);
                 int n = items.length;
                 int m = queries.length;
@@ -49,6 +51,7 @@ public class LT2070MostBeautifulItemForEachQuery {
                 int i = 0, mx = 0;
                 for (int j : idx) {
                     while (i < n && items[i][0] <= queries[j]) {
+                        // mx 是滚动维护的历史最大值。新候选 items[i][1] 不能改进时保留原值。
                         mx = Math.max(mx, items[i][1]);
                         ++i;
                     }
@@ -68,7 +71,6 @@ public class LT2070MostBeautifulItemForEachQuery {
     public static class Method2 {
         public static class Solution {
             public int[] maximumBeauty(int[][] items, int[] queries) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(items, (a, b) -> a[0] - b[0]);
                 int n = items.length;
                 int m = queries.length;
@@ -92,7 +94,6 @@ public class LT2070MostBeautifulItemForEachQuery {
 
     /**
      * 解法 3 · 二分查找、排序
-     * 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(sort + qlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2070.%20Most%20Beautiful%20Item%20for%20Each%20Query
      */
@@ -103,7 +104,6 @@ public class LT2070MostBeautifulItemForEachQuery {
             int[] prices = new int[items.length];
             int[] maxBeautySoFar = new int[items.length + 1];
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(items, Comparator.comparingInt(item -> item[0]));
 
             for (int i = 0; i < items.length; ++i)
@@ -120,6 +120,7 @@ public class LT2070MostBeautifulItemForEachQuery {
           private int firstGreater(int[][] items, int q) {
             int l = 0;
             int r = items.length;
+            // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while (l < r) {
               final int m = (l + r) / 2;
               if (items[m][0] > q)

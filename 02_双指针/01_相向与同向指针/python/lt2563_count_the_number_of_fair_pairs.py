@@ -1,4 +1,7 @@
 # LeetCode 2563 · 统计公平数对的数目 / Count the Number of Fair Pairs · Medium
+# 配套笔记  ../LT_2563_双指针_统计公平数对的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,7,4,4,5],3,6] → 6
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #598
 # https://leetcode.cn/problems/count-the-number-of-fair-pairs/
 # 排序 + 二分查找、两次相向双指针
@@ -23,12 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2500-2599/2563.Count%20the%20Number%20of%20Fair%20Pairs/README.md
 class SolutionV1:
     def countFairPairs(self, nums: list[int], lower: int, upper: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans = 0
         for i, x in enumerate(nums):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(nums, lower - x, lo=i + 1)
+            # 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             k = bisect_left(nums, upper - x + 1, lo=i + 1)
             ans += k - j
         return ans
@@ -39,7 +43,7 @@ class SolutionV1:
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/332/b/README.md
 class SolutionV2:
     def countFairPairs(self, nums: List[int], lower: int, upper: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         def count(upper: int) -> int:
             res = 0
@@ -49,6 +53,7 @@ class SolutionV2:
                     j -= 1
                 if j == i:
                     break
+                # 2. 本轮对 res 的贡献是 j - i。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += j - i
             return res
         return count(upper) - count(lower - 1)

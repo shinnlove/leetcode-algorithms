@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 710 · 黑名单中的随机数 / Random Pick with Blacklist · Hard
+ * 配套笔记  ../LT_0710_二分查找_黑名单中的随机数.md
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1975
  * https://leetcode.cn/problems/random-pick-with-blacklist/
  * 哈希表、逐项迭代
@@ -40,6 +42,7 @@ public class LT0710RandomPickWithBlacklist {
                     black.add(b);
                 }
                 for (int b : blacklist) {
+                    // 边界自测  令 b 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (b < k) {
                         while (black.contains(i)) {
                             ++i;
@@ -64,7 +67,6 @@ public class LT0710RandomPickWithBlacklist {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 Constructor pick(): O(／blacklist／)，空间 O(／blacklist／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/710.%20Random%20Pick%20with%20Blacklist
      */
@@ -79,6 +81,7 @@ public class LT0710RandomPickWithBlacklist {
             int maxAvailable = n - 1;
 
             for (final int b : blacklist)
+              // 边界自测  令 b 恰好等于 validRange，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (b < validRange) {
                 // Find the slot that haven't been used.
                 while (map.containsKey(maxAvailable))

@@ -1,4 +1,7 @@
 // LeetCode 1655 · 分配重复整数 / Distribute Repeating Integers · Hard
+// 配套笔记  ../LT_1655_动态规划_分配重复整数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2]] → false
+// 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 // 11_动态规划 / 12_状态压缩 · 全局 #1986
 // https://leetcode.cn/problems/distribute-repeating-integers/
 // 状态压缩动态规划 + 子集枚举
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 状态压缩动态规划 + 子集枚举
+// 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 顾客至多 $10$ 人，每种数的存量要完整分给若干顾客。子集分配可用 $2^m$ 表示谁已被满足。 先把频次收成 $arr$，并预处理顾客子集的需求之和 $s[j]$。 $f[i][j]$ 表示前 $i$ 种数字能否满足顾客集合 $j$。 枚举 $j$ 的子集 $k$ 分给第 $i$ 种数，当 $s[k]≤ arr[i]$ 且剩余集合已被前 $i-1$ 种满足时转移。答案是 $f[n-1][2^m-1]$。
 // 时间复杂度 O(n 3^m)，空间复杂度 O(n 2^m)。其中 n 是数组 nums 中不同整数的个数；而 m 是数组 quantity 的长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1655.Distribute%20Repeating%20Integers/README.md
@@ -20,6 +24,7 @@ public:
         for (int i = 1; i < 1 << m; ++i) {
             for (int j = 0; j < m; ++j) {
                 if (i >> j & 1) {
+                    // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     s[i] = s[i ^ (1 << j)] + quantity[j];
                     break;
                 }
@@ -61,7 +66,6 @@ public:
 }
 
 // 解法 2 · 动态规划、哈希计数、位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(50 · 3^m)，空间 O(50 · 2^m)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1655.%20Distribute%20Repeating%20Integers
 namespace method2 {
@@ -79,7 +83,6 @@ class Solution {
     // dp[i][j] := true if it's possible to distribute freqs[i..n), where j is
     // the bitmask of the selected quantity
     vector<vector<bool>> dp(n + 1, vector<bool>(maxMask));
-    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[n][maxMask - 1] = true;
 
     for (int i = n - 1; i >= 0; --i)
@@ -92,6 +95,7 @@ class Solution {
             dp[i][mask] = dp[i][mask] || dp[i + 1][mask | submask];
       }
 
+    // 1. 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0][0];
   }
 
@@ -122,6 +126,7 @@ class Solution {
     int sum = 0;
     for (int i = 0; i < quantity.size(); ++i)
       if (mask >> i & 1)
+        // 2. 本轮对 sum 的贡献是 quantity[i]。手推时保留累加前后的两个值，检查是否多算了一次。
         sum += quantity[i];
     return sum;
   }
@@ -129,7 +134,6 @@ class Solution {
 }
 
 // 解法 3 · 二维状态表、选择算法实现
-// 代码使用二维状态表、选择算法。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + m * 3^m)，空间 O(n + 2^m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/distribute-repeating-integers.cpp
 namespace method3 {
@@ -147,13 +151,13 @@ public:
         vector<int> requirement(total + 1);
         for (int mask = 0; mask < size(requirement); ++mask) {  // Time: O(2^m)
             for (int i = 0; i < size(quantity); ++i) {  // Time: O(m)
+                // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 if (mask & (1 << i)) {
                     requirement[mask] += quantity[i];
                 }
             }
         }
         vector<vector<int>> dp(2, vector<int>(total + 1));
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0][0] = 1;
         int i = 0;
         vector<int> cnts;

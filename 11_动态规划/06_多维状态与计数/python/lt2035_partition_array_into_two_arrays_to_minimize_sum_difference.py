@@ -1,4 +1,7 @@
 # LeetCode 2035 · 将数组分成两个数组并最小化数组和的差 / Partition Array Into Two Arrays to Minimize Sum Difference · Hard
+# 配套笔记  ../LT_2035_动态规划_将数组分成两个数组并最小化数组和的差.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,7,3]] → 2
+# 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 # 11_动态规划 / 06_多维状态与计数 · 全局 #536
 # https://leetcode.cn/problems/partition-array-into-two-arrays-to-minimize-sum-difference/
 # 题解实现、DFS、二分查找、排序
@@ -30,8 +33,10 @@ class SolutionV1:
             s = cnt = 0
             s1 = cnt1 = 0
             for j in range(n):
+                # 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 if (i & (1 << j)) != 0:
                     s += nums[j]
+                    # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     s1 += nums[n + j]
                     cnt1 += 1
@@ -39,11 +44,11 @@ class SolutionV1:
                     s -= nums[j]
                     s1 -= nums[n + j]
             f[cnt].add(s)
+            # 3. 样例 1 中的一步  s1=-10, g={}, cnt1=0 → g[0]={-10}。
             g[cnt1].add(s1)
 
         ans = inf
         for i in range(n + 1):
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             fi, gi = sorted(list(f[i])), sorted(list(g[n - i]))
             # min(abs(f[i] + g[n - i]))
             for a in fi:
@@ -55,13 +60,13 @@ class SolutionV1:
                         right = mid
                     else:
                         left = mid + 1
+                # 4. ans 是滚动维护的历史最小值。新候选 abs(a + gi[left]) 不能改进时保留原值。
                 ans = min(ans, abs(a + gi[left]))
                 if left > 0:
                     ans = min(ans, abs(a + gi[left - 1]))
         return ans
 
 # 解法 2 · DFS、二分查找、排序
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(n · 2^{n/2})，空间 O(2^{n/2})
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2035.%20Partition%20Array%20Into%20Two%20Arrays%20to%20Minimize%20Sum%20Difference
 class SolutionV2:
@@ -94,7 +99,7 @@ class SolutionV2:
     for lCount in range(n):
       l = lSums[lCount]
       r = rSums[n - lCount]
-      # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+      # 1. 先使 r 有序，后面的二分才能根据中点判断整侧元素。
       r.sort()
       for lSum in l:
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
@@ -102,6 +107,7 @@ class SolutionV2:
         if i < len(r):
           sumPartOne = summ - lSum - r[i]
           sumPartTwo = summ - sumPartOne
+          # 2. ans 是滚动维护的历史最小值。新候选 abs(sumPartOne - sumPartTwo) 不能改进时保留原值。
           ans = min(ans, abs(sumPartOne - sumPartTwo))
         if i > 0:
           sumPartOne = summ - lSum - r[i - 1]
@@ -115,7 +121,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 二分查找、排序、回溯
-# 代码使用有穷排列枚举。与首解相比，省去位集合、散列表。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n * 2^n)，空间 O(2^n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/partition-array-into-two-arrays-to-minimize-sum-difference.cpp
 # Time:  O(n * 2^n)
@@ -135,14 +140,15 @@ class SolutionV3(object):
         total1, total2 = sum(left), sum(right)
         result = float("inf")
         for k in range(len(left)+1): 
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sums = sorted(2*sum(comb)-total1 for comb in itertools.combinations(left, k))
             for comb in itertools.combinations(right, len(left)-k): 
                 diff = 2*sum(comb)-total2
                 # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 i = bisect.bisect_left(sums, -diff)
                 if i < len(sums):
+                    # 1. result 是滚动维护的历史最小值。新候选 abs(sums[i]+diff) 不能改进时保留原值。
                     result = min(result, abs(sums[i]+diff))
                 if i > 0:
+                    # 2. result 是滚动维护的历史最小值。新候选 abs(sums[i-1]+diff) 不能改进时保留原值。
                     result = min(result, abs(sums[i-1]+diff))
         return result

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2250 · 统计包含每个点的矩形数目 / Count Number of Rectangles Containing Each Point · Medium
+ * 配套笔记  ../LT_2250_二分查找_统计包含每个点的矩形数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[2,5]],[[2,1],[1,4]]] → [2,1]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #930
  * https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/
  * 排序 + 二分、按纵坐标排序
@@ -44,7 +47,6 @@ public class LT2250CountNumberOfRectanglesContainingEachPoint {
                     d[r[1]].add(r[0]);
                 }
                 for (List<Integer> v : d) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(v);
                 }
                 int m = points.length;
@@ -56,13 +58,17 @@ public class LT2250CountNumberOfRectanglesContainingEachPoint {
                         List<Integer> xs = d[h];
                         int left = 0, right = xs.size();
                         while (left < right) {
+                            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                             int mid = (left + right) >> 1;
                             if (xs.get(mid) >= x) {
+                                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                                 right = mid;
                             } else {
+                                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                                 left = mid + 1;
                             }
                         }
+                        // 4. 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 0 → 1 → 1。
                         cnt += xs.size() - left;
                     }
                     ans[i] = cnt;
@@ -81,7 +87,6 @@ public class LT2250CountNumberOfRectanglesContainingEachPoint {
     public static class Method2 {
         public static class Solution {
             public int[] countRectangles(int[][] rectangles, int[][] points) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(rectangles, (a, b) -> b[0] - a[0]);
 
                 var n = points.length;
@@ -105,7 +110,6 @@ public class LT2250CountNumberOfRectanglesContainingEachPoint {
 
     /**
      * 解法 3 · 二分查找、排序
-     * 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(100sort) = O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2250.%20Count%20Number%20of%20Rectangles%20Containing%20Each%20Point
      */
@@ -128,6 +132,7 @@ public class LT2250CountNumberOfRectanglesContainingEachPoint {
               int count = 0;
               for (int y = points[i][1]; y < 101; ++y) {
                 List<Integer> xs = yToXs[y];
+                // 样例 1 中，观察本行执行后 count 的变化（节选）  0 → 0 → 1 → 1。
                 count += xs.size() - firstGreaterEqual(xs, points[i][0]);
               }
               ans[i] = count;

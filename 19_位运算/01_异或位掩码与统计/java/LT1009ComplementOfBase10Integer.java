@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1009 · 十进制整数的反码 / Complement of Base 10 Integer · Easy
+ * 配套笔记  ../LT_1009_位运算_十进制整数的反码.md
+ * 手算样例 1（参数列表 → 参考结果）  [5] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #687
  * https://leetcode.cn/problems/complement-of-base-10-integer/
  * 位运算
@@ -37,6 +40,7 @@ public class LT1009ComplementOfBase10Integer {
                 }
                 int ans = 0, i = 0;
                 while (n != 0) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 2 → 2。
                     ans |= (n & 1 ^ 1) << (i++);
                     n >>= 1;
                 }

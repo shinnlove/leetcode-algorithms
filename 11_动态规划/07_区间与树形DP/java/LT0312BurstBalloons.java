@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 312 · 戳气球 / Burst Balloons · Hard
+ * 配套笔记  ../LT_0312_动态规划_戳气球.md
+ * 把区间中最后戳破的气球作为分割点。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,5,8]] → 167
+ * 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
  * 11_动态规划 / 07_区间与树形DP · 全局 #382
  * https://leetcode.cn/problems/burst-balloons/
  * 动态规划、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -51,10 +55,12 @@ public class LT0312BurstBalloons {
                 for (int i = n - 1; i >= 0; i--) {
                     for (int j = i + 2; j <= n + 1; j++) {
                         for (int k = i + 1; k < j; k++) {
+                            // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[i][k] + f[k][j] + arr[i] * arr[k] * arr[j]);
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[0][n + 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0][n + 1];
             }
         }
@@ -79,7 +85,6 @@ public class LT0312BurstBalloons {
                 int[][] dp = new int[n + 2][n + 2];
                 for (int i = 0; i <= n; i++) {
                     for (int j = 0; j <= n; j++) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][j] = -1;
                     }
                 }
@@ -92,13 +97,16 @@ public class LT0312BurstBalloons {
                     return 0;
                 }
                 if (dp[l][r] != -1) {
+                    // 1. 需要交出的状态是 dp[l][r]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[l][r];
                 }
 
                 dp[l][r] = 0;
                 for (int i = l; i <= r; i++) {
+                    // 2. 样例 1 中，观察本行执行后 coins 的变化（节选）  3 → 3 → 5 → 40。
                     int coins = nums[l - 1] * nums[i] * nums[r + 1];
                     coins += dfs(nums, l, i - 1, dp) + dfs(nums, i + 1, r, dp);
+                    // 3. 写入 dp[l][r] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[l][r] = Math.max(dp[l][r], coins);
                 }
                 return dp[l][r];
@@ -126,14 +134,16 @@ public class LT0312BurstBalloons {
                 for (int l = n; l >= 1; l--) {
                     for (int r = l; r <= n; r++) {
                         for (int i = l; i <= r; i++) {
+                            // 1. 样例 1 中，观察本行执行后 coins 的变化（节选）  40 → 40 → 5 → 8。
                             int coins = newNums[l - 1] * newNums[i] * newNums[r + 1];
                             coins += dp[l][i - 1] + dp[i + 1][r];
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                            // 2. 写入 dp[l][r] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[l][r] = Math.max(dp[l][r], coins);
                         }
                     }
                 }
 
+                // 3. 需要交出的状态是 dp[1][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[1][n];
             }
         }

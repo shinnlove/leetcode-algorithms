@@ -1,4 +1,8 @@
 // LeetCode 1423 · 可获得的最大点数 / Maximum Points You Can Obtain from Cards · Medium
+// 配套笔记  ../LT_1423_滑动窗口_可获得的最大点数.md
+// 取两端转为留下长度 n-k 的最小中间窗口。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,1],3] → 12
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #338
 // https://leetcode.cn/problems/maximum-points-you-can-obtain-from-cards/
 // 滑动窗口、Prefix & 后缀 Sums、枚举所有候选
@@ -20,6 +24,7 @@ public:
         int ans = s;
         for (int i = 0; i < k; ++i) {
             s += cardPoints[i] - cardPoints[n - k + i];
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, s);
         }
         return ans;
@@ -50,6 +55,7 @@ public:
         int res = 0;
         for (int left = 0; left <= k; left++) {
             int right = k - left;
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, prefix[left] + suffix[n - right]);
         }
 
@@ -80,6 +86,7 @@ public:
                 rightSum += cardPoints[i];
             }
 
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, leftSum + rightSum);
         }
 

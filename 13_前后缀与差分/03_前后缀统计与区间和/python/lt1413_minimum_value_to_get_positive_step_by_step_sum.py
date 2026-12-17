@@ -1,4 +1,8 @@
 # LeetCode 1413 · 逐步求和得到正数的最小值 / Minimum Value to Get Positive Step by Step Sum · Easy
+# 配套笔记  ../LT_1413_前后缀与差分_逐步求和得到正数的最小值.md
+# 最小前缀和：从0累计所有前缀和，最小值为minPrefix。起始值至少为1-minPrefix，并且至少为1，才能保证每个中间和都为正。
+# 手算样例 1（参数列表 → 参考结果）  [[-3,2,-3,4,2]] → 5
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #968
 # https://leetcode.cn/problems/minimum-value-to-get-positive-step-by-step-sum/
 # 题解实现
@@ -24,6 +28,7 @@ class SolutionV1:
     def minStartValue(self, nums: list[int]) -> int:
         s, t = 0, inf
         for num in nums:
+            # 本轮对 s 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
             s += num
             t = min(t, s)
         return max(1, 1 - t)

@@ -1,4 +1,8 @@
 # LeetCode 58 · 最后一个单词的长度 / Length of Last Word · Easy
+# 配套笔记  ../LT_0058_字符串专项_最后一个单词的长度.md
+# 逆向跳过末尾空格再数单词长度。
+# 手算样例 1（参数列表 → 参考结果）  ["Hello World"] → 5
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #152
 # https://leetcode.cn/problems/length-of-last-word/
 # 逆向遍历 + 双指针、Iteration - I、Iteration - II
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0058.Length%20of%20Last%20Word/README.md
 class SolutionV1:
     def lengthOfLastWord(self, s: str) -> int:
+        # 样例 1 中的一步  s="Hello World" → i=10。
         i = len(s) - 1
         while i >= 0 and s[i] == ' ':
             i -= 1

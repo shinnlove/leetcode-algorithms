@@ -1,4 +1,8 @@
 # LeetCode 19 · 删除链表的倒数第 N 个结点 / Remove Nth Node From End of List · Medium
+# 配套笔记  ../LT_0019_链表_删除链表的倒数第_N_个结点.md
+# 让前指针领先 N 步，统一处理删除头节点。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [1,2,3,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #61
 # https://leetcode.cn/problems/remove-nth-node-from-end-of-list/
 # 快慢指针、双指针、枚举所有候选
@@ -28,9 +32,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(next=head)
         fast = slow = dummy
         for _ in range(n):
+            # 2. 样例 1 中的一步  fast.next=1→2→3→4→5, fast=0→1→2→3→4→5 → fast=1→2→3→4→5。
             fast = fast.next
         while fast.next:
             slow, fast = slow.next, fast.next
@@ -38,6 +44,7 @@ class SolutionV1:
         return dummy.next
 
 # 解法 2 · 双指针
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # Use two pointers so that the gap between them is exactly `n`. Move the right pointer `n` steps ahead first. Then move both pointers together. When the right pointer reaches the end, the left pointer will be just before the node we must remove. This avoids a separate length-counting pass, while still traversing the list in `O(N)` time. The key benefit is that the `n`-node gap tells us where to delete without storing nodes or…
 # 时间: O(N) 空间: O(1)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-node-from-end-of-linked-list.md
@@ -49,6 +56,7 @@ class SolutionV1:
 
 class SolutionV2:
     def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
+        # 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(0, head)
         left = dummy
         right = head
@@ -65,6 +73,7 @@ class SolutionV2:
         return dummy.next
 
 # 解法 3 · 枚举所有候选
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # We store all nodes in an array so we can directly access the node that is `n` positions from the end. Once we know which node to delete, we simply adjust the `next` pointer of the previous node.
 # 时间: O(N) 空间: O(N)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-node-from-end-of-linked-list.md

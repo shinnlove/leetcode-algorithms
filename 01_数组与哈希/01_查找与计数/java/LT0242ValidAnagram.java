@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 242 · 有效的字母异位词 / Valid Anagram · Easy
+ * 配套笔记  ../LT_0242_数组与哈希_有效的字母异位词.md
+ * 比较两个字符串的字符频数。
+ * 手算样例 1（参数列表 → 参考结果）  ["anagram","nagaram"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #123
  * https://leetcode.cn/problems/valid-anagram/
  * 计数、排序、哈希表
@@ -46,6 +50,7 @@ public class LT0242ValidAnagram {
                 }
                 int[] cnt = new int[26];
                 for (int i = 0; i < s.length(); ++i) {
+                    // cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                     --cnt[t.charAt(i) - 'a'];
                 }
@@ -74,7 +79,7 @@ public class LT0242ValidAnagram {
 
                 char[] sSort = s.toCharArray();
                 char[] tSort = t.toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 sSort 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(sSort);
                 Arrays.sort(tSort);
                 return Arrays.equals(sSort, tSort);
@@ -98,6 +103,7 @@ public class LT0242ValidAnagram {
                 HashMap<Character, Integer> countS = new HashMap<>();
                 HashMap<Character, Integer> countT = new HashMap<>();
                 for (int i = 0; i < s.length(); i++) {
+                    // 查 countS 时，键 s.charAt(i) 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     countS.put(s.charAt(i), countS.getOrDefault(s.charAt(i), 0) + 1);
                     countT.put(t.charAt(i), countT.getOrDefault(t.charAt(i), 0) + 1);
                 }

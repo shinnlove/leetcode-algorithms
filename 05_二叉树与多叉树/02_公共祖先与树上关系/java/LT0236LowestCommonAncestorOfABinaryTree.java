@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 236 · 二叉树的最近公共祖先 / Lowest Common Ancestor of a Binary Tree · Medium
+ * 配套笔记  ../LT_0236_二叉树与多叉树_二叉树的最近公共祖先.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,1] → 3
+ * 自测  允许节点成为它自己的祖先。如果一个目标位于另一个目标的子树中，答案就是较高的那个。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #39
  * https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/
  * 后序汇总左右子树的命中节点、建立父指针并比较祖先链、保存根到两个目标的路径
@@ -38,6 +41,7 @@ public class LT0236LowestCommonAncestorOfABinaryTree {
          */
         public static class Solution {
             public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null || root == p || root == q) {
                     return root;
                 }
@@ -69,13 +73,13 @@ public class LT0236LowestCommonAncestorOfABinaryTree {
          */
         public static class Solution {
             public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return null;
                 Map<TreeNode, TreeNode> parent = new HashMap<>();
                 Queue<TreeNode> queue = new LinkedList<>();
                 parent.put(root, null);
                 queue.add(root);
                 while (!parent.containsKey(p) || !parent.containsKey(q)) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = queue.poll();
                     if (node.left != null) {
                         parent.put(node.left, node);
@@ -89,6 +93,7 @@ public class LT0236LowestCommonAncestorOfABinaryTree {
 
                 Set<TreeNode> ancestors = new HashSet<>();
                 while (p != null) {
+                    // 2. 样例 1 中，观察本行执行后 ancestors 的变化（节选）  [树节点(5)] → [树节点(5),树节点(3)]。
                     ancestors.add(p);
                     p = parent.get(p);
                 }
@@ -126,11 +131,14 @@ public class LT0236LowestCommonAncestorOfABinaryTree {
             }
 
             private boolean[] dfs(TreeNode node, TreeNode p, TreeNode q) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null || lca != null) {
                     return new boolean[]{false, false};
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 boolean[] left = dfs(node.left, p, q);
                 boolean[] right = dfs(node.right, p, q);
+                // 3. 样例 1 中，观察本行执行后 foundP 的变化（节选）  false → false → false → false。
                 boolean foundP = left[0] || right[0] || node == p;
                 boolean foundQ = left[1] || right[1] || node == q;
                 if (foundP && foundQ && lca == null) {

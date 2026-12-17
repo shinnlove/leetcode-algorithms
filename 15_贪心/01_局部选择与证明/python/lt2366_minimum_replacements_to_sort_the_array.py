@@ -1,4 +1,7 @@
 # LeetCode 2366 · 将数组排序的最少替换次数 / Minimum Replacements to Sort the Array · Hard
+# 配套笔记  ../LT_2366_贪心_将数组排序的最少替换次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,3]] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1946
 # https://leetcode.cn/problems/minimum-replacements-to-sort-the-array/
 # 贪心
@@ -24,12 +27,14 @@ class SolutionV1:
     def minimumReplacement(self, nums: list[int]) -> int:
         ans = 0
         n = len(nums)
+        # 1. 样例 1 中的一步  nums[-1]=3 → mx=3。
         mx = nums[-1]
         for i in range(n - 2, -1, -1):
             if nums[i] <= mx:
                 mx = nums[i]
                 continue
             k = (nums[i] + mx - 1) // mx
+            # 2. 本轮对 ans 的贡献是 k - 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += k - 1
             mx = nums[i] // k
         return ans
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 贪心, 数学
-# 代码使用反转顺序、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-replacements-to-sort-the-array.cpp
 # Time:  O(n)

@@ -1,4 +1,7 @@
 // LeetCode 718 · 最长重复子数组 / Maximum Length of Repeated Subarray · Medium
+// 配套笔记  ../LT_0718_动态规划_最长重复子数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,1],[3,2,1,4,7]] → 3
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1196
 // https://leetcode.cn/problems/maximum-length-of-repeated-subarray/
 // 动态规划
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 动态规划
+// 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 求两个数组的最长公共连续子数组。长度均为 $1000$，枚举起点再匹配最坏 $O(n^3)$，不能接受；公共子序列的 DP 也不要求连续。 连续意味着只有在两端字符相等时，长度才能由「去掉末元后的公共后缀」加一得到，否则这段后缀长度为 $0$。 令 $f[i][j]$ 为以 $nums1[i-1]$、 $nums2[j-1]$ 结尾的公共后缀长，相等则 $f[i-1][j-1]+1$，否则为 $0$。遍历取全局最大。时间 $O(mn)$。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是数组 nums1 和 nums2 的长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0718.Maximum%20Length%20of%20Repeated%20Subarray/README.md
@@ -21,6 +25,7 @@ public:
             for (int j = 1; j <= n; ++j) {
                 if (nums1[i - 1] == nums2[j - 1]) {
                     f[i][j] = f[i - 1][j - 1] + 1;
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, f[i][j]);
                 }
             }
@@ -31,7 +36,6 @@ public:
 }
 
 // 解法 2 · 2D 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/718.%20Maximum%20Length%20of%20Repeated%20Subarray
 namespace method2 {
@@ -41,12 +45,13 @@ class Solution {
     const int m = nums1.size();
     const int n = nums2.size();
     int ans = 0;
+    // 1. 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
     vector<int> dp(n + 1);
 
     for (int i = m - 1; i >= 0; --i)
       for (int j = 0; j < n; ++j) {  // The order is important.
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[j] = nums1[i] == nums2[j] ? dp[j + 1] + 1 : 0;
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, dp[j]);
       }
 
@@ -56,7 +61,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、哈希计数、双指针
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(m * n * log(min(m, n)))，空间 O(min(m, n))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-length-of-repeated-subarray.cpp
 namespace method3 {
@@ -67,6 +71,7 @@ public:
             return findLength(B, A);
         }
         int left = 0, right = min(A.size(), B.size()) + 1;
+        // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (left < right) {
             const auto mid = left + (right-left) / 2;
             if (!check(mid, A, B)) {  // find the min idx such that check(idx) == false

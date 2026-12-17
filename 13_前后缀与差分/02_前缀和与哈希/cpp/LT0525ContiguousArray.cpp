@@ -1,4 +1,8 @@
 // LeetCode 525 · 连续数组 / Contiguous Array · Medium
+// 配套笔记  ../LT_0525_前后缀与差分_连续数组.md
+// 把零映射为负一，等量问题转为和为零。
+// 手算样例 1（参数列表 → 参考结果）  [[0,1]] → 2
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #204
 // https://leetcode.cn/problems/contiguous-array/
 // 前缀和 + 哈希表、枚举所有候选
@@ -20,6 +24,7 @@ public:
         for (int i = 0; i < nums.size(); ++i) {
             s += nums[i] ? 1 : -1;
             if (d.contains(s)) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, i - d[s]);
             } else {
                 d[s] = i;
@@ -60,7 +65,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/525.%20Contiguous%20Array
 namespace method3 {
@@ -75,6 +79,7 @@ class Solution {
       prefix += nums[i] ? 1 : -1;
       if (const auto it = prefixToIndex.find(prefix);
           it != prefixToIndex.cend())
+        // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, i - it->second);
       else
         prefixToIndex[prefix] = i;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 414 · 第三大的数 / Third Maximum Number · Easy
+ * 配套笔记  ../LT_0414_排序与分治_第三大的数.md
+ * 维护三个不同的最大值，小心哨兵与 int 下界。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,1]] → 1
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #469
  * https://leetcode.cn/problems/third-maximum-number/
  * 一次遍历、$O(n)$
@@ -44,6 +48,7 @@ public class LT0414ThirdMaximumNumber {
                     if (num == m1 || num == m2 || num == m3) {
                         continue;
                     }
+                    // 边界自测  令 num 恰好等于 m1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (num > m1) {
                         m3 = m2;
                         m2 = m1;
@@ -62,7 +67,6 @@ public class LT0414ThirdMaximumNumber {
 
     /**
      * 解法 2 · $O(n)$
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/414.%20Third%20Maximum%20Number
      */
@@ -74,6 +78,7 @@ public class LT0414ThirdMaximumNumber {
 
             for (final int num : nums)
               if (seen.add(num)) {
+                // 样例 1 中，观察本行执行后 minHeap 的变化（节选）  [3] → [2,3] → [1,3,2]。
                 minHeap.offer(num);
                 if (minHeap.size() > 3)
                   minHeap.poll();

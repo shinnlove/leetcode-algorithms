@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 325 · 和等于 k 的最长子数组长度 / Maximum Size Subarray Sum Equals k · Medium
+ * 配套笔记  ../LT_0325_前后缀与差分_和等于_k_的最长子数组长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,-1,5,-2,3],3] → 4
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #585
  * https://leetcode.cn/problems/maximum-size-subarray-sum-equals-k/
  * 哈希表 + 前缀和
@@ -38,6 +41,7 @@ public class LT0325MaximumSizeSubarraySumEqualsK {
                 int ans = 0;
                 long s = 0;
                 for (int i = 0; i < nums.length; ++i) {
+                    // 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                     ans = Math.max(ans, i - d.getOrDefault(s - k, i));
                     d.putIfAbsent(s, i);
@@ -50,7 +54,6 @@ public class LT0325MaximumSizeSubarraySumEqualsK {
 
     /**
      * 解法 2 · 前缀和
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/325.%20Maximum%20Size%20Subarray%20Sum%20Equals%20k
      */
@@ -63,9 +66,11 @@ public class LT0325MaximumSizeSubarraySumEqualsK {
             prefixToIndex.put(0, -1);
 
             for (int i = 0; i < nums.length; ++i) {
+              // 1. 样例 1 中，观察本行执行后 prefix 的变化（节选）  1 → 0 → 5 → 3。
               prefix += nums[i];
               final int target = prefix - k;
               if (prefixToIndex.containsKey(target))
+                // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, i - prefixToIndex.get(target));
               prefixToIndex.putIfAbsent(prefix, i);
             }

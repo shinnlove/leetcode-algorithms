@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3785 · 避免禁用值的最小交换次数 / Minimum Swaps to Avoid Forbidden Values · Hard
+ * 配套笔记  ../LT_3785_贪心_避免禁用值的最小交换次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[3,2,1]] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1809
  * https://leetcode.cn/problems/minimum-swaps-to-avoid-forbidden-values/
  * 多数投票与冲突配对
@@ -51,7 +54,6 @@ public class LT3785MinimumSwapsToAvoidForbiddenValues {
 
     /**
      * 解法 2 · 哈希表
-     * 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3701_3800/s3785_minimum_swaps_to_avoid_forbidden_values/Solution.java
      */
@@ -61,9 +63,11 @@ public class LT3785MinimumSwapsToAvoidForbiddenValues {
                 int n = nums.length;
                 Map<Integer, Integer> map = new HashMap<>();
                 for (int num : nums) {
+                    // 1. 查 map 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     map.put(num, map.getOrDefault(num, 0) + 1);
                 }
                 for (int num : forbidden) {
+                    // 2. 样例 1 中，观察本行执行后 map 的变化（节选）  {1:1,2:1,3:2} → {1:1,2:2,3:2} → {1:2,2:2,3:2}。
                     map.put(num, map.getOrDefault(num, 0) + 1);
                 }
                 for (int val : map.values()) {
@@ -75,6 +79,7 @@ public class LT3785MinimumSwapsToAvoidForbiddenValues {
                 int total = 0;
                 for (int i = 0; i < n; i++) {
                     if (nums[i] == forbidden[i]) {
+                        // 3. 查 map2 时，键 nums[i] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         map2.put(nums[i], map2.getOrDefault(nums[i], 0) + 1);
                         total++;
                     }
@@ -84,6 +89,7 @@ public class LT3785MinimumSwapsToAvoidForbiddenValues {
                 }
                 int maxSwaps = 0;
                 for (int num : map2.values()) {
+                    // 4. maxSwaps 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
                     maxSwaps = Math.max(maxSwaps, num);
                 }
                 return Math.max(maxSwaps, (total + 1) / 2);

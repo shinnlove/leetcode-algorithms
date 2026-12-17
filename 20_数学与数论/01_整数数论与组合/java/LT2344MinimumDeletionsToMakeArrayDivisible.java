@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2344 · 使数组可以被整除的最少删除次数 / Minimum Deletions to Make Array Divisible · Hard
+ * 配套笔记  ../LT_2344_数学与数论_使数组可以被整除的最少删除次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,2,4,3],[9,6,9,3,15]] → 2
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1943
  * https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/
  * 数学 + 排序、数学 + 枚举（无需排序）
@@ -40,7 +43,7 @@ public class LT2344MinimumDeletionsToMakeArrayDivisible {
                 for (int v : numsDivide) {
                     x = gcd(x, v);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length; ++i) {
                     if (x % nums[i] == 0) {
@@ -72,6 +75,7 @@ public class LT2344MinimumDeletionsToMakeArrayDivisible {
                 int y = 1 << 30;
                 for (int v : nums) {
                     if (x % v == 0) {
+                        // y 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                         y = Math.min(y, v);
                     }
                 }
@@ -96,7 +100,6 @@ public class LT2344MinimumDeletionsToMakeArrayDivisible {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return a` 给出了这一版最终取值的位置。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2301_2400/s2344_minimum_deletions_to_make_array_divisible/Solution.java
      */
@@ -105,12 +108,15 @@ public class LT2344MinimumDeletionsToMakeArrayDivisible {
             public int minOperations(int[] nums, int[] numsDivide) {
                 int g = numsDivide[0];
                 for (int i : numsDivide) {
+                    // 1. 样例 1 中，观察本行执行后 g 的变化（节选）  9 → 3 → 3 → 3。
                     g = gcd(g, i);
                 }
                 int minOp = 0;
+                // 2. 给 smallest 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int smallest = Integer.MAX_VALUE;
                 for (int num : nums) {
                     if (g % num == 0) {
+                        // 3. smallest 是滚动维护的历史最小值。新候选 num 不能改进时保留原值。
                         smallest = Math.min(smallest, num);
                     }
                 }

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1966 · 未排序数组中的可被二分查找的数 / Binary Searchable Numbers in an Unsorted Array · Medium
+ * 配套笔记  ../LT_1966_二分查找_未排序数组中的可被二分查找的数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[7]] → 1
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1740
  * https://leetcode.cn/problems/binary-searchable-numbers-in-an-unsorted-array/
  * 维护前缀最大值和后缀最小值
@@ -42,6 +45,7 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
                     if (nums[i] < mx) {
                         ok[i] = 0;
                     }
+                    // 1. mx 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
                     mx = Math.max(mx, nums[i]);
                 }
                 int ans = 0;
@@ -49,6 +53,7 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
                     if (nums[i] > mi) {
                         ok[i] = 0;
                     }
+                    // 2. mi 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
                     mi = Math.min(mi, nums[i]);
                     ans += ok[i];
                 }
@@ -60,7 +65,6 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
 
     /**
      * 解法 2 · 二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1966.%20Binary%20Searchable%20Numbers%20in%20an%20Unsorted%20Array
      */
@@ -96,7 +100,6 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
 
     /**
      * 解法 3 · 二分查找、单调栈
-     * 代码使用双端队列、显式栈。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1966.java
      */
@@ -110,6 +113,7 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
          */
         public int binarySearchableNumbers(int[] nums) {
             Deque<Integer> stack = new LinkedList<>();
+            // 1. 给 maxLeft 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int maxLeft = Integer.MIN_VALUE;
             for (int num : nums) {
                 while (!stack.isEmpty() && stack.peekLast() > num) {
@@ -118,6 +122,7 @@ public class LT1966BinarySearchableNumbersInAnUnsortedArray {
                 if (num >= maxLeft) {
                     stack.addLast(num);
                 }
+                // 2. maxLeft 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
                 maxLeft = Math.max(maxLeft, num);
             }
             return stack.size();

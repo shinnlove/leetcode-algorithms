@@ -1,4 +1,7 @@
 # LeetCode 474 · 一和零 / Ones and Zeroes · Medium
+# 配套笔记  ../LT_0474_动态规划_一和零.md
+# 手算样例 1（参数列表 → 参考结果）  [["10","0001","111001","1","0"],5,3] → 4
+# 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 # 11_动态规划 / 04_背包与计数 · 全局 #584
 # https://leetcode.cn/problems/ones-and-zeroes/
 # 动态规划、动态规划（空间优化）、递归
@@ -29,12 +32,15 @@ class SolutionV1:
             a, b = s.count("0"), s.count("1")
             for j in range(m + 1):
                 for k in range(n + 1):
+                    # 1. 样例 1 中的一步  k=0, f[0][0][0]=0, i=1 → f[1][0][0]=0。
                     f[i][j][k] = f[i - 1][j][k]
                     if j >= a and k >= b:
+                        # 2. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = max(f[i][j][k], f[i - 1][j - a][k - b] + 1)
         return f[sz][m][n]
 
 # 解法 2 · 动态规划（空间优化）
+# 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # $f[i]$ 只依赖 $f[i-1]$，将 $j,k$ 倒序更新并丢掉第一维，空间降为 $O(mn)$，避免同一字符串被用两次。
 # 我们注意到 f[i][j][k] 的计算只和 f[i-1][j][k] 以及 f[i-1][j-a][k-b] 有关，因此我们可以去掉第一维，将空间复杂度优化到 O(mn)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0474.Ones%20and%20Zeroes/README.md
@@ -45,10 +51,12 @@ class SolutionV2:
             a, b = s.count("0"), s.count("1")
             for i in range(m, a - 1, -1):
                 for j in range(n, b - 1, -1):
+                    # 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[i - a][j - b] + 1)
         return f[m][n]
 
 # 解法 3 · 递归
+# 以 dfs(i, m, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This problem is a variant of the 0/1 knapsack problem with two constraints instead of one. For each binary string, we must decide whether to include it in our subset or not. We can try all possible combinations by exploring two branches at each string: include it (if we have enough zeros and ones remaining) or skip it. The goal is to maximize the count of strings we can include while staying within the budget of `m` zeros a…
 # 时间: O(2 ^ N) 空间: O(N) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/ones-and-zeroes.md
@@ -65,6 +73,7 @@ class SolutionV3:
 
             res = dfs(i + 1, m, n)
             if m >= arr[i][0] and n >= arr[i][1]:
+                # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, 1 + dfs(i + 1, m - arr[i][0], n - arr[i][1]))
             return res
 

@@ -1,4 +1,7 @@
 # LeetCode 879 · 盈利计划 / Profitable Schemes · Hard
+# 配套笔记  ../LT_0879_动态规划_盈利计划.md
+# 手算样例 1（参数列表 → 参考结果）  [5,3,[2,2],[2,3]] → 2
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1503
 # https://leetcode.cn/problems/profitable-schemes/
 # 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -25,19 +28,21 @@ class SolutionV1:
     def profitableSchemes(
         self, n: int, minProfit: int, group: list[int], profit: list[int]
     ) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int, k: int) -> int:
             if i >= len(group):
                 return 1 if k == minProfit else 0
             ans = dfs(i + 1, j, k)
             if j + group[i] <= n:
+                # 2. 样例 1 中的一步  ans=0, i=1, j=0 → ans=1。
                 ans += dfs(i + 1, j + group[i], min(k + profit[i], minProfit))
             return ans % (10**9 + 7)
 
         return dfs(0, 0, 0)
 
 # 解法 2 · 动态规划
+# 推演 f[i][j][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 同一三维状态可按物品下标递推，避免递归。 $f[i][j][k]$ 表示前 $i$ 项、人数 $j$、利润至少 $k$ 的方案数。 不选抄上一件，选则从 $f[i-1][j-x][max(0,k-p)]$ 转移。空方案在利润 $0$ 处为 $1$。答案为 $f[m][n][minProfit]$。
 # 时间复杂度 O(mn minProfit)，空间复杂度 O(mn minProfit)。其中 m 和 n 分别为工作的数量和员工的数量，而 minProfit 为至少产生的利润。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0879.Profitable%20Schemes/README.md
@@ -55,10 +60,12 @@ class SolutionV2:
                 for k in range(minProfit + 1):
                     f[i][j][k] = f[i - 1][j][k]
                     if j >= x:
+                        # 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = (f[i][j][k] + f[i - 1][j - x][max(0, k - p)]) % mod
         return f[m][n][minProfit]
 
 # 解法 3 · 动态规划 (自顶向下)
+# 以 dfs(i, n, p) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The recursive solution has overlapping subproblems because the same state (crime index, remaining members, current profit) can be reached through different paths. By memoizing results, we avoid redundant computation. We also cap profit at `minProfit` since any profit beyond the threshold is equivalent for counting purposes.
 # 时间: O(N * m * n) 空间: O(N * m * n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/profitable-schemes.md
@@ -71,6 +78,7 @@ class SolutionV3:
             if i == len(group):
                 return 1 if p >= minProfit else 0
             if (i, n, p) in dp:
+                # 需要交出的状态是 dp[(i, n, p)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, n, p)]
 
             res = dfs(i + 1, n, p)
@@ -78,7 +86,6 @@ class SolutionV3:
                 nxtP = min(p + profit[i], minProfit)
                 res = (res + dfs(i + 1, n - group[i], nxtP)) % mod
 
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[(i, n, p)] = res
             return res
 

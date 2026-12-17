@@ -1,4 +1,7 @@
 // LeetCode 1727 · 重新排列后的最大子矩阵 / Largest Submatrix With Rearrangements · Medium
+// 配套笔记  ../LT_1727_贪心_重新排列后的最大子矩阵.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[1,1,1],[1,0,1]]] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #887
 // https://leetcode.cn/problems/largest-submatrix-with-rearrangements/
 // 预处理 + 排序、贪心、枚举所有候选
@@ -25,9 +28,9 @@ public:
         }
         int ans = 0;
         for (auto& row : matrix) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(row.rbegin(), row.rend());
             for (int j = 0; j < n; ++j) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, (j + 1) * row[j]);
             }
         }
@@ -64,6 +67,7 @@ public:
             }
 
             for (int i = 0; i < heights.size(); i++) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, (i + 1) * matrix[r][heights[i]]);
             }
 
@@ -95,13 +99,13 @@ public:
                 if (ones.empty()) break;
 
                 for (int i = ones.size(); i > 0; i--) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int c = ones.front(); ones.pop();
                     if (matrix[r][c] == 1) {
                         ones.push(c);
                     }
                 }
 
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, (int)ones.size() * (r - startRow + 1));
             }
         }

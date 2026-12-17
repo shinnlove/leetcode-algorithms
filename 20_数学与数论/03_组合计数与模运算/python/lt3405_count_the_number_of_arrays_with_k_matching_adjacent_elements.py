@@ -1,4 +1,7 @@
 # LeetCode 3405 · 统计恰好有 K 个相等相邻元素的数组数目 / Count the Number of Arrays with K Matching Adjacent Elements · Hard
+# 配套笔记  ../LT_3405_数学与数论_统计恰好有_K_个相等相邻元素的数组数目.md
+# 手算样例 1（参数列表 → 参考结果）  [3,2,1] → 4
+# 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 # 20_数学与数论 / 03_组合计数与模运算 · 全局 #1554
 # https://leetcode.cn/problems/count-the-number-of-arrays-with-k-matching-adjacent-elements/
 # 组合数学 + 快速幂

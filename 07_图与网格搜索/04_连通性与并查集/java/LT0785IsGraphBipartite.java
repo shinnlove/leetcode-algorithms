@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 785 · 判断二分图 / Is Graph Bipartite? · Medium
+ * 配套笔记  ../LT_0785_图与网格搜索_判断二分图.md
+ * 相邻节点必须不同色，遍历所有连通分量。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0,2],[0,1,3],[0,2]]] → false
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #282
  * https://leetcode.cn/problems/is-graph-bipartite/
  * 染色法判定二分图、并查集、广度优先搜索
@@ -34,6 +38,7 @@ public class LT0785IsGraphBipartite {
 
     /**
      * 解法 1 · 染色法判定二分图
+     * 以 dfs(i, 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 判断无向图是否二分。 $n≤ 100$，从每个未染色点用两种颜色 DFS，邻点必须异色；若已染色且同色则失败。 图可能不连通，要对每个连通块都染一遍。 遍历所有节点进行染色，比如初始为白色，DFS 对节点相邻的点染上另外一种颜色。如果要染色某节点时，要染的目标颜色和该节点的已经染过的颜色不同，则说明不能构成二分图。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0785.Is%20Graph%20Bipartite/README.md
@@ -87,10 +92,12 @@ public class LT0785IsGraphBipartite {
                 }
                 for (int a = 0; a < n; ++a) {
                     for (int b : graph[a]) {
+                        // 1. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 0 → 0 → 1。
                         int pa = find(a), pb = find(b);
                         if (pa == pb) {
                             return false;
                         }
+                        // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                         p[pb] = find(graph[a][0]);
                     }
                 }
@@ -125,12 +132,12 @@ public class LT0785IsGraphBipartite {
                     color[i] = -1;
 
                     while (!q.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int node = q.poll();
                         for (int nei : graph[node]) {
                             if (color[nei] == color[node]) {
                                 return false;
                             } else if (color[nei] == 0) {
+                                // 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,2] → [1,2,3]。
                                 q.offer(nei);
                                 color[nei] = -color[node];
                             }

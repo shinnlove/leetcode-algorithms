@@ -1,4 +1,7 @@
 # LeetCode 1895 · 最大的幻方 / Largest Magic Square · Medium
+# 配套笔记  ../LT_1895_前后缀与差分_最大的幻方.md
+# 手算样例 1（参数列表 → 参考结果）  [[[7,1,4,5,6],[2,5,1,6,4],[1,5,4,3,2],[1,2,7,3,4]]] → 3
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #1615
 # https://leetcode.cn/problems/largest-magic-square/
 # 前缀和 + 枚举
@@ -27,6 +30,7 @@ class SolutionV1:
         colsum = [[0] * (n + 1) for _ in range(m + 1)]
         for i in range(1, m + 1):
             for j in range(1, n + 1):
+                # 1. 样例 1 中的一步  j=1, rowsum[1][0]=0, i=1 → rowsum[1][1]=7。
                 rowsum[i][j] = rowsum[i][j - 1] + grid[i - 1][j - 1]
                 colsum[i][j] = colsum[i - 1][j] + grid[i - 1][j - 1]
 
@@ -40,6 +44,7 @@ class SolutionV1:
                     return False
             s, i, j = 0, x1, y1
             while i <= x2:
+                # 2. 本轮对 s 的贡献是 grid[i][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += grid[i][j]
                 i += 1
                 j += 1
@@ -71,7 +76,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return prefix[i][r + 1] - prefix[i][l]` 给出了这一版最终取值的位置。
 # 时间 O(mnk^2)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1895.%20Largest%20Magic%20Square
 class SolutionV2:

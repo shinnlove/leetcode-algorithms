@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3754 · 连接非零数字并乘以其数字和 I / Concatenate Non-Zero Digits and Multiply by Sum I · Easy
+ * 配套笔记  ../LT_3754_数学与数论_连接非零数字并乘以其数字和_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [10203004] → 12340
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #976
  * https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-i/
  * 模拟
@@ -37,8 +40,10 @@ public class LT3754ConcatenateNonZeroDigitsAndMultiplyBySumI {
                 for (; n > 0; n /= 10) {
                     int v = n % 10;
                     if (v != 0) {
+                        // 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += v;
                         x += p * v;
+                        // 2. 样例 1 中，观察本行执行后 p 的变化（节选）  10 → 100 → 1000 → 10000。
                         p *= 10;
                     }
                 }

@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1622 · 奇妙序列 / Fancy Sequence · Hard
+ * 配套笔记  ../LT_1622_数据结构设计_奇妙序列.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1698
  * https://leetcode.cn/problems/fancy-sequence/
  * 线段树、数学 + 乘法逆元
@@ -48,6 +50,7 @@ public class LT1622FancySequence {
             }
 
             void modify(int l, int r, int mul, int add, Node node) {
+                // 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (l > r) {
                     return;
                 }
@@ -150,6 +153,7 @@ public class LT1622FancySequence {
 
             public void append(int val) {
                 long x = (val - b + MOD) % MOD * qpow(a, MOD - 2) % MOD;
+                // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [2] → [2,4] → [2,4,500000004]。
                 nums.add((int) x);
             }
 
@@ -163,6 +167,7 @@ public class LT1622FancySequence {
             }
 
             public int getIndex(int idx) {
+                // 2. 边界自测  令 idx 恰好等于 nums.size()，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (idx >= nums.size()) {
                     return -1;
                 }

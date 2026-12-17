@@ -1,4 +1,8 @@
 # LeetCode 796 · 旋转字符串 / Rotate String · Easy
+# 配套笔记  ../LT_0796_字符串专项_旋转字符串.md
+# 旋转关系可转为 s+s 中的子串匹配。
+# 手算样例 1（参数列表 → 参考结果）  ["abcde","cdeab"] → true
+# 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
 # 17_字符串专项 / 04_模式匹配 · 全局 #272
 # https://leetcode.cn/problems/rotate-string/
 # 题解实现
@@ -29,7 +33,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · KMP algorithm
-# 完整实现位于本题的 Python 文件。返回处 `return strStr(A*2, B) != -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rotate-string.cpp
 

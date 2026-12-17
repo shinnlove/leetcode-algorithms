@@ -1,4 +1,7 @@
 # LeetCode 546 · 移除盒子 / Remove Boxes · Hard
+# 配套笔记  ../LT_0546_动态规划_移除盒子.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,2,2,3,4,3,1]] → 23
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #1002
 # https://leetcode.cn/problems/remove-boxes/
 # 记忆化搜索、记忆化、动态规划
@@ -23,16 +26,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0546.Remove%20Boxes/README.md
 class SolutionV1:
     def removeBoxes(self, boxes: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i, j, k):
             if i > j:
                 return 0
             while i < j and boxes[j] == boxes[j - 1]:
                 j, k = j - 1, k + 1
+            # 2. 样例 1 中的一步  i=0, j=8, k=0 → ans=21。
             ans = dfs(i, j - 1, 0) + (k + 1) * (k + 1)
             for h in range(i, j):
                 if boxes[h] == boxes[j]:
+                    # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, dfs(h + 1, j - 1, 0) + dfs(i, h, k + 1))
             return ans
 
@@ -42,7 +47,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 记忆化、动态规划
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(n^4)，空间 O(n^3)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/546.%20Remove%20Boxes
 class SolutionV2:
@@ -64,6 +68,7 @@ class SolutionV2:
 
       for p in range(i, r):
         if boxes[p] == boxes[r]:
+          # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
           res = max(res, dp(i, p, sameBoxes) + dp(p + 1, r - 1, 0))
 
       return res
@@ -75,7 +80,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索、双指针
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
+# 以 dfs(boxes, l, r, k, lookup) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n^3) ~ O(n^4)，空间 O(n^3)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-boxes.cpp
 # Time:  O(n^3) ~ O(n^4)

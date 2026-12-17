@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2014 · 重复 K 次的最长子序列 / Longest Subsequence Repeated k Times · Hard
+ * 配套笔记  ../LT_2014_回溯_重复_K_次的最长子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["letsleetcode",2] → "let"
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1032
  * https://leetcode.cn/problems/longest-subsequence-repeated-k-times/
  * BFS
@@ -45,6 +48,7 @@ public class LT2014LongestSubsequenceRepeatedKTimes {
                 List<Character> cs = new ArrayList<>();
                 for (char c = 'a'; c <= 'z'; ++c) {
                     if (cnt[c - 'a'] >= k) {
+                        // 样例 1 中，观察本行执行后 cs 的变化（节选）  [e] → [e,l] → [e,l,t]。
                         cs.add(c);
                     }
                 }
@@ -52,7 +56,6 @@ public class LT2014LongestSubsequenceRepeatedKTimes {
                 q.offer("");
                 String ans = "";
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String cur = q.poll();
                     for (char c : cs) {
                         String nxt = cur + c;
@@ -86,7 +89,6 @@ public class LT2014LongestSubsequenceRepeatedKTimes {
 
     /**
      * 解法 2 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2001_2100/s2014_longest_subsequence_repeated_k_times/Solution.java
      */
@@ -103,6 +105,7 @@ public class LT2014LongestSubsequenceRepeatedKTimes {
                 cand[1] = new ArrayList<>();
                 String ans = "";
                 for (int i = 0; i < 26; i++) {
+                    // 1. 边界自测  令 freq[i] 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (freq[i] >= k) {
                         ans = "" + (char) ('a' + i);
                         cand[1].add(ans);
@@ -112,6 +115,7 @@ public class LT2014LongestSubsequenceRepeatedKTimes {
                     cand[i] = new ArrayList<>();
                     for (String prev : cand[i - 1]) {
                         for (String c : cand[1]) {
+                            // 2. 样例 1 中，观察本行执行后 next 的变化（节选）  "ee" → "el" → "et" → "le"。
                             String next = prev + c;
                             if (isSubsequenceRepeatedK(ca, next, k)) {
                                 ans = next;

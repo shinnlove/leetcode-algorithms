@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 351 · 安卓系统手势解锁 / Android Unlock Patterns · Medium
+ * 配套笔记  ../LT_0351_动态规划_安卓系统手势解锁.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,1] → 9
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1515
  * https://leetcode.cn/problems/android-unlock-patterns/
  * DFS
@@ -25,6 +28,7 @@ public class LT0351AndroidUnlockPatterns {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(1, 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 安卓九键解锁，长度在 $[m,n]$ 且骑士跳过的中间键必须已用。 $9$ 个键，状态 $9× 2^9$，可 DFS。 `cross[i][j]` 记下 $i$ 与 $j$ 之间必须经过的键。从当前键尝试未访问的 $j$，中间键为空或已用才合法。长度落入 $[m,n]$ 则计数。利用对称： $1$ 与 $2$ 各乘 $4$，再加中心 $5$。
      * 时间复杂度 O(n!)，空间复杂度 O(n)。其中 n 是手势的最大长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0351.Android%20Unlock%20Patterns/README.md

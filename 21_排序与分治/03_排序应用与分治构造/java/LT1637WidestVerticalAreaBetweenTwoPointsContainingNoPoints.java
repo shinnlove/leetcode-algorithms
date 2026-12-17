@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1637 · 两点之间不包含任何点的最宽垂直区域 / Widest Vertical Area Between Two Points Containing No Points · Easy
+ * 配套笔记  ../LT_1637_排序与分治_两点之间不包含任何点的最宽垂直区域.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[8,7],[9,9],[7,4],[9,7]]] → 1
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1575
  * https://leetcode.cn/problems/widest-vertical-area-between-two-points-containing-no-points/
  * 排序、桶排序、枚举所有候选
@@ -41,10 +44,10 @@ public class LT1637WidestVerticalAreaBetweenTwoPointsContainingNoPoints {
     public static class Method1 {
         public static class Solution {
             public int maxWidthOfVerticalArea(int[][] points) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(points, (a, b) -> a[0] - b[0]);
                 int ans = 0;
                 for (int i = 0; i < points.length - 1; ++i) {
+                    // ans 是滚动维护的历史最大值。新候选 points[i + 1][0] - points[i][0] 不能改进时保留原值。
                     ans = Math.max(ans, points[i + 1][0] - points[i][0]);
                 }
                 return ans;
@@ -69,6 +72,7 @@ public class LT1637WidestVerticalAreaBetweenTwoPointsContainingNoPoints {
                 final int inf = 1 << 30;
                 int mi = inf, mx = -inf;
                 for (int v : nums) {
+                    // 1. mi 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                     mi = Math.min(mi, v);
                     mx = Math.max(mx, v);
                 }
@@ -84,12 +88,14 @@ public class LT1637WidestVerticalAreaBetweenTwoPointsContainingNoPoints {
                     buckets[i][0] = Math.min(buckets[i][0], v);
                     buckets[i][1] = Math.max(buckets[i][1], v);
                 }
+                // 2. 给 prev 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int prev = inf;
                 int ans = 0;
                 for (var bucket : buckets) {
                     if (bucket[0] > bucket[1]) {
                         continue;
                     }
+                    // 3. ans 是滚动维护的历史最大值。新候选 bucket[0] - prev 不能改进时保留原值。
                     ans = Math.max(ans, bucket[0] - prev);
                     prev = bucket[1];
                 }
@@ -110,6 +116,7 @@ public class LT1637WidestVerticalAreaBetweenTwoPointsContainingNoPoints {
                 int n = points.length, res = 0;
 
                 for (int i = 1; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 x1 的变化（节选）  9 → 7 → 9。
                     int x1 = points[i][0];
                     for (int j = 0; j < i; j++) {
                         int x2 = points[j][0];
@@ -126,6 +133,7 @@ public class LT1637WidestVerticalAreaBetweenTwoPointsContainingNoPoints {
                         }
 
                         if (!hasPoints) {
+                            // 2. res 是滚动维护的历史最大值。新候选 Math.abs(x1 - x2) 不能改进时保留原值。
                             res = Math.max(res, Math.abs(x1 - x2));
                         }
                     }

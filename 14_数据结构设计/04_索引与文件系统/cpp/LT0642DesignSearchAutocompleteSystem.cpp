@@ -1,4 +1,6 @@
 // LeetCode 642 · 设计搜索自动补全系统 / Design Search Autocomplete System · Hard
+// 配套笔记  ../LT_0642_数据结构设计_设计搜索自动补全系统.md
+// 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
 // 14_数据结构设计 / 04_索引与文件系统 · 全局 #533
 // https://leetcode.cn/problems/design-search-autocomplete-system/
 // Trie、Optimize with 堆
@@ -67,7 +69,7 @@ public:
             items.push_back({-count, sentence});
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 items 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(items.begin(), items.end());
 
         vector<string> ans;
@@ -144,7 +146,6 @@ public:
         }
 
         // O(n log n) sort instead of O(n) heapify - main performance difference from Python
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(items.begin(), items.end(), [](const pair<int, string>& a, const pair<int, string>& b) {
             if (a.first != b.first) return a.first < b.first;
             return a.second < b.second;

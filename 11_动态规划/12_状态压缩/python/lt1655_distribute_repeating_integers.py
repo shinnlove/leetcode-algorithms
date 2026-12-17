@@ -1,4 +1,7 @@
 # LeetCode 1655 · 分配重复整数 / Distribute Repeating Integers · Hard
+# 配套笔记  ../LT_1655_动态规划_分配重复整数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2]] → false
+# 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 # 11_动态规划 / 12_状态压缩 · 全局 #1986
 # https://leetcode.cn/problems/distribute-repeating-integers/
 # 状态压缩动态规划 + 子集枚举
@@ -23,10 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def canDistribute(self, nums: list[int], quantity: list[int]) -> bool:
         m = len(quantity)
+        # 1. 样例 1 中的一步  m=1 → s=[0,0]。
         s = [0] * (1 << m)
         for i in range(1, 1 << m):
             for j in range(m):
                 if i >> j & 1:
+                    # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     s[i] = s[i ^ (1 << j)] + quantity[j]
                     break
         cnt = Counter(nums)
@@ -48,6 +53,7 @@ class SolutionV1:
                         f[i][j] = True
                         break
                     k = (k - 1) & j
+        # 3. 需要交出的状态是 f[-1][-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[-1][-1]
 
 Solution = SolutionV1
@@ -55,7 +61,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、哈希计数、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(50 · 3^m)，空间 O(50 · 2^m)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1655.%20Distribute%20Repeating%20Integers
 class SolutionV2:
@@ -70,7 +75,6 @@ class SolutionV2:
     # dp[i][j] := true if it's possible to distribute freqs[i..n), where j is
     # the bitmask of the selected quantity
     dp = [[False] * maxMask for _ in range(n + 1)]
-    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
     dp[n][maxMask - 1] = True
 
     for i in range(n - 1, -1, -1):
@@ -83,6 +87,7 @@ class SolutionV2:
             dp[i][mask] = dp[i][mask] or dp[i + 1][mask | submask]
           submask = (submask - 1) & availableMask
 
+    # 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0][0]
 
   def _getValidDistribution(self, freqs: list[int],

@@ -1,4 +1,7 @@
 # LeetCode 694 · 不同岛屿的数量 / Number of Distinct Islands · Medium
+# 配套笔记  ../LT_0694_图与网格搜索_不同岛屿的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,0,0,0],[1,1,0,0,0],[0,0,0,1,1],[0,0,0,1,1]]] → 1
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #576
 # https://leetcode.cn/problems/number-of-distinct-islands/
 # 哈希表 + DFS
@@ -25,11 +28,13 @@ class SolutionV1:
         def dfs(i: int, j: int, k: int):
             grid[i][j] = 0
             path.append(str(k))
+            # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             dirs = (-1, 0, 1, 0, -1)
             for h in range(1, 5):
                 x, y = i + dirs[h - 1], j + dirs[h]
                 if 0 <= x < m and 0 <= y < n and grid[x][y]:
                     dfs(x, y, h)
+            # 2. 样例 1 中的一步  k=4, path=["0","2","3","4"] → path=["0","2","3","4","-4"]。
             path.append(str(-k))
 
         paths = set()

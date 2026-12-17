@@ -1,4 +1,7 @@
 # LeetCode 2187 · 完成旅途的最少时间 / Minimum Time to Complete Trips · Medium
+# 配套笔记  ../LT_2187_二分查找_完成旅途的最少时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],5] → 3
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #839
 # https://leetcode.cn/problems/minimum-time-to-complete-trips/
 # 二分查找
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2100-2199/2187.Minimum%20Time%20to%20Complete%20Trips/README.md
 class SolutionV1:
     def minimumTime(self, time: list[int], totalTrips: int) -> int:
+        # 样例 1 中的一步  time=[1,2,3], totalTrips=5 → mx=5。
         mx = min(time) * totalTrips
         # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
         return bisect_left(

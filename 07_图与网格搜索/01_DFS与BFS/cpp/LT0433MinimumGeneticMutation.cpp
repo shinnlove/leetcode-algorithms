@@ -1,4 +1,8 @@
 // LeetCode 433 · 最小基因变化 / Minimum Genetic Mutation · Medium
+// 配套笔记  ../LT_0433_图与网格搜索_最小基因变化.md
+// 字符集缩为基因碱基，仍是变换图最短路。
+// 手算样例 1（参数列表 → 参考结果）  ["AACCGGTT","AACCGGTA",["AACCGGTA"]] → 1
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #254
 // https://leetcode.cn/problems/minimum-genetic-mutation/
 // BFS
@@ -17,7 +21,6 @@ public:
         queue<pair<string, int>> q{{{startGene, 0}}};
         unordered_set<string> vis = {startGene};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [gene, depth] = q.front();
             q.pop();
             if (gene == endGene) {
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 哈希表、队列
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n * b), n is the length of gene string, b is size of bank，辅助 O(b)
 // 参考 https://github.com/zqfang/leetcode/blob/e9deacf0082492474a2576ac662e4a601e233f21/C%2B%2B/minimum-genetic-mutation.cpp
 namespace method2 {
@@ -60,7 +62,6 @@ public:
         while (!q.empty()) {
             string cur;
             int level;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             tie(cur, level) = q.front(); q.pop();
 
             if (cur == end) {

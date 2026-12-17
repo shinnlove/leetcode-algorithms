@@ -1,4 +1,8 @@
 # LeetCode 819 · 最常见的单词 / Most Common Word · Easy
+# 配套笔记  ../LT_0819_数组与哈希_最常见的单词.md
+# 正则匹配/双指针 + 哈希表：正则只取连续字母，先转小写，标点作为分隔符而不是简单删除。跳过禁用词，统计剩余词频并选最大者。
+# 手算样例 1（参数列表 → 参考结果）  ["Bob hit a ball, the hit BALL flew far after it was hit.",["hit"]] → "ball"
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #720
 # https://leetcode.cn/problems/most-common-word/
 # 正则匹配/双指针 + 哈希表
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0819.Most%20Common%20Word/README.md
 class SolutionV1:
     def mostCommonWord(self, paragraph: str, banned: list[str]) -> str:
+        # 样例 1 中的一步  banned=["hit"] → s={"hit"}。
         s = set(banned)
         p = Counter(re.findall('[a-z]+', paragraph.lower()))
         return next(word for word, _ in p.most_common() if word not in s)

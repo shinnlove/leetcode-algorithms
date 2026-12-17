@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 33 · 搜索旋转排序数组 / Search in Rotated Sorted Array · Medium
+ * 配套笔记  ../LT_0033_二分查找_搜索旋转排序数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,5,6,7,0,1,2],0] → 4
+ * 自测  旋转后左右两段各自有序，整体可能不再递增。题目不含重复值，因此至少一侧的顺序可以确定。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #13
  * https://leetcode.cn/problems/search-in-rotated-sorted-array/
  * 二分查找、两次二分、线性扫描作为对拍基线
@@ -47,6 +50,7 @@ public class LT0033SearchInRotatedSortedArray {
                 int left = 0, right = n - 1;
                 while (left < right) {
                     int mid = (left + right) >> 1;
+                    // 1. 先定位有序段，只有落在有序段的目标才能用上下界直接判定。
                     if (nums[0] <= nums[mid]) {
                         if (nums[0] <= target && target <= nums[mid]) {
                             right = mid;
@@ -61,6 +65,7 @@ public class LT0033SearchInRotatedSortedArray {
                         }
                     }
                 }
+                // 2. 区间收敛只确定唯一候选，还要排除目标不存在。
                 return nums[left] == target ? left : -1;
             }
         }
@@ -91,10 +96,13 @@ public class LT0033SearchInRotatedSortedArray {
                 int left = -1;
                 int right = n - 1; // 开区间 (-1, n-1)
                 while (left + 1 < right) { // 开区间不为空
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (nums[mid] < nums[n - 1]) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 样例 1 中，观察本行执行后 left 的变化（节选）  2 → 3。
                         left = mid;
                     }
                 }

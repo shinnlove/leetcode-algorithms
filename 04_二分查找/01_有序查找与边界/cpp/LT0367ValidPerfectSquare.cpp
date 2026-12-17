@@ -1,4 +1,8 @@
 // LeetCode 367 · 有效的完全平方数 / Valid Perfect Square · Easy
+// 配套笔记  ../LT_0367_二分查找_有效的完全平方数.md
+// 平方根判定改为要求完全相等。
+// 手算样例 1（参数列表 → 参考结果）  [16] → true
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #395
 // https://leetcode.cn/problems/valid-perfect-square/
 // 二分查找、数学、位运算
@@ -17,10 +21,13 @@ public:
     bool isPerfectSquare(int num) {
         int l = 1, r = num;
         while (l < r) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = l + (r - l) / 2;
             if (1LL * mid * mid >= num) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid;
             } else {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             }
         }
@@ -55,6 +62,7 @@ public:
     bool isPerfectSquare(int num) {
         int r = 0, mask = 1 << 15;
 
+        // 边界自测  令 mask 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while (mask > 0) {
             r |= mask;
             if (r > (num / r)) {

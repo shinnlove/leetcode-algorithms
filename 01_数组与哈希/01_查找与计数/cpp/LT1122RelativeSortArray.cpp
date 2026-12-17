@@ -1,4 +1,7 @@
 // LeetCode 1122 · 数组的相对排序 / Relative Sort Array · Easy
+// 配套笔记  ../LT_1122_数组与哈希_数组的相对排序.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,1,3,2,4,6,7,9,2,19],[2,1,4,3,9,6]] → [2,2,2,1,4,3,3,9,6,7,19]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #906
 // https://leetcode.cn/problems/relative-sort-array/
 // 自定义排序、计数排序、哈希表
@@ -24,7 +27,7 @@ public:
             int j = pos.count(arr1[i]) ? pos[arr1[i]] : arr2.size();
             arr.emplace_back(j, arr1[i]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         for (int i = 0; i < arr1.size(); ++i) {
             arr1[i] = arr[i].second;
@@ -44,6 +47,7 @@ public:
     vector<int> relativeSortArray(vector<int>& arr1, vector<int>& arr2) {
         vector<int> cnt(1001);
         for (int x : arr1) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         auto [mi, mx] = minmax_element(arr1.begin(), arr1.end());
@@ -51,6 +55,7 @@ public:
         for (int x : arr2) {
             while (cnt[x]) {
                 ans.push_back(x);
+                // 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[x];
             }
         }
@@ -79,10 +84,10 @@ public:
 
         for (int num : arr1) {
             if (!arr2Set.count(num)) end.push_back(num);
+            // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(end.begin(), end.end());
         vector<int> res;
 

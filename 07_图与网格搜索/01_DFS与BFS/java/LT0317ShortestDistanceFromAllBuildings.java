@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 317 · 离建筑物最近的距离 / Shortest Distance from All Buildings · Hard
+ * 配套笔记  ../LT_0317_图与网格搜索_离建筑物最近的距离.md
+ * 从每栋建筑分别 BFS，要求累计可达次数等于建筑数。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,2,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 7
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #484
  * https://leetcode.cn/problems/shortest-distance-from-all-buildings/
  * 题解实现
@@ -38,6 +42,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
                 int total = 0;
                 int[][] cnt = new int[m][n];
                 int[][] dist = new int[m][n];
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
@@ -49,7 +54,6 @@ public class LT0317ShortestDistanceFromAllBuildings {
                             while (!q.isEmpty()) {
                                 ++d;
                                 for (int k = q.size(); k > 0; --k) {
-                                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                                     int[] p = q.poll();
                                     for (int l = 0; l < 4; ++l) {
                                         int x = p[0] + dirs[l];
@@ -59,6 +63,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
                                             ++cnt[x][y];
                                             dist[x][y] += d;
                                             q.offer(new int[] {x, y});
+                                            // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                                             vis[x][y] = true;
                                         }
                                     }
@@ -67,10 +72,12 @@ public class LT0317ShortestDistanceFromAllBuildings {
                         }
                     }
                 }
+                // 3. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MAX_VALUE;
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         if (grid[i][j] == 0 && cnt[i][j] == total) {
+                            // 4. 样例 1 中，观察本行执行后 ans 的变化（节选）  9 → 9 → 9 → 8。
                             ans = Math.min(ans, dist[i][j]);
                         }
                     }
@@ -104,12 +111,12 @@ public class LT0317ShortestDistanceFromAllBuildings {
 
                 // Keep track of visited cells.
                 boolean[][] vis = new boolean[rows][cols];
+                // 1. 记录已访问的位置 row, col。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[row][col] = true;
 
                 int steps = 0;
                 while (!q.isEmpty() && housesReached != totalHouses) {
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] curr = q.poll();
                         row = curr[0];
                         col = curr[1];
@@ -128,6 +135,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
                             int nextCol = col + dir[1];
                             if (nextRow >= 0 && nextCol >= 0 && nextRow < rows && nextCol < cols) {
                                 if (!vis[nextRow][nextCol] && grid[nextRow][nextCol] != 2) {
+                                    // 2. 记录已访问的位置 nextRow, nextCol。若其他路径也能到达这里，需要判断标记的有效期。
                                     vis[nextRow][nextCol] = true;
                                     q.offer(new int[]{ nextRow, nextCol });
                                 }
@@ -157,6 +165,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
             }
 
             public int shortestDistance(int[][] grid) {
+                // 3. 给 minDistance 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int minDistance = Integer.MAX_VALUE;
                 int rows = grid.length;
                 int cols = grid[0].length;
@@ -165,6 +174,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
                 for (int row = 0; row < rows; ++row) {
                     for (int col = 0; col < cols; ++col) {
                         if (grid[row][col] == 1) {
+                            // 4. 样例 1 中，观察本行执行后 totalHouses 的变化（节选）  1 → 2 → 3。
                             totalHouses++;
                         }
                     }
@@ -192,7 +202,6 @@ public class LT0317ShortestDistanceFromAllBuildings {
 
     /**
      * 解法 3 · 广度优先搜索
-     * 代码使用显式栈、递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(m^2n^2)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/317.%20Shortest%20Distance%20from%20All%20Buildings
      */
@@ -202,6 +211,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
             final int m = grid.length;
             final int n = grid[0].length;
             final int nBuildings = getBuildingsCount(grid);
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MAX_VALUE;
             // dist[i][j] := the total distance of grid[i][j] (0) to reach all the
             // buildings (1)
@@ -218,6 +228,7 @@ public class LT0317ShortestDistanceFromAllBuildings {
             for (int i = 0; i < m; ++i)
               for (int j = 0; j < n; ++j)
                 if (reachCount[i][j] == nBuildings)
+                  // 2. ans 是滚动维护的历史最小值。新候选 dist[i][j] 不能改进时保留原值。
                   ans = Math.min(ans, dist[i][j]);
 
             return ans == Integer.MAX_VALUE ? -1 : ans;
@@ -231,13 +242,13 @@ public class LT0317ShortestDistanceFromAllBuildings {
             final int n = grid[0].length;
             Queue<Pair<Integer, Integer>> q = new ArrayDeque<>(List.of(new Pair<>(row, col)));
             boolean[][] seen = new boolean[m][n];
+            // 3. 记录已访问的位置 row, col。若其他路径也能到达这里，需要判断标记的有效期。
             seen[row][col] = true;
             int seenBuildings = 1;
 
             for (int step = 1; !q.isEmpty(); ++step)
               for (int sz = q.size(); sz > 0; --sz) {
                 final int i = q.peek().getKey();
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int j = q.poll().getValue();
                 for (int[] dir : DIRS) {
                   final int x = i + dir[0];

@@ -1,4 +1,8 @@
 # LeetCode 9 · 回文数 / Palindrome Number · Easy
+# 配套笔记  ../LT_0009_数学与数论_回文数.md
+# 反转一半避免整个整数溢出。
+# 手算样例 1（参数列表 → 参考结果）  [121] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #116
 # https://leetcode.cn/problems/palindrome-number/
 # 反转一半数字、双指针
@@ -27,6 +31,7 @@ class SolutionV1:
             return False
         y = 0
         while y < x:
+            # y 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             y = y * 10 + x % 10
             x //= 10
         return x in (y, y // 10)
@@ -37,6 +42,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-number.md
 class SolutionV2:
     def isPalindrome(self, x: int) -> bool:
+        # 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if x < 0:
             return False
 

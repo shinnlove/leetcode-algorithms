@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1329 · 将矩阵按对角线排序 / Sort the Matrix Diagonally · Medium
+ * 配套笔记  ../LT_1329_矩阵与模拟_将矩阵按对角线排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[3,3,1,1],[2,2,1,2],[1,1,1,2]]] → [[1,1,1,1],[1,2,2,2],[1,2,3,3]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1931
  * https://leetcode.cn/problems/sort-the-matrix-diagonally/
  * 排序
@@ -41,7 +44,6 @@ public class LT1329SortTheMatrixDiagonally {
                     }
                 }
                 for (var e : g) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(e, (a, b) -> b - a);
                 }
                 for (int i = 0; i < m; ++i) {
@@ -57,7 +59,6 @@ public class LT1329SortTheMatrixDiagonally {
 
     /**
      * 解法 2 · 排序、哈希计数
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1329.%20Sort%20the%20Matrix%20Diagonally
      */
@@ -84,7 +85,6 @@ public class LT1329SortTheMatrixDiagonally {
 
     /**
      * 解法 3 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return mat` 给出了这一版最终取值的位置。
      * n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1329_sort_the_matrix_diagonally/Solution.java
      */

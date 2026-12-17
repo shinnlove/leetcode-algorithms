@@ -1,4 +1,6 @@
 # LeetCode 1206 · 设计跳表 / Design Skiplist · Hard
+# 配套笔记  ../LT_1206_数据结构设计_设计跳表.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #709
 # https://leetcode.cn/problems/design-skiplist/
 # 数据结构
@@ -51,6 +53,7 @@ class SkiplistV1:
         self.level = max(self.level, level)
         for i in range(self.level - 1, -1, -1):
             curr = self.find_closest(curr, i, num)
+            # 边界自测  令 i 恰好等于 level，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i < level:
                 node.next[i] = curr.next[i]
                 curr.next[i] = node

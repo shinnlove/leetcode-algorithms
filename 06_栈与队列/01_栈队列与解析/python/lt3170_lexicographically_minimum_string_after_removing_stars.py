@@ -1,4 +1,7 @@
 # LeetCode 3170 · 删除星号以后字典序最小的字符串 / Lexicographically Minimum String After Removing Stars · Medium
+# 配套笔记  ../LT_3170_栈与队列_删除星号以后字典序最小的字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["aaba*"] → "aab"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #863
 # https://leetcode.cn/problems/lexicographically-minimum-string-after-removing-stars/
 # 按字符记录下标、逐项迭代、排序
@@ -26,6 +29,7 @@ class SolutionV1:
     def clearStars(self, s: str) -> str:
         g = defaultdict(list)
         n = len(s)
+        # 样例 1 中的一步  n=5 → rem=[False,False,False,False,False]。
         rem = [False] * n
         for i, c in enumerate(s):
             if c == "*":
@@ -39,7 +43,6 @@ class SolutionV1:
         return "".join(c for i, c in enumerate(s) if not rem[i])
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(ans)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3170.%20Lexicographically%20Minimum%20String%20After%20Removing%20Stars
 class SolutionV2:
@@ -73,7 +76,6 @@ class SolutionV3:
                 if st:
                     st.pop()
                     break
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return ''.join(s[i] for i in sorted(chain.from_iterable(stacks)))
 
 Solution = SolutionV1

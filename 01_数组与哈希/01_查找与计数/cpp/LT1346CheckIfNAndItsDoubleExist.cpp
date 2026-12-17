@@ -1,4 +1,7 @@
 // LeetCode 1346 · 检查整数及其两倍数是否存在 / Check If N and Its Double Exist · Easy
+// 配套笔记  ../LT_1346_数组与哈希_检查整数及其两倍数是否存在.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,2,5,3]] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #510
 // https://leetcode.cn/problems/check-if-n-and-its-double-exist/
 // 哈希表

@@ -1,4 +1,8 @@
 # LeetCode 475 · 供暖器 / Heaters · Medium
+# 配套笔记  ../LT_0475_二分查找_供暖器.md
+# 对每个房屋找最近供暖器。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[2]] → 1
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #457
 # https://leetcode.cn/problems/heaters/
 # 题解实现、二分查找、排序
@@ -23,7 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0475.Heaters/README.md
 class SolutionV1:
     def findRadius(self, houses: list[int], heaters: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 houses 有序，后面的二分才能根据中点判断整侧元素。
         houses.sort()
         heaters.sort()
 
@@ -33,6 +37,7 @@ class SolutionV1:
             while i < m:
                 if j >= n:
                     return False
+                # 2. 样例 1 中的一步  heaters[0]=2, j=0, r=500000000 → mi=-499999998。
                 mi = heaters[j] - r
                 mx = heaters[j] + r
                 if houses[i] < mi:
@@ -45,15 +50,16 @@ class SolutionV1:
 
         left, right = 0, int(1e9)
         while left < right:
+            # 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right) >> 1
             if check(mid):
+                # 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid
             else:
                 left = mid + 1
         return left
 
 # 解法 2 · 二分查找、排序
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O((m + n) * logn), m is the number of the houses, n is the number of the heaters.，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/heaters.cpp
 # Time:  O((m + n) * logn), m is the number of the houses, n is the number of the heaters.
@@ -69,7 +75,7 @@ class SolutionV2(object):
         :type heaters: List[int]
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 heaters 有序，后面的二分才能根据中点判断整侧元素。
         heaters.sort()
         min_radius = 0
         for house in houses:
@@ -80,6 +86,7 @@ class SolutionV2(object):
         	    curr_radius = heaters[equal_or_larger] - house
         	if equal_or_larger != 0:
         	    smaller = equal_or_larger-1
+                # 2. curr_radius 是滚动维护的历史最小值。新候选 house - heaters[smaller] 不能改进时保留原值。
         	    curr_radius = min(curr_radius, house - heaters[smaller])
         	min_radius = max(min_radius, curr_radius)
         return min_radius
@@ -99,7 +106,7 @@ class SolutionV3(object):
         :type heaters: List[int]
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 houses 有序，后面的二分才能根据中点判断整侧元素。
         houses.sort()
         heaters.sort()
         ans = 0
@@ -109,5 +116,6 @@ class SolutionV3(object):
             while house >= heaters[pos]:
                 pos += 1
             r = min(house - heaters[pos - 1], heaters[pos] - house)
+            # 2. ans 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
             ans = max(ans, r)
         return ans

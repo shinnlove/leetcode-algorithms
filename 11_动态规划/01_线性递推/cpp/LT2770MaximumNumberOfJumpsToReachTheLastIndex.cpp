@@ -1,4 +1,7 @@
 // LeetCode 2770 · 达到末尾下标所需的最大跳跃次数 / Maximum Number of Jumps to Reach the Last Index · Medium
+// 配套笔记  ../LT_2770_动态规划_达到末尾下标所需的最大跳跃次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,6,4,1,2],2] → 3
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1589
 // https://leetcode.cn/problems/maximum-number-of-jumps-to-reach-the-last-index/
 // 记忆化搜索、动态规划、四、1:1 翻译成递推
@@ -16,6 +19,7 @@ class Solution {
 public:
     int maximumJumps(vector<int>& nums, int target) {
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n];
         memset(f, -1, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i) -> int {
@@ -23,9 +27,11 @@ public:
                 return 0;
             }
             if (f[i] != -1) {
+                // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i];
             }
             f[i] = -(1 << 30);
+            // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (abs(nums[i] - nums[j]) <= target) {
                     f[i] = max(f[i], 1 + dfs(j));
@@ -48,11 +54,14 @@ class Solution {
 public:
     int maximumJumps(vector<int>& nums, int target) {
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, -(1 << 30));
         f[n - 1] = 0;
         for (int i = n - 2; i >= 0; --i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 if (abs(nums[i] - nums[j]) <= target) {
+                    // 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], 1 + f[j]);
                 }
             }
@@ -90,6 +99,7 @@ public:
 
     int query(int node, int l, int r, int ql, int qr) const {
         if (ql <= l && r <= qr) { // 当前子树完全在 [ql, qr] 内
+            // 1. 需要交出的状态是 tree[node]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return tree[node];
         }
         int m = (l + r) / 2;
@@ -108,7 +118,7 @@ public:
     int maximumJumps(vector<int>& nums, int target) {
         // 排序去重，便于离散化
         auto sorted = nums;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 sorted 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(sorted);
         sorted.erase(ranges::unique(sorted).begin(), sorted.end());
 
@@ -124,6 +134,7 @@ public:
 
         long long tar = target;
         for (int j = 1; ; j++) {
+            // 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             int l = ranges::lower_bound(sorted, nums[j] - tar) - sorted.begin();     // >= nums[j]-target 的第一个数
             int r = ranges::upper_bound(sorted, nums[j] + tar) - sorted.begin() - 1; // <= nums[j]+target 的最后一个数
             // t.query 返回满足 nums[j]-target <= nums[i] <= nums[j]+target 的最大的 f[i]

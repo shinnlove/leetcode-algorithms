@@ -1,4 +1,7 @@
 # LeetCode 2956 · 找到两个数组中的公共元素 / Find Common Elements Between Two Arrays · Easy
+# 配套笔记  ../LT_2956_数组与哈希_找到两个数组中的公共元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,2],[1,2]] → [2,1]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1122
 # https://leetcode.cn/problems/find-common-elements-between-two-arrays/
 # 哈希表或数组

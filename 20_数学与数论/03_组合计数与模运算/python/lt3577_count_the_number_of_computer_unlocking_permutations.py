@@ -1,4 +1,7 @@
 # LeetCode 3577 · 统计计算机解锁顺序排列数 / Count the Number of Computer Unlocking Permutations · Medium
+# 配套笔记  ../LT_3577_数学与数论_统计计算机解锁顺序排列数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 2
+# 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 # 20_数学与数论 / 03_组合计数与模运算 · 全局 #1258
 # https://leetcode.cn/problems/count-the-number-of-computer-unlocking-permutations/
 # 脑筋急转弯
@@ -27,6 +30,7 @@ class SolutionV1:
         for i in range(1, len(complexity)):
             if complexity[i] <= complexity[0]:
                 return 0
+            # 样例 1 中的一步  ans=1, i=1, mod=1000000007 → ans=1。
             ans = ans * i % mod
         return ans
 

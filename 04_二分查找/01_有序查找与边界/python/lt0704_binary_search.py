@@ -1,4 +1,8 @@
 # LeetCode 704 · 二分查找 / Binary Search · Easy
+# 配套笔记  ../LT_0704_二分查找_二分查找.md
+# 有序数组精确查找。
+# 手算样例 1（参数列表 → 参考结果）  [[-1,0,3,5,9,12],9] → 4
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #214
 # https://leetcode.cn/problems/binary-search/
 # 二分查找、递归 二分查找、迭代 二分查找
@@ -25,10 +29,13 @@ class SolutionV1:
     def search(self, nums: list[int], target: int) -> int:
         l, r = 0, len(nums) - 1
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             if nums[mid] >= target:
+                # 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid
             else:
+                # 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1
         return l if nums[l] == target else -1
 
@@ -38,6 +45,7 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/binary-search.md
 class SolutionV2:
     def binary_search(self, l: int, r: int, nums: List[int], target: int) -> int:
+        # 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
         if l > r:
             return -1
         m = l + (r - l) // 2
@@ -66,6 +74,7 @@ class SolutionV3:
             if nums[m] > target:
                 r = m - 1
             elif nums[m] < target:
+                # 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1
             else:
                 return m

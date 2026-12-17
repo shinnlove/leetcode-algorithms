@@ -1,4 +1,7 @@
 // LeetCode 2520 · 统计能整除数字的位数 / Count the Digits That Divide a Number · Easy
+// 配套笔记  ../LT_2520_数学与数论_统计能整除数字的位数.md
+// 手算样例 1（参数列表 → 参考结果）  [7] → 1
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #984
 // https://leetcode.cn/problems/count-the-digits-that-divide-a-number/
 // 枚举

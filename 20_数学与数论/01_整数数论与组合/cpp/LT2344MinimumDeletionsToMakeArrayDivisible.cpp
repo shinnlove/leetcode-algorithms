@@ -1,4 +1,7 @@
 // LeetCode 2344 · 使数组可以被整除的最少删除次数 / Minimum Deletions to Make Array Divisible · Hard
+// 配套笔记  ../LT_2344_数学与数论_使数组可以被整除的最少删除次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,2,4,3],[9,6,9,3,15]] → 2
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1943
 // https://leetcode.cn/problems/minimum-deletions-to-make-array-divisible/
 // 数学 + 排序、数学 + 枚举（无需排序）
@@ -18,7 +21,7 @@ public:
         for (int& v : numsDivide) {
             x = gcd(x, v);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         for (int i = 0; i < nums.size(); ++i) {
             if (x % nums[i] == 0) {
@@ -45,6 +48,7 @@ public:
         int y = 1 << 30;
         for (int& v : nums) {
             if (x % v == 0) {
+                // y 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                 y = min(y, v);
             }
         }
@@ -61,7 +65,6 @@ public:
 }
 
 // 解法 3 · 数学, gcd
-// 完整实现位于本题的 C++ 文件。返回处 `return total + static_cast<int>(x < mn)` 给出了这一版最终取值的位置。
 // 时间 O(n + m + logr), r is max(numsDivide)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-deletions-to-make-array-divisible.cpp
 namespace method3 {
@@ -79,6 +82,7 @@ public:
         int mn = numeric_limits<int>::max();
         for (const auto& x : nums) {
             if (g % x == 0) {
+                // mn 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
                 mn = min(mn, x);
             }
         }

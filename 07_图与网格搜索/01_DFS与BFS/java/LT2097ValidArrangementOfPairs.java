@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2097 · 合法重新排列数对 / Valid Arrangement of Pairs · Hard
+ * 配套笔记  ../LT_2097_图与网格搜索_合法重新排列数对.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[5,1],[4,5],[11,9],[9,4]]] → [[11,9],[9,4],[4,5],[5,1]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1830
  * https://leetcode.cn/problems/valid-arrangement-of-pairs/
  * 欧拉路径、哈希计数、栈
@@ -47,11 +50,13 @@ public class LT2097ValidArrangementOfPairs {
                 Map<Integer, Integer> indeg = new HashMap<>();
                 for (int[] p : pairs) {
                     g.computeIfAbsent(p[0], k -> new ArrayList<>()).add(p[1]);
+                    // 1. indeg 用 p[1] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     indeg.merge(p[1], 1, Integer::sum);
                 }
 
                 int start = pairs[0][0];
                 for (int u : g.keySet()) {
+                    // 2. 查 indeg 时，键 u 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     if (g.get(u).size() == indeg.getOrDefault(u, 0) + 1) {
                         start = u;
                         break;
@@ -76,7 +81,6 @@ public class LT2097ValidArrangementOfPairs {
 
     /**
      * 解法 2 · 哈希计数、栈
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2097.%20Valid%20Arrangement%20of%20Pairs
      */
@@ -93,6 +97,7 @@ public class LT2097ValidArrangementOfPairs {
               final int end = pair[1];
               graph.putIfAbsent(start, new ArrayDeque<>());
               graph.get(start).push(end);
+              // 1. outDegree 用 start 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               outDegree.merge(start, 1, Integer::sum);
               inDegrees.merge(end, 1, Integer::sum);
             }
@@ -106,6 +111,7 @@ public class LT2097ValidArrangementOfPairs {
           private int getStartNode(Map<Integer, Deque<Integer>> graph, Map<Integer, Integer> outDegree,
                                    Map<Integer, Integer> inDegrees, int[][] pairs) {
             for (final int u : graph.keySet())
+              // 2. 查 outDegree 时，键 u 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               if (outDegree.getOrDefault(u, 0) - inDegrees.getOrDefault(u, 0) == 1)
                 return u;
             return pairs[0][0]; // Arbitrarily choose a node.

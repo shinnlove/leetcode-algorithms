@@ -1,4 +1,8 @@
 # LeetCode 670 · 最大交换 / Maximum Swap · Medium
+# 配套笔记  ../LT_0670_数学与数论_最大交换.md
+# 允许任意交换一次，优先改进最靠左位置。
+# 手算样例 1（参数列表 → 参考结果）  [2736] → 7236
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #281
 # https://leetcode.cn/problems/maximum-swap/
 # 贪心
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0670.Maximum%20Swap/README.md
 class SolutionV1:
     def maximumSwap(self, num: int) -> int:
+        # 样例 1 中的一步  num=2736 → s=["2","7","3","6"]。
         s = list(str(num))
         n = len(s)
         d = list(range(n))
@@ -39,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序、散列表实现
-# 代码使用反转顺序、散列表。 完整实现位于本题的 Python 文件。返回处 `return num` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/670.%20Maximum%20Swap
 class SolutionV2:
@@ -49,6 +53,7 @@ class SolutionV2:
 
     for i, c in enumerate(s):
       for digit in reversed(string.digits):
+        # 边界自测  令 digit 恰好等于 c，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if digit <= c:
           break
         if digit in dict and dict[digit] > i:

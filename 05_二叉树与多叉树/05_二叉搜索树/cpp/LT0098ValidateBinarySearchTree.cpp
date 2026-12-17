@@ -1,4 +1,8 @@
 // LeetCode 98 · 验证二叉搜索树 / Validate Binary Search Tree · Medium
+// 配套笔记  ../LT_0098_二叉树与多叉树_验证二叉搜索树.md
+// 验证整个子树范围，不能只比较直接子节点。
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → true
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #103
 // https://leetcode.cn/problems/validate-binary-search-tree/
 // 递归、广度优先搜索、枚举所有候选
@@ -31,6 +35,7 @@ public:
             if (!root) {
                 return true;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if (!dfs(root->left)) {
                 return false;
             }
@@ -38,6 +43,7 @@ public:
                 return false;
             }
             prev = root;
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root->right);
         };
         return dfs(root);
@@ -73,7 +79,6 @@ public:
         queue.push(make_tuple(root, LONG_MIN, LONG_MAX));
 
         while (!queue.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [node, left, right] = queue.front();
             queue.pop();
 

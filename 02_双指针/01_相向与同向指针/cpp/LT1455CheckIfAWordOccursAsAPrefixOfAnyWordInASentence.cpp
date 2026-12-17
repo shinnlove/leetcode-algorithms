@@ -1,4 +1,7 @@
 // LeetCode 1455 · 检查单词是否为句中其他单词的前缀 / Check If a Word Occurs As a Prefix of Any Word in a Sentence · Easy
+// 配套笔记  ../LT_1455_双指针_检查单词是否为句中其他单词的前缀.md
+// 手算样例 1（参数列表 → 参考结果）  ["i love eating burger","burg"] → 4
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1827
 // https://leetcode.cn/problems/check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence/
 // 字符串分割
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 代码使用前缀或后缀表、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return prefix` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-if-a-word-occurs-as-a-prefix-of-any-word-in-a-sentence.cpp
 namespace method2 {

@@ -1,4 +1,7 @@
 # LeetCode 3499 · 操作后最大活跃区段数 I / Maximize Active Section with Trade I · Medium
+# 配套笔记  ../LT_3499_字符串专项_操作后最大活跃区段数_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["01"] → 1
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #631
 # https://leetcode.cn/problems/maximize-active-section-with-trade-i/
 # 贪心 + 双指针、逐项迭代
@@ -27,6 +30,7 @@ class SolutionV1:
         ans = i = 0
         pre, mx = -inf, 0
         while i < n:
+            # 1. 样例 1 中的一步  i=0 → j=1。
             j = i + 1
             while j < n and s[j] == s[i]:
                 j += 1
@@ -34,6 +38,7 @@ class SolutionV1:
             if s[i] == "1":
                 ans += cur
             else:
+                # 2. mx 是滚动维护的历史最大值。新候选 pre + cur 不能改进时保留原值。
                 mx = max(mx, pre + cur)
                 pre = cur
             i = j
@@ -41,7 +46,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return s.count('1') + max(map(sum, pairwise(zeroGroups)), default=0)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3499.%20Maximize%20Active%20Section%20with%20Trade%20I
 class SolutionV2:

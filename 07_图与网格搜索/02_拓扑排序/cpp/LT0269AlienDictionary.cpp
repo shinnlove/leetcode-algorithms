@@ -1,4 +1,8 @@
 // LeetCode 269 · 火星词典 / Alien Dictionary · Hard
+// 配套笔记  ../LT_0269_图与网格搜索_火星词典.md
+// 从相邻单词首个不同字符建边，还要检查非法前缀。
+// 手算样例 1（参数列表 → 参考结果）  [["wrt","wrf","er","ett","rftt"]] → "wertf"
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #228
 // https://leetcode.cn/problems/alien-dictionary/
 // 拓扑排序 + BFS、哈希集合
@@ -57,12 +61,12 @@ public:
                 q.push(i);
         string ans = "";
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int t = q.front();
             ans += (t + 'a');
             q.pop();
             for (int i = 0; i < 26; ++i)
                 if (i != t && s[i] && g[t][i])
+                    // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                     if (--indegree[i] == 0)
                         q.push(i);
         }
@@ -72,7 +76,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // ；时间 O(26 + n)，空间 O(26 + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/alien-dictionary.cpp
 namespace method2 {
@@ -86,6 +89,7 @@ public:
             for (const auto& c : words[i]) {
                 nodes.emplace(c);
             }
+            // 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (i > 0) {
                 findEdges(words[i - 1], words[i], &ancestors);
             }
@@ -140,7 +144,6 @@ private:
 }
 
 // 解法 3 · 广度优先搜索、哈希集合
-// 代码使用哈希集合、散列表、递归调用。与首解相比，省去二维状态表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(26 + n)，空间 O(26 + n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/269.%20Alien%20Dictionary
 namespace method3 {
@@ -195,9 +198,9 @@ class Solution {
         q.push(c);
 
     while (!q.empty()) {
-      // 从队首取出待扩展状态；新发现的状态从队尾加入。
       const char u = q.front();
       q.pop();
+      // 本轮对 s 的贡献是 u。手推时保留累加前后的两个值，检查是否多算了一次。
       s += u;
       for (const char v : graph[u])
         if (--inDegrees[v - 'a'] == 0)

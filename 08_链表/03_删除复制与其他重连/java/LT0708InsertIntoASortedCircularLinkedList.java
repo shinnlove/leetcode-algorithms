@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 708 · 循环有序列表的插入 / Insert into a Sorted Circular Linked List · Medium
+ * 配套笔记  ../LT_0708_链表_循环有序列表的插入.md
+ * 循环链表插入边界：普通升序边可插入夹在两端的值；从最大到最小的断点可插入新最大或新最小。整圈未匹配时所有值可能相等，任选边插入即可。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,1],2] → [3,4,1,2]
+ * 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
  * 08_链表 / 03_删除复制与其他重连 · 全局 #669
  * https://leetcode.cn/problems/insert-into-a-sorted-circular-linked-list/
  * 题解实现
@@ -48,6 +52,7 @@ public class LT0708InsertIntoASortedCircularLinkedList {
         public static class Solution {
             public Node insert(Node head, int insertVal) {
                 Node node = new Node(insertVal);
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null) {
                     node.next = node;
                     return node;
@@ -61,6 +66,7 @@ public class LT0708InsertIntoASortedCircularLinkedList {
                     prev = curr;
                     curr = curr.next;
                 }
+                // 2. 把 prev 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 prev.next = node;
                 node.next = curr;
                 return head;

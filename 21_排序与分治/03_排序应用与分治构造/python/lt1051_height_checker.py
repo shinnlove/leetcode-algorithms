@@ -1,4 +1,7 @@
 # LeetCode 1051 · 高度检查器 / Height Checker · Easy
+# 配套笔记  ../LT_1051_排序与分治_高度检查器.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,4,2,1,3]] → 3
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #987
 # https://leetcode.cn/problems/height-checker/
 # 排序、计数排序
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1051.Height%20Checker/README.md
 class SolutionV1:
     def heightChecker(self, heights: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  heights=[1,1,4,2,1,3] → expected=[1,1,1,2,3,4]。
         expected = sorted(heights)
         return sum(a != b for a, b in zip(heights, expected))
 
@@ -34,12 +37,15 @@ class SolutionV2:
     def heightChecker(self, heights: list[int]) -> int:
         cnt = [0] * 101
         for h in heights:
+            # 1. cnt 以 h 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[h] += 1
         ans = i = 0
         for j in range(1, 101):
             while cnt[j]:
+                # 2. cnt 以 j 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[j] -= 1
                 if heights[i] != j:
+                    # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
                 i += 1
         return ans

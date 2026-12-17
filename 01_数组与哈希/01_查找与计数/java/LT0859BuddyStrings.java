@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 859 · 亲密字符串 / Buddy Strings · Easy
+ * 配套笔记  ../LT_0859_数组与哈希_亲密字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ab","ba"] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #698
  * https://leetcode.cn/problems/buddy-strings/
  * 字符统计、哈希集合
@@ -50,6 +53,7 @@ public class LT0859BuddyStrings {
                 int[] cnt2 = new int[26];
                 for (int i = 0; i < n; ++i) {
                     int a = s.charAt(i), b = goal.charAt(i);
+                    // cnt1 以 a - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt1[a - 'a'];
                     ++cnt2[b - 'a'];
                     if (a != b) {
@@ -72,7 +76,6 @@ public class LT0859BuddyStrings {
 
     /**
      * 解法 2 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return Arrays.stream(count).anyMatch(freq -> freq > 1)` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/859.%20Buddy%20Strings
      */
@@ -98,6 +101,7 @@ public class LT0859BuddyStrings {
           private boolean hasDuplicateLetters(String s) {
             int[] count = new int[26];
             for (char c : s.toCharArray())
+              // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[c - 'a'];
             return Arrays.stream(count).anyMatch(freq -> freq > 1);
           }
@@ -107,7 +111,6 @@ public class LT0859BuddyStrings {
 
     /**
      * 解法 3 · 哈希集合、字符排序键实现
-     * 代码使用哈希集合、字符排序键。与首解相比，省去字符编码表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/28-string/1-Basic/0859-buddy-strings/src/Solution.java
      */
@@ -126,6 +129,7 @@ public class LT0859BuddyStrings {
                 List<Integer> indexes = new ArrayList<>();
                 for (int i = 0; i < alen; i++) {
                     if (A.charAt(i) != B.charAt(i)) {
+                        // 样例 1 中，观察本行执行后 indexes 的变化（节选）  [0] → [0,1]。
                         indexes.add(i);
                         if (indexes.size() > 2) {
                             return false;

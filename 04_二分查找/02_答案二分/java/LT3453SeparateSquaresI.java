@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3453 · 分割正方形 I / Separate Squares I · Medium
+ * 配套笔记  ../LT_3453_二分查找_分割正方形_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[2,2,1]]] → 1.0
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #617
  * https://leetcode.cn/problems/separate-squares-i/
  * 二分查找、排序
@@ -59,15 +62,19 @@ public class LT3453SeparateSquaresI {
                 double r = 0.0;
                 for (int[] a : squares) {
                     s += (double) a[2] * a[2];
+                    // 1. r 是滚动维护的历史最大值。新候选 a[1] + a[2] 不能改进时保留原值。
                     r = Math.max(r, a[1] + a[2]);
                 }
 
                 double eps = 1e-5;
                 while (r - l > eps) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     double mid = (l + r) / 2.0;
                     if (check(mid)) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 样例 1 中，观察本行执行后 l 的变化（节选）  0.75 → 0.9375 → 0.984375 → 0.99609375。
                         l = mid;
                     }
                 }
@@ -78,7 +85,6 @@ public class LT3453SeparateSquaresI {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(sort)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3453.%20Separate%20Squares%20I
      */
@@ -96,7 +102,6 @@ public class LT3453SeparateSquaresI {
               events.add(new int[] {y + l, 0, l}); // end of square
             }
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             events.sort(Comparator.comparingInt(event -> event[0]));
 
             double area = 0;

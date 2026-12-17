@@ -1,4 +1,7 @@
 # LeetCode 2742 · 给墙壁刷油漆 / Painting the Walls · Hard
+# 配套笔记  ../LT_2742_动态规划_给墙壁刷油漆.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2],[1,2,3,2]] → 3
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1225
 # https://leetcode.cn/problems/painting-the-walls/
 # 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -18,12 +21,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 记忆化搜索
+# 以 dfs(i + 1, j + time[i]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 付费油漆匠刷第 $i$ 面墙花费 $cost[i]$ 并耗时 $time[i]$，其间免费匠可刷同样数量的墙。枚举付费集合后验证时间，子集数为 $2^n$、 $n≤ 500$，不可行。 从左到右决定当前墙给谁刷：付给费匠则剩余免费额度增加 $time[i]$，给免费匠则额度减 $1$。状态 $(i,j)$ 表示从第 $i$ 面起、当前免费时能为 $j$ 的最少花费；剩余墙数不超过 $j$ 时花费为 $0$。记忆化后复杂度与 $n^2$ 同阶。
 # 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 为数组长度。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2742.Painting%20the%20Walls/README.md
 class SolutionV1:
     def paintWalls(self, cost: list[int], time: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             if n - i <= j:
@@ -49,11 +53,12 @@ class SolutionV2:
             if i == len(cost):
                 return float("inf")
             if (i, remain) in dp:
+                # 1. 需要交出的状态是 dp[(i, remain)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[(i, remain)]
 
             paint = cost[i] + dfs(i + 1, remain - 1 - time[i])
             skip = dfs(i + 1, remain)
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            # 2. 写入 dp[(i, remain)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[(i, remain)] = min(paint, skip)
             return dp[(i, remain)]
 
@@ -68,15 +73,16 @@ class SolutionV3:
         n = len(cost)
         dp = [[0] * (n + 2) for _ in range(n + 1)]
         for remain in range(1, n + 1):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[n][remain] = float("inf")
 
         for i in range(n - 1, -1, -1):
             for remain in range(1, n + 1):
                 paint = cost[i] + dp[i + 1][max(remain - 1 - time[i], 0)]
                 skip = dp[i + 1][remain]
+                # 1. 写入 dp[i][remain] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][remain] = min(paint, skip)
 
+        # 2. 需要交出的状态是 dp[0][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][n]
 
 Solution = SolutionV1

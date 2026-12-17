@@ -1,4 +1,7 @@
 # LeetCode 1945 · 字符串转化后的各位数字之和 / Sum of Digits of String After Convert · Easy
+# 配套笔记  ../LT_1945_字符串专项_字符串转化后的各位数字之和.md
+# 手算样例 1（参数列表 → 参考结果）  ["zbax",2] → 8
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1733
 # https://leetcode.cn/problems/sum-of-digits-of-string-after-convert/
 # 模拟
@@ -25,6 +28,7 @@ class SolutionV1:
         s = ''.join(str(ord(c) - ord('a') + 1) for c in s)
         for _ in range(k):
             t = sum(int(c) for c in s)
+            # 样例 1 中的一步  t=17 → s="17"。
             s = str(t)
         return int(s)
 
@@ -33,7 +37,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return sum(int(digit) for digit in str(num))` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1945.%20Sum%20of%20Digits%20of%20String%20After%20Convert
 class SolutionV2:

@@ -1,4 +1,7 @@
 # LeetCode 1128 · 等价多米诺骨牌对的数量 / Number of Equivalent Domino Pairs · Easy
+# 配套笔记  ../LT_1128_数组与哈希_等价多米诺骨牌对的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[3,4],[5,6]]] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #933
 # https://leetcode.cn/problems/number-of-equivalent-domino-pairs/
 # 计数
@@ -26,6 +29,7 @@ class SolutionV1:
         ans = 0
         for a, b in dominoes:
             x = a * 10 + b if a < b else b * 10 + a
+            # 本轮对 ans 的贡献是 cnt[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[x]
             cnt[x] += 1
         return ans

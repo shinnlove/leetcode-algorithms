@@ -1,4 +1,8 @@
 # LeetCode 31 · 下一个排列 / Next Permutation · Medium
+# 配套笔记  ../LT_0031_双指针_下一个排列.md
+# 找最后一个上升位置，交换后逆序后缀。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,3,2]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #128
 # https://leetcode.cn/problems/next-permutation/
 # 两次遍历、贪心、枚举所有候选
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0031.Next%20Permutation/README.md
 class SolutionV1:
     def nextPermutation(self, nums: list[int]) -> None:
+        # 样例 1 中的一步  nums=[1,2,3] → n=3。
         n = len(nums)
         i = next((i for i in range(n - 2, -1, -1) if nums[i] < nums[i + 1]), -1)
         if ~i:
@@ -44,6 +49,7 @@ class SolutionV2:
         while i >= 0 and nums[i] >= nums[i + 1]:
             i -= 1
 
+        # 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if i >= 0:
             j = n - 1
             while nums[j] <= nums[i]:
@@ -66,7 +72,7 @@ class SolutionV3:
         Do not return anything, modify nums in-place instead.
         """
         permutations = self.permute(nums[:])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 permutations 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         permutations.sort()
         for i, p in enumerate(permutations):
             if p == nums:
@@ -94,6 +100,7 @@ class SolutionV3:
             for j in range(len(nums) - 1, i, -1):
                 nums[j], nums[i] = nums[i], nums[j]
 
+        # 2. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         dfs(0)
         return res

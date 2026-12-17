@@ -1,4 +1,8 @@
 # LeetCode 12 · 整数转罗马数字 / Integer to Roman · Medium
+# 配套笔记  ../LT_0012_数学与数论_整数转罗马数字.md
+# 按数值从大到小贪心拼罗马数字。
+# 手算样例 1（参数列表 → 参考结果）  [3749] → "MMMDCCXLIX"
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #108
 # https://leetcode.cn/problems/integer-to-roman/
 # 贪心
@@ -26,8 +30,10 @@ class SolutionV1:
         vs = (1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1)
         ans = []
         for c, v in zip(cs, vs):
+            # 1. 边界自测  令 num 恰好等于 v，仍会进入循环体。若改变比较符号，最小反例是什么？
             while num >= v:
                 num -= v
+                # 2. 样例 1 中的一步  c="M", ans=[] → ans=["M"]。
                 ans.append(c)
         return ''.join(ans)
 
@@ -36,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/integer-to-roman.cpp
 # Time:  O(n)
@@ -52,9 +57,9 @@ class SolutionV2(object):
                        10: "X", 40: "XL", 50: "L", 90: "XC", \
                        100: "C", 400: "CD", 500: "D", 900: "CM", \
                        1000: "M"}
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         keyset, result = sorted(numeral_map.keys()), []
 
+        # 边界自测  令 num 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while num > 0:
             for key in reversed(keyset):
                 while num // key > 0:

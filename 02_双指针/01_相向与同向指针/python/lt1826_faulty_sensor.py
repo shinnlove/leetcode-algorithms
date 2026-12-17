@@ -1,4 +1,7 @@
 # LeetCode 1826 · 有缺陷的传感器 / Faulty Sensor · Easy
+# 配套笔记  ../LT_1826_双指针_有缺陷的传感器.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,4,5],[2,1,3,4]] → 1
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1901
 # https://leetcode.cn/problems/faulty-sensor/
 # 遍历、双指针、双指针 (单次扫描)
@@ -37,7 +40,6 @@ class SolutionV1:
         return -1
 
 # 解法 2 · 双指针
-# 完整实现位于本题的 Python 文件。返回处 `return 1 if one else 2` 给出了这一版最终取值的位置。
 # 时间: O(n) 空间: O(1)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/faulty-sensor.md
 class SolutionV2:
@@ -59,7 +61,6 @@ class SolutionV2:
         return 1 if one else 2
 
 # 解法 3 · 双指针 (单次扫描)
-# 完整实现位于本题的 Python 文件。返回处 `return 1 if sensor1[i] == sensor2[i + 1] else 2` 给出了这一版最终取值的位置。
 # 时间: O(n) 空间: O(1)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/faulty-sensor.md
 class SolutionV3:

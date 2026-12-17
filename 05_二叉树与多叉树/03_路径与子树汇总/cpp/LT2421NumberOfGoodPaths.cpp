@@ -1,4 +1,7 @@
 // LeetCode 2421 · 好路径的数目 / Number of Good Paths · Hard
+// 配套笔记  ../LT_2421_二叉树与多叉树_好路径的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,1,3],[[0,1],[0,2],[2,3],[2,4]]] → 6
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1198
 // https://leetcode.cn/problems/number-of-good-paths/
 // 排序 + 并查集、枚举所有候选 (DFS)、枚举所有候选 (BFS)
@@ -21,6 +24,7 @@ public:
         function<int(int)> find;
         find = [&](int x) {
             if (p[x] != x) {
+                // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x]);
             }
             return p[x];
@@ -37,7 +41,7 @@ public:
             arr[i] = {vals[i], i};
             size[i][vals[i]] = 1;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         int ans = n;
         for (auto [v, a] : arr) {
@@ -88,6 +92,7 @@ private:
 
         int res = 0;
         if (vals[node] == vals[startNode] && node >= startNode) {
+            // 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1;
         }
 
@@ -126,7 +131,6 @@ public:
             int count = 0;
 
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int node = q.front();
                 q.pop();
                 if (vals[node] == vals[startNode] && node >= startNode) {
@@ -141,6 +145,7 @@ public:
                 }
             }
 
+            // 本轮对 res 的贡献是 count。手推时保留累加前后的两个值，检查是否多算了一次。
             res += count;
         }
         return res;

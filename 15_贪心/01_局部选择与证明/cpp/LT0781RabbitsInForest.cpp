@@ -1,4 +1,7 @@
 // LeetCode 781 · 森林中的兔子 / Rabbits in Forest · Medium
+// 配套笔记  ../LT_0781_贪心_森林中的兔子.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #734
 // https://leetcode.cn/problems/rabbits-in-forest/
 // 贪心 + 哈希表
@@ -16,6 +19,7 @@ public:
     int numRabbits(vector<int>& answers) {
         unordered_map<int, int> cnt;
         for (int x : answers) {
+            // cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int ans = 0;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2260 · 必须拿起的最小连续卡牌数 / Minimum Consecutive Cards to Pick Up · Medium
+ * 配套笔记  ../LT_2260_滑动窗口_必须拿起的最小连续卡牌数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,2,3,4,7]] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1741
  * https://leetcode.cn/problems/minimum-consecutive-cards-to-pick-up/
  * 哈希表
@@ -37,8 +40,10 @@ public class LT2260MinimumConsecutiveCardsToPickUp {
                 int ans = n + 1;
                 for (int i = 0; i < n; ++i) {
                     if (last.containsKey(cards[i])) {
+                        // 1. ans 是滚动维护的历史最小值。新候选 i - last.get(cards[i]) + 1 不能改进时保留原值。
                         ans = Math.min(ans, i - last.get(cards[i]) + 1);
                     }
+                    // 2. 样例 1 中，观察本行执行后 last 的变化（节选）  {3:0} → {3:0,4:1} → {2:2,3:0,4:1} → {2:2,3:3,4:1}。
                     last.put(cards[i], i);
                 }
                 return ans > n ? -1 : ans;

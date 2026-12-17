@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 135 · 分发糖果 / Candy · Hard
+ * 配套笔记  ../LT_0135_贪心_分发糖果.md
+ * 左右相邻约束都必须满足，两遍扫描取较大值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,2]] → 5
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #134
  * https://leetcode.cn/problems/candy/
  * 两次遍历、枚举所有候选
@@ -56,6 +60,7 @@ public class LT0135Candy {
                 }
                 int ans = 0;
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 3 → 5。
                     ans += Math.max(left[i], right[i]);
                 }
                 return ans;
@@ -86,12 +91,14 @@ public class LT0135Candy {
                         arr[i + 1] = arr[i] + 1;
                     } else if (arr[i] == arr[i + 1]) {
                         arr[i + 1] = arr[i];
+                        // 1. arr 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         arr[i]++;
                         for (int j = i - 1; j >= 0; j--) {
                             if (ratings[j] > ratings[j + 1]) {
                                 if (arr[j + 1] < arr[j]) {
                                     break;
                                 }
+                                // 2. arr 以 j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                                 arr[j]++;
                             }
                         }
@@ -100,6 +107,7 @@ public class LT0135Candy {
 
                 int sum = 0;
                 for (int num : arr) {
+                    // 3. 本轮对 sum 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += num;
                 }
                 return sum;
@@ -110,7 +118,6 @@ public class LT0135Candy {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/15-Greedy-Algorithm/0135-candy/src/Solution.java
      */
@@ -127,13 +134,13 @@ public class LT0135Candy {
                 // 0 号下标不考虑
                 for (int i = 1; i < len; i++) {
                     if (ratings[i] > ratings[i - 1]) {
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i] = dp[i - 1] + 1;
                     }
                 }
                 // 下标 len - 1 不考虑
                 for (int i = len - 2; i >= 0; i--) {
                     if (ratings[i] > ratings[i + 1]) {
+                        // 1. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         dp[i] = Math.max(dp[i], dp[i + 1] + 1);
                     }
                 }
@@ -141,6 +148,7 @@ public class LT0135Candy {
                 // 第 2 步：把 dp 数组遍历一次
                 int res = 0;
                 for (int i = 0; i < len; i++) {
+                    // 2. 本轮对 res 的贡献是 dp[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += dp[i];
                 }
                 return res;

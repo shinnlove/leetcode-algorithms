@@ -1,4 +1,7 @@
 // LeetCode 1914 · 循环轮转矩阵 / Cyclically Rotating a Grid · Medium
+// 配套笔记  ../LT_1914_矩阵与模拟_循环轮转矩阵.md
+// 手算样例 1（参数列表 → 参考结果）  [[[40,10],[30,20]],1] → [[10,20],[40,30]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1066
 // https://leetcode.cn/problems/cyclically-rotating-a-grid/
 // 逐层模拟、逐项迭代、双指针
@@ -58,7 +61,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return grid` 给出了这一版最终取值的位置。
 // 时间 O(mnk)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1914.%20Cyclically%20Rotating%20a%20Grid
 namespace method2 {
@@ -115,6 +117,7 @@ public:
             // 返回这一圈顺时针下标 p 对应 grid 的位置 (x, y)
             auto index = [&](int p) -> pair<int, int> {
                 // 左上角在 (i, i)
+                // 边界自测  令 p 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (p < n) {
                     return {i, i + p};
                 }

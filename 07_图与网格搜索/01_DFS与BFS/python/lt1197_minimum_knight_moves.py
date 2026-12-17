@@ -1,4 +1,8 @@
 # LeetCode 1197 · 进击的骑士 / Minimum Knight Moves · Medium
+# 配套笔记  ../LT_1197_图与网格搜索_进击的骑士.md
+# 无穷棋盘最短路，利用对称性限制搜索。
+# 手算样例 1（参数列表 → 参考结果）  [2,1] → 1
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #497
 # https://leetcode.cn/problems/minimum-knight-moves/
 # BFS、双向 BFS、DFS (深度优先搜索) with 记忆化
@@ -28,8 +32,8 @@ class SolutionV1:
         vis = {(0, 0)}
         dirs = ((-2, 1), (-1, 2), (1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1))
         while q:
+            # 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 if (i, j) == (x, y):
                     return ans
@@ -38,6 +42,7 @@ class SolutionV1:
                     if (c, d) not in vis:
                         vis.add((c, d))
                         q.append((c, d))
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -48,8 +53,8 @@ class SolutionV1:
 class SolutionV2:
     def minKnightMoves(self, x: int, y: int) -> int:
         def extend(m1, m2, q):
+            # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 step = m1[(i, j)]
                 for a, b in (
@@ -82,6 +87,7 @@ class SolutionV2:
         return -1
 
 # 解法 3 · DFS (深度优先搜索) with 记忆化
+# 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Due to the knight's movement symmetry, we only need to consider the first quadrant (positive `x` and `y`). The minimum moves to reach `(-x, y)`, `(x, -y)`, or `(-x, -y)` are the same as reaching `(x, y)`. We can define a recursive relation: the minimum moves to reach `(x, y)` equals `1` plus the minimum of reaching `(|x-1|, |y-2|)` or `(|x-2|, |y-1|)`. The absolute values keep us in the first quadrant, and memoization preve…
 # 时间: O(／x · y／) 空间: O(／x · y／)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-knight-moves.md
@@ -100,6 +106,7 @@ class SolutionV3:
                 # base case: (1, 1), (0, 2), (2, 0)
                 return 2
             else:
+                # 写入 memo[(x, y)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 memo[(x, y)] = min(dfs(abs(x - 1), abs(y - 2)), dfs(abs(x - 2), abs(y - 1))) + 1
                 return memo[(x, y)]
 

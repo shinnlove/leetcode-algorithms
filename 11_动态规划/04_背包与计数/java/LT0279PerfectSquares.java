@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 279 · 完全平方数 / Perfect Squares · Medium
+ * 配套笔记  ../LT_0279_动态规划_完全平方数.md
+ * 把平方数当作无限可用硬币。
+ * 手算样例 1（参数列表 → 参考结果）  [12] → 3
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #226
  * https://leetcode.cn/problems/perfect-squares/
  * 动态规划(完全背包)、动态规划优化、递归
@@ -52,10 +56,12 @@ public class LT0279PerfectSquares {
                     for (int j = 0; j <= n; ++j) {
                         f[i][j] = f[i - 1][j];
                         if (j >= i * i) {
+                            // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.min(f[i][j], f[i][j - i * i] + 1);
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m][n];
             }
         }
@@ -77,9 +83,11 @@ public class LT0279PerfectSquares {
                 f[0] = 0;
                 for (int i = 1; i <= m; ++i) {
                     for (int j = i * i; j <= n; ++j) {
+                        // 1. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[j] = Math.min(f[j], f[j - i * i] + 1);
                     }
                 }
+                // 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n];
             }
         }
@@ -102,8 +110,10 @@ public class LT0279PerfectSquares {
                     return 0;
                 }
 
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  12 → 11 → 10 → 9。
                 int res = target;
                 for (int i = 1; i * i <= target; i++) {
+                    // 2. res 是滚动维护的历史最小值。新候选 1 + dfs(target - i * i) 不能改进时保留原值。
                     res = Math.min(res, 1 + dfs(target - i * i));
                 }
                 return res;

@@ -1,4 +1,8 @@
 # LeetCode 345 · 反转字符串中的元音字母 / Reverse Vowels of a String · Easy
+# 配套笔记  ../LT_0345_双指针_反转字符串中的元音字母.md
+# 仅交换两端元音。
+# 手算样例 1（参数列表 → 参考结果）  ["IceCreAm"] → "AceCreIm"
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #155
 # https://leetcode.cn/problems/reverse-vowels-of-a-string/
 # 双指针
@@ -25,10 +29,12 @@ class SolutionV1:
         vowels = "aeiouAEIOU"
         i, j = 0, len(s) - 1
         cs = list(s)
+        # 1. 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while i < j:
             while i < j and cs[i] not in vowels:
                 i += 1
             while i < j and cs[j] not in vowels:
+                # 2. 样例 1 中的一步  j=7 → j=6。
                 j -= 1
             if i < j:
                 cs[i], cs[j] = cs[j], cs[i]

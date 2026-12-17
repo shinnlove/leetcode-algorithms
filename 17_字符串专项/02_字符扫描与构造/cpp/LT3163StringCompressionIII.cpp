@@ -1,4 +1,7 @@
 // LeetCode 3163 · 压缩字符串 III / String Compression III · Medium
+// 配套笔记  ../LT_3163_字符串专项_压缩字符串_III.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcde"] → "1a1b1c1d1e"
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #942
 // https://leetcode.cn/problems/string-compression-iii/
 // 双指针、逐项迭代
@@ -23,6 +26,7 @@ public:
                 ++j;
             }
             int k = j - i;
+            // 边界自测  令 k 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
             while (k > 0) {
                 int x = min(9, k);
                 ans.push_back('0' + x);
@@ -37,7 +41,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3163.%20String%20Compression%20III
 namespace method2 {

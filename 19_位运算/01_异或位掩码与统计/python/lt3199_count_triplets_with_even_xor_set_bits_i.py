@@ -1,4 +1,7 @@
 # LeetCode 3199 · 用偶数异或设置位计数三元组 I / Count Triplets with Even XOR Set Bits I · Easy
+# 配套笔记  ../LT_3199_位运算_用偶数异或设置位计数三元组_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1],[2],[3]] → 1
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1970
 # https://leetcode.cn/problems/count-triplets-with-even-xor-set-bits-i/
 # 位运算、哈希表、枚举所有候选
@@ -31,11 +34,11 @@ class SolutionV1:
             for j in range(2):
                 for k in range(2):
                     if (i + j + k) & 1 ^ 1:
+                        # 样例 1 中的一步  ans=0, cnt1={1:1}, i=0 → ans=0。
                         ans += cnt1[i] * cnt2[j] * cnt3[k]
         return ans
 
 # 解法 2 · 哈希表
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间: O(n + d ^ 3 log m) 空间: O(d)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-triplets-with-even-xor-set-bits-i.md
 class SolutionV2:
@@ -50,7 +53,6 @@ class SolutionV2:
         return res
 
 # 解法 3 · 枚举所有候选
-# 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 时间: O(n ^ 3 log m) 空间: O(1)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/count-triplets-with-even-xor-set-bits-i.md
 class SolutionV3:
@@ -60,6 +62,7 @@ class SolutionV3:
             for y in b:
                 for z in c:
                     if bin(x ^ y ^ z).count("1") % 2 == 0:
+                        # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += 1
         return res
 

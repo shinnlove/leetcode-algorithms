@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 792 · 匹配子序列的单词数 / Number of Matching Subsequences · Medium
+ * 配套笔记  ../LT_0792_字符串专项_匹配子序列的单词数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcde",["a","bb","acd","ace"]] → 3
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #542
  * https://leetcode.cn/problems/number-of-matching-subsequences/
  * 分桶、分桶（下标指针）、二分查找
@@ -138,6 +141,7 @@ public class LT0792NumberOfMatchingSubsequences {
 
             private int search(List<Integer> t, int x) {
                 int left = 0, right = t.size();
+                // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (left < right) {
                     int mid = (left + right) >> 1;
                     if (t.get(mid) > x) {

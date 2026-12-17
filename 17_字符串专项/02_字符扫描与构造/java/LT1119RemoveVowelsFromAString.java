@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1119 · 删去字符串中的元音 / Remove Vowels from a String · Easy
+ * 配套笔记  ../LT_1119_字符串专项_删去字符串中的元音.md
+ * 手算样例 1（参数列表 → 参考结果）  ["leetcodeisacommunityforcoders"] → "ltcdscmmntyfrcdrs"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1952
  * https://leetcode.cn/problems/remove-vowels-from-a-string/
  * 模拟、哈希集合、双指针 (In-Place)
@@ -55,7 +58,6 @@ public class LT1119RemoveVowelsFromAString {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间: O(n) 空间:
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-vowels-from-a-string.md
      */
@@ -76,7 +78,6 @@ public class LT1119RemoveVowelsFromAString {
 
     /**
      * 解法 3 · 双指针 (In-Place)
-     * 完整实现位于本题的 Java 文件。返回处 `return new String(chars, 0, j)` 给出了这一版最终取值的位置。
      * 时间: O(n) 空间: O(n) for the character array.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-vowels-from-a-string.md
      */

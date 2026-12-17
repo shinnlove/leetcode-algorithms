@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 263 · 丑数 / Ugly Number · Easy
+ * 配套笔记  ../LT_0263_数学与数论_丑数.md
+ * 只消除因子二三五，最后应为一。
+ * 手算样例 1（参数列表 → 参考结果）  [6] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #439
  * https://leetcode.cn/problems/ugly-number/
  * 题解实现

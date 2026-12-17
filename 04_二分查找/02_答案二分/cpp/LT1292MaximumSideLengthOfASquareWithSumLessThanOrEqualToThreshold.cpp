@@ -1,4 +1,7 @@
 // LeetCode 1292 · 元素和小于等于阈值的正方形的最大边长 / Maximum Side Length of a Square with Sum Less than or Equal to Threshold · Medium
+// 配套笔记  ../LT_1292_二分查找_元素和小于等于阈值的正方形的最大边长.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,3,2,4,3,2],[1,1,3,2,4,3,2],[1,1,3,2,4,3,2]],4] → 2
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1114
 // https://leetcode.cn/problems/maximum-side-length-of-a-square-with-sum-less-than-or-equal-to-threshold/
 // 二维前缀和 + 二分查找、前缀和、状态遍历
@@ -36,6 +39,7 @@ public:
         };
         int l = 0, r = min(m, n);
         while (l < r) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r + 1) >> 1;
             if (check(mid)) {
                 l = mid;
@@ -49,7 +53,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return prefix[r2 + 1][c2 + 1] - prefix[r1][c2 + 1] - prefix[r2 + 1][c1] +` 给出了这一版最终取值的位置。
 // m×n 二维前缀和。每个固定边长 O(mn) 检查，二分总 O(mn log(min(m,n)+1))，表 O(mn)。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1292.%20Maximum%20Side%20Length%20of%20a%20Square%20with%20Sum%20Less%20than%20or%20Equal%20to%20Threshold
 namespace method2 {
@@ -71,6 +74,7 @@ class Solution {
         for (int length = ans; length < min(m - i, n - j); ++length) {
           if (squareSum(prefix, i, j, i + length, j + length) > threshold)
             break;
+          // ans 是滚动维护的历史最大值。新候选 length + 1 不能改进时保留原值。
           ans = max(ans, length + 1);
         }
 

@@ -1,4 +1,7 @@
 // LeetCode 3651 · 带传送的最小路径成本 / Minimum Cost Path with Teleportations · Hard
+// 配套笔记  ../LT_3651_动态规划_带传送的最小路径成本.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3,3],[2,5,4],[4,3,5]],2] → 7
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1049
 // https://leetcode.cn/problems/minimum-cost-path-with-teleportations/
 // 动态规划
@@ -23,6 +26,7 @@ public:
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
                 if (i > 0) {
+                    // 1. 写入 f[0][i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[0][i][j] = min(f[0][i][j], f[0][i - 1][j] + grid[i][j]);
                 }
                 if (j > 0) {
@@ -44,14 +48,15 @@ public:
         for (auto& e : g) {
             keys.push_back(e.first);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(keys.begin(), keys.end(), greater<int>());
 
         for (int t = 1; t <= k; t++) {
+            // 2. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int mn = inf;
             for (int key : keys) {
                 auto& pos = g[key];
                 for (auto& p : pos) {
+                    // 3. mn 是滚动维护的历史最小值。新候选 f[t - 1][p.first][p.second] 不能改进时保留原值。
                     mn = min(mn, f[t - 1][p.first][p.second]);
                 }
                 for (auto& p : pos) {
@@ -80,7 +85,7 @@ public:
 }
 
 // 解法 2 · 动态规划, 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[0][0]` 给出了这一版最终取值的位置。
+// 推演 dp[r][c] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(k * (m * n + r))，空间 O(m * n + r)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-path-with-teleportations.cpp
 namespace method2 {
@@ -102,7 +107,6 @@ public:
             }
         }
         vector<vector<int>> dp(m, vector<int>(n, INF));
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[m - 1][n - 1]= 0;
         vector<int> prefix(mx + 1, INF);
         for (int i = 0; i <= k; ++i) {
@@ -136,6 +140,7 @@ public:
                 }
             }
         }
+        // 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][0];
     }
 };

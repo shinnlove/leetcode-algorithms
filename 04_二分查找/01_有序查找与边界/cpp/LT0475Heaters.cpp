@@ -1,4 +1,8 @@
 // LeetCode 475 · 供暖器 / Heaters · Medium
+// 配套笔记  ../LT_0475_二分查找_供暖器.md
+// 对每个房屋找最近供暖器。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[2]] → 1
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #457
 // https://leetcode.cn/problems/heaters/
 // 题解实现、二分查找、排序
@@ -15,13 +19,15 @@ namespace method1 {
 class Solution {
 public:
     int findRadius(vector<int>& houses, vector<int>& heaters) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 houses 有序，后面的二分才能根据中点判断整侧元素。
         sort(houses.begin(), houses.end());
         sort(heaters.begin(), heaters.end());
         int left = 0, right = 1e9;
         while (left < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = left + right >> 1;
             if (check(houses, heaters, mid))
+                // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             else
                 left = mid + 1;
@@ -48,7 +54,6 @@ public:
 }
 
 // 解法 2 · 二分查找、排序
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O((m + n) * logn), m is the number of the houses, n is the number of the heaters.，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/heaters.cpp
 namespace method2 {
@@ -58,7 +63,7 @@ namespace method2 {
 class Solution {
 public:
     int findRadius(vector<int>& houses, vector<int>& heaters) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 heaters 有序，后面的二分才能根据中点判断整侧元素。
         sort(heaters.begin(), heaters.end());
         int min_radius = 0;
         for (const auto& house : houses) {
@@ -70,8 +75,10 @@ public:
         	}
         	if (equal_or_larger != heaters.cbegin()) {
         	    auto smaller = prev(equal_or_larger);
+                // 2. curr_radius 是滚动维护的历史最小值。新候选 house - *smaller 不能改进时保留原值。
         	    curr_radius = min(curr_radius, house - *smaller);
         	}
+            // 3. min_radius 是滚动维护的历史最大值。新候选 curr_radius 不能改进时保留原值。
         	min_radius = max(min_radius, curr_radius);
         }
         return min_radius;
@@ -90,7 +97,7 @@ public:
         int res = 0;
         int pos = 0;
         int N = heaters.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 heaters 有序，后面的二分才能根据中点判断整侧元素。
         sort(heaters.begin(), heaters.end());
         sort(houses.begin(), houses.end());
         for (int i = 0; i < houses.size(); ++i) {
@@ -98,6 +105,7 @@ public:
             while (pos < N - 1 && abs(heaters[pos + 1] - cur) <= abs(heaters[pos] - cur)) {
                 ++pos;
             }
+            // 2. res 是滚动维护的历史最大值。新候选 abs(heaters[pos] - cur) 不能改进时保留原值。
             res = max(res, abs(heaters[pos] - cur));
         }
         return res;

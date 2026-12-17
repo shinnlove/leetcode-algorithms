@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2749 · 得到整数零需要执行的最少操作数 / Minimum Operations to Make the Integer Zero · Medium
+ * 配套笔记  ../LT_2749_位运算_得到整数零需要执行的最少操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,-2] → 3
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1087
  * https://leetcode.cn/problems/minimum-operations-to-make-the-integer-zero/
  * 枚举
@@ -34,6 +37,7 @@ public class LT2749MinimumOperationsToMakeTheIntegerZero {
             public int makeTheIntegerZero(int num1, int num2) {
                 for (long k = 1;; ++k) {
                     long x = num1 - k * num2;
+                    // 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x < 0) {
                         break;
                     }

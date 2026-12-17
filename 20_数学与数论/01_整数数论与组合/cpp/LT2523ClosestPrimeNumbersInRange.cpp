@@ -1,4 +1,7 @@
 // LeetCode 2523 · 范围内最接近的两个质数 / Closest Prime Numbers in Range · Medium
+// 配套笔记  ../LT_2523_数学与数论_范围内最接近的两个质数.md
+// 手算样例 1（参数列表 → 参考结果）  [10,19] → [11,13]
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1083
 // https://leetcode.cn/problems/closest-prime-numbers-in-range/
 // 线性筛、二分查找
@@ -44,6 +47,7 @@ public:
         int mi = 1 << 30;
         for (int k = i; k < j; ++k) {
             int d = prime[k + 1] - prime[k];
+            // 边界自测  令 d 恰好等于 mi，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (d < mi) {
                 mi = d;
                 ans[0] = prime[k];
@@ -93,7 +97,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return isPrime` 给出了这一版最终取值的位置。
 // 时间 O(nlog(log n))，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2523.%20Closest%20Prime%20Numbers%20in%20Range
 namespace method3 {
@@ -110,6 +113,7 @@ class Solution {
     if (primes.size() < 2)
       return {-1, -1};
 
+    // 给 minDiff 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int minDiff = INT_MAX;
     int num1 = -1;
     int num2 = -1;

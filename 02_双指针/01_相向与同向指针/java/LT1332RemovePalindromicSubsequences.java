@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1332 · 删除回文子序列 / Remove Palindromic Subsequences · Easy
+ * 配套笔记  ../LT_1332_双指针_删除回文子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["ababa"] → 1
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1398
  * https://leetcode.cn/problems/remove-palindromic-subsequences/
  * 脑筋急转弯

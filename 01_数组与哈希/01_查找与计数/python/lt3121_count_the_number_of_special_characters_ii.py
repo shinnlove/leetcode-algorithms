@@ -1,4 +1,7 @@
 # LeetCode 3121 · 统计特殊字母的数量 II / Count the Number of Special Characters II · Medium
+# 配套笔记  ../LT_3121_数组与哈希_统计特殊字母的数量_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["aaAbcBC"] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1275
 # https://leetcode.cn/problems/count-the-number-of-special-characters-ii/
 # 哈希表或数组、哈希计数
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 哈希表或数组
+# 先从 first[c] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # 本题还要求全部小写出现都在该字母首次大写之前。只判断存在性会把后出现的小写误算进去。 每个字母只需比较「最后一次小写」与「第一次大写」的下标。一次遍历即可记下这两个位置。 为此维护 $first$ 与 $last$，再枚举 $26$ 对字母，当 $last[a]$ 存在、 $first[A]$ 存在且前者更左时计入答案。
 # 时间复杂度 O(n + ／\Sigma／)，空间复杂度 O(／\Sigma／)。其中 n 为字符串 word 的长度；而 ／\Sigma／ 为字符集大小，本题中 ／\Sigma／ ≤ 128。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3100-3199/3121.Count%20the%20Number%20of%20Special%20Characters%20II/README.md
@@ -27,6 +31,7 @@ class SolutionV1:
         for i, c in enumerate(word):
             if c not in first:
                 first[c] = i
+            # 样例 1 中的一步  c="a", i=1 → last["a"]=1。
             last[c] = i
         return sum(
             a in last and b in first and last[a] < first[b]
@@ -34,7 +39,7 @@ class SolutionV1:
         )
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 先从 upper[c] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # 时间 O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3121.%20Count%20the%20Number%20of%20Special%20Characters%20II
 class SolutionV2:
@@ -57,7 +62,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希表
-# 代码使用字符编码表。 完整实现位于本题的 Python 文件。返回处 `return sum(x < y for x, y in zip(lookup1, lookup2))` 给出了这一版最终取值的位置。
 # 时间 O(n + 26)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-the-number-of-special-characters-ii.cpp
 # Time:  O(n + 26)

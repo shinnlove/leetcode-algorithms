@@ -1,4 +1,7 @@
 # LeetCode 1010 · 总持续时间可被 60 整除的歌曲 / Pairs of Songs With Total Durations Divisible by 60 · Medium
+# 配套笔记  ../LT_1010_数组与哈希_总持续时间可被_60_整除的歌曲.md
+# 手算样例 1（参数列表 → 参考结果）  [[30,20,150,100,40]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #978
 # https://leetcode.cn/problems/pairs-of-songs-with-total-durations-divisible-by-60/
 # 数学 + 计数、逐项迭代
@@ -28,12 +31,12 @@ class SolutionV1:
         for x in time:
             x %= 60
             y = (60 - x) % 60
+            # 本轮对 ans 的贡献是 cnt[y]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[y]
             cnt[x] += 1
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 固定长度窗口或固定模数，遍历 O(n)，额外状态数固定，辅助 O(1)。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1010.%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060
 class SolutionV2:
@@ -44,6 +47,7 @@ class SolutionV2:
     for t in time:
       t %= 60
       ans += count[(60 - t) % 60]
+      # count 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       count[t] += 1
 
     return ans

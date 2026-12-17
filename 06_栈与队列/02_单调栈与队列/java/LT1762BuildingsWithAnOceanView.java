@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1762 · 能看到海景的建筑物 / Buildings With an Ocean View · Medium
+ * 配套笔记  ../LT_1762_栈与队列_能看到海景的建筑物.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,3,1]] → [0,2,3]
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #575
  * https://leetcode.cn/problems/buildings-with-an-ocean-view/
  * 逆序遍历求右侧最大值、Monotonic 栈、枚举所有候选
@@ -46,8 +49,10 @@ public class LT1762BuildingsWithAnOceanView {
                 List<Integer> ans = new ArrayList<>();
                 int mx = 0;
                 for (int i = heights.length - 1; i >= 0; --i) {
+                    // 1. 边界自测  令 heights[i] 恰好等于 mx，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (heights[i] > mx) {
                         ans.add(i);
+                        // 2. 样例 1 中，观察本行执行后 mx 的变化（节选）  1 → 3 → 4。
                         mx = heights[i];
                     }
                 }
@@ -73,6 +78,7 @@ public class LT1762BuildingsWithAnOceanView {
                     while (!stack.isEmpty() && heights[stack.peek()] <= heights[i]) {
                         stack.pop();
                     }
+                    // 样例 1 中，观察本行执行后 stack 的变化（节选）  [0] → [0,1] → [0,2] → [0,2,3]。
                     stack.push(i);
                 }
 
@@ -100,6 +106,7 @@ public class LT1762BuildingsWithAnOceanView {
 
                 for (int i = 0; i < n; i++) {
                     boolean flag = true;
+                    // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         if (heights[i] <= heights[j]) {
                             flag = false;

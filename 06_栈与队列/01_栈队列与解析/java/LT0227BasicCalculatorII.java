@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 227 · 基本计算器 II / Basic Calculator II · Medium
+ * 配套笔记  ../LT_0227_栈与队列_基本计算器_II.md
+ * 无括号但有乘除，先消化高优先级。
+ * 手算样例 1（参数列表 → 参考结果）  ["3+2*2"] → 7
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #206
  * https://leetcode.cn/problems/basic-calculator-ii/
  * 栈、Similar to 772. Basic Calculator III
@@ -46,10 +50,12 @@ public class LT0227BasicCalculatorII {
                 for (int i = 0; i < s.length(); ++i) {
                     char c = s.charAt(i);
                     if (Character.isDigit(c)) {
+                        // 1. v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         v = v * 10 + (c - '0');
                     }
                     if (i == s.length() - 1 || c == '+' || c == '-' || c == '*' || c == '/') {
                         if (sign == '+') {
+                            // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [3] → [2,3]。
                             stk.push(v);
                         } else if (sign == '-') {
                             stk.push(-v);
@@ -73,7 +79,6 @@ public class LT0227BasicCalculatorII {
 
     /**
      * 解法 2 · Similar to 772. Basic Calculator III
-     * 完整实现位于本题的 Java 文件。返回处 `return ans + prevNum` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/227.%20Basic%20Calculator%20II
      */
@@ -88,9 +93,11 @@ public class LT0227BasicCalculatorII {
             for (int i = 0; i < s.length(); ++i) {
               final char c = s.charAt(i);
               if (Character.isDigit(c))
+                // 1. currNum 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 currNum = currNum * 10 + (c - '0');
               if (!Character.isDigit(c) && c != ' ' || i == s.length() - 1) {
                 if (op == '+' || op == '-') {
+                  // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 3。
                   ans += prevNum;
                   prevNum = op == '+' ? currNum : -currNum;
                 } else if (op == '*') {
@@ -111,7 +118,6 @@ public class LT0227BasicCalculatorII {
 
     /**
      * 解法 3 · 单调栈、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_227.java
      */
@@ -127,6 +133,7 @@ public class LT0227BasicCalculatorII {
             char sign = '+';
             for (int i = 0; i < len; i++) {
                 if (Character.isDigit(s.charAt(i))) {
+                    // 1. num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     num = num * 10 + s.charAt(i) - '0';
                 }
                 if ((!Character.isDigit(s.charAt(i))) && ' ' != s.charAt(i) || i == len - 1) {
@@ -139,14 +146,15 @@ public class LT0227BasicCalculatorII {
                     } else if (sign == '*') {
                         stack.addLast(stack.pollLast() * num);
                     }
+                    // 2. 样例 1 中，观察本行执行后 sign 的变化（节选）  + → * → 2。
                     sign = s.charAt(i);
                     // reset num for the next integer
                     num = 0;
                 }
             }
             int result = 0;
+            // 3. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stack.isEmpty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 result += stack.poll();
             }
             return result;

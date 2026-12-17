@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3113 · 边界元素是最大值的子数组数目 / Find the Number of Subarrays Where Boundary Elements Are Maximum · Hard
+ * 配套笔记  ../LT_3113_栈与队列_边界元素是最大值的子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,3,2]] → 6
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1968
  * https://leetcode.cn/problems/find-the-number-of-subarrays-where-boundary-elements-are-maximum/
  * 单调栈
@@ -35,6 +38,7 @@ public class LT3113FindTheNumberOfSubarraysWhereBoundaryElementsAreMaximum {
                 Deque<int[]> stk = new ArrayDeque<>();
                 long ans = 0;
                 for (int x : nums) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && stk.peek()[0] < x) {
                         stk.pop();
                     }
@@ -43,6 +47,7 @@ public class LT3113FindTheNumberOfSubarraysWhereBoundaryElementsAreMaximum {
                     } else {
                         stk.peek()[1]++;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 5。
                     ans += stk.peek()[1];
                 }
                 return ans;

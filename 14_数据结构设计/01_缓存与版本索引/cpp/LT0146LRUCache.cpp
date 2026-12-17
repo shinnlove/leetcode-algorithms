@@ -1,4 +1,6 @@
 // LeetCode 146 · LRU 缓存 / LRU Cache · Medium
+// 配套笔记  ../LT_0146_数据结构设计_LRU_缓存.md
+// 自测  容量为 2 时，写入 1、2，读取 1，再写入 3。读取同样刷新次序，所以此时应淘汰 2。
 // 14_数据结构设计 / 01_缓存与版本索引 · 全局 #4
 // https://leetcode.cn/problems/lru-cache/
 // 哈希表 + 双向链表、线性维护最近访问顺序、有序时间戳索引淘汰最旧项
@@ -30,6 +32,7 @@ private:
     int capacity;
     Node* head;
     Node* tail;
+    // 1. 表负责按键找到节点，双向链表负责把最近访问的节点移到表头。
     unordered_map<int, Node*> cache;
 
     void removeNode(Node* node) {
@@ -59,6 +62,7 @@ public:
             return -1;
         }
         Node* node = cache[key];
+        // 2. 已有节点先脱链再放回头部，这次访问不新增键。
         removeNode(node);
         addToHead(node);
         return node->val;
@@ -75,6 +79,7 @@ public:
             cache[key] = node;
             addToHead(node);
             if (++size > capacity) {
+                // 3. 尾哨兵之前的真实节点最久没有被访问，淘汰时还要删掉哈希索引。
                 node = tail->prev;
                 cache.erase(node->key);
                 removeNode(node);

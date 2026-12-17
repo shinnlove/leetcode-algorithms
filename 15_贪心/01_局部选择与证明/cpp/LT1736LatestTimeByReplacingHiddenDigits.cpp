@@ -1,4 +1,7 @@
 // LeetCode 1736 · 替换隐藏数字得到的最晚时间 / Latest Time by Replacing Hidden Digits · Easy
+// 配套笔记  ../LT_1736_贪心_替换隐藏数字得到的最晚时间.md
+// 手算样例 1（参数列表 → 参考结果）  ["2?:?0"] → "23:50"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1889
 // https://leetcode.cn/problems/latest-time-by-replacing-hidden-digits/
 // 贪心

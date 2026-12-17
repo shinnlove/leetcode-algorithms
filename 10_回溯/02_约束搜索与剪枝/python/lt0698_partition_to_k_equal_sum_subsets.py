@@ -1,4 +1,8 @@
 # LeetCode 698 · 划分为k个相等的子集 / Partition to K Equal Sum Subsets · Medium
+# 配套笔记  ../LT_0698_回溯_划分为k个相等的子集.md
+# 推广为 K 个等和桶，排序加对称剪枝。
+# 手算样例 1（参数列表 → 参考结果）  [[4,3,2,3,5,2,1],4] → true
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #398
 # https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/
 # DFS + 剪枝、状态压缩 + 记忆化搜索、动态规划
@@ -17,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS + 剪枝
+# 以 dfs(i + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 划分成 $k$ 个等和子集。总和不能被 $k$ 整除则无解。 $n≤ 16$ 时回溯可行，但子集装填顺序会重复。 目标和为 $s$，数组 $cur[0..k)$ 记各桶当前和。数降序放入：超 $s$ 则跳过，相邻桶和相同则跳过以免对称搜索。放完所有数即成功。 根据题意，我们需要将数组 $nums$ 划分为 $k$ 个子集，且每个子集的和相等。因此，先累加 $nums$ 中所有元素的和，如果不能被 $k$ 整除，说明无法划分为 $k$ 个子集，提前返回 $false$。 如果能被 $k$ 整除，不妨将每个子集期望的和记为 $s$，然后创建一个长度为 $k$ 的数组 $cur$，表示当前每个子集的和。 对数组 $nums$ 进行降序排序（减少搜索次数），然后从第一个元素开始，依次尝试将其加入到 $cur$ 的每个子集中。
 # 时间复杂度 O(n 2^n)，空间复杂度 O(2^n)。其中 n 表示数组 nums 的长度。对于每个状态，我们需要遍历数组 nums，时间复杂度为 O(n)；状态总数为 2^n，因此总的时间复杂度为 O(n 2^n)。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0698.Partition%20to%20K%20Equal%20Sum%20Subsets/README.md
@@ -37,8 +42,8 @@ class SolutionV1:
         s, mod = divmod(sum(nums), k)
         if mod:
             return False
+        # 样例 1 中的一步  k=4 → cur=[0,0,0,0]。
         cur = [0] * k
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums.sort(reverse=True)
         return dfs(0)
 
@@ -48,7 +53,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0698.Partition%20to%20K%20Equal%20Sum%20Subsets/README.md
 class SolutionV2:
     def canPartitionKSubsets(self, nums: list[int], k: int) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(state, t):
             if state == mask:
@@ -65,7 +70,7 @@ class SolutionV2:
         s, mod = divmod(sum(nums), k)
         if mod:
             return False
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         mask = (1 << len(nums)) - 1
         return dfs(0, 0)
@@ -80,7 +85,7 @@ class SolutionV3:
         if s % k:
             return False
         s //= k
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         n = len(nums)
         f = [False] * (1 << n)

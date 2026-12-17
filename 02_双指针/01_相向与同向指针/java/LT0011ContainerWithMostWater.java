@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 11 · 盛最多水的容器 / Container With Most Water · Medium
+ * 配套笔记  ../LT_0011_双指针_盛最多水的容器.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,8,6,2,5,4,8,3,7]] → 49
+ * 自测  固定较短边时，向内移动较长边只能减小宽度，水高也不可能超过原来的短边。
  * 02_双指针 / 01_相向与同向指针 · 全局 #18
  * https://leetcode.cn/problems/container-with-most-water/
  * 双指针、枚举所有候选、按高度降序激活两端
@@ -46,8 +49,10 @@ public class LT0011ContainerWithMostWater {
                 int l = 0, r = height.length - 1;
                 int ans = 0;
                 while (l < r) {
+                    // 1. 间距是下标差，不含额外的一格。可盛水高度只能取两端较低值。
                     int t = Math.min(height[l], height[r]) * (r - l);
                     ans = Math.max(ans, t);
+                    // 2. 淘汰短边，因为固定它并将另一端内移只会缩小宽度，水高还受它限制。
                     if (height[l] < height[r]) {
                         ++l;
                     } else {
@@ -70,6 +75,7 @@ public class LT0011ContainerWithMostWater {
             public int maxArea(int[] heights) {
                 int res = 0;
                 for (int i = 0; i < heights.length; i++) {
+                    // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < heights.length; j++) {
                         res = Math.max(res, Math.min(heights[i], heights[j]) * (j - i));
                     }
@@ -90,10 +96,10 @@ public class LT0011ContainerWithMostWater {
             public int maxArea(int[] height) {
                 Integer[] order = new Integer[height.length];
                 for (int i=0; i<order.length; ++i) order[i]=i;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(order, (a,b) -> Integer.compare(height[b],height[a]));
                 int lo=order[0], hi=lo, best=0;
                 for (int i : order) {
+                    // hi 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
                     lo=Math.min(lo,i); hi=Math.max(hi,i);
                     best=Math.max(best,height[i]*(hi-lo));
                 }

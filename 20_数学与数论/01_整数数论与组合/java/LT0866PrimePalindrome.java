@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 866 · 回文质数 / Prime Palindrome · Medium
+ * 配套笔记  ../LT_0866_数学与数论_回文质数.md
+ * 手算样例 1（参数列表 → 参考结果）  [6] → 7
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1257
  * https://leetcode.cn/problems/prime-palindrome/
  * 题解实现
@@ -58,6 +61,7 @@ public class LT0866PrimePalindrome {
             private int reverse(int x) {
                 int res = 0;
                 while (x != 0) {
+                    // res 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     res = res * 10 + x % 10;
                     x /= 10;
                 }
@@ -69,7 +73,6 @@ public class LT0866PrimePalindrome {
 
     /**
      * 解法 2 · 字符排序键实现
-     * 代码使用字符排序键。与首解相比，省去乘除取位、反转顺序。 完整实现位于本题的 Java 文件。返回处 `return p` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0866_prime_palindrome/Solution.java
      */
@@ -105,6 +108,7 @@ public class LT0866PrimePalindrome {
             }
 
             public int primePalindrome(int n) {
+                // 边界自测  令 n 恰好等于 2，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n <= 2) {
                     return 2;
                 }

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 399 · 除法求值 / Evaluate Division · Medium
+ * 配套笔记  ../LT_0399_图与网格搜索_除法求值.md
+ * 带权图记录比值，沿路径乘积。
+ * 手算样例 3（参数列表 → 参考结果）  [[["a","b"]],[0.5],[["a","b"],["b","a"],["a","c"],["x","y"]]] → [0.5,2.0,-1.0,-1.0]
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #92
  * https://leetcode.cn/problems/evaluate-division/
  * 题解实现、广度优先搜索、深度优先搜索
@@ -49,6 +53,7 @@ public class LT0399EvaluateDivision {
                 p = new HashMap<>();
                 w = new HashMap<>();
                 for (List<String> e : equations) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  {"a":"a"} → {"a":"a","b":"b"}。
                     p.put(e.get(0), e.get(0));
                     p.put(e.get(1), e.get(1));
                     w.put(e.get(0), 1.0);
@@ -108,6 +113,7 @@ public class LT0399EvaluateDivision {
 
                 double[] res = new double[queries.size()];
                 for (int i = 0; i < queries.size(); i++) {
+                    // 样例 1 中，观察本行执行后 src 的变化（节选）  "a" → "b" → "a" → "a"。
                     String src = queries.get(i).get(0);
                     String target = queries.get(i).get(1);
                     res[i] = bfs(src, target, adj);
@@ -127,7 +133,6 @@ public class LT0399EvaluateDivision {
                 visited.add(src);
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Pair current = q.poll();
                     String node = current.node;
                     double weight = current.weight;
@@ -181,6 +186,7 @@ public class LT0399EvaluateDivision {
 
                 double[] res = new double[queries.size()];
                 for (int i = 0; i < queries.size(); i++) {
+                    // 样例 1 中，观察本行执行后 src 的变化（节选）  "a" → "b" → "a" → "a"。
                     String src = queries.get(i).get(0);
                     String target = queries.get(i).get(1);
                     res[i] = dfs(src, target, adj, new HashSet<>());

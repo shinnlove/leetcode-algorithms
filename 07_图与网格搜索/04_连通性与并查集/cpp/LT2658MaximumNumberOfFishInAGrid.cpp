@@ -1,4 +1,7 @@
 // LeetCode 2658 · 网格图中鱼的最大数目 / Maximum Number of Fish in a Grid · Medium
+// 配套笔记  ../LT_2658_图与网格搜索_网格图中鱼的最大数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,2,1,0],[4,0,0,3],[1,0,0,4],[0,3,2,0]]] → 7
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1125
 // https://leetcode.cn/problems/maximum-number-of-fish-in-a-grid/
 // DFS
@@ -19,6 +22,7 @@ public:
         function<int(int, int)> dfs = [&](int i, int j) -> int {
             int cnt = grid[i][j];
             grid[i][j] = 0;
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             int dirs[5] = {-1, 0, 1, 0, -1};
             for (int k = 0; k < 4; ++k) {
                 int x = i + dirs[k], y = j + dirs[k + 1];
@@ -31,6 +35,7 @@ public:
         for (int i = 0; i < m; ++i) {
             for (int j = 0; j < n; ++j) {
                 if (grid[i][j]) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                     ans = max(ans, dfs(i, j));
                 }
             }
@@ -41,7 +46,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * n)，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-number-of-fish-in-a-grid.cpp
 namespace method2 {
@@ -81,6 +85,7 @@ public:
         for (int i = 0; i < size(grid); ++i) {
             for (int j = 0; j < size(grid[0]); ++j) {
                 if (grid[i][j]) {
+                    // result 是滚动维护的历史最大值。新候选 bfs(i, j) 不能改进时保留原值。
                     result = max(result, bfs(i, j));
                 }
             }

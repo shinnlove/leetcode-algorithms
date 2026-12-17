@@ -1,4 +1,7 @@
 // LeetCode 1020 · 飞地的数量 / Number of Enclaves · Medium
+// 配套笔记  ../LT_1020_图与网格搜索_飞地的数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]] → 3
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #871
 // https://leetcode.cn/problems/number-of-enclaves/
 // DFS、BFS、显式栈
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 对每一块陆地判断是否能走到边界，最坏要对整张图反复搜索， $m,n≤ 500$ 时常数不佳。飞地是无法走到边界的陆地，其补集恰为「与边界连通的陆地」。 从四条边界上的 $1$ 出发淹没所有能走到的陆地，剩下的 $1$ 便无法离岛。 深度优先搜索即可完成淹没，最后统计网格中剩余 $1$ 的个数。 我们可以从边界上的陆地开始进行深度优先搜索，将所有与边界相连的陆地都标记为 $0$。最后，统计剩余的 $1$ 的个数，即为答案。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为矩阵的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1020.Number%20of%20Enclaves/README.md
@@ -15,6 +19,7 @@ class Solution {
 public:
     int numEnclaves(vector<vector<int>>& grid) {
         int m = grid.size(), n = grid[0].size();
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const int dirs[5] = {-1, 0, 1, 0, -1};
         function<void(int, int)> dfs = [&](int i, int j) {
             grid[i][j] = 0;
@@ -57,6 +62,7 @@ class Solution {
 public:
     int numEnclaves(vector<vector<int>>& grid) {
         int m = grid.size(), n = grid[0].size();
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         queue<pair<int, int>> q;
         for (int j = 0; j < n; ++j) {
@@ -76,7 +82,6 @@ public:
             }
         }
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [i, j] = q.front();
             q.pop();
             for (int k = 0; k < 4; ++k) {
@@ -105,6 +110,7 @@ class Solution {
 public:
     int numEnclaves(vector<vector<int>>& grid) {
         int m = grid.size(), n = grid[0].size();
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const int dirs[5] = {-1, 0, 1, 0, -1};
         auto flood = [&](int i, int j) {
             vector<pair<int, int>> stk{{i, j}};

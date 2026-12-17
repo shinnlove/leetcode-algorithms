@@ -1,4 +1,7 @@
 // LeetCode 864 · 获取所有钥匙的最短路径 / Shortest Path to Get All Keys · Hard
+// 配套笔记  ../LT_0864_图与网格搜索_获取所有钥匙的最短路径.md
+// 手算样例 1（参数列表 → 参考结果）  [["@.a..","###.#","b.A.B"]] → 8
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1605
 // https://leetcode.cn/problems/shortest-path-to-get-all-keys/
 // 状态压缩 + BFS
@@ -13,6 +16,7 @@ using namespace std;
 namespace method1 {
 class Solution {
 public:
+    // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     const static inline vector<int> dirs = {-1, 0, 1, 0, -1};
 
     int shortestPathAllKeys(vector<string>& grid) {
@@ -29,11 +33,11 @@ public:
         }
         queue<tuple<int, int, int>> q{{{si, sj, 0}}};
         vector<vector<vector<bool>>> vis(m, vector<vector<bool>>(n, vector<bool>(1 << k)));
+        // 2. 记录已访问的位置 si, sj, 0。若其他路径也能到达这里，需要判断标记的有效期。
         vis[si][sj][0] = true;
         int ans = 0;
         while (!q.empty()) {
             for (int t = q.size(); t; --t) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j, state] = q.front();
                 q.pop();
                 if (state == (1 << k) - 1) return ans;
@@ -45,6 +49,7 @@ public:
                         int nxt = state;
                         if (islower(c)) nxt |= 1 << (c - 'a');
                         if (!vis[x][y][nxt]) {
+                            // 3. 记录已访问的位置 x, y, nxt。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[x][y][nxt] = true;
                             q.push({x, y, nxt});
                         }
@@ -59,7 +64,6 @@ public:
 }
 
 // 解法 2 · 堆、广度优先搜索、哈希计数
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(k*r*c + ／E／log／V／) = O(k*r*c + (k*／V／)*log／V／)，空间 O(／V／) = O(k*2^k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-path-to-get-all-keys.cpp
 namespace method2 {
@@ -88,6 +92,7 @@ public:
 
         // Dijkstra's algorithm
         using T = tuple<int, char, int>;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<T, vector<T>, greater<T>> min_heap;
         min_heap.emplace(0, '@', 0);
         unordered_map<char, unordered_map<int, int>> best;
@@ -102,7 +107,6 @@ public:
         while (!min_heap.empty()) {
             int cur_d, state;
             char place;
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             tie(cur_d, place, state) = min_heap.top(); min_heap.pop();
             if (best.count(place) &&
                 best[place].count(state) &&
@@ -138,6 +142,7 @@ private:
     unordered_map<char, int> bfs(const vector<string>&grid,
                                  char source,
                                  const unordered_map<char, pair<int, int>>& locations) {
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions{{0, -1}, {0, 1},
                                                        {-1, 0}, {1, 0}};
         int r, c;
@@ -149,7 +154,6 @@ private:
         unordered_map<char, int> dist;
         while (!q.empty()) {
             int r, c, d;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             tie(r, c, d) = q.front(); q.pop();
             if (source != grid[r][c] && grid[r][c] != '.') {
                 dist[grid[r][c]] = d;

@@ -1,4 +1,8 @@
 // LeetCode 399 · 除法求值 / Evaluate Division · Medium
+// 配套笔记  ../LT_0399_图与网格搜索_除法求值.md
+// 带权图记录比值，沿路径乘积。
+// 手算样例 3（参数列表 → 参考结果）  [[["a","b"]],[0.5],[["a","b"],["b","a"],["a","c"],["x","y"]]] → [0.5,2.0,-1.0,-1.0]
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #92
 // https://leetcode.cn/problems/evaluate-division/
 // 题解实现、广度优先搜索、深度优先搜索
@@ -45,6 +49,7 @@ public:
     string find(string x) {
         if (p[x] != x) {
             string origin = p[x];
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
             w[x] *= w[origin];
         }
@@ -92,7 +97,6 @@ private:
         visited.insert(src);
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [node, weight] = q.front();
             q.pop();
 

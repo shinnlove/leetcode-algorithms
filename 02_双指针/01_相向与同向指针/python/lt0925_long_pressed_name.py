@@ -1,4 +1,7 @@
 # LeetCode 925 · 长按键入 / Long Pressed Name · Easy
+# 配套笔记  ../LT_0925_双指针_长按键入.md
+# 手算样例 1（参数列表 → 参考结果）  ["alex","aaleex"] → true
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #986
 # https://leetcode.cn/problems/long-pressed-name/
 # 双指针、逐项迭代
@@ -33,6 +36,7 @@ class SolutionV1:
                 x += 1
             y = j + 1
             while y < n and typed[y] == typed[j]:
+                # 样例 1 中的一步  y=1 → y=2。
                 y += 1
             if x - i > y - j:
                 return False
@@ -40,7 +44,6 @@ class SolutionV1:
         return i == m and j == n
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return i == len(name)` 给出了这一版最终取值的位置。
 # 指针或累积值顺序推进，共 O(n) 时间、O(1) 辅助；若有两条输入则 n 取两者长度之和。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/925.%20Long%20Pressed%20Name
 class SolutionV2:

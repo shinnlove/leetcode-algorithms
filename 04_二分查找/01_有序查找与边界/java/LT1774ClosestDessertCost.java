@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1774 · 最接近目标价格的甜点成本 / Closest Dessert Cost · Medium
+ * 配套笔记  ../LT_1774_二分查找_最接近目标价格的甜点成本.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,7],[3,4],10] → 10
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1799
  * https://leetcode.cn/problems/closest-dessert-cost/
  * 枚举子集和 + 排序 + 二分查找
@@ -38,7 +41,6 @@ public class LT1774ClosestDessertCost {
             public int closestCost(int[] baseCosts, int[] toppingCosts, int target) {
                 ts = toppingCosts;
                 dfs(0, 0);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(arr);
                 int d = inf, ans = inf;
 
@@ -62,10 +64,13 @@ public class LT1774ClosestDessertCost {
             private int search(int x) {
                 int left = 0, right = arr.size();
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (arr.get(mid) >= x) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -74,6 +79,7 @@ public class LT1774ClosestDessertCost {
 
             private void dfs(int i, int t) {
                 if (i >= ts.length) {
+                    // 4. 样例 1 中，观察本行执行后 arr 的变化（节选）  [0] → [0,4] → [0,4,3] → [0,4,3,7]。
                     arr.add(t);
                     return;
                 }
@@ -86,13 +92,13 @@ public class LT1774ClosestDessertCost {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1774_closest_dessert_cost/Solution.java
      */
     public static class Method2 {
         @SuppressWarnings("java:S1871")
         public static class Solution {
+            // 1. 给 finalValue 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int finalValue = Integer.MAX_VALUE;
 
             public int closestCost(int[] baseCosts, int[] toppingCosts, int target) {
@@ -105,6 +111,7 @@ public class LT1774ClosestDessertCost {
             private void closestCost(int curCost, int[] toppingCosts, int target, int index) {
                 if (index >= toppingCosts.length || curCost >= target) {
                     if (Math.abs(target - curCost) < Math.abs(target - finalValue)) {
+                        // 2. 样例 1 中，观察本行执行后 finalValue 的变化（节选）  1 → 5 → 9 → 10。
                         finalValue = curCost;
                     } else if (Math.abs(target - curCost) == Math.abs(target - finalValue)
                             && target < finalValue) {
@@ -121,7 +128,6 @@ public class LT1774ClosestDessertCost {
 
     /**
      * 解法 3 · 递归
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1774.java
      */
@@ -141,6 +147,7 @@ public class LT1774ClosestDessertCost {
             if (Math.abs(currentCost - target) < Math.abs(result - target)
                     || (Math.abs(currentCost - target) < Math.abs(result - target)
                             && currentCost == result)) {
+                // 样例 1 中，观察本行执行后 result 的变化（节选）  5 → 9 → 10。
                 result = currentCost;
             }
             if (index == toppingCosts.length || currentCost == target) {

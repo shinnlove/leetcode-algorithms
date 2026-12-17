@@ -1,4 +1,7 @@
 // LeetCode 3517 · 最小回文排列 I / Smallest Palindromic Rearrangement I · Medium
+// 配套笔记  ../LT_3517_排序与分治_最小回文排列_I.md
+// 手算样例 1（参数列表 → 参考结果）  ["z"] → "z"
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #711
 // https://leetcode.cn/problems/smallest-palindromic-rearrangement-i/
 // 计数、排序
@@ -17,6 +20,7 @@ public:
     string smallestPalindrome(string s) {
         vector<int> cnt(26);
         for (char c : s) {
+            // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c - 'a']++;
         }
         string t = "";
@@ -32,9 +36,11 @@ public:
             }
         }
         string ans = t;
+        // 2. 本轮对 ans 的贡献是 ch。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += ch;
         string rev = t;
         reverse(rev.begin(), rev.end());
+        // 3. 本轮对 ans 的贡献是 rev。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += rev;
         return ans;
     }
@@ -42,7 +48,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3517.%20Smallest%20Palindromic%20Rearrangement%20I
 namespace method2 {
@@ -58,7 +63,7 @@ class Solution {
  private:
   string getSortedHalf(const string& s) {
     string half = s.substr(0, s.length() / 2);
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 half 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(half);
     return half;
   }

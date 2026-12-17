@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 564 · 寻找最近的回文数 / Find the Closest Palindrome · Hard
+ * 配套笔记  ../LT_0564_字符串专项_寻找最近的回文数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["123"] → "121"
+ * 自测  分别以单个字符和两个字符之间为中心，检查奇偶长度的回文边界。
  * 17_字符串专项 / 01_回文与中心扩展 · 全局 #1612
  * https://leetcode.cn/problems/find-the-closest-palindrome/
  * 题解实现、逐项迭代
@@ -51,6 +54,7 @@ public class LT0564FindTheClosestPalindrome {
                         i = i.multiply(BigInteger.TEN).add(j.mod(BigInteger.TEN));
                         j = j.divide(BigInteger.TEN);
                     }
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  [99,1001,111] → [99,1001,121,111] → [99,131,1001,121,111]。
                     res.add(i);
                 }
                 res.remove(x);
@@ -69,7 +73,6 @@ public class LT0564FindTheClosestPalindrome {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return palindromes` 给出了这一版最终取值的位置。
      * 时间 O(log n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/564.%20Find%20the%20Closest%20Palindrome
      */
@@ -92,6 +95,7 @@ public class LT0564FindTheClosestPalindrome {
             final String reversedHalf = new StringBuilder(half.substring(0, n / 2)).reverse().toString();
             final long candidate = Long.parseLong(half + reversedHalf);
 
+            // 边界自测  令 candidate 恰好等于 num，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (candidate < num)
               palindromes[0] = candidate;
             else {
@@ -145,6 +149,7 @@ public class LT0564FindTheClosestPalindrome {
                 for (int l = left - 1; l <= left + 1; l++) {
                     long pal = l;
                     for (int x = m % 2 > 0 ? l / 10 : l; x > 0; x /= 10) {
+                        // 1. pal 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         pal = pal * 10 + x % 10;
                     }
                     update(pal, num);
@@ -154,6 +159,7 @@ public class LT0564FindTheClosestPalindrome {
             }
 
             private void update(long pal, long num) {
+                // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  24 → 878 → 12 → 2。
                 long d = Math.abs(pal - num);
                 if (d > 0 && (d < minD || d == minD && pal < ans)) {
                     minD = d;

@@ -1,4 +1,7 @@
 # LeetCode 947 · 移除最多的同行或同列石头 / Most Stones Removed with Same Row or Column · Medium
+# 配套笔记  ../LT_0947_图与网格搜索_移除最多的同行或同列石头.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]] → 5
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #516
 # https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
 # 并查集、并查集（优化）、状态遍历
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n):
         self.p = list(range(n))
+        # 样例 1 中的一步  n=6 → self.size=[1,1,1,1,1,1]。
         self.size = [1] * n
 
     def find(self, x):
@@ -51,7 +55,6 @@ class SolutionV1:
         for i, (x1, y1) in enumerate(stones):
             for j, (x2, y2) in enumerate(stones[:i]):
                 if x1 == x2 or y1 == y2:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     ans += uf.union(i, j)
         return ans
 
@@ -87,7 +90,6 @@ class SolutionV2:
         m = 10001
         uf = UnionFindV2(m << 1)
         for x, y in stones:
-            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             uf.union(x, y + m)
         return len(stones) - len({uf.find(x) for x, _ in stones})
 
@@ -104,6 +106,7 @@ class SolutionV3:
             if x not in fa:
                 return x
             if fa[x] != x:
+                # 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 fa[x] = find(fa[x])
             return fa[x]
 

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1002 · 查找共用字符 / Find Common Characters · Easy
+ * 配套笔记  ../LT_1002_数组与哈希_查找共用字符.md
+ * 手算样例 1（参数列表 → 参考结果）  [["bella","label","roller"]] → ["e","l","l"]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #606
  * https://leetcode.cn/problems/find-common-characters/
  * 计数、逐项迭代
@@ -44,6 +47,7 @@ public class LT1002FindCommonCharacters {
                 for (String w : words) {
                     int[] t = new int[26];
                     for (int i = 0; i < w.length(); ++i) {
+                        // t 以 w.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++t[w.charAt(i) - 'a'];
                     }
                     for (int i = 0; i < 26; ++i) {
@@ -61,7 +65,6 @@ public class LT1002FindCommonCharacters {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(\Sigma ／words[i]／)，空间 O(max(／words[i]／))
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1002.%20Find%20Common%20Characters
      */
@@ -75,6 +78,7 @@ public class LT1002FindCommonCharacters {
             for (final String word : words) {
               int[] count = new int[26];
               for (final char c : word.toCharArray())
+                // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[c - 'a'];
               for (int i = 0; i < 26; ++i)
                 commonCount[i] = Math.min(commonCount[i], count[i]);
@@ -92,7 +96,6 @@ public class LT1002FindCommonCharacters {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1001_1100/s1002_find_common_characters/Solution.java
      */
@@ -112,6 +115,7 @@ public class LT1002FindCommonCharacters {
                 }
                 List<String> result = new ArrayList<>();
                 for (int i = 0; i < tmp.length(); i++) {
+                    // 1. 样例 1 中，观察本行执行后 result 的变化（节选）  ["e"] → ["e","l"] → ["e","l","l"]。
                     result.add(String.valueOf(tmp.charAt(i)));
                 }
                 return result;
@@ -137,6 +141,7 @@ public class LT1002FindCommonCharacters {
             private int[] countChars(String str) {
                 int[] result = new int[26];
                 for (int i = 0; i < str.length(); i++) {
+                    // 2. result 以 str.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     result[str.charAt(i) - 'a']++;
                 }
                 return result;

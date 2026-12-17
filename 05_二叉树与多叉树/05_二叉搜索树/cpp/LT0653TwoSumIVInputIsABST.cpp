@@ -1,4 +1,8 @@
 // LeetCode 653 · 两数之和 IV - 输入二叉搜索树 / Two Sum IV - Input is a BST · Easy
+// 配套笔记  ../LT_0653_二叉树与多叉树_两数之和_IV_-_输入二叉搜索树.md
+// BST 中序有序后复用两数之和。
+// 手算样例 1（参数列表 → 参考结果）  [[5,3,6,2,4,null,7],9] → true
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #413
 // https://leetcode.cn/problems/two-sum-iv-input-is-a-bst/
 // 哈希表 + DFS、哈希表 + BFS、哈希表 + 显式栈
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 哈希表 + DFS
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 在 BST 中找两数之和为 $k$。中序后双指针可以，但要先收集全部值。 遍历时用集合记下已访节点，若 $k-val$ 已出现则成功。不必利用 BST 序，一次 DFS 即可。 DFS 遍历二叉搜索树，对于每个节点，判断 `k - node.val` 是否在哈希表中，如果在，则返回 `true`，否则将 `node.val` 加入哈希表中。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为二叉搜索树的节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0653.Two%20Sum%20IV%20-%20Input%20is%20a%20BST/README.md
@@ -35,6 +40,7 @@ public:
                 return true;
             }
             vis.insert(root->val);
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root->left) || dfs(root->right);
         };
         return dfs(root);
@@ -64,8 +70,8 @@ public:
         queue<TreeNode*> q{{root}};
         unordered_set<int> vis;
         while (!q.empty()) {
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 TreeNode* node = q.front();
                 q.pop();
                 if (vis.count(k - node->val)) {

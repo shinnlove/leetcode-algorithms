@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 442 · 数组中重复的数据 / Find All Duplicates in an Array · Medium
+ * 配套笔记  ../LT_0442_数组与哈希_数组中重复的数据.md
+ * 标记第二次访问即可识别重复。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,3,2,7,8,2,3,1]] → [2,3]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #375
  * https://leetcode.cn/problems/find-all-duplicates-in-an-array/
  * 题解实现、排序、哈希集合
@@ -50,6 +54,7 @@ public class LT0442FindAllDuplicatesInAnArray {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     if (nums[i] != i + 1) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [3] → [3,2]。
                         ans.add(nums[i]);
                     }
                 }
@@ -73,12 +78,13 @@ public class LT0442FindAllDuplicatesInAnArray {
     public static class Method2 {
         public static class Solution {
             public int[] findDuplicates(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 List<Integer> res = new ArrayList<>();
 
                 for (int i = 0; i < nums.length - 1; i++) {
                     if (nums[i] == nums[i + 1]) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [2] → [2,3]。
                         res.add(nums[i]);
                     }
                 }
@@ -104,6 +110,7 @@ public class LT0442FindAllDuplicatesInAnArray {
                     if (seen.contains(num)) {
                         res.add(num);
                     } else {
+                        // 样例 1 中，观察本行执行后 seen 的变化（节选）  [4] → [3,4] → [2,3,4] → [2,3,4,7]。
                         seen.add(num);
                     }
                 }

@@ -1,4 +1,7 @@
 # LeetCode 995 · K 连续位的最小翻转次数 / Minimum Number of K Consecutive Bit Flips · Hard
+# 配套笔记  ../LT_0995_滑动窗口_K_连续位的最小翻转次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,0],1] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1082
 # https://leetcode.cn/problems/minimum-number-of-k-consecutive-bit-flips/
 # 差分数组、滑动窗口
@@ -23,15 +26,19 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minKBitFlips(self, nums: list[int], k: int) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=3 → d=[0,0,0,0]。
         d = [0] * (n + 1)
         ans = s = 0
         for i, x in enumerate(nums):
+            # 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += d[i]
             if s % 2 == x:
                 if i + k > n:
                     return -1
+                # 3. d 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 d[i] += 1
                 d[i + k] -= 1
+                # 4. 本轮对 s 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += 1
                 ans += 1
         return ans
@@ -50,6 +57,7 @@ class SolutionV2:
                 if i + k > len(nums):
                     return -1
                 flipped ^= 1
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 nums[i] = -1
         return ans

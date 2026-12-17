@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1046 · 最后一块石头的重量 / Last Stone Weight · Easy
+ * 配套笔记  ../LT_1046_堆与TopK_最后一块石头的重量.md
+ * 每轮取最大两块石头再放回差值。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,7,4,1,8,1]] → 1
+ * 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
  * 09_堆与TopK / 05_优先队列模拟 · 全局 #438
  * https://leetcode.cn/problems/last-stone-weight/
  * 优先队列（大根堆）、排序、二分查找
@@ -43,12 +47,11 @@ public class LT1046LastStoneWeight {
             public int lastStoneWeight(int[] stones) {
                 PriorityQueue<Integer> q = new PriorityQueue<>((a, b) -> b - a);
                 for (int x : stones) {
+                    // 样例 1 中，观察本行执行后 q 的变化（节选）  [2] → [7,2] → [7,2,4] → [7,2,4,1]。
                     q.offer(x);
                 }
                 while (q.size() > 1) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int y = q.poll();
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int x = q.poll();
                     if (x != y) {
                         q.offer(y - x);
@@ -70,11 +73,11 @@ public class LT1046LastStoneWeight {
             public int lastStoneWeight(int[] stones) {
                 List<Integer> stoneList = new ArrayList<>();
                 for (int stone : stones) {
+                    // 样例 1 中，观察本行执行后 stoneList 的变化（节选）  [2] → [2,7] → [2,7,4] → [2,7,4,1]。
                     stoneList.add(stone);
                 }
 
                 while (stoneList.size() > 1) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(stoneList);
                     int cur = stoneList.remove(stoneList.size() - 1) -
                               stoneList.remove(stoneList.size() - 1);
@@ -97,11 +100,12 @@ public class LT1046LastStoneWeight {
     public static class Method3 {
         public static class Solution {
             public int lastStoneWeight(int[] stones) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 stones 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(stones);
                 int n = stones.length;
 
                 while (n > 1) {
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 2 → 1 → 0。
                     int cur = stones[n - 1] - stones[n - 2];
                     n -= 2;
                     if (cur > 0) {

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2251 · 花期内花的数目 / Number of Flowers in Full Bloom · Hard
+ * 配套笔记  ../LT_2251_二分查找_花期内花的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,6],[3,7],[9,12],[4,13]],[2,3,7,11]] → [1,2,2,2]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1845
  * https://leetcode.cn/problems/number-of-flowers-in-full-bloom/
  * 排序 + 二分查找、差分 + 排序 + 离线查询、Two Min-Heaps
@@ -48,7 +51,7 @@ public class LT2251NumberOfFlowersInFullBloom {
                     start[i] = flowers[i][0];
                     end[i] = flowers[i][1];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 start 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(start);
                 Arrays.sort(end);
                 int m = people.length;
@@ -62,10 +65,13 @@ public class LT2251NumberOfFlowersInFullBloom {
             private int search(int[] nums, int x) {
                 int l = 0, r = nums.length;
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 1。
                         l = mid + 1;
                     }
                 }
@@ -85,6 +91,7 @@ public class LT2251NumberOfFlowersInFullBloom {
             public int[] fullBloomFlowers(int[][] flowers, int[] people) {
                 TreeMap<Integer, Integer> d = new TreeMap<>();
                 for (int[] f : flowers) {
+                    // 1. d 用 f[0] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     d.merge(f[0], 1, Integer::sum);
                     d.merge(f[1] + 1, -1, Integer::sum);
                 }
@@ -94,12 +101,12 @@ public class LT2251NumberOfFlowersInFullBloom {
                 for (int i = 0; i < m; i++) {
                     idx[i] = i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(idx, Comparator.comparingInt(i -> people[i]));
                 int[] ans = new int[m];
                 for (int i : idx) {
                     int t = people[i];
                     while (!d.isEmpty() && d.firstKey() <= t) {
+                        // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 2 → 3 → 2。
                         s += d.pollFirstEntry().getValue();
                     }
                     ans[i] = s;
@@ -125,12 +132,12 @@ public class LT2251NumberOfFlowersInFullBloom {
                 for (int i = 0; i < m; i++) {
                     sortedPeople.add(new int[]{people[i], i});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 sortedPeople.sort(Comparator.comparingInt(a -> a[0]));
 
                 PriorityQueue<Integer> startHeap = new PriorityQueue<>();
                 PriorityQueue<Integer> endHeap = new PriorityQueue<>();
                 for (int[] f : flowers) {
+                    // 样例 1 中，观察本行执行后 startHeap 的变化（节选）  [1] → [1,3] → [1,3,9] → [1,3,9,4]。
                     startHeap.offer(f[0]);
                     endHeap.offer(f[1]);
                 }
@@ -140,12 +147,10 @@ public class LT2251NumberOfFlowersInFullBloom {
                     int p = person[0], index = person[1];
 
                     while (!startHeap.isEmpty() && startHeap.peek() <= p) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         startHeap.poll();
                         count++;
                     }
                     while (!endHeap.isEmpty() && endHeap.peek() < p) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         endHeap.poll();
                         count--;
                     }

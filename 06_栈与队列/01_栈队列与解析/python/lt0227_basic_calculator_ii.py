@@ -1,4 +1,8 @@
 # LeetCode 227 · 基本计算器 II / Basic Calculator II · Medium
+# 配套笔记  ../LT_0227_栈与队列_基本计算器_II.md
+# 无括号但有乘除，先消化高优先级。
+# 手算样例 1（参数列表 → 参考结果）  ["3+2*2"] → 7
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #206
 # https://leetcode.cn/problems/basic-calculator-ii/
 # 栈、Similar to 772. Basic Calculator III
@@ -28,10 +32,12 @@ class SolutionV1:
         stk = []
         for i, c in enumerate(s):
             if c.isdigit():
+                # 1. v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 v = v * 10 + int(c)
             if i == n - 1 or c in '+-*/':
                 match sign:
                     case '+':
+                        # 2. 样例 1 中的一步  v=3, stk=[] → stk=[3]。
                         stk.append(v)
                     case '-':
                         stk.append(-v)
@@ -44,7 +50,6 @@ class SolutionV1:
         return sum(stk)
 
 # 解法 2 · Similar to 772. Basic Calculator III
-# 完整实现位于本题的 Python 文件。返回处 `return ans + prevNum` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/227.%20Basic%20Calculator%20II
 class SolutionV2:
@@ -56,6 +61,7 @@ class SolutionV2:
 
     for i, c in enumerate(s):
       if c.isdigit():
+        # currNum 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
         currNum = currNum * 10 + int(c)
       if not c.isdigit() and c != ' ' or i == len(s) - 1:
         if op == '+' or op == '-':

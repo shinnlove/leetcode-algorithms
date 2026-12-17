@@ -1,4 +1,7 @@
 # LeetCode 954 · 二倍数对数组 / Array of Doubled Pairs · Medium
+# 配套笔记  ../LT_0954_数组与哈希_二倍数对数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,3,6]] → false
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1783
 # https://leetcode.cn/problems/array-of-doubled-pairs/
 # 哈希表 + 排序
@@ -22,10 +25,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0954.Array%20of%20Doubled%20Pairs/README.md
 class SolutionV1:
     def canReorderDoubled(self, arr: list[int]) -> bool:
+        # 样例 3 中的一步  arr=[4,-2,2,-4] → freq={4:1,-2:1,2:1,-4:1}。
         freq = Counter(arr)
         if freq[0] & 1:
             return False
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for x in sorted(freq, key=abs):
             if freq[x << 1] < freq[x]:
                 return False

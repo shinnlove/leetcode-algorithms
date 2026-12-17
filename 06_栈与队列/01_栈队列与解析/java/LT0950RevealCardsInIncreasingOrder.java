@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 950 · 按递增顺序显示卡牌 / Reveal Cards In Increasing Order · Medium
+ * 配套笔记  ../LT_0950_栈与队列_按递增顺序显示卡牌.md
+ * 手算样例 1（参数列表 → 参考结果）  [[17,13,11,2,3,5,7]] → [2,13,3,11,5,17,7]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1260
  * https://leetcode.cn/problems/reveal-cards-in-increasing-order/
  * 队列模拟、模拟 Using 双指针
@@ -38,7 +41,7 @@ public class LT0950RevealCardsInIncreasingOrder {
         public static class Solution {
             public int[] deckRevealedIncreasing(int[] deck) {
                 Deque<Integer> q = new ArrayDeque<>();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 deck 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(deck);
                 int n = deck.length;
                 for (int i = n - 1; i >= 0; --i) {
@@ -71,7 +74,7 @@ public class LT0950RevealCardsInIncreasingOrder {
                 boolean skip = false;
                 int deckIndex = 0, i = 0;
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 deck 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(deck);
 
                 while (deckIndex < n) {
@@ -79,6 +82,7 @@ public class LT0950RevealCardsInIncreasingOrder {
                         if (!skip) {
                             res[i] = deck[deckIndex++];
                         }
+                        // 2. 样例 1 中，观察本行执行后 skip 的变化（节选）  true → false → true → false。
                         skip = !skip;
                     }
                     i = (i + 1) % n;
@@ -99,18 +103,18 @@ public class LT0950RevealCardsInIncreasingOrder {
     public static class Method3 {
         public static class Solution {
             public int[] deckRevealedIncreasing(int[] deck) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 deck 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(deck);
                 int n = deck.length;
                 int[] res = new int[n];
                 Queue<Integer> q = new LinkedList<>();
 
                 for (int i = 0; i < n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                     q.offer(i);
                 }
 
                 for (int num : deck) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     res[i] = num;
                     if (!q.isEmpty()) {

@@ -1,4 +1,7 @@
 # LeetCode 2781 · 最长合法子字符串的长度 / Length of the Longest Valid Substring · Hard
+# 配套笔记  ../LT_2781_滑动窗口_最长合法子字符串的长度.md
+# 手算样例 1（参数列表 → 参考结果）  ["cbaaaabc",["aaa","cb"]] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1085
 # https://leetcode.cn/problems/length-of-the-longest-valid-substring/
 # 哈希表 + 双指针、哈希集合、字典树
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2781.Length%20of%20the%20Longest%20Valid%20Substring/README.md
 class SolutionV1:
     def longestValidSubstring(self, word: str, forbidden: list[str]) -> int:
+        # 1. 样例 1 中的一步  forbidden=["aaa","cb"] → s={"aaa","cb"}。
         s = set(forbidden)
         ans = i = 0
         for j in range(len(word)):
@@ -30,11 +34,11 @@ class SolutionV1:
                 if word[k : j + 1] in s:
                     i = k + 1
                     break
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, j - i + 1)
         return ans
 
 # 解法 2 · 哈希集合
-# 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
 # 时间 O(100n) = O(n)，空间 O(／forbidden)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2781.%20Length%20of%20the%20Longest%20Valid%20Substring
 class TrieNodeV2:
@@ -77,12 +81,12 @@ class SolutionV2:
         if trie.search(word, l, end + 1):
           r = end - 1
           break
+      # 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1)
 
     return ans
 
 # 解法 3 · 字典树
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(10n) = O(n)，空间 O(／forbidden)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2781.%20Length%20of%20the%20Longest%20Valid%20Substring
 class SolutionV3:
@@ -96,6 +100,7 @@ class SolutionV3:
         if word[l:end + 1] in forbiddenSet:
           r = end - 1
           break
+      # 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1)
 
     return ans

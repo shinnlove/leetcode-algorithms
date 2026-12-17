@@ -1,4 +1,7 @@
 # LeetCode 738 · 单调递增的数字 / Monotone Increasing Digits · Medium
+# 配套笔记  ../LT_0738_贪心_单调递增的数字.md
+# 手算样例 1（参数列表 → 参考结果）  [10] → 9
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1420
 # https://leetcode.cn/problems/monotone-increasing-digits/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0738.Monotone%20Increasing%20Digits/README.md
 class SolutionV1:
     def monotoneIncreasingDigits(self, n: int) -> int:
+        # 样例 1 中的一步  n=10 → s=["1","0"]。
         s = list(str(n))
         i = 1
         while i < len(s) and s[i - 1] <= s[i]:

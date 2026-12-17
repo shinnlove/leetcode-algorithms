@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 383 · 赎金信 / Ransom Note · Easy
+ * 配套笔记  ../LT_0383_数组与哈希_赎金信.md
+ * 目标计数不能超过来源计数。
+ * 手算样例 1（参数列表 → 参考结果）  ["a","b"] → false
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #153
  * https://leetcode.cn/problems/ransom-note/
  * 哈希表或数组、Count Frequency (优化)、枚举所有候选
@@ -43,6 +47,7 @@ public class LT0383RansomNote {
             public boolean canConstruct(String ransomNote, String magazine) {
                 int[] cnt = new int[26];
                 for (int i = 0; i < magazine.length(); ++i) {
+                    // cnt 以 magazine.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[magazine.charAt(i) - 'a'];
                 }
                 for (int i = 0; i < ransomNote.length(); ++i) {
@@ -66,6 +71,7 @@ public class LT0383RansomNote {
             public boolean canConstruct(String ransomNote, String magazine) {
                 int[] count = new int[26];
                 for (char c : magazine.toCharArray()) {
+                    // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[c - 'a']++;
                 }
                 for (char c : ransomNote.toCharArray()) {

@@ -1,14 +1,17 @@
 // LeetCode 336 · 回文对 / Palindrome Pairs · Hard
+// 配套笔记  ../LT_0336_数组与哈希_回文对.md
+// 手算样例 1（参数列表 → 参考结果）  [["abcd","dcba","lls","s","sssll"]] → [[0,1],[1,0],[3,2],[2,4]]
+// 自测  单词 s 和 lls 按哪种次序拼接才是回文？如果一个词为空串，两种次序可能都要保留。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1160
 // https://leetcode.cn/problems/palindrome-pairs/
-// 逐项迭代
+// 逆串哈希与回文切分、按词长分组查找逆串
 // https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
 #include <bits/stdc++.h>
 using namespace std;
 
-// 解法 1 · 哈希计数与位运算
-// 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
-// 时间 O(nk^2), 其中 n = ／words／ and k = ／words[i]，空间 O(nk)
+// 解法 1 · 逆串哈希与回文切分
+// 1. 反转每个词并保存原下标。2. 枚举切点。3. 一侧为回文时，查另一侧能否接上逆串，注意拼接次序。
+// 设 n 为词数、k 为最大词长。期望时间 O(nk² + n)，额外空间 O(nk + n)，不计输出。
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/336.%20Palindrome%20Pairs
 namespace method1 {
 class Solution {
@@ -32,9 +35,11 @@ class Solution {
       for (int j = 1; j <= word.length(); ++j) {
         const string& l = word.substr(0, j);
         const string& r = word.substr(j);
+        // 1. 在 map 中查找 l。用 find 查询可以避免下标访问在缺失时插入新键。
         if (const auto it = map.find(l);
             it != map.cend() && it->second != i && isPalindrome(r))
           ans.push_back({i, it->second});
+        // 2. 在 map 中查找 r。用 find 查询可以避免下标访问在缺失时插入新键。
         if (const auto it = map.find(r);
             it != map.cend() && it->second != i && isPalindrome(l))
           ans.push_back({it->second, i});
@@ -47,6 +52,7 @@ class Solution {
  private:
   bool isPalindrome(const string& word) {
     int l = 0;
+    // 3. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int r = word.length() - 1;
     while (l < r)
       if (word[l++] != word[r--])
@@ -56,9 +62,8 @@ class Solution {
 };
 }
 
-// 解法 2 · 字典树、哈希计数、前缀和
-// 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
-// 时间 O(n * k^2), n is the number of the words, k is the max length of the words.，空间 O(n * k)
+// 解法 2 · 按词长分组查找逆串
+// 设 n 为词数、k 为最大词长。期望时间 O(nk² + n)，额外空间 O(nk + n)，不计输出。
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/palindrome-pairs.cpp
 namespace method2 {
 // Time:  O(n * k^2), n is the number of the words, k is the max length of the words.
@@ -189,6 +194,7 @@ public:
             trie.insert(words[i], i);
         }
         for (int i = 0; i < words.size(); ++i) {
+            // 1. 沿字典树匹配当前单词，找到合法配对后把两个下标写入 res。
             trie.find(words[i], i, &res);
         }
         return res;
@@ -202,6 +208,7 @@ private:
         void insert(const string& s, int i) {
             auto* p = this;
             for (const auto& c : s) {
+                // 2. 在 leaves 中查找 c。用 find 查询可以避免下标访问在缺失时插入新键。
                 if (p->leaves.find(c) == p->leaves.cend()) {
                     p->leaves[c] = new TrieNode;
                 }
@@ -213,6 +220,7 @@ private:
         void find(const string& s, int idx, vector<vector<int>> *res) {
             auto* p = this;
             for (int i = s.length() - 1; i >= 0; --i) {  // O(k)
+                // 3. 在 leaves 中查找 s[i]。用 find 查询可以避免下标访问在缺失时插入新键。
                 if (p->leaves.find(s[i]) != p->leaves.cend()) {
                     p = p->leaves[s[i]];
                     if (p->word_idx != -1 && p->word_idx != idx &&

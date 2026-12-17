@@ -1,4 +1,7 @@
 // LeetCode 1345 · 跳跃游戏 IV / Jump Game IV · Hard
+// 配套笔记  ../LT_1345_图与网格搜索_跳跃游戏_IV.md
+// 手算样例 1（参数列表 → 参考结果）  [[100,-23,-23,404,100,23,23,23,3,404]] → 3
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #508
 // https://leetcode.cn/problems/jump-game-iv/
 // 题解实现、哈希计数
@@ -22,10 +25,10 @@ public:
         }
         vector<bool> vis(n);
         queue<int> q{{0}};
+        // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
         vis[0] = true;
         for (int ans = 0;; ++ans) {
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int i = q.front();
                 q.pop();
                 if (i == n - 1) {
@@ -33,6 +36,7 @@ public:
                 }
                 for (int j : g[arr[i]]) {
                     if (!vis[j]) {
+                        // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = true;
                         q.push(j);
                     }
@@ -65,6 +69,7 @@ public:
         }
 
         vector<int8_t> vis(n);
+        // 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
         vis[0] = true;
         vector<int> q = {0}; // 起点
 
@@ -77,12 +82,14 @@ public:
 
                 // 往右
                 if (!vis[i + 1]) {
+                    // 2. 记录已访问的位置 i + 1。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i + 1] = true;
                     q.push_back(i + 1);
                 }
 
                 // 往左
                 if (i > 0 && !vis[i - 1]) {
+                    // 3. 记录已访问的位置 i - 1。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i - 1] = true;
                     q.push_back(i - 1);
                 }
@@ -107,7 +114,6 @@ public:
 }
 
 // 解法 3 · 广度优先搜索、哈希计数、哈希集合
-// 代码使用哈希集合。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/jump-game-iv.cpp
 namespace method3 {
@@ -125,7 +131,6 @@ public:
         queue<pair<int, int>> q({{0, 0}});
         unordered_set<int> lookup = {0};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             const auto [pos, step] = q.front(); q.pop();
             if (pos == arr.size() - 1) {
                 result = step;

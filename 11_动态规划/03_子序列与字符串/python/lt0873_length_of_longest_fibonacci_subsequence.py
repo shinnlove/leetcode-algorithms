@@ -1,4 +1,7 @@
 # LeetCode 873 · 最长的斐波那契子序列的长度 / Length of Longest Fibonacci Subsequence · Medium
+# 配套笔记  ../LT_0873_动态规划_最长的斐波那契子序列的长度.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8]] → 5
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1088
 # https://leetcode.cn/problems/length-of-longest-fibonacci-subsequence/
 # 动态规划
@@ -27,12 +30,14 @@ class SolutionV1:
         d = {x: i for i, x in enumerate(arr)}
         for i in range(n):
             for j in range(i):
+                # 1. 样例 1 中的一步  j=0 → f[1][0]=2。
                 f[i][j] = 2
         ans = 0
         for i in range(2, n):
             for j in range(1, i):
                 t = arr[i] - arr[j]
                 if t in d and (k := d[t]) < j:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[j][k] + 1)
                     ans = max(ans, f[i][j])
         return ans
@@ -42,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/length-of-longest-fibonacci-subsequence.cpp
 # Time:  O(n^2)
@@ -61,6 +65,7 @@ class SolutionV2(object):
                 x, y, l = A[i], A[j], 2
                 while x+y in lookup:
                     x, y, l = y, x+y, l+1
+                # result 是滚动维护的历史最大值。新候选 l 不能改进时保留原值。
                 result = max(result, l)
         return result if result > 2 else 0
 

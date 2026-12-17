@@ -1,4 +1,7 @@
 # LeetCode 3427 · 变长子数组求和 / Sum of Variable Length Subarrays · Easy
+# 配套笔记  ../LT_3427_前后缀与差分_变长子数组求和.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,1]] → 11
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1178
 # https://leetcode.cn/problems/sum-of-variable-length-subarrays/
 # 题解实现
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3400-3499/3427.Sum%20of%20Variable%20Length%20Subarrays/README.md
 class SolutionV1:
     def subarraySum(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[2,3,1] → s=[0,2,5,6]。
         s = list(accumulate(nums, initial=0))
         return sum(s[i + 1] - s[max(0, i - x)] for i, x in enumerate(nums))
 
@@ -30,7 +34,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · difference array
-# 完整实现位于本题的 Python 文件。返回处 `return sum(nums[i]*diff[i] for i in range(len(nums)))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sum-of-variable-length-subarrays.cpp
 # Time:  O(n)
@@ -45,6 +48,7 @@ class SolutionV2(object):
         """
         diff = [0]*(len(nums)+1)
         for i, x in enumerate(nums):
+            # diff 以 max(i-x, 0) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             diff[max(i-x, 0)] += 1
             diff[i+1] -= 1
         for i in range(len(nums)):

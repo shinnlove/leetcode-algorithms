@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1293 · 网格中的最短路径 / Shortest Path in a Grid with Obstacles Elimination · Hard
+ * 配套笔记  ../LT_1293_图与网格搜索_网格中的最短路径.md
+ * 状态还要记录剩余消障碍额度，单纯坐标去重不够。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]],1] → 6
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #352
  * https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/
  * 题解实现
@@ -40,13 +44,15 @@ public class LT1293ShortestPathInAGridWithObstaclesElimination {
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {0, 0, k});
                 boolean[][][] vis = new boolean[m][n][k + 1];
+                // 1. 记录已访问的位置 0, 0, k。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[0][0][k] = true;
                 int ans = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
                     ++ans;
+                    // 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int i = q.size(); i > 0; --i) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] p = q.poll();
                         k = p[2];
                         for (int j = 0; j < 4; ++j) {
@@ -75,7 +81,6 @@ public class LT1293ShortestPathInAGridWithObstaclesElimination {
 
     /**
      * 解法 2 · 广度优先搜索
-     * 代码使用显式栈。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnk)，空间 O(mnk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1293.%20Shortest%20Path%20in%20a%20Grid%20with%20Obstacles%20Elimination
      */
@@ -91,13 +96,13 @@ public class LT1293ShortestPathInAGridWithObstaclesElimination {
             final int[][] DIRS = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
             Queue<T> q = new ArrayDeque<>(List.of(new T(0, 0, k)));
             boolean[][][] seen = new boolean[m][n][k + 1];
+            // 1. 记录已访问的位置 0, 0, k。若其他路径也能到达这里，需要判断标记的有效期。
             seen[0][0][k] = true;
 
             for (int step = 1; !q.isEmpty(); ++step)
               for (int sz = q.size(); sz > 0; --sz) {
                 final int i = q.peek().i;
                 final int j = q.peek().j;
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int eliminate = q.poll().eliminate;
                 for (int l = 0; l < 4; ++l) {
                   final int x = i + DIRS[l][0];
@@ -112,6 +117,7 @@ public class LT1293ShortestPathInAGridWithObstaclesElimination {
                   if (seen[x][y][newEliminate])
                     continue;
                   q.offer(new T(x, y, newEliminate));
+                  // 2. 记录已访问的位置 x, y, newEliminate。若其他路径也能到达这里，需要判断标记的有效期。
                   seen[x][y][newEliminate] = true;
                 }
               }

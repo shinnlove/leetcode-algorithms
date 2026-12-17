@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2043 · 简易银行系统 / Simple Bank System · Medium
+ * 配套笔记  ../LT_2043_数据结构设计_简易银行系统.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #803
  * https://leetcode.cn/problems/simple-bank-system/
  * 模拟
@@ -46,6 +48,7 @@ public class LT2043SimpleBankSystem {
             }
 
             public boolean deposit(int account, long money) {
+                // 边界自测  令 account 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (account > n) {
                     return false;
                 }

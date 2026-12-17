@@ -1,4 +1,7 @@
 # LeetCode 1326 · 灌溉花园的最少水龙头数目 / Minimum Number of Taps to Open to Water a Garden · Hard
+# 配套笔记  ../LT_1326_贪心_灌溉花园的最少水龙头数目.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[3,4,1,1,0,0]] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #719
 # https://leetcode.cn/problems/minimum-number-of-taps-to-open-to-water-a-garden/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1326.Minimum%20Number%20of%20Taps%20to%20Open%20to%20Water%20a%20Garden/README.md
 class SolutionV1:
     def minTaps(self, n: int, ranges: list[int]) -> int:
+        # 1. 样例 1 中的一步  n=5 → last=[0,0,0,0,0,0]。
         last = [0] * (n + 1)
         for i, x in enumerate(ranges):
             l, r = max(0, i - x), i + x
@@ -29,10 +33,12 @@ class SolutionV1:
 
         ans = mx = pre = 0
         for i in range(n):
+            # 2. mx 是滚动维护的历史最大值。新候选 last[i] 不能改进时保留原值。
             mx = max(mx, last[i])
             if mx <= i:
                 return -1
             if pre == i:
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 pre = mx
         return ans
@@ -42,7 +48,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return jump_game(max_range)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-taps-to-open-to-water-a-garden.cpp
 # Time:  O(n)
@@ -63,6 +68,7 @@ class SolutionV2(object):
                 if i > curr_reachable:
                     curr_reachable = reachable
                     jump_count += 1
+                # reachable 是滚动维护的历史最大值。新候选 i+length 不能改进时保留原值。
                 reachable = max(reachable, i+length)
             return jump_count
     

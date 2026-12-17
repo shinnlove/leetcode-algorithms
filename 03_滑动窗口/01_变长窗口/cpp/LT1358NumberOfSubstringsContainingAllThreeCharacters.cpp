@@ -1,4 +1,8 @@
 // LeetCode 1358 · 包含所有三种字符的子字符串数目 / Number of Substrings Containing All Three Characters · Medium
+// 配套笔记  ../LT_1358_滑动窗口_包含所有三种字符的子字符串数目.md
+// 每个合法右端点累计所有可行左端点。
+// 手算样例 1（参数列表 → 参考结果）  ["abcabc"] → 10
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #467
 // https://leetcode.cn/problems/number-of-substrings-containing-all-three-characters/
 // 一次遍历、滑动窗口
@@ -36,11 +40,14 @@ public:
         int ans = 0, l = 0;
         int cnt[3] = {0, 0, 0};
         for (int r = 0; r < (int) s.size(); r++) {
+            // 1. cnt 以 s[r] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[s[r] - 'a']++;
             while (cnt[0] && cnt[1] && cnt[2]) {
+                // 2. cnt 以 s[l] - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[l] - 'a']--;
                 l++;
             }
+            // 3. 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += l;
         }
         return ans;

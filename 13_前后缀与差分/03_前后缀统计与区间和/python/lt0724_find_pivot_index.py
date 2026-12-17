@@ -1,4 +1,8 @@
 # LeetCode 724 · 寻找数组的中心下标 / Find Pivot Index · Easy
+# 配套笔记  ../LT_0724_前后缀与差分_寻找数组的中心下标.md
+# 左和等于总和减前缀与当前值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,7,3,6,5,6]] → 3
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #159
 # https://leetcode.cn/problems/find-pivot-index/
 # 前缀和、枚举所有候选
@@ -25,6 +29,7 @@ class SolutionV1:
     def pivotIndex(self, nums: list[int]) -> int:
         left, right = 0, sum(nums)
         for i, x in enumerate(nums):
+            # 样例 1 中的一步  right=28, x=1 → right=27。
             right -= x
             if left == right:
                 return i

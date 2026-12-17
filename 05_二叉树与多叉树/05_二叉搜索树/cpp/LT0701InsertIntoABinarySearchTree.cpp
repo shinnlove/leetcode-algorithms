@@ -1,4 +1,8 @@
 // LeetCode 701 · 二叉搜索树中的插入操作 / Insert into a Binary Search Tree · Medium
+// 配套笔记  ../LT_0701_二叉树与多叉树_二叉搜索树中的插入操作.md
+// 沿搜索路径插入。
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,7,1,3],5] → [4,2,7,1,3,5]
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #456
 // https://leetcode.cn/problems/insert-into-a-binary-search-tree/
 // 递归

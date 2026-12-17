@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 340 · 至多包含 K 个不同字符的最长子串 / Longest Substring with At Most K Distinct Characters · Medium
+ * 配套笔记  ../LT_0340_滑动窗口_至多包含_K_个不同字符的最长子串.md
+ * 把种类上限推广到 K。
+ * 手算样例 1（参数列表 → 参考结果）  ["eceba",2] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #471
  * https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/
  * 滑动窗口 + 哈希表、二分查找 + Fixed Size 滑动窗口
@@ -42,6 +46,7 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
                 int l = 0;
                 char[] cs = s.toCharArray();
                 for (char c : cs) {
+                    // cnt 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(c, 1, Integer::sum);
                     if (cnt.size() > k) {
                         if (cnt.merge(cs[l], -1, Integer::sum) == 0) {
@@ -70,6 +75,7 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
                 }
 
                 int left = k, right = n;
+                // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while (left < right) {
                     int mid = (left + right + 1) / 2;
 
@@ -89,6 +95,7 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
 
                 for (int i = 0; i < size; i++) {
                     char c = s.charAt(i);
+                    // 2. 查 counter 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     counter.put(c, counter.getOrDefault(c, 0) + 1);
                 }
 
@@ -98,6 +105,7 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
 
                 for (int i = size; i < n; i++) {
                     char c1 = s.charAt(i);
+                    // 3. 查 counter 时，键 c1 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     counter.put(c1, counter.getOrDefault(c1, 0) + 1);
                     char c2 = s.charAt(i - size);
                     counter.put(c2, counter.getOrDefault(c2, 0) - 1);
@@ -117,7 +125,6 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
 
     /**
      * 解法 3 · 滑动窗口
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(128) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/340.%20Longest%20Substring%20with%20At%20Most%20K%20Distinct%20Characters
      */
@@ -131,9 +138,11 @@ public class LT0340LongestSubstringWithAtMostKDistinctCharacters {
             for (int l = 0, r = 0; r < s.length(); ++r) {
               if (++count[s.charAt(r)] == 1)
                 ++distinct;
+              // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
               while (distinct == k + 1)
                 if (--count[s.charAt(l++)] == 0)
                   --distinct;
+              // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
               ans = Math.max(ans, r - l + 1);
             }
 

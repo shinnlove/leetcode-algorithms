@@ -1,4 +1,7 @@
 # LeetCode 3952 · 下标覆盖处的最大总和 / Maximum Total Value of Covered Indices · Medium
+# 配套笔记  ../LT_3952_动态规划_下标覆盖处的最大总和.md
+# 手算样例 1（参数列表 → 参考结果）  [[9,2,6,1],"0101"] → 15
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1727
 # https://leetcode.cn/problems/maximum-total-value-of-covered-indices/
 # 连续段贪心
@@ -34,6 +37,7 @@ class SolutionV1(object):
         result = i = 0
         while i < len(nums):
             if s[i] == '0':
+                # 1. 样例 1 中的一步  i=0 → i=1。
                 i += 1
                 continue
             result += nums[i-1] if i-1 >= 0 else 0
@@ -41,6 +45,7 @@ class SolutionV1(object):
             j = i
             while j < len(s) and s[j] == '1':
                 result += nums[j]
+                # 2. mn 是滚动维护的历史最小值。新候选 nums[j] 不能改进时保留原值。
                 mn = min(mn, nums[j])
                 j += 1
             result -= mn
@@ -52,7 +57,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return max(dp)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-total-value-of-covered-indices.cpp
 
@@ -65,7 +69,6 @@ class SolutionV2(object):
         """
         NEG_INF = float("-inf")
         dp = [NEG_INF]*2
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 0
         for i in range(len(s)):
             new_dp = [NEG_INF]*2

@@ -1,4 +1,7 @@
 # LeetCode 1123 · 最深叶节点的最近公共祖先 / Lowest Common Ancestor of Deepest Leaves · Medium
+# 配套笔记  ../LT_1123_二叉树与多叉树_最深叶节点的最近公共祖先.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4]] → [2,7,4]
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #667
 # https://leetcode.cn/problems/lowest-common-ancestor-of-deepest-leaves/
 # DFS
@@ -29,8 +32,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def lcaDeepestLeaves(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return None, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, d1 = dfs(root.left)
             r, d2 = dfs(root.right)
             if d1 > d2:
@@ -46,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return lcaDeepestLeavesHelper(root)[1]` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lowest-common-ancestor-of-deepest-leaves.cpp
 # Time:  O(n)
@@ -71,6 +75,7 @@ class SolutionV2(object):
                 return 0, None
             d1, lca1 = lcaDeepestLeavesHelper(root.left)
             d2, lca2 = lcaDeepestLeavesHelper(root.right)
+            # 边界自测  令 d1 恰好等于 d2，不会进入这一分支。若改变比较符号，最小反例是什么？
             if d1 > d2:
                 return d1+1, lca1
             if d1 < d2:

@@ -1,4 +1,7 @@
 // LeetCode 2210 · 统计数组中峰和谷的数量 / Count Hills and Valleys in an Array · Easy
+// 配套笔记  ../LT_2210_数组与哈希_统计数组中峰和谷的数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,4,1,1,6,5]] → 3
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #646
 // https://leetcode.cn/problems/count-hills-and-valleys-in-an-array/
 // 遍历

@@ -1,4 +1,7 @@
 # LeetCode 2081 · k 镜像数字的和 / Sum of k-Mirror Numbers · Hard
+# 配套笔记  ../LT_2081_数学与数论_k_镜像数字的和.md
+# 手算样例 1（参数列表 → 参考结果）  [2,5] → 25
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1598
 # https://leetcode.cn/problems/sum-of-k-mirror-numbers/
 # 折半枚举 + 数学、前缀和
@@ -32,15 +35,18 @@ class SolutionV1:
 
         ans = 0
         for l in count(1):
+            # 1. 样例 1 中的一步  l=1 → x=1。
             x = 10 ** ((l - 1) // 2)
             y = 10 ** ((l + 1) // 2)
             for i in range(x, y):
                 v = i
                 j = i if l % 2 == 0 else i // 10
                 while j > 0:
+                    # 2. v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     v = v * 10 + j % 10
                     j //= 10
                 if check(v, k):
+                    # 3. 本轮对 ans 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += v
                     n -= 1
                     if n == 0:

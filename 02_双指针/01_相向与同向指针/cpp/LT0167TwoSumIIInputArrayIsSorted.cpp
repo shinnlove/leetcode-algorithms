@@ -1,4 +1,8 @@
 // LeetCode 167 · 两数之和 II - 输入有序数组 / Two Sum II - Input Array Is Sorted · Medium
+// 配套笔记  ../LT_0167_双指针_两数之和_II_-_输入有序数组.md
+// 输入有序后用相向双指针省去哈希空间。
+// 手算样例 1（参数列表 → 参考结果）  [[2,7,11,15],9] → [1,2]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #105
 // https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/
 // 二分查找、双指针
@@ -39,6 +43,7 @@ public:
             if (x == target) {
                 return {i + 1, j + 1};
             }
+            // 边界自测  令 x 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (x < target) {
                 ++i;
             } else {

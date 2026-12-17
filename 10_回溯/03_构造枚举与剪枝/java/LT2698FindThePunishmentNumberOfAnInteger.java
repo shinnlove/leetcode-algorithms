@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2698 · 求一个整数的惩罚数 / Find the Punishment Number of an Integer · Medium
+ * 配套笔记  ../LT_2698_回溯_求一个整数的惩罚数.md
+ * 手算样例 1（参数列表 → 参考结果）  [10] → 182
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #1435
  * https://leetcode.cn/problems/find-the-punishment-number-of-an-integer/
  * 枚举 + DFS、逐项迭代
@@ -41,6 +44,7 @@ public class LT2698FindThePunishmentNumberOfAnInteger {
                 for (int i = 1; i <= n; ++i) {
                     int x = i * i;
                     if (check(x + "", 0, i)) {
+                        // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 82 → 182。
                         ans += x;
                     }
                 }
@@ -49,6 +53,7 @@ public class LT2698FindThePunishmentNumberOfAnInteger {
 
             private boolean check(String s, int i, int x) {
                 int m = s.length();
+                // 2. 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i >= m) {
                     return x == 0;
                 }
@@ -69,7 +74,6 @@ public class LT2698FindThePunishmentNumberOfAnInteger {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return isPossible(accumulate, running * 10 + d, numChars, s + 1, target) ||` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2698.%20Find%20the%20Punishment%20Number%20of%20an%20Integer
      */
@@ -98,6 +102,7 @@ public class LT2698FindThePunishmentNumberOfAnInteger {
 
     /**
      * 解法 3 · 深度优先搜索
+     * 以 dfs(s, i, 0, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 把 $i^2$ 转成字符串 $s$，然后写一个递归，枚举 $s$ 分割出的第一个子串、第二个子串、……，把每个子串对应的整数值 $x$ 加到 $sum$ 中。 递归到终点时，如果 $sum=i$，则说明 $i$ 符合要求。 如果你不清楚怎么写这个递归，请看 回溯算法套路①子集型回溯【基础算法精讲 14】。 代码实现时，可以预处理 $[1,1000]$ 内的所有数的惩罚数。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/346/c/README.md

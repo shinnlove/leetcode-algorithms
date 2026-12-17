@@ -1,4 +1,7 @@
 # LeetCode 1778 · 未知网格中的最短路径 / Shortest Path in a Hidden Grid · Medium
+# 配套笔记  ../LT_1778_图与网格搜索_未知网格中的最短路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[-1,0]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #937
 # https://leetcode.cn/problems/shortest-path-in-a-hidden-grid/
 # DFS 建图 + BFS 求最短路
@@ -40,12 +43,14 @@ class SolutionV1(object):
             for k, c in enumerate(s):
                 x, y = i + dirs[k], j + dirs[k + 1]
                 if master.canMove(c) and (x, y) not in vis:
+                    # 1. 样例 1 中的一步  x=-1, y=0, vis=set() → vis={(-1,0)}。
                     vis.add((x, y))
                     master.move(c)
                     dfs(x, y)
                     master.move(s[(k + 2) % 4])
 
         s = "URDL"
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         target = None
         vis = set()
@@ -56,9 +61,9 @@ class SolutionV1(object):
         q = deque([(0, 0)])
         ans = -1
         while q:
+            # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 if (i, j) == target:
                     return ans
@@ -74,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索、哈希计数、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-path-in-a-hidden-grid.cpp
 # Time:  O(m * n)
@@ -100,6 +104,7 @@ class SolutionV2(object):
         :type master: GridMasterV2
         :rtype: int
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = {'L': (0, -1), 'R': (0, 1), 'U': (-1, 0), 'D': (1, 0)}
         rollback = {'L': 'R', 'R': 'L', 'U': 'D', 'D': 'U'}
 

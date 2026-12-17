@@ -1,4 +1,8 @@
 # LeetCode 509 · 斐波那契数 / Fibonacci Number · Easy
+# 配套笔记  ../LT_0509_动态规划_斐波那契数.md
+# 相同递推但初值定义不同。
+# 手算样例 1（参数列表 → 参考结果）  [2] → 1
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #307
 # https://leetcode.cn/problems/fibonacci-number/
 # 递推、矩阵快速幂加速递推、动态规划
@@ -44,10 +48,10 @@ class SolutionV2:
                 res = res * factor
             factor = factor * factor
             n >>= 1
+        # 需要交出的状态是 res[0, 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return res[0, 1]
 
 # 解法 3 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return dp[2]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/509.%20Fibonacci%20Number
 class SolutionV3:
@@ -58,11 +62,11 @@ class SolutionV3:
     dp = [0, 0, 1]
 
     for i in range(2, n + 1):
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[0] = dp[1]
       dp[1] = dp[2]
       dp[2] = dp[0] + dp[1]
 
+    # 需要交出的状态是 dp[2]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[2]
 
 Solution = SolutionV1

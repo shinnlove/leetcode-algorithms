@@ -1,4 +1,7 @@
 # LeetCode 2078 · 两栋颜色不同且距离最远的房子 / Two Furthest Houses With Different Colors · Easy
+# 配套笔记  ../LT_2078_贪心_两栋颜色不同且距离最远的房子.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,1,6,1,1,1]] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #904
 # https://leetcode.cn/problems/two-furthest-houses-with-different-colors/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2078.Two%20Furthest%20Houses%20With%20Different%20Colors/README.md
 class SolutionV1:
     def maxDistance(self, colors: list[int]) -> int:
+        # 样例 1 中的一步  colors=[1,1,1,6,1,1,1] → n=7。
         n = len(colors)
         if colors[0] != colors[-1]:
             return n - 1

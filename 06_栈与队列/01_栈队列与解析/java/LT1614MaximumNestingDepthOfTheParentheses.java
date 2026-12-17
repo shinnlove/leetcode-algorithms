@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1614 · 括号的最大嵌套深度 / Maximum Nesting Depth of the Parentheses · Easy
+ * 配套笔记  ../LT_1614_栈与队列_括号的最大嵌套深度.md
+ * 只求最大嵌套深度。
+ * 手算样例 1（参数列表 → 参考结果）  ["(1+(2*3)+((8)/4))+1"] → 3
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #426
  * https://leetcode.cn/problems/maximum-nesting-depth-of-the-parentheses/
  * 遍历、递归、栈
@@ -45,6 +49,7 @@ public class LT1614MaximumNestingDepthOfTheParentheses {
                 for (int i = 0; i < s.length(); ++i) {
                     char c = s.charAt(i);
                     if (c == '(') {
+                        // ans 是滚动维护的历史最大值。新候选 ++d 不能改进时保留原值。
                         ans = Math.max(ans, ++d);
                     } else if (c == ')') {
                         --d;
@@ -75,6 +80,7 @@ public class LT1614MaximumNestingDepthOfTheParentheses {
                     return 0;
                 }
 
+                // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  0 → 0 → 0 → -1。
                 int cur = dfs(s, i + 1);
                 if (s.charAt(i) == '(') {
                     cur += 1;
@@ -82,6 +88,7 @@ public class LT1614MaximumNestingDepthOfTheParentheses {
                     cur -= 1;
                 }
 
+                // 2. res 是滚动维护的历史最大值。新候选 Math.abs(cur) 不能改进时保留原值。
                 res = Math.max(res, Math.abs(cur));
                 return cur;
             }
@@ -103,8 +110,10 @@ public class LT1614MaximumNestingDepthOfTheParentheses {
                 for (char c : s.toCharArray()) {
                     if (c == '(') {
                         stack.push(c);
+                        // 1. res 是滚动维护的历史最大值。新候选 stack.size() 不能改进时保留原值。
                         res = Math.max(res, stack.size());
                     } else if (c == ')') {
+                        // 2. 样例 1 中，观察本行执行后 stack 的变化（节选）  [(] → [(,(] → [(] → []。
                         stack.pop();
                     }
                 }

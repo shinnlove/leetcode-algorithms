@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 430 · 扁平化多级双向链表 / Flatten a Multilevel Doubly Linked List · Medium
+ * 配套笔记  ../LT_0430_链表_扁平化多级双向链表.md
+ * 多级双向链表按深度优先展开，维护 prev 并清空 child。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,null,null,null,7,8,9,10,null,null,11,12]] → [1,2,3,7,8,11,12,9,10,4,5,6]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #483
  * https://leetcode.cn/problems/flatten-a-multilevel-doubly-linked-list/
  * 题解实现
@@ -38,9 +42,11 @@ public class LT0430FlattenAMultilevelDoublyLinkedList {
 
         public static class Solution {
             public Node flatten(Node head) {
+                // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (head == null) {
                     return null;
                 }
+                // 2. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 Node dummy = new Node();
                 dummy.next = head;
                 preorder(dummy, head);
@@ -49,6 +55,7 @@ public class LT0430FlattenAMultilevelDoublyLinkedList {
             }
 
             private Node preorder(Node pre, Node cur) {
+                // 3. 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (cur == null) {
                     return pre;
                 }
@@ -66,7 +73,6 @@ public class LT0430FlattenAMultilevelDoublyLinkedList {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_430.java
      */
@@ -76,6 +82,7 @@ public class LT0430FlattenAMultilevelDoublyLinkedList {
          * credit: https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/solution/
          */
         public Node flatten(Node head) {
+            // 1. 处理 head 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (head == null) {
                 return null;
             }
@@ -86,10 +93,12 @@ public class LT0430FlattenAMultilevelDoublyLinkedList {
         }
 
         private Node dfs(Node prev, Node curr) {
+            // 2. 处理 curr 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (curr == null) {
                 return prev;
             }
             curr.prev = prev;
+            // 3. 把 prev 的后继改为 curr。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             prev.next = curr;
 
             Node next = curr.next;

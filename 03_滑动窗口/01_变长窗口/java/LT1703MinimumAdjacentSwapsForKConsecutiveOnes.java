@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1703 · 得到连续 K 个 1 的最少相邻交换次数 / Minimum Adjacent Swaps for K Consecutive Ones · Hard
+ * 配套笔记  ../LT_1703_滑动窗口_得到连续_K_个_1_的最少相邻交换次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,0,1,0,1],2] → 1
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1261
  * https://leetcode.cn/problems/minimum-adjacent-swaps-for-k-consecutive-ones/
  * 前缀和 + 中位数枚举
@@ -36,6 +39,7 @@ public class LT1703MinimumAdjacentSwapsForKConsecutiveOnes {
                 int n = nums.length;
                 for (int i = 0; i < n; ++i) {
                     if (nums[i] != 0) {
+                        // 1. 样例 1 中，观察本行执行后 arr 的变化（节选）  [0] → [0,3] → [0,3,5]。
                         arr.add(i);
                     }
                 }
@@ -53,6 +57,7 @@ public class LT1703MinimumAdjacentSwapsForKConsecutiveOnes {
                     long rs = s[i + 1 + y] - s[i + 1];
                     long a = (j + j - x + 1L) * x / 2 - ls;
                     long b = rs - (j + 1L + j + y) * y / 2;
+                    // 2. ans 是滚动维护的历史最小值。新候选 a + b 不能改进时保留原值。
                     ans = Math.min(ans, a + b);
                 }
                 return (int) ans;
@@ -63,7 +68,6 @@ public class LT1703MinimumAdjacentSwapsForKConsecutiveOnes {
 
     /**
      * 解法 2 · 二分定位、递归调用实现
-     * 代码使用二分定位、递归调用。与首解相比，省去位集合。 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1703_minimum_adjacent_swaps_for_k_consecutive_ones/Solution.java
      */
@@ -75,6 +79,7 @@ public class LT1703MinimumAdjacentSwapsForKConsecutiveOnes {
                 long min = Long.MAX_VALUE;
                 for (int num : nums) {
                     if (num == 1) {
+                        // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 3。
                         cnt++;
                     }
                 }
@@ -88,6 +93,7 @@ public class LT1703MinimumAdjacentSwapsForKConsecutiveOnes {
                     }
                 }
                 for (int i = 0; i + k - 1 < cnt; i++) {
+                    // 2. min 是滚动维护的历史最小值。新候选 getSum(arr, i, i + k - 1, sum) 不能改进时保留原值。
                     min = Math.min(min, getSum(arr, i, i + k - 1, sum));
                 }
                 return (int) min;

@@ -20,6 +20,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3272 · 统计好整数的数目 / Find the Count of Good Integers · Hard
+ * 配套笔记  ../LT_3272_数学与数论_统计好整数的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,5] → 27
+ * 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
  * 20_数学与数论 / 03_组合计数与模运算 · 全局 #1854
  * https://leetcode.cn/problems/find-the-count-of-good-integers/
  * 枚举 + 组合数学
@@ -50,6 +53,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                 int base = (int) Math.pow(10, (n - 1) / 2);
 
                 for (int i = base; i < base * 10; i++) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  "10" → "11" → "12" → "13"。
                     String s = String.valueOf(i);
                     StringBuilder sb = new StringBuilder(s).reverse();
                     s += sb.substring(n % 2);
@@ -58,7 +62,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                     }
 
                     char[] arr = s.toCharArray();
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(arr);
                     String t = new String(arr);
                     if (vis.contains(t)) {
@@ -74,6 +78,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                     for (int x : cnt) {
                         res /= fac[x];
                     }
+                    // 3. 本轮对 ans 的贡献是 res。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += res;
                 }
 
@@ -85,7 +90,6 @@ public class LT3272FindTheCountOfGoodIntegers {
 
     /**
      * 解法 2 · 哈希表、哈希集合、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3201_3300/s3272_find_the_count_of_good_integers/Solution.java
      */
@@ -104,6 +108,7 @@ public class LT3272FindTheCountOfGoodIntegers {
             private Map<Character, Integer> countDigits(String s) {
                 Map<Character, Integer> freq = new HashMap<>();
                 for (char c : s.toCharArray()) {
+                    // 1. 查 freq 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     freq.put(c, freq.getOrDefault(c, 0) + 1);
                 }
                 return freq;
@@ -121,6 +126,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                 Map<Character, Integer> freq = countDigits(s);
                 int n = s.length();
                 long totalPermutations = calculatePermutations(freq, n);
+                // 2. 查 freq 时，键 '0' 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 if (freq.getOrDefault('0', 0) > 0) {
                     freq.put('0', freq.get('0') - 1);
                     long invalidPermutations = calculatePermutations(freq, n - 1);
@@ -140,6 +146,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                 for (int i = lb; i <= 9; i++) {
                     ans.setCharAt(f, (char) ('0' + i));
                     ans.setCharAt(r, (char) ('0' + i));
+                    // 3. 样例 1 中，观察本行执行后 chk 的变化（节选）  0 → 1 → 1 → 1。
                     int chk = sum;
                     chk = (chk + rem[f] * i) % k;
                     if (f != r) {
@@ -167,7 +174,7 @@ public class LT3272FindTheCountOfGoodIntegers {
                 Set<String> st = new HashSet<>();
                 for (String str : ans) {
                     char[] arr = str.toCharArray();
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 4. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(arr);
                     st.add(new String(arr));
                 }
@@ -185,7 +192,6 @@ public class LT3272FindTheCountOfGoodIntegers {
 
     /**
      * 解法 3 · 排序、哈希计数、哈希集合
-     * 代码使用有穷排列枚举、递归调用。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n · 10^{n / 2})，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3272.%20Find%20the%20Count%20of%20Good%20Integers
      */
@@ -205,11 +211,12 @@ public class LT3272FindTheCountOfGoodIntegers {
               if (Long.parseLong(palindrome) % k != 0)
                 continue;
               char[] sortedDigits = palindrome.toCharArray();
-              // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+              // 1. 直接重排 sortedDigits 会改变下标对应的元素。后面若需要原下标，必须另行保留。
               Arrays.sort(sortedDigits);
               String sortedDigitsStr = new String(sortedDigits);
               if (seen.contains(sortedDigitsStr))
                 continue;
+              // 2. 样例 1 中，观察本行执行后 seen 的变化（节选）  ["055"] → ["055","155"] → ["055","155","255"] → ["055","155","255","355"]。
               seen.add(sortedDigitsStr);
               int[] digitCount = new int[10];
               for (char c : palindrome.toCharArray())
@@ -222,6 +229,7 @@ public class LT3272FindTheCountOfGoodIntegers {
               for (final int freq : digitCount)
                 if (freq > 1)
                   permutations /= factorial(freq);
+              // 3. 本轮对 ans 的贡献是 permutations。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += permutations;
             }
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 294 · 翻转游戏 II / Flip Game II · Medium
+ * 配套笔记  ../LT_0294_动态规划_翻转游戏_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["++++"] → true
+ * 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
  * 11_动态规划 / 12_状态压缩 · 全局 #1780
  * https://leetcode.cn/problems/flip-game-ii/
  * 状态压缩 + 记忆化搜索、Sprague-Grundy 定理、记忆化
@@ -48,6 +51,7 @@ public class LT0294FlipGameIi {
                 n = currentState.length();
                 for (int i = 0; i < n; ++i) {
                     if (currentState.charAt(i) == '+') {
+                        // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                         mask |= 1 << i;
                     }
                 }
@@ -68,6 +72,7 @@ public class LT0294FlipGameIi {
                     memo.put(mask, true);
                     return true;
                 }
+                // 2. 样例 1 中，观察本行执行后 memo 的变化（节选）  {0:false} → {0:false,9:false,12:true}。
                 memo.put(mask, false);
                 return false;
             }
@@ -104,6 +109,7 @@ public class LT0294FlipGameIi {
 
             private int win(int i) {
                 if (sg[i] != -1) {
+                    // 需要交出的状态是 sg[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return sg[i];
                 }
                 boolean[] vis = new boolean[n];
@@ -123,7 +129,6 @@ public class LT0294FlipGameIi {
 
     /**
      * 解法 3 · 记忆化
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(3^{n / 2})，空间 O(3^{n / 2})
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/294.%20Flip%20Game%20II
      */
@@ -142,6 +147,7 @@ public class LT0294FlipGameIi {
                 return true;
               }
 
+            // 样例 1 中，观察本行执行后 mem 的变化（节选）  {"--":false} → {"--":false,"+-+":false,"-++":true}。
             mem.put(currentState, false);
             return false;
           }

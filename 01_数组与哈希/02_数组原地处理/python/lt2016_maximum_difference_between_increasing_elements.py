@@ -1,4 +1,7 @@
 # LeetCode 2016 · 增量元素之间的最大差值 / Maximum Difference Between Increasing Elements · Easy
+# 配套笔记  ../LT_2016_数组与哈希_增量元素之间的最大差值.md
+# 手算样例 1（参数列表 → 参考结果）  [[7,1,5,4]] → 4
+# 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 # 01_数组与哈希 / 02_数组原地处理 · 全局 #718
 # https://leetcode.cn/problems/maximum-difference-between-increasing-elements/
 # 维护前缀最小值
@@ -26,8 +29,10 @@ class SolutionV1:
         ans = -1
         for x in nums:
             if x > mi:
+                # 1. ans 是滚动维护的历史最大值。新候选 x - mi 不能改进时保留原值。
                 ans = max(ans, x - mi)
             else:
+                # 2. 样例 1 中的一步  x=7 → mi=7。
                 mi = x
         return ans
 
@@ -36,7 +41,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result if result else -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-difference-between-increasing-elements.cpp
 # Time:  O(n)
@@ -50,6 +54,7 @@ class SolutionV2(object):
         """
         result, prefix = 0, float("inf")
         for x in nums: 
+            # result 是滚动维护的历史最大值。新候选 x-prefix 不能改进时保留原值。
             result = max(result, x-prefix)
             prefix = min(prefix, x)
         return result if result else -1

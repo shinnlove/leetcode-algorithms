@@ -1,4 +1,8 @@
 // LeetCode 345 · 反转字符串中的元音字母 / Reverse Vowels of a String · Easy
+// 配套笔记  ../LT_0345_双指针_反转字符串中的元音字母.md
+// 仅交换两端元音。
+// 手算样例 1（参数列表 → 参考结果）  ["IceCreAm"] → "AceCreIm"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #155
 // https://leetcode.cn/problems/reverse-vowels-of-a-string/
 // 双指针
@@ -19,6 +23,7 @@ public:
         for (char c : "aeiouAEIOU") {
             vowels[c] = true;
         }
+        // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = 0, j = s.size() - 1;
         while (i < j) {
             while (i < j && !vowels[s[i]]) {
@@ -37,7 +42,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去字符编码表。 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/345.%20Reverse%20Vowels%20of%20a%20String
 namespace method2 {
@@ -45,6 +49,7 @@ class Solution {
  public:
   string reverseVowels(string s) {
     int l = 0;
+    // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int r = s.length() - 1;
 
     while (l < r) {

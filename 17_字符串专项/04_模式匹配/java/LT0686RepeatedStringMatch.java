@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 686 · 重复叠加字符串匹配 / Repeated String Match · Medium
+ * 配套笔记  ../LT_0686_字符串专项_重复叠加字符串匹配.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd","cdabcdab"] → 3
+ * 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
  * 17_字符串专项 / 04_模式匹配 · 全局 #528
  * https://leetcode.cn/problems/repeated-string-match/
  * 题解实现
@@ -52,7 +55,6 @@ public class LT0686RepeatedStringMatch {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(N(N+M))，辅助 O(N + M)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_686.java
      */
@@ -61,6 +63,7 @@ public class LT0686RepeatedStringMatch {
         public int repeatedStringMatch(String A, String B) {
             Set<Character> set = new HashSet<>();
             for (char c : A.toCharArray()) {
+                // 样例 1 中，观察本行执行后 set 的变化（节选）  [a] → [a,b] → [a,b,c] → [a,b,c,d]。
                 set.add(c);
             }
             for (char c : B.toCharArray()) {
@@ -84,7 +87,6 @@ public class LT0686RepeatedStringMatch {
 
     /**
      * 解法 3 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0601_0700/s0686_repeated_string_match/Solution.java
      */
@@ -105,6 +107,7 @@ public class LT0686RepeatedStringMatch {
                 StringBuilder sb = new StringBuilder(a);
                 int lenSbA = sb.length() - 1;
                 int repeatCount = 1;
+                // 边界自测  令 lenSbA 恰好等于 lenB，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (lenSbA < lenB) {
                     sb.append(a);
                     repeatCount++;

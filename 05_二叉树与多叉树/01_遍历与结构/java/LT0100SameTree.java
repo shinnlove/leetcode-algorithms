@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 100 · 相同的树 / Same Tree · Easy
+ * 配套笔记  ../LT_0100_二叉树与多叉树_相同的树.md
+ * 相同位置递归比较结构和值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[1,2,3]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #147
  * https://leetcode.cn/problems/same-tree/
  * DFS、BFS、逐项迭代
@@ -30,6 +34,7 @@ public class LT0100SameTree {
         public static class Solution {
             public boolean isSameTree(TreeNode p, TreeNode q) {
                 if (p == q) return true;
+                // 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (p == null || q == null || p.val != q.val) return false;
                 return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
             }
@@ -48,6 +53,7 @@ public class LT0100SameTree {
                 if (p == q) {
                     return true;
                 }
+                // 1. 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (p == null || q == null) {
                     return false;
                 }
@@ -56,8 +62,8 @@ public class LT0100SameTree {
                 q1.offer(p);
                 q2.offer(q);
                 while (!q1.isEmpty() && !q2.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     p = q1.poll();
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3)。
                     q = q2.poll();
                     if (p.val != q.val) {
                         return false;
@@ -86,13 +92,13 @@ public class LT0100SameTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return p.val == q.val && //` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/100.%20Same%20Tree
      */
     public static class Method3 {
         public static class Solution {
           public boolean isSameTree(TreeNode p, TreeNode q) {
+            // 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (p == null || q == null)
               return p == q;
             return p.val == q.val &&          //

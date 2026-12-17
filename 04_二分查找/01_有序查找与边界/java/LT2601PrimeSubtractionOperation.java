@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2601 · 质数减法运算 / Prime Subtraction Operation · Medium
+ * 配套笔记  ../LT_2601_二分查找_质数减法运算.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,9,6,10]] → true
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1003
  * https://leetcode.cn/problems/prime-subtraction-operation/
  * 预处理质数 + 二分查找
@@ -26,14 +29,14 @@ public class LT2601PrimeSubtractionOperation {
 
     /**
      * 解法 1 · 预处理质数 + 二分查找
-     * 每个位置至多减一次质数，且须使整个数组严格递增。若从左向右贪心，当前值压得过低可能让后续无法衔接；若对每个位置枚举全部质数， $n ≤ 1000$ 且值域不超过 $1000$，时间尚可，但需要确定扫描方向。 注意到右端 $nums[n-1]$ 越大越宽松，因此从右往左处理：当 $nums[i] ≥ nums[i+1]$ 时，必须减去一个严格大于 $nums[i]-nums[i+1]$ 且小于 $nums[i]$ 的质数，并取其中最小者，以免过度压缩左侧空间。 为此先筛出 $1000$ 以内质数表 $p$，再在 $p$ 上二分定位满足下界的最小质数。若无此类质数则不可行。 我们先预处理得到 $1000$ 以内的所有质数，记录在数组 $p$ 中。 对于数组 $nums$ 中的每个元素 $nums[i]$，我们需要找到一个质数 $p[j]$，使得 p[j] \gt nums[i] - nums[i + 1]，并且 $p[j]$ 尽可能小。
+     * 每个位置至多减一次质数，且须使整个数组严格递增。从左向右处理时，只要当前值仍比前项大，保留越小的值就给后续留出越多选择。若对每个位置枚举全部质数， $n ≤ 1000$ 且值域不超过 $1000$，时间尚可，但需要确定扫描方向。 注意到右端 $nums[n-1]$ 越大越宽松，因此从右往左处理：当 $nums[i] ≥ nums[i+1]$ 时，必须减去一个严格大于 $nums[i]-nums[i+1]$ 且小于 $nums[i]$ 的质数，并取其中最小者，以免过度压缩左侧空间。 为此先筛出 $1000$ 以内质数表 $p$，再在 $p$ 上二分定位满足下界的最小质数。若无此类质数则不可行。 我们先预处理得到 $1000$ 以内的所有质数，记录在数组 $p$ 中。 对于数组 $nums$ 中的每个元素 $nums[i]$，我们需要找到一个质数 $p[j]$，使得 p[j] \gt nums[i] - nums[i + 1]，并且 $p[j]$ 尽可能小。
      * 时间复杂度 O(n log n)，空间复杂度 O(n)。其中 n 为数组 nums 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2600-2699/2601.Prime%20Subtraction%20Operation/README.md
      */
     public static class Method1 {
         public static class Solution {
             public boolean primeSubOperation(int[] nums) {
-                // 每个位置至多减一次质数，且须使整个数组严格递增。若从左向右贪心，当前值压得过低可能让后续无法衔接；若对每个位置枚举全部质数， n \le 1000 且值域不超过 1000，时间尚可，但需要确定扫描方向。 注意到右端 nums[n-1] 越大越宽松，因此从右往左处理：当 nums[i] \ge nums[i+1] 时，必须减去一个严格大于 nums[i]-nums[i+1] 且小于 nums[i] 的质数，并取其中最小者，以免过度压缩左侧空间。 为此先筛出 1000 以内质数表 p，再在 p 上二分定位满足下界的最小质数。若无此类质数则不可行。
+                // 每个位置至多减一次质数，且须使整个数组严格递增。从左向右处理时，只要当前值仍比前项大，保留越小的值就给后续留出越多选择。若对每个位置枚举全部质数， n \le 1000 且值域不超过 1000，时间尚可，但需要确定扫描方向。 注意到右端 nums[n-1] 越大越宽松，因此从右往左处理：当 nums[i] \ge nums[i+1] 时，必须减去一个严格大于 nums[i]-nums[i+1] 且小于 nums[i] 的质数，并取其中最小者，以免过度压缩左侧空间。 为此先筛出 1000 以内质数表 p，再在 p 上二分定位满足下界的最小质数。若无此类质数则不可行。
                 List<Integer> p = new ArrayList<>();
                 for (int i = 2; i <= 1000; ++i) {
                     boolean ok = true;
@@ -44,6 +47,7 @@ public class LT2601PrimeSubtractionOperation {
                         }
                     }
                     if (ok) {
+                        // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  [2] → [2,3] → [2,3,5] → [2,3,5,7]。
                         p.add(i);
                     }
                 }
@@ -64,10 +68,13 @@ public class LT2601PrimeSubtractionOperation {
             private int search(List<Integer> nums, int x) {
                 int l = 0, r = nums.size();
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums.get(mid) > x) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -117,6 +124,7 @@ public class LT2601PrimeSubtractionOperation {
                     // nums[left] < target
                     // nums[right] >= target
                     int mid = (left + right) >>> 1;
+                    // 边界自测  令 nums[mid] 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (nums[mid] < target)
                         left = mid; // 范围缩小到 (mid, right)
                     else
@@ -164,11 +172,13 @@ public class LT2601PrimeSubtractionOperation {
             public boolean primeSubOperation(int[] nums) {
                 int max = 0;
                 for (int n : nums) {
+                    // 1. max 是滚动维护的历史最大值。新候选 n 不能改进时保留原值。
                     max = Math.max(max, n);
                 }
                 int[] primes = primesUntil(max);
                 int prev = 0;
                 for (int n : nums) {
+                    // 2. 样例 1 中，观察本行执行后 pos 的变化（节选）  1 → 3 → 1 → -4。
                     int pos = Arrays.binarySearch(primes, n - prev - 1);
                     if (pos == -1 && n <= prev) {
                         return false;

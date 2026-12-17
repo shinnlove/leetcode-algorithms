@@ -1,4 +1,8 @@
 # LeetCode 317 · 离建筑物最近的距离 / Shortest Distance from All Buildings · Hard
+# 配套笔记  ../LT_0317_图与网格搜索_离建筑物最近的距离.md
+# 从每栋建筑分别 BFS，要求累计可达次数等于建筑数。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,2,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 7
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #484
 # https://leetcode.cn/problems/shortest-distance-from-all-buildings/
 # 题解实现
@@ -26,10 +30,12 @@ class SolutionV1:
         q = deque()
         total = 0
         cnt = [[0] * n for _ in range(m)]
+        # 1. 样例 1 中的一步  n=5, m=3 → dist=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]。
         dist = [[0] * n for _ in range(m)]
         for i in range(m):
             for j in range(n):
                 if grid[i][j] == 1:
+                    # 2. 本轮对 total 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     total += 1
                     q.append((i, j))
                     d = 0
@@ -37,7 +43,6 @@ class SolutionV1:
                     while q:
                         d += 1
                         for _ in range(len(q)):
-                            # 从队首取出待扩展状态；新发现的状态从队尾加入。
                             r, c = q.popleft()
                             for a, b in [[0, 1], [0, -1], [1, 0], [-1, 0]]:
                                 x, y = r + a, c + b
@@ -55,6 +60,7 @@ class SolutionV1:
         for i in range(m):
             for j in range(n):
                 if grid[i][j] == 0 and cnt[i][j] == total:
+                    # 3. ans 是滚动维护的历史最小值。新候选 dist[i][j] 不能改进时保留原值。
                     ans = min(ans, dist[i][j])
         return -1 if ans == inf else ans
 
@@ -69,6 +75,7 @@ Solution = SolutionV1
 class SolutionV2:
     def shortestDistance(self, grid: List[List[int]]) -> int:
         rows, cols = len(grid), len(grid[0])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
         total_houses = 0
@@ -88,7 +95,6 @@ class SolutionV2:
             steps = 0
             while q and houses_reached != total_houses:
                 for _ in range(len(q)):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     row, col = q.popleft()
 
                     if grid[row][col] == 1:
@@ -100,6 +106,7 @@ class SolutionV2:
                         next_row, next_col = row + dr, col + dc
                         if 0 <= next_row < rows and 0 <= next_col < cols:
                             if not vis[next_row][next_col] and grid[next_row][next_col] != 2:
+                                # 2. 记录已访问的位置 next_row, next_col。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[next_row][next_col] = True
                                 q.append((next_row, next_col))
 
@@ -118,12 +125,12 @@ class SolutionV2:
         for row in range(rows):
             for col in range(cols):
                 if grid[row][col] == 0:
+                    # 3. min_distance 是滚动维护的历史最小值。新候选 bfs(row, col) 不能改进时保留原值。
                     min_distance = min(min_distance, bfs(row, col))
 
         return -1 if min_distance == float('inf') else min_distance
 
 # 解法 3 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(k * m * n), k is the number of the buildings，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-distance-from-all-buildings.cpp
 # Time:  O(k * m * n), k is the number of the buildings
@@ -140,6 +147,7 @@ class SolutionV3(object):
             visited = [[False for _ in range(n)] for _ in range(m)]
 
             pre_level = [(x, y)]
+            # 1. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
             visited[x][y] = True
             while pre_level:
                 dist += 1
@@ -151,6 +159,7 @@ class SolutionV3(object):
                             cnts[I][J] += 1
                             dists[I][J] += dist
                             cur_level.append((I, J))
+                            # 2. 记录已访问的位置 I, J。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[I][J] = True
 
                 pre_level = cur_level
@@ -162,6 +171,7 @@ class SolutionV3(object):
         for i in range(m):
             for j in range(n):
                 if grid[i][j] == 1:
+                    # 3. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     bfs(grid, dists, cnts, i, j)
 

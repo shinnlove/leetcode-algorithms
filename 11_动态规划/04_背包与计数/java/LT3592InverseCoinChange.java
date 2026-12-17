@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3592 · 硬币面值还原 / Inverse Coin Change · Medium
+ * 配套笔记  ../LT_3592_动态规划_硬币面值还原.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0,2,0,3,0,4,0,5]] → [2,4,6]
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #1265
  * https://leetcode.cn/problems/inverse-coin-change/
  * 完全背包反推面额、动态规划
@@ -43,6 +46,7 @@ public class LT3592InverseCoinChange {
                 for(int coin=1;coin<=n;coin++){
                     if(ways[coin]==numWays[coin-1]) continue;
                     if(ways[coin]+1!=numWays[coin-1]) return new ArrayList<>();
+                    // 样例 1 中，观察本行执行后 result 的变化（节选）  [2] → [2,4] → [2,4,6]。
                     result.add(coin);
                     for(int value=coin;value<=n;value++) ways[value]=Math.min(1_000_000_001L,ways[value]+ways[value-coin]);
                 }
@@ -53,7 +57,6 @@ public class LT3592InverseCoinChange {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return coins` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3592_inverse_coin_change/Solution.java
      */
@@ -63,9 +66,9 @@ public class LT3592InverseCoinChange {
                 int n = numWays.length;
                 int[] dp = new int[n + 1];
                 List<Integer> coins = new ArrayList<>();
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = 1;
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 amount 的变化（节选）  1 → 2 → 3 → 4。
                     int amount = i + 1;
                     int ways = numWays[i];
                     if (ways > 0 && dp[amount] == ways - 1) {

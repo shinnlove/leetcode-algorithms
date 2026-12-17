@@ -1,4 +1,7 @@
 # LeetCode 283 · 移动零 / Move Zeroes · Easy
+# 配套笔记  ../LT_0283_双指针_移动零.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,0,3,12]] → [1,3,12,0,0]
+# 自测  非零元素的相对顺序必须保留。测试 [0,1,0,2]，结果应为 [1,2,0,0]。
 # 02_双指针 / 01_相向与同向指针 · 全局 #47
 # https://leetcode.cn/problems/move-zeroes/
 # 交换非零元素到写指针、压紧非零元素后统一补零、缓冲区稳定收集后回写
@@ -26,6 +29,7 @@ class SolutionV1:
         for i, x in enumerate(nums):
             if x:
                 nums[k], nums[i] = nums[i], nums[k]
+                # 样例 1 中的一步  k=0 → k=1。
                 k += 1
 
 # 解法 2 · 压紧非零元素后统一补零

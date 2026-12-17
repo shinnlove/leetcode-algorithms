@@ -1,4 +1,7 @@
 # LeetCode 171 · Excel 表列序号 / Excel Sheet Column Number · Easy
+# 配套笔记  ../LT_0171_字符串专项_Excel_表列序号.md
+# 手算样例 1（参数列表 → 参考结果）  ["A"] → 1
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #665
 # https://leetcode.cn/problems/excel-sheet-column-number/
 # 进制转换

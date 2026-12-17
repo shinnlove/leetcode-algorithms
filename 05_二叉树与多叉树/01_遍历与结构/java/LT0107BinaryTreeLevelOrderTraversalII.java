@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 107 · 二叉树的层序遍历 II / Binary Tree Level Order Traversal II · Medium
+ * 配套笔记  ../LT_0107_二叉树与多叉树_二叉树的层序遍历_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[15,7],[9,20],[3]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #755
  * https://leetcode.cn/problems/binary-tree-level-order-traversal-ii/
  * BFS
@@ -35,6 +38,7 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
             public List<List<Integer>> levelOrderBottom(TreeNode root) {
                 // 与层序遍历相比，只是要求自底向上输出。先按层收集再整体反转，不必在遍历时插入到数组头部。 n \le 2000，BFS 一层一批出队即可，最后将答案数组倒序返回。
                 LinkedList<List<Integer>> ans = new LinkedList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -44,6 +48,7 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
                     List<Integer> t = new ArrayList<>();
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int i = q.size(); i > 0; --i) {
+                        // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(9) → 树节点(20) → 树节点(15)。
                         TreeNode node = q.pollFirst();
                         t.add(node.val);
                         if (node.left != null) {
@@ -63,7 +68,6 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
 
     /**
      * 解法 2 · 层次、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_107.java
      */
@@ -71,6 +75,7 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
         public static class Solution {
         public List<List<Integer>> levelOrderBottom(TreeNode root) {
             List<List<Integer>> result = new ArrayList();
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return result;
             }
@@ -78,9 +83,9 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
             q.offer(root);
             while (!q.isEmpty()) {
                 List<Integer> thisLevel = new ArrayList<>();
+                // 2. 样例 1 中，观察本行执行后 qSize 的变化（节选）  1 → 2 → 2。
                 int qSize = q.size();
                 for (int i = 0; i < qSize; i++) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode curr = q.poll();
                     thisLevel.add(curr.val);
                     if (curr.left != null) {
@@ -102,7 +107,6 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
 
     /**
      * 解法 3 · 层次
-     * 代码使用反转顺序、递归调用。与首解相比，省去双端队列。 完整实现位于本题的 Java 文件。返回处 `return order` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0101_0200/s0107_binary_tree_level_order_traversal_ii/Solution.java
      */
@@ -134,6 +138,7 @@ public class LT0107BinaryTreeLevelOrderTraversalII {
             public void getOrder(TreeNode root, int level) {
                 if (root != null) {
                     if (level + 1 > order.size()) {
+                        // 样例 1 中，观察本行执行后 order 的变化（节选）  [[]] → [[3],[]] → [[3],[9,20],[]]。
                         order.add(new ArrayList<>());
                     }
                     order.get(level).add(root.val);

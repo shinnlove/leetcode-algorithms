@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3664 · 两个字母卡牌游戏 / Two-Letter Card Game · Medium
+ * 配套笔记  ../LT_3664_字符串专项_两个字母卡牌游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  [["aa","ab","ba","ac"],"a"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1866
  * https://leetcode.cn/problems/two-letter-card-game/
  * 按匹配位置分组计数、优化前
@@ -60,6 +63,7 @@ public class LT3664TwoLetterCardGame {
                 int[] cnt1 = new int[10]; // 题目保证只有前 10 个小写字母
                 int[] cnt2 = new int[10];
                 for (String s : cards) {
+                    // 1. 样例 1 中，观察本行执行后 c0 的变化（节选）  a → a → b → a。
                     char c0 = s.charAt(0);
                     char c1 = s.charAt(1);
                     if (c0 == x) {
@@ -80,6 +84,7 @@ public class LT3664TwoLetterCardGame {
                 for (int k = 0; k <= cntXX; k++) {
                     int score1 = calcScore(sum1, max1, k);
                     int score2 = calcScore(sum2, max2, cntXX - k);
+                    // 2. ans 是滚动维护的历史最大值。新候选 score1 + score2 不能改进时保留原值。
                     ans = Math.max(ans, score1 + score2);
                 }
                 return ans;
@@ -91,6 +96,7 @@ public class LT3664TwoLetterCardGame {
                 for (int i = 0; i < cnt.length; i++) {
                     if (i != x - 'a') {
                         sum += cnt[i];
+                        // 3. mx 是滚动维护的历史最大值。新候选 cnt[i] 不能改进时保留原值。
                         mx = Math.max(mx, cnt[i]);
                     }
                 }
@@ -100,6 +106,7 @@ public class LT3664TwoLetterCardGame {
             // 计算这一组在得到 k 个 xx 后的得分
             private int calcScore(int sum, int mx, int k) {
                 sum += k;
+                // 4. mx 是滚动维护的历史最大值。新候选 k 不能改进时保留原值。
                 mx = Math.max(mx, k);
                 return Math.min(sum / 2, sum - mx);
             }

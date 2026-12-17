@@ -1,4 +1,7 @@
 # LeetCode 3389 · 使字符频率相等的最少操作次数 / Minimum Operations to Make Character Frequencies Equal · Hard
+# 配套笔记  ../LT_3389_动态规划_使字符频率相等的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  ["acab"] → 1
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1974
 # https://leetcode.cn/problems/minimum-operations-to-make-character-frequencies-equal/
 # 动态规划、优化前
@@ -18,7 +21,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return dp[0]` 给出了这一版最终取值的位置。
 # 时间 O(26n) = O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3389.%20Minimum%20Operations%20to%20Make%20Character%20Frequencies%20Equal
 class SolutionV1:
@@ -39,9 +41,10 @@ class SolutionV1:
       deleteAllToZero = count[i]
       # 2. Insert/delete the i-th letters to have `target` number of letters.
       deleteOrInsertToTarget = abs(target - count[i])
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+      # 1. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
       dp[i] = min(deleteAllToZero, deleteOrInsertToTarget) + dp[i + 1]
       if i + 1 < 26 and count[i + 1] < target:
+        # 2. 样例 1 中的一步  target=1, count[25]=0, i=24 → nextDeficit=1。
         nextDeficit = target - count[i + 1]
         # Make the frequency of the i-th letter equal to the `target` or 0.
         needToChange = count[i] if count[i] <= target else count[i] - target
@@ -55,6 +58,7 @@ class SolutionV1:
         )
         dp[i] = min(dp[i], changeToTarget + dp[i + 2])
 
+    # 3. 需要交出的状态是 dp[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0]
 
 # 解法 2 · 优化前
@@ -69,6 +73,7 @@ class SolutionV2:
         ans = len(s)  # target = 0 时的答案
         f = [0] * 27
         for target in range(1, max(cnt) + 1):
+            # 1. 写入 f[25] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[25] = min(cnt[25], abs(cnt[25] - target))
             for i in range(24, -1, -1):
                 x, y = cnt[i], cnt[i + 1]
@@ -77,6 +82,7 @@ class SolutionV2:
                 # x 变成 target 或 0，y 变成 target
                 if y < target:  # 只有当 y 需要变大时，才去执行第三种操作
                     t = target if x > target else 0
+                    # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[i + 2] + max(x - t, target - y))
             ans = min(ans, f[0])
         return ans
@@ -118,5 +124,6 @@ class SolutionV3(object):
                     new_dp1 = min(min(dp1, dp2)+(f-cnt[i]), dp2+max((f-cnt[i])-free, 0))
                     new_dp2 = min(dp1, dp2)+cnt[i]
                 dp1, dp2 = new_dp1, new_dp2
+            # result 是滚动维护的历史最小值。新候选 dp1, dp2 不能改进时保留原值。
             result = min(result, dp1, dp2)
         return result

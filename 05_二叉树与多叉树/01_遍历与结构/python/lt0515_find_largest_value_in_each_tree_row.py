@@ -1,4 +1,7 @@
 # LeetCode 515 · 在每个树行中找最大值 / Find Largest Value in Each Tree Row · Medium
+# 配套笔记  ../LT_0515_二叉树与多叉树_在每个树行中找最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,5,3,null,9]] → [1,3,9]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #703
 # https://leetcode.cn/problems/find-largest-value-in-each-tree-row/
 # BFS、DFS
@@ -29,14 +32,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def largestValues(self, root: Optional[TreeNode]) -> list[int]:
         ans = []
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
+        # 2. 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         while q:
             x = -inf
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
+                # 4. x 是滚动维护的历史最大值。新候选 node.val 不能改进时保留原值。
                 x = max(x, node.val)
                 if node.left:
                     q.append(node.left)
@@ -58,12 +64,14 @@ class SolutionV1:
 class SolutionV2:
     def largestValues(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(root, curr):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if curr == len(ans):
                 ans.append(root.val)
             else:
                 ans[curr] = max(ans[curr], root.val)
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, curr + 1)
             dfs(root.right, curr + 1)
 

@@ -1,4 +1,7 @@
 // LeetCode 1793 · 好子数组的最大分数 / Maximum Score of a Good Subarray · Hard
+// 配套笔记  ../LT_1793_栈与队列_好子数组的最大分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,3,7,4,5],3] → 15
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #1890
 // https://leetcode.cn/problems/maximum-score-of-a-good-subarray/
 // 单调栈、二分查找、二分查找 (Overwriting the Input)
@@ -18,9 +21,11 @@ public:
         int n = nums.size();
         vector<int> left(n, -1);
         vector<int> right(n, n);
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         for (int i = 0; i < n; ++i) {
             int v = nums[i];
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && nums[stk.top()] >= v) {
                 stk.pop();
             }
@@ -43,6 +48,7 @@ public:
         int ans = 0;
         for (int i = 0; i < n; ++i) {
             if (left[i] + 1 <= k && k <= right[i] - 1) {
+                // 3. ans 是滚动维护的历史最大值。新候选 nums[i] * (right[i] - left[i] - 1) 不能改进时保留原值。
                 ans = max(ans, nums[i] * (right[i] - left[i] - 1));
             }
         }
@@ -77,6 +83,7 @@ public:
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int l = lower_bound(leftArr.begin(), leftArr.end(), minVal) - leftArr.begin();
             int r = findRight(rightArr, minVal);
+            // res 是滚动维护的历史最大值。新候选 minVal * (k - l + 1 + r) 不能改进时保留原值。
             res = max(res, minVal * (k - l + 1 + r));
         }
         return res;
@@ -146,6 +153,7 @@ public:
         for (int minVal : candidates) {
             int i = findLeft(minVal);
             int j = findRight(minVal);
+            // res 是滚动维护的历史最大值。新候选 minVal * (j - i + 1) 不能改进时保留原值。
             res = max(res, minVal * (j - i + 1));
         }
         return res;

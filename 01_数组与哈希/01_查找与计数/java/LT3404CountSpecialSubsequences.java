@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3404 · 统计特殊子序列的数目 / Count Special Subsequences · Medium
+ * 配套笔记  ../LT_3404_数组与哈希_统计特殊子序列的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,3,6,1]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1903
  * https://leetcode.cn/problems/count-special-subsequences/
  * 题解实现、逐项迭代
@@ -44,6 +47,7 @@ public class LT3404CountSpecialSubsequences {
                     for (int s = r + 2; s < n; ++s) {
                         int d = nums[s];
                         int g = gcd(c, d);
+                        // 1. cnt 用 ((d / g) << 12) | (c / g) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt.merge(((d / g) << 12) | (c / g), 1, Integer::sum);
                     }
                 }
@@ -53,6 +57,7 @@ public class LT3404CountSpecialSubsequences {
                     for (int p = 0; p < q - 1; ++p) {
                         int a = nums[p];
                         int g = gcd(a, b);
+                        // 2. 查 cnt 时，键 ((a / g) << 12) | (b / g) 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         ans += cnt.getOrDefault(((a / g) << 12) | (b / g), 0);
                     }
                     int c = nums[q + 2];
@@ -73,7 +78,6 @@ public class LT3404CountSpecialSubsequences {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return b == 0 ? a : gcd(b, a % b)` 给出了这一版最终取值的位置。
      * 时间 O(n^2 · max(nums))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3404.%20Count%20Special%20Subsequences
      */
@@ -91,6 +95,7 @@ public class LT3404CountSpecialSubsequences {
               final int q = r - 2;
               for (int p = 0; p <= q - 2; ++p) {
                 final int g = gcd(nums[p], nums[q]);
+                // count 以 nums[p] / g][nums[q] / g 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[nums[p] / g][nums[q] / g];
               }
               for (int s = r + 2; s < n; ++s) {
@@ -128,12 +133,14 @@ public class LT3404CountSpecialSubsequences {
                     float b = nums[i - 2];
                     // 枚举 a
                     for (int j = 0; j < i - 3; j++) {
+                        // 1. cnt 用 nums[j] / b 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cnt.merge(nums[j] / b, 1, Integer::sum);
                     }
 
                     float c = nums[i];
                     // 枚举 d
                     for (int j = i + 2; j < n; j++) {
+                        // 2. 查 cnt 时，键 nums[j] / c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         ans += cnt.getOrDefault(nums[j] / c, 0);
                     }
                 }

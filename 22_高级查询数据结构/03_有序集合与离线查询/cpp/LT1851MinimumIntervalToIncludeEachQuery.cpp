@@ -1,4 +1,7 @@
 // LeetCode 1851 · 包含每个查询的最小区间 / Minimum Interval to Include Each Query · Hard
+// 配套笔记  ../LT_1851_高级查询数据结构_包含每个查询的最小区间.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,4],[3,6],[4,4]],[2,3,4,5]] → [3,3,1,4]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1238
 // https://leetcode.cn/problems/minimum-interval-to-include-each-query/
 // 排序 + 离线查询 + 优先队列（小根堆）、Min 线段树 (Lazy Propagation)、枚举所有候选
@@ -16,15 +19,17 @@ class Solution {
 public:
     vector<int> minInterval(vector<vector<int>>& intervals, vector<int>& queries) {
         int n = intervals.size(), m = queries.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(intervals.begin(), intervals.end());
         using pii = pair<int, int>;
         vector<pii> qs;
         for (int i = 0; i < m; ++i) {
             qs.emplace_back(queries[i], i);
         }
+        // 2. 直接重排 qs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(qs.begin(), qs.end());
         vector<int> ans(m, -1);
+        // 3. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pii, vector<pii>, greater<pii>> pq;
         int i = 0;
         for (auto& [x, j] : qs) {
@@ -33,7 +38,6 @@ public:
                 pq.emplace(b - a + 1, b);
                 ++i;
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pq.empty() && pq.top().second < x) {
                 pq.pop();
             }
@@ -123,7 +127,7 @@ public:
             points.push_back(q);
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 points 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(points.begin(), points.end());
         points.erase(unique(points.begin(), points.end()), points.end());
 

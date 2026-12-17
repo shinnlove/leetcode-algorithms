@@ -1,4 +1,7 @@
 # LeetCode 2940 · 找到 Alice 和 Bob 可以相遇的建筑 / Find Building Where Alice and Bob Can Meet · Hard
+# 配套笔记  ../LT_2940_高级查询数据结构_找到_Alice_和_Bob_可以相遇的建筑.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,4,8,5,2,7],[[0,1],[0,3],[2,4],[3,4],[2,2]]] → [2,5,-1,5,2]
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1156
 # https://leetcode.cn/problems/find-building-where-alice-and-bob-can-meet/
 # 树状数组、二分查找、排序、栈、离线+最小堆
@@ -32,11 +35,13 @@ class BinaryIndexedTreeV1:
     def update(self, x: int, v: int):
         while x <= self.n:
             self.c[x] = min(self.c[x], v)
+            # 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x
 
     def query(self, x: int) -> int:
         mi = inf
         while x:
+            # 2. mi 是滚动维护的历史最小值。新候选 self.c[x] 不能改进时保留原值。
             mi = min(mi, self.c[x])
             x -= x & -x
         return -1 if mi == inf else mi
@@ -48,9 +53,9 @@ class SolutionV1:
     ) -> list[int]:
         n, m = len(heights), len(queries)
         for i in range(m):
+            # 3. 样例 1 中的一步  i=0, queries[0]=[0,1] → queries[0]=[0,1]。
             queries[i] = [min(queries[i]), max(queries[i])]
         j = n - 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         s = sorted(set(heights))
         ans = [-1] * m
         tree = BinaryIndexedTreeV1(n)
@@ -64,12 +69,12 @@ class SolutionV1:
             if l == r or heights[l] < heights[r]:
                 ans[i] = r
             else:
+                # 4. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
                 k = n - bisect_left(s, heights[l])
                 ans[i] = tree.query(k)
         return ans
 
 # 解法 2 · 二分查找、排序、栈
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(sort(q) + (q + n)log n)，空间 O(n + q)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2940.%20Find%20Building%20Where%20Alice%20and%20Bob%20Can%20Meet
 from dataclasses import dataclass
@@ -101,7 +106,6 @@ class SolutionV2:
 
     # Iterate through queries and heights simultaneously.
     heightsIndex = len(heights) - 1
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for queryIndex, a, b in sorted([IndexedQueryV2(i, min(a, b), max(a, b))
                                     for i, (a, b) in enumerate(queries)],
                                    key=lambda x: -x.b):
@@ -112,6 +116,7 @@ class SolutionV2:
       else:
         # Now, a < b and heights[a] >= heights[b].
         # Gradually add heights with an index > b to the monotonic stack.
+        # 边界自测  令 heightsIndex 恰好等于 b，不会进入循环体。若改变比较符号，最小反例是什么？
         while heightsIndex > b:
           # heights[heightsIndex] is a better candidate, given that
           # heightsIndex is smaller than the indices in the stack and
@@ -152,6 +157,7 @@ class SolutionV3:
         ans = [-1] * len(queries)
         qs = [[] for _ in heights]
         for i, (a, b) in enumerate(queries):
+            # 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
             if a > b:
                 a, b = b, a  # 保证 a <= b
             if a == b or heights[a] < heights[b]:
@@ -163,7 +169,6 @@ class SolutionV3:
         for i, x in enumerate(heights):
             while h and h[0][0] < x:
                 # 堆顶的 heights[a] 可以跳到 heights[i]
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 ans[heappop(h)[1]] = i
             for q in qs[i]:
                 heappush(h, q)  # 后面再回答

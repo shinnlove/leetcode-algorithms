@@ -1,4 +1,6 @@
 # LeetCode 1586 · 二叉搜索树迭代器 II / Binary Search Tree Iterator II · Medium
+# 配套笔记  ../LT_1586_数据结构设计_二叉搜索树迭代器_II.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1617
 # https://leetcode.cn/problems/binary-search-tree-iterator-ii/
 # 中序遍历 + 数组、显式栈中序遍历 + 数组、逐项迭代
@@ -18,6 +20,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 中序遍历 + 数组
+# 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 迭代器要同时支持 $next$ 与 $prev$，调用达 $10^5$ 次。只保存当前指针的栈式中序可以前进，回退却要重新找前驱。 中序遍历把 BST 展成有序数组，用下标 $i$ 表示当前位置。前进、后退都是 $i\pm 1$，判空即比较边界。初始化线性，之后每次操作常数时间。
 # 时间复杂度方面，初始化迭代器需要 O(n) 的时间，其中 n 是二叉搜索树的节点数。每次调用 next() 和 prev() 都需要 O(1) 的时间。空间复杂度方面，我们需要 O(n) 的空间存储二叉搜索树的所有节点的值。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1586.Binary%20Search%20Tree%20Iterator%20II/README.md
@@ -112,7 +115,6 @@ class BSTIteratorV2:
 # param_4 = obj.prev()
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return self.prevsAndCurr[-1].val` 给出了这一版最终取值的位置。
 # 时间 Constructor: O(h) hasNext(): O(1) next(): O(h) hasPrev(): O(1) prev(): O(h)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1586.%20Binary%20Search%20Tree%20Iterator%20II
 class BSTIteratorV3:

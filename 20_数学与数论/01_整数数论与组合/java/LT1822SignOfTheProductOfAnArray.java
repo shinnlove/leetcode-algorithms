@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1822 · 数组元素积的符号 / Sign of the Product of an Array · Easy
+ * 配套笔记  ../LT_1822_数学与数论_数组元素积的符号.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-1,-2,-3,-4,3,2,1]] → 1
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #879
  * https://leetcode.cn/problems/sign-of-the-product-of-an-array/
  * 直接遍历
@@ -37,6 +40,7 @@ public class LT1822SignOfTheProductOfAnArray {
                     if (v == 0) {
                         return 0;
                     }
+                    // 边界自测  令 v 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (v < 0) {
                         ans *= -1;
                     }

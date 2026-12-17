@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3105 · 最长的严格递增或递减子数组 / Longest Strictly Increasing or Strictly Decreasing Subarray · Easy
+ * 配套笔记  ../LT_3105_数组与哈希_最长的严格递增或递减子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,3,2]] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1096
  * https://leetcode.cn/problems/longest-strictly-increasing-or-strictly-decreasing-subarray/
  * 两次遍历、枚举所有候选
@@ -40,6 +43,7 @@ public class LT3105LongestStrictlyIncreasingOrStrictlyDecreasingSubarray {
                 int ans = 1;
                 for (int i = 1, t = 1; i < nums.length; ++i) {
                     if (nums[i - 1] < nums[i]) {
+                        // ans 是滚动维护的历史最大值。新候选 ++t 不能改进时保留原值。
                         ans = Math.max(ans, ++t);
                     } else {
                         t = 1;
@@ -71,12 +75,14 @@ public class LT3105LongestStrictlyIncreasingOrStrictlyDecreasingSubarray {
 
                 for (int i = 0; i < n - 1; i++) {
                     int curLen = 1;
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         if (nums[j] == nums[j - 1] || ((nums[i] < nums[i + 1]) != (nums[j - 1] < nums[j]))) {
                             break;
                         }
                         curLen++;
                     }
+                    // 2. res 是滚动维护的历史最大值。新候选 curLen 不能改进时保留原值。
                     res = Math.max(res, curLen);
                 }
 

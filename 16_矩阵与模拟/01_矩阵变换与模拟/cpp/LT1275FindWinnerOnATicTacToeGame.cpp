@@ -1,4 +1,7 @@
 // LeetCode 1275 · 找出井字棋的获胜者 / Find Winner on a Tic Tac Toe Game · Easy
+// 配套笔记  ../LT_1275_矩阵与模拟_找出井字棋的获胜者.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,0],[1,1],[2,1],[2,2]]] → "A"
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #917
 // https://leetcode.cn/problems/find-winner-on-a-tic-tac-toe-game/
 // 判断最后一个落棋的人能否获胜
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return moves.size() == 9 ? "Draw" : "Pending"` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-winner-on-a-tic-tac-toe-game.cpp
 namespace method2 {

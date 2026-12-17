@@ -1,4 +1,6 @@
 // LeetCode 352 · 将数据流变为多个不相交区间 / Data Stream as Disjoint Intervals · Hard
+// 配套笔记  ../LT_0352_数据结构设计_将数据流变为多个不相交区间.md
+// 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
 // 14_数据结构设计 / 03_数据流与限流 · 全局 #1574
 // https://leetcode.cn/problems/data-stream-as-disjoint-intervals/
 // 题解实现、哈希集合 + 排序、Ordered Map

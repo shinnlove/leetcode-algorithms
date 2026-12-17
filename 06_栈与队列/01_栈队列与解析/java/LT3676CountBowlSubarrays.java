@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3676 · 碗子数组的数目 / Count Bowl Subarrays · Medium
+ * 配套笔记  ../LT_3676_栈与队列_碗子数组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5,3,1,4]] → 2
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1148
  * https://leetcode.cn/problems/count-bowl-subarrays/
  * 单调栈计数、状态遍历
@@ -39,6 +42,7 @@ public class LT3676CountBowlSubarrays {
             public long bowlSubarrays(int[] nums){
                 int[] stack=new int[nums.length]; int size=0; long count=0;
                 for(int v:nums){
+                    // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while(size>0 && stack[size-1]<v){
                         --size;
                         if(size>0) ++count;
@@ -73,6 +77,7 @@ public class LT3676CountBowlSubarrays {
                     if (!st.isEmpty() && i - st.peek() > 1) { // 子数组的长度至少为 3
                         ans++;
                     }
+                    // 样例 1 中，观察本行执行后 st 的变化（节选）  [0] → [1] → [2,1] → [3,2,1]。
                     st.push(i);
                 }
                 return ans;

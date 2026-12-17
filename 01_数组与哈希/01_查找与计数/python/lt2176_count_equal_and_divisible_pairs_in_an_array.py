@@ -1,4 +1,7 @@
 # LeetCode 2176 · 统计数组中相等且可以被整除的数对 / Count Equal and Divisible Pairs in an Array · Easy
+# 配套笔记  ../LT_2176_数组与哈希_统计数组中相等且可以被整除的数对.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,2,2,2,1,3],2] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1332
 # https://leetcode.cn/problems/count-equal-and-divisible-pairs-in-an-array/
 # 枚举、哈希计数
@@ -26,11 +29,11 @@ class SolutionV1:
         ans = 0
         for j in range(1, len(nums)):
             for i, x in enumerate(nums[:j]):
+                # 样例 1 中的一步  ans=0, x=3, nums[1]=1 → ans=0。
                 ans += int(x == nums[j] and i * j % k == 0)
         return ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n√{k})，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2176.%20Count%20Equal%20and%20Divisible%20Pairs%20in%20an%20Array
 class SolutionV2:
@@ -47,6 +50,7 @@ class SolutionV2:
         gcd_i = math.gcd(i, k)
         for gcd_j, count in gcds.items():
           if gcd_i * gcd_j % k == 0:
+            # 本轮对 ans 的贡献是 count。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += count
         gcds[gcd_i] += 1
 
@@ -57,7 +61,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 数学, 数论
-# 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogk + n * sqrt(k)^2) = O(n * k)，空间 O(n * sqrt(k)), number of factors of k is at most sqrt(k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-equal-and-divisible-pairs-in-an-array.cpp
 import collections
@@ -75,6 +78,7 @@ class SolutionV3(object):
     
         cnts = collections.defaultdict(collections.Counter)
         for i, x in enumerate(nums):
+            # cnts 以 x][gcd(i, k) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnts[x][gcd(i, k)] += 1
         result = 0
         for cnt in cnts.values():

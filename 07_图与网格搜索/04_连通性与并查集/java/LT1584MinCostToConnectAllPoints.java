@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1584 · 连接所有点的最小费用 / Min Cost to Connect All Points · Medium
+ * 配套笔记  ../LT_1584_图与网格搜索_连接所有点的最小费用.md
+ * 求所有点连通的最小总边权，是 MST 而非单源最短路。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,2],[3,10],[5,2],[7,0]]] → 20
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #365
  * https://leetcode.cn/problems/min-cost-to-connect-all-points/
  * 朴素 Prim 算法、Kruskal 算法
@@ -42,6 +46,7 @@ public class LT1584MinCostToConnectAllPoints {
                 int[][] g = new int[n][n];
                 for (int i = 0; i < n; ++i) {
                     int x1 = points[i][0], y1 = points[i][1];
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         int x2 = points[j][0], y2 = points[j][1];
                         int t = Math.abs(x1 - x2) + Math.abs(y1 - y2);
@@ -61,6 +66,7 @@ public class LT1584MinCostToConnectAllPoints {
                             j = k;
                         }
                     }
+                    // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = true;
                     ans += dist[j];
                     for (int k = 0; k < n; ++k) {
@@ -90,12 +96,12 @@ public class LT1584MinCostToConnectAllPoints {
                 List<int[]> g = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     int x1 = points[i][0], y1 = points[i][1];
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         int x2 = points[j][0], y2 = points[j][1];
                         g.add(new int[] {Math.abs(x1 - x2) + Math.abs(y1 - y2), i, j});
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 g.sort(Comparator.comparingInt(a -> a[0]));
                 p = new int[n];
                 for (int i = 0; i < n; ++i) {
@@ -103,11 +109,13 @@ public class LT1584MinCostToConnectAllPoints {
                 }
                 int ans = 0;
                 for (int[] e : g) {
+                    // 2. 样例 1 中，观察本行执行后 cost 的变化（节选）  3 → 4 → 4 → 7。
                     int cost = e[0], i = e[1], j = e[2];
                     if (find(i) == find(j)) {
                         continue;
                     }
                     p[find(i)] = find(j);
+                    // 3. 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cost;
                     if (--n == 1) {
                         return ans;
@@ -118,6 +126,7 @@ public class LT1584MinCostToConnectAllPoints {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 4. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -128,7 +137,6 @@ public class LT1584MinCostToConnectAllPoints {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1584.%20Min%20Cost%20to%20Connect%20All%20Points
      */
@@ -141,6 +149,7 @@ public class LT1584MinCostToConnectAllPoints {
             int ans = 0;
 
             for (int i = 0; i < points.length - 1; ++i) {
+              // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
               for (int j = i + 1; j < points.length; ++j) {
                 // Try to connect the points[i] with the points[j].
                 dist[j] = Math.min(dist[j], Math.abs(points[i][0] - points[j][0]) +
@@ -156,6 +165,7 @@ public class LT1584MinCostToConnectAllPoints {
                   dist[i + 1] = tempDist;
                 }
               }
+              // 2. 本轮对 ans 的贡献是 dist[i + 1]。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += dist[i + 1];
             }
 

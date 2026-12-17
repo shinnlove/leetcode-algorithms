@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 921 · 使括号有效的最少添加 / Minimum Add to Make Parentheses Valid · Medium
+ * 配套笔记  ../LT_0921_栈与队列_使括号有效的最少添加.md
+ * 只统计需要补多少括号。
+ * 手算样例 1（参数列表 → 参考结果）  ["())"] → 1
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #409
  * https://leetcode.cn/problems/minimum-add-to-make-parentheses-valid/
  * 贪心 + 栈、贪心 + 计数
@@ -42,6 +46,7 @@ public class LT0921MinimumAddToMakeParenthesesValid {
                     if (c == ')' && !stk.isEmpty() && stk.peek() == '(') {
                         stk.pop();
                     } else {
+                        // 样例 1 中，观察本行执行后 stk 的变化（节选）  [(] → [)]。
                         stk.push(c);
                     }
                 }

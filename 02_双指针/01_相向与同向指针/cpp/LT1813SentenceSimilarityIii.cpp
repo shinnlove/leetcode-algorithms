@@ -1,4 +1,7 @@
 // LeetCode 1813 · 句子相似性 III / Sentence Similarity III · Medium
+// 配套笔记  ../LT_1813_双指针_句子相似性_III.md
+// 手算样例 1（参数列表 → 参考结果）  ["My name is Haley","My Haley"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1379
 // https://leetcode.cn/problems/sentence-similarity-iii/
 // 双指针、逐项迭代
@@ -44,7 +47,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return words` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1813.%20Sentence%20Similarity%20III
 namespace method2 {
@@ -58,6 +60,7 @@ class Solution {
     vector<string> words2 = split(sentence2);
     const int m = words1.size();
     const int n = words2.size();
+    // 边界自测  令 m 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
     if (m > n)
       return areSentencesSimilar(sentence2, sentence1);
 

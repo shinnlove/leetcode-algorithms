@@ -1,4 +1,7 @@
 // LeetCode 220 · 存在重复元素 III / Contains Duplicate III · Hard
+// 配套笔记  ../LT_0220_滑动窗口_存在重复元素_III.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1],3,0] → true
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1022
 // https://leetcode.cn/problems/contains-duplicate-iii/
 // 滑动窗口 + 有序集合
@@ -28,7 +31,6 @@ public:
 }
 
 // 解法 2 · 有序集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlog k)，空间 O(k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/220.%20Contains%20Duplicate%20III
 namespace method2 {
@@ -56,6 +58,7 @@ class Solution {
           bucket[key + 1] - num < diff)  // the right adjacent bucket
         return true;
       bucket[key] = num;
+      // 边界自测  令 i 恰好等于 indexDiff，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if (i >= indexDiff)
         bucket.erase(getKey(nums[i - indexDiff], mn, diff));
     }
@@ -71,7 +74,6 @@ class Solution {
 }
 
 // 解法 3 · BFS与二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(nlogk)，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/contains-duplicate-iii.cpp
 namespace method3 {
@@ -89,8 +91,8 @@ public:
         multiset<int64_t> bst;
         for (int i = 0; i < nums.size(); ++i) {
             // Only keep at most k elements.
+            // 边界自测  令 bst.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (bst.size() > k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int num = window.front();
                 window.pop();
                 bst.erase(bst.find(num));

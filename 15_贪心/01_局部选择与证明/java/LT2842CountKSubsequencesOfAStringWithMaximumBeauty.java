@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2842 · 统计一个字符串的 k 子序列美丽值最大的数目 / Count K-Subsequences of a String With Maximum Beauty · Hard
+ * 配套笔记  ../LT_2842_贪心_统计一个字符串的_k_子序列美丽值最大的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  ["bcca",2] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1921
  * https://leetcode.cn/problems/count-k-subsequences-of-a-string-with-maximum-beauty/
  * 贪心 + 组合数学
@@ -42,6 +45,7 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
                         ++cnt;
                     }
                 }
+                // 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (cnt < k) {
                     return 0;
                 }
@@ -51,7 +55,6 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
                         vs[j++] = f[i];
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(vs, (a, b) -> b - a);
                 long ans = 1;
                 int val = vs[k - 1];
@@ -106,10 +109,12 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
             public int countKSubsequencesWithMaxBeauty(String s, int k) {
                 var cnt = new int[26];
                 for (char c : s.toCharArray())
+                    // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[c - 'a']++;
                 var cc = new TreeMap<Integer, Integer>();
                 for (int c : cnt)
                     if (c > 0)
+                        // 2. cc 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         cc.merge(c, 1, Integer::sum);
 
                 long ans = 1;
@@ -146,7 +151,6 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
 
     /**
      * 解法 3 · 字符排序键、散列表实现
-     * 代码使用字符排序键、散列表。与首解相比，省去二维状态表、字符编码表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2842.%20Count%20K-Subsequences%20of%20a%20String%20With%20Maximum%20Beauty%20Solved
      */
@@ -155,6 +159,7 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
           public int countKSubsequencesWithMaxBeauty(String s, int k) {
             Map<Character, Integer> count = new HashMap<>();
             for (final char c : s.toCharArray())
+              // 1. count 用 c 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(c, 1, Integer::sum);
             if (count.size() < k)
               return 0;
@@ -182,11 +187,11 @@ public class LT2842CountKSubsequencesOfAStringWithMaximumBeauty {
             // freqCount := (f(c), # of chars with f(c))
             Map<Integer, Integer> freqCount = new HashMap<>();
             for (final int value : count.values())
+              // 2. freqCount 用 value 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               freqCount.merge(value, 1, Integer::sum);
             List<Pair<Integer, Integer>> freqCountPairs = new ArrayList<>();
             for (Map.Entry<Integer, Integer> entry : freqCount.entrySet())
               freqCountPairs.add(new Pair<>(entry.getKey(), entry.getValue()));
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             freqCountPairs.sort((a, b) -> b.getKey().compareTo(a.getKey()));
             return freqCountPairs;
           }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1488 · 避免洪水泛滥 / Avoid Flood in The City · Medium
+ * 配套笔记  ../LT_1488_二分查找_避免洪水泛滥.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [-1,-1,-1,-1]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #664
  * https://leetcode.cn/problems/avoid-flood-in-the-city/
  * 贪心 + 二分查找、状态遍历
@@ -45,6 +48,7 @@ public class LT1488AvoidFloodInTheCity {
                 Map<Integer, Integer> rainy = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
                     int v = rains[i];
+                    // 1. 边界自测  令 v 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (v > 0) {
                         if (rainy.containsKey(v)) {
                             Integer t = sunny.higher(rainy.get(v));
@@ -54,6 +58,7 @@ public class LT1488AvoidFloodInTheCity {
                             ans[t] = v;
                             sunny.remove(t);
                         }
+                        // 2. 样例 1 中，观察本行执行后 rainy 的变化（节选）  {1:0} → {1:0,2:1} → {1:0,2:1,3:2} → {1:0,2:1,3:2,4:3}。
                         rainy.put(v, i);
                     } else {
                         sunny.add(i);
@@ -83,6 +88,7 @@ public class LT1488AvoidFloodInTheCity {
                 int[] ans = new int[n];
                 Map<Integer, Integer> fullDay = new HashMap<>(n, 1); // 预分配空间更快
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 lake 的变化（节选）  1 → 2 → 3 → 4。
                     int lake = rains[i];
                     if (lake == 0) {
                         ans[i] = 1; // 先随便选一个湖抽干
@@ -97,6 +103,7 @@ public class LT1488AvoidFloodInTheCity {
                             return new int[]{}; // 无法阻止洪水
                         }
                         ans[dryDay] = lake;
+                        // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                         fa[dryDay] = find(dryDay + 1, fa); // 删除 dryDay
                     }
                     ans[i] = -1;

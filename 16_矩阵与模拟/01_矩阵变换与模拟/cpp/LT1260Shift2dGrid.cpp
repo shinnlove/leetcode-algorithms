@@ -1,4 +1,7 @@
 // LeetCode 1260 · 二维网格迁移 / Shift 2D Grid · Easy
+// 配套笔记  ../LT_1260_矩阵与模拟_二维网格迁移.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],1] → [[9,1,2],[3,4,5],[6,7,8]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #864
 // https://leetcode.cn/problems/shift-2d-grid/
 // 二维数组展开、Convert to One Dimensional Array
@@ -64,7 +67,6 @@ public:
 }
 
 // 解法 3 · 反转顺序、递归调用实现
-// 代码使用反转顺序、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return grid` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shift-2d-grid.cpp
 namespace method3 {

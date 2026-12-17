@@ -1,4 +1,7 @@
 # LeetCode 1632 · 矩阵转换后的排名 / Rank Transform of a Matrix · Hard
+# 配套笔记  ../LT_1632_图与网格搜索_矩阵转换后的排名.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,4]]] → [[1,2],[2,3]]
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1218
 # https://leetcode.cn/problems/rank-transform-of-a-matrix/
 # 排序 + 并查集
@@ -51,16 +54,15 @@ class SolutionV1:
         d = defaultdict(list)
         for i, row in enumerate(matrix):
             for j, v in enumerate(row):
+                # 样例 1 中的一步  i=0, j=0, d={} → d[1]=[(0,0)]。
                 d[v].append((i, j))
         row_max = [0] * m
         col_max = [0] * n
         ans = [[0] * n for _ in range(m)]
         uf = UnionFindV1(m + n)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for v in sorted(d):
             rank = defaultdict(int)
             for i, j in d[v]:
-                # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 uf.union(i, j + m)
             for i, j in d[v]:
                 rank[uf.find(i)] = max(rank[uf.find(i)], row_max[i], col_max[j])

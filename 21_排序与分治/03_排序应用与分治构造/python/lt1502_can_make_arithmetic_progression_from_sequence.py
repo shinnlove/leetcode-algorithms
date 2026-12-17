@@ -1,4 +1,7 @@
 # LeetCode 1502 · 判断能否形成等差数列 / Can Make Arithmetic Progression From Sequence · Easy
+# 配套笔记  ../LT_1502_排序与分治_判断能否形成等差数列.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1]] → true
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #459
 # https://leetcode.cn/problems/can-make-arithmetic-progression-from-sequence/
 # 排序 + 遍历、哈希表 + 数学、优化前
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1502.Can%20Make%20Arithmetic%20Progression%20From%20Sequence/README.md
 class SolutionV1:
     def canMakeArithmeticProgression(self, arr: list[int]) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         arr.sort()
         d = arr[1] - arr[0]
         return all(b - a == d for a, b in pairwise(arr))

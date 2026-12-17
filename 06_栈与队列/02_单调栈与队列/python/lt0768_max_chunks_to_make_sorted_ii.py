@@ -1,4 +1,7 @@
 # LeetCode 768 · 最多能完成排序的块 II / Max Chunks To Make Sorted II · Hard
+# 配套笔记  ../LT_0768_栈与队列_最多能完成排序的块_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,3,2,1]] → 1
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1262
 # https://leetcode.cn/problems/max-chunks-to-make-sorted-ii/
 # 单调栈
@@ -25,9 +28,11 @@ class SolutionV1:
         stk = []
         for v in arr:
             if not stk or v >= stk[-1]:
+                # 1. 样例 1 中的一步  v=5, stk=[] → stk=[5]。
                 stk.append(v)
             else:
                 mx = stk.pop()
+                # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while stk and stk[-1] > v:
                     stk.pop()
                 stk.append(mx)
@@ -56,6 +61,7 @@ class SolutionV2:
         suffix_min = arr[-1]  # Min of arr[i:] where 0 <= i < len(arr).
 
         for idx in range(len(arr) - 1, 0, -1):
+            # 边界自测  令 arr[idx] 恰好等于 suffix_min，不会进入这一分支。若改变比较符号，最小反例是什么？
             if arr[idx] < suffix_min:
                 suffix_min = arr[idx]
 
@@ -76,7 +82,6 @@ class SolutionV3(object):
         :type arr: List[int]
         :rtype: int
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         asort = sorted(arr)
         res = 0
         sum1 = 0

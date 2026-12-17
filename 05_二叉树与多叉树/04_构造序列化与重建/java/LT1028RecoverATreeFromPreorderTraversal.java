@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1028 · 从先序遍历还原二叉树 / Recover a Tree From Preorder Traversal · Hard
+ * 配套笔记  ../LT_1028_二叉树与多叉树_从先序遍历还原二叉树.md
+ * 深度栈重建前序树：连续短横线数表示深度。弹栈到该深度后，栈顶是父节点，先填左子再填右子；多位数字完整读取，不能按单字符当节点值。
+ * 手算样例 1（参数列表 → 参考结果）  ["1-2--3--4-5--6--7"] → [1,2,5,3,4,6,7]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #765
  * https://leetcode.cn/problems/recover-a-tree-from-preorder-traversal/
  * 逐项迭代
@@ -23,7 +27,6 @@ import java.util.stream.*;
 public class LT1028RecoverATreeFromPreorderTraversal {
     /**
      * 解法 1 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return new TreeNode(Integer.valueOf(traversal.substring(start, i)),` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1028.%20Recover%20a%20Tree%20From%20Preorder%20Traversal
      */
@@ -57,7 +60,6 @@ public class LT1028RecoverATreeFromPreorderTraversal {
 
     /**
      * 解法 2 · 双端队列、显式栈实现
-     * 代码使用双端队列、显式栈。与首解相比，省去递归调用。 完整实现位于本题的 Java 文件。返回处 `return path.peek()` 给出了这一版最终取值的位置。
      * 逐节点栈解析为 O(n) 时间、O(n) 空间；若每次递归切分/搜索数组，偏斜输入可到 O(n²)。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/08-1-Stack/%E8%A1%A5%E5%85%85/1028-recover-a-tree-from-preorder-traversal%EF%BC%88%E6%A0%88%E3%80%81%E9%9A%BE%E9%A2%98%EF%BC%89/src/Solution.java
      */
@@ -67,6 +69,7 @@ public class LT1028RecoverATreeFromPreorderTraversal {
             public TreeNode recoverFromPreorder(String S) {
                 Deque<TreeNode> path = new LinkedList<>();
                 int pos = 0;
+                // 1. 边界自测  令 pos 恰好等于 S.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (pos < S.length()) {
                     int level = 0;
                     while (S.charAt(pos) == '-') {
@@ -75,6 +78,7 @@ public class LT1028RecoverATreeFromPreorderTraversal {
                     }
                     int value = 0;
                     while (pos < S.length() && Character.isDigit(S.charAt(pos))) {
+                        // 2. 样例 1 中，观察本行执行后 value 的变化（节选）  1 → 2 → 3 → 4。
                         value = value * 10 + (S.charAt(pos) - '0');
                         pos++;
                     }
@@ -127,6 +131,7 @@ public class LT1028RecoverATreeFromPreorderTraversal {
                 Stack<TreeNode> stack = new Stack<>();
                 int i = 0;
 
+                // 1. 边界自测  令 i 恰好等于 traversal.length()，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < traversal.length()) {
                     int depth = 0;
                     while (i < traversal.length() && traversal.charAt(i) == '-') {
@@ -136,6 +141,7 @@ public class LT1028RecoverATreeFromPreorderTraversal {
 
                     int num = 0;
                     while (i < traversal.length() && Character.isDigit(traversal.charAt(i))) {
+                        // 2. 样例 1 中，观察本行执行后 num 的变化（节选）  1 → 2 → 3 → 4。
                         num = num * 10 + (traversal.charAt(i) - '0');
                         i++;
                     }

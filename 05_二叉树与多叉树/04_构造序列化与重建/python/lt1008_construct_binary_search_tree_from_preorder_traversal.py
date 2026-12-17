@@ -1,4 +1,7 @@
 # LeetCode 1008 · 前序遍历构造二叉搜索树 / Construct Binary Search Tree from Preorder Traversal · Medium
+# 配套笔记  ../LT_1008_二叉树与多叉树_前序遍历构造二叉搜索树.md
+# 手算样例 1（参数列表 → 参考结果）  [[8,5,1,7,10,12]] → [8,5,10,1,7,null,12]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #515
 # https://leetcode.cn/problems/construct-binary-search-tree-from-preorder-traversal/
 # DFS + 二分查找、栈
@@ -26,6 +29,7 @@ class SolutionV1:
         def dfs(i: int, j: int) -> Optional[TreeNode]:
             if i > j:
                 return None
+            # 1. 样例 1 中的一步  preorder[0]=8, i=0 → root=节点(8)。
             root = TreeNode(preorder[i])
             l, r = i + 1, j + 1
             while l < r:
@@ -34,6 +38,7 @@ class SolutionV1:
                     r = mid
                 else:
                     l = mid + 1
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left = dfs(i + 1, l - 1)
             root.right = dfs(l, j)
             return root
@@ -41,7 +46,6 @@ class SolutionV1:
         return dfs(0, len(preorder) - 1)
 
 # 解法 2 · 栈
-# 完整实现位于本题的 Python 文件。返回处 `return root` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1008.%20Construct%20Binary%20Search%20Tree%20from%20Preorder%20Traversal
 class SolutionV2:

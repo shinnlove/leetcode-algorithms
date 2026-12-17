@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1441 · 用栈操作构建数组 / Build an Array With Stack Operations · Medium
+ * 配套笔记  ../LT_1441_栈与队列_用栈操作构建数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3],3] → ["Push","Push","Pop","Push"]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1354
  * https://leetcode.cn/problems/build-an-array-with-stack-operations/
  * 模拟
@@ -39,10 +42,12 @@ public class LT1441BuildAnArrayWithStackOperations {
                 List<String> ans = new ArrayList<>();
                 int cur = 1;
                 for (int x : target) {
+                    // 1. 边界自测  令 cur 恰好等于 x，不会进入循环体。若改变比较符号，最小反例是什么？
                     while (cur < x) {
                         ans.addAll(List.of("Push", "Pop"));
                         ++cur;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  ["Push"] → ["Push","Push","Pop","Push"]。
                     ans.add("Push");
                     ++cur;
                 }
@@ -54,7 +59,6 @@ public class LT1441BuildAnArrayWithStackOperations {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1441_build_an_array_with_stack_operations/Solution.java
      */
@@ -64,6 +68,7 @@ public class LT1441BuildAnArrayWithStackOperations {
                 List<String> result = new ArrayList<>();
                 Set<Integer> set = new HashSet<>();
                 for (int i : target) {
+                    // 样例 1 中，观察本行执行后 set 的变化（节选）  [1] → [1,3]。
                     set.add(i);
                 }
                 int max = target[target.length - 1];

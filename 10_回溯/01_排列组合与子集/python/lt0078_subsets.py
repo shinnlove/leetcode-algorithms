@@ -1,4 +1,8 @@
 # LeetCode 78 · 子集 / Subsets · Medium
+# 配套笔记  ../LT_0078_回溯_子集.md
+# 子集每个元素选或不选。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #85
 # https://leetcode.cn/problems/subsets/
 # DFS(回溯)、二进制枚举、Iteration
@@ -25,11 +29,14 @@ class SolutionV1:
     def subsets(self, nums: list[int]) -> list[list[int]]:
         def dfs(i: int):
             if i == len(nums):
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             dfs(i + 1)
+            # 2. 样例 1 中的一步  nums[2]=3, i=2, t=[2] → t=[2,3]。
             t.append(nums[i])
             dfs(i + 1)
+            # 3. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop()
 
         ans = []

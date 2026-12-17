@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1110 · 删点成林 / Delete Nodes And Return Forest · Medium
+ * 配套笔记  ../LT_1110_二叉树与多叉树_删点成林.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7],[3,5]] → [[1,2,null,4],[6],[7]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #572
  * https://leetcode.cn/problems/delete-nodes-and-return-forest/
  * DFS、哈希集合
@@ -49,9 +52,11 @@ public class LT1110DeleteNodesAndReturnForest {
             }
 
             private TreeNode dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 root.left = dfs(root.left);
                 root.right = dfs(root.right);
                 if (!s[root.val]) {
@@ -70,7 +75,6 @@ public class LT1110DeleteNodesAndReturnForest {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n+d)，删除集合 O(d)，树高 h 的递归栈 O(h)，另计返回的森林。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1110.java
      */
@@ -85,11 +89,13 @@ public class LT1110DeleteNodesAndReturnForest {
         // credit: https://leetcode.com/problems/delete-nodes-and-return-forest/editorial/
         public List<TreeNode> delNodes(TreeNode root, int[] toDelete) {
             List<TreeNode> forest = new ArrayList<>();
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return forest;
             }
             Set<Integer> deleteSet = new HashSet<>();
             for (int d : toDelete) {
+                // 2. 样例 1 中，观察本行执行后 deleteSet 的变化（节选）  [3] → [3,5]。
                 deleteSet.add(d);
             }
             root = postOrder(root, deleteSet, forest);
@@ -124,7 +130,6 @@ public class LT1110DeleteNodesAndReturnForest {
 
     /**
      * 解法 3 · 哈希集合、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n+d)，删除集合 O(d)，树高 h 的递归栈 O(h)，另计返回的森林。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1101_1200/s1110_delete_nodes_and_return_forest/Solution.java
      */
@@ -149,6 +154,7 @@ public class LT1110DeleteNodesAndReturnForest {
             private Queue<TreeNode> nodes = new LinkedList<>();
 
             private TreeNode deleteAndSplit(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return null;
                 }
@@ -169,12 +175,12 @@ public class LT1110DeleteNodesAndReturnForest {
             public List<TreeNode> delNodes(TreeNode root, int[] localToDelete) {
                 toDelete = new HashSet<>();
                 for (int node : localToDelete) {
+                    // 2. 样例 1 中，观察本行执行后 toDelete 的变化（节选）  [3] → [3,5]。
                     toDelete.add(node);
                 }
                 nodes.add(root);
                 List<TreeNode> forests = new ArrayList<>();
                 while (!nodes.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     TreeNode node = nodes.poll();
                     node = deleteAndSplit(node);
                     if (node != null) {

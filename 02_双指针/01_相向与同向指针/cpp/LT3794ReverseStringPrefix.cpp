@@ -1,4 +1,7 @@
 // LeetCode 3794 · 反转字符串前缀 / Reverse String Prefix · Easy
+// 配套笔记  ../LT_3794_双指针_反转字符串前缀.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcd",2] → "bacd"
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1450
 // https://leetcode.cn/problems/reverse-string-prefix/
 // 模拟

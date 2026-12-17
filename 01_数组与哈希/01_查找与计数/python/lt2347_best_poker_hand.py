@@ -1,4 +1,7 @@
 # LeetCode 2347 · 最好的扑克手牌 / Best Poker Hand · Easy
+# 配套笔记  ../LT_2347_数组与哈希_最好的扑克手牌.md
+# 手算样例 1（参数列表 → 参考结果）  [[13,2,3,1,9],["a","a","a","a","a"]] → "Flush"
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1807
 # https://leetcode.cn/problems/best-poker-hand/
 # 计数
@@ -25,6 +28,7 @@ class SolutionV1:
         # if len(set(suits)) == 1:
         if all(a == b for a, b in pairwise(suits)):
             return 'Flush'
+        # 样例 3 中的一步  ranks=[10,10,2,12,9] → cnt={10:2,2:1,12:1,9:1}。
         cnt = Counter(ranks)
         if any(v >= 3 for v in cnt.values()):
             return 'Three of a Kind'

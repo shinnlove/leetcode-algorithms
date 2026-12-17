@@ -1,4 +1,8 @@
 // LeetCode 827 · 最大人工岛 / Making A Large Island · Hard
+// 配套笔记  ../LT_0827_图与网格搜索_最大人工岛.md
+// 先标记岛屿编号与面积，翻零时对相邻编号去重后求和。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,1]]] → 3
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #227
 // https://leetcode.cn/problems/making-a-large-island/
 // DFS
@@ -19,6 +23,7 @@ public:
         memset(p, 0, sizeof(p));
         int cnt[n * n + 1];
         memset(cnt, 0, sizeof(cnt));
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const int dirs[5] = {-1, 0, 1, 0, -1};
         int root = 0;
         int ans = 0;
@@ -38,6 +43,7 @@ public:
             for (int j = 0; j < n; ++j) {
                 if (grid[i][j] && !p[i][j]) {
                     ++root;
+                    // 2. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                     ans = max(ans, dfs(i, j));
                 }
             }
@@ -57,6 +63,7 @@ public:
                     for (int x : s) {
                         t += cnt[x];
                     }
+                    // 3. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                     ans = max(ans, t);
                 }
             }
@@ -67,7 +74,6 @@ public:
 }
 
 // 解法 2 · 深度优先搜索、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，空间 O(n^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/making-a-large-island.cpp
 namespace method2 {
@@ -86,6 +92,7 @@ public:
                     continue;
                 }
                 area[index] = dfs(r, c, index, &grid);
+                // 1. result 是滚动维护的历史最大值。新候选 area[index++] 不能改进时保留原值。
                 result = max(result, area[index++]);
             }
         }
@@ -106,8 +113,10 @@ public:
                 }
                 int sum = 0;
                 for (const auto& i : seen) {
+                    // 2. 本轮对 sum 的贡献是 area[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += area[i];
                 }
+                // 3. result 是滚动维护的历史最大值。新候选 1 + sum 不能改进时保留原值。
                 result = max(result, 1 + sum);
             }
         }

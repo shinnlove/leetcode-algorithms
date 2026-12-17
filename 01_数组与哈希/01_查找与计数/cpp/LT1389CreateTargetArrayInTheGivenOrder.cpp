@@ -1,4 +1,7 @@
 // LeetCode 1389 · 按既定顺序创建目标数组 / Create Target Array in the Given Order · Easy
+// 配套笔记  ../LT_1389_数组与哈希_按既定顺序创建目标数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,2,3,4],[0,1,2,2,1]] → [0,4,1,3,2]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1673
 // https://leetcode.cn/problems/create-target-array-in-the-given-order/
 // 模拟

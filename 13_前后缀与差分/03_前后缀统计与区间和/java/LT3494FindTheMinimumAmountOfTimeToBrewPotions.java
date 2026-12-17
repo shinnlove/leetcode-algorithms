@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3494 · 酿造药水需要的最少总时间 / Find the Minimum Amount of Time to Brew Potions · Medium
+ * 配套笔记  ../LT_3494_前后缀与差分_酿造药水需要的最少总时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,2,4],[5,1,4,2]] → 110
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #828
  * https://leetcode.cn/problems/find-the-minimum-amount-of-time-to-brew-potions/
  * 递推
@@ -38,6 +41,7 @@ public class LT3494FindTheMinimumAmountOfTimeToBrewPotions {
                 for (int x : mana) {
                     long tot = 0;
                     for (int i = 0; i < n; ++i) {
+                        // 样例 1 中，观察本行执行后 tot 的变化（节选）  5 → 30 → 40 → 60。
                         tot = Math.max(tot, f[i]) + skill[i] * x;
                     }
                     f[n - 1] = tot;

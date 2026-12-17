@@ -1,4 +1,7 @@
 # LeetCode 2583 · 二叉树中的第 K 大层和 / Kth Largest Sum in a Binary Tree · Medium
+# 配套笔记  ../LT_2583_二叉树与多叉树_二叉树中的第_K_大层和.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,8,9,2,1,3,7,4,6],2] → 13
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1189
 # https://leetcode.cn/problems/kth-largest-sum-in-a-binary-tree/
 # BFS + 排序、DFS + 排序、排序
@@ -30,11 +33,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def kthLargestLevelSum(self, root: Optional[TreeNode], k: int) -> int:
         arr = []
+        # 1. 样例 1 中的一步  root=节点(5) → q=[节点(5)]。
         q = deque([root])
         while q:
             t = 0
+            # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.popleft()
                 t += root.val
                 if root.left:
@@ -57,11 +61,13 @@ class SolutionV1:
 class SolutionV2:
     def kthLargestLevelSum(self, root: Optional[TreeNode], k: int) -> int:
         def dfs(root, d):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if len(arr) <= d:
                 arr.append(0)
             arr[d] += root.val
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, d + 1)
             dfs(root.right, d + 1)
 
@@ -82,13 +88,14 @@ class SolutionV3:
             tmp = q
             q = []
             for node in tmp:
+                # 1. 本轮对 s 的贡献是 node.val。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += node.val
                 if node.left:  q.append(node.left)
                 if node.right: q.append(node.right)
             a.append(s)
         if k > len(a):
             return -1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 a 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         a.sort()
         return a[-k]
 

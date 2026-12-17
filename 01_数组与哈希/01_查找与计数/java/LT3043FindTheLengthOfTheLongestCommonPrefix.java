@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3043 · 最长公共前缀的长度 / Find the Length of the Longest Common Prefix · Medium
+ * 配套笔记  ../LT_3043_数组与哈希_最长公共前缀的长度.md
+ * 整数十进制前缀转为集合或 Trie。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,10,100],[1000]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #347
  * https://leetcode.cn/problems/find-the-length-of-the-longest-common-prefix/
  * 哈希表、字典树
@@ -41,6 +45,7 @@ public class LT3043FindTheLengthOfTheLongestCommonPrefix {
                 Set<Integer> s = new HashSet<>();
                 for (int x : arr1) {
                     for (; x > 0; x /= 10) {
+                        // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,10] → [1,10] → [1,100,10]。
                         s.add(x);
                     }
                 }
@@ -48,6 +53,7 @@ public class LT3043FindTheLengthOfTheLongestCommonPrefix {
                 for (int x : arr2) {
                     for (; x > 0; x /= 10) {
                         if (s.contains(x)) {
+                            // 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                             mx = Math.max(mx, x);
                             break;
                         }
@@ -60,7 +66,6 @@ public class LT3043FindTheLengthOfTheLongestCommonPrefix {
 
     /**
      * 解法 2 · 字典树
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
      * 时间 O(／arr1／ + ／arr2／)，空间 O(／arr1／ + ／arr2／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3043.%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix
      */
@@ -105,6 +110,7 @@ public class LT3043FindTheLengthOfTheLongestCommonPrefix {
               trie.insert(Integer.toString(num));
 
             for (final int num : arr2)
+              // ans 是滚动维护的历史最大值。新候选 trie.search(Integer.toString(num)) 不能改进时保留原值。
               ans = Math.max(ans, trie.search(Integer.toString(num)));
 
             return ans;

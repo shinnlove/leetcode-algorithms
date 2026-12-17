@@ -1,4 +1,7 @@
 # LeetCode 507 · 完美数 / Perfect Number · Easy
+# 配套笔记  ../LT_0507_数学与数论_完美数.md
+# 手算样例 1（参数列表 → 参考结果）  [28] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #630
 # https://leetcode.cn/problems/perfect-number/
 # 枚举
@@ -27,8 +30,10 @@ class SolutionV1:
         s, i = 1, 2
         while i <= num // i:
             if num % i == 0:
+                # 1. 本轮对 s 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += i
                 if i != num // i:
+                    # 2. 样例 1 中的一步  s=3, num=28, i=2 → s=17。
                     s += num // i
             i += 1
         return s == num

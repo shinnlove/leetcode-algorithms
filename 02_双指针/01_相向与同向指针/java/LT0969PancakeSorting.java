@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 969 · 煎饼排序 / Pancake Sorting · Medium
+ * 配套笔记  ../LT_0969_双指针_煎饼排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,4,1]] → [4,2,4,3]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1765
  * https://leetcode.cn/problems/pancake-sorting/
  * 题解实现
@@ -38,8 +41,10 @@ public class LT0969PancakeSorting {
                     int j = i;
                     for (; j > 0 && arr[j] != i + 1; --j)
                         ;
+                    // 1. 边界自测  令 j 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (j < i) {
                         if (j > 0) {
+                            // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [3] → [3,4,2]。
                             ans.add(j + 1);
                             reverse(arr, j);
                         }

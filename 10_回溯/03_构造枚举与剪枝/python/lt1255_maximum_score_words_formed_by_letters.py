@@ -1,4 +1,7 @@
 # LeetCode 1255 · 得分最高的单词集合 / Maximum Score Words Formed by Letters · Hard
+# 配套笔记  ../LT_1255_回溯_得分最高的单词集合.md
+# 手算样例 3（参数列表 → 参考结果）  [["leetcode"],["l","e","t","c","o","d"],[0,0,1,1,1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0]] → 0
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1282
 # https://leetcode.cn/problems/maximum-score-words-formed-by-letters/
 # 二进制枚举、回溯、回溯 + Precomputation
@@ -32,6 +35,7 @@ class SolutionV1:
             cur = Counter(''.join([words[j] for j in range(n) if i >> j & 1]))
             if all(v <= cnt[c] for c, v in cur.items()):
                 t = sum(v * score[ord(c) - ord('a')] for c, v in cur.items())
+                # ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = max(ans, t)
         return ans
 
@@ -102,6 +106,7 @@ class SolutionV3:
             if can_include:  # include (when possible)
                 for j in range(26):
                     letter_cnt[j] -= word_freqs[i][j]
+                # res 是滚动维护的历史最大值。新候选 word_scores[i] + backtrack(i + 1) 不能改进时保留原值。
                 res = max(res, word_scores[i] + backtrack(i + 1))
                 for j in range(26):
                     letter_cnt[j] += word_freqs[i][j]

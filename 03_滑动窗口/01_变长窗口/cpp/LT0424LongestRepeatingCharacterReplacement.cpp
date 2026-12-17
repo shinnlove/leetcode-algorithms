@@ -1,4 +1,8 @@
 // LeetCode 424 · 替换后的最长重复字符 / Longest Repeating Character Replacement · Medium
+// 配套笔记  ../LT_0424_滑动窗口_替换后的最长重复字符.md
+// 允许替换 K 个字符，使长度减最大频次不超过 K。
+// 手算样例 1（参数列表 → 参考结果）  ["ABAB",2] → 4
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #201
 // https://leetcode.cn/problems/longest-repeating-character-replacement/
 // 双指针、滑动窗口、滑动窗口 (优化)
@@ -19,8 +23,10 @@ public:
         int l = 0, mx = 0;
         int n = s.length();
         for (int r = 0; r < n; ++r) {
+            // 1. mx 是滚动维护的历史最大值。新候选 ++cnt[s[r] - 'A'] 不能改进时保留原值。
             mx = max(mx, ++cnt[s[r] - 'A']);
             if (r - l + 1 - mx > k) {
+                // 2. cnt 以 s[l++] - 'A' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --cnt[s[l++] - 'A'];
             }
         }
@@ -47,6 +53,7 @@ public:
                     count++;
                 }
 
+                // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 while ((r - l + 1) - count > k) {
                     if (s[l] == c) {
                         count--;
@@ -75,9 +82,11 @@ public:
 
         int l = 0, maxf = 0;
         for (int r = 0; r < s.size(); r++) {
+            // 1. count 以 s[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[s[r]]++;
             maxf = max(maxf, count[s[r]]);
 
+            // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             while ((r - l + 1) - maxf > k) {
                 count[s[l]]--;
                 l++;

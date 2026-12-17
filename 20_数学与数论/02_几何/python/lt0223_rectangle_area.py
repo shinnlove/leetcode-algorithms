@@ -1,4 +1,8 @@
 # LeetCode 223 · 矩形面积 / Rectangle Area · Medium
+# 配套笔记  ../LT_0223_数学与数论_矩形面积.md
+# 两个矩形面积之和减交集，边界不交时交集为零。
+# 手算样例 1（参数列表 → 参考结果）  [-3,0,3,4,0,-1,9,2] → 45
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #502
 # https://leetcode.cn/problems/rectangle-area/
 # 计算重叠面积
@@ -32,6 +36,7 @@ class SolutionV1:
         bx2: int,
         by2: int,
     ) -> int:
+        # 样例 1 中的一步  ax2=3, ax1=-3, ay2=4 → a=24。
         a = (ax2 - ax1) * (ay2 - ay1)
         b = (bx2 - bx1) * (by2 - by1)
         width = min(ax2, bx2) - max(ax1, bx1)
@@ -60,7 +65,7 @@ class SolutionV2(object):
         :rtype: int
         """
         points = [((A, B), (C, D)), ((E, F), (G, H))]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 points 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         points.sort()
         ((A, B), (C, D)), ((E, F), (G, H)) = points
         area1 = (D - B) * (C - A)

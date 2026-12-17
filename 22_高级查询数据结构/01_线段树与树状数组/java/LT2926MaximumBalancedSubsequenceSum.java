@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2926 · 平衡子序列的最大和 / Maximum Balanced Subsequence Sum · Hard
+ * 配套笔记  ../LT_2926_高级查询数据结构_平衡子序列的最大和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,3,5,6]] → 14
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1906
  * https://leetcode.cn/problems/maximum-balanced-subsequence-sum/
  * 动态规划 + 树状数组、排序
@@ -49,6 +52,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
             public void update(int x, long v) {
                 while (x <= n) {
                     c[x] = Math.max(c[x], v);
+                    // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     x += x & -x;
                 }
             }
@@ -56,6 +60,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
             public long query(int x) {
                 long mx = -inf;
                 while (x > 0) {
+                    // 2. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
                     mx = Math.max(mx, c[x]);
                     x -= x & -x;
                 }
@@ -70,7 +75,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
                 for (int i = 0; i < n; ++i) {
                     arr[i] = nums[i] - i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 int m = 0;
                 for (int i = 0; i < n; ++i) {
@@ -90,6 +95,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
             private int search(int[] nums, int x, int r) {
                 int l = 0;
                 while (l < r) {
+                    // 4. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 0 → 1 → 0。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -126,6 +132,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
           public long get(int i) {
             long res = 0;
             while (i > 0) {
+              // 1. res 是滚动维护的历史最大值。新候选 vals[i] 不能改进时保留原值。
               res = Math.max(res, vals[i]);
               i -= lowbit(i);
             }
@@ -135,6 +142,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
           private long[] vals;
 
           private static int lowbit(int i) {
+            // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             return i & -i;
           }
         }
@@ -154,6 +162,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
               final int i = pair.getValue();
               final long subseqSum = tree.get(i) + nums[i];
               tree.maximize(i + 1, subseqSum);
+              // 3. ans 是滚动维护的历史最大值。新候选 subseqSum 不能改进时保留原值。
               ans = Math.max(ans, subseqSum);
             }
 
@@ -164,7 +173,6 @@ public class LT2926MaximumBalancedSubsequenceSum {
             List<Pair<Integer, Integer>> pairs = new ArrayList<>();
             for (int i = 0; i < nums.length; ++i)
               pairs.add(new Pair<>(nums[i] - i, i));
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             pairs.sort((p1, p2) -> p1.getKey() - p2.getKey());
             return pairs;
           }
@@ -186,13 +194,14 @@ public class LT2926MaximumBalancedSubsequenceSum {
                 for (int i = 0; i < n; i++) {
                     b[i] = nums[i] - i;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 b 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(b);
  
                 BIT t = new BIT(b.length + 1);
                 for (int i = 0; i < n; i++) {
                     // j 为 nums[i]-i 离散化后的值（从 1 开始）
                     int j = Arrays.binarySearch(b, nums[i] - i) + 1;
+                    // 2. 样例 1 中，观察本行执行后 f 的变化（节选）  3 → 3 → 8 → 14。
                     long f = Math.max(t.preMax(j), 0) + nums[i];
                     t.update(j, f);
                 }
@@ -212,6 +221,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
             public void update(int i, long val) {
                 while (i < tree.length) {
                     tree[i] = Math.max(tree[i], val);
+                    // 3. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                     i += i & -i;
                 }
             }
@@ -219,6 +229,7 @@ public class LT2926MaximumBalancedSubsequenceSum {
             public long preMax(int i) {
                 long res = Long.MIN_VALUE;
                 while (i > 0) {
+                    // 4. res 是滚动维护的历史最大值。新候选 tree[i] 不能改进时保留原值。
                     res = Math.max(res, tree[i]);
                     i &= i - 1;
                 }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2472 · 不重叠回文子字符串的最大数目 / Maximum Number of Non-overlapping Palindrome Substrings · Hard
+ * 配套笔记  ../LT_2472_动态规划_不重叠回文子字符串的最大数目.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abaccdbbd",3] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1320
  * https://leetcode.cn/problems/maximum-number-of-non-overlapping-palindrome-substrings/
  * 预处理 + 动态规划、递归、动态规划 (自顶向下) - I
@@ -47,6 +50,7 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
                     Arrays.fill(row, true);
                 }
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         g[i][j] = s.charAt(i) == s.charAt(j) && g[i + 1][j - 1];
                     }
@@ -56,10 +60,12 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
                     f[i] = f[i + 1];
                     for (int j = i + k - 1; j < n; ++j) {
                         if (g[i][j]) {
+                            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.max(f[i], 1 + f[j + 1]);
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0];
             }
         }
@@ -67,7 +73,6 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间: O(n * 2 ^ n) 空间: O(n) for the recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-number-of-non-overlapping-palindrome-substrings.md
      */
@@ -82,9 +87,11 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
                     return 0;
                 }
 
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 0 → 0 → 0。
                 int res = dfs(s, k, i + 1);
                 for (int j = i + k - 1; j < s.length(); j++) {
                     if (isPalindrome(s, i, j)) {
+                        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, 1 + dfs(s, k, j + 1));
                     }
                 }
@@ -106,7 +113,6 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
 
     /**
      * 解法 3 · 动态规划 (自顶向下) - I
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间: O(n ^ 3) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-number-of-non-overlapping-palindrome-substrings.md
      */
@@ -125,16 +131,18 @@ public class LT2472MaximumNumberOfNonOverlappingPalindromeSubstrings {
                     return 0;
                 }
                 if (dp[i] != -1) {
+                    // 1. 需要交出的状态是 dp[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i];
                 }
 
+                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 0 → 0 → 0。
                 int res = dfs(s, k, i + 1);
                 for (int j = i + k - 1; j < s.length(); j++) {
                     if (isPalindrome(s, i, j)) {
+                        // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                         res = Math.max(res, 1 + dfs(s, k, j + 1));
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = res;
                 return res;
             }

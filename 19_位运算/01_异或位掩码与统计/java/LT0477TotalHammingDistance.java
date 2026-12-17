@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 477 · 汉明距离总和 / Total Hamming Distance · Medium
+ * 配套笔记  ../LT_0477_位运算_汉明距离总和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,14,2]] → 6
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1972
  * https://leetcode.cn/problems/total-hamming-distance/
  * 位运算
@@ -36,9 +39,11 @@ public class LT0477TotalHammingDistance {
                 for (int i = 0; i < 32; ++i) {
                     int a = 0;
                     for (int x : nums) {
+                        // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                         a += (x >> i & 1);
                     }
                     int b = n - a;
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 2 → 4 → 6。
                     ans += a * b;
                 }
                 return ans;
@@ -49,7 +54,6 @@ public class LT0477TotalHammingDistance {
 
     /**
      * 解法 2 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return r` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_477.java
      */
@@ -60,11 +64,13 @@ public class LT0477TotalHammingDistance {
             for (int i = 0; i < 32; i++) {
                 int one = 0;
                 int zero = 0;
+                // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 int bit = 1 << i;
                 for (int n : nums) {
                     if ((n & bit) != 0) {
                         one++;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 zero 的变化（节选）  1 → 2 → 3 → 1。
                         zero++;
                     }
                 }

@@ -1,4 +1,7 @@
 // LeetCode 2048 · 下一个更大的数值平衡数 / Next Greater Numerically Balanced Number · Medium
+// 配套笔记  ../LT_2048_回溯_下一个更大的数值平衡数.md
+// 手算样例 1（参数列表 → 参考结果）  [1] → 22
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1239
 // https://leetcode.cn/problems/next-greater-numerically-balanced-number/
 // 枚举
@@ -35,7 +38,6 @@ public:
 }
 
 // 解法 2 · 二分查找、排序、哈希集合
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(logc) = O(1)，空间 O(c) = O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/next-greater-numerically-balanced-number.cpp
 namespace method2 {
@@ -66,7 +68,6 @@ public:
 }
 
 // 解法 3 · 双指针
-// 代码使用有穷排列枚举。与首解相比，省去乘除取位。 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(l * c) = O(1), c is the count of all balanced's permutations, l is the max length of permutations，空间 O(l * b) = O(1), b is the count of balanced
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/next-greater-numerically-balanced-number.cpp
 namespace method3 {
@@ -90,6 +91,7 @@ public:
                 continue;
             }
             if (size(x) > size(s)) {
+                // result 是滚动维护的历史最小值。新候选 stoi(x) 不能改进时保留原值。
                 result = min(result, stoi(x));
                 continue;
             }

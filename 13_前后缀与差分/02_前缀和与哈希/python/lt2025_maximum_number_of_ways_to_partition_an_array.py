@@ -1,4 +1,7 @@
 # LeetCode 2025 · 分割数组的最多方案数 / Maximum Number of Ways to Partition an Array · Hard
+# 配套笔记  ../LT_2025_前后缀与差分_分割数组的最多方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,-1,2],3] → 1
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1987
 # https://leetcode.cn/problems/maximum-number-of-ways-to-partition-an-array/
 # 前缀和 + 哈希表、哈希计数、前缀和
@@ -24,10 +27,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def waysToPartition(self, nums: list[int], k: int) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  nums[0]=2, n=3 → s=[2,2,2]。
         s = [nums[0]] * n
         right = defaultdict(int)
         for i in range(1, n):
             s[i] = s[i - 1] + nums[i]
+            # 2. right 以 s[i - 1] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             right[s[i - 1]] += 1
 
         ans = 0
@@ -41,12 +46,12 @@ class SolutionV1:
                 t = left[(s[-1] + d) // 2] + right[(s[-1] - d) // 2]
                 if ans < t:
                     ans = t
+            # 3. left 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             left[v] += 1
             right[v] -= 1
         return ans
 
 # 解法 2 · 哈希计数、前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2025.%20Maximum%20Number%20of%20Ways%20to%20Partition%20an%20Array
 class SolutionV2:
@@ -62,16 +67,19 @@ class SolutionV2:
     for pivot in range(1, n):
       prefix += nums[pivot - 1]
       suffix = summ - prefix
+      # 1. r 以 prefix - suffix 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       r[prefix - suffix] += 1
 
     ans = r[0]
     prefix = 0
 
     for num in nums:
+      # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, l[k - num] + r[num - k])
       prefix += num
       suffix = summ - prefix
       diff = prefix - suffix
+      # 3. r 以 diff 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
       r[diff] -= 1
       l[diff] += 1
 

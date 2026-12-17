@@ -1,4 +1,8 @@
 // LeetCode 940 · 不同的子序列 II / Distinct Subsequences II · Hard
+// 配套笔记  ../LT_0940_动态规划_不同的子序列_II.md
+// 动态规划：不同非空子序列的个数， n\le 2000，不能枚举子集。以末字符分类： f[c] 表示当前以 c 结尾的不同子序列数。
+// 手算样例 1（参数列表 → 参考结果）  ["abc"] → 7
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #550
 // https://leetcode.cn/problems/distinct-subsequences-ii/
 // 动态规划、动态规划优化
@@ -15,6 +19,7 @@ class Solution {
 public:
     int distinctSubseqII(string s) {
         const int mod = 1e9 + 7;
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[26]{};
         for (char& c : s) {
             int x = 1;
@@ -33,6 +38,7 @@ public:
 }
 
 // 解法 2 · 动态规划优化
+// 推演 f[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 方法一每次更新要扫 $26$ 个格子。维护总和 $ans$，新增量为 $ans-f[i]+1$，即可 $O(1)$ 更新 $f[i]$ 与 $ans$。 在方法一的基础上，我们可以维护一个变量 $ans$ 表示当前 $f$ 数组中所有元素的和。每次更新 $f[i]$ 时，新增的不同子序列个数为 $ans - f[i] + 1$，据此同时更新 $ans$ 与 $f[i]$ 即可。 相似题目： - 1987. 不同的好子序列数目
 // 时间复杂度 O(n)，空间复杂度 O(C)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0940.Distinct%20Subsequences%20II/README.md
@@ -41,6 +47,7 @@ class Solution {
 public:
     int distinctSubseqII(string s) {
         const int mod = 1e9 + 7;
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[26]{};
         int ans = 0;
         for (char& c : s) {
@@ -55,7 +62,6 @@ public:
 }
 
 // 解法 3 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(endsIn.begin(), endsIn.end(), 0L) % kMod` 给出了这一版最终取值的位置。
 // 时间 O(26n) = O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/940.%20Distinct%20Subsequences%20II
 namespace method3 {

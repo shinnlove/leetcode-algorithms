@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3461 · 判断操作后字符串中的数字是否相等 I / Check If Digits Are Equal in String After Operations I · Easy
+ * 配套笔记  ../LT_3461_数学与数论_判断操作后字符串中的数字是否相等_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["3902"] → true
+ * 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
  * 20_数学与数论 / 03_组合计数与模运算 · 全局 #912
  * https://leetcode.cn/problems/check-if-digits-are-equal-in-string-after-operations-i/
  * 模拟、优化前
@@ -47,7 +50,6 @@ public class LT3461CheckIfDigitsAreEqualInStringAfterOperationsI {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3461.%20Check%20If%20Digits%20Are%20Equal%20in%20String%20After%20Operations%20I
      */
@@ -86,6 +88,7 @@ public class LT3461CheckIfDigitsAreEqualInStringAfterOperationsI {
             while (n > 0 || k > 0) {
               final int nMod = n % prime;
               final int MOD = k % prime;
+              // 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 1 → 0。
               res *= nCk(nMod, MOD);
               res %= prime;
               n /= prime;

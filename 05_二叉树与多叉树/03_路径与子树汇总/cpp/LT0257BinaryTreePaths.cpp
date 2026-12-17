@@ -1,4 +1,8 @@
 // LeetCode 257 · 二叉树的所有路径 / Binary Tree Paths · Easy
+// 配套笔记  ../LT_0257_二叉树与多叉树_二叉树的所有路径.md
+// 输出所有根到叶路径。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,5]] → ["1->2->5","1->3"]
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #437
 // https://leetcode.cn/problems/binary-tree-paths/
 // DFS
@@ -35,6 +39,7 @@ public:
             if (!root->left && !root->right) {
                 ans.push_back(join(t));
             } else {
+                // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root->left);
                 dfs(root->right);
             }
@@ -48,8 +53,10 @@ public:
         string ans;
         for (int i = 0; i < t.size(); ++i) {
             if (i > 0) {
+                // 2. 本轮对 ans 的贡献是 sep。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += sep;
             }
+            // 3. 本轮对 ans 的贡献是 t[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += t[i];
         }
         return ans;
@@ -58,7 +65,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n * h)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-tree-paths.cpp
 namespace method2 {

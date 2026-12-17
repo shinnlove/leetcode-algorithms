@@ -1,4 +1,8 @@
 # LeetCode 876 · 链表的中间结点 / Middle of the Linked List · Easy
+# 配套笔记  ../LT_0876_链表_链表的中间结点.md
+# 快慢指针定位中点，偶数长度返回第二个中点。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → [3,4,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #258
 # https://leetcode.cn/problems/middle-of-the-linked-list/
 # 快慢指针
@@ -27,8 +31,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def middleNode(self, head: ListNode) -> ListNode:
+        # 1. 样例 1 中的一步  head=1→2→3→4→5 → slow=1→2→3→4→5, fast=1→2→3→4→5。
         slow = fast = head
         while fast and fast.next:
+            # 2. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
             slow, fast = slow.next, fast.next.next
         return slow
 

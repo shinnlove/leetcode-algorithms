@@ -1,4 +1,7 @@
 # LeetCode 3414 · 不重叠区间的最大得分 / Maximum Score of Non-overlapping Intervals · Hard
+# 配套笔记  ../LT_3414_动态规划_不重叠区间的最大得分.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]] → [2,3]
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #780
 # https://leetcode.cn/problems/maximum-score-of-non-overlapping-intervals/
 # 排序 + 二分查找 + 动态规划、记忆化、动态规划、二分查找、二分查找、排序
@@ -26,7 +29,7 @@ class SolutionV1:
     def maximumWeight(self, intervals: list[list[int]]) -> list[int]:
         n = len(intervals)
         arr = [[e[0], e[1], e[2], i] for i, e in enumerate(intervals)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         arr.sort()
         nxt = [0] * n
         for i in range(n):
@@ -52,14 +55,15 @@ class SolutionV1:
                 s2 = f[nxt[i]][k - 1] + arr[i][2]
                 if s2 > s1 or (s2 == s1 and a2 < a1):
                     f[i][k] = s2
+                    # 2. 样例 1 中的一步  k=2, a2=[1,3] → g[2][2]=[1,3]。
                     g[i][k] = a2
                 else:
                     f[i][k] = s1
                     g[i][k] = a1
+        # 3. 需要交出的状态是 g[0][4]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return g[0][4]
 
 # 解法 2 · 记忆化、动态规划、二分查找
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3414.%20Maximum%20Score%20of%20Non-overlapping%20Intervals
 from dataclasses import dataclass
@@ -77,7 +81,6 @@ class TV2:
 
 class SolutionV2:
   def maximumWeight(self, intervals: list[list[int]]) -> list[int]:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     intervals = sorted((*interval, i) for i, interval in enumerate(intervals))
 
     @functools.lru_cache(None)
@@ -110,7 +113,6 @@ class SolutionV2:
 class SolutionV3:
     def maximumWeight(self, intervals: List[List[int]]) -> List[int]:
         a = [(r, l, weight, i) for i, (l, r, weight) in enumerate(intervals)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         a.sort(key=lambda t: t[0])  # 按照右端点排序
         f = [[(0, []) for _ in range(5)] for _ in range(len(intervals) + 1)]
         for i, (r, l, weight, idx) in enumerate(a):
@@ -121,6 +123,7 @@ class SolutionV3:
                 s2, id2 = f[k][j - 1]
                 # 注意这里是减去 weight，这样取 min 后相当于计算的是最大和
                 f[i + 1][j] = min(f[i][j], (s2 - weight, sorted(id2 + [idx])))
+        # 需要交出的状态是 f[-1][4][1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[-1][4][1]
 
 Solution = SolutionV1

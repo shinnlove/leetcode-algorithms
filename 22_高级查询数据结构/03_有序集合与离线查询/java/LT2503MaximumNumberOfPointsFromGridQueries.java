@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2503 · 矩阵查询可获得的最大分数 / Maximum Number of Points From Grid Queries · Hard
+ * 配套笔记  ../LT_2503_高级查询数据结构_矩阵查询可获得的最大分数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[2,5,7],[3,5,1]],[5,6,2]] → [5,8,1]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1213
  * https://leetcode.cn/problems/maximum-number-of-points-from-grid-queries/
  * 离线查询 + BFS + 优先队列（小根堆）
@@ -37,7 +40,6 @@ public class LT2503MaximumNumberOfPointsFromGridQueries {
                 for (int i = 0; i < k; ++i) {
                     qs[i] = new int[] {queries[i], i};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(qs, (a, b) -> a[0] - b[0]);
                 int[] ans = new int[k];
                 int m = grid.length, n = grid[0].length;
@@ -51,7 +53,6 @@ public class LT2503MaximumNumberOfPointsFromGridQueries {
                     int v = e[0];
                     k = e[1];
                     while (!q.isEmpty() && q.peek()[0] < v) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         var p = q.poll();
                         ++cnt;
                         for (int h = 0; h < 4; ++h) {
@@ -72,7 +73,6 @@ public class LT2503MaximumNumberOfPointsFromGridQueries {
 
     /**
      * 解法 2 · 堆、排序
-     * 代码使用前缀或后缀表、双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2503.%20Maximum%20Number%20of%20Points%20From%20Grid%20Queries
      */
@@ -97,7 +97,6 @@ public class LT2503MaximumNumberOfPointsFromGridQueries {
               while (!minHeap.isEmpty()) {
                 final int i = minHeap.peek().i;
                 final int j = minHeap.peek().j;
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 final int val = minHeap.poll().val;
                 if (val >= query) {
                   // The smallest neighbor is still larger than `query`, so no need to
@@ -129,7 +128,7 @@ public class LT2503MaximumNumberOfPointsFromGridQueries {
             IndexedQuery[] indexedQueries = new IndexedQuery[queries.length];
             for (int i = 0; i < queries.length; ++i)
               indexedQueries[i] = new IndexedQuery(i, queries[i]);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 indexedQueries 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(indexedQueries, Comparator.comparingInt(IndexedQuery::query));
             return indexedQueries;
           }

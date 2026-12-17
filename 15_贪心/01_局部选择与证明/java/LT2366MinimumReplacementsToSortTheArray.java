@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2366 · 将数组排序的最少替换次数 / Minimum Replacements to Sort the Array · Hard
+ * 配套笔记  ../LT_2366_贪心_将数组排序的最少替换次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,3]] → 2
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1946
  * https://leetcode.cn/problems/minimum-replacements-to-sort-the-array/
  * 贪心
@@ -41,6 +44,7 @@ public class LT2366MinimumReplacementsToSortTheArray {
                         continue;
                     }
                     int k = (nums[i] + mx - 1) / mx;
+                    // 本轮对 ans 的贡献是 k - 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += k - 1;
                     mx = nums[i] / k;
                 }

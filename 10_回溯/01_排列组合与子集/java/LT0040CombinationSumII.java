@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 40 · 组合总和 II / Combination Sum II · Medium
+ * 配套笔记  ../LT_0040_回溯_组合总和_II.md
+ * 每个位置只能用一次，且需要重复值去重。
+ * 手算样例 1（参数列表 → 参考结果）  [[10,1,2,7,6,1,5],8] → [[1,1,6],[1,2,5],[1,7],[2,6]]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #264
  * https://leetcode.cn/problems/combination-sum-ii/
  * 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）、回溯 (哈希表)
@@ -46,8 +50,7 @@ public class LT0040CombinationSumII {
 
             public List<List<Integer>> combinationSum2(int[] candidates, int target) {
                 // 与上一题不同，每个数只能使用一次，且 candidates 中含有重复值。若不处理重复，同一组数会按不同下标组合被搜索多次。 n \le 100、 target \le 30，更需要剪枝。 因此先排序，使相同数字相邻。同一层中若 j \gt i 且值与前一个相同，说明该值已经作为本层选择搜索过，可以直接跳过。递归改为 dfs(j+1, \ldots)，表示该下标用过就不能再用；若剩余 s 小于当前值，则整支停止。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(candidates);
                 this.candidates = candidates;
                 dfs(0, target);
@@ -56,6 +59,7 @@ public class LT0040CombinationSumII {
 
             private void dfs(int i, int s) {
                 if (s == 0) {
+                    // 2. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
@@ -88,8 +92,7 @@ public class LT0040CombinationSumII {
 
             public List<List<Integer>> combinationSum2(int[] candidates, int target) {
                 // 方法一已经在循环中跳过同层重复值，去重与多叉枚举写在同一层。我们也可以改成选或不选：选当前 x 则下标加一；不选则一次跳过整段等于 x 的数，避免同一组合被不同下标复现。复杂度不变，只是把去重写到「不选」那一支。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(candidates);
                 this.candidates = candidates;
                 dfs(0, target);
@@ -98,6 +101,7 @@ public class LT0040CombinationSumII {
 
             private void dfs(int i, int s) {
                 if (s == 0) {
+                    // 2. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
@@ -133,8 +137,10 @@ public class LT0040CombinationSumII {
 
                 for (int num : nums) {
                     if (!count.containsKey(num)) {
+                        // 1. 样例 1 中，观察本行执行后 A 的变化（节选）  [10] → [10,1] → [10,1,2] → [10,1,2,7]。
                         A.add(num);
                     }
+                    // 2. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
                 backtrack(A, target, cur, 0);
@@ -143,6 +149,7 @@ public class LT0040CombinationSumII {
 
             private void backtrack(List<Integer> nums, int target, List<Integer> cur, int i) {
                 if (target == 0) {
+                    // 3. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     res.add(new ArrayList<>(cur));
                     return;
                 }

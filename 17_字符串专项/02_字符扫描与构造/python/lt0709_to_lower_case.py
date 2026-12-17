@@ -1,4 +1,7 @@
 # LeetCode 709 · 转换成小写字母 / To Lower Case · Easy
+# 配套笔记  ../LT_0709_字符串专项_转换成小写字母.md
+# 手算样例 1（参数列表 → 参考结果）  ["Hello"] → "hello"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1232
 # https://leetcode.cn/problems/to-lower-case/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 字符编码表实现
-# 代码使用字符编码表。 完整实现位于本题的 Python 文件。返回处 `return "".join([chr(ord('a')+ord(c)-ord('A'))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/to-lower-case.cpp
 # Time:  O(n)

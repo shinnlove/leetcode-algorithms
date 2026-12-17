@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1099 · 小于 K 的两数之和 / Two Sum Less Than K · Easy
+ * 配套笔记  ../LT_1099_二分查找_小于_K_的两数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[34,23,1,24,75,33,54,8],60] → 58
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1507
  * https://leetcode.cn/problems/two-sum-less-than-k/
  * 排序 + 二分查找、排序 + 双指针、计数 Sort
@@ -41,13 +44,14 @@ public class LT1099TwoSumLessThanK {
     public static class Method1 {
         public static class Solution {
             public int twoSumLessThanK(int[] nums, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
                 int ans = -1;
                 int n = nums.length;
                 for (int i = 0; i < n; ++i) {
                     int j = search(nums, k - nums[i], i + 1, n) - 1;
                     if (i < j) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 nums[i] + nums[j] 不能改进时保留原值。
                         ans = Math.max(ans, nums[i] + nums[j]);
                     }
                 }
@@ -56,10 +60,12 @@ public class LT1099TwoSumLessThanK {
 
             private int search(int[] nums, int x, int l, int r) {
                 while (l < r) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
                     } else {
+                        // 4. 样例 1 中，观察本行执行后 l 的变化（节选）  5 → 7 → 6 → 6。
                         l = mid + 1;
                     }
                 }
@@ -77,12 +83,14 @@ public class LT1099TwoSumLessThanK {
     public static class Method2 {
         public static class Solution {
             public int twoSumLessThanK(int[] nums, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int ans = -1;
                 for (int i = 0, j = nums.length - 1; i < j;) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  76 → 55 → 62 → 42。
                     int s = nums[i] + nums[j];
                     if (s < k) {
+                        // 3. ans 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                         ans = Math.max(ans, s);
                         ++i;
                     } else {
@@ -96,7 +104,6 @@ public class LT1099TwoSumLessThanK {
 
     /**
      * 解法 3 · 计数 Sort
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 时间: O(n + m) 空间: O(m)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/two-sum-less-than-k.md
      */
@@ -112,9 +119,11 @@ public class LT1099TwoSumLessThanK {
                 int lo = 1, hi = 1000;
                 while (lo <= hi) {
                     if (lo + hi >= k || count[hi] == 0) {
+                        // 1. 样例 1 中，观察本行执行后 hi 的变化（节选）  999 → 998 → 997 → 996。
                         hi--;
                     } else {
                         if (count[lo] > (lo < hi ? 0 : 1)) {
+                            // 2. res 是滚动维护的历史最大值。新候选 lo + hi 不能改进时保留原值。
                             res = Math.max(res, lo + hi);
                         }
                         lo++;

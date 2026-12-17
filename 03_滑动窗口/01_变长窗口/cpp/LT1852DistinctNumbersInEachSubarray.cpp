@@ -1,4 +1,7 @@
 // LeetCode 1852 · 每个子数组的数字种类数 / Distinct Numbers in Each Subarray · Medium
+// 配套笔记  ../LT_1852_滑动窗口_每个子数组的数字种类数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,2,1,3],3] → [3,2,2,2,3]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1716
 // https://leetcode.cn/problems/distinct-numbers-in-each-subarray/
 // 滑动窗口 + 哈希表
@@ -16,6 +19,7 @@ public:
     vector<int> distinctNumbers(vector<int>& nums, int k) {
         unordered_map<int, int> cnt;
         for (int i = 0; i < k; ++i) {
+            // cnt 以 nums[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[nums[i]];
         }
         int n = nums.size();

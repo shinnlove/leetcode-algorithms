@@ -1,4 +1,7 @@
 # LeetCode 3471 · 找出最大的几近缺失整数 / Find the Largest Almost Missing Integer · Easy
+# 配套笔记  ../LT_3471_数组与哈希_找出最大的几近缺失整数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,2,1,7],3] → 7
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1259
 # https://leetcode.cn/problems/find-the-largest-almost-missing-integer/
 # 分情况讨论

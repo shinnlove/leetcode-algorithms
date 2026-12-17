@@ -1,4 +1,8 @@
 # LeetCode 1405 · 最长快乐字符串 / Longest Happy String · Medium
+# 配套笔记  ../LT_1405_堆与TopK_最长快乐字符串.md
+# 贪心 + 优先队列：每次优先取剩余最多的字符；若它会导致三个连续相同字符，改取次多者并把首选放回。没有其他字符时必须结束，不能非法续接。
+# 手算样例 1（参数列表 → 参考结果）  [1,1,7] → "ccaccbcc"
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #1039
 # https://leetcode.cn/problems/longest-happy-string/
 # 贪心 + 优先队列、贪心 (递归)
@@ -25,6 +29,7 @@ class SolutionV1:
     def longestDiverseString(self, a: int, b: int, c: int) -> str:
         h = []
         if a > 0:
+            # 1. 样例 1 中的一步  h=[], a=1 → h=[[-1,"a"]]。
             heappush(h, [-a, 'a'])
         if b > 0:
             heappush(h, [-b, 'b'])
@@ -33,7 +38,6 @@ class SolutionV1:
 
         ans = []
         while len(h) > 0:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             cur = heappop(h)
             if len(ans) >= 2 and ans[-1] == cur[1] and ans[-2] == cur[1]:
                 if len(h) == 0:
@@ -41,12 +45,14 @@ class SolutionV1:
                 nxt = heappop(h)
                 ans.append(nxt[1])
                 if -nxt[0] > 1:
+                    # 2. nxt 以 0 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     nxt[0] += 1
                     heappush(h, nxt)
                 heappush(h, cur)
             else:
                 ans.append(cur[1])
                 if -cur[0] > 1:
+                    # 3. cur 以 0 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cur[0] += 1
                     heappush(h, cur)
 
@@ -59,6 +65,7 @@ class SolutionV1:
 class SolutionV2:
     def longestDiverseString(self, a: int, b: int, c: int) -> str:
         def rec(max1, max2, max3, char1, char2, char3):
+            # 边界自测  令 max1 恰好等于 max2，不会进入这一分支。若改变比较符号，最小反例是什么？
             if max1 < max2:
                 return rec(max2, max1, max3, char2, char1, char3)
             if max2 < max3:
@@ -103,6 +110,7 @@ class SolutionV3:
             if maxChar == -1:
                 break
             res.append(chr(maxChar + ord('a')))
+            # count 以 maxChar 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[maxChar] -= 1
             if len(res) > 1 and res[-1] == res[-2]:
                 repeated = maxChar

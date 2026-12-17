@@ -1,4 +1,7 @@
 // LeetCode 215 · 数组中的第K个最大元素 / Kth Largest Element in an Array · Medium
+// 配套笔记  ../LT_0215_堆与TopK_数组中的第K个最大元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,1,5,6,4],2] → 5
+// 自测  [5,5,3] 的第二大仍为 5。重复元素各占一个名次，第 k 大在升序数组中的下标为 n−k。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #6
 // https://leetcode.cn/problems/kth-largest-element-in-an-array/
 // 快速选择、优先队列（小根堆）、计数排序
@@ -7,14 +10,15 @@
 using namespace std;
 
 // 解法 1 · 快速选择
-// 全排序后取第 $k$ 大可行，但多做了对其余位置的排序。快速选择只关心第 $k$ 大所在的那一侧。 每次按基准划分后，仅递归包含目标名次的区间。实现上将第 $k$ 大转为第 $n-k$ 小。 快速选择算法是一种在未排序的数组中查找第 `k` 个最大元素或最小元素的算法。它的基本思想是每次选择一个基准元素，将数组分为两部分，一部分的元素都比基准元素小，另一部分的元素都比基准元素大，然后根据基准元素的位置，决定继续在左边还是右边查找，直到找到第 `k` 个最大元素。
-// 时间复杂度 O(n)，空间复杂度 O(log n)。其中 n 为数组 nums 的长度。
+// 全排序后取第 $k$ 大可行，但多做了对其余位置的排序。快速选择只关心第 $k$ 大所在的那一侧。 每次按基准划分后，仅递归包含目标名次的区间。第 $k$ 大对应升序数组中从 0 开始计数的下标 $n-k$。 快速选择算法是一种在未排序的数组中查找第 `k` 个最大元素或最小元素的算法。它的基本思想是每次选择一个基准元素，将数组分为两部分，左半段的元素不大于基准值，右半段的元素不小于基准值，然后根据分界位置，决定继续在左边还是右边查找，直到找到第 `k` 个最大元素。
+// 随机排列下平均时间 O(n)，平均递归栈 O(log n)。划分极不平衡时最坏时间 O(n²)，栈空间 O(n)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0215.Kth%20Largest%20Element%20in%20an%20Array/README.md
 namespace method1 {
 class Solution {
 public:
     int findKthLargest(vector<int>& nums, int k) {
         int n = nums.size();
+        // 1. 把从 1 起算的降序名次换成从 0 起算的升序下标。
         k = n - k;
         auto quickSort = [&](auto&& quickSort, int l, int r) -> int {
             if (l == r) {
@@ -31,6 +35,7 @@ public:
                     swap(nums[i], nums[j]);
                 }
             }
+            // 2. 分界位置 j 不一定就是枢轴的最终位置。只在包含目标下标的那一段继续选择。
             if (j < k) {
                 return quickSort(quickSort, j + 1, r);
             }
@@ -49,6 +54,7 @@ namespace method2 {
 class Solution {
 public:
     int findKthLargest(vector<int>& nums, int k) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> minQ;
         for (int x : nums) {
             minQ.push(x);
@@ -56,7 +62,6 @@ public:
                 minQ.pop();
             }
         }
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         return minQ.top();
     }
 };
@@ -71,8 +76,10 @@ class Solution {
 public:
     int findKthLargest(vector<int>& nums, int k) {
         unordered_map<int, int> cnt;
+        // 1. 给 m 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int m = INT_MIN;
         for (int x : nums) {
+            // 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
             m = max(m, x);
         }

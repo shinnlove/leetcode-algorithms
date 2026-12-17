@@ -1,4 +1,7 @@
 # LeetCode 1105 · 填充书架 / Filling Bookcase Shelves · Medium
+# 配套笔记  ../LT_1105_动态规划_填充书架.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,3],[2,3],[1,1],[1,1],[1,1],[1,2]],4] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1440
 # https://leetcode.cn/problems/filling-bookcase-shelves/
 # 动态规划
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minHeightShelves(self, books: list[list[int]], shelfWidth: int) -> int:
         n = len(books)
+        # 1. 样例 1 中的一步  n=7 → f=[0,0,0,0,0,0,0,0]。
         f = [0] * (n + 1)
         for i, (w, h) in enumerate(books, 1):
             f[i] = f[i - 1] + h
@@ -30,8 +34,10 @@ class SolutionV1:
                 w += books[j - 1][0]
                 if w > shelfWidth:
                     break
+                # 2. h 是滚动维护的历史最大值。新候选 books[j - 1][1] 不能改进时保留原值。
                 h = max(h, books[j - 1][1])
                 f[i] = min(f[i], f[j - 1] + h)
+        # 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 Solution = SolutionV1

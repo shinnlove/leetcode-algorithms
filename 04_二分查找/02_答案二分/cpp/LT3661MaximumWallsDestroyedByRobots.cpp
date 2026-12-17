@@ -1,4 +1,7 @@
 // LeetCode 3661 · 可以被机器人摧毁的最大墙壁数目 / Maximum Walls Destroyed by Robots · Hard
+// 配套笔记  ../LT_3661_二分查找_可以被机器人摧毁的最大墙壁数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[4],[3],[1,10]] → 1
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1735
 // https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/
 // 记忆化搜索、动态规划
@@ -19,7 +22,7 @@ public:
         for (int i = 0; i < n; i++) {
             arr[i] = {robots[i], distance[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(arr, {}, &pair<int, int>::first);
         ranges::sort(walls);
 
@@ -35,10 +38,12 @@ public:
 
             int left = arr[i].first - arr[i].second;
             if (i > 0) {
+                // 2. left 是滚动维护的历史最大值。新候选 arr[i - 1].first + 1 不能改进时保留原值。
                 left = max(left, arr[i - 1].first + 1);
             }
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int l = ranges::lower_bound(walls, left) - walls.begin();
+            // 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             int r = ranges::lower_bound(walls, arr[i].first + 1) - walls.begin();
             int ans = dfs(i - 1, 0) + (r - l);
 
@@ -75,7 +80,7 @@ public:
         for (int i = 0; i < n; i++) {
             arr[i] = {robots[i], distance[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(arr, {}, &pair<int, int>::first);
         ranges::sort(walls);
 
@@ -84,10 +89,12 @@ public:
             for (int j = 0; j < 2; ++j) {
                 int left = arr[i].first - arr[i].second;
                 if (i > 0) {
+                    // 2. left 是滚动维护的历史最大值。新候选 arr[i - 1].first + 1 不能改进时保留原值。
                     left = max(left, arr[i - 1].first + 1);
                 }
                 // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 int l = ranges::lower_bound(walls, left) - walls.begin();
+                // 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
                 int r = ranges::lower_bound(walls, arr[i].first + 1) - walls.begin();
                 int ans = (i ? f[i - 1][0] : 0) + (r - l);
 
@@ -125,7 +132,7 @@ public:
             a[i] = {robots[i], distance[i]};
         }
         a[n + 1].x = INT_MAX;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 a 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(a, {}, &Pair::x);
         ranges::sort(walls);
 

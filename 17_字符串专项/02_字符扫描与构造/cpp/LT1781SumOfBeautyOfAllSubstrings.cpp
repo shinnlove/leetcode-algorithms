@@ -1,4 +1,7 @@
 // LeetCode 1781 · 所有子字符串美丽值之和 / Sum of Beauty of All Substrings · Medium
+// 配套笔记  ../LT_1781_字符串专项_所有子字符串美丽值之和.md
+// 手算样例 1（参数列表 → 参考结果）  ["aabcb"] → 5
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #651
 // https://leetcode.cn/problems/sum-of-beauty-of-all-substrings/
 // 枚举 + 计数、题解实现
@@ -20,10 +23,12 @@ public:
         for (int i = 0; i < n; ++i) {
             memset(cnt, 0, sizeof cnt);
             for (int j = i; j < n; ++j) {
+                // 1. cnt 以 s[j] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[s[j] - 'a'];
                 int mi = 1000, mx = 0;
                 for (int& v : cnt) {
                     if (v > 0) {
+                        // 2. mi 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                         mi = min(mi, v);
                         mx = max(mx, v);
                     }
@@ -52,8 +57,10 @@ public:
             int mi = 1, mx = 1;
             for (int j = i; j < n; ++j) {
                 int k = s[j] - 'a';
+                // 1. freq 以 cnt[k] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --freq[cnt[k]];
                 ++cnt[k];
+                // 2. freq 以 cnt[k] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++freq[cnt[k]];
 
                 if (cnt[k] == 1) {
@@ -74,7 +81,6 @@ public:
 }
 
 // 解法 3 · 哈希计数
-// 代码使用递归调用。与首解相比，省去字符编码表。 完整实现位于本题的 C++ 文件。返回处 `return minFreq` 给出了这一版最终取值的位置。
 // 时间 O(n^2)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1781.%20Sum%20of%20Beauty%20of%20All%20Substrings
 namespace method3 {
@@ -86,6 +92,7 @@ class Solution {
     for (int i = 0; i < s.length(); ++i) {
       vector<int> count(26);
       for (int j = i; j < s.length(); ++j) {
+        // 1. count 以 s[j] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++count[s[j] - 'a'];
         ans += ranges::max(count) - getMinFreq(count);
       }
@@ -97,9 +104,11 @@ class Solution {
  private:
   // Returns the minimum frequency > 0.
   int getMinFreq(const vector<int>& count) {
+    // 2. 给 minFreq 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int minFreq = INT_MAX;
     for (const int freq : count)
       if (freq > 0)
+        // 3. minFreq 是滚动维护的历史最小值。新候选 freq 不能改进时保留原值。
         minFreq = min(minFreq, freq);
     return minFreq;
   }

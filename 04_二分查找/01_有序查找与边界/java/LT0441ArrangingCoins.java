@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 441 · 排列硬币 / Arranging Coins · Easy
+ * 配套笔记  ../LT_0441_二分查找_排列硬币.md
+ * 二分满足三角数约束的最大行数。
+ * 手算样例 1（参数列表 → 参考结果）  [5] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #481
  * https://leetcode.cn/problems/arranging-coins/
  * 数学推导、二分查找、位运算
@@ -57,6 +61,7 @@ public class LT0441ArrangingCoins {
             public int arrangeCoins(int n) {
                 long left = 1, right = n;
                 while (left < right) {
+                    // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (left + right + 1) >>> 1;
                     if ((1 + mid) * mid / 2 <= n) {
                         left = mid;
@@ -80,8 +85,10 @@ public class LT0441ArrangingCoins {
             public int arrangeCoins(int n) {
                 int mask = 1 << 15;
                 int rows = 0;
+                // 1. 边界自测  令 mask 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (mask > 0) {
                     rows |= mask;
+                    // 2. 样例 1 中，观察本行执行后 coins 的变化（节选）  536887296 → 134225920 → 33558528 → 8390656。
                     long coins = (long) rows * (rows + 1) / 2;
                     if (coins > n) {
                         rows ^= mask;

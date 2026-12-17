@@ -1,4 +1,7 @@
 # LeetCode 3545 · 不同字符数量最多为 K 时的最少删除数 / Minimum Deletions for At Most K Distinct Characters · Easy
+# 配套笔记  ../LT_3545_贪心_不同字符数量最多为_K_时的最少删除数.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc",2] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1161
 # https://leetcode.cn/problems/minimum-deletions-for-at-most-k-distinct-characters/
 # 计数 + 贪心
@@ -22,7 +25,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3545.Minimum%20Deletions%20for%20At%20Most%20K%20Distinct%20Characters/README.md
 class SolutionV1:
     def minDeletion(self, s: str, k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sum(sorted(Counter(s).values())[:-k])
 
 Solution = SolutionV1
@@ -30,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 频数表, 计数排序, 贪心
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n + 26)，空间 O(n + 26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-deletions-for-at-most-k-distinct-characters.cpp
 # Time:  O(n + 26)
@@ -46,9 +47,11 @@ class SolutionV2(object):
         """
         cnt = [0]*26
         for x in s:
+            # 1. cnt 以 ord(x)-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(x)-ord('a')] += 1
         cnt2 = [0]*(max(cnt)+1)
         for x in cnt:
+            # 2. cnt2 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt2[x] += 1
         result = 0
         total = 26-k
@@ -63,15 +66,15 @@ class SolutionV2(object):
 
 
 # 解法 3 · 排序
-# 代码使用字符编码表。与首解相比，省去散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间复杂度：O(n + ／\Sigma／log ／\Sigma／)，其中 n 是 s 的长度，／\Sigma／=26 是字符集合的大小。 空间复杂度：O(／\Sigma／)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/449/a/README.md
 class SolutionV3:
     def minDeletion(self, s: str, k: int) -> int:
         cnt = [0] * 26
         for b in s:
+            # 1. cnt 以 ord(b) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(b) - ord('a')] += 1
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 cnt 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         cnt.sort()
         return sum(cnt[:-k])

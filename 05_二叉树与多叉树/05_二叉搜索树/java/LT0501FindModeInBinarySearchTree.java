@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 501 · 二叉搜索树中的众数 / Find Mode in Binary Search Tree · Easy
+ * 配套笔记  ../LT_0501_二叉树与多叉树_二叉搜索树中的众数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,2,2]] → [2]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #582
  * https://leetcode.cn/problems/find-mode-in-binary-search-tree/
  * 题解实现、显式栈中序遍历、逐项迭代
@@ -59,18 +62,22 @@ public class LT0501FindModeInBinarySearchTree {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 cnt = prev != null && prev.val == root.val ? cnt + 1 : 1;
                 if (cnt > mx) {
+                    // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  [1] → [2]。
                     res = new ArrayList<>(Arrays.asList(root.val));
                     mx = cnt;
                 } else if (cnt == mx) {
                     res.add(root.val);
                 }
                 prev = root;
+                // 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right);
             }
         }
@@ -104,6 +111,7 @@ public class LT0501FindModeInBinarySearchTree {
                     stk.push(new Frame(root, 0));
                     while (!stk.isEmpty()) {
                         Frame cur = stk.pop();
+                        // 1. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(1) → 树节点(2) → 树节点(2)。
                         TreeNode node = cur.node;
                         if (cur.state == 0) {
                             stk.push(new Frame(node, 1));
@@ -113,6 +121,7 @@ public class LT0501FindModeInBinarySearchTree {
                             continue;
                         }
                         cnt = prev != null && prev == node.val ? cnt + 1 : 1;
+                        // 2. 边界自测  令 cnt 恰好等于 mx，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (cnt > mx) {
                             res = new ArrayList<>(Arrays.asList(node.val));
                             mx = cnt;
@@ -136,7 +145,6 @@ public class LT0501FindModeInBinarySearchTree {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/501.%20Find%20Mode%20in%20Binary%20Search%20Tree
      */
@@ -155,6 +163,7 @@ public class LT0501FindModeInBinarySearchTree {
           private TreeNode pred = null;
 
           private void inorder(TreeNode root, int[] count, List<Integer> ans) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return;
 
@@ -172,6 +181,7 @@ public class LT0501FindModeInBinarySearchTree {
             if (count[0] > count[1]) {
               count[1] = count[0];
               ans.clear();
+              // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [2]。
               ans.add(root.val);
             } else if (count[0] == count[1]) {
               ans.add(root.val);

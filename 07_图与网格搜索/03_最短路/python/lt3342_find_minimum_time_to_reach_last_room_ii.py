@@ -1,4 +1,7 @@
 # LeetCode 3342 · 到达最后一个房间的最少时间 II / Find Minimum Time to Reach Last Room II · Medium
+# 配套笔记  ../LT_3342_图与网格搜索_到达最后一个房间的最少时间_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,4],[4,4]]] → 7
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1478
 # https://leetcode.cn/problems/find-minimum-time-to-reach-last-room-ii/
 # Dijkstra 算法
@@ -26,9 +29,9 @@ class SolutionV1:
         dist = [[inf] * m for _ in range(n)]
         dist[0][0] = 0
         pq = [(0, 0, 0)]
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while 1:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             d, i, j = heappop(pq)
             if i == n - 1 and j == m - 1:
                 return d
@@ -37,6 +40,7 @@ class SolutionV1:
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
                 if 0 <= x < n and 0 <= y < m:
+                    # 2. 样例 1 中的一步  moveTime[0][1]=4, x=0, y=1 → t=5。
                     t = max(moveTime[x][y], dist[i][j]) + (i + j) % 2 + 1
                     if dist[x][y] > t:
                         dist[x][y] = t
@@ -47,7 +51,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆
-# 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(mnlog mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3342.%20Find%20Minimum%20Time%20to%20Reach%20Last%20Room%20II
 class SolutionV2:
@@ -72,7 +75,6 @@ class SolutionV2:
     minHeap = [(0, src)]  # (d, (ux, uy))
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, u = heapq.heappop(minHeap)
       if u == dst:
         return d

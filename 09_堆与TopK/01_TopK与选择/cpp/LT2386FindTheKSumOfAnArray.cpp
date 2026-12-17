@@ -1,4 +1,7 @@
 // LeetCode 2386 · 找出数组的第 K 大和 / Find the K-Sum of an Array · Hard
+// 配套笔记  ../LT_2386_堆与TopK_找出数组的第_K_大和.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,4,-2],5] → 2
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1681
 // https://leetcode.cn/problems/find-the-k-sum-of-an-array/
 // 优先队列（小根堆）、二分答案 + 暴搜
@@ -24,13 +27,13 @@ public:
                 nums[i] *= -1;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         using pli = pair<long long, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pli, vector<pli>, greater<pli>> pq;
         pq.push({0, 0});
         while (--k) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto p = pq.top();
             pq.pop();
             long long s = p.first;
@@ -58,12 +61,13 @@ public:
         long sum = 0;
         for (int &x : nums) {
             if (x >= 0) {
+                // 1. 本轮对 sum 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += x;
             } else {
                 x = -x;
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(nums);
 
         auto check = [&](long sum_limit) -> bool {
@@ -91,7 +95,6 @@ public:
 }
 
 // 解法 3 · 堆、排序
-// 代码使用递归调用。与首解相比，省去字符排序键。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(max(sort(nums), klog k))，空间 O(n + k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2386.%20Find%20the%20K-Sum%20of%20an%20Array
 namespace method3 {
@@ -103,11 +106,11 @@ class Solution {
     long long ans = maxSum;
     // (the next maximum sum, the next index i)
     using P = pair<long long, int>;
+    // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<P> maxHeap;
     maxHeap.emplace(maxSum - absNums[0], 0);
 
     for (int j = 0; j < k - 1; ++j) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [nextMaxSum, i] = maxHeap.top();
       maxHeap.pop();
       ans = nextMaxSum;
@@ -133,7 +136,7 @@ class Solution {
     vector<int> absNums;
     for (const int num : nums)
       absNums.push_back(abs(num));
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 2. 直接重排 absNums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(absNums);
     return absNums;
   }

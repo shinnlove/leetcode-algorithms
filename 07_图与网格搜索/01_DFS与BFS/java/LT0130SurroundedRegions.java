@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 130 · 被围绕的区域 / Surrounded Regions · Medium
+ * 配套笔记  ../LT_0130_图与网格搜索_被围绕的区域.md
+ * 从边界保留未被包围的区域。
+ * 手算样例 2（参数列表 → 参考结果）  [[["X"]]] → [["X"]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #125
  * https://leetcode.cn/problems/surrounded-regions/
  * DFS、并查集、广度优先搜索
@@ -34,12 +38,14 @@ public class LT0130SurroundedRegions {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(i, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 被包围的 `'O'` 要改成 `'X'`，与边界连通的 `'O'` 必须保留。 $m,n≤ 200$。从内部出发判断「是否被围住」要处理整片连通块，且边界情况容易漏。 与其找被围住的，不如标记与边界相连的：从四条边上的 `'O'` 做 DFS，能走到的都先改成占位，其余 `'O'` 一律变成 `'X'`，占位再改回 `'O'`。 我们可以从矩阵的边界开始，将矩阵边界上的每个 `O` 作为起始点，开始进行深度优先搜索。将搜索到的 `O` 全部替换成 `.`。 然后我们再遍历这个矩阵，对于每个位置： - 如果是 `.`，则替换成 `O`； - 否则如果是 `O`，则替换成 `X`。
      * 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是矩阵的行数和列数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0130.Surrounded%20Regions/README.md
      */
     public static class Method1 {
         public static class Solution {
+            // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
             private char[][] board;
             private int m;
@@ -99,6 +105,7 @@ public class LT0130SurroundedRegions {
                 for (int i = 0; i < p.length; ++i) {
                     p[i] = i;
                 }
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
@@ -128,6 +135,7 @@ public class LT0130SurroundedRegions {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -177,8 +185,8 @@ public class LT0130SurroundedRegions {
                     }
                 }
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] cell = q.poll();
+                    // 样例 1 中，观察本行执行后 r 的变化（节选）  3 → 2 → 3 → 3。
                     int r = cell[0], c = cell[1];
                     if (board[r][c] == 'O') {
                         board[r][c] = 'T';

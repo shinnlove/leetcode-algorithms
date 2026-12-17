@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1011 · 在 D 天内送达包裹的能力 / Capacity To Ship Packages Within D Days · Medium
+ * 配套笔记  ../LT_1011_二分查找_在_D_天内送达包裹的能力.md
+ * 容量越大运输所需天数越少。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10],5] → 15
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #298
  * https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/
  * 二分查找、Linear Search
@@ -40,12 +44,15 @@ public class LT1011CapacityToShipPackagesWithinDDays {
                 // 运载能力的下界是最重包裹，上界是全部重量之和，在该范围内逐一验证所需天数， n\le 5\times 10^4 且总和可达千万级，线性枚举不可行。 能力增大时所需天数不会增加，因此「能否在 days 天内运完」对能力值单调，最小可行能力可以用二分定位。 对给定上限 x，按顺序把包裹装入当前船，超重则换一天。在 [\max w_i,\sum w_i] 上二分第一次使 check 为真的位置。
                 int left = 0, right = 0;
                 for (int w : weights) {
+                    // 1. left 是滚动维护的历史最大值。新候选 w 不能改进时保留原值。
                     left = Math.max(left, w);
                     right += w;
                 }
                 while (left < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (check(mid, weights, days)) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid + 1;
@@ -57,6 +64,7 @@ public class LT1011CapacityToShipPackagesWithinDDays {
             private boolean check(int mx, int[] weights, int days) {
                 int ws = 0, cnt = 1;
                 for (int w : weights) {
+                    // 4. 样例 1 中，观察本行执行后 ws 的变化（节选）  1 → 3 → 6 → 10。
                     ws += w;
                     if (ws > mx) {
                         ws = w;
@@ -79,10 +87,12 @@ public class LT1011CapacityToShipPackagesWithinDDays {
             public int shipWithinDays(int[] weights, int days) {
                 int res = 0;
                 for (int weight : weights) {
+                    // 1. res 是滚动维护的历史最大值。新候选 weight 不能改进时保留原值。
                     res = Math.max(res, weight);
                 }
                 while (true) {
                     int ships = 1;
+                    // 2. 样例 1 中，观察本行执行后 cap 的变化（节选）  10 → 11 → 12 → 13。
                     int cap = res;
                     for (int weight : weights) {
                         if (cap - weight < 0) {
@@ -118,6 +128,7 @@ public class LT1011CapacityToShipPackagesWithinDDays {
                     currentShip = 0;
                     days += 1;
                 }
+                // 1. 样例 1 中，观察本行执行后 currentShip 的变化（节选）  1 → 3 → 6 → 10。
                 currentShip += k;
             }
 
@@ -130,6 +141,7 @@ public class LT1011CapacityToShipPackagesWithinDDays {
             int max = 0;
 
             for (int k : weights) {
+                // 2. 本轮对 sum 的贡献是 k。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += k;
                 max = Math.max(max, k);
             }

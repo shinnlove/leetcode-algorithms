@@ -1,4 +1,8 @@
 # LeetCode 339 · 嵌套列表加权和 / Nested List Weight Sum · Medium
+# 配套笔记  ../LT_0339_图与网格搜索_嵌套列表加权和.md
+# 携带深度的DFS：遇到整数累加整数×当前深度；遇到列表递归进入下一层。整数和列表使用同一遍历入口，空列表不产生贡献。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],2,[1,1]]] → 10
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #519
 # https://leetcode.cn/problems/nested-list-weight-sum/
 # 广度优先搜索
@@ -17,7 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 广度优先搜索
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(nestedList, 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/339.%20Nested%20List%20Weight%20Sum
 class SolutionV1:
@@ -28,6 +32,7 @@ class SolutionV1:
       nonlocal ans
       for ni in nestedList:
         if ni.isInteger():
+          # 样例 1 中的一步  ans=0, ni=1, depth=2 → ans=2。
           ans += ni.getInteger() * depth
         else:
           dfs(ni.getList(), depth + 1)
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/339.%20Nested%20List%20Weight%20Sum
 class SolutionV2:
@@ -58,7 +62,6 @@ class SolutionV2:
     while q:
       depth += 1
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         ni = q.popleft()
         if ni.isInteger():
           ans += ni.getInteger() * depth
@@ -68,7 +71,6 @@ class SolutionV2:
     return ans
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return depthSumHelper(nestedList, 1)` 给出了这一版最终取值的位置。
 # 时间 O(n)，辅助 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/nested-list-weight-sum.cpp
 # Time:  O(n)

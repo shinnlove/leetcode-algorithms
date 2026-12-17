@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1711 · 大餐计数 / Count Good Meals · Medium
+ * 配套笔记  ../LT_1711_数组与哈希_大餐计数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5,7,9]] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1932
  * https://leetcode.cn/problems/count-good-meals/
  * 哈希表 + 枚举二的幂、题解实现
@@ -43,8 +46,10 @@ public class LT1711CountGoodMeals {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int d : deliciousness) {
                     for (int s = 1; s <= mx; s <<= 1) {
+                        // 1. 查 cnt 时，键 s - d 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         ans = (ans + cnt.getOrDefault(s - d, 0)) % MOD;
                     }
+                    // 2. cnt 用 d 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(d, 1, Integer::sum);
                 }
                 return ans;
@@ -65,10 +70,12 @@ public class LT1711CountGoodMeals {
             public int countPairs(int[] deliciousness) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int d : deliciousness) {
+                    // 1. 查 cnt 时，键 d 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     cnt.put(d, cnt.getOrDefault(d, 0) + 1);
                 }
                 long ans = 0;
                 for (int i = 0; i < 22; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 2 → 4 → 8。
                     int s = 1 << i;
                     for (var x : cnt.entrySet()) {
                         int a = x.getKey(), m = x.getValue();

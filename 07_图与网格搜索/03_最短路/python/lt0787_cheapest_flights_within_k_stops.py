@@ -1,4 +1,8 @@
 # LeetCode 787 · K 站中转内最便宜的航班 / Cheapest Flights Within K Stops · Medium
+# 配套笔记  ../LT_0787_图与网格搜索_K_站中转内最便宜的航班.md
+# 最多 K 次中转使步数成为状态，不能只保存一个距离。
+# 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]],0,3,1] → 700
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #208
 # https://leetcode.cn/problems/cheapest-flights-within-k-stops/
 # Bellman Ford 算法、DFS + 记忆化搜索、Dijkstra's Algorithm
@@ -27,6 +31,7 @@ class SolutionV1:
     ) -> int:
         INF = 0x3F3F3F3F
         dist = [INF] * n
+        # 样例 1 中的一步  src=0 → dist[0]=0。
         dist[src] = 0
         for _ in range(k + 1):
             backup = dist.copy()
@@ -42,7 +47,7 @@ class SolutionV2:
     def findCheapestPrice(
         self, n: int, flights: list[list[int]], src: int, dst: int, k: int
     ) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(u, k):
             if u == dst:
@@ -52,6 +57,7 @@ class SolutionV2:
             k -= 1
             ans = inf
             for v, p in g[u]:
+                # 2. ans 是滚动维护的历史最小值。新候选 dfs(v, k) + p 不能改进时保留原值。
                 ans = min(ans, dfs(v, k) + p)
             return ans
 
@@ -76,7 +82,6 @@ class SolutionV3:
         dist[src][0] = 0
         minHeap = [(0, src, -1)] # cost, node, stops
         while len(minHeap):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             cst, node, stops = heapq.heappop(minHeap)
             if dst == node: return cst
             if stops == k or dist[node][stops + 1] < cst:

@@ -1,4 +1,7 @@
 # LeetCode 3862 · 找出最小平衡下标 / Find the Smallest Balanced Index · Medium
+# 配套笔记  ../LT_3862_前后缀与差分_找出最小平衡下标.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,2]] → 1
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1498
 # https://leetcode.cn/problems/find-the-smallest-balanced-index/
 # 枚举、优化前、相向双指针
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3800-3899/3862.Find%20the%20Smallest%20Balanced%20Index/README.md
 class SolutionV1:
     def smallestBalancedIndex(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[2,1,2] → s=5。
         s = sum(nums)
         p = 1
         for i in range(len(nums) - 1, -1, -1):
@@ -30,6 +34,7 @@ class SolutionV1:
             if s == p:
                 return i
             p *= nums[i]
+            # 2. 边界自测  令 p 恰好等于 s，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if p >= s:
                 break
         return -1
@@ -44,6 +49,7 @@ class SolutionV2:
         mul = 1  # [i+1,n-1] 之积
         for i in range(len(nums) - 1, 0, -1):
             # 如果 pre[i] < mul，那么继续向左遍历，mul 越来越大（或者不变），pre 越来越小，不可能找到答案
+            # 边界自测  令 pre[i] 恰好等于 mul，不会进入这一分支。若改变比较符号，最小反例是什么？
             if pre[i] < mul:
                 break
             if pre[i] == mul:  # [0,i-1] 之和等于 [i+1,n-1] 之积
@@ -60,6 +66,7 @@ class SolutionV3:
         pre, suf = 0, 1
         l, r = 0, len(nums) - 1
         while l < r and suf <= 10 ** 14:
+            # 边界自测  令 pre 恰好等于 suf，不会进入这一分支。若改变比较符号，最小反例是什么？
             if pre < suf:
                 pre += nums[l]
                 l += 1

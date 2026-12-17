@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 981 · 基于时间的键值存储 / Time Based Key-Value Store · Medium
+ * 配套笔记  ../LT_0981_数据结构设计_基于时间的键值存储.md
+ * 每个键保存按时间排序的历史，查找最后一个不晚于查询的值。
+ * 自测  连续访问同一个键，再覆盖旧值，核对条目数量、访问顺序或历史版本是否仍符合接口约定。
  * 14_数据结构设计 / 01_缓存与版本索引 · 全局 #184
  * https://leetcode.cn/problems/time-based-key-value-store/
  * 哈希表 + 有序集合（或二分查找）、枚举所有候选
@@ -81,6 +84,7 @@ public class LT0981TimeBasedKeyValueStore {
 
                 for (int time : keyStore.get(key).keySet()) {
                     if (time <= timestamp) {
+                        // seen 是滚动维护的历史最大值。新候选 time 不能改进时保留原值。
                         seen = Math.max(seen, time);
                     }
                 }
@@ -94,7 +98,6 @@ public class LT0981TimeBasedKeyValueStore {
 
     /**
      * 解法 3 · 哈希计数、哈希集合
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 Constructor: O(1) set(key: str, value: str, timestamp: int): O(1) get(key: str, timestamp: int): O(log n), 其中 n = ／map[key]／，空间 O(／set()／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/981.%20Time%20Based%20Key-Value%20Store
      */
@@ -120,8 +123,10 @@ public class LT0981TimeBasedKeyValueStore {
               return "";
 
             int l = 0;
+            // 1. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 1 → 2 → 2。
             int r = A.size();
 
+            // 2. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while (l < r) {
               final int m = (l + r) / 2;
               if (A.get(m).timestamp > timestamp)

@@ -1,4 +1,8 @@
 # LeetCode 32 · 最长有效括号 / Longest Valid Parentheses · Hard
+# 配套笔记  ../LT_0032_栈与队列_最长有效括号.md
+# 求最长合法连续段，需要边界下标。
+# 手算样例 1（参数列表 → 参考结果）  ["(()"] → 2
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #104
 # https://leetcode.cn/problems/longest-valid-parentheses/
 # 动态规划
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0032.Longest%20Valid%20Parentheses/README.md
 class SolutionV1:
     def longestValidParentheses(self, s: str) -> int:
+        # 样例 1 中的一步  s="(()" → n=3。
         n = len(s)
         f = [0] * (n + 1)
         for i, c in enumerate(s, 1):
@@ -54,13 +59,13 @@ class SolutionV2:
                 if not stack:
                     stack.append(i)
                 else:
+                    # ans 是滚动维护的历史最大值。新候选 i - stack[-1] 不能改进时保留原值。
                     ans = max(ans, i - stack[-1])
         return ans
 
 
 
 # 解法 3 · 反转顺序、递归调用实现
-# 代码使用反转顺序、递归调用。 完整实现位于本题的 Python 文件。返回处 `return max(length(range(len(s)), -1, '('), \` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-valid-parentheses.cpp
 # Time:  O(n)
@@ -82,6 +87,7 @@ class SolutionV3(object):
                     if depth < 0:
                         start, depth = i, 0
                     elif depth == 0:
+                        # longest 是滚动维护的历史最大值。新候选 abs(i - start) 不能改进时保留原值。
                         longest = max(longest, abs(i - start))
             return longest
 

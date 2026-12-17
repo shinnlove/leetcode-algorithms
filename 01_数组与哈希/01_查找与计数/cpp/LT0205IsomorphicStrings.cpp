@@ -1,4 +1,8 @@
 // LeetCode 205 · 同构字符串 / Isomorphic Strings · Easy
+// 配套笔记  ../LT_0205_数组与哈希_同构字符串.md
+// 字符之间要求双向一一映射。
+// 手算样例 1（参数列表 → 参考结果）  ["egg","add"] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #144
 // https://leetcode.cn/problems/isomorphic-strings/
 // 哈希表或数组

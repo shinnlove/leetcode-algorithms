@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 453 · 最小操作次数使数组元素相等 / Minimum Moves to Equal Array Elements · Medium
+ * 配套笔记  ../LT_0453_数学与数论_最小操作次数使数组元素相等.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 3
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1077
  * https://leetcode.cn/problems/minimum-moves-to-equal-array-elements/
  * 数学
@@ -37,6 +40,7 @@ public class LT0453MinimumMovesToEqualArrayElements {
                 long s = 0;
                 int mi = nums[0];
                 for (int x : nums) {
+                    // 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                     mi = Math.min(mi, x);
                 }
@@ -48,7 +52,6 @@ public class LT0453MinimumMovesToEqualArrayElements {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/java/453_Minimum_Moves_to_Equal_Array_Elements.java
      */
@@ -56,11 +59,12 @@ public class LT0453MinimumMovesToEqualArrayElements {
         public static class Solution {
             public int minMoves(int[] nums) {
                 if (nums.length == 0) return 0;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int min_num = nums[0];
                 int ans = 0;
                 for (int num : nums) {
+                    // 2. 本轮对 ans 的贡献是 num - min_num。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += num - min_num;
                 }
                 return ans;

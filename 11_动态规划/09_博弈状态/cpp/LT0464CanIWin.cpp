@@ -1,4 +1,7 @@
 // LeetCode 464 · 我能赢吗 / Can I Win · Medium
+// 配套笔记  ../LT_0464_动态规划_我能赢吗.md
+// 手算样例 1（参数列表 → 参考结果）  [10,11] → false
+// 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 // 11_动态规划 / 09_博弈状态 · 全局 #899
 // https://leetcode.cn/problems/can-i-win/
 // 状态压缩 + 记忆化搜索、记忆化、动态规划、位运算、位运算
@@ -22,10 +25,12 @@ public:
         unordered_map<int, int> f;
         function<bool(int, int)> dfs = [&](int mask, int s) {
             if (f.contains(mask)) {
+                // 1. 需要交出的状态是 f[mask]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[mask];
             }
             for (int i = 0; i < maxChoosableInteger; ++i) {
                 if (mask >> i & 1 ^ 1) {
+                    // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     if (s + i + 1 >= desiredTotal || !dfs(mask | 1 << i, s + i + 1)) {
                         return f[mask] = true;
                     }
@@ -39,7 +44,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划、位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n \codt turns)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/464.%20Can%20I%20Win
 namespace method2 {
@@ -70,6 +74,7 @@ class Solution {
     for (int i = 1; i <= maxChoosableInteger; ++i) {
       if (used >> i & 1)  // Integer i is used.
         continue;
+      // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
       if (!canIWin(total - i, used | 1 << i, maxChoosableInteger, mem))
         return true;
     }

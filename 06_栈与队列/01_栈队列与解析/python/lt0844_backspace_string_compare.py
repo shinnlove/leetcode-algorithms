@@ -1,4 +1,8 @@
 # LeetCode 844 · 比较含退格的字符串 / Backspace String Compare · Easy
+# 配套笔记  ../LT_0844_栈与队列_比较含退格的字符串.md
+# 可分别构造结果，也可逆向跳过待删字符。
+# 手算样例 1（参数列表 → 参考结果）  ["ab#c","ad#c"] → true
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #453
 # https://leetcode.cn/problems/backspace-string-compare/
 # 双指针、栈、Reverse iteration
@@ -25,8 +29,10 @@ class SolutionV1:
     def backspaceCompare(self, s: str, t: str) -> bool:
         i, j, skip1, skip2 = len(s) - 1, len(t) - 1, 0, 0
         while i >= 0 or j >= 0:
+            # 1. 边界自测  令 i 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
             while i >= 0:
                 if s[i] == '#':
+                    # 2. 样例 1 中的一步  skip1=0 → skip1=1。
                     skip1 += 1
                     i -= 1
                 elif skip1:

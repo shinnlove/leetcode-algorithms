@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2424 · 最长上传前缀 / Longest Uploaded Prefix · Medium
+ * 配套笔记  ../LT_2424_数据结构设计_最长上传前缀.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1688
  * https://leetcode.cn/problems/longest-uploaded-prefix/
  * 模拟
@@ -34,6 +36,7 @@ public class LT2424LongestUploadedPrefix {
             }
 
             public void upload(int video) {
+                // 样例 1 中，观察本行执行后 s 的变化（节选）  [3] → [1,3] → [1,2,3]。
                 s.add(video);
                 while (s.contains(r + 1)) {
                     ++r;

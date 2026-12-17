@@ -1,4 +1,7 @@
 // LeetCode 745 · 前缀和后缀搜索 / Prefix and Suffix Search · Hard
+// 配套笔记  ../LT_0745_数据结构设计_前缀和后缀搜索.md
+// 手算样例 1（参数列表 → 参考结果）  [["WordFilter","f"],[[["apple"]],["a","e"]]] → [null,0]
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1728
 // https://leetcode.cn/problems/prefix-and-suffix-search/
 // 暴力哈希、哈希表、Trie

@@ -1,4 +1,7 @@
 // LeetCode 1918 · 第 K 小的子数组和 / Kth Smallest Subarray Sum · Medium
+// 配套笔记  ../LT_1918_二分查找_第_K_小的子数组和.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3],4] → 3
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1687
 // https://leetcode.cn/problems/kth-smallest-subarray-sum/
 // 二分查找 + 双指针
@@ -16,6 +19,7 @@ public:
     int kthSmallestSubarraySum(vector<int>& nums, int k) {
         int l = 1 << 30, r = 0;
         for (int& x : nums) {
+            // 1. l 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
             l = min(l, x);
             r += x;
         }
@@ -26,11 +30,13 @@ public:
                 while (t > s) {
                     t -= nums[j++];
                 }
+                // 2. 本轮对 cnt 的贡献是 i - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += i - j + 1;
             }
             return cnt;
         };
         while (l < r) {
+            // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             if (f(mid) >= k) {
                 r = mid;
@@ -44,7 +50,6 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(nlog \Sigma ／nums[i]／)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1918.%20Kth%20Smallest%20Subarray%20Sum
 namespace method2 {
@@ -59,6 +64,7 @@ class Solution {
       if (numSubarrayLessThan(nums, m) >= k)
         r = m;
       else
+        // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 
@@ -70,9 +76,11 @@ class Solution {
     int res = 0;
     int sum = 0;
     for (int l = 0, r = 0; r < nums.size(); ++r) {
+      // 2. 本轮对 sum 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += nums[r];
       while (sum > m)
         sum -= nums[l++];
+      // 3. 本轮对 res 的贡献是 r - l + 1。手推时保留累加前后的两个值，检查是否多算了一次。
       res += r - l + 1;
     }
     return res;

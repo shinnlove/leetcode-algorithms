@@ -1,4 +1,7 @@
 // LeetCode 1018 · 可被 5 整除的二进制前缀 / Binary Prefix Divisible By 5 · Easy
+// 配套笔记  ../LT_1018_位运算_可被_5_整除的二进制前缀.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,1]] → [true,false,false]
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1304
 // https://leetcode.cn/problems/binary-prefix-divisible-by-5/
 // 模拟、逐项迭代
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1018.%20Binary%20Prefix%20Divisible%20By%205
 namespace method2 {

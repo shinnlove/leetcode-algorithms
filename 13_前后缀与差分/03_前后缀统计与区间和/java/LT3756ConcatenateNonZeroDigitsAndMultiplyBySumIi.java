@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3756 · 连接非零数字并乘以其数字和 II / Concatenate Non-Zero Digits and Multiply by Sum II · Medium
+ * 配套笔记  ../LT_3756_前后缀与差分_连接非零数字并乘以其数字和_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["10203004",[[0,7],[1,3],[4,6]]] → [12340,4,9]
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1388
  * https://leetcode.cn/problems/concatenate-non-zero-digits-and-multiply-by-sum-ii/
  * 前缀和
@@ -49,6 +52,7 @@ public class LT3756ConcatenateNonZeroDigitsAndMultiplyBySumIi {
                 long[] p = new long[n + 1];
 
                 for (int i = 1; i <= n; i++) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 0 → 2 → 0。
                     int d = s.charAt(i - 1) - '0';
                     sumD[i] = sumD[i - 1] + d;
                     cntN0[i] = cntN0[i - 1] + (d > 0 ? 1 : 0);

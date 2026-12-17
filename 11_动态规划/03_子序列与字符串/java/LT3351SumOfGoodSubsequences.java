@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3351 · 好子序列的元素之和 / Sum of Good Subsequences · Hard
+ * 配套笔记  ../LT_3351_动态规划_好子序列的元素之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 14
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1775
  * https://leetcode.cn/problems/sum-of-good-subsequences/
  * 题解实现、动态规划、状态遍历
@@ -45,6 +48,7 @@ public class LT3351SumOfGoodSubsequences {
                 final int mod = (int) 1e9 + 7;
                 int mx = 0;
                 for (int x : nums) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
                 long[] f = new long[mx + 1];
@@ -63,6 +67,7 @@ public class LT3351SumOfGoodSubsequences {
                 }
                 long ans = 0;
                 for (long x : f) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 9 → 14。
                     ans = (ans + x) % mod;
                 }
                 return (int) ans;
@@ -72,7 +77,6 @@ public class LT3351SumOfGoodSubsequences {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3351.%20Sum%20of%20Good%20Subsequences
      */
@@ -88,7 +92,6 @@ public class LT3351SumOfGoodSubsequences {
 
             for (final int num : nums) {
               final long seqsToAppend = 1 + endsIn[num] + endsIn[num + 2];
-              // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
               dp[num + 1] = (seqsToAppend * num + (dp[num + 1] + dp[num] + dp[num + 2])) % MOD;
               endsIn[num + 1] = (endsIn[num + 1] + seqsToAppend) % MOD;
             }
@@ -113,6 +116,7 @@ public class LT3351SumOfGoodSubsequences {
                 final int MOD = 1_000_000_007;
                 int mx = 0;
                 for (int x : nums) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
 
@@ -127,6 +131,7 @@ public class LT3351SumOfGoodSubsequences {
 
                 long ans = 0;
                 for (int s : f) {
+                    // 2. 本轮对 ans 的贡献是 s。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += s;
                 }
                 return (int) (ans % MOD);

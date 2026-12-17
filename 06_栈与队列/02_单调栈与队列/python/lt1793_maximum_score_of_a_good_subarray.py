@@ -1,4 +1,7 @@
 # LeetCode 1793 · 好子数组的最大分数 / Maximum Score of a Good Subarray · Hard
+# 配套笔记  ../LT_1793_栈与队列_好子数组的最大分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4,3,7,4,5],3] → 15
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1890
 # https://leetcode.cn/problems/maximum-score-of-a-good-subarray/
 # 单调栈、二分查找、二分查找 (Overwriting the Input)
@@ -24,10 +27,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maximumScore(self, nums: list[int], k: int) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=6 → left=[-1,-1,-1,-1,-1,-1]。
         left = [-1] * n
         right = [n] * n
         stk = []
         for i, v in enumerate(nums):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and nums[stk[-1]] >= v:
                 stk.pop()
             if stk:
@@ -44,6 +49,7 @@ class SolutionV1:
         ans = 0
         for i, v in enumerate(nums):
             if left[i] + 1 <= k <= right[i] - 1:
+                # 3. ans 是滚动维护的历史最大值。新候选 v * (right[i] - left[i] - 1) 不能改进时保留原值。
                 ans = max(ans, v * (right[i] - left[i] - 1))
         return ans
 
@@ -80,8 +86,10 @@ class SolutionV2:
             return pos
 
         for minVal in set(arr):
+            # 1. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             l = bisect_left(left_arr, minVal)
             r = find_right(minVal)
+            # 2. res 是滚动维护的历史最大值。新候选 minVal * (k - l + 1 + r) 不能改进时保留原值。
             res = max(res, minVal * (k - l + 1 + r))
         return res
 
@@ -121,6 +129,7 @@ class SolutionV3:
         for minVal in set(nums):
             i = find_left(minVal)
             j = find_right(minVal)
+            # res 是滚动维护的历史最大值。新候选 minVal * (j - i + 1) 不能改进时保留原值。
             res = max(res, minVal * (j - i + 1))
         return res
 

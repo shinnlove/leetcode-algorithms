@@ -1,4 +1,7 @@
 # LeetCode 1460 · 通过翻转子数组使两个数组相等 / Make Two Arrays Equal by Reversing Subarrays · Easy
+# 配套笔记  ../LT_1460_数组与哈希_通过翻转子数组使两个数组相等.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,4,1,3]] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1900
 # https://leetcode.cn/problems/make-two-arrays-equal-by-reversing-subarrays/
 # 排序、计数
@@ -22,7 +25,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1460.Make%20Two%20Arrays%20Equal%20by%20Reversing%20Subarrays/README.md
 class SolutionV1:
     def canBeEqual(self, target: list[int], arr: list[int]) -> bool:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(target) == sorted(arr)
 
 # 解法 2 · 计数

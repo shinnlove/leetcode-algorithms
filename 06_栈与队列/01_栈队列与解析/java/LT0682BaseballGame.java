@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 682 · 棒球比赛 / Baseball Game · Easy
+ * 配套笔记  ../LT_0682_栈与队列_棒球比赛.md
+ * 栈保存有效回合得分。
+ * 手算样例 1（参数列表 → 参考结果）  [["5","2","C","D","+"]] → 30
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #482
  * https://leetcode.cn/problems/baseball-game/
  * 栈 + 模拟、栈 - I、栈 - II
@@ -53,6 +57,7 @@ public class LT0682BaseballGame {
                     } else if ("C".equals(op)) {
                         stk.pop();
                     } else {
+                        // 样例 1 中，观察本行执行后 stk 的变化（节选）  [5] → [2,5]。
                         stk.push(Integer.valueOf(op));
                     }
                 }
@@ -82,6 +87,7 @@ public class LT0682BaseballGame {
                     } else if (op.equals("C")) {
                         stack.pop();
                     } else {
+                        // 样例 1 中，观察本行执行后 stack 的变化（节选）  [5] → [5,2]。
                         stack.push(Integer.parseInt(op));
                     }
                 }
@@ -118,6 +124,7 @@ public class LT0682BaseballGame {
                     } else if (op.equals("C")) {
                         res -= stack.pop();
                     } else {
+                        // 样例 1 中，观察本行执行后 stack 的变化（节选）  [5] → [5,2]。
                         stack.push(Integer.parseInt(op));
                         res += stack.peek();
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1344 · 时钟指针的夹角 / Angle Between Hands of a Clock · Medium
+ * 配套笔记  ../LT_1344_数学与数论_时钟指针的夹角.md
+ * 手算样例 1（参数列表 → 参考结果）  [12,30] → 165
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #548
  * https://leetcode.cn/problems/angle-between-hands-of-a-clock/
  * 数学

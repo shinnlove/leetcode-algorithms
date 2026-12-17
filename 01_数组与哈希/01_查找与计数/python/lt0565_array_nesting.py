@@ -1,4 +1,7 @@
 # LeetCode 565 · 数组嵌套 / Array Nesting · Medium
+# 配套笔记  ../LT_0565_数组与哈希_数组嵌套.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,0,3,1,6,2]] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1848
 # https://leetcode.cn/problems/array-nesting/
 # 图、原地标记
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def arrayNesting(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=7 → vis=[False,False,False,False,False,False,False]。
         vis = [False] * n
         res = 0
         for i in range(n):
@@ -34,6 +38,7 @@ class SolutionV1:
                 cur = nums[cur]
                 m += 1
                 vis[cur] = True
+            # 2. res 是滚动维护的历史最大值。新候选 m 不能改进时保留原值。
             res = max(res, m)
         return res
 
@@ -50,6 +55,7 @@ class SolutionV2:
                 j = nums[i]
                 nums[i] = n
                 i = j
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             ans = max(ans, cnt)
         return ans

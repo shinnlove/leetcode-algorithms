@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2824 · 统计和小于目标的下标对数目 / Count Pairs Whose Sum is Less than Target · Easy
+ * 配套笔记  ../LT_2824_双指针_统计和小于目标的下标对数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-1,1,2,3,1],2] → 3
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #588
  * https://leetcode.cn/problems/count-pairs-whose-sum-is-less-than-target/
  * 排序 + 二分查找、逐项迭代
@@ -37,12 +40,12 @@ public class LT2824CountPairsWhoseSumIsLessThanTarget {
     public static class Method1 {
         public static class Solution {
             public int countPairs(List<Integer> nums, int target) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(nums);
                 int ans = 0;
                 for (int j = 0; j < nums.size(); ++j) {
                     int x = nums.get(j);
                     int i = search(nums, target - x, j);
+                    // 1. 本轮对 ans 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += i;
                 }
                 return ans;
@@ -51,6 +54,7 @@ public class LT2824CountPairsWhoseSumIsLessThanTarget {
             private int search(List<Integer> nums, int x, int r) {
                 int l = 0;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  0 → 1 → 0 → 1。
                     int mid = (l + r) >> 1;
                     if (nums.get(mid) >= x) {
                         r = mid;
@@ -65,7 +69,6 @@ public class LT2824CountPairsWhoseSumIsLessThanTarget {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2824.%20Count%20Pairs%20Whose%20Sum%20is%20Less%20than%20Target
      */
@@ -75,6 +78,7 @@ public class LT2824CountPairsWhoseSumIsLessThanTarget {
             int ans = 0;
 
             for (int i = 0; i < nums.size(); ++i)
+              // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
               for (int j = i + 1; j < nums.size(); ++j)
                 if (nums.get(i) + nums.get(j) < target)
                   ++ans;

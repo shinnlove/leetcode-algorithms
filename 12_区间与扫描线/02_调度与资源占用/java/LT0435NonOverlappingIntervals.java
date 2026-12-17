@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 435 · 无重叠区间 / Non-overlapping Intervals · Medium
+ * 配套笔记  ../LT_0435_区间与扫描线_无重叠区间.md
+ * 最多保留互不重叠区间，优先选最早结束。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4],[1,3]]] → 1
+ * 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
  * 12_区间与扫描线 / 02_调度与资源占用 · 全局 #139
  * https://leetcode.cn/problems/non-overlapping-intervals/
  * 排序 + 贪心、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -42,12 +46,12 @@ public class LT0435NonOverlappingIntervals {
         public static class Solution {
             public int eraseOverlapIntervals(int[][] intervals) {
                 // 去掉最少区间使剩下的互不重叠，等价于选出最多互不重叠区间。枚举子集不可行。 按右端点升序后贪心：能接在上一段后面的就留下。先结束的区间给后面留出更多空间，因此按右端排序。 答案初值为区间总数，每留下一段减一，即「总数减去最大相容子集」。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> a[1] - b[1]);
                 int ans = intervals.length;
+                // 1. 给 pre 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int pre = Integer.MIN_VALUE;
                 for (int[] e : intervals) {
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 1 → 3。
                     int l = e[0], r = e[1];
                     if (pre <= l) {
                         --ans;
@@ -70,7 +74,6 @@ public class LT0435NonOverlappingIntervals {
             private int[] memo;
 
             public int eraseOverlapIntervals(int[][] intervals) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
                 int n = intervals.length;
                 memo = new int[n];
@@ -85,8 +88,10 @@ public class LT0435NonOverlappingIntervals {
                 if (memo[i] != -1) return memo[i];
 
                 int res = 1;
+                // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < intervals.length; j++) {
                     if (intervals[i][1] <= intervals[j][0]) {
+                        // 2. res 是滚动维护的历史最大值。新候选 1 + dfs(intervals, j) 不能改进时保留原值。
                         res = Math.max(res, 1 + dfs(intervals, j));
                     }
                 }
@@ -105,16 +110,15 @@ public class LT0435NonOverlappingIntervals {
     public static class Method3 {
         public static class Solution {
             public int eraseOverlapIntervals(int[][] intervals) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
                 int n = intervals.length;
                 int[] dp = new int[n];
 
                 for (int i = 0; i < n; i++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = 1;
                     for (int j = 0; j < i; j++) {
                         if (intervals[j][1] <= intervals[i][0]) {
+                            // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[i] = Math.max(dp[i], 1 + dp[j]);
                         }
                     }

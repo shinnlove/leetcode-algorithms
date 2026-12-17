@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 314 · 二叉树的垂直遍历 / Binary Tree Vertical Order Traversal · Medium
+ * 配套笔记  ../LT_0314_二叉树与多叉树_二叉树的垂直遍历.md
+ * 同列按层序访问顺序输出。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[9],[3,15],[20],[7]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #493
  * https://leetcode.cn/problems/binary-tree-vertical-order-traversal/
  * DFS、BFS
@@ -34,23 +38,26 @@ public class LT0314BinaryTreeVerticalOrderTraversal {
                 dfs(root, 0, 0);
                 List<List<Integer>> ans = new ArrayList<>();
                 for (List<int[]> v : d.values()) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(v, (a, b) -> a[0] - b[0]);
                     List<Integer> t = new ArrayList<>();
                     for (int[] e : v) {
                         t.add(e[1]);
                     }
+                    // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[9]] → [[9],[3,15]] → [[9],[3,15],[20]] → [[9],[3,15],[20],[7]]。
                     ans.add(t);
                 }
                 return ans;
             }
 
             private void dfs(TreeNode root, int depth, int offset) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 3. 只有第一次遇到键 offset 才创建并写入 d，后续操作都复用同一份值。
                 d.computeIfAbsent(offset, k -> new ArrayList<>()).add(new int[] {depth, root.val});
                 dfs(root.left, depth + 1, offset - 1);
+                // 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right, depth + 1, offset + 1);
             }
         }
@@ -67,6 +74,7 @@ public class LT0314BinaryTreeVerticalOrderTraversal {
             public List<List<Integer>> verticalOrder(TreeNode root) {
                 // 方法一同一列还需按深度再排序。BFS 按层推进，先入队者深度更小，列内自然有序，只需按列键排序输出。左右孩子分别带偏移 -1、 +1 入队。
                 List<List<Integer>> ans = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -77,8 +85,10 @@ public class LT0314BinaryTreeVerticalOrderTraversal {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int n = q.size(); n > 0; --n) {
                         Pair<TreeNode, Integer> p = q.pollFirst();
+                        // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(3) → 树节点(9) → 树节点(20) → 树节点(15)。
                         root = p.getKey();
                         int offset = p.getValue();
+                        // 3. 只有第一次遇到键 offset 才创建并写入 d，后续操作都复用同一份值。
                         d.computeIfAbsent(offset, k -> new ArrayList()).add(root.val);
                         if (root.left != null) {
                             q.offer(new Pair<>(root.left, offset - 1));
@@ -127,6 +137,7 @@ public class LT0314BinaryTreeVerticalOrderTraversal {
          */
         public static class Solution {
             public List<List<Integer>> verticalOrder(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return new ArrayList<>();
 
                 Map<Integer, List<Integer>> cols = new TreeMap<>();
@@ -134,11 +145,12 @@ public class LT0314BinaryTreeVerticalOrderTraversal {
                 queue.offer(new Pair<>(root, 0));
 
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Pair<TreeNode, Integer> p = queue.poll();
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(9) → 树节点(20) → 树节点(15)。
                     TreeNode node = p.getKey();
                     int pos = p.getValue();
 
+                    // 3. 只有第一次遇到键 pos 才创建并写入 cols，后续操作都复用同一份值。
                     cols.computeIfAbsent(pos, k -> new ArrayList<>()).add(node.val);
 
                     if (node.left != null) queue.offer(new Pair<>(node.left, pos - 1));

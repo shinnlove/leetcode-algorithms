@@ -1,4 +1,7 @@
 # LeetCode 3438 · 找到字符串中合法的相邻数字 / Find Valid Pair of Adjacent Digits in String · Easy
+# 配套笔记  ../LT_3438_字符串专项_找到字符串中合法的相邻数字.md
+# 手算样例 1（参数列表 → 参考结果）  ["2523533"] → "23"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1833
 # https://leetcode.cn/problems/find-valid-pair-of-adjacent-digits-in-string/
 # 计数
@@ -24,6 +27,7 @@ class SolutionV1:
     def findValidPair(self, s: str) -> str:
         cnt = [0] * 10
         for x in map(int, s):
+            # cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
         for x, y in pairwise(map(int, s)):
             if x != y and cnt[x] == x and cnt[y] == y:
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数
-# 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(10) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3438.%20Find%20Valid%20Pair%20of%20Adjacent%20Digits%20in%20String
 class SolutionV2:

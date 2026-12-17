@@ -1,4 +1,7 @@
 // LeetCode 813 · 最大平均值和的分组 / Largest Sum of Averages · Medium
+// 配套笔记  ../LT_0813_动态规划_最大平均值和的分组.md
+// 手算样例 1（参数列表 → 参考结果）  [[9,1,2,3,9],3] → 20.0
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1179
 // https://leetcode.cn/problems/largest-sum-of-averages/
 // 前缀和 + 记忆化搜索、动态规划
@@ -16,6 +19,7 @@ public:
     double largestSumOfAverages(vector<int>& nums, int k) {
         int n = nums.size();
         int s[n + 1];
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         double f[n][k + 1];
         memset(f, 0, sizeof(f));
         s[0] = 0;
@@ -30,9 +34,11 @@ public:
                 return (s[n] - s[i]) * 1.0 / (n - i);
             }
             if (f[i][k] > 0) {
+                // 2. 需要交出的状态是 f[i][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][k];
             }
             double ans = 0;
+            // 3. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 ans = max(ans, (s[j] - s[i]) * 1.0 / (j - i) + dfs(j, k - 1));
             }
@@ -54,6 +60,7 @@ public:
         int n = nums.size();
         int s[n + 1];
         s[0] = 0;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         double f[n + 1][k + 1];
         memset(f, 0, sizeof(f));
         for (int i = 0; i < n; ++i) {
@@ -63,10 +70,12 @@ public:
             f[i][1] = s[i] * 1.0 / i;
             for (int j = 2; j <= min(i, k); ++j) {
                 for (int h = 0; h < i; ++h) {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[h][j - 1] + (s[i] - s[h]) * 1.0 / (i - h));
                 }
             }
         }
+        // 3. 需要交出的状态是 f[n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][k];
     }
 };

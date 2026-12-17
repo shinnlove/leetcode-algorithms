@@ -1,4 +1,7 @@
 # LeetCode 2937 · 使三个字符串相等 / Make Three Strings Equal · Easy
+# 配套笔记  ../LT_2937_字符串专项_使三个字符串相等.md
+# 手算样例 1（参数列表 → 参考结果）  ["abc","abb","ab"] → 2
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1966
 # https://leetcode.cn/problems/make-three-strings-equal/
 # 枚举
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2937.Make%20Three%20Strings%20Equal/README.md
 class SolutionV1:
     def findMinimumOperations(self, s1: str, s2: str, s3: str) -> int:
+        # 样例 1 中的一步  s1="abc", s2="abb", s3="ab" → s=8。
         s = len(s1) + len(s2) + len(s3)
         n = min(len(s1), len(s2), len(s3))
         for i in range(n):

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3191 · 使二进制数组全部等于 1 的最少操作次数 I / Minimum Operations to Make Binary Array Elements Equal to One I · Medium
+ * 配套笔记  ../LT_3191_滑动窗口_使二进制数组全部等于_1_的最少操作次数_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,1,1,0,0]] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #919
  * https://leetcode.cn/problems/minimum-operations-to-make-binary-array-elements-equal-to-one-i/
  * 顺序遍历 + 模拟
@@ -53,7 +56,6 @@ public class LT3191MinimumOperationsToMakeBinaryArrayElementsEqualToOneI {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去数位或集合异或。 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3191.java
      */
@@ -63,6 +65,7 @@ public class LT3191MinimumOperationsToMakeBinaryArrayElementsEqualToOneI {
             int ops = 0;
             for (int i = 0; i < nums.length - 2; i++) {
                 if (nums[i] == 0) {
+                    // 样例 1 中，观察本行执行后 ops 的变化（节选）  1 → 2 → 3。
                     ops++;
                     flipThree(nums, i);
                 }

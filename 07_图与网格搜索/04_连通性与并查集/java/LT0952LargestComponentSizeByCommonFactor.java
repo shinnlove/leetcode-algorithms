@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 952 · 按公因数计算最大组件大小 / Largest Component Size by Common Factor · Hard
+ * 配套笔记  ../LT_0952_图与网格搜索_按公因数计算最大组件大小.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,6,15,35]] → 4
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1885
  * https://leetcode.cn/problems/largest-component-size-by-common-factor/
  * 数学 + 并查集
@@ -41,6 +44,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
             }
 
             void union(int a, int b) {
+                // 1. 样例 1 中，观察本行执行后 pa 的变化（节选）  4 → 2 → 6 → 2。
                 int pa = find(a), pb = find(b);
                 if (pa != pb) {
                     p[pa] = pb;
@@ -49,6 +53,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
 
             int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -59,6 +64,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
             public int largestComponentSize(int[] nums) {
                 int m = 0;
                 for (int v : nums) {
+                    // 3. m 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     m = Math.max(m, v);
                 }
                 UnionFind uf = new UnionFind(m + 1);
@@ -66,7 +72,6 @@ public class LT0952LargestComponentSizeByCommonFactor {
                     int i = 2;
                     while (i <= v / i) {
                         if (v % i == 0) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             uf.union(v, i);
                             uf.union(v, v / i);
                         }
@@ -78,6 +83,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
                 for (int v : nums) {
                     int t = uf.find(v);
                     ++cnt[t];
+                    // 4. ans 是滚动维护的历史最大值。新候选 cnt[t] 不能改进时保留原值。
                     ans = Math.max(ans, cnt[t]);
                 }
                 return ans;
@@ -88,7 +94,6 @@ public class LT0952LargestComponentSizeByCommonFactor {
 
     /**
      * 解法 2 · 并查集、哈希计数
-     * 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * n 个数、最大值 M。试除分解的保守上界 O(n√M)，随后并查集合并；索引与并查集按具体实现 O(M+n) 空间上界。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/952.%20Largest%20Component%20Size%20by%20Common%20Factor
      */
@@ -139,6 +144,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
                 }
 
             for (final int num : nums)
+              // count 用 uf.find(num) 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               ans = Math.max(ans, count.merge(uf.find(num), 1, Integer::sum));
 
             return ans;
@@ -158,6 +164,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
             public int largestComponentSize(int[] nums) {
                 int max = 0;
                 for (int a : nums) {
+                    // 1. max 是滚动维护的历史最大值。新候选 a 不能改进时保留原值。
                     max = Math.max(max, a);
                 }
                 int[] roots = new int[max + 1];
@@ -170,6 +177,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
                         sizes[a] = 1;
                         continue;
                     }
+                    // 2. 样例 1 中，观察本行执行后 sqrt 的变化（节选）  2 → 2 → 3 → 5。
                     int sqrt = (int) Math.sqrt(a);
                     int thisRoot = getRoot(roots, a);
                     sizes[thisRoot]++;
@@ -178,7 +186,6 @@ public class LT0952LargestComponentSizeByCommonFactor {
                             int otherFactor = a / factor;
                             int otherFactorRoot = getRoot(roots, otherFactor);
                             if (factor != 1) {
-                                // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                                 union(roots, thisRoot, factor, sizes);
                             }
                             union(roots, thisRoot, otherFactorRoot, sizes);
@@ -187,6 +194,7 @@ public class LT0952LargestComponentSizeByCommonFactor {
                 }
                 int maxConnection = 0;
                 for (int size : sizes) {
+                    // 3. maxConnection 是滚动维护的历史最大值。新候选 size 不能改进时保留原值。
                     maxConnection = Math.max(maxConnection, size);
                 }
                 return maxConnection;

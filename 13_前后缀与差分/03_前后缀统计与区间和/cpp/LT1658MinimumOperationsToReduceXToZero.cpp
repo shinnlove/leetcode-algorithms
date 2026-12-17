@@ -1,4 +1,7 @@
 // LeetCode 1658 · 将 x 减到 0 的最小操作数 / Minimum Operations to Reduce X to Zero · Medium
+// 配套笔记  ../LT_1658_前后缀与差分_将_x_减到_0_的最小操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,4,2,3],5] → 2
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #601
 // https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/
 // 哈希表 + 前缀和、双指针、前缀和 + 二分查找
@@ -25,6 +28,7 @@ public:
                 vis[t] = i;
             }
             if (vis.contains(t - s)) {
+                // mx 是滚动维护的历史最大值。新候选 i - vis[t - s] 不能改进时保留原值。
                 mx = max(mx, i - vis[t - s]);
             }
         }
@@ -50,6 +54,7 @@ public:
                 t -= nums[j++];
             }
             if (t == s) {
+                // mx 是滚动维护的历史最大值。新候选 i - j + 1 不能改进时保留原值。
                 mx = max(mx, i - j + 1);
             }
         }
@@ -97,6 +102,7 @@ public:
         for (int i = n - 1; i > 0; i--) {
             suffixSum += nums[i];
             if (suffixSum == x) {
+                // res 是滚动维护的历史最小值。新候选 n - i 不能改进时保留原值。
                 res = min(res, n - i);
                 break;
             }

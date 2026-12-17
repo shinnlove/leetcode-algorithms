@@ -1,4 +1,7 @@
 // LeetCode 2251 · 花期内花的数目 / Number of Flowers in Full Bloom · Hard
+// 配套笔记  ../LT_2251_二分查找_花期内花的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,6],[3,7],[9,12],[4,13]],[2,3,7,11]] → [1,2,2,2]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1845
 // https://leetcode.cn/problems/number-of-flowers-in-full-bloom/
 // 排序 + 二分查找、差分 + 排序 + 离线查询、Two Min-Heaps
@@ -22,13 +25,14 @@ public:
             start.push_back(f[0]);
             end.push_back(f[1]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 start 有序，后面的二分才能根据中点判断整侧元素。
         sort(start.begin(), start.end());
         sort(end.begin(), end.end());
         vector<int> ans;
         for (auto& p : people) {
             // 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             auto r = upper_bound(start.begin(), start.end(), p) - start.begin();
+            // 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             auto l = lower_bound(end.begin(), end.end(), p) - end.begin();
             ans.push_back(r - l);
         }
@@ -53,7 +57,6 @@ public:
         int m = people.size();
         vector<int> idx(m);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return people[i] < people[j];
         });
@@ -87,9 +90,10 @@ public:
         for (int i = 0; i < m; i++) {
             sortedPeople.push_back({people[i], i});
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 sortedPeople 有序，后面的二分才能根据中点判断整侧元素。
         sort(sortedPeople.begin(), sortedPeople.end());
 
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> startHeap, endHeap;
         for (const auto& f : flowers) {
             startHeap.push(f[0]);
@@ -100,7 +104,6 @@ public:
         for (const auto& person : sortedPeople) {
             int p = person.first, index = person.second;
 
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!startHeap.empty() && startHeap.top() <= p) {
                 startHeap.pop();
                 count++;

@@ -1,4 +1,8 @@
 # LeetCode 1146 · 快照数组 / Snapshot Array · Medium
+# 配套笔记  ../LT_1146_数据结构设计_快照数组.md
+# 按下标保存版本变更记录，snap 只推进版本号。
+# 手算样例 1（参数列表 → 参考结果）  [["SnapshotArray","set","snap","set","get"],[[3],[0,5],[],[0,6],[0,0]]] → [null,null,0,null,5]
+# 自测  连续访问同一个键，再覆盖旧值，核对条目数量、访问顺序或历史版本是否仍符合接口约定。
 # 14_数据结构设计 / 01_缓存与版本索引 · 全局 #294
 # https://leetcode.cn/problems/snapshot-array/
 # 数组 + 二分查找

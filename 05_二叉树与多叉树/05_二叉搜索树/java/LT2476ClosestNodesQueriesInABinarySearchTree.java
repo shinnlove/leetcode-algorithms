@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2476 · 二叉搜索树最近节点查询 / Closest Nodes Queries in a Binary Search Tree · Medium
+ * 配套笔记  ../LT_2476_二叉树与多叉树_二叉搜索树最近节点查询.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,2,13,1,4,9,15,null,null,null,null,null,null,14],[2,5,16]] → [[2,2],[4,6],[15,-1]]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1645
  * https://leetcode.cn/problems/closest-nodes-queries-in-a-binary-search-tree/
  * 中序遍历 + 二分查找、显式栈深搜, 二分查找
@@ -53,6 +56,7 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
                     int j = Collections.binarySearch(nums, x);
                     i = i < 0 ? -i - 2 : i - 1;
                     j = j < 0 ? -j - 1 : j;
+                    // 1. 样例 1 中，观察本行执行后 mi 的变化（节选）  2 → 4 → 15。
                     int mi = i >= 0 && i < nums.size() ? nums.get(i) : -1;
                     int mx = j >= 0 && j < nums.size() ? nums.get(j) : -1;
                     ans.add(List.of(mi, mx));
@@ -61,11 +65,14 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
             }
 
             private void dfs(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 nums.add(root.val);
+                // 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.right);
             }
         }
@@ -73,7 +80,6 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
 
     /**
      * 解法 2 · 显式栈深搜, 二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 时间 O(n + qlogn)，空间 O(n)；时间 O(n + qlog n)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2476.%20Closest%20Nodes%20Queries%20in%20a%20Binary%20Search%20Tree
      */
@@ -101,9 +107,11 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
 
           // Walks the BST to collect the sorted numbers.
           private void inorder(TreeNode root, List<Integer> sortedVals) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return;
             inorder(root.left, sortedVals);
+            // 2. 样例 1 中，观察本行执行后 sortedVals 的变化（节选）  [1] → [1,2] → [1,2,4] → [1,2,4,6]。
             sortedVals.add(root.val);
             inorder(root.right, sortedVals);
           }
@@ -137,6 +145,7 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
                 List<List<Integer>> ans = new ArrayList<>(queries.size()); // 预分配空间
                 for (int q : queries) {
                     int j = lowerBound(a, q);
+                    // 1. 样例 1 中，观察本行执行后 mx 的变化（节选）  2 → 6 → -1。
                     int mx = j == n ? -1 : a[j];
                     if (j == n || a[j] != q) { // a[j]>q, a[j-1]<q
                         j--;
@@ -148,11 +157,14 @@ public class LT2476ClosestNodesQueriesInABinarySearchTree {
             }
 
             private void dfs(TreeNode node, List<Integer> a) {
+                // 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, a);
                 a.add(node.val);
+                // 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.right, a);
             }
 

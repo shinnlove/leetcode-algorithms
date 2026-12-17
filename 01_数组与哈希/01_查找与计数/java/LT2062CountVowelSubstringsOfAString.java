@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2062 · 统计字符串中的元音子字符串 / Count Vowel Substrings of a String · Easy
+ * 配套笔记  ../LT_2062_数组与哈希_统计字符串中的元音子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aeiouu"] → 2
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1432
  * https://leetcode.cn/problems/count-vowel-substrings-of-a-string/
  * 暴力枚举 + 哈希表、哈希计数
@@ -63,7 +66,6 @@ public class LT2062CountVowelSubstringsOfAString {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return "aeiou".indexOf(c) != -1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(26) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2062.%20Count%20Vowel%20Substrings%20of%20a%20String
      */
@@ -119,6 +121,7 @@ public class LT2062CountVowelSubstringsOfAString {
                 int left = 0;
 
                 for (int i = 0; i < s.length; i++) {
+                    // 1. 样例 1 中，观察本行执行后 ch 的变化（节选）  a → e → i → o。
                     char ch = s[i];
                     if ("aeiou".indexOf(ch) < 0) {
                         cnt.clear(); // 重置
@@ -130,12 +133,14 @@ public class LT2062CountVowelSubstringsOfAString {
                     cnt.merge(ch, 1, Integer::sum); // cnt[ch]++
                     while (cnt.size() == 5) { // 窗口包含所有元音
                         char out = s[left];
+                        // 2. cnt 以 out 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         int c = cnt.merge(out, -1, Integer::sum); // c = --cnt[out]
                         if (c == 0) {
                             cnt.remove(out);
                         }
                         left++;
                     }
+                    // 3. 本轮对 ans 的贡献是 left - start。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += left - start;
                 }
 

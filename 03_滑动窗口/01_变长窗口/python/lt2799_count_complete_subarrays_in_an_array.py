@@ -1,4 +1,7 @@
 # LeetCode 2799 · 统计完全子数组的数目 / Count Complete Subarrays in an Array · Medium
+# 配套笔记  ../LT_2799_滑动窗口_统计完全子数组的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,1,2,2]] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #612
 # https://leetcode.cn/problems/count-complete-subarrays-in-an-array/
 # 哈希表 + 枚举、哈希表 + 双指针
@@ -27,8 +30,10 @@ class SolutionV1:
         for i in range(n):
             s = set()
             for x in nums[i:]:
+                # 1. 样例 1 中的一步  x=1, s=set() → s={1}。
                 s.add(x)
                 if len(s) == cnt:
+                    # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 
@@ -43,8 +48,10 @@ class SolutionV2:
         ans, n = 0, len(nums)
         i = 0
         for j, x in enumerate(nums):
+            # 1. d 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             d[x] += 1
             while len(d) == cnt:
+                # 2. 本轮对 ans 的贡献是 n - j。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += n - j
                 d[nums[i]] -= 1
                 if d[nums[i]] == 0:

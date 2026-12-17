@@ -1,4 +1,7 @@
 // LeetCode 3507 · 移除最小数对使数组有序 I / Minimum Pair Removal to Sort Array I · Easy
+// 配套笔记  ../LT_3507_矩阵与模拟_移除最小数对使数组有序_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → 2
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #539
 // https://leetcode.cn/problems/minimum-pair-removal-to-sort-array-i/
 // 模拟
@@ -23,6 +26,7 @@ public:
 
             for (int i = 1; i < arr.size() - 1; ++i) {
                 int t = arr[i] + arr[i + 1];
+                // 边界自测  令 s 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (s > t) {
                     s = t;
                     k = i;
@@ -50,7 +54,6 @@ private:
 }
 
 // 解法 2 · 模拟, doubly 链表, bst
-// 代码使用哈希集合。与首解相比，省去递归调用。 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-pair-removal-to-sort-array-i.cpp
 namespace method2 {

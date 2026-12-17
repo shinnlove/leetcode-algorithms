@@ -1,4 +1,8 @@
 # LeetCode 191 · 位1的个数 / Number of 1 Bits · Easy
+# 配套笔记  ../LT_0191_位运算_位1的个数.md
+# n&(n-1) 每次消掉最低有效一位。
+# 手算样例 1（参数列表 → 参考结果）  [11] → 3
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #180
 # https://leetcode.cn/problems/number-of-1-bits/
 # 位运算、lowbit、Bit Mask - I
@@ -25,6 +29,7 @@ class SolutionV1:
     def hammingWeight(self, n: int) -> int:
         ans = 0
         while n:
+            # 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
             n &= n - 1
             ans += 1
         return ans
@@ -38,6 +43,7 @@ class SolutionV2:
         ans = 0
         while n:
             n -= n & -n
+            # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return ans
 
@@ -49,6 +55,7 @@ class SolutionV3:
     def hammingWeight(self, n: int) -> int:
         res = 0
         for i in range(32):
+            # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
             if (1 << i) & n:
                 res += 1
         return res

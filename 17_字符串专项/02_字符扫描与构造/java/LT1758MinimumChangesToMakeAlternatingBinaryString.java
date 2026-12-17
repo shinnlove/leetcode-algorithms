@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1758 · 生成交替二进制字符串的最少操作数 / Minimum Changes To Make Alternating Binary String · Easy
+ * 配套笔记  ../LT_1758_字符串专项_生成交替二进制字符串的最少操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["0100"] → 1
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1600
  * https://leetcode.cn/problems/minimum-changes-to-make-alternating-binary-string/
  * 一次遍历
@@ -34,6 +37,7 @@ public class LT1758MinimumChangesToMakeAlternatingBinaryString {
             public int minOperations(String s) {
                 int cnt = 0, n = s.length();
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 0 → 0 → 1。
                     cnt += (s.charAt(i) != "01".charAt(i & 1) ? 1 : 0);
                 }
                 return Math.min(cnt, n - cnt);
@@ -44,7 +48,6 @@ public class LT1758MinimumChangesToMakeAlternatingBinaryString {
 
     /**
      * 解法 2 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return count` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1758_minimum_changes_to_make_alternating_binary_string/Solution.java
      */
@@ -60,6 +63,7 @@ public class LT1758MinimumChangesToMakeAlternatingBinaryString {
                     if (next != c) {
                         count++;
                     }
+                    // 样例 1 中，观察本行执行后 next 的变化（节选）  1 → 0 → 1 → 0。
                     next = (next == '0') ? '1' : '0';
                 }
                 return count;

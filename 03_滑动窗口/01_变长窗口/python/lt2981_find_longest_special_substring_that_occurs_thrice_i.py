@@ -1,4 +1,7 @@
 # LeetCode 2981 · 找出出现至少三次的最长特殊子字符串 I / Find Longest Special Substring That Occurs Thrice I · Medium
+# 配套笔记  ../LT_2981_滑动窗口_找出出现至少三次的最长特殊子字符串_I.md
+# 手算样例 1（参数列表 → 参考结果）  ["aaaa"] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1099
 # https://leetcode.cn/problems/find-longest-special-substring-that-occurs-thrice-i/
 # 二分查找 + 滑动窗口计数、逐项迭代
@@ -26,9 +29,11 @@ class SolutionV1:
         def check(x: int) -> bool:
             cnt = defaultdict(int)
             i = 0
+            # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while i < n:
                 j = i + 1
                 while j < n and s[j] == s[i]:
+                    # 2. 样例 1 中的一步  j=1 → j=2。
                     j += 1
                 cnt[s[i]] += max(0, j - i - x + 1)
                 i = j
@@ -45,7 +50,6 @@ class SolutionV1:
         return -1 if l == 0 else l
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return max(getMaxFreq(count) for count in counts)` 给出了这一版最终取值的位置。
 # 时间 O(26n) = O(n)，空间 O(26n) = O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2981.%20Find%20Longest%20Special%20Substring%20That%20Occurs%20Thrice%20I
 class SolutionV2:
@@ -70,6 +74,7 @@ class SolutionV2:
       times = 0
       for freq in range(n, 0, -1):
         times += count[freq]
+        # 边界自测  令 times 恰好等于 3，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if times >= 3:
           return freq
       return -1
@@ -81,7 +86,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · string, 哈希表
-# 代码使用二维状态表、字符编码表。与首解相比，省去二分定位、散列表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result if result else -1` 给出了这一版最终取值的位置。
 # 时间 O(26 * 3 + n * 3)，空间 O(26 * 3)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-longest-special-substring-that-occurs-thrice-i.cpp
 # Time:  O(26 * 3 + n * 3)
@@ -97,6 +101,7 @@ class SolutionV3(object):
         lookup = [[0]*3 for _ in range(26)]
         result = cnt = 0
         for i, c in enumerate(s):
+            # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cnt += 1
             if i+1 != len(s) and s[i+1] == s[i]:
                 continue

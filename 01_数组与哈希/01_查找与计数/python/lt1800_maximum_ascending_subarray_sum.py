@@ -1,4 +1,7 @@
 # LeetCode 1800 · 最大升序子数组和 / Maximum Ascending Subarray Sum · Easy
+# 配套笔记  ../LT_1800_数组与哈希_最大升序子数组和.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,20,30,5,10,50]] → 65
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1131
 # https://leetcode.cn/problems/maximum-ascending-subarray-sum/
 # 直接模拟、枚举所有候选
@@ -27,8 +30,10 @@ class SolutionV1:
         for i, v in enumerate(nums):
             if i == 0 or v > nums[i - 1]:
                 t += v
+                # 1. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                 ans = max(ans, t)
             else:
+                # 2. 样例 1 中的一步  v=5 → t=5。
                 t = v
         return ans
 
@@ -41,10 +46,12 @@ class SolutionV2:
         res = 0
         for i in range(len(nums)):
             curSum = nums[i]
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 if nums[j] <= nums[j - 1]:
                     break
                 curSum += nums[j]
+            # 2. res 是滚动维护的历史最大值。新候选 curSum 不能改进时保留原值。
             res = max(res, curSum)
         return res
 

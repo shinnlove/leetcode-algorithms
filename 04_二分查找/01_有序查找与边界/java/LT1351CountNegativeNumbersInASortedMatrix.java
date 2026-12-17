@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1351 · 统计有序矩阵中的负数 / Count Negative Numbers in a Sorted Matrix · Easy
+ * 配套笔记  ../LT_1351_二分查找_统计有序矩阵中的负数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[4,3,2,-1],[3,2,1,-1],[1,1,-1,-2],[-1,-1,-2,-3]]] → 8
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #563
  * https://leetcode.cn/problems/count-negative-numbers-in-a-sorted-matrix/
  * 从左下角开始遍历
@@ -41,6 +44,7 @@ public class LT1351CountNegativeNumbersInASortedMatrix {
                     if (grid[i][j] >= 0) {
                         j++;
                     } else {
+                        // 本轮对 ans 的贡献是 n - j。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += n - j;
                         i--;
                     }

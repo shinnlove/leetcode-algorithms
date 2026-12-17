@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2497 · 图中最大星和 / Maximum Star Sum of a Graph · Medium
+ * 配套笔记  ../LT_2497_图与网格搜索_图中最大星和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,10,-10,-20],[[0,1],[1,2],[1,3],[3,4],[3,5],[3,6]],2] → 16
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1242
  * https://leetcode.cn/problems/maximum-star-sum-of-a-graph/
  * 排序 + 模拟、堆
@@ -51,15 +54,16 @@ public class LT2497MaximumStarSumOfAGraph {
                     }
                 }
                 for (var e : g) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(e, (a, b) -> b - a);
                 }
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 for (int i = 0; i < n; ++i) {
                     int v = vals[i];
                     for (int j = 0; j < Math.min(g[i].size(), k); ++j) {
                         v += g[i].get(j);
                     }
+                    // 2. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     ans = Math.max(ans, v);
                 }
                 return ans;
@@ -69,7 +73,6 @@ public class LT2497MaximumStarSumOfAGraph {
 
     /**
      * 解法 2 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(／E／ + n· (alog a + k)), 其中 a is # of all the adjacent nodes of each node，空间 O(／V／ + ／E／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2497.%20Maximum%20Star%20Sum%20of%20a%20Graph
      */
@@ -77,6 +80,7 @@ public class LT2497MaximumStarSumOfAGraph {
         public static class Solution {
           public int maxStarSum(int[] vals, int[][] edges, int k) {
             final int n = vals.length;
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MIN_VALUE;
             List<Pair<Integer, Integer>>[] graph = new List[n];
             Arrays.setAll(graph, i -> new ArrayList<>());
@@ -95,9 +99,11 @@ public class LT2497MaximumStarSumOfAGraph {
                 if (val > 0)
                   maxHeap.offer(val);
               }
+              // 2. 样例 1 中，观察本行执行后 starSum 的变化（节选）  1 → 2 → 3 → 4。
               int starSum = vals[i];
               for (int j = 0; j < k && !maxHeap.isEmpty(); ++j)
                 starSum += maxHeap.poll();
+              // 3. ans 是滚动维护的历史最大值。新候选 starSum 不能改进时保留原值。
               ans = Math.max(ans, starSum);
             }
 
@@ -109,7 +115,6 @@ public class LT2497MaximumStarSumOfAGraph {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用优先队列、显式栈、递归调用。与首解相比，省去排序。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2497_maximum_star_sum_of_a_graph/Solution.java
      */
@@ -137,19 +142,22 @@ public class LT2497MaximumStarSumOfAGraph {
                     graphNodeIdToNodeValues[fromNode].add(nodeValues[toNode]);
                 } else if (!graphNodeIdToNodeValues[fromNode].isEmpty()
                         && graphNodeIdToNodeValues[fromNode].peek() < nodeValues[toNode]) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     graphNodeIdToNodeValues[fromNode].poll();
                     graphNodeIdToNodeValues[fromNode].add(nodeValues[toNode]);
                 }
             }
 
             private int calculateMaxStarSum(int[] nodeValues, int totalNodes) {
+                // 1. 给 maxStarSum 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int maxStarSum = Integer.MIN_VALUE;
                 for (int i = 0; i < totalNodes; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  1 → 2 → 3 → 4。
                     int sum = nodeValues[i];
                     for (int value : graphNodeIdToNodeValues[i]) {
+                        // 3. 本轮对 sum 的贡献是 value。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += value;
                     }
+                    // 4. maxStarSum 是滚动维护的历史最大值。新候选 sum 不能改进时保留原值。
                     maxStarSum = Math.max(maxStarSum, sum);
                 }
                 return maxStarSum;

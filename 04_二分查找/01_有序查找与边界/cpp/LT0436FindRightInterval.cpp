@@ -1,4 +1,7 @@
 // LeetCode 436 · 寻找右区间 / Find Right Interval · Medium
+// 配套笔记  ../LT_0436_二分查找_寻找右区间.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2]]] → [-1]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1595
 // https://leetcode.cn/problems/find-right-interval/
 // 排序 + 二分查找、二分查找、有序集合
@@ -20,7 +23,7 @@ public:
         for (int i = 0; i < n; ++i) {
             arr.emplace_back(intervals[i][0], i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
         sort(arr.begin(), arr.end());
         vector<int> ans;
         for (auto& e : intervals) {
@@ -34,7 +37,6 @@ public:
 }
 
 // 解法 2 · 二分查找、有序集合
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/436.%20Find%20Right%20Interval
 namespace method2 {

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 32 · 最长有效括号 / Longest Valid Parentheses · Hard
+ * 配套笔记  ../LT_0032_栈与队列_最长有效括号.md
+ * 求最长合法连续段，需要边界下标。
+ * 手算样例 1（参数列表 → 参考结果）  ["(()"] → 2
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #104
  * https://leetcode.cn/problems/longest-valid-parentheses/
  * 动态规划
@@ -46,6 +50,7 @@ public class LT0032LongestValidParentheses {
                                 f[i] = f[i - 1] + 2 + f[j - 1];
                             }
                         }
+                        // ans 是滚动维护的历史最大值。新候选 f[i] 不能改进时保留原值。
                         ans = Math.max(ans, f[i]);
                     }
                 }
@@ -116,6 +121,7 @@ public class LT0032LongestValidParentheses {
                 for (boolean b : isValid) {
                     if (b) {
                         cnt++; // 连续 true 的个数
+                        // ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                         ans = Math.max(ans, cnt);
                     } else {
                         cnt = 0; // 重置计数器

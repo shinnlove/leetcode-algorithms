@@ -1,4 +1,7 @@
 # LeetCode 1411 · 给 N x 3 网格图涂色的方案数 / Number of Ways to Paint N × 3 Grid · Hard
+# 配套笔记  ../LT_1411_动态规划_给_N_x_3_网格图涂色的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [1] → 12
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1270
 # https://leetcode.cn/problems/number-of-ways-to-paint-n-3-grid/
 # 递推、状态压缩 + 动态规划、记忆化搜索（轮廓线 DP）
@@ -27,6 +30,7 @@ class SolutionV1:
         mod = 10**9 + 7
         f0 = f1 = 6
         for _ in range(n - 1):
+            # 样例 3 中的一步  f0=6, f1=6, mod=1000000007 → g0=30。
             g0 = (3 * f0 + 2 * f1) % mod
             g1 = (2 * f0 + 2 * f1) % mod
             f0, f1 = g0, g1

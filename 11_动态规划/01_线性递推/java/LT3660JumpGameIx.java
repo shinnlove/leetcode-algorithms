@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3660 · 跳跃游戏 IX / Jump Game IX · Medium
+ * 配套笔记  ../LT_3660_动态规划_跳跃游戏_IX.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,2,3]
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1472
  * https://leetcode.cn/problems/jump-game-ix/
  * 动态规划
@@ -42,6 +45,7 @@ public class LT3660JumpGameIx {
                 int sufMin = 1 << 30;
                 for (int i = n - 1; i >= 0; --i) {
                     ans[i] = preMax[i] > sufMin ? ans[i + 1] : preMax[i];
+                    // sufMin 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
                     sufMin = Math.min(sufMin, nums[i]);
                 }
                 return ans;
@@ -52,7 +56,6 @@ public class LT3660JumpGameIx {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return f` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3660_jump_game_ix/Solution.java
      */
@@ -62,14 +65,17 @@ public class LT3660JumpGameIx {
                 int[] f = new int[nums.length];
                 int cur = 0;
                 for (int i = 0; i < nums.length; i++) {
+                    // 1. cur 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
                     cur = Math.max(cur, nums[i]);
                     f[i] = cur;
                 }
                 int min = nums[nums.length - 1];
                 for (int i = nums.length - 2; i >= 0; i--) {
                     if (f[i] > min) {
+                        // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i] = Math.max(f[i], f[i + 1]);
                     }
+                    // 3. min 是滚动维护的历史最小值。新候选 nums[i] 不能改进时保留原值。
                     min = Math.min(min, nums[i]);
                 }
                 return f;

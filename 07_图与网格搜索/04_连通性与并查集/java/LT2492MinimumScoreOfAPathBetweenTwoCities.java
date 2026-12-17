@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2492 · 两个城市间路径的最小分数 / Minimum Score of a Path Between Two Cities · Medium
+ * 配套笔记  ../LT_2492_图与网格搜索_两个城市间路径的最小分数.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[1,2,9],[2,3,6],[2,4,5],[1,4,7]]] → 5
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1255
  * https://leetcode.cn/problems/minimum-score-of-a-path-between-two-cities/
  * DFS、BFS、显式栈
@@ -61,9 +64,11 @@ public class LT2492MinimumScoreOfAPathBetweenTwoCities {
             }
 
             private void dfs(int a) {
+                // 1. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[a] = true;
                 for (int[] nb : g[a]) {
                     int b = nb[0], w = nb[1];
+                    // 2. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                     ans = Math.min(ans, w);
                     if (!vis[b]) {
                         dfs(b);
@@ -94,17 +99,21 @@ public class LT2492MinimumScoreOfAPathBetweenTwoCities {
                 boolean[] vis = new boolean[n + 1];
                 Deque<Integer> q = new ArrayDeque<>();
                 q.offer(1);
+                // 1. 记录已访问的位置 1。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[1] = true;
                 int ans = Integer.MAX_VALUE;
 
                 while (!q.isEmpty()) {
+                    // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int k = q.size(); k > 0; --k) {
                         int a = q.pollFirst();
                         for (int[] nb : g[a]) {
                             int b = nb[0], w = nb[1];
+                            // 3. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                             ans = Math.min(ans, w);
                             if (!vis[b]) {
                                 vis[b] = true;
+                                // 4. 样例 1 中，观察本行执行后 q 的变化（节选）  [2] → [2,4] → [4,3]。
                                 q.offer(b);
                             }
                         }
@@ -131,6 +140,7 @@ public class LT2492MinimumScoreOfAPathBetweenTwoCities {
                     g[a].add(new int[] {b, w});
                     g[b].add(new int[] {a, w});
                 }
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MAX_VALUE;
                 boolean[] vis = new boolean[n + 1];
                 Deque<Integer> stk = new ArrayDeque<>();
@@ -140,11 +150,14 @@ public class LT2492MinimumScoreOfAPathBetweenTwoCities {
                     if (vis[a]) {
                         continue;
                     }
+                    // 2. 记录已访问的位置 a。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[a] = true;
                     for (int[] nb : g[a]) {
                         int b = nb[0], w = nb[1];
+                        // 3. ans 是滚动维护的历史最小值。新候选 w 不能改进时保留原值。
                         ans = Math.min(ans, w);
                         if (!vis[b]) {
+                            // 4. 样例 1 中，观察本行执行后 stk 的变化（节选）  [2] → [4,2] → [2,2] → [3,2]。
                             stk.push(b);
                         }
                     }

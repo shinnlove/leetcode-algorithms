@@ -1,4 +1,7 @@
 // LeetCode 1213 · 三个有序数组的交集 / Intersection of Three Sorted Arrays · Easy
+// 配套笔记  ../LT_1213_二分查找_三个有序数组的交集.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[1,2,5,7,9],[1,3,4,5,8]] → [1,5]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1474
 // https://leetcode.cn/problems/intersection-of-three-sorted-arrays/
 // 计数、二分查找、哈希表
@@ -45,6 +48,7 @@ public:
         for (int x : arr1) {
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             auto i = lower_bound(arr2.begin(), arr2.end(), x);
+            // 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             auto j = lower_bound(arr3.begin(), arr3.end(), x);
             if (*i == x && *j == x) {
                 ans.push_back(x);
@@ -56,7 +60,6 @@ public:
 }
 
 // 解法 3 · 哈希表
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间: O(n + m + k) 空间: O(n + m + k)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-three-sorted-arrays.md
 namespace method3 {

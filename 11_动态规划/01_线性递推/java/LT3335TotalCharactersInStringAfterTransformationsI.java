@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3335 · 字符串转换后的长度 I / Total Characters in String After Transformations I · Medium
+ * 配套笔记  ../LT_3335_动态规划_字符串转换后的长度_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcyy",2] → 7
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1064
  * https://leetcode.cn/problems/total-characters-in-string-after-transformations-i/
  * 递推
@@ -26,6 +29,7 @@ public class LT3335TotalCharactersInStringAfterTransformationsI {
 
     /**
      * 解法 1 · 递推
+     * 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 每次把字母后移一位， $z$ 变成 $ab$。 $t ≤ 10^5$，不能对字符串本身模拟。 长度只依赖 $26$ 个字母的计数。令 $f[i][j]$ 为 $i$ 次变换后字母 $j$ 的个数： $z$ 贡献给 $a$ 与 $b$，其余由前一字母移来。 答案为 $f[t]$ 各维之和，并对 $10^9+7$ 取模。 我们定义 $f[i][j]$ 表示经过 $i$ 次转换后，字母表中第 $j$ 个字母的个数。初始时 $f[0][j]$ 为字符串 $s$ 中字母表中第 $j$ 个字母的个数。
      * 时间复杂度 O(t／\Sigma／)，空间复杂度 O(t／\Sigma／)。其中 ／\Sigma／ 为字母表的大小。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3335.Total%20Characters%20in%20String%20After%20Transformations%20I/README.md
@@ -49,6 +53,7 @@ public class LT3335TotalCharactersInStringAfterTransformationsI {
 
                 int ans = 0;
                 for (int j = 0; j < 26; ++j) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 4 → 5 → 6。
                     ans = (ans + f[t][j]) % mod;
                 }
                 return ans;
@@ -59,7 +64,6 @@ public class LT3335TotalCharactersInStringAfterTransformationsI {
 
     /**
      * 解法 2 · 计数表
-     * 代码使用双端队列。与首解相比，省去二维状态表。 完整实现位于本题的 Java 文件。返回处 `return delta` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3301_3400/s3335_total_characters_in_string_after_transformations_i/Solution.java
      */
@@ -72,6 +76,7 @@ public class LT3335TotalCharactersInStringAfterTransformationsI {
                 }
                 LinkedList<Integer> list = new LinkedList<>();
                 for (int c : count) {
+                    // 样例 1 中，观察本行执行后 list 的变化（节选）  [1] → [1,1] → [1,1,1] → [1,1,1,0]。
                     list.add(c);
                 }
                 int delta = s.length() % 1000000007;

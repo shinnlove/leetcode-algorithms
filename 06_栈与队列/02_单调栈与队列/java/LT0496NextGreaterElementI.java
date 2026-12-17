@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 496 · 下一个更大元素 I / Next Greater Element I · Easy
+ * 配套笔记  ../LT_0496_栈与队列_下一个更大元素_I.md
+ * 预处理每个元素右侧第一个更大值。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,1,2],[1,3,4,2]] → [-1,3,-1]
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #199
  * https://leetcode.cn/problems/next-greater-element-i/
  * 单调栈、哈希表、枚举所有候选
@@ -46,16 +50,19 @@ public class LT0496NextGreaterElementI {
                 Map<Integer, Integer> d = new HashMap(n);
                 for (int i = n - 1; i >= 0; --i) {
                     int x = nums2[i];
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && stk.peek() < x) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         d.put(x, stk.peek());
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [2] → [4] → [3,4] → [1,3,4]。
                     stk.push(x);
                 }
                 int[] ans = new int[m];
                 for (int i = 0; i < m; ++i) {
+                    // 3. 查 d 时，键 nums1[i] 不存在就按 -1 处理。仅读取默认值不会向表里插入新键。
                     ans[i] = d.getOrDefault(nums1[i], -1);
                 }
                 return ans;
@@ -74,6 +81,7 @@ public class LT0496NextGreaterElementI {
             public int[] nextGreaterElement(int[] nums1, int[] nums2) {
                 HashMap<Integer, Integer> nums1Idx = new HashMap<>();
                 for (int i = 0; i < nums1.length; i++) {
+                    // 1. 样例 1 中，观察本行执行后 nums1Idx 的变化（节选）  {4:0} → {1:1,4:0} → {1:1,2:2,4:0}。
                     nums1Idx.put(nums1[i], i);
                 }
 
@@ -84,6 +92,7 @@ public class LT0496NextGreaterElementI {
                     if (!nums1Idx.containsKey(nums2[i])) {
                         continue;
                     }
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < nums2.length; j++) {
                         if (nums2[j] > nums2[i]) {
                             int idx = nums1Idx.get(nums2[i]);
@@ -112,6 +121,7 @@ public class LT0496NextGreaterElementI {
                     int nextGreater = -1;
                     for (int j = n - 1; j >= 0; j--) {
                         if (nums2[j] > nums1[i]) {
+                            // 样例 1 中，观察本行执行后 nextGreater 的变化（节选）  2 → 4 → 3。
                             nextGreater = nums2[j];
                         } else if (nums2[j] == nums1[i]) {
                             break;

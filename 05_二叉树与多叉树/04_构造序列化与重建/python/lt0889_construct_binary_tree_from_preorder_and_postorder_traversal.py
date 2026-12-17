@@ -1,4 +1,7 @@
 # LeetCode 889 · 从前序与后序遍历序列构造二叉树 / Construct Binary Tree from Preorder and Postorder Traversal · Medium
+# 配套笔记  ../LT_0889_二叉树与多叉树_从前序与后序遍历序列构造二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,4,5,3,6,7],[4,5,2,6,7,3,1]] → [1,2,3,4,5,6,7]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1542
 # https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-postorder-traversal/
 # 递归、递归的另一种写法、逐项迭代
@@ -39,14 +42,17 @@ class SolutionV1:
                 return root
             i = pos[preorder[a + 1]]
             m = i - c + 1
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left = dfs(a + 1, a + m, c, i)
             root.right = dfs(a + m + 1, b, i + 1, d - 1)
             return root
 
+        # 2. 样例 1 中的一步  postorder=[4,5,2,6,7,3,1] → pos={4:0,5:1,2:2,6:3,7:4,3:5,1:6}。
         pos = {x: i for i, x in enumerate(postorder)}
         return dfs(0, len(preorder) - 1, 0, len(postorder) - 1)
 
 # 解法 2 · 递归的另一种写法
+# 以 dfs(i + 1, j, m) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 方法一用四个端点描述两段区间。也可改成「前序起点、后序起点、结点个数」三个参数，左子大小仍由后序中左子根的位置算出。 递归结构不变，只是区间表示更紧，右子从 $i+m+1$、 $k+1$ 开始、长度为 $n-m-1$。
 # 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是节点数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0889.Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal/README.md
@@ -68,6 +74,7 @@ class SolutionV2:
                 return root
             k = pos[preorder[i + 1]]
             m = k - j + 1
+            # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left = dfs(i + 1, j, m)
             root.right = dfs(i + m + 1, k + 1, n - m - 1)
             return root
@@ -76,7 +83,6 @@ class SolutionV2:
         return dfs(0, 0, len(preorder))
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return build(0, len(pre) - 1, 0, len(post) - 1)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/889.%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal
 class SolutionV3:
@@ -88,6 +94,7 @@ class SolutionV3:
     postToIndex = {num: i for i, num in enumerate(post)}
 
     def build(preStart: int, preEnd: int, postStart: int, postEnd: int) -> TreeNode | None:
+      # 边界自测  令 preStart 恰好等于 preEnd，不会进入这一分支。若改变比较符号，最小反例是什么？
       if preStart > preEnd:
         return None
       if preStart == preEnd:

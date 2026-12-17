@@ -1,4 +1,7 @@
 # LeetCode 1386 · 安排电影院座位 / Cinema Seat Allocation · Medium
+# 配套笔记  ../LT_1386_贪心_安排电影院座位.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,2],[1,3],[1,8],[2,6],[3,1],[3,10]]] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #705
 # https://leetcode.cn/problems/cinema-seat-allocation/
 # 哈希表 + 状态压缩
@@ -31,6 +34,7 @@ class SolutionV1:
             for mask in masks:
                 if (x & mask) == 0:
                     x |= mask
+                    # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 
@@ -39,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数、位运算
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(／reservedSeats／)，空间 O(／reservedSeats／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1386.%20Cinema%20Seat%20Allocation
 class SolutionV2:
@@ -64,7 +67,6 @@ class SolutionV2:
     return ans + (n - len(rowToSeats)) * 2
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cinema-seat-allocation.cpp
 # Time:  O(n)

@@ -1,4 +1,8 @@
 # LeetCode 743 · 网络延迟时间 / Network Delay Time · Medium
+# 配套笔记  ../LT_0743_图与网格搜索_网络延迟时间.md
+# 非负边权 Dijkstra，丢弃过期堆条目。
+# 手算样例 1（参数列表 → 参考结果）  [[[2,1,1],[2,3,1],[3,4,1]],4,2] → 2
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #417
 # https://leetcode.cn/problems/network-delay-time/
 # 朴素 Dijkstra 算法、堆优化 Dijkstra 算法、深度优先搜索
@@ -25,6 +29,7 @@ class SolutionV1:
     def networkDelayTime(self, times: list[list[int]], n: int, k: int) -> int:
         g = [[inf] * n for _ in range(n)]
         for u, v, w in times:
+            # 1. 样例 1 中的一步  v=1, w=1 → g[1][0]=1。
             g[u - 1][v - 1] = w
         dist = [inf] * n
         dist[k - 1] = 0
@@ -34,6 +39,7 @@ class SolutionV1:
             for j in range(n):
                 if not vis[j] and (t == -1 or dist[t] > dist[j]):
                     t = j
+            # 2. 记录已访问的位置 t。若其他路径也能到达这里，需要判断标记的有效期。
             vis[t] = True
             for j in range(n):
                 dist[j] = min(dist[j], dist[t] + g[t][j])
@@ -53,8 +59,8 @@ class SolutionV2:
         dist[k - 1] = 0
         pq = [(0, k - 1)]
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             d, u = heappop(pq)
+            # 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
             if d > dist[u]:
                 continue
             for v, w in g[u]:
@@ -65,6 +71,7 @@ class SolutionV2:
         return -1 if ans == inf else ans
 
 # 解法 3 · 深度优先搜索
+# 以 dfs(node, time) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We want to know how long it takes for a signal to reach all nodes starting from node `k`. Using DFS, we try all possible paths from `k` and keep track of the minimum time needed to reach each node. - If we reach a node with a better (smaller) time, we update it. - If the current path is already worse than a known path, we stop exploring it (pruning). After exploring all reachable paths: - The answer is the maximum time amon…
 # 时间: O(V * E) 空间: O(V + E)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/network-delay-time.md

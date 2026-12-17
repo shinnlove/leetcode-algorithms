@@ -1,4 +1,7 @@
 # LeetCode 2302 · 统计得分小于 K 的子数组数目 / Count Subarrays With Score Less Than K · Hard
+# 配套笔记  ../LT_2302_滑动窗口_统计得分小于_K_的子数组数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3,5],10] → 6
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #902
 # https://leetcode.cn/problems/count-subarrays-with-score-less-than-k/
 # 前缀和 + 二分查找、双指针、逐项迭代
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2302.Count%20Subarrays%20With%20Score%20Less%20Than%20K/README.md
 class SolutionV1:
     def countSubarrays(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[2,1,4,3,5] → s=[0,2,3,7,10,15]。
         s = list(accumulate(nums, initial=0))
         ans = 0
         for i in range(1, len(s)):
@@ -33,6 +37,7 @@ class SolutionV1:
                     l = mid
                 else:
                     r = mid - 1
+            # 2. 本轮对 ans 的贡献是 l。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += l
         return ans
 
@@ -44,15 +49,16 @@ class SolutionV2:
     def countSubarrays(self, nums: list[int], k: int) -> int:
         ans = s = j = 0
         for i, x in enumerate(nums):
+            # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             while s * (i - j + 1) >= k:
                 s -= nums[j]
                 j += 1
+            # 2. 本轮对 ans 的贡献是 i - j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i - j + 1
         return ans
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2302.%20Count%20Subarrays%20With%20Score%20Less%20Than%20K
 class SolutionV3:
@@ -63,6 +69,7 @@ class SolutionV3:
     l = 0
     for r, num in enumerate(nums):
       summ += num
+      # 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       while summ * (r - l + 1) >= k:
         summ -= nums[l]
         l += 1

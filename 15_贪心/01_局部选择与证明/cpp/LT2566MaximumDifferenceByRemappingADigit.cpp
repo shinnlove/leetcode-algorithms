@@ -1,4 +1,7 @@
 // LeetCode 2566 · 替换一个数字后的最大差值 / Maximum Difference by Remapping a Digit · Easy
+// 配套笔记  ../LT_2566_贪心_替换一个数字后的最大差值.md
+// 手算样例 1（参数列表 → 参考结果）  [11891] → 99009
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #941
 // https://leetcode.cn/problems/maximum-difference-by-remapping-a-digit/
 // 贪心
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return stoi(s)` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2566.%20Maximum%20Difference%20by%20Remapping%20a%20Digit
 namespace method2 {

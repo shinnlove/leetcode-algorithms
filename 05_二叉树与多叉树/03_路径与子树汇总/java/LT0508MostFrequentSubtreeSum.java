@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 508 · 出现次数最多的子树元素和 / Most Frequent Subtree Sum · Medium
+ * 配套笔记  ../LT_0508_二叉树与多叉树_出现次数最多的子树元素和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,2,-3]] → [2,-3,4]
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1580
  * https://leetcode.cn/problems/most-frequent-subtree-sum/
  * 哈希表 + DFS、哈希表 + 显式栈
@@ -56,6 +59,7 @@ public class LT0508MostFrequentSubtreeSum {
                 List<Integer> ans = new ArrayList<>();
                 for (var e : cnt.entrySet()) {
                     if (e.getValue() == mx) {
+                        // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  [-3] → [-3,2] → [-3,2,4]。
                         ans.add(e.getKey());
                     }
                 }
@@ -63,9 +67,11 @@ public class LT0508MostFrequentSubtreeSum {
             }
 
             private int dfs(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int s = root.val + dfs(root.left) + dfs(root.right);
                 mx = Math.max(mx, cnt.merge(s, 1, Integer::sum));
                 return s;
@@ -115,6 +121,7 @@ public class LT0508MostFrequentSubtreeSum {
                     stk.push(new Frame(root, 0));
                     while (!stk.isEmpty()) {
                         Frame cur = stk.pop();
+                        // 1. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(5) → 树节点(2) → 树节点(2) → 树节点(-3)。
                         TreeNode node = cur.node;
                         if (cur.state == 0) {
                             stk.push(new Frame(node, 1));
@@ -129,6 +136,7 @@ public class LT0508MostFrequentSubtreeSum {
                         int l = node.left == null ? 0 : sub.get(node.left);
                         int r = node.right == null ? 0 : sub.get(node.right);
                         int s = node.val + l + r;
+                        // 2. cnt 用 s 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                         mx = Math.max(mx, cnt.merge(s, 1, Integer::sum));
                         sub.put(node, s);
                     }
@@ -147,7 +155,6 @@ public class LT0508MostFrequentSubtreeSum {
 
     /**
      * 解法 3 · 哈希表、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_508.java
      */
@@ -155,6 +162,7 @@ public class LT0508MostFrequentSubtreeSum {
         public static class Solution {
         // my purely original but verbose solution
         public int[] findFrequentTreeSum(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return new int[] {};
             }
@@ -166,11 +174,11 @@ public class LT0508MostFrequentSubtreeSum {
             for (Map.Entry entry : map.entrySet()) {
                 frequencyMap.put(
                         (Integer) entry.getValue(),
+                        // 2. 查 frequencyMap 时，键 entry.getValue() 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         frequencyMap.getOrDefault(entry.getValue(), 0) + 1);
             }
 
             List<Map.Entry<Integer, Integer>> list = new LinkedList<>(frequencyMap.entrySet());
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(list, (o1, o2) -> (o2.getValue()).compareTo(o1.getValue()));
 
             int mostFrequency = list.get(0).getValue();
@@ -200,6 +208,7 @@ public class LT0508MostFrequentSubtreeSum {
                 right = postOrder(root.right, map);
             }
             if (root.left == null && root.right == null) {
+                // 3. 样例 1 中，观察本行执行后 map 的变化（节选）  {树节点(2):2} → {树节点(-3):-3,树节点(2):2}。
                 map.put(root, root.val);
                 return root.val;
             }

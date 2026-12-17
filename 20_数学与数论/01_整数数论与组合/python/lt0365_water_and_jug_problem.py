@@ -1,4 +1,7 @@
 # LeetCode 365 · 水壶问题 / Water and Jug Problem · Medium
+# 配套笔记  ../LT_0365_数学与数论_水壶问题.md
+# 手算样例 1（参数列表 → 参考结果）  [3,5,4] → true
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #710
 # https://leetcode.cn/problems/water-and-jug-problem/
 # DFS、逐项迭代
@@ -18,6 +21,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
+# 以 dfs(x, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 两壶容量 $x,y$，问能否得到总量 $z$。贝祖定理给出 $z$ 为 $\gcd$ 的倍数即可，也可用状态搜索验证。状态数为 $O(xy)$，容量不大时可行。 $dfs(i,j)$ 表示两壶当前水量。已访问则失败；某一壶或总和为 $z$ 则成功。否则尝试加满、倒空、相互倾倒。从 $(0,0)$ 出发。 我们不妨记 $jug1Capacity$ 为 $x$, $jug2Capacity$ 为 $y$, $targetCapacity$ 为 $z$。 接下来，我们设计一个函数 $dfs(i, j)$，表示当前 $jug1$ 中有 $i$ 升水， $jug2$ 中有 $j$ 升水，是否可以得到 $z$ 升水。 函数 $dfs(i, j)$ 的执行过程如下： - 如果 $(i, j)$ 已经被访问过，返回 $false$。 - 如果 $i = z$ 或者 $j = z$ 或者 $i + j = z$，返回 $true$。
 # 时间复杂度 O(x + y)，空间复杂度 O(x + y)。其中 x 和 y 分别为 jug1Capacity 和 jug2Capacity。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0365.Water%20and%20Jug%20Problem/README.md
@@ -26,6 +30,7 @@ class SolutionV1:
         def dfs(i: int, j: int) -> bool:
             if (i, j) in vis:
                 return False
+            # 样例 1 中的一步  i=0, j=0, vis=set() → vis={(0,0)}。
             vis.add((i, j))
             if i == z or j == z or i + j == z:
                 return True
@@ -39,7 +44,6 @@ class SolutionV1:
         return dfs(0, 0)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return (targetCapacity == 0 or` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/365.%20Water%20and%20Jug%20Problem
 class SolutionV2:

@@ -1,4 +1,7 @@
 // LeetCode 3010 · 将数组分成最小总代价的子数组 I / Divide an Array Into Subarrays With Minimum Cost I · Easy
+// 配套笔记  ../LT_3010_排序与分治_将数组分成最小总代价的子数组_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,12]] → 6
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #816
 // https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-i/
 // 遍历找最小值和次小值
@@ -16,6 +19,7 @@ public:
     int minimumCost(vector<int>& nums) {
         int a = nums[0], b = 100, c = 100;
         for (int i = 1; i < nums.size(); ++i) {
+            // 边界自测  令 nums[i] 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (nums[i] < b) {
                 c = b;
                 b = nums[i];
@@ -29,7 +33,6 @@ public:
 }
 
 // 解法 2 · array, 快速选择
-// 代码使用选择算法。 完整实现位于本题的 C++ 文件。返回处 `return nums[0] + nums[1] + nums[2]` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/divide-an-array-into-subarrays-with-minimum-cost-i.cpp
 namespace method2 {

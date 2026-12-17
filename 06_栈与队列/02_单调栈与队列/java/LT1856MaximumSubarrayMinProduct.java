@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1856 · 子数组最小乘积的最大值 / Maximum Subarray Min-Product · Medium
+ * 配套笔记  ../LT_1856_栈与队列_子数组最小乘积的最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2]] → 14
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1351
  * https://leetcode.cn/problems/maximum-subarray-min-product/
  * 单调栈 + 前缀和、分治 (线段树)、Monotonic 栈
@@ -48,12 +51,14 @@ public class LT1856MaximumSubarrayMinProduct {
                 Arrays.fill(right, n);
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && nums[stk.peek()] >= nums[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         left[i] = stk.peek();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1,0] → [2,1,0] → [3,0]。
                     stk.push(i);
                 }
                 stk.clear();
@@ -116,8 +121,10 @@ public class LT1856MaximumSubarrayMinProduct {
 
             public int query(int l, int r) {
                 long[] res = new long[]{-1, Long.MAX_VALUE};
+                // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  4 → 5 → 5 → 6。
                 l += this.n;
                 r += this.n + 1;
+                // 2. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     if ((l & 1) == 1) res = merge(res, tree[l++]);
                     if ((r & 1) == 1) res = merge(res, tree[--r]);
@@ -180,6 +187,7 @@ public class LT1856MaximumSubarrayMinProduct {
                     if (!stack.isEmpty()) {
                         prevMin[i] = stack.peek();
                     }
+                    // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,3]。
                     stack.push(i);
                 }
 
@@ -199,6 +207,7 @@ public class LT1856MaximumSubarrayMinProduct {
                 for (int i = 0; i < n; i++) {
                     int l = prevMin[i] + 1, r = nxtMin[i] - 1;
                     long totalSum = prefixSum[r + 1] - prefixSum[l];
+                    // 2. res 是滚动维护的历史最大值。新候选 nums[i] * totalSum 不能改进时保留原值。
                     res = Math.max(res, nums[i] * totalSum);
                 }
 

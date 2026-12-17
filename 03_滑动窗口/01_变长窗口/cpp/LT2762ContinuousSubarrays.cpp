@@ -1,4 +1,7 @@
 // LeetCode 2762 · 不间断子数组 / Continuous Subarrays · Medium
+// 配套笔记  ../LT_2762_滑动窗口_不间断子数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,2,4]] → 8
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #683
 // https://leetcode.cn/problems/continuous-subarrays/
 // 有序列表 + 双指针、逐项迭代、滑动窗口+有序集合/哈希表
@@ -24,6 +27,7 @@ public:
             while (*s.rbegin() - *s.begin() > 2) {
                 s.erase(s.find(nums[i++]));
             }
+            // 本轮对 ans 的贡献是 j - i + 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += j - i + 1;
         }
         return ans;
@@ -32,7 +36,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2762.%20Continuous%20Subarrays
 namespace method2 {
@@ -47,6 +50,7 @@ class Solution {
     // nums[l..r] is a valid window with range in [left, right].
     for (int r = 1; r < nums.size(); r++) {
       if (left <= nums[r] && nums[r] <= right) {
+        // 1. left 是滚动维护的历史最大值。新候选 nums[r] - 2 不能改进时保留原值。
         left = max(left, nums[r] - 2);
         right = min(right, nums[r] + 2);
       } else {
@@ -60,6 +64,7 @@ class Solution {
         // the code from reaching the final "else" condition. Instead, it stops
         // at the "if" condition.
         while (nums[r] - 2 <= nums[l] && nums[l] <= nums[r] + 2) {
+          // 2. left 是滚动维护的历史最大值。新候选 nums[l] - 2 不能改进时保留原值。
           left = max(left, nums[l] - 2);
           right = min(right, nums[l] + 2);
           --l;
@@ -87,6 +92,7 @@ public:
         map<int, int> cnt;
         int left = 0;
         for (int right = 0; right < nums.size(); right++) {
+            // 1. cnt 以 nums[right] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[nums[right]]++;
             while (cnt.rbegin()->first - cnt.begin()->first > 2) {
                 int y = nums[left];
@@ -95,6 +101,7 @@ public:
                 }
                 left++;
             }
+            // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             ans += right - left + 1;
         }
         return ans;

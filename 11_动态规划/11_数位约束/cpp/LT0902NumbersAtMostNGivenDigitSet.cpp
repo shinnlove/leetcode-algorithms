@@ -1,4 +1,7 @@
 // LeetCode 902 · 最大为 N 的数字组合 / Numbers At Most N Given Digit Set · Hard
+// 配套笔记  ../LT_0902_动态规划_最大为_N_的数字组合.md
+// 手算样例 1（参数列表 → 参考结果）  [["1","3","5","7"],100] → 20
+// 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 // 11_动态规划 / 11_数位约束 · 全局 #848
 // https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/
 // 数位 DP、逐项迭代
@@ -21,6 +24,7 @@ public:
             nums.insert(stoi(x));
         }
         int m = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m];
         memset(f, -1, sizeof(f));
         auto dfs = [&](this auto&& dfs, int i, bool lead, bool limit) -> int {
@@ -28,6 +32,7 @@ public:
                 return lead ? 0 : 1;
             }
             if (!lead && !limit && f[i] != -1) {
+                // 2. 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i];
             }
             int up = limit ? s[i] - '0' : 9;
@@ -50,7 +55,6 @@ public:
 }
 
 // 解法 2 · 状态递推
-// 完整实现位于本题的 C++ 文件。返回处 `return ans + 1` 给出了这一版最终取值的位置。
 // 时间 O(log n)，空间 O(log n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/902.%20Numbers%20At%20Most%20N%20Given%20Digit%20Set
 namespace method2 {
@@ -81,7 +85,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(logn)，空间 O(logn)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/numbers-at-most-n-given-digit-set.cpp
 namespace method3 {

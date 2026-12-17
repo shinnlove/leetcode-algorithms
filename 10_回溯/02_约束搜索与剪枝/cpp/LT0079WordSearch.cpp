@@ -1,4 +1,7 @@
 // LeetCode 79 · 单词搜索 / Word Search · Medium
+// 配套笔记  ../LT_0079_回溯_单词搜索.md
+// 手算样例 1（参数列表 → 参考结果）  [[["A","B","C","E"],["S","F","C","S"],["A","D","E","E"]],"ABCCED"] → true
+// 自测  同一路径不能重复利用某个格子，但失败后它应可用于另一条路径。只允许上下左右移动。
 // 10_回溯 / 02_约束搜索与剪枝 · 全局 #24
 // https://leetcode.cn/problems/word-search/
 // 原地标记与回溯、字符频率剪枝与稀有端优先搜索、集合记录当前路径占用的格子
@@ -15,6 +18,7 @@ namespace method1 {
 class Solution {
 public:
     bool exist(vector<vector<char>>& board, string word) {
+        // 1. 将本条路径上的格子暂时标记为不可用，防止同一字符被反复借用。
         int m = board.size(), n = board[0].size();
         int dirs[5] = {-1, 0, 1, 0, -1};
         function<bool(int, int, int)> dfs = [&](int i, int j, int k) -> bool {
@@ -32,6 +36,7 @@ public:
                     return true;
                 }
             }
+            // 2. 这条路径没有成功，恢复原字符才能让别的起点再次尝试。
             board[i][j] = c;
             return false;
         };
@@ -48,6 +53,7 @@ public:
 }
 
 // 解法 2 · 字符频率剪枝与稀有端优先搜索
+// 以 dfs(board, word, r, c, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We want to check if the word can be formed by moving up/down/left/right in the grid, using each cell at most once in a single path. Instead of keeping a separate `visited` matrix (extra space), we temporarily mark the current cell as used by replacing its character with a special value (like `'#'`). This means: - If we ever see `'#'`, we know this cell is already in our current path → we can't reuse it. - After exploring fr…
 // 时间: O(m * 4 ^ n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/search-for-word.md
@@ -91,6 +97,7 @@ public:
 }
 
 // 解法 3 · 集合记录当前路径占用的格子
+// 以 dfs(board, word, r, c, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We need to check if the word can be formed by walking up/down/left/right on the grid, using each cell at most once in the same path. So for every cell, we try to start the word there: - If the current cell matches the current character, we move to its 4 neighbors for the next character. - While exploring, we mark the cell as visited (in a hash set) so we don't reuse it in the same path. - If a path fails, we undo (backtrack…
 // 时间: O(m * 4 ^ n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/search-for-word.md

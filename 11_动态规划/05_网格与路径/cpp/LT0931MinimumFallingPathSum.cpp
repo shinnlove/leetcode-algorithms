@@ -1,4 +1,8 @@
 // LeetCode 931 · 下降路径最小和 / Minimum Falling Path Sum · Medium
+// 配套笔记  ../LT_0931_动态规划_下降路径最小和.md
+// 每步可走到下一行相邻三列。
+// 手算样例 1（参数列表 → 参考结果）  [[[2,1,3],[6,5,4],[7,8,9]]] → 13
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #412
 // https://leetcode.cn/problems/minimum-falling-path-sum/
 // 动态规划（滚动数组）、递归、动态规划 (自顶向下)
@@ -16,6 +20,7 @@ class Solution {
 public:
     int minFallingPathSum(vector<vector<int>>& matrix) {
         int n = matrix.size();
+        // 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n);
         for (auto& row : matrix) {
             auto g = f;
@@ -55,8 +60,10 @@ private:
 public:
     int minFallingPathSum(vector<vector<int>>& matrix) {
         int N = matrix.size();
+        // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (int c = 0; c < N; c++) {
+            // 2. res 是滚动维护的历史最小值。新候选 dfs(0, c, matrix, N) 不能改进时保留原值。
             res = min(res, dfs(0, c, matrix, N));
         }
         return res;
@@ -83,6 +90,7 @@ private:
             dfs(r + 1, c, matrix, N),
             dfs(r + 1, c + 1, matrix, N)
         });
+        // 1. 需要交出的状态是 cache[r][c]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return cache[r][c];
     }
 
@@ -91,8 +99,10 @@ public:
         int N = matrix.size();
         cache = vector<vector<int>>(N, vector<int>(N, INT_MIN));
 
+        // 2. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MAX;
         for (int c = 0; c < N; c++) {
+            // 3. res 是滚动维护的历史最小值。新候选 dfs(0, c, matrix, N) 不能改进时保留原值。
             res = min(res, dfs(0, c, matrix, N));
         }
         return res;

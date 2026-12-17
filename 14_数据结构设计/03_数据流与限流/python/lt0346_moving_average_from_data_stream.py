@@ -1,4 +1,8 @@
 # LeetCode 346 · 数据流中的移动平均值 / Moving Average from Data Stream · Easy
+# 配套笔记  ../LT_0346_数据结构设计_数据流中的移动平均值.md
+# 固定容量队列与滚动和求均值。
+# 手算样例 1（参数列表 → 参考结果）  [["MovingAverage","next","next","next","next"],[[3],[1],[10],[3],[5]]] → [null,1.0,5.5,4.66667,6.0]
+# 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
 # 14_数据结构设计 / 03_数据流与限流 · 全局 #474
 # https://leetcode.cn/problems/moving-average-from-data-stream/
 # 循环数组、队列
@@ -51,7 +55,6 @@ class MovingAverageV2:
 
     def next(self, val: int) -> float:
         if len(self.q) == self.n:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             self.s -= self.q.popleft()
         self.q.append(val)
         self.s += val

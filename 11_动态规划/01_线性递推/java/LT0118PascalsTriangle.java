@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 118 · 杨辉三角 / Pascal's Triangle · Easy
+ * 配套笔记  ../LT_0118_动态规划_杨辉三角.md
+ * 生成杨辉三角所有行。
+ * 手算样例 1（参数列表 → 参考结果）  [5] → [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #132
  * https://leetcode.cn/problems/pascals-triangle/
  * 模拟
@@ -40,6 +44,7 @@ public class LT0118PascalsTriangle {
                     for (int j = 1; j < f.get(i).size(); ++j) {
                         g.add(f.get(i).get(j - 1) + f.get(i).get(j));
                     }
+                    // 样例 1 中，观察本行执行后 g 的变化（节选）  [1,1] → [1,2,1] → [1,3,3,1] → [1,4,6,4,1]。
                     g.add(1);
                     f.add(g);
                 }
@@ -51,7 +56,6 @@ public class LT0118PascalsTriangle {
 
     /**
      * 解法 2 · 哈希集合与位运算
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n^2)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/118.%20Pascal%27s%20Triangle
      */
@@ -63,6 +67,7 @@ public class LT0118PascalsTriangle {
             for (int i = 0; i < numRows; ++i) {
               Integer[] temp = new Integer[i + 1];
               Arrays.fill(temp, 1);
+              // 样例 1 中，观察本行执行后 ans 的变化（节选）  [[1]] → [[1],[1,1]] → [[1],[1,1],[1,1,1]] → [[1],[1,1],[1,1,1],[1,1,1,1]]。
               ans.add(Arrays.asList(temp));
             }
 

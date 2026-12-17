@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2265 · 统计值等于子树平均值的节点数 / Count Nodes Equal to Average of Subtree · Medium
+ * 配套笔记  ../LT_2265_二叉树与多叉树_统计值等于子树平均值的节点数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,8,5,0,1,null,6]] → 5
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #790
  * https://leetcode.cn/problems/count-nodes-equal-to-average-of-subtree/
  * DFS
@@ -36,11 +39,14 @@ public class LT2265CountNodesEqualToAverageOfSubtree {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[2];
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] l = dfs(root.left);
                 int[] r = dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 s 的变化（节选）  0 → 1 → 9 → 6。
                 int s = l[0] + r[0] + root.val;
                 int n = l[1] + r[1] + 1;
                 if (s / n == root.val) {
@@ -54,7 +60,6 @@ public class LT2265CountNodesEqualToAverageOfSubtree {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return new int[] {nodeSum, nodeCount}` 给出了这一版最终取值的位置。
      * 树有 n 个节点。遍历、建父映射或逐层处理的时间 O(n)，显式存储或递归栈保守上界 O(n)；只沿祖先链维护状态时为 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2265.java
      */
@@ -73,11 +78,13 @@ public class LT2265CountNodesEqualToAverageOfSubtree {
         }
 
         private int[] postOrder(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return new int[2];
             }
             int[] left = postOrder(root.left);
             int[] right = postOrder(root.right);
+            // 2. 样例 1 中，观察本行执行后 nodeSum 的变化（节选）  0 → 1 → 9 → 6。
             int nodeSum = left[0] + right[0] + root.val;
             int nodeCount = left[1] + right[1] + 1;
             if (root.val == nodeSum / nodeCount) {

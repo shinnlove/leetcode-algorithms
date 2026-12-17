@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1137 · 第 N 个泰波那契数 / N-th Tribonacci Number · Easy
+ * 配套笔记  ../LT_1137_动态规划_第_N_个泰波那契数.md
+ * 状态扩展为前三项。
+ * 手算样例 1（参数列表 → 参考结果）  [4] → 4
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #239
  * https://leetcode.cn/problems/n-th-tribonacci-number/
  * 动态规划、矩阵快速幂加速递推、动态规划 (自顶向下)
@@ -43,6 +47,7 @@ public class LT1137NThTribonacciNumber {
             public int tribonacci(int n) {
                 int a = 0, b = 1, c = 1;
                 while (n-- > 0) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  2 → 4 → 7 → 13。
                     int d = a + b + c;
                     a = b;
                     b = c;
@@ -72,6 +77,7 @@ public class LT1137NThTribonacciNumber {
                 int[][] res = pow(a, n - 3);
                 int ans = 0;
                 for (int x : res[0]) {
+                    // 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += x;
                 }
                 return ans;
@@ -115,6 +121,7 @@ public class LT1137NThTribonacciNumber {
             private HashMap<Integer, Integer> dp = new HashMap<>();
 
             public int tribonacci(int n) {
+                // 1. 边界自测  令 n 恰好等于 2，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n <= 2) {
                     return n == 0 ? 0 : 1;
                 }
@@ -122,6 +129,7 @@ public class LT1137NThTribonacciNumber {
                     return dp.get(n);
                 }
 
+                // 2. 样例 1 中，观察本行执行后 dp 的变化（节选）  {3:2} → {3:2,4:4}。
                 dp.put(n, tribonacci(n - 1) + tribonacci(n - 2) + tribonacci(n - 3));
                 return dp.get(n);
             }

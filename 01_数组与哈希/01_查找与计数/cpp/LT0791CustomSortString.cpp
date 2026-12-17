@@ -1,4 +1,7 @@
 // LeetCode 791 · 自定义字符串排序 / Custom Sort String · Medium
+// 配套笔记  ../LT_0791_数组与哈希_自定义字符串排序.md
+// 手算样例 1（参数列表 → 参考结果）  ["cba","abcd"] → "cbad"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #593
 // https://leetcode.cn/problems/custom-sort-string/
 // 自定义排序、字符计数、Frequency Count
@@ -17,7 +20,6 @@ public:
     string customSortString(string order, string s) {
         int d[26] = {0};
         for (int i = 0; i < order.size(); ++i) d[order[i] - 'a'] = i;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(s.begin(), s.end(), [&](auto a, auto b) { return d[a - 'a'] < d[b - 'a']; });
         return s;
     }
@@ -33,6 +35,7 @@ class Solution {
 public:
     string customSortString(string order, string s) {
         int cnt[26] = {0};
+        // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         for (char& c : s) ++cnt[c - 'a'];
         string ans;
         for (char& c : order)
@@ -54,6 +57,7 @@ public:
     string customSortString(string order, string s) {
         vector<int> count(26, 0);
         for (char c : s) {
+            // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[c - 'a']++;
         }
 
@@ -61,6 +65,7 @@ public:
         for (char c : order) {
             int idx = c - 'a';
             while (count[idx] > 0) {
+                // 2. 本轮对 res 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += c;
                 count[idx]--;
             }
@@ -70,6 +75,7 @@ public:
             char c = 'a' + idx;
             while (count[idx] > 0) {
                 res += c;
+                // 3. count 以 idx 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[idx]--;
             }
         }

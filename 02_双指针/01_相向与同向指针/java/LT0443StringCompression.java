@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 443 · 压缩字符串 / String Compression · Medium
+ * 配套笔记  ../LT_0443_双指针_压缩字符串.md
+ * 读写分离，对连续段写字符与计数。
+ * 手算样例 1（参数列表 → 参考结果）  [["a","a","b","b","c","c","c"]] → 6
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #87
  * https://leetcode.cn/problems/string-compression/
  * 原地覆盖，逐组编码字符和组长、把计数逐位倒写再局部翻转、独立游程缓冲，再复制有效前缀
@@ -46,6 +50,7 @@ public class LT0443StringCompression {
                     }
                     chars[k++] = chars[i];
                     if (j - i > 1) {
+                        // 样例 1 中，观察本行执行后 cnt 的变化（节选）  "2" → "2" → "3"。
                         String cnt = String.valueOf(j - i);
                         for (char c : cnt.toCharArray()) {
                             chars[k++] = c;

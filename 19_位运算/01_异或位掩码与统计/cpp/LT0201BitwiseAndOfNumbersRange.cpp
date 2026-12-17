@@ -1,4 +1,8 @@
 // LeetCode 201 · 数字范围按位与 / Bitwise AND of Numbers Range · Medium
+// 配套笔记  ../LT_0201_位运算_数字范围按位与.md
+// 区间按位与等于两端共同高位前缀。
+// 手算样例 1（参数列表 → 参考结果）  [5,7] → 4
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #340
 // https://leetcode.cn/problems/bitwise-and-of-numbers-range/
 // 位运算、位运算 - I、位运算 - II
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int rangeBitwiseAnd(int left, int right) {
+        // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (left < right) {
             right &= (right - 1);
         }
@@ -33,6 +38,7 @@ public:
     int rangeBitwiseAnd(int left, int right) {
         int res = 0;
         for (int i = 0; i < 32; i++) {
+            // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             int bit = (left >> i) & 1;
             if (!bit) {
                 continue;
@@ -41,6 +47,7 @@ public:
             int remain = left % (1 << (i + 1));
             uint diff = (1ul << (i + 1)) - remain;
             if (right - left < diff) {
+                // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 res |= (1 << i);
             }
         }

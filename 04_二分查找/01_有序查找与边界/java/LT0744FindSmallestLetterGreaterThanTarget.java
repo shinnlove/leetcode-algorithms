@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 744 · 寻找比目标字母大的最小字母 / Find Smallest Letter Greater Than Target · Easy
+ * 配套笔记  ../LT_0744_二分查找_寻找比目标字母大的最小字母.md
+ * 手算样例 1（参数列表 → 参考结果）  [["c","f","j"],"a"] → "c"
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #640
  * https://leetcode.cn/problems/find-smallest-letter-greater-than-target/
  * 二分查找
@@ -42,7 +45,6 @@ public class LT0744FindSmallestLetterGreaterThanTarget {
 
     /**
      * 解法 2 · 双指针
-     * 完整实现位于本题的 Java 文件。返回处 `return letters[start]` 给出了这一版最终取值的位置。
      * 排序数组中的上界二分 O(log n)，线性扫描 O(n)，额外 O(1)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0744_find_smallest_letter_greater_than_target/Solution.java
      */
@@ -50,16 +52,19 @@ public class LT0744FindSmallestLetterGreaterThanTarget {
         public static class Solution {
             public char nextGreatestLetter(char[] letters, char target) {
                 int start = 0;
+                // 1. end 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int end = letters.length - 1;
                 // If target is greater than last element return first element of the array.
                 if (letters[letters.length - 1] <= target) {
                     return letters[start];
                 }
                 while (start < end) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = start + (end - start) / 2;
                     if (letters[mid] <= target) {
                         start = mid + 1;
                     } else {
+                        // 3. 样例 1 中，观察本行执行后 end 的变化（节选）  1 → 0。
                         end = mid;
                     }
                 }

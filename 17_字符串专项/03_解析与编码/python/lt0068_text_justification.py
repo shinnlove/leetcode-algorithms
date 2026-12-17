@@ -1,4 +1,7 @@
 # LeetCode 68 · 文本左右对齐 / Text Justification · Hard
+# 配套笔记  ../LT_0068_字符串专项_文本左右对齐.md
+# 非末行平均分配空格，余数放左侧；末行左对齐。
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #133
 # https://leetcode.cn/problems/text-justification/
 # 模拟
@@ -24,6 +27,7 @@ class SolutionV1:
     def fullJustify(self, words: list[str], maxWidth: int) -> list[str]:
         ans = []
         i, n = 0, len(words)
+        # 1. 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < n:
             t = []
             cnt = len(words[i])
@@ -42,6 +46,7 @@ class SolutionV1:
             w, m = divmod(space_width, len(t) - 1)
             row = []
             for j, s in enumerate(t[:-1]):
+                # 2. 样例 1 中的一步  s="This", row=[] → row=["This"]。
                 row.append(s)
                 row.append(' ' * (w + (1 if j < m else 0)))
             row.append(t[-1])
@@ -53,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/text-justification.cpp
 # Time:  O(n)
@@ -67,6 +71,7 @@ class SolutionV2(object):
         :rtype: List[str]
         """
         def addSpaces(i, spaceCnt, maxWidth, is_last):
+            # 边界自测  令 i 恰好等于 spaceCnt，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i < spaceCnt:
                 # For the last line of text, it should be left justified,
                 # and no extra space is inserted between words.

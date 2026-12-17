@@ -1,4 +1,7 @@
 // LeetCode 3487 · 删除后的最大子数组元素和 / Maximum Unique Subarray Sum After Deletion · Easy
+// 配套笔记  ../LT_3487_贪心_删除后的最大子数组元素和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 15
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #905
 // https://leetcode.cn/problems/maximum-unique-subarray-sum-after-deletion/
 // 贪心 + 哈希表
@@ -24,6 +27,7 @@ public:
             if (x < 0 || s.contains(x)) {
                 continue;
             }
+            // 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x;
             s.insert(x);
         }
@@ -33,7 +37,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3487.%20Maximum%20Unique%20Subarray%20Sum%20After%20Deletion
 namespace method2 {
@@ -41,6 +44,7 @@ class Solution {
  public:
   int maxSum(vector<int>& nums) {
     const int mx = ranges::max(nums);
+    // 边界自测  令 mx 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
     if (mx <= 0)
       return mx;
     unordered_set<int> numsSet(nums.begin(), nums.end());

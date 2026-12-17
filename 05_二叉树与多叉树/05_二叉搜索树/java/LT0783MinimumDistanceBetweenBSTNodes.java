@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 783 · 二叉搜索树节点最小距离 / Minimum Distance Between BST Nodes · Easy
+ * 配套笔记  ../LT_0783_二叉树与多叉树_二叉搜索树节点最小距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #624
  * https://leetcode.cn/problems/minimum-distance-between-bst-nodes/
  * 中序遍历、Morris Traversal
@@ -29,6 +32,7 @@ public class LT0783MinimumDistanceBetweenBSTNodes {
     public static class Method1 {
         public static class Solution {
             private final int inf = 1 << 30;
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int ans = inf;
             private int pre = -inf;
 
@@ -38,11 +42,14 @@ public class LT0783MinimumDistanceBetweenBSTNodes {
             }
 
             private void dfs(TreeNode root) {
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 ans = Math.min(ans, root.val - pre);
+                // 4. 样例 1 中，观察本行执行后 pre 的变化（节选）  1 → 2 → 3 → 4。
                 pre = root.val;
                 dfs(root.right);
             }
@@ -79,11 +86,13 @@ public class LT0783MinimumDistanceBetweenBSTNodes {
                 while (cur != null) {
                     if (cur.left == null) {
                         if (prevVal != Integer.MAX_VALUE) {
+                            // 1. res 是滚动维护的历史最小值。新候选 cur.val - prevVal 不能改进时保留原值。
                             res = Math.min(res, cur.val - prevVal);
                         }
                         prevVal = cur.val;
                         cur = cur.right;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 prev 的变化（节选）  树节点(2) → 树节点(1) → 树节点(1) → 树节点(2)。
                         TreeNode prev = cur.left;
                         while (prev.right != null && prev.right != cur) {
                             prev = prev.right;
@@ -137,21 +146,25 @@ public class LT0783MinimumDistanceBetweenBSTNodes {
             }
 
             private int dfs(TreeNode root, TreeNode node) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return Integer.MAX_VALUE;
                 }
                 int res = dfs1(root, node);
+                // 2. res 是滚动维护的历史最小值。新候选 dfs(root, node.left) 不能改进时保留原值。
                 res = Math.min(res, dfs(root, node.left));
                 res = Math.min(res, dfs(root, node.right));
                 return res;
             }
 
             private int dfs1(TreeNode root, TreeNode node) {
+                // 3. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return Integer.MAX_VALUE;
                 }
                 int res = Integer.MAX_VALUE;
                 if (root != node) {
+                    // 4. 样例 1 中，观察本行执行后 res 的变化（节选）  2 → 3 → 1 → 2。
                     res = Math.abs(root.val - node.val);
                 }
                 res = Math.min(res, dfs1(root.left, node));

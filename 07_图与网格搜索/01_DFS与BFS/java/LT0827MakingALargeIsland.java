@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 827 · 最大人工岛 / Making A Large Island · Hard
+ * 配套笔记  ../LT_0827_图与网格搜索_最大人工岛.md
+ * 先标记岛屿编号与面积，翻零时对相邻编号去重后求和。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,1]]] → 3
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #227
  * https://leetcode.cn/problems/making-a-large-island/
  * DFS
@@ -37,6 +41,7 @@ public class LT0827MakingALargeIsland {
             private int[] cnt;
             private int[][] p;
             private int[][] grid;
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
 
             public int largestIsland(int[][] grid) {
@@ -49,6 +54,7 @@ public class LT0827MakingALargeIsland {
                     for (int j = 0; j < n; ++j) {
                         if (grid[i][j] == 1 && p[i][j] == 0) {
                             ++root;
+                            // 2. ans 是滚动维护的历史最大值。新候选 dfs(i, j) 不能改进时保留原值。
                             ans = Math.max(ans, dfs(i, j));
                         }
                     }
@@ -61,6 +67,7 @@ public class LT0827MakingALargeIsland {
                                 int x = i + dirs[k];
                                 int y = j + dirs[k + 1];
                                 if (x >= 0 && x < n && y >= 0 && y < n) {
+                                    // 3. 样例 1 中，观察本行执行后 s 的变化（节选）  [2] → [1,2] → [1] → [1,2]。
                                     s.add(p[x][y]);
                                 }
                             }
@@ -68,6 +75,7 @@ public class LT0827MakingALargeIsland {
                             for (int x : s) {
                                 t += cnt[x];
                             }
+                            // 4. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                             ans = Math.max(ans, t);
                         }
                     }
@@ -93,7 +101,6 @@ public class LT0827MakingALargeIsland {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 先标记各岛面积，再枚举翻转的格子，时间 O(mn)，区域编号、访问表或栈 O(mn)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0827_making_a_large_island/Solution.java
      */
@@ -127,6 +134,7 @@ public class LT0827MakingALargeIsland {
                 if (p[a] == a) {
                     return a;
                 }
+                // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[a] = find(p[a]);
                 return p[a];
             }
@@ -173,9 +181,11 @@ public class LT0827MakingALargeIsland {
                             for (int val : sz.values()) {
                                 t += val;
                             }
+                            // 2. m 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                             m = Math.max(m, t);
                             sz.clear();
                         } else {
+                            // 3. m 是滚动维护的历史最大值。新候选 s[i * rl + j] 不能改进时保留原值。
                             m = Math.max(m, s[i * rl + j]);
                         }
                     }

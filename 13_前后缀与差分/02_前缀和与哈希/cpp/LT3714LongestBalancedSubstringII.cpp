@@ -1,4 +1,7 @@
 // LeetCode 3714 · 最长的平衡子串 II / Longest Balanced Substring II · Medium
+// 配套笔记  ../LT_3714_前后缀与差分_最长的平衡子串_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["abbac"] → 4
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #898
 // https://leetcode.cn/problems/longest-balanced-substring-ii/
 // 枚举 + 前缀和 + 哈希表
@@ -29,6 +32,7 @@ private:
             while (j < n && s[j] == s[i]) {
                 ++j;
             }
+            // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, j - i);
             i = j;
         }
@@ -74,6 +78,7 @@ private:
 
         for (int i = 0; i < (int) s.size(); i++) {
             char c = s[i];
+            // 2. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
             int x = cnt[0] - cnt[1];
             int y = cnt[1] - cnt[2];
@@ -92,7 +97,6 @@ private:
 }
 
 // 解法 2 · 哈希表, 前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-substring-ii.cpp
 namespace method2 {
@@ -119,6 +123,7 @@ public:
             for (int i = 0; i < size(s); ++i) {
                 ++cnt;
                 if (i + 1 == size(s) || s[i + 1] != s[i]) {
+                    // 1. result 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                     result = max(result, cnt);
                     cnt = 0;
                 }
@@ -140,6 +145,7 @@ public:
                     continue;
                 }
                 if (lookup.count(cnt)) {
+                    // 2. result 是滚动维护的历史最大值。新候选 i - lookup[cnt] 不能改进时保留原值。
                     result = max(result, i - lookup[cnt]);
                 } else {
                     lookup[cnt] = i;
@@ -161,6 +167,7 @@ public:
                     --b;
                 }
                 if (lookup.count({a, b})) {
+                    // 3. result 是滚动维护的历史最大值。新候选 i - lookup[{a, b}] 不能改进时保留原值。
                     result = max(result, i - lookup[{a, b}]);
                 } else {
                     lookup[{a, b}] = i;

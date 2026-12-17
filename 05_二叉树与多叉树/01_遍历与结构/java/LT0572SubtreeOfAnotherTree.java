@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 572 · 另一棵树的子树 / Subtree of Another Tree · Easy
+ * 配套笔记  ../LT_0572_二叉树与多叉树_另一棵树的子树.md
+ * 在每个候选根做同树判断。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2],[4,1,2]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #316
  * https://leetcode.cn/problems/subtree-of-another-tree/
  * DFS
@@ -28,6 +32,7 @@ public class LT0572SubtreeOfAnotherTree {
     public static class Method1 {
         public static class Solution {
             public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return false;
                 }
@@ -36,6 +41,7 @@ public class LT0572SubtreeOfAnotherTree {
             }
 
             private boolean same(TreeNode p, TreeNode q) {
+                // 2. 处理 p 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (p == null || q == null) {
                     return p == q;
                 }
@@ -47,7 +53,6 @@ public class LT0572SubtreeOfAnotherTree {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 直接从每个候选根核对子树，最坏 O(nm)，调用栈 O(n+m)；序列化并做线性串匹配时 O(n+m)。
      * 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/java/572_Subtree_of_Another_Tree.java
      */
@@ -70,6 +75,7 @@ public class LT0572SubtreeOfAnotherTree {
                 return tree1.indexOf(tree2) >= 0;
             }
             public String preorder(TreeNode t, boolean left) {
+                // 处理 t 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (t == null) {
                     if (left)
                         return "lnull";

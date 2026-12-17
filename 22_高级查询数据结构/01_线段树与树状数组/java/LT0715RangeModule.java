@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 715 · Range 模块 / Range Module · Hard
+ * 配套笔记  ../LT_0715_高级查询数据结构_Range_模块.md
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #686
  * https://leetcode.cn/problems/range-module/
  * 线段树
@@ -52,6 +54,7 @@ public class LT0715RangeModule {
                 }
                 pushdown(node);
                 int mid = (l + r) >> 1;
+                // 1. 边界自测  令 left 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (left <= mid) {
                     modify(left, right, v, l, mid, node.left);
                 }
@@ -70,6 +73,7 @@ public class LT0715RangeModule {
                     return node.v;
                 }
                 pushdown(node);
+                // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  500000000 → 250000000 → 125000000 → 62500000。
                 int mid = (l + r) >> 1;
                 boolean v = true;
                 if (left <= mid) {

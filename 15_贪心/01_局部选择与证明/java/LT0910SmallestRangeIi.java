@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 910 · 最小差值 II / Smallest Range II · Medium
+ * 配套笔记  ../LT_0910_贪心_最小差值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1],0] → 0
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1849
  * https://leetcode.cn/problems/smallest-range-ii/
  * 贪心 + 枚举
@@ -32,13 +35,14 @@ public class LT0910SmallestRangeIi {
     public static class Method1 {
         public static class Solution {
             public int smallestRangeII(int[] nums, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 int n = nums.length;
                 int ans = nums[n - 1] - nums[0];
                 for (int i = 1; i < n; ++i) {
                     int mi = Math.min(nums[0] + k, nums[i] - k);
                     int mx = Math.max(nums[i - 1] + k, nums[n - 1] - k);
+                    // 2. ans 是滚动维护的历史最小值。新候选 mx - mi 不能改进时保留原值。
                     ans = Math.min(ans, mx - mi);
                 }
                 return ans;

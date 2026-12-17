@@ -1,4 +1,7 @@
 # LeetCode 3516 · 找到最近的人 / Find Closest Person · Easy
+# 配套笔记  ../LT_3516_数学与数论_找到最近的人.md
+# 手算样例 1（参数列表 → 参考结果）  [2,7,4] → 1
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1175
 # https://leetcode.cn/problems/find-closest-person/
 # 数学
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3500-3599/3516.Find%20Closest%20Person/README.md
 class SolutionV1:
     def findClosest(self, x: int, y: int, z: int) -> int:
+        # 样例 1 中的一步  x=2, z=4 → a=2。
         a = abs(x - z)
         b = abs(y - z)
         return 0 if a == b else (1 if a < b else 2)

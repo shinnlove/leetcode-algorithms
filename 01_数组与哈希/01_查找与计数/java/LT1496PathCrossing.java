@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1496 · 判断路径是否相交 / Path Crossing · Easy
+ * 配套笔记  ../LT_1496_数组与哈希_判断路径是否相交.md
+ * 手算样例 1（参数列表 → 参考结果）  ["NES"] → false
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1220
  * https://leetcode.cn/problems/path-crossing/
  * 哈希表、哈希集合、哈希集合 (Custom Hash)
@@ -80,6 +83,7 @@ public class LT1496PathCrossing {
                     else if (c == 'E') x++;
                     else if (c == 'W') x--;
 
+                    // 样例 1 中，观察本行执行后 pos 的变化（节选）  "0,1" → "1,1" → "1,0"。
                     String pos = x + "," + y;
                     if (visit.contains(pos)) return true;
                     visit.add(pos);
@@ -109,6 +113,7 @@ public class LT1496PathCrossing {
                     else if (c == 'E') x++;
                     else if (c == 'W') x--;
 
+                    // 样例 1 中，观察本行执行后 pos 的变化（节选）  1 → 4294967297 → 4294967296。
                     long pos = hash(x, y);
                     if (visit.contains(pos)) return true;
                     visit.add(pos);

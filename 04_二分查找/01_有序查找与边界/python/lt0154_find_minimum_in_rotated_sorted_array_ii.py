@@ -1,4 +1,7 @@
 # LeetCode 154 · 寻找旋转排序数组中的最小值 II / Find Minimum in Rotated Sorted Array II · Hard
+# 配套笔记  ../LT_0154_二分查找_寻找旋转排序数组中的最小值_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5]] → 1
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #692
 # https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array-ii/
 # 二分查找
@@ -24,12 +27,15 @@ class SolutionV1:
     def findMin(self, nums: list[int]) -> int:
         l, r = 0, len(nums) - 1
         while l < r:
+            # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) >> 1
             if nums[mid] > nums[r]:
+                # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1
             elif nums[mid] == nums[r]:
                 r -= 1
             else:
+                # 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid
         return nums[l]
 
@@ -53,6 +59,7 @@ class SolutionV2(object):
             if p2 - p1 == 1:
                 mid = p2
                 break
+            # 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (p1 + p2) // 2
             if nums[mid] == nums[p1] and nums[mid] == nums[p2]:
                 return self.minInOrder(nums, p1, p2)

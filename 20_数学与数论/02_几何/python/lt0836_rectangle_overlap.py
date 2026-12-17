@@ -1,4 +1,7 @@
 # LeetCode 836 · 矩形重叠 / Rectangle Overlap · Easy
+# 配套笔记  ../LT_0836_数学与数论_矩形重叠.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,0,2,2],[1,1,3,3]] → true
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #523
 # https://leetcode.cn/problems/rectangle-overlap/
 # 判断不重叠的情况
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0836.Rectangle%20Overlap/README.md
 class SolutionV1:
     def isRectangleOverlap(self, rec1: list[int], rec2: list[int]) -> bool:
+        # 样例 1 中的一步  rec1=[0,0,2,2] → x1=0, y1=0, x2=2, y2=2。
         x1, y1, x2, y2 = rec1
         x3, y3, x4, y4 = rec2
         return not (y3 >= y2 or y4 <= y1 or x3 >= x2 or x4 <= x1)
@@ -31,7 +35,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return (intersect(rec1[0], rec1[2], rec2[0], rec2[2]) and` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rectangle-overlap.cpp
 # Time:  O(1)

@@ -1,4 +1,7 @@
 // LeetCode 3272 · 统计好整数的数目 / Find the Count of Good Integers · Hard
+// 配套笔记  ../LT_3272_数学与数论_统计好整数的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [3,5] → 27
+// 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
 // 20_数学与数论 / 03_组合计数与模运算 · 全局 #1854
 // https://leetcode.cn/problems/find-the-count-of-good-integers/
 // 枚举 + 组合数学
@@ -32,7 +35,7 @@ public:
                 continue;
             }
             string t = s;
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(t.begin(), t.end());
             if (vis.count(t)) {
                 continue;
@@ -46,6 +49,7 @@ public:
             for (int x : cnt) {
                 res /= fac[x];
             }
+            // 2. 本轮对 ans 的贡献是 res。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += res;
         }
         return ans;
@@ -54,7 +58,6 @@ public:
 }
 
 // 解法 2 · 组合计数, 频数表
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n + 10 * 10^((n + 1)/2))，空间 O(n + 10 * (10 * nHr(10, n/2)))
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-count-of-good-integers.cpp
 namespace method2 {
@@ -83,6 +86,7 @@ public:
             }
             int result = 0;
             for (; x; x /= 10) {
+                // result 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 result = result * 10 + x % 10;
             }
             return result;
@@ -131,7 +135,6 @@ public:
 }
 
 // 解法 3 · 排序、哈希计数、哈希集合
-// 代码使用有穷排列枚举、递归调用。与首解相比，省去反转顺序、字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n · 10^{n / 2})，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3272.%20Find%20the%20Count%20of%20Good%20Integers
 namespace method3 {
@@ -151,7 +154,7 @@ class Solution {
       if (stol(palindrome) % k != 0)
         continue;
       string sortedDigits = palindrome;
-      // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+      // 1. 直接重排 sortedDigits 会改变下标对应的元素。后面若需要原下标，必须另行保留。
       ranges::sort(sortedDigits);
       if (seen.contains(sortedDigits))
         continue;
@@ -167,6 +170,7 @@ class Solution {
       for (const int freq : digitCount)
         if (freq > 1)
           permutations /= factorial(freq);
+      // 2. 本轮对 ans 的贡献是 permutations。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += permutations;
     }
 

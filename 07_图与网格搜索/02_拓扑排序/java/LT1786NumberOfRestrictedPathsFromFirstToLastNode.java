@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1786 · 从第一个节点出发到最后一个节点的受限路径数 / Number of Restricted Paths From First to Last Node · Medium
+ * 配套笔记  ../LT_1786_图与网格搜索_从第一个节点出发到最后一个节点的受限路径数.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[1,2,3],[1,3,3],[2,3,1],[1,4,2],[5,2,2],[3,5,1],[5,4,10]]] → 3
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1643
  * https://leetcode.cn/problems/number-of-restricted-paths-from-first-to-last-node/
  * 堆优化 Dijkstra + 记忆化搜索、堆优化 Dijkstra + 动态规划、堆
@@ -40,6 +43,7 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
      */
     public static class Method1 {
         public static class Solution {
+            // 1. 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private static final int INF = Integer.MAX_VALUE;
             private static final int MOD = (int) 1e9 + 7;
             private List<int[]>[] g;
@@ -66,7 +70,6 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
                 Arrays.fill(f, -1);
                 dist[n] = 0;
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = q.poll();
                     int u = p[1];
                     for (int[] ne : g[u]) {
@@ -91,6 +94,7 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
                 for (int[] ne : g[i]) {
                     int j = ne[0];
                     if (dist[i] > dist[j]) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 1 → 2 → 2。
                         ans = (ans + dfs(j)) % MOD;
                     }
                 }
@@ -108,6 +112,7 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
      */
     public static class Method2 {
         public static class Solution {
+            // 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private static final int INF = Integer.MAX_VALUE;
             private static final int MOD = (int) 1e9 + 7;
 
@@ -125,7 +130,6 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
                 Arrays.fill(dist, INF);
                 dist[n] = 0;
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = q.poll();
                     int u = p[1];
                     for (int[] ne : g[u]) {
@@ -142,7 +146,6 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
                 for (int i = 0; i < n; ++i) {
                     arr[i] = i + 1;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (i, j) -> dist[i] - dist[j]);
                 for (int i : arr) {
                     for (int[] ne : g[i]) {
@@ -159,7 +162,6 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
 
     /**
      * 解法 3 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1786.%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node
      */
@@ -197,8 +199,8 @@ public class LT1786NumberOfRestrictedPathsFromFirstToLastNode {
 
             while (!minHeap.isEmpty()) {
               final long d = minHeap.peek().getKey();
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int u = minHeap.poll().getValue();
+              // 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (d > dist[u])
                 continue;
               for (Pair<Integer, Integer> pair : graph[u]) {

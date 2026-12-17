@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2215 · 找出两数组的不同 / Find the Difference of Two Arrays · Easy
+ * 配套笔记  ../LT_2215_数组与哈希_找出两数组的不同.md
+ * 双向集合差。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[2,4,6]] → [[1,3],[4,6]]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #269
  * https://leetcode.cn/problems/find-the-difference-of-two-arrays/
  * 哈希表、排序、枚举所有候选
@@ -61,6 +65,7 @@ public class LT2215FindTheDifferenceOfTwoArrays {
             private Set<Integer> convert(int[] nums) {
                 Set<Integer> s = new HashSet<>();
                 for (int v : nums) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  [1] → [1,2] → [1,2,3] → [2]。
                     s.add(v);
                 }
                 return s;
@@ -77,7 +82,7 @@ public class LT2215FindTheDifferenceOfTwoArrays {
     public static class Method2 {
         public static class Solution {
             public List<List<Integer>> findDifference(int[] nums1, int[] nums2) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums1);
                 Arrays.sort(nums2);
 
@@ -94,12 +99,14 @@ public class LT2215FindTheDifferenceOfTwoArrays {
             private List<Integer> helper(int[] A, int[] B) {
                 int n = A.length, m = B.length, j = 0;
                 List<Integer> res = new ArrayList<>();
+                // 2. 给 prev 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int prev = Integer.MIN_VALUE;
 
                 for (int num : A) {
                     if (num == prev) continue;
                     while (j < m && B[j] < num) j++;
                     if (j == m || B[j] != num) res.add(num);
+                    // 3. 样例 1 中，观察本行执行后 prev 的变化（节选）  1 → 2 → 3 → 2。
                     prev = num;
                 }
 
@@ -129,6 +136,7 @@ public class LT2215FindTheDifferenceOfTwoArrays {
                         }
                     }
                     if (!found) {
+                        // 样例 1 中，观察本行执行后 res1 的变化（节选）  [1] → [1,3]。
                         res1.add(num1);
                     }
                 }

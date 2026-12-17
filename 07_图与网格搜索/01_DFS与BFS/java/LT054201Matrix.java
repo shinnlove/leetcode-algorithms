@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 542 · 01 矩阵 / 01 Matrix · Medium
+ * 配套笔记  ../LT_0542_图与网格搜索_01_矩阵.md
+ * 所有零同时作为距离零的源。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,0],[0,1,0],[0,0,0]]] → [[0,0,0],[0,1,0],[0,0,0]]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #429
  * https://leetcode.cn/problems/01-matrix/
  * BFS
@@ -48,9 +52,9 @@ public class LT054201Matrix {
                         }
                     }
                 }
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -69,7 +73,6 @@ public class LT054201Matrix {
 
     /**
      * 解法 2 · 状态递推
-     * 完整实现位于本题的 Java 文件。返回处 `return dist` 给出了这一版最终取值的位置。
      * 令 N 为输入格子或存储元素总数。每个状态处理常数个方向，时间 O(N)，辅助队列、DP 表或显式缓冲上界 O(N)，滚动行可更低。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0501_0600/s0542_01_matrix/Solution.java
      */
@@ -85,6 +88,7 @@ public class LT054201Matrix {
                         if (mat[i][j] == 0) {
                             dist[i][j] = 0;
                         } else {
+                            // 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                             if (i > 0) {
                                 dist[i][j] = Math.min(dist[i][j], dist[i - 1][j] + 1);
                             }
@@ -112,7 +116,6 @@ public class LT054201Matrix {
 
     /**
      * 解法 3 · w/ boolean array
-     * 代码使用显式栈。与首解相比，省去二维状态表。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/542.%2001%20Matrix
      */
@@ -133,7 +136,6 @@ public class LT054201Matrix {
 
             while (!q.isEmpty()) {
               final int i = q.peek().getKey();
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final int j = q.poll().getValue();
               for (int[] dir : DIRS) {
                 final int x = i + dir[0];

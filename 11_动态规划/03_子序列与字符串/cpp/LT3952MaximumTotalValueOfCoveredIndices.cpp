@@ -1,4 +1,7 @@
 // LeetCode 3952 · 下标覆盖处的最大总和 / Maximum Total Value of Covered Indices · Medium
+// 配套笔记  ../LT_3952_动态规划_下标覆盖处的最大总和.md
+// 手算样例 1（参数列表 → 参考结果）  [[9,2,6,1],"0101"] → 15
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1727
 // https://leetcode.cn/problems/maximum-total-value-of-covered-indices/
 // 连续段贪心
@@ -29,6 +32,7 @@ public:
             int j = i;
             for (; j < size(nums) && s[j] == '1'; ++j) {
                 result += nums[j];
+                // mn 是滚动维护的历史最小值。新候选 nums[j] 不能改进时保留原值。
                 mn = min(mn, nums[j]);
             }
             result -= mn;
@@ -40,7 +44,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp)` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-total-value-of-covered-indices.cpp
 namespace method2 {
@@ -50,7 +53,6 @@ public:
         static const int64_t NEG_INF = numeric_limits<int64_t>::min();
 
         vector<int64_t> dp(2, NEG_INF);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 0;
         for (int i = 0; i < size(nums); ++i) {
             vector<int64_t> new_dp(2, NEG_INF);

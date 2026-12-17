@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 825 · 适龄的朋友 / Friends Of Appropriate Ages · Medium
+ * 配套笔记  ../LT_0825_二分查找_适龄的朋友.md
+ * 手算样例 1（参数列表 → 参考结果）  [[16,16]] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1138
  * https://leetcode.cn/problems/friends-of-appropriate-ages/
  * 计数 + 枚举
@@ -41,6 +44,7 @@ public class LT0825FriendsOfAppropriateAges {
                 for (int ax = 1; ax < m; ++ax) {
                     for (int ay = 1; ay < m; ++ay) {
                         if (!(ay <= 0.5 * ax + 7 || ay > ax || (ay > 100 && ax < 100))) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 2 → 2 → 2。
                             ans += cnt[ax] * (cnt[ay] - (ax == ay ? 1 : 0));
                         }
                     }
@@ -53,7 +57,6 @@ public class LT0825FriendsOfAppropriateAges {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return !(ageB <= 0.5 * ageA + 7 || ageB > ageA || ageB > 100 && ageA < 100)` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/825.%20Friends%20Of%20Appropriate%20Ages
      */

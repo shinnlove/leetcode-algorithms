@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 913 · 猫和老鼠 / Cat and Mouse · Hard
+ * 配套笔记  ../LT_0913_图与网格搜索_猫和老鼠.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,5],[3],[0,4,5],[1,4,5],[2,3],[0,2,3]]] → 0
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1373
  * https://leetcode.cn/problems/cat-and-mouse/
  * 拓扑排序
@@ -70,7 +73,6 @@ public class LT0913CatAndMouse {
                     q.offer(new int[] {i, i, CAT_TURN});
                 }
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] state = q.poll();
                     int t = ans[state[0]][state[1]][state[2]];
                     List<int[]> prevStates = getPrevStates(state);
@@ -97,6 +99,7 @@ public class LT0913CatAndMouse {
             private List<int[]> getPrevStates(int[] state) {
                 List<int[]> pre = new ArrayList<>();
                 int m = state[0], c = state[1], t = state[2];
+                // 样例 1 中，观察本行执行后 pt 的变化（节选）  1 → 0 → 1 → 0。
                 int pt = t ^ 1;
                 if (pt == CAT_TURN) {
                     for (int pc : g[c]) {
@@ -117,7 +120,6 @@ public class LT0913CatAndMouse {
 
     /**
      * 解法 2 · 广度优先搜索
-     * 代码使用显式栈。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n^3)，空间 O(n^3)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/913.%20Cat%20and%20Mouse
      */
@@ -155,7 +157,6 @@ public class LT0913CatAndMouse {
               final int cat = q.peek()[0];
               final int mouse = q.peek()[1];
               final int move = q.peek()[2];
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final int state = q.poll()[3];
               if (cat == 2 && mouse == 1 && move == 0)
                 return state;

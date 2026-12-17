@@ -1,4 +1,7 @@
 // LeetCode 69 · x 的平方根 / Sqrt(x) · Easy
+// 配套笔记  ../LT_0069_二分查找_x_的平方根.md
+// 手算样例 1（参数列表 → 参考结果）  [4] → 2
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #75
 // https://leetcode.cn/problems/sqrtx/
 // 二分查找、In-Built Function、递归
@@ -17,6 +20,7 @@ public:
     int mySqrt(int x) {
         int l = 0, r = x;
         while (l < r) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r + 1ll) >> 1;
             if (mid > x / mid) {
                 r = mid - 1;
@@ -50,6 +54,7 @@ namespace method3 {
 class Solution {
 public:
     int mySqrt(int x) {
+        // 边界自测  令 x 恰好等于 2，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (x < 2) {
             return x;
         }

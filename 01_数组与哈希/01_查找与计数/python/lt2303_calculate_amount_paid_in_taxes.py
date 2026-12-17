@@ -1,4 +1,7 @@
 # LeetCode 2303 · 计算应缴税款总额 / Calculate Amount Paid in Taxes · Easy
+# 配套笔记  ../LT_2303_数组与哈希_计算应缴税款总额.md
+# 手算样例 1（参数列表 → 参考结果）  [[[3,50],[7,10],[12,25]],10] → 2.65
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1847
 # https://leetcode.cn/problems/calculate-amount-paid-in-taxes/
 # 模拟
@@ -24,6 +27,7 @@ class SolutionV1:
     def calculateTax(self, brackets: list[list[int]], income: int) -> float:
         ans = prev = 0
         for upper, percent in brackets:
+            # 样例 1 中的一步  ans=0, income=10, upper=3 → ans=150。
             ans += max(0, min(income, upper) - prev) * percent
             prev = upper
         return ans / 100

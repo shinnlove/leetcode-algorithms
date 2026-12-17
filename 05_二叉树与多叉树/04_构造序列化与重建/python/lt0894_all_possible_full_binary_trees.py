@@ -1,4 +1,7 @@
 # LeetCode 894 · 所有可能的真二叉树 / All Possible Full Binary Trees · Medium
+# 配套笔记  ../LT_0894_二叉树与多叉树_所有可能的真二叉树.md
+# 手算样例 2（参数列表 → 参考结果）  [3] → [[0,0,0]]
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #893
 # https://leetcode.cn/problems/all-possible-full-binary-trees/
 # 记忆化搜索、递归、递归 (优化)
@@ -29,7 +32,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def allPossibleFBT(self, n: int) -> list[Optional[TreeNode]]:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(n: int) -> list[Optional[TreeNode]]:
             if n == 1:
@@ -39,6 +42,7 @@ class SolutionV1:
                 j = n - 1 - i
                 for left in dfs(i):
                     for right in dfs(j):
+                        # 2. 样例 1 中的一步  left=节点(0), right=节点(0), ans=[] → ans=[节点(0)]。
                         ans.append(TreeNode(0, left, right))
             return ans
 

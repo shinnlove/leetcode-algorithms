@@ -1,4 +1,7 @@
 // LeetCode 622 · 设计循环队列 / Design Circular Queue · Medium
+// 配套笔记  ../LT_0622_数据结构设计_设计循环队列.md
+// 环形数组用头指针和长度区分空满。
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #424
 // https://leetcode.cn/problems/design-circular-queue/
 // 数组模拟、枚举所有候选

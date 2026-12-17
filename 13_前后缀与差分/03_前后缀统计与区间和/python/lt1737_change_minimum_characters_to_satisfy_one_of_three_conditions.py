@@ -1,4 +1,7 @@
 # LeetCode 1737 · 满足三条件之一需改变的最少字符数 / Change Minimum Characters to Satisfy One of Three Conditions · Medium
+# 配套笔记  ../LT_1737_前后缀与差分_满足三条件之一需改变的最少字符数.md
+# 手算样例 1（参数列表 → 参考结果）  ["aba","caa"] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1797
 # https://leetcode.cn/problems/change-minimum-characters-to-satisfy-one-of-three-conditions/
 # 计数 + 枚举
@@ -26,17 +29,21 @@ class SolutionV1:
             for i in range(1, 26):
                 t = sum(cnt1[i:]) + sum(cnt2[:i])
                 nonlocal ans
+                # 1. ans 是滚动维护的历史最小值。新候选 t 不能改进时保留原值。
                 ans = min(ans, t)
 
         m, n = len(a), len(b)
         cnt1 = [0] * 26
         cnt2 = [0] * 26
         for c in a:
+            # 2. cnt1 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt1[ord(c) - ord('a')] += 1
         for c in b:
+            # 3. cnt2 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt2[ord(c) - ord('a')] += 1
         ans = m + n
         for c1, c2 in zip(cnt1, cnt2):
+            # 4. 样例 1 中的一步  ans=6, m=3, n=3 → ans=2。
             ans = min(ans, m + n - c1 - c2)
         f(cnt1, cnt2)
         f(cnt2, cnt1)
@@ -47,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数
-# 代码使用散列表。与首解相比，省去递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m + n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/change-minimum-characters-to-satisfy-one-of-three-conditions.cpp
 # Time:  O(m + n)
@@ -67,6 +73,7 @@ class SolutionV2(object):
         count2 = collections.Counter(ord(c)-ord('a') for c in b)
         result = len(a) + len(b) - max((count1+count2).values())  # condition 3
         for i in range(26-1):
+            # 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if i > 0:
                 count1[i] += count1[i-1]
                 count2[i] += count2[i-1]

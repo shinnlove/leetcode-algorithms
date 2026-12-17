@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2379 · 得到 K 个黑块的最少涂色次数 / Minimum Recolors to Get K Consecutive Black Blocks · Easy
+ * 配套笔记  ../LT_2379_滑动窗口_得到_K_个黑块的最少涂色次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["WBBWWBBWBW",7] → 3
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #797
  * https://leetcode.cn/problems/minimum-recolors-to-get-k-consecutive-black-blocks/
  * 滑动窗口、枚举所有候选
@@ -39,12 +42,14 @@ public class LT2379MinimumRecolorsToGetKConsecutiveBlackBlocks {
             public int minimumRecolors(String blocks, int k) {
                 int cnt = 0;
                 for (int i = 0; i < k; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 1 → 1 → 2。
                     cnt += blocks.charAt(i) == 'W' ? 1 : 0;
                 }
                 int ans = cnt;
                 for (int i = k; i < blocks.length(); ++i) {
                     cnt += blocks.charAt(i) == 'W' ? 1 : 0;
                     cnt -= blocks.charAt(i - k) == 'W' ? 1 : 0;
+                    // 2. ans 是滚动维护的历史最小值。新候选 cnt 不能改进时保留原值。
                     ans = Math.min(ans, cnt);
                 }
                 return ans;
@@ -66,9 +71,11 @@ public class LT2379MinimumRecolorsToGetKConsecutiveBlackBlocks {
                     int count_w = 0;
                     for (int j = i; j < i + k; j++) {
                         if (blocks.charAt(j) == 'W') {
+                            // 1. 样例 1 中，观察本行执行后 count_w 的变化（节选）  1 → 2 → 3 → 1。
                             count_w++;
                         }
                     }
+                    // 2. res 是滚动维护的历史最小值。新候选 count_w 不能改进时保留原值。
                     res = Math.min(res, count_w);
                 }
                 return res;

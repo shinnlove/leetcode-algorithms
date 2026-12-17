@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2226 · 每个小孩最多能分到多少糖果 / Maximum Candies Allocated to K Children · Medium
+ * 配套笔记  ../LT_2226_二分查找_每个小孩最多能分到多少糖果.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,8,6],3] → 5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #517
  * https://leetcode.cn/problems/maximum-candies-allocated-to-k-children/
  * 二分查找
@@ -35,9 +38,11 @@ public class LT2226MaximumCandiesAllocatedToKChildren {
                 // 每名儿童得到的糖果数必须相同，且只能来自同一堆的连续分割。 k 可达 10^{12}，不能按人模拟。若每人能分到 v 颗，则也能分到任意更小的正整数，答案关于 v 单调。 在 [0, \max(candies)] 上二分 v：一堆大小为 x 的糖可切出 \lfloor x/v \rfloor 份，总和不少于 k 则可行。注意 v=0 表示无法分配，二分下界取 0 即可覆盖。
                 int l = 0, r = Arrays.stream(candies).max().getAsInt();
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r + 1) >> 1;
                     long cnt = 0;
                     for (int x : candies) {
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 3 → 4 → 0。
                         cnt += x / mid;
                     }
                     if (cnt >= k) {
@@ -54,7 +59,6 @@ public class LT2226MaximumCandiesAllocatedToKChildren {
 
     /**
      * 解法 2 · 二分查找、双指针
-     * 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(nlog(\Sigma ／candies[i]／))，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2226.%20Maximum%20Candies%20Allocated%20to%20K%20Children
      */
@@ -69,6 +73,7 @@ public class LT2226MaximumCandiesAllocatedToKChildren {
               if (numChildren(candies, m) < k)
                 r = m;
               else
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 

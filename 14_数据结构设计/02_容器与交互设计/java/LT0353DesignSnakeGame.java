@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 353 · 贪吃蛇 / Design Snake Game · Medium
+ * 配套笔记  ../LT_0353_数据结构设计_贪吃蛇.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #970
  * https://leetcode.cn/problems/design-snake-game/
  * 双端队列模拟
@@ -65,6 +67,7 @@ public class LT0353DesignSnakeGame {
                     ++idx;
                 } else {
                     int t = q.pollLast();
+                    // 样例 1 中，观察本行执行后 vis 的变化（节选）  [] → [] → [5]。
                     vis.remove(t);
                 }
                 int cur = f(x, y);
@@ -114,6 +117,7 @@ public class LT0353DesignSnakeGame {
             public int move(String direction) {
 
                 Pair<Integer, Integer> snakeCell = this.snake.peekFirst();
+                // 样例 1 中，观察本行执行后 newHeadRow 的变化（节选）  0 → 0 → 1 → 1。
                 int newHeadRow = snakeCell.getKey();
                 int newHeadColumn = snakeCell.getValue();
 
@@ -172,7 +176,6 @@ public class LT0353DesignSnakeGame {
 
     /**
      * 解法 3 · 广度优先搜索、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/353.%20Design%20Snake%20Game
      */
@@ -234,6 +237,7 @@ public class LT0353DesignSnakeGame {
             // Remove the old tail first, then add new head because new head may be in
             // old tail's position.
             lookup.remove(body.peekLast());
+            // 样例 1 中，观察本行执行后 lookup 的变化（节选）  [1] → [4] → [2,5]。
             lookup.add(newHead);
             body.pollLast();
             body.offerFirst(newHead);

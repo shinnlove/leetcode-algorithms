@@ -1,4 +1,8 @@
 # LeetCode 1657 · 确定两个字符串是否接近 / Determine if Two Strings Are Close · Medium
+# 配套笔记  ../LT_1657_数组与哈希_确定两个字符串是否接近.md
+# 字符集合必须相同，频数多重集相同。
+# 手算样例 1（参数列表 → 参考结果）  ["abc","bca"] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #449
 # https://leetcode.cn/problems/determine-if-two-strings-are-close/
 # 计数 + 排序
@@ -23,7 +27,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def closeStrings(self, word1: str, word2: str) -> bool:
         cnt1, cnt2 = Counter(word1), Counter(word2)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(cnt1.values()) == sorted(cnt2.values()) and set(
             cnt1.keys()
         ) == set(cnt2.keys())
@@ -46,7 +49,6 @@ class SolutionV2:
     if count1.keys() != count2.keys():
       return False
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     return sorted(count1.values()) == sorted(count2.values())
 
 

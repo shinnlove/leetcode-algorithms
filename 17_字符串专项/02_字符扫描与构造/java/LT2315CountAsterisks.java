@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2315 · 统计星号 / Count Asterisks · Easy
+ * 配套笔记  ../LT_2315_字符串专项_统计星号.md
+ * 手算样例 1（参数列表 → 参考结果）  ["l|*e*et|c**o|*de|"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1991
  * https://leetcode.cn/problems/count-asterisks/
  * 模拟
@@ -38,6 +41,7 @@ public class LT2315CountAsterisks {
                     if (c == '*') {
                         ans += ok;
                     } else if (c == '|') {
+                        // 样例 1 中，观察本行执行后 ok 的变化（节选）  0 → 1 → 0 → 1。
                         ok ^= 1;
                     }
                 }

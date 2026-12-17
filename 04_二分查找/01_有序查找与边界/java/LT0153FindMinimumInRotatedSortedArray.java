@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 153 · 寻找旋转排序数组中的最小值 / Find Minimum in Rotated Sorted Array · Medium
+ * 配套笔记  ../LT_0153_二分查找_寻找旋转排序数组中的最小值.md
+ * 无重复旋转数组找最小值。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2]] → 1
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #65
  * https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/
  * 二分查找、枚举所有候选、用尾值作阈值寻找第一个可行下标
@@ -42,10 +46,13 @@ public class LT0153FindMinimumInRotatedSortedArray {
                 // 旋转后的有序数组没有重复，线性扫最小值是 O(n)， n\le 5000 可以，但有序性允许对数。最小值把数组分成两段递增。与末元素比较：中点更大说明最小值在右半，否则在左半（含中点）。收缩到一点即答案。
                 int l = 0, r = nums.length - 1;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (nums[mid] > nums[nums.length - 1]) {
+                        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     } else {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     }
                 }
@@ -78,6 +85,7 @@ public class LT0153FindMinimumInRotatedSortedArray {
         public static class Solution {
             public int findMin(int[] nums) {
                 int l = 0;
+                // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int r = nums.length - 1;
 
                 while (l < r) {
@@ -85,6 +93,7 @@ public class LT0153FindMinimumInRotatedSortedArray {
                     if (nums[m] < nums[r]) {
                         r = m;
                     } else {
+                        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = m + 1;
                     }
                 }

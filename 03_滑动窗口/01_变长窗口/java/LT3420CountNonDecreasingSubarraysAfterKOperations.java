@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3420 · 统计 K 次操作以内得到非递减子数组的数目 / Count Non-Decreasing Subarrays After K Operations · Hard
+ * 配套笔记  ../LT_3420_滑动窗口_统计_K_次操作以内得到非递减子数组的数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,3,1,2,4,4],7] → 17
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1837
  * https://leetcode.cn/problems/count-non-decreasing-subarrays-after-k-operations/
  * 题解实现
@@ -40,6 +43,7 @@ public class LT3420CountNonDecreasingSubarraysAfterKOperations {
                 for (int l = n - 1; l >= 0; --l) {
                     int x = nums[l];
                     while (!q.isEmpty() && nums[q.peekLast()] <= x) {
+                        // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  5 → 2 → 3 → 1。
                         int s = q.pollLast();
                         int end = q.isEmpty() ? r + 1 : q.peekLast();
                         cost += (long) (end - s) * (x - nums[s]);
@@ -52,6 +56,7 @@ public class LT3420CountNonDecreasingSubarraysAfterKOperations {
                         }
                         --r;
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans += r - l + 1;
                 }
                 return ans;
@@ -84,6 +89,7 @@ public class LT3420CountNonDecreasingSubarraysAfterKOperations {
                     if (!st.isEmpty()) {
                         g[st.peek()].add(i);
                     }
+                    // 1. 样例 1 中，观察本行执行后 st 的变化（节选）  [0] → [1,0] → [2,1,0] → [3,1,0]。
                     st.push(i);
                 }
 
@@ -119,6 +125,7 @@ public class LT3420CountNonDecreasingSubarraysAfterKOperations {
                         }
                     }
 
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans += r - l + 1;
                 }
 

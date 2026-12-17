@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1524 · 和为奇数的子数组数目 / Number of Sub-arrays With Odd Sum · Medium
+ * 配套笔记  ../LT_1524_前后缀与差分_和为奇数的子数组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5]] → 4
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #792
  * https://leetcode.cn/problems/number-of-sub-arrays-with-odd-sum/
  * 前缀和 + 计数器、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -48,6 +51,7 @@ public class LT1524NumberOfSubArraysWithOddSum {
                 for (int x : arr) {
                     s = (s + x) % 2;
                     ans = (ans + cnt[s ^ 1]) % mod;
+                    // cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s];
                 }
                 return ans;
@@ -110,7 +114,6 @@ public class LT1524NumberOfSubArraysWithOddSum {
                 for (int i = n - 1; i >= 0; i--) {
                     for (int parity = 0; parity <= 1; parity++) {
                         int newParity = (parity + arr[i]) % 2;
-                        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                         dp[i][parity] = (newParity + dp[i + 1][newParity]) % mod;
                     }
                 }

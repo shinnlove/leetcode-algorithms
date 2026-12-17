@@ -1,4 +1,8 @@
 # LeetCode 2145 · 统计隐藏数组数目 / Count the Hidden Sequences · Medium
+# 配套笔记  ../LT_2145_前后缀与差分_统计隐藏数组数目.md
+# 增量前缀的最大最小跨度决定可行起始值数目。
+# 手算样例 1（参数列表 → 参考结果）  [[1,-3,4],1,6] → 2
+# 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 # 13_前后缀与差分 / 04_差分与事件累加 · 全局 #468
 # https://leetcode.cn/problems/count-the-hidden-sequences/
 # 前缀和
@@ -25,6 +29,7 @@ class SolutionV1:
         x = mi = mx = 0
         for d in differences:
             x += d
+            # mi 是滚动维护的历史最小值。新候选 x 不能改进时保留原值。
             mi = min(mi, x)
             mx = max(mx, x)
         return max(upper - lower - (mx - mi) + 1, 0)
@@ -34,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 1D 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return max(0, (upper - lower) - (mx - mn) + 1)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2145.%20Count%20the%20Hidden%20Sequences
 class SolutionV2:
@@ -50,6 +54,7 @@ class SolutionV2:
 
     for d in differences:
       prefix += d
+      # mn 是滚动维护的历史最小值。新候选 prefix 不能改进时保留原值。
       mn = min(mn, prefix)
       mx = max(mx, prefix)
 

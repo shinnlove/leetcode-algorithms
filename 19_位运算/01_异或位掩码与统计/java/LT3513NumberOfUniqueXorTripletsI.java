@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3513 · 不同 XOR 三元组的数目 I / Number of Unique XOR Triplets I · Medium
+ * 配套笔记  ../LT_3513_位运算_不同_XOR_三元组的数目_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2]] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1613
  * https://leetcode.cn/problems/number-of-unique-xor-triplets-i/
  * 位运算
@@ -41,7 +44,6 @@ public class LT3513NumberOfUniqueXorTripletsI {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return n < 3 ? n : Integer.highestOneBit(n) << 1` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3513_number_of_unique_xor_triplets_i/Solution.java
      */

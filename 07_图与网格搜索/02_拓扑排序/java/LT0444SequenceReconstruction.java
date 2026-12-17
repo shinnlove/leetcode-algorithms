@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 444 · 序列重建 / Sequence Reconstruction · Medium
+ * 配套笔记  ../LT_0444_图与网格搜索_序列重建.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[1,2],[1,3]]] → false
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1479
  * https://leetcode.cn/problems/sequence-reconstruction/
  * 拓扑排序
@@ -50,9 +53,9 @@ public class LT0444SequenceReconstruction {
                     }
                 }
                 while (q.size() == 1) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     for (int j : g[i]) {
+                        // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                         if (--indeg[j] == 0) {
                             q.offer(j);
                         }

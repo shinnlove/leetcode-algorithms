@@ -1,4 +1,7 @@
 // LeetCode 1697 · 检查边长度限制的路径是否存在 / Checking Existence of Edge Length Limited Paths · Hard
+// 配套笔记  ../LT_1697_高级查询数据结构_检查边长度限制的路径是否存在.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[0,1,2],[1,2,4],[2,0,8],[1,0,16]],[[0,1,2],[0,2,5]]] → [false,true]
+// 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 // 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1868
 // https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/
 // 离线查询 + 并查集
@@ -16,9 +19,9 @@ public:
     vector<bool> distanceLimitedPathsExist(int n, vector<vector<int>>& edgeList, vector<vector<int>>& queries) {
         vector<int> p(n);
         iota(p.begin(), p.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(edgeList.begin(), edgeList.end(), [](auto& a, auto& b) { return a[2] < b[2]; });
         function<int(int)> find = [&](int x) -> int {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             if (p[x] != x) p[x] = find(p[x]);
             return p[x];
         };
@@ -43,7 +46,6 @@ public:
 }
 
 // 解法 2 · 并查集、排序、栈
-// 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn + mlogm + n * α(n)) = O(nlogn + mlogm)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/checking-existence-of-edge-length-limited-paths.cpp
 namespace method2 {
@@ -56,7 +58,6 @@ public:
         for (int i = 0; i < size(queries); ++i) {
             queries[i].emplace_back(i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(edgeList), end(edgeList), [&](const auto& a, const auto& b) { return a[2] < b[2]; });
         sort(begin(queries), end(queries), [&](const auto& a, const auto& b) { return a[2] < b[2]; });
         

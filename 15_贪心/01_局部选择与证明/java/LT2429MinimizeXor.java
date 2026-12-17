@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2429 · 最小异或 / Minimize XOR · Medium
+ * 配套笔记  ../LT_2429_贪心_最小异或.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,5] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1558
  * https://leetcode.cn/problems/minimize-xor/
  * 贪心 + 位运算

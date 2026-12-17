@@ -1,4 +1,8 @@
 // LeetCode 1293 · 网格中的最短路径 / Shortest Path in a Grid with Obstacles Elimination · Hard
+// 配套笔记  ../LT_1293_图与网格搜索_网格中的最短路径.md
+// 状态还要记录剩余消障碍额度，单纯坐标去重不够。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]],1] → 6
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #352
 // https://leetcode.cn/problems/shortest-path-in-a-grid-with-obstacles-elimination/
 // 题解实现
@@ -19,13 +23,15 @@ public:
         queue<vector<int>> q;
         q.push({0, 0, k});
         vector<vector<vector<bool>>> vis(m, vector<vector<bool>>(n, vector<bool>(k + 1)));
+        // 1. 记录已访问的位置 0, 0, k。若其他路径也能到达这里，需要判断标记的有效期。
         vis[0][0][k] = true;
         int ans = 0;
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
             ++ans;
+            // 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int i = q.size(); i > 0; --i) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto p = q.front();
                 k = p[2];
                 q.pop();
@@ -50,7 +56,6 @@ public:
 }
 
 // 解法 2 · 哈希计数与位运算
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n * k)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-path-in-a-grid-with-obstacles-elimination.cpp
 namespace method2 {
@@ -121,6 +126,7 @@ private:
     static const vector<pair<int, int>> directions;
 };
 
+// 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
 const vector<pair<int, int>> Solution::directions = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 }
 

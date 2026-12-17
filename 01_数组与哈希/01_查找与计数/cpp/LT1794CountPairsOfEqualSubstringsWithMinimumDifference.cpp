@@ -1,4 +1,7 @@
 // LeetCode 1794 · 统计距离最小的子串对个数 / Count Pairs of Equal Substrings With Minimum Difference · Medium
+// 配套笔记  ../LT_1794_数组与哈希_统计距离最小的子串对个数.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcd","bccda"] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1800
 // https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/
 // 贪心 + 哈希表
@@ -23,6 +26,7 @@ public:
             int j = last[firstString[i] - 'a'];
             if (j) {
                 int t = i - j;
+                // 边界自测  令 mi 恰好等于 t，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (mi > t) {
                     mi = t;
                     ans = 1;
@@ -37,7 +41,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O((／classes／ + ／extraStudents／) log ／classes／)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1794.%20Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference
 namespace method2 {

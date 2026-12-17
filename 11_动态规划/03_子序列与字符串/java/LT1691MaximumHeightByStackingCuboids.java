@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1691 · 堆叠长方体的最大高度 / Maximum Height by Stacking Cuboids  · Hard
+ * 配套笔记  ../LT_1691_动态规划_堆叠长方体的最大高度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[50,45,20],[95,37,53],[45,23,12]]] → 190
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1047
  * https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/
  * 排序 + 动态规划
@@ -35,11 +38,9 @@ public class LT1691MaximumHeightByStackingCuboids {
             public int maxHeight(int[][] cuboids) {
                 // 可旋转长方体，堆叠要求三维都不超过下方。把每条棱排序成「长 \le 宽 \le 高」后，合法堆叠高度最大，再对长方体整体排序。 n 很小，用 f[i] 表示以 i 为底的最大高度，枚举可放在其上的 j（宽、高也不超过），转移 f[i]=\max f[j]+h_i。
                 for (int[] c : cuboids) {
-                    // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 1. 直接重排 c 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(c);
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
                 Arrays.sort(cuboids,
                     (a, b) -> a[0] == b[0] ? (a[1] == b[1] ? a[2] - b[2] : a[1] - b[1]) : a[0] - b[0]);
                 int n = cuboids.length;
@@ -47,6 +48,7 @@ public class LT1691MaximumHeightByStackingCuboids {
                 for (int i = 0; i < n; ++i) {
                     for (int j = 0; j < i; ++j) {
                         if (cuboids[j][1] <= cuboids[i][1] && cuboids[j][2] <= cuboids[i][2]) {
+                            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.max(f[i], f[j]);
                         }
                     }
@@ -60,7 +62,6 @@ public class LT1691MaximumHeightByStackingCuboids {
 
     /**
      * 解法 2 · 动态规划、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1691_maximum_height_by_stacking_cuboids/Solution.java
      */
@@ -68,7 +69,7 @@ public class LT1691MaximumHeightByStackingCuboids {
         public static class Solution {
             public int maxHeight(int[][] arr) {
                 for (int[] a : arr) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 1. 直接重排 a 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(a);
                 }
                 Arrays.sort(
@@ -84,13 +85,14 @@ public class LT1691MaximumHeightByStackingCuboids {
                 int ans = 0;
                 int[] dp = new int[arr.length];
                 for (int i = 0; i < arr.length; i++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = arr[i][2];
                     for (int j = 0; j < i; j++) {
                         if (arr[i][0] >= arr[j][0] && arr[i][1] >= arr[j][1] && arr[i][2] >= arr[j][2]) {
+                            // 2. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[i] = Math.max(dp[i], arr[i][2] + dp[j]);
                         }
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, dp[i]);
                 }
                 return ans;

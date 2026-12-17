@@ -1,4 +1,7 @@
 # LeetCode 599 · 两个列表的最小索引总和 / Minimum Index Sum of Two Lists · Easy
+# 配套笔记  ../LT_0599_数组与哈希_两个列表的最小索引总和.md
+# 手算样例 2（参数列表 → 参考结果）  [["Shogun","Tapioca Express","Burger King","KFC"],["KFC","Shogun","Burger King"]] → ["Shogun"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1651
 # https://leetcode.cn/problems/minimum-index-sum-of-two-lists/
 # 哈希表
@@ -27,6 +30,7 @@ class SolutionV1:
         mi = inf
         for i, s in enumerate(list1):
             if s in d:
+                # 样例 1 中的一步  d["Shogun"]=3, s="Shogun" → j=3。
                 j = d[s]
                 if i + j < mi:
                     mi = i + j
@@ -61,7 +65,6 @@ class SolutionV2:
         res = []
         smallest = -1
         while heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             cursum, curl = heapq.heappop(heap)
             if smallest == -1:
                 smallest = cursum

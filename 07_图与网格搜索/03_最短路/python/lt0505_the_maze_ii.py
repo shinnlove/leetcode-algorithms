@@ -1,4 +1,7 @@
 # LeetCode 505 · 迷宫 II / The Maze II · Medium
+# 配套笔记  ../LT_0505_图与网格搜索_迷宫_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → 12
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #564
 # https://leetcode.cn/problems/the-maze-ii/
 # BFS、深度优先搜索、Dijkstra's Algorithm
@@ -26,14 +29,15 @@ class SolutionV1:
         self, maze: list[list[int]], start: list[int], destination: list[int]
     ) -> int:
         m, n = len(maze), len(maze[0])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         si, sj = start
         di, dj = destination
+        # 2. 样例 1 中的一步  si=0, sj=4 → q=[(0,4)]。
         q = deque([(si, sj)])
         dist = [[inf] * n for _ in range(m)]
         dist[si][sj] = 0
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j = q.popleft()
             for a, b in pairwise(dirs):
                 x, y, k = i, j, dist[i][j]
@@ -53,6 +57,7 @@ class SolutionV2:
         m, n = len(maze), len(maze[0])
         distance = [[float('inf')] * n for _ in range(m)]
         distance[start[0]][start[1]] = 0
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = [(0, 1), (0, -1), (-1, 0), (1, 0)]
 
         def dfs(sr, sc):
@@ -62,6 +67,7 @@ class SolutionV2:
                 while 0 <= x < m and 0 <= y < n and maze[x][y] == 0:
                     x += dr
                     y += dc
+                    # 2. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 1
                 if distance[sr][sc] + count < distance[x - dr][y - dc]:
                     distance[x - dr][y - dc] = distance[sr][sc] + count
@@ -81,6 +87,7 @@ class SolutionV3:
         distance = [[float('inf')] * n for _ in range(m)]
         visited = [[False] * n for _ in range(m)]
         distance[start[0]][start[1]] = 0
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = [(0, 1), (0, -1), (-1, 0), (1, 0)]
 
         def min_distance():
@@ -97,6 +104,7 @@ class SolutionV3:
             sr, sc = min_distance()
             if sr < 0:
                 break
+            # 2. 记录已访问的位置 sr, sc。若其他路径也能到达这里，需要判断标记的有效期。
             visited[sr][sc] = True
             for dr, dc in dirs:
                 x, y = sr + dr, sc + dc
@@ -104,6 +112,7 @@ class SolutionV3:
                 while 0 <= x < m and 0 <= y < n and maze[x][y] == 0:
                     x += dr
                     y += dc
+                    # 3. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += 1
 
                 if distance[sr][sc] + count < distance[x - dr][y - dc]:

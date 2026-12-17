@@ -1,4 +1,8 @@
 // LeetCode 1838 · 最高频元素的频数 / Frequency of the Most Frequent Element · Medium
+// 配套笔记  ../LT_1838_滑动窗口_最高频元素的频数.md
+// 排序后用窗口总差计算提升到右端值的成本。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,4],5] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #372
 // https://leetcode.cn/problems/frequency-of-the-most-frequent-element/
 // 排序 + 前缀和 + 二分查找、排序 + 双指针、前缀和 + 二分查找
@@ -16,7 +20,7 @@ class Solution {
 public:
     int maxFrequency(vector<int>& nums, int k) {
         int n = nums.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         long long s[n + 1];
         s[0] = 0;
@@ -53,7 +57,7 @@ namespace method2 {
 class Solution {
 public:
     int maxFrequency(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         int ans = 1;
         long long s = 0;
@@ -62,6 +66,7 @@ public:
             while (s > k) {
                 s -= nums[i] - nums[j++];
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1);
         }
         return ans;
@@ -77,7 +82,7 @@ namespace method3 {
 class Solution {
 public:
     int maxFrequency(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         int n = nums.size();
         vector<long long> prefixSum(n + 1, 0);
@@ -94,6 +99,7 @@ public:
                 long long need = (i - m + 1) * 1LL * nums[i] - curSum;
                 if (need <= k) {
                     r = m - 1;
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, i - m + 1);
                 } else {
                     l = m + 1;

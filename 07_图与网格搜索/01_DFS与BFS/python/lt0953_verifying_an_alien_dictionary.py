@@ -1,4 +1,7 @@
 # LeetCode 953 · 验证外星语词典 / Verifying an Alien Dictionary · Easy
+# 配套笔记  ../LT_0953_图与网格搜索_验证外星语词典.md
+# 手算样例 1（参数列表 → 参考结果）  [["hello","leetcode"],"hlabcdefgijkmnopqrstuvwxyz"] → true
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #580
 # https://leetcode.cn/problems/verifying-an-alien-dictionary/
 # 题解实现
@@ -28,6 +31,7 @@ class SolutionV1:
             valid = True
             for x in words:
                 curr = -1 if i >= len(x) else m[x[i]]
+                # 边界自测  令 prev 恰好等于 curr，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if prev > curr:
                     return False
                 if prev == curr:
@@ -52,5 +56,4 @@ class SolutionV2:
         def compare(word):
             return [order_index[c] for c in word]
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return words == sorted(words, key=compare)

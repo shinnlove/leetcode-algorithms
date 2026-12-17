@@ -1,4 +1,7 @@
 // LeetCode 3092 · 最高频率的 ID / Most Frequent IDs · Medium
+// 配套笔记  ../LT_3092_堆与TopK_最高频率的_ID.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,2,1],[3,2,-3,1]] → [3,3,2,2]
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1631
 // https://leetcode.cn/problems/most-frequent-ids/
 // 哈希表 + 优先队列（大根堆）、哈希计数、有序集合
@@ -19,15 +22,17 @@ public:
         unordered_map<long long, int> lazy;
         int n = nums.size();
         vector<long long> ans(n);
+        // 1. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<long long> pq;
 
         for (int i = 0; i < n; ++i) {
             int x = nums[i], f = freq[i];
+            // 2. lazy 以 cnt[x] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             lazy[cnt[x]]++;
             cnt[x] += f;
             pq.push(cnt[x]);
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pq.empty() && lazy[pq.top()] > 0) {
+                // 3. lazy 以 pq.top() 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 lazy[pq.top()]--;
                 pq.pop();
             }
@@ -40,7 +45,6 @@ public:
 }
 
 // 解法 2 · 哈希计数、有序集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3092.%20Most%20Frequent%20IDs
 namespace method2 {
@@ -64,6 +68,7 @@ class Solution {
         numCount.erase(num);
       } else {
         numCount[num] = newFreq;
+        // freqCount 以 newFreq 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         ++freqCount[newFreq];
       }
       ans.push_back(freqCount.empty() ? 0 : freqCount.rbegin()->first);

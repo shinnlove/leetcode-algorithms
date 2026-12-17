@@ -1,4 +1,7 @@
 # LeetCode 1039 · 多边形三角剖分的最低得分 / Minimum Score Triangulation of Polygon · Medium
+# 配套笔记  ../LT_1039_动态规划_多边形三角剖分的最低得分.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 6
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #923
 # https://leetcode.cn/problems/minimum-score-triangulation-of-polygon/
 # 记忆化搜索、动态规划、动态规划（另一种实现方式）
@@ -17,12 +20,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 记忆化搜索
+# 以 dfs(i, k) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 凸多边形的三角剖分方案数是卡特兰数， $n≤ 50$ 时不能枚举整棵剖分树。任意剖分都包含一条以边 $(i,j)$ 为底、第三点为 $k$ 的三角形，两侧是规模更小的子多边形。 子问题只依赖端点对 $(i,j)$，用记忆化 $dfs(i,j)$ 枚举 $k\in(i,j)$，代价为两侧答案加上 $values[i]· values[k]· values[j]$。相邻顶点无法剖分，返回 $0$。 入口为 $dfs(0,n-1)$。 我们设计一个函数 $dfs(i, j)$，表示将多边形的顶点 $i$ 到 $j$ 进行三角剖分后的最低分数。那么答案就是 $dfs(0, n - 1)$。
 # 时间复杂度 O(n^3)，空间复杂度 O(n^2)。其中 n 为多边形的顶点数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1039.Minimum%20Score%20Triangulation%20of%20Polygon/README.md
 class SolutionV1:
     def minScoreTriangulation(self, values: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             if i + 1 == j:
@@ -44,10 +48,12 @@ class SolutionV2:
         f = [[0] * n for _ in range(n)]
         for i in range(n - 3, -1, -1):
             for j in range(i + 2, n):
+                # 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = min(
                     f[i][k] + f[k][j] + values[i] * values[k] * values[j]
                     for k in range(i + 1, j)
                 )
+        # 2. 需要交出的状态是 f[0][-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0][-1]
 
 # 解法 3 · 动态规划（另一种实现方式）
@@ -61,10 +67,12 @@ class SolutionV3:
         for l in range(3, n + 1):
             for i in range(n - l + 1):
                 j = i + l - 1
+                # 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = min(
                     f[i][k] + f[k][j] + values[i] * values[k] * values[j]
                     for k in range(i + 1, j)
                 )
+        # 2. 需要交出的状态是 f[0][-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0][-1]
 
 Solution = SolutionV1

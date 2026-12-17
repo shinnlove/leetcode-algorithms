@@ -1,4 +1,7 @@
 # LeetCode 264 · 丑数 II / Ugly Number II · Medium
+# 配套笔记  ../LT_0264_动态规划_丑数_II.md
+# 手算样例 1（参数列表 → 参考结果）  [10] → 12
+# 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 # 11_动态规划 / 06_多维状态与计数 · 全局 #662
 # https://leetcode.cn/problems/ugly-number-ii/
 # 优先队列（最小堆）、动态规划、逐项迭代
@@ -27,11 +30,11 @@ class SolutionV1:
         vis = {1}
         ans = 1
         for _ in range(n):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             ans = heappop(h)
             for v in [2, 3, 5]:
                 nxt = ans * v
                 if nxt not in vis:
+                    # 样例 1 中的一步  nxt=2, vis={1} → vis={1,2}。
                     vis.add(nxt)
                     heappush(h, nxt)
         return ans
@@ -46,7 +49,7 @@ class SolutionV2:
         p2 = p3 = p5 = 0
         for i in range(1, n):
             next2, next3, next5 = dp[p2] * 2, dp[p3] * 3, dp[p5] * 5
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+            # 1. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             dp[i] = min(next2, next3, next5)
             if dp[i] == next2:
                 p2 += 1
@@ -54,10 +57,10 @@ class SolutionV2:
                 p3 += 1
             if dp[i] == next5:
                 p5 += 1
+        # 2. 需要交出的状态是 dp[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[-1]
 
 # 解法 3 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return nums[-1]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/264.%20Ugly%20Number%20II
 class SolutionV3:
@@ -80,6 +83,7 @@ class SolutionV3:
         i5 += 1
       nums.append(next)
 
+    # 需要交出的状态是 nums[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return nums[-1]
 
 Solution = SolutionV1

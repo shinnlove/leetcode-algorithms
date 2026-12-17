@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2197 · 替换数组中的非互质数 / Replace Non-Coprime Numbers in Array · Hard
+ * 配套笔记  ../LT_2197_栈与队列_替换数组中的非互质数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,4,3,2,7,6,2]] → [12,7,6]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1543
  * https://leetcode.cn/problems/replace-non-coprime-numbers-in-array/
  * 栈、逐项迭代
@@ -41,6 +44,7 @@ public class LT2197ReplaceNonCoprimeNumbersInArray {
             public List<Integer> replaceNonCoprimes(int[] nums) {
                 List<Integer> stk = new ArrayList<>();
                 for (int x : nums) {
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [6] → [6,4] → [12,3] → [12,2]。
                     stk.add(x);
                     while (stk.size() > 1) {
                         x = stk.get(stk.size() - 1);
@@ -67,7 +71,6 @@ public class LT2197ReplaceNonCoprimeNumbersInArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return a * (b / gcd(a, b))` 给出了这一版最终取值的位置。
      * 时间 O(nlog 10^8)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2197.%20Replace%20Non-Coprime%20Numbers%20in%20Array
      */
@@ -98,7 +101,6 @@ public class LT2197ReplaceNonCoprimeNumbersInArray {
 
     /**
      * 解法 3 · 递归
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2101_2200/s2197_replace_non_coprime_numbers_in_array/Solution.java
      */
@@ -109,8 +111,10 @@ public class LT2197ReplaceNonCoprimeNumbersInArray {
                 ArrayList<Integer> res = new ArrayList<>();
                 int i = 1;
                 res.add(nums[0]);
+                // 1. 边界自测  令 i 恰好等于 nums.length，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < nums.length) {
                     int first = res.get(res.size() - 1);
+                    // 2. 样例 1 中，观察本行执行后 second 的变化（节选）  4 → 3 → 2 → 7。
                     int second = nums[i];
                     int gcd = gcd(first, second);
                     if (gcd > 1) {

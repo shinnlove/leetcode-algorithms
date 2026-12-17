@@ -1,4 +1,7 @@
 # LeetCode 1160 · 拼写单词 / Find Words That Can Be Formed by Characters · Easy
+# 配套笔记  ../LT_1160_字符串专项_拼写单词.md
+# 手算样例 1（参数列表 → 参考结果）  [["cat","bt","hat","tree"],"atach"] → 6
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #944
 # https://leetcode.cn/problems/find-words-that-can-be-formed-by-characters/
 # 计数、Hash Table
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1160.Find%20Words%20That%20Can%20Be%20Formed%20by%20Characters/README.md
 class SolutionV1:
     def countCharacters(self, words: list[str], chars: str) -> int:
+        # 样例 1 中的一步  chars="atach" → cnt={"a":2,"t":1,"c":1,"h":1}。
         cnt = Counter(chars)
         ans = 0
         for w in words:
@@ -39,6 +43,7 @@ class SolutionV2:
     def countCharacters(self, words: List[str], chars: str) -> int:
         count = [0] * 26
         for c in chars:
+            # 1. count 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ord(c) - ord('a')] += 1
 
         org = count[:]
@@ -48,6 +53,7 @@ class SolutionV2:
             good = True
             for c in w:
                 i = ord(c) - ord('a')
+                # 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[i] -= 1
                 if count[i] < 0:
                     good = False
@@ -64,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希计数
-# 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n), m is the length of chars, n is the number of words，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-words-that-can-be-formed-by-characters.cpp
 # Time:  O(m * n), m is the length of chars, n is the number of words
@@ -85,6 +90,7 @@ class SolutionV3(object):
                 return False
             curr_count = collections.Counter()
             for c in word:
+                # curr_count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 curr_count[c] += 1
                 if c not in count or count[c] < curr_count[c]:
                     return False

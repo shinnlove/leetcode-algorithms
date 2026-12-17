@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 9 · 回文数 / Palindrome Number · Easy
+ * 配套笔记  ../LT_0009_数学与数论_回文数.md
+ * 反转一半避免整个整数溢出。
+ * 手算样例 1（参数列表 → 参考结果）  [121] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #116
  * https://leetcode.cn/problems/palindrome-number/
  * 反转一半数字、双指针
@@ -42,6 +46,7 @@ public class LT0009PalindromeNumber {
                 }
                 int y = 0;
                 for (; y < x; x /= 10) {
+                    // y 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     y = y * 10 + x % 10;
                 }
                 return x == y || x == y / 10;
@@ -58,12 +63,14 @@ public class LT0009PalindromeNumber {
     public static class Method2 {
         public static class Solution {
             public boolean isPalindrome(int x) {
+                // 1. 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x < 0) {
                     return false;
                 }
 
                 long div = 1;
                 while (x >= 10 * div) {
+                    // 2. 样例 1 中，观察本行执行后 div 的变化（节选）  10 → 100。
                     div *= 10;
                 }
 

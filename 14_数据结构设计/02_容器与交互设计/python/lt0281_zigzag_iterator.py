@@ -1,4 +1,7 @@
 # LeetCode 281 · 锯齿迭代器 / Zigzag Iterator · Medium
+# 配套笔记  ../LT_0281_数据结构设计_锯齿迭代器.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2],[3,4,5,6]] → [1,3,2,4,5,6]
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1490
 # https://leetcode.cn/problems/zigzag-iterator/
 # Two-Pointers、Queue of Pointers
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/zigzag-iterator.md
 class ZigzagIteratorV1:
     def __init__(self, v1: List[int], v2: List[int]):
+        # 样例 1 中的一步  v1=[1,2], v2=[3,4,5,6] → self.vectors=[[1,2],[3,4,5,6]]。
         self.vectors = [v1, v2]
 
         self.p_elem = 0   # pointer to the index of element
@@ -74,7 +78,6 @@ class ZigzagIteratorV2:
     def next(self) -> int:
 
         if self.queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             vec_index, elem_index = self.queue.popleft()
             next_elem_index = elem_index + 1
             if next_elem_index < len(self.vectors[vec_index]):

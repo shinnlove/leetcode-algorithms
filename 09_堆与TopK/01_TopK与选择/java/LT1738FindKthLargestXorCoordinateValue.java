@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1738 · 找出第 K 大的异或坐标值 / Find Kth Largest XOR Coordinate Value · Medium
+ * 配套笔记  ../LT_1738_堆与TopK_找出第_K_大的异或坐标值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[5,2],[1,6]],1] → 7
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1739
  * https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/
  * 二维前缀异或 + 排序或快速选择
@@ -38,10 +41,10 @@ public class LT1738FindKthLargestXorCoordinateValue {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         s[i + 1][j + 1] = s[i + 1][j] ^ s[i][j + 1] ^ s[i][j] ^ matrix[i][j];
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [5] → [5,7] → [5,7,4] → [5,7,4,0]。
                         ans.add(s[i + 1][j + 1]);
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(ans);
                 return ans.get(ans.size() - k);
             }
@@ -51,7 +54,6 @@ public class LT1738FindKthLargestXorCoordinateValue {
 
     /**
      * 解法 2 · 位异或、分治、前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return quickSelect(array, j + 1, right, target)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1738_find_kth_largest_xor_coordinate_value/Solution.java
      */
@@ -85,9 +87,11 @@ public class LT1738FindKthLargestXorCoordinateValue {
                     return left;
                 }
 
+                // 1. 样例 1 中，观察本行执行后 pivot 的变化（节选）  0 → 5。
                 int pivot = array[right];
                 int j = left;
                 int k = right - 1;
+                // 2. 边界自测  令 j 恰好等于 k，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while (j <= k) {
                     if (array[j] < pivot) {
                         j++;

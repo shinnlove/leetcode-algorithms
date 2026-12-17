@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 99 · 恢复二叉搜索树 / Recover Binary Search Tree · Medium
+ * 配套笔记  ../LT_0099_二叉树与多叉树_恢复二叉搜索树.md
+ * 从中序逆序对找到两个错位节点。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,null,null,2]] → [3,1,null,null,2]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #320
  * https://leetcode.cn/problems/recover-binary-search-tree/
  * 中序遍历、Inorder Traversal、迭代 Inorder Traversal
@@ -41,16 +45,20 @@ public class LT0099RecoverBinarySearchTree {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 if (prev != null && prev.val > root.val) {
+                    // 3. 处理 first 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                     if (first == null) {
                         first = prev;
                     }
                     second = root;
                 }
+                // 4. 样例 1 中，观察本行执行后 prev 的变化（节选）  树节点(3) → 树节点(2) → 树节点(1)。
                 prev = root;
                 dfs(root.right);
             }
@@ -88,6 +96,7 @@ public class LT0099RecoverBinarySearchTree {
                 for (int i = 0; i < arr.size() - 1; i++) {
                     if (arr.get(i).val > arr.get(i + 1).val) {
                         node2 = arr.get(i + 1);
+                        // 1. 处理 node1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                         if (node1 == null) node1 = arr.get(i);
                         else break;
                     }
@@ -99,8 +108,10 @@ public class LT0099RecoverBinarySearchTree {
             }
 
             private void inorder(TreeNode node, List<TreeNode> arr) {
+                // 2. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) return;
                 inorder(node.left, arr);
+                // 3. 样例 1 中，观察本行执行后 arr 的变化（节选）  [树节点(3)] → [树节点(3),树节点(2)] → [树节点(3),树节点(2),树节点(1)]。
                 arr.add(node);
                 inorder(node.right, arr);
             }
@@ -136,6 +147,7 @@ public class LT0099RecoverBinarySearchTree {
 
                 while (!stack.isEmpty() || curr != null) {
                     while (curr != null) {
+                        // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [树节点(1)] → [树节点(1),树节点(3)] → [树节点(1),树节点(2)]。
                         stack.push(curr);
                         curr = curr.left;
                     }
@@ -143,6 +155,7 @@ public class LT0099RecoverBinarySearchTree {
                     curr = stack.pop();
                     if (prev != null && prev.val > curr.val) {
                         node2 = curr;
+                        // 2. 处理 node1 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                         if (node1 == null) node1 = prev;
                         else break;
                     }

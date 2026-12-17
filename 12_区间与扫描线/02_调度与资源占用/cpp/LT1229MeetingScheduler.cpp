@@ -1,4 +1,7 @@
 // LeetCode 1229 · 安排会议日程 / Meeting Scheduler · Medium
+// 配套笔记  ../LT_1229_区间与扫描线_安排会议日程.md
+// 手算样例 1（参数列表 → 参考结果）  [[[10,50],[60,120],[140,210]],[[0,15],[60,70]],8] → [60,68]
+// 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 // 12_区间与扫描线 / 02_调度与资源占用 · 全局 #738
 // https://leetcode.cn/problems/meeting-scheduler/
 // 排序 + 双指针
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     vector<int> minAvailableDuration(vector<vector<int>>& slots1, vector<vector<int>>& slots2, int duration) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 slots1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(slots1.begin(), slots1.end());
         sort(slots2.begin(), slots2.end());
         int m = slots1.size(), n = slots2.size();
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 完整实现位于本题的 C++ 文件。返回处 `return {}` 给出了这一版最终取值的位置。
 // 时间 O(n) ~ O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/meeting-scheduler.cpp
 namespace method2 {
@@ -78,13 +80,13 @@ public:
 }
 
 // 解法 3 · 堆、排序
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/meeting-scheduler.cpp
 namespace method3 {
 class Solution {
 public:
     vector<int> minAvailableDuration(vector<vector<int>>& slots1, vector<vector<int>>& slots2, int duration) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
         for (const auto& slot : slots1) {
             if (slot[1] - slot[0] >= duration) {
@@ -97,7 +99,6 @@ public:
             }
         }
         while (min_heap.size() > 1) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto left = min_heap.top();
             min_heap.pop();
             const auto right = min_heap.top();

@@ -1,4 +1,7 @@
 # LeetCode 270 · 最接近的二叉搜索树值 / Closest Binary Search Tree Value · Easy
+# 配套笔记  ../LT_0270_二叉树与多叉树_最接近的二叉搜索树值.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,5,1,3],3.714286] → 4
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #903
 # https://leetcode.cn/problems/closest-binary-search-tree-value/
 # 递归、迭代
@@ -29,8 +32,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def closestValue(self, root: Optional[TreeNode], target: float) -> int:
         def dfs(node: Optional[TreeNode]):
+            # 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 return
+            # 2. 样例 1 中的一步  target=3.714286, node.val=4, node=节点(4) → nxt=0.285714。
             nxt = abs(target - node.val)
             nonlocal ans, diff
             if nxt < diff or (nxt == diff and node.val < ans):

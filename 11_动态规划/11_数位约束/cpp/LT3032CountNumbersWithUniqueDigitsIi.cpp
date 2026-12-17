@@ -1,4 +1,7 @@
 // LeetCode 3032 · 统计各位数字都不同的数字个数 II / Count Numbers With Unique Digits II · Easy
+// 配套笔记  ../LT_3032_动态规划_统计各位数字都不同的数字个数_II.md
+// 手算样例 1（参数列表 → 参考结果）  [1,20] → 19
+// 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 // 11_动态规划 / 11_数位约束 · 全局 #1596
 // https://leetcode.cn/problems/count-numbers-with-unique-digits-ii/
 // 状态压缩 + 数位 DP、枚举
@@ -15,6 +18,7 @@ class Solution {
 public:
     int numberCount(int a, int b) {
         string num = to_string(b);
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[num.size()][1 << 10];
         memset(f, -1, sizeof(f));
         function<int(int, int, bool)> dfs = [&](int pos, int mask, bool limit) {
@@ -22,6 +26,7 @@ public:
                 return mask ? 1 : 0;
             }
             if (!limit && f[pos][mask] != -1) {
+                // 2. 需要交出的状态是 f[pos][mask]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[pos][mask];
             }
             int up = limit ? num[pos] - '0' : 9;
@@ -30,6 +35,7 @@ public:
                 if (mask >> i & 1) {
                     continue;
                 }
+                // 3. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 int nxt = mask == 0 && i == 0 ? 0 : mask | 1 << i;
                 ans += dfs(pos + 1, nxt, limit && i == up);
             }
@@ -79,7 +85,6 @@ public:
 }
 
 // 解法 3 · 哈希表, bitmask, 组合计数
-// 完整实现位于本题的 C++ 文件。返回处 `return count(b + 1) - count(a)` 给出了这一版最终取值的位置。
 // 时间 O(logb)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-numbers-with-unique-digits-ii.cpp
 namespace method3 {

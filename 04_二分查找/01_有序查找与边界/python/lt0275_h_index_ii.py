@@ -1,4 +1,7 @@
 # LeetCode 275 · H 指数 II / H-Index II · Medium
+# 配套笔记  ../LT_0275_二分查找_H_指数_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,3,5,6]] → 3
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1453
 # https://leetcode.cn/problems/h-index-ii/
 # 二分查找
@@ -22,9 +25,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0275.H-Index%20II/README.md
 class SolutionV1:
     def hIndex(self, citations: list[int]) -> int:
+        # 1. 样例 1 中的一步  citations=[0,1,3,5,6] → n=5。
         n = len(citations)
         left, right = 0, n
         while left < right:
+            # 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (left + right + 1) >> 1
             if citations[n - mid] >= mid:
                 left = mid

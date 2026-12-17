@@ -1,4 +1,7 @@
 // LeetCode 2916 · 子数组不同元素数目的平方和 II / Subarrays Distinct Element Sum of Squares II · Hard
+// 配套笔记  ../LT_2916_高级查询数据结构_子数组不同元素数目的平方和_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 15
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1390
 // https://leetcode.cn/problems/subarrays-distinct-element-sum-of-squares-ii/
 // 线段树 + 哈希表
@@ -34,6 +37,7 @@ public:
         }
         pushdown(u);
         int mid = (tr[u].l + tr[u].r) >> 1;
+        // 边界自测  令 l 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (l <= mid) {
             modify(u << 1, l, r, v);
         }
@@ -102,7 +106,6 @@ public:
 }
 
 // 解法 2 · 动态规划, 线段树, 数学
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/subarrays-distinct-element-sum-of-squares-ii.cpp
 namespace method2 {
@@ -164,6 +167,7 @@ private:
         }
 
         int query(int L, int R) {
+            // 边界自测  令 L 恰好等于 R，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (L > R) {
                 return 0;
             }
@@ -221,7 +225,6 @@ private:
 }
 
 // 解法 3 · bit, fenwick 树, 有序集合, 数学
-// 代码使用树状数组。与首解相比，省去二分定位、线段树。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/subarrays-distinct-element-sum-of-squares-ii.cpp
 namespace method3 {
@@ -302,6 +305,7 @@ private:
     
     private:
         int lower_bit(int i) const {
+            // 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             return i & -i;
         }
         

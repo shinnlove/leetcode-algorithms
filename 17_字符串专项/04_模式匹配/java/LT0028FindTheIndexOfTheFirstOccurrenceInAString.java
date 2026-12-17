@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 28 · 找出字符串中第一个匹配项的下标 / Find the Index of the First Occurrence in a String · Easy
+ * 配套笔记  ../LT_0028_字符串专项_找出字符串中第一个匹配项的下标.md
+ * 找一个模式串首次出现，理解 KMP 失败回退。
+ * 手算样例 1（参数列表 → 参考结果）  ["sadbutsad","sad"] → 0
+ * 自测  试一组前后缀重合的模式。匹配失败时，有哪些已匹配的字符仍可复用？
  * 17_字符串专项 / 04_模式匹配 · 全局 #127
  * https://leetcode.cn/problems/find-the-index-of-the-first-occurrence-in-a-string/
  * 遍历、Rabin-Karp 字符串匹配算法、KMP 算法
@@ -64,6 +68,7 @@ public class LT0028FindTheIndexOfTheFirstOccurrenceInAString {
                 final int mod = (1 << 31) - 1;
                 long target = 0, sha = 0, multi = 1;
                 for (int i = 0; i < m; ++i) {
+                    // 样例 1 中，观察本行执行后 target 的变化（节选）  115 → 29537 → 7561572。
                     target = (target * 256 + needle.charAt(i)) % mod;
                 }
                 for (int i = 1; i < m; ++i) {

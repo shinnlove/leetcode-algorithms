@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2864 · 最大二进制奇数 / Maximum Odd Binary Number · Easy
+ * 配套笔记  ../LT_2864_贪心_最大二进制奇数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["010"] → "001"
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1676
  * https://leetcode.cn/problems/maximum-odd-binary-number/
  * 贪心、排序、双指针
@@ -57,7 +60,7 @@ public class LT2864MaximumOddBinaryNumber {
         public static class Solution {
             public String maximumOddBinaryNumber(String s) {
                 char[] arr = s.toCharArray();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 reverse(arr);
 
@@ -76,6 +79,7 @@ public class LT2864MaximumOddBinaryNumber {
             }
 
             private void reverse(char[] arr) {
+                // 2. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int left = 0, right = arr.length - 1;
                 while (left < right) {
                     char temp = arr[left];

@@ -1,4 +1,7 @@
 // LeetCode 1833 · 雪糕的最大数量 / Maximum Ice Cream Bars · Medium
+// 配套笔记  ../LT_1833_贪心_雪糕的最大数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,4,1],7] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1345
 // https://leetcode.cn/problems/maximum-ice-cream-bars/
 // 贪心 + 排序、状态遍历
@@ -15,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int maxIceCream(vector<int>& costs, int coins) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 costs 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(costs.begin(), costs.end());
         int n = costs.size();
         for (int i = 0; i < n; ++i) {
@@ -38,6 +41,7 @@ public:
         int mx = ranges::max(costs);
         vector<int> cnt(mx + 1);
         for (int cost : costs) {
+            // 1. cnt 以 cost 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[cost]++;
         }
 
@@ -46,6 +50,7 @@ public:
         for (int cost = 1; cost <= mx && cost <= coins; cost++) {
             int num = min(cnt[cost], coins / cost);
             coins -= cost * num; // 买 num 根雪糕
+            // 2. 本轮对 ans 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += num;
         }
         return ans;

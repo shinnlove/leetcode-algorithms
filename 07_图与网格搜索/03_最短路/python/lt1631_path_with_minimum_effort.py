@@ -1,4 +1,8 @@
 # LeetCode 1631 · 最小体力消耗路径 / Path With Minimum Effort · Medium
+# 配套笔记  ../LT_1631_图与网格搜索_最小体力消耗路径.md
+# 给定体力阈值后判断可达。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2,2],[3,8,2],[5,3,5]]] → 2
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #418
 # https://leetcode.cn/problems/path-with-minimum-effort/
 # 并查集、二分查找 + BFS、堆优化的 Dijkstra 算法
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n):
         self.p = list(range(n))
+        # 1. 样例 1 中的一步  n=9 → self.size=[1,1,1,1,1,1,1,1,1]。
         self.size = [1] * n
 
     def find(self, x):
@@ -60,10 +65,9 @@ class SolutionV1:
                         e.append(
                             (abs(heights[i][j] - heights[x][y]), i * n + j, x * n + y)
                         )
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 e 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         e.sort()
         for h, a, b in e:
-            # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             uf.union(a, b)
             if uf.connected(0, m * n - 1):
                 return h
@@ -78,10 +82,11 @@ class SolutionV2:
         def check(h: int) -> bool:
             q = deque([(0, 0)])
             vis = {(0, 0)}
+            # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             dirs = (-1, 0, 1, 0, -1)
             while q:
+                # 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                 for _ in range(len(q)):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     i, j = q.popleft()
                     if i == m - 1 and j == n - 1:
                         return True
@@ -110,10 +115,10 @@ class SolutionV3:
         m, n = len(heights), len(heights[0])
         dist = [[inf] * n for _ in range(m)]
         dist[0][0] = 0
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         q = [(0, 0, 0)]
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             t, i, j = heappop(q)
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b

@@ -1,4 +1,7 @@
 // LeetCode 1118 · 一月有多少天 / Number of Days in a Month · Easy
+// 配套笔记  ../LT_1118_数学与数论_一月有多少天.md
+// 手算样例 1（参数列表 → 参考结果）  [1992,7] → 31
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1951
 // https://leetcode.cn/problems/number-of-days-in-a-month/
 // 判断闰年
@@ -22,7 +25,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return year % 4 == 0 && year % 100 != 0 || year % 400 == 0` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1118.%20Number%20of%20Days%20in%20a%20Month
 namespace method2 {

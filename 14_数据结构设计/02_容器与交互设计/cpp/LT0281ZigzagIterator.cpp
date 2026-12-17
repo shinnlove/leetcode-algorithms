@@ -1,4 +1,7 @@
 // LeetCode 281 · 锯齿迭代器 / Zigzag Iterator · Medium
+// 配套笔记  ../LT_0281_数据结构设计_锯齿迭代器.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2],[3,4,5,6]] → [1,3,2,4,5,6]
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1490
 // https://leetcode.cn/problems/zigzag-iterator/
 // Two-Pointers、Queue of Pointers
@@ -33,6 +36,7 @@ public:
         int ret = -1;
         bool found = false;
 
+        // 边界自测  令 iterNum 恰好等于 vectors.size()，不会进入循环体。若改变比较符号，最小反例是什么？
         while (iterNum < vectors.size()) {
             vector<int>& currVec = vectors[pVec];
 
@@ -88,7 +92,6 @@ public:
 
     int next() {
         // <index_to_vec, index_to_element_within_vec>
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         pair<int, int> pointer = q.front();
         q.pop();
 
@@ -98,6 +101,7 @@ public:
 
         // append the pointer for the next round
         // if there are some elements left.
+        // 边界自测  令 nextElemIndex 恰好等于 vectors[vecIndex].size()，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (nextElemIndex < vectors[vecIndex].size()) {
             q.push({vecIndex, nextElemIndex});
         }

@@ -1,4 +1,7 @@
 # LeetCode 2396 · 严格回文的数字 / Strictly Palindromic Number · Medium
+# 配套笔记  ../LT_2396_双指针_严格回文的数字.md
+# 手算样例 1（参数列表 → 参考结果）  [9] → false
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #997
 # https://leetcode.cn/problems/strictly-palindromic-number/
 # 脑筋急转弯

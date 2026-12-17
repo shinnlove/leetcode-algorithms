@@ -1,4 +1,7 @@
 # LeetCode 1383 · 最大的团队表现值 / Maximum Performance of a Team · Hard
+# 配套笔记  ../LT_1383_堆与TopK_最大的团队表现值.md
+# 手算样例 1（参数列表 → 参考结果）  [6,[2,10,3,1,5,8],[5,4,3,9,7,2],2] → 60
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1113
 # https://leetcode.cn/problems/maximum-performance-of-a-team/
 # 贪心 + 优先队列（小根堆）、枚举所有候选 (递归)
@@ -25,21 +28,22 @@ class SolutionV1:
     def maxPerformance(
         self, n: int, speed: list[int], efficiency: list[int], k: int
     ) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         t = sorted(zip(speed, efficiency), key=lambda x: -x[1])
         ans = tot = 0
         mod = 10**9 + 7
         h = []
         for s, e in t:
+            # 1. 本轮对 tot 的贡献是 s。手推时保留累加前后的两个值，检查是否多算了一次。
             tot += s
             ans = max(ans, tot * e)
+            # 2. 样例 1 中的一步  h=[], s=1 → h=[1]。
             heappush(h, s)
             if len(h) == k:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 tot -= heappop(h)
         return ans % mod
 
 # 解法 2 · 枚举所有候选 (递归)
+# 以 dfs(i, k, speedSum, minEff) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The simplest approach is to try all possible subsets of engineers with size at most `k`. For each subset, we compute the sum of speeds and multiply by the minimum efficiency in that subset. We track the maximum performance across all valid subsets. This works because performance is defined as (sum of speeds) \* (minimum efficiency), so we need to consider every combination to find the optimal team.
 # 时间: O(2 ^ n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-performance-of-a-team.md
@@ -50,6 +54,7 @@ class SolutionV2:
 
         def dfs(i, k, speedSum, minEff):
             nonlocal res
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, speedSum * minEff)
             if i == n or k == 0:
                 return

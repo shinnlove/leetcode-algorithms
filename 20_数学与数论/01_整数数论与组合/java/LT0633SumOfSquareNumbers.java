@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 633 · 平方数之和 / Sum of Square Numbers · Medium
+ * 配套笔记  ../LT_0633_数学与数论_平方数之和.md
+ * 双指针寻找两个平方数的和。
+ * 手算样例 1（参数列表 → 参考结果）  [5] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #405
  * https://leetcode.cn/problems/sum-of-square-numbers/
  * 数学 + 双指针、数学
@@ -38,6 +42,7 @@ public class LT0633SumOfSquareNumbers {
             public boolean judgeSquareSum(int c) {
                 // 判断是否存在 a^2+b^2=c。对每个 a 再开方检查 c-a^2 需要多次开方。 c 可达 2^{31}-1，从 0 与 \sqrt{c} 两端相向移动即可。 和偏小则增大 a，偏大则减小 b。平方关于指针单调，不会漏解。
                 long a = 0, b = (long) Math.sqrt(c);
+                // 边界自测  令 a 恰好等于 b，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while (a <= b) {
                     long s = a * a + b * b;
                     if (s == c) {

@@ -1,4 +1,7 @@
 # LeetCode 397 · 整数替换 / Integer Replacement · Medium
+# 配套笔记  ../LT_0397_动态规划_整数替换.md
+# 手算样例 1（参数列表 → 参考结果）  [8] → 3
+# 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 # 11_动态规划 / 06_多维状态与计数 · 全局 #813
 # https://leetcode.cn/problems/integer-replacement/
 # 题解实现
@@ -25,11 +28,13 @@ class SolutionV1:
         ans = 0
         while n != 1:
             if (n & 1) == 0:
+                # 1. 样例 1 中的一步  n=8 → n=4。
                 n >>= 1
             elif n != 3 and (n & 3) == 3:
                 n += 1
             else:
                 n -= 1
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return ans
 

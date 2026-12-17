@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1365 · 有多少小于当前数字的数字 / How Many Numbers Are Smaller Than the Current Number · Easy
+ * 配套笔记  ../LT_1365_数组与哈希_有多少小于当前数字的数字.md
+ * 转为小于当前值的累计频次。
+ * 手算样例 1（参数列表 → 参考结果）  [[8,1,2,2,3]] → [4,0,1,1,3]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #460
  * https://leetcode.cn/problems/how-many-numbers-are-smaller-than-the-current-number/
  * 排序 + 二分查找、计数排序 + 前缀和、哈希计数
@@ -42,7 +46,7 @@ public class LT1365HowManyNumbersAreSmallerThanTheCurrentNumber {
         public static class Solution {
             public int[] smallerNumbersThanCurrent(int[] nums) {
                 int[] arr = nums.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 arr 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(arr);
                 for (int i = 0; i < nums.length; ++i) {
                     nums[i] = search(arr, nums[i]);
@@ -53,6 +57,7 @@ public class LT1365HowManyNumbersAreSmallerThanTheCurrentNumber {
             private int search(int[] nums, int x) {
                 int l = 0, r = nums.length;
                 while (l < r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 4 → 3 → 2。
                     int mid = (l + r) >> 1;
                     if (nums[mid] >= x) {
                         r = mid;
@@ -76,6 +81,7 @@ public class LT1365HowManyNumbersAreSmallerThanTheCurrentNumber {
             public int[] smallerNumbersThanCurrent(int[] nums) {
                 int[] cnt = new int[102];
                 for (int x : nums) {
+                    // cnt 以 x + 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x + 1];
                 }
                 for (int i = 1; i < cnt.length; ++i) {
@@ -93,7 +99,6 @@ public class LT1365HowManyNumbersAreSmallerThanTheCurrentNumber {
 
     /**
      * 解法 3 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1365.%20How%20Many%20Numbers%20Are%20Smaller%20Than%20the%20Current%20Number
      */
@@ -105,6 +110,7 @@ public class LT1365HowManyNumbersAreSmallerThanTheCurrentNumber {
             int[] count = new int[MAX + 1];
 
             for (final int num : nums)
+              // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[num];
 
             for (int i = 1; i <= MAX; ++i)

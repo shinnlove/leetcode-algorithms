@@ -1,4 +1,7 @@
 # LeetCode 945 · 使数组唯一的最小增量 / Minimum Increment to Make Array Unique · Medium
+# 配套笔记  ../LT_0945_贪心_使数组唯一的最小增量.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → 1
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1693
 # https://leetcode.cn/problems/minimum-increment-to-make-array-unique/
 # 排序 + 贪心、计数 + 贪心
@@ -22,11 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0945.Minimum%20Increment%20to%20Make%20Array%20Unique/README.md
 class SolutionV1:
     def minIncrementForUnique(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         nums.sort()
         ans, y = 0, -1
         for x in nums:
             y = max(y + 1, x)
+            # 2. 本轮对 ans 的贡献是 y - x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += y - x
         return ans
 
@@ -42,6 +46,7 @@ class SolutionV2:
         for i in range(m - 1):
             if (diff := cnt[i] - 1) > 0:
                 cnt[i + 1] += diff
+                # 本轮对 ans 的贡献是 diff。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += diff
         return ans
 
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希集合、排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
 # 参考 https://github.com/qiyuangong/leetcode/blob/a6f3b711afecd57ba6fdced8554af3f9f87cbaac/python/945_Minimum_Increment_to_Make_Array_Unique.py
 class SolutionV3(object):
@@ -64,7 +68,7 @@ class SolutionV3(object):
         res = 0
         num_set = set()
         duplicate = []
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 A 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         A.sort()
         left, right = A[0], A[-1]
         holes = right - left + 1
@@ -79,9 +83,11 @@ class SolutionV3(object):
             if holes == 0 or len(duplicate) == 0:
                 break
             if hole not in num_set and hole > duplicate[0]:
+                # 2. 本轮对 res 的贡献是 hole - duplicate.pop(0)。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += hole - duplicate.pop(0)
                 holes -= 1
         while len(duplicate) != 0:
             right += 1
+            # 3. 本轮对 res 的贡献是 right - duplicate.pop(0)。手推时保留累加前后的两个值，检查是否多算了一次。
             res += right - duplicate.pop(0)
         return res

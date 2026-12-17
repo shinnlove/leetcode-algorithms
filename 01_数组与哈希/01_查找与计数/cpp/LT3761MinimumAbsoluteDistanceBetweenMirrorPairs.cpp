@@ -1,4 +1,7 @@
 // LeetCode 3761 · 镜像对之间最小绝对距离 / Minimum Absolute Distance Between Mirror Pairs · Medium
+// 配套笔记  ../LT_3761_数组与哈希_镜像对之间最小绝对距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[12,21,45,33,54]] → 1
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #974
 // https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/
 // 哈希表
@@ -26,6 +29,7 @@ public:
         };
         for (int i = 0; i < n; ++i) {
             if (pos.contains(nums[i])) {
+                // ans 是滚动维护的历史最小值。新候选 i - pos[nums[i]] 不能改进时保留原值。
                 ans = min(ans, i - pos[nums[i]]);
             }
             pos[reverse(nums[i])] = i;

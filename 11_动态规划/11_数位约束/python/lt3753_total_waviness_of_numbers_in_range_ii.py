@@ -1,4 +1,7 @@
 # LeetCode 3753 · 范围内总波动值 II / Total Waviness of Numbers in Range II · Hard
+# 配套笔记  ../LT_3753_动态规划_范围内总波动值_II.md
+# 手算样例 1（参数列表 → 参考结果）  [120,130] → 3
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #1700
 # https://leetcode.cn/problems/total-waviness-of-numbers-in-range-ii/
 # 数位 DP
@@ -27,13 +30,14 @@ class SolutionV1:
                 return 0
             s = str(x)
 
-            # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+            # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
             @cache
             def dfs(
                 pos: int, prev2: int, prev1: int, started: int, limit: bool
             ) -> tuple:
                 if pos == len(s):
                     return (started, 0)
+                # 2. 样例 1 中的一步  limit=True, s[0]="1", pos=0 → up=1。
                 up = int(s[pos]) if limit else 9
                 cnt = wav = 0
                 for d in range(up + 1):
@@ -52,6 +56,7 @@ class SolutionV1:
                         ):
                             add = 1
                     c, w = dfs(pos + 1, np2, np1, ns, nlimit)
+                    # 3. 本轮对 cnt 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += c
                     wav += w + c * add
                 return cnt, wav
@@ -65,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 记忆化 by list
-# 完整实现位于本题的 Python 文件。返回处 `return count(num2)-count(num1-1)` 给出了这一版最终取值的位置。
 # 时间 O(logn * 11 * 11 * 2 * 2 * 10)，空间 O(logn * 11 * 11 * 2 * 2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/total-waviness-of-numbers-in-range-ii.cpp
 # Time:  O(logn * 11 * 11 * 2 * 2 * 10)
@@ -93,11 +97,13 @@ class SolutionV2(object):
                         new_prev2 = prev
                         new_prev = d if not new_zero else -1
                         new_cnt, nw = dp(i+1, new_prev, new_prev2, new_zero, new_tight)
+                        # 1. 本轮对 cnt 的贡献是 new_cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += new_cnt
                         if not zero and prev2 != -1 and (prev2 < prev and prev > d or prev2 > prev and prev < d):
                             w += new_cnt
                         w += nw
                     lookup[key] = (cnt, w)
+                # 2. 需要交出的状态是 lookup[key]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return lookup[key]
 
             s = str(x)
@@ -111,7 +117,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 记忆化 by dict
-# 代码使用反转顺序。与首解相比，省去记忆化。 完整实现位于本题的 Python 文件。返回处 `return count(num2)-count(num1-1)` 给出了这一版最终取值的位置。
 # 时间 O(logn * 11 * 11 * 2 * 2 * 10)，空间 O(logn * 11 * 11 * 2 * 2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/total-waviness-of-numbers-in-range-ii.cpp
 
@@ -129,7 +134,6 @@ class SolutionV3(object):
                 for prev2 in range(-1, 10):
                     for zero in range(2):
                         for tight in range(2):
-                            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                             dp[(prev, prev2, zero, tight)] = (1, 0)
             for i in reversed(range(len(s))):
                 new_dp = {}
@@ -147,6 +151,7 @@ class SolutionV3(object):
                                     key = (new_prev, new_prev2, new_zero, new_tight)
                                     if key in dp:
                                         new_cnt, nw = dp[key]
+                                        # 本轮对 cnt 的贡献是 new_cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                                         cnt += new_cnt
                                         if not zero and prev2 != -1 and ((prev2 < prev and prev > d) or (prev2 > prev and prev < d)):
                                             w += new_cnt

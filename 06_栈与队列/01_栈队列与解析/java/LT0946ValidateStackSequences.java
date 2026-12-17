@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 946 · 验证栈序列 / Validate Stack Sequences · Medium
+ * 配套笔记  ../LT_0946_栈与队列_验证栈序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[4,5,3,2,1]] → true
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #725
  * https://leetcode.cn/problems/validate-stack-sequences/
  * 栈模拟、双指针
@@ -42,6 +45,7 @@ public class LT0946ValidateStackSequences {
                 Deque<Integer> stk = new ArrayDeque<>();
                 int i = 0;
                 for (int x : pushed) {
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [1] → [2,1] → [3,2,1] → [4,3,2,1]。
                     stk.push(x);
                     while (!stk.isEmpty() && stk.peek() == popped[i]) {
                         stk.pop();
@@ -66,6 +70,7 @@ public class LT0946ValidateStackSequences {
                 for (int num : pushed) {
                     pushed[l++] = num;
                     while (l > 0 && pushed[l - 1] == popped[r]) {
+                        // 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 2 → 3 → 4。
                         r++;
                         l--;
                     }
@@ -92,12 +97,14 @@ public class LT0946ValidateStackSequences {
             stack.push(pushed[0]);
             int i = 1;
             int j = 0;
+            // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stack.isEmpty() || j < popped.length) {
                 if (j < popped.length && !stack.isEmpty() && stack.peek() == popped[j]) {
                     stack.pop();
                     j++;
                 } else {
                     if (i < pushed.length) {
+                        // 2. 样例 1 中，观察本行执行后 stack 的变化（节选）  [1,2] → [1,2,3] → [1,2,3,4] → [1,2,3,5]。
                         stack.push(pushed[i++]);
                     } else {
                         return stack.isEmpty();

@@ -1,4 +1,7 @@
 // LeetCode 2250 · 统计包含每个点的矩形数目 / Count Number of Rectangles Containing Each Point · Medium
+// 配套笔记  ../LT_2250_二分查找_统计包含每个点的矩形数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[2,5]],[[2,1],[1,4]]] → [2,1]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #930
 // https://leetcode.cn/problems/count-number-of-rectangles-containing-each-point/
 // 排序 + 二分、按纵坐标排序
@@ -18,7 +21,7 @@ public:
         int n = 101;
         vector<vector<int>> d(n);
         for (auto& r : rectangles) d[r[1]].push_back(r[0]);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 v 有序，后面的二分才能根据中点判断整侧元素。
         for (auto& v : d) sort(v.begin(), v.end());
         vector<int> ans;
         for (auto& p : points) {
@@ -44,7 +47,6 @@ namespace method2 {
 class Solution {
 public:
     vector<int> countRectangles(vector<vector<int>> &rectangles, vector<vector<int>> &points) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(rectangles.begin(), rectangles.end(), [](auto &a, auto &b) { return a[0] > b[0]; });
 
         int n = points.size();

@@ -1,4 +1,8 @@
 # LeetCode 98 · 验证二叉搜索树 / Validate Binary Search Tree · Medium
+# 配套笔记  ../LT_0098_二叉树与多叉树_验证二叉搜索树.md
+# 验证整个子树范围，不能只比较直接子节点。
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → true
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #103
 # https://leetcode.cn/problems/validate-binary-search-tree/
 # 递归、广度优先搜索、枚举所有候选
@@ -30,14 +34,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def isValidBST(self, root: Optional[TreeNode]) -> bool:
         def dfs(root: Optional[TreeNode]) -> bool:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return True
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             if not dfs(root.left):
                 return False
             nonlocal prev
             if prev >= root.val:
                 return False
             prev = root.val
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.right)
 
         prev = -inf
@@ -62,7 +69,6 @@ class SolutionV2:
         q = deque([(root, float("-inf"), float("inf"))])
 
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node, left, right = q.popleft()
             if not (left < node.val < right):
                 return False

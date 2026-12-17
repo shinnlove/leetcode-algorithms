@@ -1,4 +1,7 @@
 // LeetCode 3016 · 输入单词需要的最少按键次数 II / Minimum Number of Pushes to Type Word II · Medium
+// 配套笔记  ../LT_3016_贪心_输入单词需要的最少按键次数_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcde"] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1143
 // https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-ii/
 // 贪心 + 排序
@@ -16,9 +19,9 @@ public:
     int minimumPushes(string word) {
         vector<int> cnt(26);
         for (char& c : word) {
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c - 'a'];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(cnt.rbegin(), cnt.rend());
         int ans = 0;
         for (int i = 0; i < 26; ++i) {

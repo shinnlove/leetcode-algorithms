@@ -1,4 +1,7 @@
 // LeetCode 3432 · 统计元素和差值为偶数的分区方案 / Count Partitions with Even Sum Difference · Easy
+// 配套笔记  ../LT_3432_前后缀与差分_统计元素和差值为偶数的分区方案.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,10,3,7,6]] → 4
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1650
 // https://leetcode.cn/problems/count-partitions-with-even-sum-difference/
 // 前缀和

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 402 · 移掉 K 位数字 / Remove K Digits · Medium
+ * 配套笔记  ../LT_0402_栈与队列_移掉_K_位数字.md
+ * 删 K 位时尽量弹出前面的较大数字。
+ * 手算样例 1（参数列表 → 参考结果）  ["1432219",3] → "1219"
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #215
  * https://leetcode.cn/problems/remove-k-digits/
  * 贪心算法、双指针、枚举所有候选
@@ -76,6 +80,7 @@ public class LT0402RemoveKDigits {
 
                 for (int r = 0; r < numArray.length; r++) {
                     while (l > 0 && k > 0 && numArray[l - 1] > numArray[r]) {
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 1 → 2。
                         l--;
                         k--;
                     }
@@ -103,6 +108,7 @@ public class LT0402RemoveKDigits {
         public static class Solution {
             public String removeKdigits(String num, int k) {
                 StringBuilder sb = new StringBuilder(num);
+                // 边界自测  令 k 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k > 0) {
                     int i = 1;
                     while (i < sb.length() && sb.charAt(i) >= sb.charAt(i - 1)) {

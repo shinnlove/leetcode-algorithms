@@ -1,4 +1,7 @@
 # LeetCode 808 · 分汤 / Soup Servings · Medium
+# 配套笔记  ../LT_0808_动态规划_分汤.md
+# 手算样例 1（参数列表 → 参考结果）  [50] → 0.625
+# 自测  先列出下一步所有可能分支及各自概率，再检查终止状态是否还会产生后续贡献。
 # 11_动态规划 / 10_概率与期望 · 全局 #994
 # https://leetcode.cn/problems/soup-servings/
 # 记忆化搜索
@@ -17,12 +20,13 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 记忆化搜索
+# 以 dfs(i - 4, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 四种操作等概率减少汤量，求 A 先倒完的概率（同时倒完计 $1/2$）。 $n$ 可达 $10^9$，按毫升逐步模拟不可行；注意到每次至少减少 $25\,ml$，可把状态缩到 $⌈ n/25⌉$ 的格点。 记忆化搜索 $dfs(i,j)$ 表示剩余 $(i,j)$ 份时的概率，边界按谁先耗尽返回 $1$、 $0$ 或 $1/2$。 $n$ 很大时 A 几乎必然先空，代码在 $n>4800$ 时直接返回 $1$，避免状态爆炸。 在这道题中，由于每次操作都是 $25$ 的倍数，因此，我们可以将每 $25ml$ 的汤视为一份。这样就能将数据规模缩小到 $≤ft ⌈ \frac{n}{25} \right ⌉$。 我们设计一个函数 $dfs(i, j)$，表示当前剩余 $i$ 份汤 $A$ 和 $j$ 份汤 $B$ 的结果概率。
 # 时间复杂度 O(C^2)，空间复杂度 O(C^2)。本题中 C=200。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0808.Soup%20Servings/README.md
 class SolutionV1:
     def soupServings(self, n: int) -> float:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> float:
             if i <= 0 and j <= 0:
@@ -45,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return dp(N, N, lookup)` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/soup-servings.cpp
 # Time:  O(1)
@@ -59,6 +62,7 @@ class SolutionV2(object):
         """
         def dp(a, b, lookup):
             if (a, b) in lookup:
+                # 需要交出的状态是 lookup[a, b]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return lookup[a, b]
             if a <= 0 and b <= 0:
                 return 0.5

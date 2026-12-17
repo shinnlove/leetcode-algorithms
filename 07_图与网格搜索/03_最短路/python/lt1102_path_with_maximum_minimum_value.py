@@ -1,4 +1,7 @@
 # LeetCode 1102 · 得分最高的路径 / Path With Maximum Minimum Value · Medium
+# 配套笔记  ../LT_1102_图与网格搜索_得分最高的路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[5,4,5],[1,2,6],[7,4,6]]] → 4
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #995
 # https://leetcode.cn/problems/path-with-maximum-minimum-value/
 # 排序 + 并查集、题解实现
@@ -24,20 +27,23 @@ class SolutionV1:
     def maximumMinimumPath(self, grid: list[list[int]]) -> int:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         m, n = len(grid), len(grid[0])
         p = list(range(m * n))
         q = [(v, i, j) for i, row in enumerate(grid) for j, v in enumerate(row)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 q 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         q.sort()
         ans = 0
+        # 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         vis = set()
         while find(0) != find(m * n - 1):
             v, i, j = q.pop()
             ans = v
+            # 4. 样例 1 中的一步  i=1, j=2, vis={(2,0),(2,2)} → vis={(1,2),(2,0),(2,2)}。
             vis.add((i, j))
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -79,10 +85,11 @@ class SolutionV2:
         m, n = len(grid), len(grid[0])
         uf = UnionFindV2(m * n)
         q = [(v, i, j) for i, row in enumerate(grid) for j, v in enumerate(row)]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 q 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         q.sort()
         ans = 0
         vis = set()
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while uf.find(0) != uf.find(m * n - 1):
             v, i, j = q.pop()
@@ -91,7 +98,6 @@ class SolutionV2:
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
                 if (x, y) in vis:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(x * n + y, i * n + j)
         return ans
 
@@ -100,7 +106,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 堆、二分查找、排序
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(m * n * log(m * n))，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/path-with-maximum-minimum-value.cpp
 # Time:  O(m * n * log(m * n))
@@ -113,6 +118,7 @@ class SolutionV3(object):
         :type A: List[List[int]]
         :rtype: int
         """
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
         
         def check(A, val, r, c, lookup):
@@ -135,7 +141,7 @@ class SolutionV3(object):
                 if A[i][j] <= ceil:
                     vals.append(A[i][j])
         vals = list(set(vals))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先使 vals 有序，后面的二分才能根据中点判断整侧元素。
         vals.sort()
         left, right = 0, len(vals)-1
         while left <= right:

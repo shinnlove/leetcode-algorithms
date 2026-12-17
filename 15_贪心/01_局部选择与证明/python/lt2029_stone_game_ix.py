@@ -1,4 +1,7 @@
 # LeetCode 2029 · 石子游戏 IX / Stone Game IX · Medium
+# 配套笔记  ../LT_2029_贪心_石子游戏_IX.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1]] → true
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1342
 # https://leetcode.cn/problems/stone-game-ix/
 # 贪心 + 分情况讨论、哈希计数
@@ -26,6 +29,7 @@ class SolutionV1:
         def check(cnt: list[int]) -> bool:
             if cnt[1] == 0:
                 return False
+            # 1. cnt 以 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[1] -= 1
             r = 1 + min(cnt[1], cnt[2]) * 2 + cnt[0]
             if cnt[1] > cnt[2]:
@@ -35,12 +39,12 @@ class SolutionV1:
 
         c1 = [0] * 3
         for x in stones:
+            # 2. c1 以 x % 3 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             c1[x % 3] += 1
         c2 = [c1[0], c1[2], c1[1]]
         return check(c1) or check(c2)
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(3) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2029.%20Stone%20Game%20IX
 class SolutionV2:

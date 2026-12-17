@@ -1,4 +1,7 @@
 // LeetCode 857 · 雇佣 K 名工人的最低成本 / Minimum Cost to Hire K Workers · Hard
+// 配套笔记  ../LT_0857_堆与TopK_雇佣_K_名工人的最低成本.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,20,5],[70,50,30],2] → 105.0
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #882
 // https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/
 // 贪心 + 优先队列（大根堆）
@@ -19,17 +22,18 @@ public:
         for (int i = 0; i < n; ++i) {
             t[i] = {(double) wage[i] / quality[i], quality[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 t 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(t.begin(), t.end());
         priority_queue<int> pq;
         double ans = 1e18;
         int tot = 0;
         for (auto& [x, q] : t) {
+            // 2. 本轮对 tot 的贡献是 q。手推时保留累加前后的两个值，检查是否多算了一次。
             tot += q;
             pq.push(q);
             if (pq.size() == k) {
+                // 3. ans 是滚动维护的历史最小值。新候选 tot * x 不能改进时保留原值。
                 ans = min(ans, tot * x);
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 tot -= pq.top();
                 pq.pop();
             }

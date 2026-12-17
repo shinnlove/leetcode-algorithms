@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 821 · 字符的最短距离 / Shortest Distance to a Character · Easy
+ * 配套笔记  ../LT_0821_双指针_字符的最短距离.md
+ * 手算样例 1（参数列表 → 参考结果）  ["loveleetcode","e"] → [3,2,1,0,1,0,0,1,2,2,1,0]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1338
  * https://leetcode.cn/problems/shortest-distance-to-a-character/
  * 两次遍历
@@ -38,6 +41,7 @@ public class LT0821ShortestDistanceToACharacter {
                 Arrays.fill(ans, inf);
                 for (int i = 0, pre = -inf; i < n; ++i) {
                     if (s.charAt(i) == c) {
+                        // 样例 1 中，观察本行执行后 pre 的变化（节选）  3 → 5 → 6 → 11。
                         pre = i;
                     }
                     ans[i] = Math.min(ans[i], i - pre);
@@ -56,7 +60,6 @@ public class LT0821ShortestDistanceToACharacter {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/821.%20Shortest%20Distance%20to%20a%20Character
      */

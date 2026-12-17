@@ -1,4 +1,7 @@
 # LeetCode 2448 · 使数组相等的最小开销 / Minimum Cost to Make Array Equal · Hard
+# 配套笔记  ../LT_2448_前后缀与差分_使数组相等的最小开销.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,5,2],[2,3,1,14]] → 8
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1380
 # https://leetcode.cn/problems/minimum-cost-to-make-array-equal/
 # 前缀和 + 排序 + 枚举、排序 + 中位数、二分查找、双指针
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2448.Minimum%20Cost%20to%20Make%20Array%20Equal/README.md
 class SolutionV1:
     def minCost(self, nums: list[int], cost: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  nums=[1,3,5,2], cost=[2,3,1,14] → arr=[(1,2),(2,14),(3,3),(5,1)]。
         arr = sorted(zip(nums, cost))
         n = len(arr)
         f = [0] * (n + 1)
@@ -37,6 +40,7 @@ class SolutionV1:
             a = arr[i - 1][0]
             l = a * g[i - 1] - f[i - 1]
             r = f[n] - f[i] - a * (g[n] - g[i])
+            # 2. ans 是滚动维护的历史最小值。新候选 l + r 不能改进时保留原值。
             ans = min(ans, l + r)
         return ans
 
@@ -46,17 +50,16 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2448.Minimum%20Cost%20to%20Make%20Array%20Equal/README.md
 class SolutionV2:
     def minCost(self, nums: list[int], cost: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(zip(nums, cost))
         mid = sum(cost) // 2
         s = 0
         for x, c in arr:
+            # 本轮对 s 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c
             if s > mid:
                 return sum(abs(v - x) * c for v, c in arr)
 
 # 解法 3 · 二分查找、双指针
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 # 时间 O(nlog (max(nums) - min(nums)))，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2448.%20Minimum%20Cost%20to%20Make%20Array%20Equal
 class SolutionV3:
@@ -68,6 +71,7 @@ class SolutionV3:
     def getCost(target: int) -> int:
       return sum(abs(num - target) * c for num, c in zip(nums, cost))
 
+    # 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while l < r:
       m = (l + r) // 2
       cost1 = getCost(m)

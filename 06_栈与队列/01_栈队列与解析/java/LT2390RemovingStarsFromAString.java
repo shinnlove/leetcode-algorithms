@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2390 · 从字符串中移除星号 / Removing Stars From a String · Medium
+ * 配套笔记  ../LT_2390_栈与队列_从字符串中移除星号.md
+ * 星号删除最近的有效字符。
+ * 手算样例 1（参数列表 → 参考结果）  ["leet**cod*e"] → "lecoe"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #399
  * https://leetcode.cn/problems/removing-stars-from-a-string/
  * 栈模拟、双指针、枚举所有候选
@@ -72,6 +76,7 @@ public class LT2390RemovingStarsFromAString {
                         l--;
                     } else {
                         arr[l] = arr[r];
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                         l++;
                     }
                 }
@@ -99,6 +104,7 @@ public class LT2390RemovingStarsFromAString {
                             break;
                         }
                     }
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "lee*cod*e" → "lecod*e" → "lecoe" → "lecoe"。
                     s = sb.toString();
                     if (!flag) {
                         break;

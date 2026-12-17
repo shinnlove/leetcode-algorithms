@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2929 · 给小朋友们分糖果 II / Distribute Candies Among Children II · Medium
+ * 配套笔记  ../LT_2929_数学与数论_给小朋友们分糖果_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,2] → 3
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #858
  * https://leetcode.cn/problems/distribute-candies-among-children-ii/
  * 组合数学 + 容斥原理、枚举所有候选
@@ -42,6 +45,7 @@ public class LT2929DistributeCandiesAmongChildrenII {
                     return 0;
                 }
                 long ans = comb2(n + 2);
+                // 边界自测  令 n 恰好等于 limit，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n > limit) {
                     ans -= 3 * comb2(n - limit + 1);
                 }
@@ -71,6 +75,7 @@ public class LT2929DistributeCandiesAmongChildrenII {
                     for (int b = 0; b <= limit; b++) {
                         for (int c = 0; c <= limit; c++) {
                             if (a + b + c == n) {
+                                // 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 3。
                                 res++;
                             }
                         }

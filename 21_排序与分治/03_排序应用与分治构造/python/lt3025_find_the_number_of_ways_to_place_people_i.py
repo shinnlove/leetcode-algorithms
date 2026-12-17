@@ -1,4 +1,7 @@
 # LeetCode 3025 · 人员站位的方案数 I / Find the Number of Ways to Place People I · Medium
+# 配套笔记  ../LT_3025_排序与分治_人员站位的方案数_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,3]]] → 0
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #835
 # https://leetcode.cn/problems/find-the-number-of-ways-to-place-people-i/
 # 排序 + 枚举
@@ -22,7 +25,6 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3025.Find%20the%20Number%20of%20Ways%20to%20Place%20People%20I/README.md
 class SolutionV1:
     def numberOfPairs(self, points: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         points.sort(key=lambda x: (x[0], -x[1]))
         ans = 0
         for i, (_, y1) in enumerate(points):
@@ -30,6 +32,7 @@ class SolutionV1:
             for _, y2 in points[i + 1 :]:
                 if max_y < y2 <= y1:
                     max_y = y2
+                    # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 

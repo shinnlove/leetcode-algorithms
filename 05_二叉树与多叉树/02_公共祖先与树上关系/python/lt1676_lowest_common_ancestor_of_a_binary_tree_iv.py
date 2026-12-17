@@ -1,4 +1,7 @@
 # LeetCode 1676 · 二叉树的最近公共祖先 IV / Lowest Common Ancestor of a Binary Tree IV · Medium
+# 配套笔记  ../LT_1676_二叉树与多叉树_二叉树的最近公共祖先_IV.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],[4,7]] → 2
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #885
 # https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-iv/
 # 哈希表 + DFS、哈希集合
@@ -34,18 +37,20 @@ class SolutionV1:
         self, root: 'TreeNode', nodes: 'list[TreeNode]'
     ) -> 'TreeNode':
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None or root.val in s:
                 return root
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             left, right = dfs(root.left), dfs(root.right)
             if left and right:
                 return root
             return left or right
 
+        # 3. 样例 1 中的一步  nodes=[节点(4),节点(7)] → s={4,7}。
         s = {node.val for node in nodes}
         return dfs(root)
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1676.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20IV
 class SolutionV2:
@@ -74,7 +79,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索、哈希集合
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+# 以 dfs(node, lookup) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lowest-common-ancestor-of-a-binary-tree-iv.cpp
 
@@ -87,6 +92,7 @@ class SolutionV3(object):
         def dfs(node, lookup):
             if not node or node in lookup:
                 return node
+            # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             left, right = dfs(node.left, lookup), dfs(node.right, lookup)
             if left and right:
                 return node

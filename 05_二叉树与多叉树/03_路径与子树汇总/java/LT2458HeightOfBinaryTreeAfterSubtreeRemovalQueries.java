@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2458 · 移除子树后的二叉树高度 / Height of Binary Tree After Subtree Removal Queries · Hard
+ * 配套笔记  ../LT_2458_二叉树与多叉树_移除子树后的二叉树高度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,null,6,5,null,null,null,null,null,7],[4]] → [2]
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1280
  * https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/
  * 两次 DFS、DFS、记忆化
@@ -60,11 +63,13 @@ public class LT2458HeightOfBinaryTreeAfterSubtreeRemovalQueries {
             }
 
             private void dfs(TreeNode root, int depth, int rest) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 ++depth;
                 res[root.val] = rest;
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left, depth, Math.max(rest, depth + d.get(root.right)));
                 dfs(root.right, depth, Math.max(rest, depth + d.get(root.left)));
             }
@@ -73,6 +78,7 @@ public class LT2458HeightOfBinaryTreeAfterSubtreeRemovalQueries {
                 if (root == null) {
                     return 0;
                 }
+                // 3. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 0 → 0。
                 int l = f(root.left), r = f(root.right);
                 d.put(root, 1 + Math.max(l, r));
                 return d.get(root);
@@ -82,7 +88,6 @@ public class LT2458HeightOfBinaryTreeAfterSubtreeRemovalQueries {
 
     /**
      * 解法 2 · DFS、记忆化
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2458.%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries
      */
@@ -105,11 +110,13 @@ public class LT2458HeightOfBinaryTreeAfterSubtreeRemovalQueries {
           private Map<Integer, Integer> valToHeight = new HashMap<>();
 
           private int height(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return 0;
             if (valToHeight.containsKey(root.val))
               return valToHeight.get(root.val);
             final int h = 1 + Math.max(height(root.left), height(root.right));
+            // 2. 样例 1 中，观察本行执行后 valToHeight 的变化（节选）  {6:1} → {6:1,7:1} → {5:2,6:1,7:1} → {4:3,5:2,6:1,7:1}。
             valToHeight.put(root.val, h);
             return h;
           }
@@ -119,6 +126,7 @@ public class LT2458HeightOfBinaryTreeAfterSubtreeRemovalQueries {
             if (root == null)
               return;
             valToMaxHeight.put(root.val, maxHeight);
+            // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, depth + 1, Math.max(maxHeight, depth + height(root.right)));
             dfs(root.right, depth + 1, Math.max(maxHeight, depth + height(root.left)));
           }

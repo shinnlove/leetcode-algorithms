@@ -1,4 +1,7 @@
 // LeetCode 2974 · 最小数字游戏 / Minimum Number Game · Easy
+// 配套笔记  ../LT_2974_堆与TopK_最小数字游戏.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,2,3]] → [3,2,5,4]
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #1112
 // https://leetcode.cn/problems/minimum-number-game/
 // 模拟 + 优先队列（小根堆）、排序 + 交换
@@ -14,13 +17,13 @@ namespace method1 {
 class Solution {
 public:
     vector<int> numberGame(vector<int>& nums) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> pq;
         for (int x : nums) {
             pq.push(x);
         }
         vector<int> ans;
         while (pq.size()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int a = pq.top();
             pq.pop();
             int b = pq.top();
@@ -41,7 +44,7 @@ namespace method2 {
 class Solution {
 public:
     vector<int> numberGame(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         int n = nums.size();
         for (int i = 0; i < n; i += 2) {

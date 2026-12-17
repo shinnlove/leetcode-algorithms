@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 378 · 有序矩阵中第 K 小的元素 / Kth Smallest Element in a Sorted Matrix · Medium
+ * 配套笔记  ../LT_0378_二分查找_有序矩阵中第_K_小的元素.md
+ * 值域二分，通过矩阵计数判断第 K 小。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,5,9],[10,11,13],[12,13,15]],8] → 13
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #302
  * https://leetcode.cn/problems/kth-smallest-element-in-a-sorted-matrix/
  * 题解实现、堆、二分查找
@@ -44,10 +48,13 @@ public class LT0378KthSmallestElementInASortedMatrix {
                 int n = matrix.length;
                 int left = matrix[0][0], right = matrix[n - 1][n - 1];
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (check(matrix, mid, k, n)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -59,6 +66,7 @@ public class LT0378KthSmallestElementInASortedMatrix {
                 int i = n - 1, j = 0;
                 while (i >= 0 && j < n) {
                     if (matrix[i][j] <= mid) {
+                        // 4. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2 → 3 → 5。
                         count += (i + 1);
                         ++j;
                     } else {
@@ -72,7 +80,6 @@ public class LT0378KthSmallestElementInASortedMatrix {
 
     /**
      * 解法 2 · 堆
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(x + klog x), 其中 x = min(n, k)，空间 O(x), 其中 x = min(n, k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix
      */
@@ -87,6 +94,7 @@ public class LT0378KthSmallestElementInASortedMatrix {
               if (numsNoGreaterThan(matrix, m) >= k)
                 r = m;
               else
+                // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 
@@ -101,6 +109,7 @@ public class LT0378KthSmallestElementInASortedMatrix {
             for (int[] row : matrix) {
               while (j >= 0 && row[j] > m)
                 --j;
+              // 2. 本轮对 count 的贡献是 j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
               count += j + 1;
             }
             return count;
@@ -110,7 +119,6 @@ public class LT0378KthSmallestElementInASortedMatrix {
 
     /**
      * 解法 3 · 二分查找
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(nlog(max - min))，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/378.%20Kth%20Smallest%20Element%20in%20a%20Sorted%20Matrix
      */
@@ -125,7 +133,6 @@ public class LT0378KthSmallestElementInASortedMatrix {
 
             while (k-- > 1) {
               final int i = minHeap.peek().i;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int j = minHeap.poll().j;
               if (j + 1 < matrix[0].length)
                 minHeap.offer(new T(i, j + 1, matrix[i][j + 1]));

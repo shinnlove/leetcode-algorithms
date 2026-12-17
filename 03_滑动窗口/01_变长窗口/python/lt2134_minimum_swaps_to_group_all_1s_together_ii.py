@@ -1,4 +1,7 @@
 # LeetCode 2134 · 最少交换次数来组合所有的 1 II / Minimum Swaps to Group All 1's Together II · Medium
+# 配套笔记  ../LT_2134_滑动窗口_最少交换次数来组合所有的_1_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,0,1,1,0,0]] → 1
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1346
 # https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/
 # 滑动窗口
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minSwaps(self, nums: list[int]) -> int:
         k = nums.count(1)
+        # 1. 样例 1 中的一步  nums=[0,1,0,1,1,0,0], k=3 → mx=1, cnt=1。
         mx = cnt = sum(nums[:k])
         n = len(nums)
         for i in range(k, n + k):
             cnt += nums[i % n]
             cnt -= nums[(i - k + n) % n]
+            # 2. mx 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             mx = max(mx, cnt)
         return k - mx
 

@@ -1,4 +1,7 @@
 # LeetCode 1111 · 有效括号的嵌套深度 / Maximum Nesting Depth of Two Valid Parentheses Strings · Medium
+# 配套笔记  ../LT_1111_栈与队列_有效括号的嵌套深度.md
+# 手算样例 1（参数列表 → 参考结果）  ["(()())"] → [0,1,1,1,1,0]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #936
 # https://leetcode.cn/problems/maximum-nesting-depth-of-two-valid-parentheses-strings/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1111.Maximum%20Nesting%20Depth%20of%20Two%20Valid%20Parentheses%20Strings/README.md
 class SolutionV1:
     def maxDepthAfterSplit(self, seq: str) -> list[int]:
+        # 样例 1 中的一步  seq="(()())" → ans=[0,0,0,0,0,0]。
         ans = [0] * len(seq)
         x = 0
         for i, c in enumerate(seq):

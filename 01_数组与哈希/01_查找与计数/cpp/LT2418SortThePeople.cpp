@@ -1,4 +1,7 @@
 // LeetCode 2418 · 按身高排序 / Sort the People · Easy
+// 配套笔记  ../LT_2418_数组与哈希_按身高排序.md
+// 手算样例 1（参数列表 → 参考结果）  [["Mary","John","Emma"],[180,165,170]] → ["Mary","Emma","John"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #927
 // https://leetcode.cn/problems/sort-the-people/
 // 排序、题解实现
@@ -17,7 +20,6 @@ public:
         int n = names.size();
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) { return heights[j] < heights[i]; });
         vector<string> ans;
         for (int i : idx) {
@@ -41,7 +43,7 @@ public:
         for (int i = 0; i < n; ++i) {
             arr.emplace_back(-heights[i], i);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         vector<string> ans;
         for (int i = 0; i < n; ++i) {

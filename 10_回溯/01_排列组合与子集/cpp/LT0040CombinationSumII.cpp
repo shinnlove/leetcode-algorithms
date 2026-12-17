@@ -1,4 +1,8 @@
 // LeetCode 40 · 组合总和 II / Combination Sum II · Medium
+// 配套笔记  ../LT_0040_回溯_组合总和_II.md
+// 每个位置只能用一次，且需要重复值去重。
+// 手算样例 1（参数列表 → 参考结果）  [[10,1,2,7,6,1,5],8] → [[1,1,6],[1,2,5],[1,7],[2,6]]
+// 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 // 10_回溯 / 01_排列组合与子集 · 全局 #264
 // https://leetcode.cn/problems/combination-sum-ii/
 // 排序 + 剪枝 + 回溯、排序 + 剪枝 + 回溯（写法二）、回溯 (哈希表)
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> ans;
         vector<int> t;
@@ -33,6 +37,7 @@ public:
                 }
                 t.emplace_back(candidates[j]);
                 dfs(j + 1, s - candidates[j]);
+                // 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                 t.pop_back();
             }
         };
@@ -50,7 +55,7 @@ namespace method2 {
 class Solution {
 public:
     vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 candidates 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(candidates.begin(), candidates.end());
         vector<vector<int>> ans;
         vector<int> t;
@@ -65,6 +70,7 @@ public:
             int x = candidates[i];
             t.emplace_back(x);
             dfs(i + 1, s - x);
+            // 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop_back();
             while (i < candidates.size() && candidates[i] == x) {
                 ++i;
@@ -113,6 +119,7 @@ public:
             count[nums[i]]--;
             backtrack(nums, target - nums[i], cur, i);
             count[nums[i]]++;
+            // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             cur.pop_back();
         }
 

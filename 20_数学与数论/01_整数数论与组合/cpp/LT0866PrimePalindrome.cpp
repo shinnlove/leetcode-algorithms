@@ -1,4 +1,7 @@
 // LeetCode 866 · 回文质数 / Prime Palindrome · Medium
+// 配套笔记  ../LT_0866_数学与数论_回文质数.md
+// 手算样例 1（参数列表 → 参考结果）  [6] → 7
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1257
 // https://leetcode.cn/problems/prime-palindrome/
 // 题解实现
@@ -32,6 +35,7 @@ public:
     int reverse(int x) {
         int res = 0;
         while (x) {
+            // res 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             res = res * 10 + x % 10;
             x /= 10;
         }

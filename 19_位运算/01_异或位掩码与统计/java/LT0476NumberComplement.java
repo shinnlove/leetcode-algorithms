@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 476 · 数字的补数 / Number Complement · Easy
+ * 配套笔记  ../LT_0476_位运算_数字的补数.md
+ * 手算样例 1（参数列表 → 参考结果）  [5] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1530
  * https://leetcode.cn/problems/number-complement/
  * 位运算
@@ -40,7 +43,6 @@ public class LT0476NumberComplement {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return ~num & ((Integer.highestOneBit(num) << 1) - 1)` 给出了这一版最终取值的位置。
      * 确定最高位最多 O(W) 步，构造掩码只需 O(1) 辅助。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0401_0500/s0476_number_complement/Solution.java
      */

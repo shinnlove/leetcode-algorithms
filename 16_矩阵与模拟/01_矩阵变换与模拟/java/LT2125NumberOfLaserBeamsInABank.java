@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2125 · 银行中的激光束数量 / Number of Laser Beams in a Bank · Medium
+ * 配套笔记  ../LT_2125_矩阵与模拟_银行中的激光束数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [["011001","000000","010100","001000"]] → 8
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1415
  * https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/
  * 逐行统计
@@ -36,8 +39,10 @@ public class LT2125NumberOfLaserBeamsInABank {
                 for (String row : bank) {
                     int cur = 0;
                     for (int i = 0; i < row.length(); ++i) {
+                        // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  0 → 1 → 2 → 2。
                         cur += row.charAt(i) - '0';
                     }
+                    // 2. 边界自测  令 cur 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (cur > 0) {
                         ans += pre * cur;
                         pre = cur;
@@ -63,8 +68,10 @@ public class LT2125NumberOfLaserBeamsInABank {
 
                 for (int i = 1; i < bank.length; i++) {
                     int curr = countOnes(bank[i]);
+                    // 1. 边界自测  令 curr 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (curr > 0) {
                         res += prev * curr;
+                        // 2. 样例 1 中，观察本行执行后 prev 的变化（节选）  2 → 1。
                         prev = curr;
                     }
                 }

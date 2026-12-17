@@ -1,4 +1,7 @@
 // LeetCode 3495 · 使数组元素都变为零的最少操作次数 / Minimum Operations to Make Array Elements Zero · Hard
+// 配套笔记  ../LT_3495_前后缀与差分_使数组元素都变为零的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,4]]] → 3
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1891
 // https://leetcode.cn/problems/minimum-operations-to-make-array-elements-zero/
 // 前缀和
@@ -18,6 +21,7 @@ public:
             long long res = 0;
             long long p = 1;
             int i = 1;
+            // 边界自测  令 p 恰好等于 x，仍会进入循环体。若改变比较符号，最小反例是什么？
             while (p <= x) {
                 long long cnt = min(p * 4 - 1, x) - p + 1;
                 res += cnt * i;
@@ -40,7 +44,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(q)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3495.%20Minimum%20Operations%20to%20Make%20Array%20Elements%20Zero
 namespace method2 {

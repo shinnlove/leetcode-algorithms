@@ -1,4 +1,6 @@
 # LeetCode 1865 · 找出和为指定值的下标对 / Finding Pairs With a Certain Sum · Medium
+# 配套笔记  ../LT_1865_数据结构设计_找出和为指定值的下标对.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1030
 # https://leetcode.cn/problems/finding-pairs-with-a-certain-sum/
 # 哈希表

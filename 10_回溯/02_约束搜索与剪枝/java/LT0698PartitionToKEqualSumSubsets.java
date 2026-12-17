@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 698 · 划分为k个相等的子集 / Partition to K Equal Sum Subsets · Medium
+ * 配套笔记  ../LT_0698_回溯_划分为k个相等的子集.md
+ * 推广为 K 个等和桶，排序加对称剪枝。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,3,2,3,5,2,1],4] → true
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #398
  * https://leetcode.cn/problems/partition-to-k-equal-sum-subsets/
  * DFS + 剪枝、状态压缩 + 记忆化搜索、动态规划
@@ -46,6 +50,7 @@ public class LT0698PartitionToKEqualSumSubsets {
             public boolean canPartitionKSubsets(int[] nums, int k) {
                 // 划分成 k 个等和子集。总和不能被 k 整除则无解。 n\le 16 时回溯可行，但子集装填顺序会重复。 目标和为 s，数组 cur[0..k) 记各桶当前和。数降序放入：超 s 则跳过，相邻桶和相同则跳过以免对称搜索。放完所有数即成功。
                 for (int v : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  4 → 7 → 9 → 12。
                     s += v;
                 }
                 if (s % k != 0) {
@@ -53,8 +58,7 @@ public class LT0698PartitionToKEqualSumSubsets {
                 }
                 s /= k;
                 cur = new int[k];
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 this.nums = nums;
                 return dfs(nums.length - 1);
@@ -95,14 +99,14 @@ public class LT0698PartitionToKEqualSumSubsets {
             public boolean canPartitionKSubsets(int[] nums, int k) {
                 // 按桶放数仍可能重复同一已选集合。改用二进制 state 表示已用元素，当前桶余量 t。记忆化 dfs(state, t)，数升序以便 t+v>s 时整段剪枝。
                 for (int v : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  4 → 7 → 9 → 12。
                     s += v;
                 }
                 if (s % k != 0) {
                     return false;
                 }
                 s /= k;
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 this.nums = nums;
                 n = nums.length;
@@ -147,14 +151,14 @@ public class LT0698PartitionToKEqualSumSubsets {
                 // 记忆化是自顶向下。自底向上 f[i] 表示掩码 i 能否合法填完若干桶， cur[i] 为当前桶已装量。枚举未选 j 转移，避免递归栈。
                 int s = 0;
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  4 → 7 → 9 → 12。
                     s += x;
                 }
                 if (s % k != 0) {
                     return false;
                 }
                 s /= k;
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int n = nums.length;
                 boolean[] f = new boolean[1 << n];

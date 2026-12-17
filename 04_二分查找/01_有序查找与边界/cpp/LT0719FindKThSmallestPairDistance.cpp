@@ -1,4 +1,7 @@
 // LeetCode 719 · 找出第 K 小的数对距离 / Find K-th Smallest Pair Distance · Hard
+// 配套笔记  ../LT_0719_二分查找_找出第_K_小的数对距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,1],1] → 0
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1167
 // https://leetcode.cn/problems/find-k-th-smallest-pair-distance/
 // 排序 + 二分查找
@@ -14,12 +17,14 @@ namespace method1 {
 class Solution {
 public:
     int smallestDistancePair(vector<int>& nums, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         sort(nums.begin(), nums.end());
         int left = 0, right = nums.back() - nums.front();
         while (left < right) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (left + right) >> 1;
             if (count(mid, k, nums) >= k)
+                // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             else
                 left = mid + 1;
@@ -48,7 +53,7 @@ namespace method2 {
 class Solution {
  public:
   int smallestDistancePair(vector<int>& nums, int k) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
     ranges::sort(nums);
 
     int l = 0;
@@ -59,6 +64,7 @@ class Solution {
       if (numPairDistancesNoGreaterThan(nums, m) >= k)
         r = m;
       else
+        // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
     }
 
@@ -74,6 +80,7 @@ class Solution {
     for (int i = 0; i < nums.size(); ++i) {
       while (j < nums.size() && nums[j] <= nums[i] + m)
         ++j;
+      // 3. 本轮对 count 的贡献是 j - i - 1。手推时保留累加前后的两个值，检查是否多算了一次。
       count += j - i - 1;
     }
     return count;

@@ -1,4 +1,7 @@
 // LeetCode 1973 · 值等于子节点值之和的节点数量 / Count Nodes Equal to Sum of Descendants · Medium
+// 配套笔记  ../LT_1973_二叉树与多叉树_值等于子节点值之和的节点数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,3,4,2,1]] → 2
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1662
 // https://leetcode.cn/problems/count-nodes-equal-to-sum-of-descendants/
 // 递归、显式栈
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 递归
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 每个结点要与其全部子孙之和比较。若对每个结点再遍历子树，总时间为平方级。 一次后序 DFS 返回子树和：左右之和等于结点值则计数加一，并向上返回「自身加左右」。整树一遍即可。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1973.Count%20Nodes%20Equal%20to%20Sum%20of%20Descendants/README.md
@@ -30,6 +34,7 @@ public:
             if (!root) {
                 return 0;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             auto l = dfs(root->left);
             auto r = dfs(root->right);
             ans += l + r == root->val;
@@ -90,7 +95,6 @@ public:
 }
 
 // 解法 3 · 栈
-// 代码使用显式栈、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-nodes-equal-to-sum-of-descendants.cpp
 namespace method3 {

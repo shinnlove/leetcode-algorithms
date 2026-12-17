@@ -1,4 +1,7 @@
 # LeetCode 3286 · 穿越网格图的安全路径 / Find a Safe Walk Through a Grid · Medium
+# 配套笔记  ../LT_3286_图与网格搜索_穿越网格图的安全路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1,0,0,0],[0,1,0,1,0],[0,0,0,1,0]],1] → true
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1236
 # https://leetcode.cn/problems/find-a-safe-walk-through-a-grid/
 # BFS
@@ -26,9 +29,9 @@ class SolutionV1:
         dist = [[inf] * n for _ in range(m)]
         dist[0][0] = grid[0][0]
         q = deque([(0, 0)])
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             x, y = q.popleft()
             for a, b in pairwise(dirs):
                 nx, ny = x + a, y + b
@@ -37,6 +40,7 @@ class SolutionV1:
                     and 0 <= ny < n
                     and dist[nx][ny] > dist[x][y] + grid[nx][ny]
                 ):
+                    # 2. 样例 1 中的一步  ny=2, dist[2][1]=0, x=2 → dist[2][2]=0。
                     dist[nx][ny] = dist[x][y] + grid[nx][ny]
                     q.append((nx, ny))
         return dist[-1][-1] < health
@@ -46,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n)，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-a-safe-walk-through-a-grid.cpp
 # Time:  O(m * n)
@@ -63,6 +66,7 @@ class SolutionV2(object):
         :type health: int
         :rtype: bool
         """
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]
         b, t = (0, 0), (len(grid)-1, len(grid[0])-1)
         if not 0+grid[0][0] < health:
@@ -70,7 +74,6 @@ class SolutionV2(object):
         dq = collections.deque([(b, grid[0][0])])
         lookup = set()
         while dq:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             b, d = dq.popleft()
             if b in lookup:
                 continue

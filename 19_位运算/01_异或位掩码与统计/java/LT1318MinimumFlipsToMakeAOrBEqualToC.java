@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1318 · 或运算的最小翻转次数 / Minimum Flips to Make a OR b Equal to c · Medium
+ * 配套笔记  ../LT_1318_位运算_或运算的最小翻转次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,6,5] → 3
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #736
  * https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/
  * 位运算、位异或
@@ -40,6 +43,7 @@ public class LT1318MinimumFlipsToMakeAOrBEqualToC {
                 // 按位或等于 c 的最少翻转。位与位独立，不必枚举整数。对每一位：若 c 该位为 0，则 a、 b 中每一个 1 都要翻掉；若为 1，则仅当 a、 b 该位都为 0 时需要翻一次。累加 32 位即可。
                 int ans = 0;
                 for (int i = 0; i < 32; ++i) {
+                    // 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                     int x = a >> i & 1, y = b >> i & 1, z = c >> i & 1;
                     ans += z == 0 ? x + y : (x == 0 && y == 0 ? 1 : 0);
                 }
@@ -50,7 +54,6 @@ public class LT1318MinimumFlipsToMakeAOrBEqualToC {
 
     /**
      * 解法 2 · 位异或
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(5)，空间 O(1)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1301_1400/s1318_minimum_flips_to_make_a_or_b_equal_to_c/Solution.java
      */
@@ -58,9 +61,11 @@ public class LT1318MinimumFlipsToMakeAOrBEqualToC {
         public static class Solution {
             public static int csb(int n) {
                 int cnt = 0;
+                // 1. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     int rsb = n & -n;
                     n -= rsb;
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 1。
                     cnt++;
                 }
                 return cnt;

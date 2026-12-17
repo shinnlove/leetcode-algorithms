@@ -1,4 +1,7 @@
 # LeetCode 331 · 验证二叉树的前序序列化 / Verify Preorder Serialization of a Binary Tree · Medium
+# 配套笔记  ../LT_0331_二叉树与多叉树_验证二叉树的前序序列化.md
+# 手算样例 1（参数列表 → 参考结果）  ["9,3,4,#,#,1,#,#,2,#,6,#,#"] → true
+# 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 # 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1641
 # https://leetcode.cn/problems/verify-preorder-serialization-of-a-binary-tree/
 # 栈、逐项迭代
@@ -25,6 +28,7 @@ class SolutionV1:
     def isValidSerialization(self, preorder: str) -> bool:
         stk = []
         for c in preorder.split(","):
+            # 样例 1 中的一步  c="9", stk=[] → stk=["9"]。
             stk.append(c)
             while len(stk) > 2 and stk[-1] == stk[-2] == "#" and stk[-3] != "#":
                 stk = stk[:-3]
@@ -32,7 +36,6 @@ class SolutionV1:
         return len(stk) == 1 and stk[0] == "#"
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return degree == 0` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/331.%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree
 class SolutionV2:
@@ -41,6 +44,7 @@ class SolutionV2:
 
     for node in preorder.split(','):
       degree -= 1
+      # 边界自测  令 degree 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if degree < 0:
         return False
       if node != '#':
@@ -53,7 +57,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。与首解相比，省去显式栈。 完整实现位于本题的 Python 文件。返回处 `return cnt == 0 and depth < 0` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/verify-preorder-serialization-of-a-binary-tree.cpp
 # Time:  O(n)
@@ -81,6 +84,7 @@ class SolutionV3(object):
             cnt -= 1
             if tok == "#":
                 depth -= 1
+                # 边界自测  令 depth 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if depth < 0:
                     break
             else:

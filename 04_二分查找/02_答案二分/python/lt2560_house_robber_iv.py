@@ -1,4 +1,7 @@
 # LeetCode 2560 · 打家劫舍 IV / House Robber IV · Medium
+# 配套笔记  ../LT_2560_二分查找_打家劫舍_IV.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,5,9],2] → 5
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #570
 # https://leetcode.cn/problems/house-robber-iv/
 # 二分查找 + 贪心
@@ -27,6 +30,7 @@ class SolutionV1:
             for i, v in enumerate(nums):
                 if v > x or i == j + 1:
                     continue
+                # 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 j = i
             return cnt >= k

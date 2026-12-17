@@ -1,4 +1,8 @@
 # LeetCode 992 · K 个不同整数的子数组 / Subarrays with K Different Integers · Hard
+# 配套笔记  ../LT_0992_滑动窗口_K_个不同整数的子数组.md
+# 恰好 K 种元素转为 atMost(K)-atMost(K-1)。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1,2,3],2] → 7
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #391
 # https://leetcode.cn/problems/subarrays-with-k-different-integers/
 # 双指针、滑动窗口、滑动窗口 (单次扫描) - I
@@ -24,12 +28,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def subarraysWithKDistinct(self, nums: list[int], k: int) -> int:
         def f(k):
+            # 1. 样例 1 中的一步  nums=[1,2,1,2,3] → pos=[0,0,0,0,0]。
             pos = [0] * len(nums)
             cnt = Counter()
             j = 0
             for i, x in enumerate(nums):
+                # 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[x] += 1
                 while len(cnt) > k:
+                    # 3. cnt 以 nums[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     cnt[nums[j]] -= 1
                     if cnt[nums[j]] == 0:
                         cnt.pop(nums[j])
@@ -51,16 +58,19 @@ class SolutionV2:
             res = l = 0
 
             for r in range(len(nums)):
+                # 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count[nums[r]] += 1
                 if count[nums[r]] == 1:
                     k -= 1
 
+                # 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                 while k < 0:
                     count[nums[l]] -= 1
                     if count[nums[l]] == 0:
                         k += 1
                     l += 1
 
+                # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 res += (r - l + 1)
 
             return res
@@ -79,8 +89,10 @@ class SolutionV3:
         l_near = 0
 
         for r in range(len(nums)):
+            # 1. count 以 nums[r] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[nums[r]] += 1
 
+            # 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while len(count) > k:
                 count[nums[l_near]] -= 1
                 if count[nums[l_near]] == 0:
@@ -89,6 +101,7 @@ class SolutionV3:
                 l_far = l_near
 
             while count[nums[l_near]] > 1:
+                # 3. count 以 nums[l_near] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[nums[l_near]] -= 1
                 l_near += 1
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3282 · 到达数组末尾的最大得分 / Reach End of Array With Max Score · Medium
+ * 配套笔记  ../LT_3282_贪心_到达数组末尾的最大得分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,1,5]] → 7
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1813
  * https://leetcode.cn/problems/reach-end-of-array-with-max-score/
  * 贪心、前缀和
@@ -40,6 +43,7 @@ public class LT3282ReachEndOfArrayWithMaxScore {
                 long ans = 0;
                 int mx = 0;
                 for (int i = 0; i + 1 < nums.size(); ++i) {
+                    // mx 是滚动维护的历史最大值。新候选 nums.get(i) 不能改进时保留原值。
                     mx = Math.max(mx, nums.get(i));
                     ans += mx;
                 }
@@ -50,7 +54,6 @@ public class LT3282ReachEndOfArrayWithMaxScore {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3282.%20Reach%20End%20of%20Array%20With%20Max%20Score
      */
@@ -63,6 +66,7 @@ public class LT3282ReachEndOfArrayWithMaxScore {
             int mx = 0;
 
             for (final int num : nums) {
+              // 本轮对 ans 的贡献是 mx。手推时保留累加前后的两个值，检查是否多算了一次。
               ans += mx;
               mx = Math.max(mx, num);
             }

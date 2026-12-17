@@ -1,4 +1,7 @@
 # LeetCode 2213 · 由单个字符重复的最长子字符串 / Longest Substring of One Repeating Character · Hard
+# 配套笔记  ../LT_2213_高级查询数据结构_由单个字符重复的最长子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["babacc","bcb",[1,3,3]] → [3,3,4]
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1824
 # https://leetcode.cn/problems/longest-substring-of-one-repeating-character/
 # 线段树
@@ -46,6 +49,7 @@ class SegmentTreeV1:
         self.tr[u] = NodeV1(l, r)
         if l == r:
             return
+        # 1. 样例 1 中的一步  l=1, r=6 → mid=3。
         mid = (l + r) // 2
         self.build(u << 1, l, mid)
         self.build(u << 1 | 1, mid + 1, r)
@@ -56,6 +60,7 @@ class SegmentTreeV1:
             return self.tr[u].mx
         mid = (self.tr[u].l + self.tr[u].r) // 2
         ans = 0
+        # 2. 边界自测  令 r 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if r <= mid:
             ans = self.query(u << 1, l, r)
         if l > mid:
@@ -103,7 +108,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序实现
-# 代码使用反转顺序。与首解相比，省去二分定位。 完整实现位于本题的 Python 文件。返回处 `return self.query_fn(left, right)` 给出了这一版最终取值的位置。
 # 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-substring-of-one-repeating-character.cpp
 # Time:  O(nlogn)
@@ -131,6 +135,7 @@ class SegmentTreeV2(object):
     def update(self, i, h):
         x = self.base+i
         self.tree[x] = self.update_fn(h)
+        # 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
         while x > 1:
             x //= 2
             self.tree[x] = self.query_fn(self.tree[x*2], self.tree[x*2+1])

@@ -1,4 +1,8 @@
 # LeetCode 647 · 回文子串 / Palindromic Substrings · Medium
+# 配套笔记  ../LT_0647_动态规划_回文子串.md
+# 统计连续回文数量，每个中心分别扩展。
+# 手算样例 1（参数列表 → 参考结果）  ["abc"] → 3
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #361
 # https://leetcode.cn/problems/palindromic-substrings/
 # 从中心向两侧扩展回文串、Manacher 算法、动态规划
@@ -27,6 +31,7 @@ class SolutionV1:
         for k in range(n * 2 - 1):
             i, j = k // 2, (k + 1) // 2
             while ~i and j < n and s[i] == s[j]:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 i, j = i - 1, j + 1
         return ans
@@ -53,6 +58,7 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 动态规划
+# 推演 dp[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # A substring `s[i..j]` is palindromic if: - The end characters match: `s[i] == s[j]` - The inside substring `s[i+1..j-1]` is also a palindrome (or the length is ≤ 2, which is always a palindrome if ends match) So instead of re-checking characters every time, we reuse previous results: - Store whether a substring is palindromic in a DP table - Build solutions for longer substrings using shorter ones
 # 时间: O(n ^ 2) 空间: O(n ^ 2)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindromic-substrings.md
@@ -64,8 +70,8 @@ class SolutionV3:
         for i in range(n - 1, -1, -1):
             for j in range(i, n):
                 if s[i] == s[j] and (j - i <= 2 or dp[i + 1][j - 1]):
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i][j] = True
+                    # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
 
         return res

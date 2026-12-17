@@ -1,4 +1,8 @@
 # LeetCode 1011 · 在 D 天内送达包裹的能力 / Capacity To Ship Packages Within D Days · Medium
+# 配套笔记  ../LT_1011_二分查找_在_D_天内送达包裹的能力.md
+# 容量越大运输所需天数越少。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10],5] → 15
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #298
 # https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/
 # 二分查找、Linear Search
@@ -26,8 +30,10 @@ class SolutionV1:
         def check(mx):
             ws, cnt = 0, 1
             for w in weights:
+                # 1. 样例 1 中的一步  ws=1, w=2 → ws=3。
                 ws += w
                 if ws > mx:
+                    # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     ws = w
             return cnt <= days
@@ -55,6 +61,7 @@ class SolutionV2:
             if ships <= days:
                 return res
 
+            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
 
 Solution = SolutionV1
@@ -85,6 +92,7 @@ class SolutionV3:
         while l <= r:
             cap = (l + r) // 2
             if canShip(cap):
+                # res 是滚动维护的历史最小值。新候选 cap 不能改进时保留原值。
                 res = min(res, cap)
                 r = cap - 1
             else:

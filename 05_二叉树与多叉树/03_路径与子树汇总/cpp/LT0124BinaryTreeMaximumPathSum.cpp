@@ -1,4 +1,7 @@
 // LeetCode 124 · 二叉树中的最大路径和 / Binary Tree Maximum Path Sum · Hard
+// 配套笔记  ../LT_0124_二叉树与多叉树_二叉树中的最大路径和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 6
+// 自测  向父节点延伸的路径至多选择一条子链，经过当前节点的完整路径却可以同时取两侧。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #43
 // https://leetcode.cn/problems/binary-tree-maximum-path-sum/
 // 后序递归维护向下单臂与全局路径、显式后序栈与单臂贡献表、逐个选最高节点，分别计算两侧单臂
@@ -31,8 +34,10 @@ public:
             if (!root) {
                 return 0;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             int left = max(0, dfs(root->left));
             int right = max(0, dfs(root->right));
+            // 2. ans 是滚动维护的历史最大值。新候选 left + right + root->val 不能改进时保留原值。
             ans = max(ans, left + right + root->val);
             return root->val + max(left, right);
         };
@@ -69,6 +74,7 @@ public:
     int arm(TreeNode* u){return u?max(0,u->val+max(arm(u->left),arm(u->right))):0;}
     int maxPathSum(TreeNode* root){
         int best=INT_MIN;vector<TreeNode*> work={root};
+        // best 是滚动维护的历史最大值。新候选 u->val+arm(u->left)+arm(u->right) 不能改进时保留原值。
         while(!work.empty()){auto*u=work.back();work.pop_back();best=max(best,u->val+arm(u->left)+arm(u->right));
             if(u->left)work.push_back(u->left);if(u->right)work.push_back(u->right);}return best;
     }

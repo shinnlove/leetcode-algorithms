@@ -1,4 +1,7 @@
 # LeetCode 3664 · 两个字母卡牌游戏 / Two-Letter Card Game · Medium
+# 配套笔记  ../LT_3664_字符串专项_两个字母卡牌游戏.md
+# 手算样例 1（参数列表 → 参考结果）  [["aa","ab","ba","ac"],"a"] → 2
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1866
 # https://leetcode.cn/problems/two-letter-card-game/
 # 按匹配位置分组计数、优化前
@@ -34,10 +37,13 @@ class SolutionV1(object):
             if x not in s:
                 continue
             if s[0] == x == s[1]:
+                # 1. 样例 1 中的一步  cnt3=0 → cnt3=1。
                 cnt3 += 1
             elif s[0] == x:
+                # 2. cnt1 以 ord(s[1])-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt1[ord(s[1])-ord('a')] += 1
             elif s[1] == x:
+                # 3. cnt2 以 ord(s[0])-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt2[ord(s[0])-ord('a')] += 1
         total1, total2 = sum(cnt1), sum(cnt2)
         mx1, mx2 = max(cnt1), max(cnt2)
@@ -59,6 +65,7 @@ class SolutionV2:
     # 计算这一组在得到 k 个 xx 后的得分
     def calc_score(self, s: int, mx: int, k: int) -> int:
         s += k
+        # 1. mx 是滚动维护的历史最大值。新候选 k 不能改进时保留原值。
         mx = max(mx, k)
         return min(s // 2, s - mx)
 
@@ -76,6 +83,7 @@ class SolutionV2:
         for k in range(cnt_xx + 1):
             score1 = self.calc_score(sum1, max1, k)
             score2 = self.calc_score(sum2, max2, cnt_xx - k)
+            # 2. ans 是滚动维护的历史最大值。新候选 score1 + score2 不能改进时保留原值。
             ans = max(ans, score1 + score2)
         return ans
 

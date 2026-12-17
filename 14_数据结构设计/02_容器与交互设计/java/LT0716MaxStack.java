@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 716 · 最大栈 / Max Stack · Hard
+ * 配套笔记  ../LT_0716_数据结构设计_最大栈.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #556
  * https://leetcode.cn/problems/max-stack/
  * 双向链表 + 有序集合、堆 + Lazy Update
@@ -82,6 +84,7 @@ public class LT0716MaxStack {
 
             public void push(int x) {
                 Node node = stk.append(x);
+                // 只有第一次遇到键 x 才创建并写入 tm，后续操作都复用同一份值。
                 tm.computeIfAbsent(x, k -> new ArrayList<>()).add(node);
             }
 
@@ -163,7 +166,6 @@ public class LT0716MaxStack {
 
             public int peekMax() {
                 while (removed.contains(heap.peek()[1])) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     heap.poll();
                 }
 
@@ -173,7 +175,6 @@ public class LT0716MaxStack {
 
             public int popMax() {
                 while (removed.contains(heap.peek()[1])) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     heap.poll();
                 }
 

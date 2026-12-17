@@ -1,4 +1,8 @@
 # LeetCode 1834 · 单线程 CPU / Single-Threaded CPU · Medium
+# 配套笔记  ../LT_1834_堆与TopK_单线程_CPU.md
+# 按到达时间排序，再按耗时和编号选任务。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,4],[3,2],[4,1]]] → [0,2,3,1]
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #359
 # https://leetcode.cn/problems/single-threaded-cpu/
 # 排序 + 优先队列（小根堆）
@@ -23,8 +27,9 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def getOrder(self, tasks: list[list[int]]) -> list[int]:
         for i, task in enumerate(tasks):
+            # 1. 样例 1 中的一步  i=0, task=[1,2] → task=[1,2,0]。
             task.append(i)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 tasks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         tasks.sort()
         ans = []
         q = []
@@ -32,11 +37,11 @@ class SolutionV1:
         i = t = 0
         while q or i < n:
             if not q:
+                # 3. t 是滚动维护的历史最大值。新候选 tasks[i][0] 不能改进时保留原值。
                 t = max(t, tasks[i][0])
             while i < n and tasks[i][0] <= t:
                 heappush(q, (tasks[i][1], tasks[i][2]))
                 i += 1
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             pt, j = heappop(q)
             ans.append(j)
             t += pt
@@ -61,7 +66,6 @@ class SolutionV2:
         res = []
         while pending or available:
             while pending and pending[0][0] <= time:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 enqueueTime, processTime, i = heapq.heappop(pending)
                 heapq.heappush(available, (processTime, i))
 

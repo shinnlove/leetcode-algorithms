@@ -1,4 +1,7 @@
 // LeetCode 576 · 出界的路径数 / Out of Boundary Paths · Medium
+// 配套笔记  ../LT_0576_动态规划_出界的路径数.md
+// 手算样例 1（参数列表 → 参考结果）  [2,2,2,0,0] → 6
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1898
 // https://leetcode.cn/problems/out-of-boundary-paths/
 // 记忆化搜索、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -15,6 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int findPaths(int m, int n, int maxMove, int startRow, int startColumn) {
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][n][maxMove + 1];
         memset(f, -1, sizeof(f));
         const int mod = 1e9 + 7;
@@ -27,6 +31,7 @@ public:
                 return 0;
             }
             if (f[i][j][k] != -1) {
+                // 2. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][k];
             }
             int ans = 0;
@@ -56,11 +61,11 @@ private:
         if (moves == 0) return 0;
         if (dp[r][c][moves] != -1) return dp[r][c][moves];
 
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[r][c][moves] = (
             (dfs(r + 1, c, moves - 1, m, n) + dfs(r - 1, c, moves - 1, m, n)) % MOD +
             (dfs(r, c + 1, moves - 1, m, n) + dfs(r, c - 1, moves - 1, m, n)) % MOD
         ) % MOD;
+        // 需要交出的状态是 dp[r][c][moves]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[r][c][moves];
     }
 
@@ -86,7 +91,6 @@ public:
         for (int moves = 1; moves <= maxMove; moves++) {
             for (int r = 0; r < m; r++) {
                 for (int c = 0; c < n; c++) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[r][c][moves] = (
                         (r > 0 ? dp[r - 1][c][moves - 1] : 1) +
                         (r < m - 1 ? dp[r + 1][c][moves - 1] : 1) +

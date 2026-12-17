@@ -1,4 +1,7 @@
 # LeetCode 233 · 数字 1 的个数 / Number of Digit One · Hard
+# 配套笔记  ../LT_0233_数学与数论_数字_1_的个数.md
+# 手算样例 1（参数列表 → 参考结果）  [13] → 6
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #525
 # https://leetcode.cn/problems/number-of-digit-one/
 # 数位 DP、逐项迭代
@@ -23,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0233.Number%20of%20Digit%20One/README.md
 class SolutionV1:
     def countDigitOne(self, n: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, cnt: int, limit: bool) -> int:
             if i >= len(s):
                 return cnt
+            # 2. 样例 1 中的一步  limit=True, s[0]="1", i=0 → up=1。
             up = int(s[i]) if limit else 9
             ans = 0
             for j in range(up + 1):
@@ -38,7 +42,6 @@ class SolutionV1:
         return dfs(0, 0, True)
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(log n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/233.%20Number%20of%20Digit%20One
 class SolutionV2:
@@ -46,6 +49,7 @@ class SolutionV2:
     ans = 0
 
     pow10 = 1
+    # 边界自测  令 pow10 恰好等于 n，仍会进入循环体。若改变比较符号，最小反例是什么？
     while pow10 <= n:
       divisor = pow10 * 10
       quotient = n // divisor
@@ -87,6 +91,7 @@ class SolutionV3:
                 # 3. prefix = max_prefix 且 M = 1
                 # m 填 1，suffix 可以填 [0, max_suffix] 中的任意整数
                 max_suffix = n % pow10
+                # 本轮对 ans 的贡献是 max_suffix + 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += max_suffix + 1
 
             pow10 *= 10

@@ -1,4 +1,8 @@
 # LeetCode 169 · 多数元素 / Majority Element · Easy
+# 配套笔记  ../LT_0169_数组与哈希_多数元素.md
+# 超过一半时可两两抵消。
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,3]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #78
 # https://leetcode.cn/problems/majority-element/
 # 摩尔投票法、哈希表、排序
@@ -28,6 +32,7 @@ class SolutionV1:
             if cnt == 0:
                 m, cnt = x, 1
             else:
+                # 样例 1 中的一步  cnt=1, m=3, x=2 → cnt=0。
                 cnt += 1 if m == x else -1
         return m
 
@@ -41,6 +46,7 @@ class SolutionV2:
         res = maxCount = 0
 
         for num in nums:
+            # count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num] += 1
             if maxCount < count[num]:
                 res = num
@@ -53,7 +59,7 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/majority-element.md
 class SolutionV3:
     def majorityElement(self, nums: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         return nums[len(nums) // 2]
 

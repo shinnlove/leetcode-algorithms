@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2193 · 得到回文串的最少操作次数 / Minimum Number of Moves to Make Palindrome · Hard
+ * 配套笔记  ../LT_2193_贪心_得到回文串的最少操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aabb"] → 2
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1857
  * https://leetcode.cn/problems/minimum-number-of-moves-to-make-palindrome/
  * 贪心

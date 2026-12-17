@@ -1,4 +1,7 @@
 // LeetCode 611 · 有效三角形的个数 / Valid Triangle Number · Medium
+// 配套笔记  ../LT_0611_双指针_有效三角形的个数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,2,3,4]] → 3
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #561
 // https://leetcode.cn/problems/valid-triangle-number/
 // 排序 + 二分查找、枚举最短边 + 同向双指针
@@ -15,10 +18,11 @@ namespace method1 {
 class Solution {
 public:
     int triangleNumber(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         ranges::sort(nums);
         int ans = 0, n = nums.size();
         for (int i = 0; i < n - 2; ++i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n - 1; ++j) {
                 int sum = nums[i] + nums[j];
                 // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
@@ -40,7 +44,7 @@ namespace method2 {
 class Solution {
 public:
     int triangleNumber(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         ranges::sort(nums);
         int n = nums.size(), ans = 0;
         for (int i = 0; i < n - 2; i++) {

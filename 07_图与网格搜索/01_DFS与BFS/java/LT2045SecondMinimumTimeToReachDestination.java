@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2045 · 到达目的地的第二短时间 / Second Minimum Time to Reach Destination · Hard
+ * 配套笔记  ../LT_2045_图与网格搜索_到达目的地的第二短时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[1,2],[1,3],[1,4],[3,4],[4,5]],3,5] → 13
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1477
  * https://leetcode.cn/problems/second-minimum-time-to-reach-destination/
  * BFS
@@ -30,7 +33,6 @@ public class LT2045SecondMinimumTimeToReachDestination {
 
     /**
      * 解法 1 · BFS
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(／V／ + ／E／), 其中 ／V／ = n and ／E／ = ／edges／，空间 O(／V／ + ／E／), 其中 ／V／ = n and ／E／ = ／edges／
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2045.%20Second%20Minimum%20Time%20to%20Reach%20Destination
      */
@@ -58,7 +60,6 @@ public class LT2045SecondMinimumTimeToReachDestination {
 
             while (!q.isEmpty()) {
               final int u = q.peek().getKey();
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               final int prevTime = q.poll().getValue();
               // Start from green.
               // If `numChangeSignal` is odd, now red.
@@ -125,6 +126,7 @@ public class LT2045SecondMinimumTimeToReachDestination {
                 }
                 int ans = 0;
                 for (int i = 0; i < dist[n][1]; ++i) {
+                    // 本轮对 ans 的贡献是 time。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += time;
                     if (i < dist[n][1] - 1 && (ans / change) % 2 == 1) {
                         ans = (ans + change) / change * change;
@@ -138,7 +140,6 @@ public class LT2045SecondMinimumTimeToReachDestination {
 
     /**
      * 解法 3 · 队列
-     * 代码使用递归调用。与首解相比，省去二维状态表、显式栈。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2001_2100/s2045_second_minimum_time_to_reach_destination/Solution.java
      */
@@ -151,6 +152,7 @@ public class LT2045SecondMinimumTimeToReachDestination {
                     adj[i] = new ArrayList<>();
                 }
                 for (int[] edge : edges) {
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  0 → 0 → 0 → 2。
                     int p = edge[0] - 1;
                     int q = edge[1] - 1;
                     adj[p].add(q);
@@ -164,7 +166,6 @@ public class LT2045SecondMinimumTimeToReachDestination {
                 Queue<int[]> queue = new LinkedList<>();
                 queue.offer(new int[] {0, 0});
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] temp = queue.poll();
                     int cur = temp[0];
                     int path = temp[1];
@@ -186,6 +187,7 @@ public class LT2045SecondMinimumTimeToReachDestination {
             private int helper(int pathValue, int time, int change) {
                 int sum = 0;
                 for (int i = 0; i < pathValue; i++) {
+                    // 2. 本轮对 sum 的贡献是 time。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += time;
                     if (i == pathValue - 1) {
                         break;

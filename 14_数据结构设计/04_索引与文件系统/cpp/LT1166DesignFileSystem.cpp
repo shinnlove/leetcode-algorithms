@@ -1,4 +1,7 @@
 // LeetCode 1166 · 设计文件系统 / Design File System · Medium
+// 配套笔记  ../LT_1166_数据结构设计_设计文件系统.md
+// 手算样例 1（参数列表 → 参考结果）  [["FileSystem","createPath","get"],[[],["/a",1],["/a"]]] → [null,true,1]
+// 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
 // 14_数据结构设计 / 04_索引与文件系统 · 全局 #615
 // https://leetcode.cn/problems/design-file-system/
 // 前缀树

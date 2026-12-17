@@ -1,4 +1,7 @@
 # LeetCode 4 · 寻找两个正序数组的中位数 / Median of Two Sorted Arrays · Hard
+# 配套笔记  ../LT_0004_二分查找_寻找两个正序数组的中位数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3],[2]] → 2.0
+# 自测  偶数个元素时要取中间两个数的平均数。一侧数组为空时也要保持这一约定。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #32
 # https://leetcode.cn/problems/median-of-two-sorted-arrays/
 # 分治、双指针、枚举所有候选
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
         def f(i: int, j: int, k: int) -> int:
+            # 1. 边界自测  令 i 恰好等于 m，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if i >= m:
                 return nums2[j + k - 1]
             if j >= n:
@@ -31,6 +35,7 @@ class SolutionV1:
             if k == 1:
                 return min(nums1[i], nums2[j])
             p = k // 2
+            # 2. 样例 1 中的一步  i=0, p=1, m=2 → x=1。
             x = nums1[i + p - 1] if i + p - 1 < m else inf
             y = nums2[j + p - 1] if j + p - 1 < n else inf
             return f(i + p, j, k - p) if x < y else f(i, j + p, k - p)
@@ -80,7 +85,7 @@ class SolutionV3:
         len1 = len(nums1)
         len2 = len(nums2)
         merged = nums1 + nums2
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 merged 有序，后面的二分才能根据中点判断整侧元素。
         merged.sort()
 
         totalLen = len(merged)

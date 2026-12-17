@@ -1,4 +1,7 @@
 # LeetCode 1514 · 概率最大的路径 / Path with Maximum Probability · Medium
+# 配套笔记  ../LT_1514_图与网格搜索_概率最大的路径.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2],[0,2]],[0.5,0.5,0.2],0,2] → 0.25
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #1009
 # https://leetcode.cn/problems/path-with-maximum-probability/
 # 堆优化 Dijkstra 算法、Dijkstra's Algorithm - I、Bellman Ford Algorithm
@@ -32,15 +35,16 @@ class SolutionV1:
     ) -> float:
         g: list[list[Tuple[int, float]]] = [[] for _ in range(n)]
         for (a, b), p in zip(edges, succProb):
+            # 1. 样例 1 中的一步  b=1, p=0.5, g[0]=[] → g[0]=[(1,0.5)]。
             g[a].append((b, p))
             g[b].append((a, p))
         pq = [(-1, start_node)]
         dist = [0] * n
         dist[start_node] = 1
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             w, a = heappop(pq)
             w = -w
+            # 2. 边界自测  令 dist[a] 恰好等于 w，不会进入这一分支。若改变比较符号，最小反例是什么？
             if dist[a] > w:
                 continue
             for b, p in g[a]:
@@ -65,7 +69,6 @@ class SolutionV2:
         visit = set()
 
         while pq:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             prob, cur = heapq.heappop(pq)
             visit.add(cur)
 

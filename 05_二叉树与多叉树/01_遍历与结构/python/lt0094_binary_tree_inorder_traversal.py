@@ -1,4 +1,8 @@
 # LeetCode 94 · 二叉树的中序遍历 / Binary Tree Inorder Traversal · Easy
+# 配套笔记  ../LT_0094_二叉树与多叉树_二叉树的中序遍历.md
+# 中序是左根右，BST 上输出有序。
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [1,3,2]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #129
 # https://leetcode.cn/problems/binary-tree-inorder-traversal/
 # 递归遍历、栈实现非递归遍历、Morris 实现中序遍历
@@ -29,10 +33,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def inorderTraversal(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             ans.append(root.val)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
 
         ans = []

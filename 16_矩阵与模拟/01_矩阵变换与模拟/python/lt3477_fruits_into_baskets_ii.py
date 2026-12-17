@@ -1,4 +1,7 @@
 # LeetCode 3477 · 水果成篮 II / Fruits Into Baskets II · Easy
+# 配套笔记  ../LT_3477_矩阵与模拟_水果成篮_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,5],[3,5,4]] → 1
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #507
 # https://leetcode.cn/problems/fruits-into-baskets-ii/
 # 模拟
@@ -23,11 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numOfUnplacedFruits(self, fruits: list[int], baskets: list[int]) -> int:
         n = len(fruits)
+        # 1. 样例 1 中的一步  n=3 → vis=[False,False,False]。
         vis = [False] * n
         ans = n
         for x in fruits:
             for i, y in enumerate(baskets):
                 if y >= x and not vis[i]:
+                    # 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i] = True
                     ans -= 1
                     break
@@ -38,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 线段树, 二分查找
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/fruits-into-baskets-ii.cpp
 # Time:  O(nlogn)
@@ -69,6 +73,7 @@ class SolutionV2(object):
             def update(self, i, h):
                 x = self.base+i
                 self.tree[x] = self.update_fn(h)
+                # 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
                 while x > 1:
                     x //= 2
                     self.tree[x] = self.query_fn(self.tree[x*2], self.tree[x*2+1])

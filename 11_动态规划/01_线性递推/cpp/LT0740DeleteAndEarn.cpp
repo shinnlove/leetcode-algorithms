@@ -1,4 +1,8 @@
 // LeetCode 740 · 删除并获得点数 / Delete and Earn · Medium
+// 配套笔记  ../LT_0740_动态规划_删除并获得点数.md
+// 按值聚合收益，再做相邻数不可同时选的打家劫舍。
+// 手算样例 1（参数列表 → 参考结果）  [[3,4,2]] → 6
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #388
 // https://leetcode.cn/problems/delete-and-earn/
 // 题解实现、递归、动态规划 (自顶向下)
@@ -42,7 +46,7 @@ namespace method2 {
 class Solution {
 public:
     int deleteAndEarn(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         return dfs(nums, 0);
     }
@@ -62,6 +66,7 @@ private:
             i++;
         }
 
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         res = max(res, pick + dfs(nums, i));
         return res;
     }
@@ -87,7 +92,7 @@ public:
         for (auto& pair : val) {
             uniqueNums.push_back(pair.first);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 uniqueNums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(uniqueNums.begin(), uniqueNums.end());
         memo.resize(uniqueNums.size(), -1);
 
@@ -106,6 +111,7 @@ private:
             res += dfs(nums, i + 1);
         }
 
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         res = max(res, dfs(nums, i + 1));
         memo[i] = res;
         return res;

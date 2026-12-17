@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3197 · 包含所有 1 的最小矩形面积 II / Find the Minimum Area to Cover All Ones II · Hard
+ * 配套笔记  ../LT_3197_矩阵与模拟_包含所有_1_的最小矩形面积_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[1,1,1]]] → 5
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1730
  * https://leetcode.cn/problems/find-the-minimum-area-to-cover-all-ones-ii/
  * 枚举
@@ -76,8 +79,10 @@ public class LT3197FindTheMinimumAreaToCoverAllOnesIi {
                 for (int i = i1; i <= i2; i++) {
                     for (int j = j1; j <= j2; j++) {
                         if (grid[i][j] == 1) {
+                            // 1. x1 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
                             x1 = Math.min(x1, i);
                             y1 = Math.min(y1, j);
+                            // 2. x2 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
                             x2 = Math.max(x2, i);
                             y2 = Math.max(y2, j);
                         }
@@ -91,7 +96,6 @@ public class LT3197FindTheMinimumAreaToCoverAllOnesIi {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return x1 == Integer.MAX_VALUE ? 0 : (x2 - x1 + 1) * (y2 - y1 + 1)` 给出了这一版最终取值的位置。
      * 时间 O(mn)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3197.%20Find%20the%20Minimum%20Area%20to%20Cover%20All%20Ones%20II
      */
@@ -146,6 +150,7 @@ public class LT3197FindTheMinimumAreaToCoverAllOnesIi {
           }
 
           private int minimumArea(int[][] grid, int si, int ei, int sj, int ej) {
+            // 1. 给 x1 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int x1 = Integer.MAX_VALUE;
             int y1 = Integer.MAX_VALUE;
             int x2 = 0;
@@ -153,8 +158,10 @@ public class LT3197FindTheMinimumAreaToCoverAllOnesIi {
             for (int i = si; i <= ei; ++i)
               for (int j = sj; j <= ej; ++j)
                 if (grid[i][j] == 1) {
+                  // 2. x1 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
                   x1 = Math.min(x1, i);
                   y1 = Math.min(y1, j);
+                  // 3. x2 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
                   x2 = Math.max(x2, i);
                   y2 = Math.max(y2, j);
                 }

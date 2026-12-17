@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 287 · 寻找重复数 / Find the Duplicate Number · Medium
+ * 配套笔记  ../LT_0287_双指针_寻找重复数.md
+ * 数组值映射成下一下标，迁移环入口算法。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,2]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #109
  * https://leetcode.cn/problems/find-the-duplicate-number/
  * 二分查找、排序、哈希集合
@@ -43,6 +47,7 @@ public class LT0287FindTheDuplicateNumber {
             public int findDuplicate(int[] nums) {
                 // 不能改数组且只用常数空间，排序或哈希都不符合。抽屉原理： [1,x] 中若出现次数大于 x，则重复值落在该段。 对值域二分，统计 \le mid 的个数，大于 mid 则答案在左侧，否则在右侧。
                 int l = 0, r = nums.length - 1;
+                // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     int mid = (l + r) >> 1;
                     int cnt = 0;
@@ -71,7 +76,7 @@ public class LT0287FindTheDuplicateNumber {
     public static class Method2 {
         public static class Solution {
             public int findDuplicate(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length - 1; i++) {
                     if (nums[i] == nums[i + 1]) {
@@ -97,6 +102,7 @@ public class LT0287FindTheDuplicateNumber {
                     if (seen.contains(num)) {
                         return num;
                     }
+                    // 样例 1 中，观察本行执行后 seen 的变化（节选）  [1] → [1,3] → [1,3,4] → [1,2,3,4]。
                     seen.add(num);
                 }
                 return -1;

@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3445 · 奇偶频次间的最大差值 II / Maximum Difference Between Even and Odd Frequency II · Hard
+ * 配套笔记  ../LT_3445_滑动窗口_奇偶频次间的最大差值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["12233",4] → -1
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #1108
  * https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-ii/
  * 枚举字符对 + 滑动窗口 + 前缀状态压缩、哈希计数
@@ -41,6 +44,7 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
                 char[] s = S.toCharArray();
                 int n = s.length;
                 final int inf = Integer.MAX_VALUE / 2;
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = -inf;
                 for (int a = 0; a < 5; ++a) {
                     for (int b = 0; b < 5; ++b) {
@@ -53,12 +57,15 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
                         for (int l = -1, r = 0; r < n; ++r) {
                             curA += s[r] == '0' + a ? 1 : 0;
                             curB += s[r] == '0' + b ? 1 : 0;
+                            // 2. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                             while (r - l >= k && curB - preB >= 2) {
                                 t[preA & 1][preB & 1] = Math.min(t[preA & 1][preB & 1], preA - preB);
                                 ++l;
+                                // 3. 样例 1 中，观察本行执行后 preA 的变化（节选）  0 → 0 → 0 → 0。
                                 preA += s[l] == '0' + a ? 1 : 0;
                                 preB += s[l] == '0' + b ? 1 : 0;
                             }
+                            // 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, curA - curB - t[curA & 1 ^ 1][curB & 1]);
                         }
                     }
@@ -70,13 +77,13 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return permutations` 给出了这一版最终取值的位置。
      * 时间 O(20n) = O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3445.%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20II
      */
     public static class Method2 {
         public static class Solution {
           public int maxDifference(String s, int k) {
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MIN_VALUE;
 
             for (Pair<Character, Character> pair : getPermutations()) {
@@ -92,8 +99,10 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
               // prefixB[i] := the number of 'b's in s[0..i)
               List<Integer> prefixB = new ArrayList<>(List.of(0));
               for (int l = 0, r = 0; r < s.length(); ++r) {
+                // 2. 样例 1 中，观察本行执行后 prefixA 的变化（节选）  [0,0] → [0,0,0] → [0,0,0,0] → [0,0,0,0,0]。
                 prefixA.add(prefixA.get(prefixA.size() - 1) + (s.charAt(r) == a ? 1 : 0));
                 prefixB.add(prefixB.get(prefixB.size() - 1) + (s.charAt(r) == b ? 1 : 0));
+                // 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 while (r - l + 1 >= k &&                                   // the window size >= k
                        prefixA.get(l) < prefixA.get(prefixA.size() - 1) && // the number of 'a's > 0
                        prefixB.get(l) < prefixB.get(prefixB.size() - 1)) { // the number of 'b's > 0
@@ -101,6 +110,7 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
                       minDiff[prefixA.get(l) % 2][prefixB.get(l) % 2], prefixA.get(l) - prefixB.get(l));
                   ++l;
                 }
+                // 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, (prefixA.get(prefixA.size() - 1) - prefixB.get(prefixB.size() - 1)) -
                                         minDiff[1 - prefixA.get(prefixA.size() - 1) % 2]
                                                [prefixB.get(prefixB.size() - 1) % 2]);
@@ -124,7 +134,6 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
 
     /**
      * 解法 3 · 二维状态表、递归调用实现
-     * 代码使用二维状态表、递归调用。与首解相比，省去字符排序键、数位或集合异或。 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3401_3500/s3445_maximum_difference_between_even_and_odd_frequency_ii/Solution.java
      */
@@ -138,6 +147,7 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
                 for (int x = 0; x < 5; x++) {
                     Arrays.fill(closestRight[x], n);
                     for (int i = 0; i < n; i++) {
+                        // 1. 样例 1 中，观察本行执行后 num 的变化（节选）  1 → 2 → 2 → 3。
                         int num = s.charAt(i) - '0';
                         pre[x][i] = (num == x) ? 1 : 0;
                         if (i > 0) {
@@ -154,10 +164,12 @@ public class LT3445MaximumDifferenceBetweenEvenAndOddFrequencyIi {
                         }
                     }
                 }
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MIN_VALUE;
                 for (int a = 0; a <= 4; a++) {
                     for (int b = 0; b <= 4; b++) {
                         if (a != b) {
+                            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, go(k, a, b, pre, closestRight, n));
                         }
                     }

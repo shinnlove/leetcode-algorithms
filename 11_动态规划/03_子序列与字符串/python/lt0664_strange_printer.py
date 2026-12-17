@@ -1,4 +1,7 @@
 # LeetCode 664 · 奇怪的打印机 / Strange Printer · Hard
+# 配套笔记  ../LT_0664_动态规划_奇怪的打印机.md
+# 手算样例 1（参数列表 → 参考结果）  ["aaabbb"] → 2
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1705
 # https://leetcode.cn/problems/strange-printer/
 # 动态规划
@@ -26,11 +29,14 @@ class SolutionV1:
         f = [[inf] * n for _ in range(n)]
         for i in range(n - 1, -1, -1):
             f[i][i] = 1
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if s[i] == s[j]:
+                    # 2. 样例 1 中的一步  j=5, f[4][4]=1, i=4 → f[4][5]=1。
                     f[i][j] = f[i][j - 1]
                 else:
                     for k in range(i, j):
+                        # 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = min(f[i][j], f[i][k] + f[k + 1][j])
         return f[0][-1]
 
@@ -39,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、哈希表
-# 完整实现位于本题的 Python 文件。返回处 `return dp(s, 0, len(s)-1, lookup)` 给出了这一版最终取值的位置。
 # 时间 O(n^3)，辅助 O(n^2)
 # 参考 https://github.com/zqfang/leetcode/blob/e9deacf0082492474a2576ac662e4a601e233f21/Python/strange-printer.py
 # Time:  O(n^3)
@@ -73,6 +78,7 @@ class SolutionV2(object):
                     if s[k] == s[j]:
                         lookup[(i, j)] = min(lookup[(i, j)], \
                                              dp(s, i, k, lookup) + dp(s, k+1, j-1, lookup))
+            # 需要交出的状态是 lookup[(i, j)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return lookup[(i, j)]
 
         lookup = {}

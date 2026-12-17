@@ -1,4 +1,7 @@
 # LeetCode 3551 · 数位和排序需要的最小交换次数 / Minimum Swaps to Sort by Digit Sum · Medium
+# 配套笔记  ../LT_3551_数组与哈希_数位和排序需要的最小交换次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[37,100]] → 1
+# 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 # 01_数组与哈希 / 02_数组原地处理 · 全局 #1447
 # https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/
 # 排序 + 置换环
@@ -25,12 +28,12 @@ class SolutionV1:
         def f(x: int) -> int:
             s = 0
             while x:
+                # 样例 1 中的一步  s=0, x=37 → s=7。
                 s += x % 10
                 x //= 10
             return s
 
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted((f(x), x) for x in nums)
         d = {a[1]: i for i, a in enumerate(arr)}
         ans = n
@@ -45,14 +48,12 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 排序、哈希集合
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3551.%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum
 class SolutionV2:
   def minSwaps(self, nums: list[int]) -> int:
     ans = 0
     seen = set()
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     sortedNums = sorted(nums, key=lambda x: (self._getDigitSum(x), x))
     numToIndex = {num: i for i, num in enumerate(sortedNums)}
 

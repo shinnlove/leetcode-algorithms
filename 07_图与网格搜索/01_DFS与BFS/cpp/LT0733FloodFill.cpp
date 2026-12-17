@@ -1,4 +1,8 @@
 // LeetCode 733 · 图像渲染 / Flood Fill · Easy
+// 配套笔记  ../LT_0733_图与网格搜索_图像渲染.md
+// 从指定起点扩散同色连通块，旧色等于新色要提前返回。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,1,0],[1,0,1]],1,1,2] → [[2,2,2],[2,2,0],[2,0,1]]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #339
 // https://leetcode.cn/problems/flood-fill/
 // DFS、BFS
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(x, y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 从起点把四连通的同色像素改成目标色。网格规模有限，一次遍历即可。起点颜色已是目标色时不应再走，否则会无限重入。 连通块是图上的四邻域，深度优先把每个仍为原色 $oc$ 的邻居改掉即可，改色本身兼作访问标记。 先记下 $oc$，仅当它与 $color$ 不同时从 $(sr,sc)$ 递归。时间与连通块大小成正比。 我们记初始像素的颜色为 $oc$，如果 $oc$ 不等于目标颜色 $color$，我们就从 $(sr, sc)$ 开始深度优先搜索，将所有符合条件的像素点的颜色都更改成目标颜色。
 // 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别为二维数组 image 的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0733.Flood%20Fill/README.md
@@ -19,6 +24,7 @@ public:
         if (oc == color) {
             return image;
         }
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         const int dirs[5] = {-1, 0, 1, 0, -1};
         auto dfs = [&](this auto&& dfs, int i, int j) -> void {
             image[i][j] = color;
@@ -48,9 +54,9 @@ public:
         image[sr][sc] = color;
         queue<pair<int, int>> q;
         q.push({sr, sc});
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [a, b] = q.front();
             q.pop();
             for (int k = 0; k < 4; ++k) {
@@ -68,7 +74,6 @@ public:
 }
 
 // 解法 3 · 深度优先搜索、哈希集合
-// 代码使用递归调用。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(n^2)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/733.%20Flood%20Fill
 namespace method3 {
@@ -91,6 +96,7 @@ class Solution {
       return;
 
     image[i][j] = newColor;
+    // 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
     seen[i][j] = true;
 
     dfs(image, i + 1, j, std::move(seen), startColor, newColor);

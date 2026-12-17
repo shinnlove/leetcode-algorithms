@@ -1,4 +1,7 @@
 # LeetCode 1530 · 好叶子节点对的数量 / Number of Good Leaf Nodes Pairs · Medium
+# 配套笔记  ../LT_1530_二叉树与多叉树_好叶子节点对的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,4],3] → 1
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1169
 # https://leetcode.cn/problems/number-of-good-leaf-nodes-pairs/
 # 递归
@@ -29,11 +32,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countPairs(self, root: TreeNode, distance: int) -> int:
         def dfs(root, cnt, i):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None or i >= distance:
                 return
             if root.left is None and root.right is None:
+                # 2. 样例 1 中的一步  i=1 → cnt[1]=1。
                 cnt[i] += 1
                 return
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, cnt, i + 1)
             dfs(root.right, cnt, i + 1)
 
@@ -45,6 +51,7 @@ class SolutionV1:
         cnt1 = Counter()
         cnt2 = Counter()
         dfs(root.left, cnt1, 1)
+        # 4. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root.right, cnt2, 1)
 
         for k1, v1 in cnt1.items():
@@ -58,7 +65,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数、栈
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-good-leaf-nodes-pairs.cpp
 # Time:  O(n)

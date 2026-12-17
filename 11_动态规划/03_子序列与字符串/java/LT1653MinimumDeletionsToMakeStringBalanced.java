@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1653 · 使字符串平衡的最少删除次数 / Minimum Deletions to Make String Balanced · Medium
+ * 配套笔记  ../LT_1653_动态规划_使字符串平衡的最少删除次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aababbab"] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #851
  * https://leetcode.cn/problems/minimum-deletions-to-make-string-balanced/
  * 动态规划、枚举 + 前缀和
@@ -45,9 +48,11 @@ public class LT1653MinimumDeletionsToMakeStringBalanced {
                         f[i] = f[i - 1];
                         ++b;
                     } else {
+                        // 1. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i] = Math.min(f[i - 1] + 1, b);
                     }
                 }
+                // 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n];
             }
         }
@@ -73,6 +78,7 @@ public class LT1653MinimumDeletionsToMakeStringBalanced {
                 int ans = n;
                 for (int i = 0; i < n; ++i) {
                     ra -= (s.charAt(i) == 'a' ? 1 : 0);
+                    // ans 是滚动维护的历史最小值。新候选 lb + ra 不能改进时保留原值。
                     ans = Math.min(ans, lb + ra);
                     lb += (s.charAt(i) == 'b' ? 1 : 0);
                 }
@@ -95,6 +101,7 @@ public class LT1653MinimumDeletionsToMakeStringBalanced {
                 int cntB = 0;
                 for (char c : s.toCharArray()) {
                     int x = c - 'a';
+                    // 样例 1 中，观察本行执行后 cntB 的变化（节选）  0 → 0 → 1 → 1。
                     cntB += x;
                     f = Math.min(f + (x ^ 1), cntB);
                 }

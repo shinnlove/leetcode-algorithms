@@ -1,4 +1,7 @@
 # LeetCode 2657 · 找到两个数组的前缀公共数组 / Find the Prefix Common Array of Two Arrays · Medium
+# 配套笔记  ../LT_2657_位运算_找到两个数组的前缀公共数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,4],[3,1,2,4]] → [0,2,3,4]
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #660
 # https://leetcode.cn/problems/find-the-prefix-common-array-of-two-arrays/
 # 计数、位运算（异或运算）、位运算（空间优化）
@@ -26,6 +29,7 @@ class SolutionV1:
         cnt1 = Counter()
         cnt2 = Counter()
         for a, b in zip(A, B):
+            # 样例 1 中的一步  a=1 → cnt1[1]=1。
             cnt1[a] += 1
             cnt2[b] += 1
             t = sum(min(v, cnt2[x]) for x, v in cnt1.items())
@@ -43,8 +47,10 @@ class SolutionV2:
         s = 0
         for a, b in zip(A, B):
             vis[a] ^= 1
+            # 1. 本轮对 s 的贡献是 vis[a]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += vis[a]
             vis[b] ^= 1
+            # 2. 本轮对 s 的贡献是 vis[b]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += vis[b]
             ans.append(s)
         return ans

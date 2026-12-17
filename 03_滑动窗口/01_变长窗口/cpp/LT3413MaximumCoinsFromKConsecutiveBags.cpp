@@ -1,4 +1,7 @@
 // LeetCode 3413 · 收集连续 K 个袋子可以获得的最多硬币数量 / Maximum Coins From K Consecutive Bags · Medium
+// 配套笔记  ../LT_3413_滑动窗口_收集连续_K_个袋子可以获得的最多硬币数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[[8,10,1],[1,3,2],[5,6,4]],4] → 10
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #958
 // https://leetcode.cn/problems/maximum-coins-from-k-consecutive-bags/
 // 排序
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3413.%20Maximum%20Coins%20From%20K%20Consecutive%20Bags
 namespace method1 {
@@ -35,7 +37,7 @@ class Solution {
     long windowSum = 0;
     int j = 0;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 直接重排 coins 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(coins);
 
     for (const vector<int>& coin : coins) {
@@ -62,6 +64,7 @@ class Solution {
         last = static_cast<long>(min(rightBoundary - 1, rj) - lj + 1) * cj;
       }
 
+      // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       res = max(res, windowSum + last);
       windowSum -= static_cast<long>(ri - li + 1) * ci;
     }
@@ -85,7 +88,6 @@ public:
     long long maximumCoins(vector<vector<int>>& coins, int k) {
         const auto& max_amount = [&]() {
             int64_t result = 0, curr = 0;
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(begin(coins), end(coins));
             for (int right = 0, left = 0; right < size(coins); ++right) {
                 curr += static_cast<int64_t>(coins[right][1] - coins[right][0] + 1) * coins[right][2];
@@ -101,6 +103,7 @@ public:
         for (int i = 0; i < size(coins); ++i) {
             tie(coins[i][0], coins[i][1]) = pair(-coins[i][1], -coins[i][0]);
         }
+        // result 是滚动维护的历史最大值。新候选 max_amount() 不能改进时保留原值。
         result = max(result, max_amount());
         return result;
     }

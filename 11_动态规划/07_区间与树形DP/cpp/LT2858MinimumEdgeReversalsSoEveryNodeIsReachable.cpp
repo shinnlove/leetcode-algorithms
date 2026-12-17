@@ -1,4 +1,7 @@
 // LeetCode 2858 · 可以到达每一个节点的最少边反转次数 / Minimum Edge Reversals So Every Node Is Reachable · Hard
+// 配套笔记  ../LT_2858_动态规划_可以到达每一个节点的最少边反转次数.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[2,0],[2,1],[1,3]]] → [1,1,0,2]
+// 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 // 11_动态规划 / 07_区间与树形DP · 全局 #1654
 // https://leetcode.cn/problems/minimum-edge-reversals-so-every-node-is-reachable/
 // 树形 DP、换根 + 显式栈、DFS、记忆化、动态规划
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 树形 DP
+// 以 dfs(j, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 以每个结点为根，统计把整棵树定向为自己可达所需的最少翻边。先以 $0$ 为根 DFS，把逆边计入 $ans[0]$；换根时沿边走一步，答案增减 $1$ 或 $-1$，一次再 DFS 即可得到全部根的答案。
 // 时间复杂度 O(n)，空间复杂度 O(n)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2800-2899/2858.Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable/README.md
@@ -88,7 +92,7 @@ public:
 }
 
 // 解法 3 · DFS、记忆化、动态规划
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(graph, 0, seen, ans) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2858.%20Minimum%20Edge%20Reversals%20So%20Every%20Node%20Is%20Reachable
 namespace method3 {
@@ -119,6 +123,7 @@ class Solution {
   int minEdgeReversals(const vector<vector<pair<int, bool>>>& graph, int u,
                        vector<bool>& seen, vector<int>& mem) {
     if (mem[u] != -1)
+      // 需要交出的状态是 mem[u]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[u];
     int res = 0;
     seen[u] = true;

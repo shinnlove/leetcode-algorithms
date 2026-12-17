@@ -1,4 +1,7 @@
 // LeetCode 2123 · 使矩阵中的 1 互不相邻的最小操作数 / Minimum Operations to Remove Adjacent Ones in Matrix · Hard
+// 配套笔记  ../LT_2123_图与网格搜索_使矩阵中的_1_互不相邻的最小操作数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[0,1,1],[1,1,1]]] → 3
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1962
 // https://leetcode.cn/problems/minimum-operations-to-remove-adjacent-ones-in-matrix/
 // 匈牙利算法、DFS
@@ -52,6 +55,7 @@ public:
             return 0;
         };
         for (auto& [i, _] : g) {
+            // 本轮对 ans 的贡献是 find(i)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += find(i);
             vis.clear();
         }
@@ -61,7 +65,6 @@ public:
 }
 
 // 解法 2 · DFS
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 // 时间 O(／V／／E／) = O(m^2n^2)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2123.%20Minimum%20Operations%20to%20Remove%20Adjacent%20Ones%20in%20Matrix
 namespace method2 {
@@ -115,7 +118,7 @@ class Solution {
 }
 
 // 解法 3 · 哈希计数、栈
-// 代码使用二维状态表、数位或集合异或、显式栈、递归调用。与首解相比，省去哈希集合。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+// 以 dfs(a, 0, g, btoa, A, B) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(m * n * sqrt(m + n))，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-remove-adjacent-ones-in-matrix.cpp
 namespace method3 {
@@ -192,6 +195,7 @@ private:
                   vector<vector<bool>> *lookup,
                   vector<unordered_map<int, int>> *ids,
                   vector<vector<int>> *adj) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions{{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
 
         if ((*lookup)[i][j]) {

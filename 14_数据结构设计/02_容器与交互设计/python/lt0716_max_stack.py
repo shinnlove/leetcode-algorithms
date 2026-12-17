@@ -1,4 +1,6 @@
 # LeetCode 716 · 最大栈 / Max Stack · Hard
+# 配套笔记  ../LT_0716_数据结构设计_最大栈.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #556
 # https://leetcode.cn/problems/max-stack/
 # 双向链表 + 有序集合、堆 + Lazy Update
@@ -125,7 +127,6 @@ class MaxStackV2:
 
     def peekMax(self) -> int:
         while self.heap and -self.heap[0][1] in self.removed:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             heapq.heappop(self.heap)
 
         return -self.heap[0][0]

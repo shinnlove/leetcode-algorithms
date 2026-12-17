@@ -1,4 +1,8 @@
 # LeetCode 1091 · 二进制矩阵中的最短路径 / Shortest Path in Binary Matrix · Medium
+# 配套笔记  ../LT_1091_图与网格搜索_二进制矩阵中的最短路径.md
+# 八方向最短路，距离包含起点终点。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]]] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #243
 # https://leetcode.cn/problems/shortest-path-in-binary-matrix/
 # BFS
@@ -29,16 +33,18 @@ class SolutionV1:
         q = deque([(0, 0)])
         ans = 1
         while q:
+            # 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 if i == j == n - 1:
                     return ans
                 for x in range(i - 1, i + 2):
                     for y in range(j - 1, j + 2):
                         if 0 <= x < n and 0 <= y < n and grid[x][y] == 0:
+                            # 2. 样例 1 中的一步  y=1 → grid[1][1]=1。
                             grid[x][y] = 1
                             q.append((x, y))
+            # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 

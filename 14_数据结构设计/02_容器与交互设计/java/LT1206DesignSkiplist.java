@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1206 · 设计跳表 / Design Skiplist · Hard
+ * 配套笔记  ../LT_1206_数据结构设计_设计跳表.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #709
  * https://leetcode.cn/problems/design-skiplist/
  * 数据结构
@@ -52,6 +54,7 @@ public class LT1206DesignSkiplist {
                 Node curr = head;
                 int lv = randomLevel();
                 Node node = new Node(num, lv);
+                // level 是滚动维护的历史最大值。新候选 lv 不能改进时保留原值。
                 level = Math.max(level, lv);
                 for (int i = level - 1; i >= 0; --i) {
                     curr = findClosest(curr, i, num);
@@ -108,7 +111,6 @@ public class LT1206DesignSkiplist {
 
     /**
      * 解法 2 · BFS
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 Constructor: O(1) search(target: int): O(log n) add(num: int): O(log n) erase(num: int): O(log n)，空间 O(／add()／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1206.%20Design%20Skiplist
      */
@@ -145,10 +147,10 @@ public class LT1206DesignSkiplist {
             Node down = null;
             boolean shouldInsert = true;
             while (shouldInsert && !nodes.isEmpty()) {
-              // 从队首取出待扩展状态；新发现的状态从队尾加入。
               Node prev = nodes.poll();
               prev.next = new Node(num, prev.next, down);
               down = prev.next;
+              // 样例 1 中，观察本行执行后 shouldInsert 的变化（节选）  false → true → false → false。
               shouldInsert = Math.random() < 0.5;
             }
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3134 · 找出唯一性数组的中位数 / Find the Median of the Uniqueness Array · Hard
+ * 配套笔记  ../LT_3134_二分查找_找出唯一性数组的中位数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 1
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1908
  * https://leetcode.cn/problems/find-the-median-of-the-uniqueness-array/
  * 二分查找 + 双指针、提示 1：二分答案
@@ -45,10 +48,13 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 m = (1L + n) * n / 2;
                 int l = 0, r = n;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (check(mid)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -60,6 +66,7 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 long k = 0;
                 for (int l = 0, r = 0; r < nums.length; ++r) {
                     int x = nums[r];
+                    // 4. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {1:1} → {1:1,2:1} → {2:1,3:1} → {1:1}。
                     cnt.merge(x, 1, Integer::sum);
                     while (cnt.size() > mx) {
                         int y = nums[l++];
@@ -91,8 +98,10 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 int left = 0;
                 int right = n;
                 while (left + 1 < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) / 2;
                     if (check(nums, mid, k)) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;
@@ -106,6 +115,7 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 int l = 0;
                 HashMap<Integer, Integer> freq = new HashMap<>();
                 for (int r = 0; r < nums.length; r++) {
+                    // 3. freq 用 nums[r] 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     freq.merge(nums[r], 1, Integer::sum); // 移入右端点
                     while (freq.size() > upper) { // 窗口内元素过多
                         int out = nums[l++];
@@ -126,7 +136,6 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
 
     /**
      * 解法 3 · 二分查找、计数表
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 按操作计，时间 O(L+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3101_3200/s3134_find_the_median_of_the_uniqueness_array/Solution.java
      */
@@ -135,6 +144,7 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
             public int medianOfUniquenessArray(int[] nums) {
                 int max = 0;
                 for (int x : nums) {
+                    // 1. max 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     max = Math.max(max, x);
                 }
                 int n = nums.length;
@@ -142,10 +152,12 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 int left = 0;
                 int right = n / 2;
                 while (left <= right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = left + right >> 1;
                     if (check(nums, max, mid, k)) {
                         right = mid - 1;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -162,6 +174,7 @@ public class LT3134FindTheMedianOfTheUniquenessArray {
                 while (right < n) {
                     int x = nums[right++];
                     if (++freq[x] == 1) {
+                        // 4. 样例 1 中，观察本行执行后 distinct 的变化（节选）  1 → 1 → 1 → 1。
                         distinct++;
                     }
                     while (distinct > target) {

@@ -1,4 +1,8 @@
 # LeetCode 387 · 字符串中的第一个唯一字符 / First Unique Character in a String · Easy
+# 配套笔记  ../LT_0387_数组与哈希_字符串中的第一个唯一字符.md
+# 找首个频数为一的位置。
+# 手算样例 1（参数列表 → 参考结果）  ["leetcode"] → 0
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #268
 # https://leetcode.cn/problems/first-unique-character-in-a-string/
 # 计数、Iteration、枚举所有候选
@@ -23,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0300-0399/0387.First%20Unique%20Character%20in%20a%20String/README.md
 class SolutionV1:
     def firstUniqChar(self, s: str) -> int:
+        # 样例 1 中的一步  s="leetcode" → cnt={"l":1,"e":3,"t":1,"c":1,"o":1,"d":1}。
         cnt = Counter(s)
         for i, c in enumerate(s):
             if cnt[c] == 1:
@@ -39,6 +44,7 @@ class SolutionV2:
         for ch in range(ord('a'), ord('z') + 1):
             index = s.find(chr(ch))
             if index != -1 and s.rfind(chr(ch)) == index:
+                # res 是滚动维护的历史最小值。新候选 index 不能改进时保留原值。
                 res = min(res, index)
 
         return -1 if res == n else res

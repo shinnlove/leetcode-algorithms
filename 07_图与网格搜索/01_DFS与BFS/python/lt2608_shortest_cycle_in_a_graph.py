@@ -1,4 +1,7 @@
 # LeetCode 2608 · 图中的最短环 / Shortest Cycle in a Graph · Hard
+# 配套笔记  ../LT_2608_图与网格搜索_图中的最短环.md
+# 手算样例 1（参数列表 → 参考结果）  [7,[[0,1],[1,2],[2,0],[3,4],[4,5],[5,6],[6,3]]] → 3
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1618
 # https://leetcode.cn/problems/shortest-cycle-in-a-graph/
 # 枚举删除的边 + BFS、枚举点 + BFS
@@ -27,7 +30,6 @@ class SolutionV1:
             dist[u] = 0
             q = deque([u])
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i = q.popleft()
                 for j in g[i]:
                     if (i, j) != (u, v) and (j, i) != (u, v) and dist[j] == inf:
@@ -37,6 +39,7 @@ class SolutionV1:
 
         g = defaultdict(set)
         for u, v in edges:
+            # 样例 1 中的一步  v=1, g={}, u=0 → g[0]={1}。
             g[u].add(v)
             g[v].add(u)
         ans = min(bfs(u, v) for u, v in edges)
@@ -54,13 +57,13 @@ class SolutionV2:
             q = deque([(u, -1)])
             ans = inf
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 u, fa = q.popleft()
                 for v in g[u]:
                     if dist[v] < 0:
                         dist[v] = dist[u] + 1
                         q.append((v, u))
                     elif v != fa:
+                        # ans 是滚动维护的历史最小值。新候选 dist[u] + dist[v] + 1 不能改进时保留原值。
                         ans = min(ans, dist[u] + dist[v] + 1)
             return ans
 
@@ -76,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 广度优先搜索
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n^2)，空间 O(n + e)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-cycle-in-a-graph.cpp
 # Time:  O(n^2)

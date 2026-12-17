@@ -1,4 +1,7 @@
 # LeetCode 1794 · 统计距离最小的子串对个数 / Count Pairs of Equal Substrings With Minimum Difference · Medium
+# 配套笔记  ../LT_1794_数组与哈希_统计距离最小的子串对个数.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcd","bccda"] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1800
 # https://leetcode.cn/problems/count-pairs-of-equal-substrings-with-minimum-difference/
 # 贪心 + 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1794.Count%20Pairs%20of%20Equal%20Substrings%20With%20Minimum%20Difference/README.md
 class SolutionV1:
     def countQuadruples(self, firstString: str, secondString: str) -> int:
+        # 1. 样例 1 中的一步  secondString="bccda" → last={"b":0,"c":2,"d":3,"a":4}。
         last = {c: i for i, c in enumerate(secondString)}
         ans, mi = 0, inf
         for i, c in enumerate(firstString):
@@ -31,6 +35,7 @@ class SolutionV1:
                     mi = t
                     ans = 1
                 elif mi == t:
+                    # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += 1
         return ans
 

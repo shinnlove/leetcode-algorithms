@@ -1,4 +1,8 @@
 // LeetCode 1584 · 连接所有点的最小费用 / Min Cost to Connect All Points · Medium
+// 配套笔记  ../LT_1584_图与网格搜索_连接所有点的最小费用.md
+// 求所有点连通的最小总边权，是 MST 而非单源最短路。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0],[2,2],[3,10],[5,2],[7,0]]] → 20
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #365
 // https://leetcode.cn/problems/min-cost-to-connect-all-points/
 // 朴素 Prim 算法、Kruskal 算法
@@ -18,6 +22,7 @@ public:
         int g[n][n];
         for (int i = 0; i < n; ++i) {
             int x1 = points[i][0], y1 = points[i][1];
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 int x2 = points[j][0], y2 = points[j][1];
                 int t = abs(x1 - x2) + abs(y1 - y2);
@@ -38,6 +43,7 @@ public:
                     j = k;
                 }
             }
+            // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
             vis[j] = true;
             ans += dist[j];
             for (int k = 0; k < n; ++k) {
@@ -65,12 +71,13 @@ public:
         vector<vector<int>> g;
         for (int i = 0; i < n; ++i) {
             int x1 = points[i][0], y1 = points[i][1];
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 int x2 = points[j][0], y2 = points[j][1];
                 g.push_back({abs(x1 - x2) + abs(y1 - y2), i, j});
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 g 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(g.begin(), g.end());
         p.resize(n);
         for (int i = 0; i < n; ++i) p[i] = i;
@@ -79,6 +86,7 @@ public:
             int cost = e[0], i = e[1], j = e[2];
             if (find(i) == find(j)) continue;
             p[find(i)] = find(j);
+            // 3. 本轮对 ans 的贡献是 cost。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cost;
             if (--n == 1) return ans;
         }
@@ -93,7 +101,6 @@ public:
 }
 
 // 解法 3 · 并查集、哈希集合、栈
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/min-cost-to-connect-all-points.cpp
 namespace method3 {
@@ -117,6 +124,7 @@ public:
             }
             int val = numeric_limits<int>::max();
             for (int v = 0; v < size(dist); ++v) {
+                // 边界自测  令 dist[v] 恰好等于 val，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (dist[v] < val) {
                     val = dist[v];
                     u = v;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1247 · 交换字符使得字符串相同 / Minimum Swaps to Make Strings Equal · Medium
+ * 配套笔记  ../LT_1247_贪心_交换字符使得字符串相同.md
+ * 手算样例 1（参数列表 → 参考结果）  ["xx","yy"] → 1
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1758
  * https://leetcode.cn/problems/minimum-swaps-to-make-strings-equal/
  * 贪心
@@ -35,6 +38,7 @@ public class LT1247MinimumSwapsToMakeStringsEqual {
                 int xy = 0, yx = 0;
                 for (int i = 0; i < s1.length(); ++i) {
                     char a = s1.charAt(i), b = s2.charAt(i);
+                    // 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a < b) {
                         ++xy;
                     }

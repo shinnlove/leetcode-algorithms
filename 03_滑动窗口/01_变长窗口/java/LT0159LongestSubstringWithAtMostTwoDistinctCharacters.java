@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 159 · 至多包含两个不同字符的最长子串 / Longest Substring with At Most Two Distinct Characters · Medium
+ * 配套笔记  ../LT_0159_滑动窗口_至多包含两个不同字符的最长子串.md
+ * 把水果改成字符，仍是至多两种。
+ * 手算样例 1（参数列表 → 参考结果）  ["eceba"] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #450
  * https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/
  * 哈希表 + 滑动窗口、枚举所有候选、逐项迭代
@@ -48,14 +52,17 @@ public class LT0159LongestSubstringWithAtMostTwoDistinctCharacters {
                 int ans = 0;
                 for (int i = 0, j = 0; i < n; ++i) {
                     char c = s.charAt(i);
+                    // 1. 查 cnt 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     cnt.put(c, cnt.getOrDefault(c, 0) + 1);
                     while (cnt.size() > 2) {
                         char t = s.charAt(j++);
+                        // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  {b:1,c:1,e:1} → {b:1,c:0,e:1} → {a:1,b:1,e:0}。
                         cnt.put(t, cnt.get(t) - 1);
                         if (cnt.get(t) == 0) {
                             cnt.remove(t);
                         }
                     }
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j + 1);
                 }
                 return ans;
@@ -78,12 +85,14 @@ public class LT0159LongestSubstringWithAtMostTwoDistinctCharacters {
                     Set<Character> seen = new HashSet<>();
                     int curLen = 0;
                     for (int j = i; j < n; j++) {
+                        // 1. 样例 1 中，观察本行执行后 seen 的变化（节选）  [e] → [c,e] → [c,e] → [b,c,e]。
                         seen.add(s.charAt(j));
                         if (seen.size() > 2) {
                             break;
                         }
                         curLen++;
                     }
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, curLen);
                 }
                 return res;
@@ -93,7 +102,6 @@ public class LT0159LongestSubstringWithAtMostTwoDistinctCharacters {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(128) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/159.%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters
      */
@@ -110,6 +118,7 @@ public class LT0159LongestSubstringWithAtMostTwoDistinctCharacters {
               while (distinct == 3)
                 if (--count[s.charAt(l++)] == 0)
                   --distinct;
+              // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
               ans = Math.max(ans, r - l + 1);
             }
 

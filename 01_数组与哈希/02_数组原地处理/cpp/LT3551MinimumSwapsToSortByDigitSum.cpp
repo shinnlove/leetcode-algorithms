@@ -1,4 +1,7 @@
 // LeetCode 3551 · 数位和排序需要的最小交换次数 / Minimum Swaps to Sort by Digit Sum · Medium
+// 配套笔记  ../LT_3551_数组与哈希_数位和排序需要的最小交换次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[37,100]] → 1
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #1447
 // https://leetcode.cn/problems/minimum-swaps-to-sort-by-digit-sum/
 // 排序 + 置换环
@@ -26,7 +29,7 @@ public:
         int n = nums.size();
         vector<pair<int, int>> arr(n);
         for (int i = 0; i < n; ++i) arr[i] = {f(nums[i]), nums[i]};
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         unordered_map<int, int> d;
         for (int i = 0; i < n; ++i) d[arr[i].second] = i;
@@ -73,7 +76,6 @@ public:
         }
         vector<int> idxs(size(nums));
         iota(begin(idxs), end(idxs), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(idxs), end(idxs), [&](const auto& i, const auto& j) {
             return pair(totals[i], nums[i]) < pair(totals[j], nums[j]);
         });
@@ -98,7 +100,6 @@ public:
 }
 
 // 解法 3 · 排序、哈希集合
-// 代码使用哈希集合。与首解相比，省去字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(sort)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3551.%20Minimum%20Swaps%20to%20Sort%20by%20Digit%20Sum
 namespace method3 {
@@ -110,7 +111,7 @@ class Solution {
     unordered_map<int, int> numToIndex;
     vector<int> sortedNums = nums;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 sortedNums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(sortedNums, ranges::less{}, [this](int num) {
       return pair<int, int>{getDigitSum(num), num};
     });

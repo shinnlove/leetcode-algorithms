@@ -1,4 +1,7 @@
 # LeetCode 593 · 有效的正方形 / Valid Square · Medium
+# 配套笔记  ../LT_0593_数学与数论_有效的正方形.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,0],[1,1],[1,0],[0,1]] → true
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #868
 # https://leetcode.cn/problems/valid-square/
 # 数学、哈希集合、回溯
@@ -27,6 +30,7 @@ class SolutionV1:
     ) -> bool:
         def check(a, b, c):
             (x1, y1), (x2, y2), (x3, y3) = a, b, c
+            # 样例 1 中的一步  x1=0, x2=1, y1=0 → d1=2。
             d1 = (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2)
             d2 = (x1 - x3) * (x1 - x3) + (y1 - y3) * (y1 - y3)
             d3 = (x2 - x3) * (x2 - x3) + (y2 - y3) * (y2 - y3)
@@ -46,7 +50,6 @@ class SolutionV1:
         )
 
 # 解法 2 · 哈希集合、回溯
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(4^2) = O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/593.%20Valid%20Square
 class SolutionV2:

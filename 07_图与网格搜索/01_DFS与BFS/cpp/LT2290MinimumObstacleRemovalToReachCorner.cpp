@@ -1,4 +1,7 @@
 // LeetCode 2290 · 到达角落需要移除障碍物的最小数目 / Minimum Obstacle Removal to Reach Corner · Hard
+// 配套笔记  ../LT_2290_图与网格搜索_到达角落需要移除障碍物的最小数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1,1],[1,1,0],[1,1,0]]] → 2
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1314
 // https://leetcode.cn/problems/minimum-obstacle-removal-to-reach-corner/
 // 双端队列 BFS、堆
@@ -19,6 +22,7 @@ public:
         deque<tuple<int, int, int>> q{{0, 0, 0}};
         bool vis[m][n];
         memset(vis, 0, sizeof vis);
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (1) {
             auto [i, j, k] = q.front();
@@ -29,6 +33,7 @@ public:
             if (vis[i][j]) {
                 continue;
             }
+            // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i][j] = true;
             for (int h = 0; h < 4; ++h) {
                 int x = i + dirs[h], y = j + dirs[h + 1];
@@ -46,7 +51,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(mnlog mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2290.%20Minimum%20Obstacle%20Removal%20to%20Reach%20Corner
 namespace method2 {
@@ -57,6 +61,7 @@ class Solution {
     const int n = grid[0].size();
     constexpr int kDirs[4][2] = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
     using T = tuple<int, int, int>;  // (d, i, j)
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<T, vector<T>, greater<>> minHeap;
     vector<vector<int>> dist(m, vector<int>(n, INT_MAX));
 
@@ -64,7 +69,6 @@ class Solution {
     dist[0][0] = grid[0][0];
 
     while (!minHeap.empty()) {
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       const auto [d, i, j] = minHeap.top();
       minHeap.pop();
       if (i == m - 1 && j == n - 1)
@@ -88,7 +92,6 @@ class Solution {
 }
 
 // 解法 3 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-obstacle-removal-to-reach-corner.cpp
 namespace method3 {
@@ -108,6 +111,7 @@ private:
                const pair<int, int>& b,
                const pair<int, int>& t) {
 
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions = {{0, 1}, {0, -1},
                                                           {1, 0}, {-1, 0}};
         int f = 0, dh = 1;

@@ -1,4 +1,8 @@
 // LeetCode 841 · 钥匙和房间 / Keys and Rooms · Medium
+// 配套笔记  ../LT_0841_图与网格搜索_钥匙和房间.md
+// 从房间零遍历检查是否全部可达。
+// 手算样例 1（参数列表 → 参考结果）  [[[1],[2],[3],[]]] → true
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #200
 // https://leetcode.cn/problems/keys-and-rooms/
 // DFS、BFS、显式栈
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 房间构成有向图，钥匙即出边，问从 $0$ 出发能否到达全部房间。 $n≤ 1000$，一次图遍历即可。 DFS 从 $0$ 沿钥匙深入，访问集合大小等于房间数则成功。 我们可以使用深度优先搜索的方法遍历整张图，统计可以到达的节点个数，并利用数组 `vis` 标记当前节点是否访问过，以防止重复访问。 最后统计访问过的节点个数，若与节点总数相同则说明可以访问所有节点，否则说明存在无法到达的节点。
 // 时间复杂度 O(n + m)，空间复杂度 O(n)。其中 n 为节点个数，而 m 为边的个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0841.Keys%20and%20Rooms/README.md
@@ -22,6 +27,7 @@ public:
             if (vis[i]) {
                 return;
             }
+            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = true;
             ++cnt;
             for (int j : rooms[i]) {
@@ -47,12 +53,12 @@ public:
         queue<int> q{{0}};
         int cnt = 0;
         while (q.size()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             if (vis[i]) {
                 continue;
             }
+            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = true;
             ++cnt;
             for (int j : rooms[i]) {
@@ -81,6 +87,7 @@ public:
             if (vis[i]) {
                 continue;
             }
+            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = 1;
             for (int j : rooms[i]) {
                 stk.push_back(j);

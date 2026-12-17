@@ -1,4 +1,7 @@
 # LeetCode 2789 · 合并后数组中的最大元素 / Largest Element in an Array after Merge Operations · Medium
+# 配套笔记  ../LT_2789_贪心_合并后数组中的最大元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,7,9,3]] → 21
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1936
 # https://leetcode.cn/problems/largest-element-in-an-array-after-merge-operations/
 # 倒序合并、暴力思路
@@ -25,6 +28,7 @@ class SolutionV1:
     def maxArrayValue(self, nums: list[int]) -> int:
         for i in range(len(nums) - 2, -1, -1):
             if nums[i] <= nums[i + 1]:
+                # 样例 1 中的一步  nums[2]=7, i=2 → nums[2]=16。
                 nums[i] += nums[i + 1]
         return max(nums)
 

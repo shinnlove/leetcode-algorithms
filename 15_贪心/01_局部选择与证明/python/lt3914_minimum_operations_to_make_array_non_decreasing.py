@@ -1,4 +1,7 @@
 # LeetCode 3914 · 使数组非递减需要的最小累计值 / Minimum Operations to Make Array Non Decreasing · Medium
+# 配套笔记  ../LT_3914_贪心_使数组非递减需要的最小累计值.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,3,2,1]] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1523
 # https://leetcode.cn/problems/minimum-operations-to-make-array-non-decreasing/
 # 贪心

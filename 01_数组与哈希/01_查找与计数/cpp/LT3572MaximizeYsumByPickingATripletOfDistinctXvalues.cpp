@@ -1,4 +1,7 @@
 // LeetCode 3572 · 选择不同 X 值三元组使 Y 值之和最大 / Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values · Medium
+// 配套笔记  ../LT_3572_数组与哈希_选择不同_X_值三元组使_Y_值之和最大.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,1,3,2],[5,3,4,6,2]] → 14
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1607
 // https://leetcode.cn/problems/maximize-ysum-by-picking-a-triplet-of-distinct-xvalues/
 // 排序 + 贪心 + 哈希表、哈希表 + Min-堆、哈希计数
@@ -21,7 +24,7 @@ public:
         for (int i = 0; i < n; ++i) {
             arr[i] = {x[i], y[i]};
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 arr 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(arr, [](auto& a, auto& b) {
             return b[1] < a[1];
         });
@@ -30,6 +33,7 @@ public:
         for (int i = 0; i < n; ++i) {
             int a = arr[i][0], b = arr[i][1];
             if (vis.insert(a).second) {
+                // 2. 本轮对 ans 的贡献是 b。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += b;
                 if (vis.size() == 3) {
                     return ans;
@@ -53,6 +57,7 @@ public:
         for (int i = 0; i < x.size(); i++) {
             mp[x[i]] = max(mp[x[i]], y[i]);
         }
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> pq;
         for (auto &p : mp) {
             pq.push(p.second);
@@ -64,7 +69,7 @@ public:
         if (pq.size() < 3) return -1;
         int sum = 0;
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
+            // 2. 本轮对 sum 的贡献是 pq.top()。手推时保留累加前后的两个值，检查是否多算了一次。
             sum += pq.top();
             pq.pop();
         }

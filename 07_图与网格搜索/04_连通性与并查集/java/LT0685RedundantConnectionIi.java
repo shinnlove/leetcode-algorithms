@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 685 · 冗余连接 II / Redundant Connection II · Hard
+ * 配套笔记  ../LT_0685_图与网格搜索_冗余连接_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[1,3],[2,3]]] → [2,3]
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1884
  * https://leetcode.cn/problems/redundant-connection-ii/
  * 并查集、并查集（模板做法）
@@ -51,6 +54,7 @@ public class LT0685RedundantConnectionIi {
                 p = new int[n];
                 for (int i = 0; i < n; ++i) {
                     if (ind[edges[i][1] - 1] == 2) {
+                        // 1. 样例 1 中，观察本行执行后 dup 的变化（节选）  [1] → [1,2]。
                         dup.add(i);
                     }
                     p[i] = i;
@@ -81,6 +85,7 @@ public class LT0685RedundantConnectionIi {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -110,6 +115,7 @@ public class LT0685RedundantConnectionIi {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -141,6 +147,7 @@ public class LT0685RedundantConnectionIi {
                 List<Integer> dup = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     if (ind[edges[i][1] - 1] == 2) {
+                        // 2. 样例 1 中，观察本行执行后 dup 的变化（节选）  [1] → [1,2]。
                         dup.add(i);
                     }
                 }
@@ -150,7 +157,6 @@ public class LT0685RedundantConnectionIi {
                         if (i == dup.get(1)) {
                             continue;
                         }
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         if (!uf.union(edges[i][0] - 1, edges[i][1] - 1)) {
                             return edges[dup.get(0)];
                         }

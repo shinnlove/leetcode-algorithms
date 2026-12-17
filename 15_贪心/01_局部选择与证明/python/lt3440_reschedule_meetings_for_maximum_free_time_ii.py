@@ -1,4 +1,7 @@
 # LeetCode 3440 · 重新安排会议得到最多空余时间 II / Reschedule Meetings for Maximum Free Time II · Medium
+# 配套笔记  ../LT_3440_贪心_重新安排会议得到最多空余时间_II.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[1,3],[2,5]] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1333
 # https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-ii/
 # 贪心
@@ -25,6 +28,7 @@ class SolutionV1:
         self, eventTime: int, startTime: list[int], endTime: list[int]
     ) -> int:
         n = len(startTime)
+        # 1. 样例 1 中的一步  n=2 → pre=[0,0]。
         pre = [0] * n
         suf = [0] * n
         pre[0] = startTime[0]
@@ -38,6 +42,7 @@ class SolutionV1:
             l = 0 if i == 0 else endTime[i - 1]
             r = eventTime if i == n - 1 else startTime[i + 1]
             w = endTime[i] - startTime[i]
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, r - l - w)
             if i and pre[i - 1] >= w:
                 ans = max(ans, r - l)
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · array
-# 代码使用二维状态表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/reschedule-meetings-for-maximum-free-time-ii.cpp
 # Time:  O(n)
@@ -69,6 +73,7 @@ class SolutionV2(object):
             result = [[float("-inf")]*2 for _ in range(k)]
             for x in a:
                 for i in range(len(result)):
+                    # 边界自测  令 x 恰好等于 result[i]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if x > result[i]:
                         result[i], x = x, result[i]
             return result

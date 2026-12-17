@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 474 · 一和零 / Ones and Zeroes · Medium
+ * 配套笔记  ../LT_0474_动态规划_一和零.md
+ * 手算样例 1（参数列表 → 参考结果）  [["10","0001","111001","1","0"],5,3] → 4
+ * 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
  * 11_动态规划 / 04_背包与计数 · 全局 #584
  * https://leetcode.cn/problems/ones-and-zeroes/
  * 动态规划、动态规划（空间优化）、递归
@@ -50,11 +53,13 @@ public class LT0474OnesAndZeroes {
                         for (int k = 0; k <= n; ++k) {
                             f[i][j][k] = f[i - 1][j][k];
                             if (j >= cnt[0] && k >= cnt[1]) {
+                                // 1. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                                 f[i][j][k] = Math.max(f[i][j][k], f[i - 1][j - cnt[0]][k - cnt[1]] + 1);
                             }
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[sz][m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[sz][m][n];
             }
 
@@ -83,10 +88,12 @@ public class LT0474OnesAndZeroes {
                     int[] cnt = count(s);
                     for (int i = m; i >= cnt[0]; --i) {
                         for (int j = n; j >= cnt[1]; --j) {
+                            // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[i - cnt[0]][j - cnt[1]] + 1);
                         }
                     }
                 }
+                // 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m][n];
             }
 
@@ -124,8 +131,10 @@ public class LT0474OnesAndZeroes {
                     return 0;
                 }
 
+                // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 0 → 2。
                 int res = dfs(i + 1, m, n, arr);
                 if (m >= arr[i][0] && n >= arr[i][1]) {
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, 1 + dfs(i + 1, m - arr[i][0], n - arr[i][1], arr));
                 }
                 return res;

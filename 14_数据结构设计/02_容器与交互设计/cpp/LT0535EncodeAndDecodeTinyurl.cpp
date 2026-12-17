@@ -1,4 +1,7 @@
 // LeetCode 535 · TinyURL 的加密与解密 / Encode and Decode TinyURL · Medium
+// 配套笔记  ../LT_0535_数据结构设计_TinyURL_的加密与解密.md
+// 手算样例 1（参数列表 → 参考结果）  ["https://leetcode.com/problems/design-tinyurl"] → "https://leetcode.com/problems/design-tinyurl"
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #618
 // https://leetcode.cn/problems/encode-and-decode-tinyurl/
 // 哈希表、List

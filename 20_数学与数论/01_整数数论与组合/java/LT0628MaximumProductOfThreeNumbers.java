@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 628 · 三个数的最大乘积 / Maximum Product of Three Numbers · Easy
+ * 配套笔记  ../LT_0628_数学与数论_三个数的最大乘积.md
+ * 最大乘积可能来自三个最大值或两个最小负数。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,-3]] → -6
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #353
  * https://leetcode.cn/problems/maximum-product-of-three-numbers/
  * 排序 + 分类讨论、一次遍历
@@ -36,7 +40,7 @@ public class LT0628MaximumProductOfThreeNumbers {
     public static class Method1 {
         public static class Solution {
             public int maximumProduct(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int n = nums.length;
                 int a = nums[n - 1] * nums[n - 2] * nums[n - 3];
@@ -59,8 +63,10 @@ public class LT0628MaximumProductOfThreeNumbers {
                 int mi1 = inf, mi2 = inf;
                 int mx1 = -inf, mx2 = -inf, mx3 = -inf;
                 for (int x : nums) {
+                    // 1. 边界自测  令 x 恰好等于 mi1，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x < mi1) {
                         mi2 = mi1;
+                        // 2. 样例 1 中，观察本行执行后 mi1 的变化（节选）  1 → -3。
                         mi1 = x;
                     } else if (x < mi2) {
                         mi2 = x;
@@ -84,7 +90,6 @@ public class LT0628MaximumProductOfThreeNumbers {
 
     /**
      * 解法 3 · w/ 排序
-     * 完整实现位于本题的 Java 文件。返回处 `return Math.max(max1 * min1 * min2, max1 * max2 * max3)` 给出了这一版最终取值的位置。
      * 时间 O(sort)，空间 O(sort)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/628.%20Maximum%20Product%20of%20Three%20Numbers
      */
@@ -98,8 +103,10 @@ public class LT0628MaximumProductOfThreeNumbers {
             int max3 = Integer.MIN_VALUE; // the third maximum
 
             for (final int num : nums) {
+              // 1. 边界自测  令 num 恰好等于 min1，仍会进入这一分支。若改变比较符号，最小反例是什么？
               if (num <= min1) {
                 min2 = min1;
+                // 2. 样例 1 中，观察本行执行后 min1 的变化（节选）  1 → -3。
                 min1 = num;
               } else if (num <= min2) {
                 min2 = num;

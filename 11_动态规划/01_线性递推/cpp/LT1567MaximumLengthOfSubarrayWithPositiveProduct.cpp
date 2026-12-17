@@ -1,4 +1,7 @@
 // LeetCode 1567 · 乘积为正数的最长子数组长度 / Maximum Length of Subarray With Positive Product · Medium
+// 配套笔记  ../LT_1567_动态规划_乘积为正数的最长子数组长度.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,-2,-3,4]] → 4
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1392
 // https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/
 // 动态规划、动态规划（空间优化）
@@ -15,6 +18,7 @@ class Solution {
 public:
     int getMaxLen(vector<int>& nums) {
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n, 0), g(n, 0);
         f[0] = nums[0] > 0 ? 1 : 0;
         g[0] = nums[0] < 0 ? 1 : 0;
@@ -28,6 +32,7 @@ public:
                 f[i] = g[i - 1] > 0 ? g[i - 1] + 1 : 0;
                 g[i] = f[i - 1] + 1;
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f[i]);
         }
         return ans;
@@ -59,6 +64,7 @@ public:
             }
             f = ff;
             g = gg;
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f);
         }
 

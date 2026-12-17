@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 907 · 子数组的最小值之和 / Sum of Subarray Minimums · Medium
+ * 配套笔记  ../LT_0907_栈与队列_子数组的最小值之和.md
+ * 每个元素贡献由左右边界决定，重复值必须一严一宽。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,1,2,4]] → 17
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #250
  * https://leetcode.cn/problems/sum-of-subarray-minimums/
  * 单调栈、动态规划 + 栈、枚举所有候选
@@ -49,12 +53,14 @@ public class LT0907SumOfSubarrayMinimums {
                 Arrays.fill(right, n);
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!stk.isEmpty() && arr[stk.peek()] >= arr[i]) {
                         stk.pop();
                     }
                     if (!stk.isEmpty()) {
                         left[i] = stk.peek();
                     }
+                    // 2. 样例 1 中，观察本行执行后 stk 的变化（节选）  [0] → [1] → [2,1] → [3,2,1]。
                     stk.push(i);
                 }
                 stk.clear();
@@ -99,8 +105,8 @@ public class LT0907SumOfSubarrayMinimums {
                     }
 
                     int j = stack.isEmpty() ? -1 : stack.peek();
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[i] = ((j != -1 ? dp[j] : 0) + arr[i] * (i - j)) % MOD;
+                    // 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 5 → 9 → 17。
                     res = (res + dp[i]) % MOD;
                     stack.push(i);
                 }
@@ -123,8 +129,10 @@ public class LT0907SumOfSubarrayMinimums {
                 int MOD = 1000000007;
 
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 minVal 的变化（节选）  3 → 1 → 2 → 4。
                     int minVal = arr[i];
                     for (int j = i; j < n; j++) {
+                        // 2. minVal 是滚动维护的历史最小值。新候选 arr[j] 不能改进时保留原值。
                         minVal = Math.min(minVal, arr[j]);
                         res = (res + minVal) % MOD;
                     }

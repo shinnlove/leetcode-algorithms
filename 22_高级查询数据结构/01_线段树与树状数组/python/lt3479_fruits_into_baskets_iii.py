@@ -1,4 +1,7 @@
 # LeetCode 3479 · 水果成篮 III / Fruits Into Baskets III · Medium
+# 配套笔记  ../LT_3479_高级查询数据结构_水果成篮_III.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,5],[3,5,4]] → 1
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1402
 # https://leetcode.cn/problems/fruits-into-baskets-iii/
 # 线段树二分
@@ -71,6 +74,7 @@ class SolutionV1:
         for x in fruits:
             i = tree.query(1, 1, n, x)
             if i < 0:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
             else:
                 tree.modify(1, 1, n, i, 0)
@@ -81,7 +85,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 线段树, 二分查找
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/fruits-into-baskets-iii.cpp
 # Time:  O(nlogn)
@@ -112,6 +115,7 @@ class SolutionV2(object):
             def update(self, i, h):
                 x = self.base+i
                 self.tree[x] = self.update_fn(h)
+                # 边界自测  令 x 恰好等于 1，不会进入循环体。若改变比较符号，最小反例是什么？
                 while x > 1:
                     x //= 2
                     self.tree[x] = self.query_fn(self.tree[x*2], self.tree[x*2+1])

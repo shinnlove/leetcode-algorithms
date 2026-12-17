@@ -1,4 +1,7 @@
 // LeetCode 2426 · 满足不等式的数对数目 / Number of Pairs Satisfying Inequality · Hard
+// 配套笔记  ../LT_2426_高级查询数据结构_满足不等式的数对数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,5],[2,2,1],1] → 3
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1153
 // https://leetcode.cn/problems/number-of-pairs-satisfying-inequality/
 // 树状数组
@@ -32,6 +35,7 @@ public:
     int query(int x) {
         int s = 0;
         while (x > 0) {
+            // 1. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c[x];
             x -= lowbit(x);
         }
@@ -39,6 +43,7 @@ public:
     }
 
     int lowbit(int x) {
+        // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
         return x & -x;
     }
 };
@@ -59,7 +64,6 @@ public:
 }
 
 // 解法 2 · 有序集合, 二分查找
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-pairs-satisfying-inequality.cpp
 namespace method2 {
@@ -84,7 +88,6 @@ public:
 }
 
 // 解法 3 · bit, fenwick 树, coordinate compression
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-pairs-satisfying-inequality.cpp
 namespace method3 {
@@ -96,7 +99,6 @@ public:
             nums_set.emplace(nums1[i] - nums2[i]);
         }
         vector<int> sorted_nums(cbegin(nums_set), cend(nums_set));
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(sorted_nums), end(sorted_nums));
         unordered_map<int, int> num_to_idx;
         for (int i = 0; i < size(sorted_nums); ++i) {
@@ -129,6 +131,7 @@ private:
             ++i;
             int total = 0;
             for (; i > 0; i -= lower_bit(i)) {
+                // 1. 本轮对 total 的贡献是 bit_[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += bit_[i];
             }
             return total;
@@ -136,6 +139,7 @@ private:
     
     private:
         int lower_bit(int i) const {
+            // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             return i & -i;
         }
         

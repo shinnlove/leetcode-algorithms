@@ -1,4 +1,8 @@
 # LeetCode 450 · 删除二叉搜索树中的节点 / Delete Node in a BST · Medium
+# 配套笔记  ../LT_0450_二叉树与多叉树_删除二叉搜索树中的节点.md
+# 删除双子节点时用前驱或后继替代。
+# 手算样例 1（参数列表 → 参考结果）  [[5,3,6,2,4,null,7],3] → [5,4,6,2,null,null,7]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #165
 # https://leetcode.cn/problems/delete-node-in-a-bst/
 # 递归
@@ -28,6 +32,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.right = right
 class SolutionV1:
     def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return None
         if root.val > key:
@@ -40,6 +45,7 @@ class SolutionV1:
             return root.right
         if root.right is None:
             return root.left
+        # 2. 样例 1 中的一步  root.right=节点(4), root=节点(3) → node=节点(4)。
         node = root.right
         while node.left:
             node = node.left

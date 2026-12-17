@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 760 · 找出变位映射 / Find Anagram Mappings · Easy
+ * 配套笔记  ../LT_0760_数组与哈希_找出变位映射.md
+ * 手算样例 1（参数列表 → 参考结果）  [[12,28,46,32,50],[50,12,32,46,28]] → [1,4,3,2,0]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1977
  * https://leetcode.cn/problems/find-anagram-mappings/
  * 哈希表、位运算 + 排序、枚举所有候选
@@ -34,6 +37,7 @@ public class LT0760FindAnagramMappings {
 
     /**
      * 解法 1 · 哈希表
+     * 先从 nums2[i] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
      * 两数组互为变位词，求 $nums1$ 各元素在 $nums2$ 中的一个下标。长度 $100$，对每个值扫描也可以，哈希一次即可 $O(n)$。 先记下 $nums2$ 中每个值的下标（后者覆盖前者即可），再按 $nums1$ 取值。题目允许任意合法映射。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是数组的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0760.Find%20Anagram%20Mappings/README.md
@@ -44,6 +48,7 @@ public class LT0760FindAnagramMappings {
                 int n = nums1.length;
                 Map<Integer, Integer> d = new HashMap<>(n);
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 d 的变化（节选）  {50:0} → {50:0,12:1} → {32:2,50:0,12:1} → {32:2,50:0,12:1,46:3}。
                     d.put(nums2[i], i);
                 }
                 int[] ans = new int[n];
@@ -74,7 +79,7 @@ public class LT0760FindAnagramMappings {
                 }
 
                 // Sort both lists so that the original integers end up at the same index.
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums1);
                 Arrays.sort(nums2);
 

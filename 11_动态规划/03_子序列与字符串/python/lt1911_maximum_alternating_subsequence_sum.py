@@ -1,4 +1,7 @@
 # LeetCode 1911 · 最大交替子序列和 / Maximum Alternating Subsequence Sum · Medium
+# 配套笔记  ../LT_1911_动态规划_最大交替子序列和.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,5,3]] → 7
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1587
 # https://leetcode.cn/problems/maximum-alternating-subsequence-sum/
 # 动态规划、动态规划（空间优化）、递归
@@ -24,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxAlternatingSum(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=4 → f=[0,0,0,0,0]。
         f = [0] * (n + 1)
         g = [0] * (n + 1)
         for i, x in enumerate(nums, 1):
+            # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(g[i - 1] - x, f[i - 1])
             g[i] = max(f[i - 1] + x, g[i - 1])
         return max(f[n], g[n])
@@ -43,6 +48,7 @@ class SolutionV2:
         return max(f, g)
 
 # 解法 3 · 递归
+# 以 dfs(i, even) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # An alternating subsequence sum adds elements at even positions and subtracts elements at odd positions. At each index, we have two choices: include the current element in our subsequence or skip it. If we include it, the sign depends on whether we are at an even or odd position in our chosen subsequence. The recursive approach explores both choices at every index and tracks whether the next element we pick would be at an ev…
 # 时间: O(2 ^ n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-alternating-subsequence-sum.md

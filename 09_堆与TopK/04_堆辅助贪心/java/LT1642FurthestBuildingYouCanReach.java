@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1642 · 可以到达的最远建筑 / Furthest Building You Can Reach · Medium
+ * 配套笔记  ../LT_1642_堆与TopK_可以到达的最远建筑.md
+ * 梯子留给最大的高度差，用堆重新分配。
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,7,6,9,14,12],5,1] → 4
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #387
  * https://leetcode.cn/problems/furthest-building-you-can-reach/
  * 贪心 + 优先队列（小根堆）、二分查找 On Buildings、二分查找 On Buildings (优化)
@@ -47,10 +51,10 @@ public class LT1642FurthestBuildingYouCanReach {
                 for (int i = 0; i < n - 1; ++i) {
                     int a = heights[i], b = heights[i + 1];
                     int d = b - a;
+                    // 边界自测  令 d 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d > 0) {
                         q.offer(d);
                         if (q.size() > ladders) {
-                            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                             bricks -= q.poll();
                             if (bricks < 0) {
                                 return i;
@@ -72,9 +76,11 @@ public class LT1642FurthestBuildingYouCanReach {
     public static class Method2 {
         public static class Solution {
             public int furthestBuilding(int[] heights, int bricks, int ladders) {
+                // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int l = ladders - 1, r = heights.length - 1;
 
                 while (l <= r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 5 → 4。
                     int mid = (l + r) / 2;
                     if (canReach(heights, mid, bricks, ladders)) {
                         l = mid + 1;
@@ -95,7 +101,6 @@ public class LT1642FurthestBuildingYouCanReach {
                     }
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(diffs);
                 int brickSum = 0;
 
@@ -127,11 +132,12 @@ public class LT1642FurthestBuildingYouCanReach {
                     }
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 diffs.sort((a, b) -> Integer.compare(b[0], a[0]));
 
+                // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int l = 1, r = heights.length - 1;
                 while (l <= r) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 5 → 4。
                     int mid = (l + r) >> 1;
                     if (canReach(diffs, mid, bricks, ladders)) {
                         l = mid + 1;

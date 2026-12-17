@@ -1,4 +1,7 @@
 # LeetCode 432 · 全 O(1) 的数据结构 / All O`one Data Structure · Hard
+# 配套笔记  ../LT_0432_数据结构设计_全_O(1)_的数据结构.md
+# 双向计数桶连接相邻频率，单个键每次只增减一。
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #291
 # https://leetcode.cn/problems/all-oone-data-structure/
 # 哈希集合
@@ -17,7 +20,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(1)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/432.%20All%20O%60one%20Data%20Structure
 from dataclasses import dataclass

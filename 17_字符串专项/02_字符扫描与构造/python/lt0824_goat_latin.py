@@ -1,4 +1,7 @@
 # LeetCode 824 · 山羊拉丁文 / Goat Latin · Easy
+# 配套笔记  ../LT_0824_字符串专项_山羊拉丁文.md
+# 手算样例 1（参数列表 → 参考结果）  ["I speak Goat Latin"] → "Imaa peaksmaaa oatGmaaaa atinLmaaaaa"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1619
 # https://leetcode.cn/problems/goat-latin/
 # 逐项迭代、哈希集合
@@ -18,7 +21,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(ans)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/824.%20Goat%20Latin
 class SolutionV1:
@@ -28,9 +30,11 @@ class SolutionV1:
 
     i = 1
     for word in sentence.split():
+      # 1. 边界自测  令 i 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
       if i > 1:
         ans.append(' ')
       if word[0] in VOWELS:
+        # 2. 样例 1 中的一步  word="I", ans=[] → ans=["I"]。
         ans.append(word)
       else:
         ans.append(word[1:] + word[0])
@@ -40,7 +44,6 @@ class SolutionV1:
     return ''.join(ans)
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n + w^2), n = w * l,，空间 O(l)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/goat-latin.cpp
 # Time:  O(n + w^2), n = w * l,

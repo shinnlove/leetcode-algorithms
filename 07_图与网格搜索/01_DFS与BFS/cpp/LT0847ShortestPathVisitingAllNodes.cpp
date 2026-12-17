@@ -1,4 +1,7 @@
 // LeetCode 847 · 访问所有节点的最短路径 / Shortest Path Visiting All Nodes · Hard
+// 配套笔记  ../LT_0847_图与网格搜索_访问所有节点的最短路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0],[0],[0]]] → 4
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #762
 // https://leetcode.cn/problems/shortest-path-visiting-all-nodes/
 // 状态压缩 + BFS、BFS(A\* 算法)、BFS、动态规划、位运算
@@ -21,11 +24,12 @@ public:
         memset(vis, false, sizeof(vis));
         for (int i = 0; i < n; ++i) {
             q.emplace(i, 1 << i);
+            // 1. 记录已访问的位置 i, 1 << i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i][1 << i] = true;
         }
         for (int ans = 0;; ++ans) {
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k; --k) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, st] = q.front();
                 q.pop();
                 if (st == (1 << n) - 1) {
@@ -34,6 +38,7 @@ public:
                 for (int j : graph[i]) {
                     int nst = st | 1 << j;
                     if (!vis[j][nst]) {
+                        // 3. 记录已访问的位置 j, nst。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j][nst] = true;
                         q.emplace(j, nst);
                     }
@@ -55,6 +60,7 @@ public:
 
     int shortestPathLength(vector<vector<int>>& graph) {
         n = graph.size();
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<tuple<int, int, int>>> q;
         vector<vector<int>> dist(n, vector<int>(1 << n, INT_MAX));
         for (int i = 0; i < n; ++i) {
@@ -62,7 +68,6 @@ public:
             dist[i][1 << i] = 0;
         }
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [_, u, state] = q.top();
             q.pop();
             if (state == (1 << n) - 1) return dist[u][state];
@@ -103,13 +108,11 @@ public:
                                vector<int>(graph.size(), INF));
         queue<pair<int, int>> q;
         for (int i = 0; i < graph.size(); ++i) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[1 << i][i] = 0;
             q.emplace(1 << i, i);
         }
         while (!q.empty()) {
             int state, node;
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             tie(state, node) = q.front(); q.pop();
             auto steps = dp[state][node];
             for (const auto& nei : graph[node]) {

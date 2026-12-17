@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 878 · 第 N 个神奇数字 / Nth Magical Number · Hard
+ * 配套笔记  ../LT_0878_二分查找_第_N_个神奇数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,2,3] → 2
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #915
  * https://leetcode.cn/problems/nth-magical-number/
  * 数学 + 二分查找
@@ -38,10 +41,13 @@ public class LT0878NthMagicalNumber {
                 int c = a * b / gcd(a, b);
                 long l = 0, r = (long) (a + b) * n;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = l + r >>> 1;
                     if (mid / a + mid / b - mid / c >= n) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -57,7 +63,6 @@ public class LT0878NthMagicalNumber {
 
     /**
      * 解法 2 · 二分查找
-     * 完整实现位于本题的 Java 文件。返回处 `return b` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/95/c/878.md
      */
@@ -69,6 +74,7 @@ public class LT0878NthMagicalNumber {
                 long left = Math.min(a, b) + n - 2;
                 long right = (long) Math.min(a, b) * n; // 开区间 (left, right)
                 while (left + 1 < right) { // 开区间不为空
+                    // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (left + right) >>> 1;
                     if (mid / a + mid / b - mid / lcm >= n) {
                         right = mid; // 范围缩小到 (left, mid)

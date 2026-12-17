@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 703 · 数据流中的第 K 大元素 / Kth Largest Element in a Stream · Easy
+ * 配套笔记  ../LT_0703_堆与TopK_数据流中的第_K_大元素.md
+ * 数据流持续到来，固定大小 K 的堆。
+ * 手算样例 2（参数列表 → 参考结果）  [["KthLargest","add","add","add","add"],[[4,[7,7,7,7,8,3]],[2],[10],[9],[9]]] → [null,7,7,7,8]
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #348
  * https://leetcode.cn/problems/kth-largest-element-in-a-stream/
  * 优先队列（小根堆）
@@ -40,8 +44,8 @@ public class LT0703KthLargestElementInAStream {
 
             public int add(int val) {
                 minQ.offer(val);
+                // 边界自测  令 minQ.size() 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (minQ.size() > k) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     minQ.poll();
                 }
                 return minQ.peek();

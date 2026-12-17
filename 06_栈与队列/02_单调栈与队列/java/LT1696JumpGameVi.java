@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1696 · 跳跃游戏 VI / Jump Game VI · Medium
+ * 配套笔记  ../LT_1696_栈与队列_跳跃游戏_VI.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,-1,-2,4,-7,3],2] → 7
+ * 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
  * 06_栈与队列 / 02_单调栈与队列 · 全局 #1405
  * https://leetcode.cn/problems/jump-game-vi/
  * 动态规划 + 单调队列优化
@@ -43,6 +46,7 @@ public class LT1696JumpGameVi {
                         q.pollFirst();
                     }
                     f[i] = nums[i] + f[q.peekFirst()];
+                    // 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                     while (!q.isEmpty() && f[q.peekLast()] <= f[i]) {
                         q.pollLast();
                     }
@@ -56,7 +60,6 @@ public class LT1696JumpGameVi {
 
     /**
      * 解法 2 · 广度优先搜索、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[nums.length - 1]` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1696.%20Jump%20Game%20VI
      */
@@ -67,7 +70,6 @@ public class LT1696JumpGameVi {
             Deque<Integer> maxQ = new ArrayDeque<>(List.of(0));
             // dp[i] := the maximum score to consider nums[0..i]
             int[] dp = new int[nums.length];
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = nums[0];
 
             for (int i = 1; i < nums.length; ++i) {
@@ -89,7 +91,6 @@ public class LT1696JumpGameVi {
 
     /**
      * 解法 3 · 队列
-     * 代码使用显式栈。 完整实现位于本题的 Java 文件。返回处 `return deque.peekLast()[1]` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1696_jump_game_vi/Solution.java
      */
@@ -99,6 +100,7 @@ public class LT1696JumpGameVi {
                 Deque<int[]> deque = new ArrayDeque<>();
                 deque.offer(new int[] {0, nums[0]});
                 for (int i = 1; i < nums.length; i++) {
+                    // 样例 1 中，观察本行执行后 max 的变化（节选）  1 → 1 → 0 → 4。
                     int max = deque.peek()[1];
                     int[] next = new int[] {i, max + nums[i]};
                     while (!deque.isEmpty() && deque.peekLast()[1] <= next[1]) {

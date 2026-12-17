@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2484 · 统计回文子序列数目 / Count Palindromic Subsequences · Hard
+ * 配套笔记  ../LT_2484_字符串专项_统计回文子序列数目.md
+ * 手算样例 1（参数列表 → 参考结果）  ["103301"] → 2
+ * 自测  分别以单个字符和两个字符之间为中心，检查奇偶长度的回文边界。
  * 17_字符串专项 / 01_回文与中心扩展 · 全局 #1585
  * https://leetcode.cn/problems/count-palindromic-subsequences/
  * 枚举 + 计数、动态规划
@@ -57,6 +60,7 @@ public class LT2484CountPalindromicSubsequences {
                     for (int j = 0; j < 10; ++j) {
                         pre[i][j][v] += c[j];
                     }
+                    // c 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     c[v]++;
                 }
                 c = new int[10];
@@ -88,7 +92,6 @@ public class LT2484CountPalindromicSubsequences {
 
     /**
      * 解法 2 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return (int) ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2484.%20Count%20Palindromic%20Subsequences
      */
@@ -105,7 +108,6 @@ public class LT2484CountPalindromicSubsequences {
                 // dp[i] := the number of subsequences of pattern[i..n) in s, where
                 // pattern[2] can be any character
                 long[] dp = new long[PATTERN_SIZE + 1];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[PATTERN_SIZE] = 1;
                 for (final char c : s.toCharArray())
                   for (int i = 0; i < PATTERN_SIZE; ++i)

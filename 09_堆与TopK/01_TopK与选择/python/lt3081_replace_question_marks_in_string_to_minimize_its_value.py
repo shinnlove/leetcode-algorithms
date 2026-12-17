@@ -1,4 +1,7 @@
 # LeetCode 3081 · 替换字符串中的问号使分数最小 / Replace Question Marks in String to Minimize Its Value · Medium
+# 配套笔记  ../LT_3081_堆与TopK_替换字符串中的问号使分数最小.md
+# 手算样例 1（参数列表 → 参考结果）  ["???"] → "abc"
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1671
 # https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/
 # 贪心 + 优先队列、贪心
@@ -28,10 +31,11 @@ class SolutionV1:
         heapify(pq)
         t = []
         for _ in range(s.count("?")):
+            # 1. 样例 1 中的一步  pq[0]=(0,"a") → v=0, c="a"。
             v, c = pq[0]
             t.append(c)
             heapreplace(pq, (v + 1, c))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先确定 t 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         t.sort()
         cs = list(s)
         j = 0
@@ -50,9 +54,9 @@ class SolutionV2:
         freq = [0] * 26
         for c in s:
             if c != '?':
+                # 1. freq 以 ord(c) - ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 freq[ord(c) - ord('a')] += 1
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         f = sorted(freq) + [inf]  # 哨兵
         q = s.count('?')
         for i in count(1):
@@ -69,6 +73,7 @@ class SolutionV2:
             target[i] = limit
             if extra:  # 还可以多分配一个
                 extra -= 1
+                # 2. target 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 target[i] += 1
 
         ans = list(s)
@@ -78,6 +83,7 @@ class SolutionV2:
                 continue
             while freq[j] == target[j]:
                 j += 1
+            # 3. freq 以 j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             freq[j] += 1
             ans[i] = ascii_lowercase[j]
         return ''.join(ans)
@@ -87,7 +93,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 贪心, 计数排序
-# 完整实现位于本题的 Python 文件。返回处 `return "".join(result)` 给出了这一版最终取值的位置。
 # 时间 O(n + n * 26)，空间 O(26)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/replace-question-marks-in-string-to-minimize-its-value.cpp
 
@@ -106,10 +111,12 @@ class SolutionV3(object):
         for x in s:
             if x == '?':
                 continue
+            # 1. cnt 以 ord(x)-ord('a') 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[ord(x)-ord('a')] += 1
         cnt2 = [0]*26
         for _ in range(s.count('?')):
             i = min(range(len(cnt)), key=lambda x: cnt[x]+cnt2[x])
+            # 2. cnt2 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt2[i] += 1
         it = counting_sort(cnt2)
         result = list(s)

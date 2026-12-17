@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 70 · 爬楼梯 / Climbing Stairs · Easy
+ * 配套笔记  ../LT_0070_动态规划_爬楼梯.md
+ * 手算样例 1（参数列表 → 参考结果）  [2] → 2
+ * 自测  最后一步只可能跨 1 或 2 阶。两种落脚点不同，计数时可以直接相加。
  * 11_动态规划 / 01_线性递推 · 全局 #36
  * https://leetcode.cn/problems/climbing-stairs/
  * 递推、矩阵快速幂加速递推、递归
@@ -81,6 +84,7 @@ public class LT0070ClimbingStairs {
 
             private int[][] pow(int[][] a, int n) {
                 int[][] res = {{1, 1}, {0, 0}};
+                // 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     if ((n & 1) == 1) {
                         res = mul(res, a);
@@ -95,6 +99,7 @@ public class LT0070ClimbingStairs {
 
     /**
      * 解法 3 · 递归
+     * 以 dfs(n, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * At every step, you have two choices: - climb 1 step - climb 2 steps So from any step `i`, the number of ways to reach the top is: - ways from `i + 1` - plus ways from `i + 2` This naturally forms a binary recursion tree where we try all possible paths. - If we land exactly on step `n`, that path counts as 1 valid way - If we cross `n`, it’s an invalid path This is a classic example of exploring all possibilities using recur…
      * 时间: O(2 ^ n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/climbing-stairs.md

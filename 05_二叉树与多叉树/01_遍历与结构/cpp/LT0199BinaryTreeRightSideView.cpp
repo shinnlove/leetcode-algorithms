@@ -1,4 +1,7 @@
 // LeetCode 199 · 二叉树的右视图 / Binary Tree Right Side View · Medium
+// 配套笔记  ../LT_0199_二叉树与多叉树_二叉树的右视图.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,5,null,4]] → [1,3,4]
+// 自测  右视图按深度选最右节点。即使根有右孩子，更深一层的最右节点仍可能位于左子树。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #25
 // https://leetcode.cn/problems/binary-tree-right-side-view/
 // BFS、DFS、自底向上合并左右子树视图
@@ -32,8 +35,8 @@ public:
         }
         queue<TreeNode*> q{{root}};
         while (q.size()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             ans.push_back(q.front()->val);
+            // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int k = q.size(); k; --k) {
                 auto node = q.front();
                 q.pop();
@@ -51,6 +54,7 @@ public:
 }
 
 // 解法 2 · DFS
+// 以 dfs(root, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 方法一用队列。先递归右子树再左子树，并带上深度：某深度第一次到达时记下的就是该层最右节点，空间随高度而不是宽度。 使用 DFS 深度优先遍历二叉树，每次先遍历右子树，再遍历左子树，这样每层第一个遍历到的节点即为该层的右视图节点。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为二叉树节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0199.Binary%20Tree%20Right%20Side%20View/README.md
@@ -77,6 +81,7 @@ public:
             if (ans.size() == depth) {
                 ans.push_back(root->val);
             }
+            // 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right, depth + 1);
             dfs(root->left, depth + 1);
         };

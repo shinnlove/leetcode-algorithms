@@ -1,4 +1,7 @@
 // LeetCode 1120 · 子树的最大平均值 / Maximum Average Subtree · Medium
+// 配套笔记  ../LT_1120_二叉树与多叉树_子树的最大平均值.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,6,1]] → 6.0
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1711
 // https://leetcode.cn/problems/maximum-average-subtree/
 // 递归、Postorder Traversal
@@ -31,10 +34,12 @@ public:
             if (!root) {
                 return {0, 0};
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             auto [ls, ln] = dfs(root->left);
             auto [rs, rn] = dfs(root->right);
             int s = root->val + ls + rs;
             int n = 1 + ln + rn;
+            // 2. ans 是滚动维护的历史最大值。新候选 s * 1.0 / n 不能改进时保留原值。
             ans = max(ans, s * 1.0 / n);
             return {s, n};
         };
@@ -111,11 +116,13 @@ public:
     pair<int, int> dfs(TreeNode* root, double& min_avg) {
         if (!root) return {0, 0};
         if (m_.count(root)) return m_[root];
+        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         pair<int, int> left = dfs(root->left, min_avg);
         pair<int, int> right = dfs(root->right, min_avg);
         pair<int, int> cur;
         cur.first += left.first + right.first + root->val;
         cur.second += left.second + right.second + 1;
+        // 2. min_avg 是滚动维护的历史最大值。新候选 (double)cur.first / cur.second 不能改进时保留原值。
         min_avg = max(min_avg, (double)cur.first / cur.second);
         m_[root] = cur;
         return cur;

@@ -1,4 +1,7 @@
 # LeetCode 1184 · 公交站间的距离 / Distance Between Bus Stops · Easy
+# 配套笔记  ../LT_1184_数组与哈希_公交站间的距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],0,1] → 1
+# 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 # 01_数组与哈希 / 02_数组原地处理 · 全局 #1019
 # https://leetcode.cn/problems/distance-between-bus-stops/
 # 模拟
@@ -24,6 +27,7 @@ class SolutionV1:
     def distanceBetweenBusStops(
         self, distance: list[int], start: int, destination: int
     ) -> int:
+        # 样例 1 中的一步  distance=[1,2,3,4] → s=10。
         s = sum(distance)
         t, n = 0, len(distance)
         while start != destination:

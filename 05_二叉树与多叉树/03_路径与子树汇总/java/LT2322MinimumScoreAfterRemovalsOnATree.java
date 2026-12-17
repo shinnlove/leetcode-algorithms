@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2322 · 从树中删除边的最小分数 / Minimum Score After Removals on a Tree · Hard
+ * 配套笔记  ../LT_2322_二叉树与多叉树_从树中删除边的最小分数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,5,4,11],[[0,1],[1,2],[1,3],[3,4]]] → 9
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1266
  * https://leetcode.cn/problems/minimum-score-after-removals-on-a-tree/
  * DFS + 子树异或和、显式栈 + 子树异或和
@@ -37,6 +40,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
         public static class Solution {
             private int[] nums;
             private List<Integer>[] g;
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int ans = Integer.MAX_VALUE;
             private int s;
             private int s1;
@@ -52,6 +56,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
                     g[b].add(a);
                 }
                 for (int x : nums) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 4 → 1 → 5。
                     s ^= x;
                 }
                 for (int i = 0; i < n; ++i) {
@@ -81,6 +86,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
                         res ^= s2;
                         int mx = Math.max(Math.max(s ^ s1, s2), s1 ^ s2);
                         int mn = Math.min(Math.min(s ^ s1, s2), s1 ^ s2);
+                        // 3. ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                         ans = Math.min(ans, mx - mn);
                     }
                 }
@@ -108,12 +114,15 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
                 }
                 int s = 0;
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 4 → 1 → 5。
                     s ^= x;
                 }
+                // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = Integer.MAX_VALUE;
                 for (int i = 0; i < n; ++i) {
                     for (int j : g[i]) {
                         int s1 = componentXor(nums, g, i, j);
+                        // 3. ans 是滚动维护的历史最小值。新候选 collect(nums, g, i, j, s, s1) 不能改进时保留原值。
                         ans = Math.min(ans, collect(nums, g, i, j, s, s1));
                     }
                 }
@@ -172,6 +181,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
                                 res ^= s2;
                                 int mx = Math.max(Math.max(s ^ s1, s2), s1 ^ s2);
                                 int mn = Math.min(Math.min(s ^ s1, s2), s1 ^ s2);
+                                // 4. ans 是滚动维护的历史最小值。新候选 mx - mn 不能改进时保留原值。
                                 ans = Math.min(ans, mx - mn);
                             }
                         }
@@ -186,7 +196,6 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
 
     /**
      * 解法 3 · 深度优先搜索
-     * 代码使用哈希集合。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n^2)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2322.%20Minimum%20Score%20After%20Removals%20on%20a%20Tree
      */
@@ -214,6 +223,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
 
             dfs(tree, 0, -1, subXors, children);
 
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MAX_VALUE;
 
             for (int i = 0; i < edges.length; ++i) {
@@ -226,6 +236,7 @@ public class LT2322MinimumScoreAfterRemovalsOnATree {
               }
               for (int j = 0; j < i; ++j) {
                 int c = edges[j][0];
+                // 2. 样例 1 中，观察本行执行后 d 的变化（节选）  1 → 1 → 2 → 1。
                 int d = edges[j][1];
                 if (children[c].contains(d)) {
                   final int temp = c;

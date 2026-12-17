@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 419 · 棋盘上的战舰 / Battleships in a Board · Medium
+ * 配套笔记  ../LT_0419_图与网格搜索_棋盘上的战舰.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["X",".",".","X"],[".",".",".","X"],[".",".",".","X"]]] → 2
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #553
  * https://leetcode.cn/problems/battleships-in-a-board/
  * 直接遍历
@@ -57,7 +60,7 @@ public class LT0419BattleshipsInABoard {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(board, i, j, m, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 令 N 为输入格子或存储元素总数。每个状态处理常数个方向，时间 O(N)，辅助队列、DP 表或显式缓冲上界 O(N)，滚动行可更低。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_419.java
      */
@@ -76,6 +79,7 @@ public class LT0419BattleshipsInABoard {
             for (int i = 0; i < m; i++) {
                 for (int j = 0; j < n; j++) {
                     if (board[i][j] == 'X') {
+                        // 样例 1 中，观察本行执行后 result 的变化（节选）  1 → 2。
                         result++;
                         dfs(board, i, j, m, n);
                     }

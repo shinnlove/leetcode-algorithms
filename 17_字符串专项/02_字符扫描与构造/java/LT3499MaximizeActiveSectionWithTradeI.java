@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3499 · 操作后最大活跃区段数 I / Maximize Active Section with Trade I · Medium
+ * 配套笔记  ../LT_3499_字符串专项_操作后最大活跃区段数_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["01"] → 1
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #631
  * https://leetcode.cn/problems/maximize-active-section-with-trade-i/
  * 贪心 + 双指针、逐项迭代
@@ -51,6 +54,7 @@ public class LT3499MaximizeActiveSectionWithTradeI {
                     if (s.charAt(i) == '1') {
                         ans += cur;
                     } else {
+                        // mx 是滚动维护的历史最大值。新候选 pre + cur 不能改进时保留原值。
                         mx = Math.max(mx, pre + cur);
                         pre = cur;
                     }
@@ -65,7 +69,6 @@ public class LT3499MaximizeActiveSectionWithTradeI {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3499.%20Maximize%20Active%20Section%20with%20Trade%20I
      */

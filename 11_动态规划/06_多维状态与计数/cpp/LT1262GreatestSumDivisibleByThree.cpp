@@ -1,4 +1,7 @@
 // LeetCode 1262 · 可被三整除的最大和 / Greatest Sum Divisible by Three · Medium
+// 配套笔记  ../LT_1262_动态规划_可被三整除的最大和.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,5,1,8]] → 18
+// 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
 // 11_动态规划 / 06_多维状态与计数 · 全局 #825
 // https://leetcode.cn/problems/greatest-sum-divisible-by-three/
 // 动态规划、动态规划（滚动数组）
@@ -16,15 +19,18 @@ public:
     int maxSumDivThree(vector<int>& nums) {
         int n = nums.size();
         const int inf = 1 << 30;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1][3];
         f[0][0] = 0;
         f[0][1] = f[0][2] = -inf;
         for (int i = 1; i <= n; ++i) {
             int x = nums[i - 1];
             for (int j = 0; j < 3; ++j) {
+                // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = max(f[i - 1][j], f[i - 1][(j - x % 3 + 3) % 3] + x);
             }
         }
+        // 3. 需要交出的状态是 f[n][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][0];
     }
 };
@@ -47,6 +53,7 @@ public:
             }
             f = move(g);
         }
+        // 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0];
     }
 };

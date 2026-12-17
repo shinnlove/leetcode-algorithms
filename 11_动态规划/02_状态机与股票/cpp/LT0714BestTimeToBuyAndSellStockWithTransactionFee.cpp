@@ -1,4 +1,8 @@
 // LeetCode 714 · 买卖股票的最佳时机含手续费 / Best Time to Buy and Sell Stock with Transaction Fee · Medium
+// 配套笔记  ../LT_0714_动态规划_买卖股票的最佳时机含手续费.md
+// 卖出时增加手续费约束。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,2,8,4,9],2] → 8
+// 自测  在同一天写入多个状态时，用表格分开昨日与今日。确认每个转移依赖的是哪一天。
 // 11_动态规划 / 02_状态机与股票 · 全局 #196
 // https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/
 // 记忆化搜索、动态规划、动态规划（空间优化）
@@ -15,6 +19,7 @@ class Solution {
 public:
     int maxProfit(vector<int>& prices, int fee) {
         int n = prices.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][2];
         memset(f, -1, sizeof(f));
         function<int(int, int)> dfs = [&](int i, int j) {
@@ -22,10 +27,12 @@ public:
                 return 0;
             }
             if (f[i][j] != -1) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
             int ans = dfs(i + 1, j);
             if (j) {
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, prices[i] + dfs(i + 1, 0) - fee);
             } else {
                 ans = max(ans, -prices[i] + dfs(i + 1, 1));
@@ -46,13 +53,16 @@ class Solution {
 public:
     int maxProfit(vector<int>& prices, int fee) {
         int n = prices.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n][2];
         memset(f, 0, sizeof(f));
         f[0][1] = -prices[0];
         for (int i = 1; i < n; ++i) {
+            // 2. 写入 f[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i][0] = max(f[i - 1][0], f[i - 1][1] + prices[i] - fee);
             f[i][1] = max(f[i - 1][1], f[i - 1][0] - prices[i]);
         }
+        // 3. 需要交出的状态是 f[n - 1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n - 1][0];
     }
 };
@@ -69,6 +79,7 @@ public:
         int f0 = 0, f1 = -prices[0];
         for (int i = 1; i < prices.size(); ++i) {
             int g0 = max(f0, f1 + prices[i] - fee);
+            // f1 是滚动维护的历史最大值。新候选 f0 - prices[i] 不能改进时保留原值。
             f1 = max(f1, f0 - prices[i]);
             f0 = g0;
         }

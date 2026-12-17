@@ -1,4 +1,7 @@
 // LeetCode 2053 · 数组中第 K 个独一无二的字符串 / Kth Distinct String in an Array · Easy
+// 配套笔记  ../LT_2053_数组与哈希_数组中第_K_个独一无二的字符串.md
+// 手算样例 1（参数列表 → 参考结果）  [["d","b","c","b","c","a"],2] → "a"
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1449
 // https://leetcode.cn/problems/kth-distinct-string-in-an-array/
 // 哈希表 + 计数、哈希集合、枚举所有候选
@@ -17,6 +20,7 @@ public:
     string kthDistinct(vector<string>& arr, int k) {
         unordered_map<string, int> cnt;
         for (const auto& s : arr) {
+            // cnt 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[s];
         }
         for (const auto& s : arr) {

@@ -1,4 +1,7 @@
 // LeetCode 2258 · 逃离火灾 / Escape the Spreading Fire · Hard
+// 配套笔记  ../LT_2258_二分查找_逃离火灾.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,2,0,0,0,0,0],[0,0,0,2,2,1,0],[0,2,0,0,1,2,0],[0,0,2,2,2,0,2],[0,0,0,0,0,0,0]]] → 3
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1457
 // https://leetcode.cn/problems/escape-the-spreading-fire/
 // 二分查找 + BFS、BFS、二分查找、二分答案
@@ -23,7 +26,6 @@ public:
         auto spread = [&](queue<pair<int, int>>& q) {
             queue<pair<int, int>> nq;
             while (q.size()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 for (int k = 0; k < 4; ++k) {
@@ -80,6 +82,7 @@ public:
         };
         int l = -1, r = m * n;
         while (l < r) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r + 1) >> 1;
             if (check(mid)) {
                 l = mid;
@@ -93,7 +96,6 @@ public:
 }
 
 // 解法 2 · BFS、二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(mnlog mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2258.%20Escape%20the%20Spreading%20Fire
 namespace method2 {
@@ -113,6 +115,7 @@ class Solution {
       const int m = (l + r) / 2;
       if (canStayFor(grid, fireMinute, m)) {
         ans = m;
+        // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
         l = m + 1;
       } else {
         r = m - 1;
@@ -138,7 +141,6 @@ class Solution {
 
     for (int minuteFromFire = 1; !q.empty(); ++minuteFromFire)
       for (int sz = q.size(); sz > 0; --sz) {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         const auto [i, j] = q.front();
         q.pop();
         for (const auto& [dx, dy] : kDirs) {
@@ -267,6 +269,7 @@ public:
         // 这里我用开区间二分（其它写法也可以）
         int left = -1, right = m * n + 1;
         while (left + 1 < right) {
+            // 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (left + right) / 2;
             (check(grid, mid) ? left : right) = mid;
         }

@@ -1,4 +1,7 @@
 # LeetCode 913 · 猫和老鼠 / Cat and Mouse · Hard
+# 配套笔记  ../LT_0913_图与网格搜索_猫和老鼠.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,5],[3],[0,4,5],[1,4,5],[2,3],[0,2,3]]] → 0
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1373
 # https://leetcode.cn/problems/cat-and-mouse/
 # 拓扑排序
@@ -34,6 +37,7 @@ class SolutionV1:
             if pt == CAT_TURN:
                 for pc in graph[c]:
                     if pc != HOLE:
+                        # 样例 1 中的一步  m=3, pc=4, pt=1 → pre=[(3,4,1)]。
                         pre.append((m, pc, pt))
             else:
                 for pm in graph[m]:
@@ -59,7 +63,6 @@ class SolutionV1:
             q.append((i, i, MOUSE_TURN))
             q.append((i, i, CAT_TURN))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             state = q.popleft()
             t = ans[state[0]][state[1]][state[2]]
             for prev_state in get_prev_states(state):
@@ -83,7 +86,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索、哈希计数、哈希集合
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^3)，空间 O(n^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cat-and-mouse.cpp
 # Time:  O(n^3)
@@ -126,7 +128,6 @@ class SolutionV2(object):
                 color[i, i, t] = CAT
                 q.append((i, i, t, CAT))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i, j, t, c = q.popleft()
             for ni, nj, nt in parents(i, j, t):
                 if color[ni, nj, nt] != DRAW:
@@ -172,7 +173,6 @@ class SolutionV3(object):
                 color[i][i][t] = 2
                 q.append((i, i, t))
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             curStatus = q.popleft()
             cat, mouse, turn = curStatus
             for preStatus in self.findAllPrevStatus(graph, curStatus):

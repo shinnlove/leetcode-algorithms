@@ -1,4 +1,7 @@
 # LeetCode 1779 · 找到最近的有相同 X 或 Y 坐标的点 / Find Nearest Point That Has the Same X or Y Coordinate · Easy
+# 配套笔记  ../LT_1779_数组与哈希_找到最近的有相同_X_或_Y_坐标的点.md
+# 手算样例 1（参数列表 → 参考结果）  [3,4,[[1,2],[3,1],[2,4],[2,3],[4,4]]] → 2
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1395
 # https://leetcode.cn/problems/find-nearest-point-that-has-the-same-x-or-y-coordinate/
 # 直接遍历
@@ -26,6 +29,7 @@ class SolutionV1:
         for i, (a, b) in enumerate(points):
             if a == x or b == y:
                 d = abs(a - x) + abs(b - y)
+                # 边界自测  令 mi 恰好等于 d，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if mi > d:
                     ans, mi = i, d
         return ans

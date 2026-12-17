@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2966 · 划分数组并满足最大差限制 / Divide Array Into Arrays With Max Difference · Medium
+ * 配套笔记  ../LT_2966_贪心_划分数组并满足最大差限制.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,4,8,7,9,3,5,1],2] → [[1,1,3],[3,4,5],[7,8,9]]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #823
  * https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/
  * 排序、计数 Sort
@@ -38,8 +41,7 @@ public class LT2966DivideArrayIntoArraysWithMaxDifference {
         public static class Solution {
             public int[][] divideArray(int[] nums, int k) {
                 // 把数组分成若干长为 3 的组，组内最大差 \le k，并按任意顺序返回。排序后相邻三元组是差最小的分法：跨更远的元素只会增大极差。 每三段检查 t[2]-t[0]，超限则无解。 n 为 3 的倍数且可达 10^5，排序后线性分组。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int n = nums.length;
                 int[][] ans = new int[n / 3][];
@@ -66,11 +68,13 @@ public class LT2966DivideArrayIntoArraysWithMaxDifference {
             public int[][] divideArray(int[] nums, int k) {
                 int max = 0;
                 for (int num : nums) {
+                    // 1. max 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
                     max = Math.max(max, num);
                 }
 
                 int[] count = new int[max + 1];
                 for (int num : nums) {
+                    // 2. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[num]++;
                 }
 
@@ -81,6 +85,7 @@ public class LT2966DivideArrayIntoArraysWithMaxDifference {
                 for (int num = 0, idx = 0; num <= max; num++) {
                     while (count[num] > 0) {
                         group[i++] = num;
+                        // 3. count 以 num 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         count[num]--;
 
                         if (i == 3) {
@@ -91,6 +96,7 @@ public class LT2966DivideArrayIntoArraysWithMaxDifference {
                                 res[idx][j] = group[j];
                             }
                             i = 0;
+                            // 4. 样例 1 中，观察本行执行后 idx 的变化（节选）  1 → 2 → 3。
                             idx++;
                         }
                     }

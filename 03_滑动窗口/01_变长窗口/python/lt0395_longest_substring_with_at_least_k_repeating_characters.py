@@ -1,4 +1,8 @@
 # LeetCode 395 · 至少有 K 个重复字符的最长子串 / Longest Substring with At Least K Repeating Characters · Medium
+# 配套笔记  ../LT_0395_滑动窗口_至少有_K_个重复字符的最长子串.md
+# 限制每种字符至少出现 K 次，可枚举种类数或分治。
+# 手算样例 1（参数列表 → 参考结果）  ["aaabb",3] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #317
 # https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/
 # 分治、哈希计数
@@ -25,8 +29,10 @@ class SolutionV1:
     def longestSubstring(self, s: str, k: int) -> int:
         def dfs(l, r):
             cnt = Counter(s[l : r + 1])
+            # 1. 样例 1 中的一步  cnt={"a":3,"b":2}, k=3 → split="b"。
             split = next((c for c, v in cnt.items() if v < k), '')
             if not split:
+                # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 return r - l + 1
             i = l
             ans = 0
@@ -39,6 +45,7 @@ class SolutionV1:
                 while j <= r and s[j] != split:
                     j += 1
                 t = dfs(i, j - 1)
+                # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, t)
                 i = j
             return ans
@@ -46,7 +53,6 @@ class SolutionV1:
         return dfs(0, len(s) - 1)
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(26n) = O(n)，空间 O(26) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/395.%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters
 class SolutionV2:
@@ -59,6 +65,7 @@ class SolutionV2:
 
       l = 0
       for r, c in enumerate(s):
+        # 1. count 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
         count[c] += 1
         if count[c] == 1:
           uniqueLetters += 1
@@ -67,6 +74,7 @@ class SolutionV2:
         while uniqueLetters > n:
           if count[s[l]] == k:
             lettersHavingKFreq -= 1
+          # 2. count 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
           count[s[l]] -= 1
           if count[s[l]] == 0:
             uniqueLetters -= 1
@@ -74,6 +82,7 @@ class SolutionV2:
         # Since both the number of unique letters and the number of letters
         # having frequency >= k are equal to n, this is a valid window.
         if lettersHavingKFreq == n:  # Implicit: uniqueLetters == n
+          # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
           res = max(res, r - l + 1)
 
       return res

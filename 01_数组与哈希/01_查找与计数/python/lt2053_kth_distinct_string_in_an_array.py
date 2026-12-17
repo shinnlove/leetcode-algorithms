@@ -1,4 +1,7 @@
 # LeetCode 2053 · 数组中第 K 个独一无二的字符串 / Kth Distinct String in an Array · Easy
+# 配套笔记  ../LT_2053_数组与哈希_数组中第_K_个独一无二的字符串.md
+# 手算样例 1（参数列表 → 参考结果）  [["d","b","c","b","c","a"],2] → "a"
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1449
 # https://leetcode.cn/problems/kth-distinct-string-in-an-array/
 # 哈希表 + 计数、哈希集合、枚举所有候选
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2053.Kth%20Distinct%20String%20in%20an%20Array/README.md
 class SolutionV1:
     def kthDistinct(self, arr: list[str], k: int) -> str:
+        # 样例 1 中的一步  arr=["d","b","c","b","c","a"] → cnt={"d":1,"b":2,"c":2,"a":1}。
         cnt = Counter(arr)
         for s in arr:
             if cnt[s] == 1:

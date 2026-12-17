@@ -1,4 +1,7 @@
 // LeetCode 1255 · 得分最高的单词集合 / Maximum Score Words Formed by Letters · Hard
+// 配套笔记  ../LT_1255_回溯_得分最高的单词集合.md
+// 手算样例 3（参数列表 → 参考结果）  [["leetcode"],["l","e","t","c","o","d"],[0,0,1,1,1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,0]] → 0
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1282
 // https://leetcode.cn/problems/maximum-score-words-formed-by-letters/
 // 二进制枚举、回溯、回溯 + Precomputation

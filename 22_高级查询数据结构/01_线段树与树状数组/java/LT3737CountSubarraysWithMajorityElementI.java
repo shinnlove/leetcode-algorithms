@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3737 · 统计主要元素子数组数目 I / Count Subarrays With Majority Element I · Medium
+ * 配套笔记  ../LT_3737_高级查询数据结构_统计主要元素子数组数目_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3],2] → 5
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #869
  * https://leetcode.cn/problems/count-subarrays-with-majority-element-i/
  * 枚举、优化前
@@ -39,6 +42,7 @@ public class LT3737CountSubarraysWithMajorityElementI {
                 for (int i = 0; i < n; ++i) {
                     int cnt = 0;
                     for (int j = i; j < n; ++j) {
+                        // 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 1 → 2 → 2。
                         cnt += nums[j] == target ? 1 : 0;
                         if (cnt * 2 > j - i + 1) {
                             ++ans;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 837 · 新 21 点 / New 21 Game · Medium
+ * 配套笔记  ../LT_0837_动态规划_新_21_点.md
+ * 手算样例 1（参数列表 → 参考结果）  [10,1,10] → 1.0
+ * 自测  先列出下一步所有可能分支及各自概率，再检查终止状态是否还会产生后续贡献。
  * 11_动态规划 / 10_概率与期望 · 全局 #509
  * https://leetcode.cn/problems/new-21-game/
  * 记忆化搜索、动态规划、动态规划 (自顶向下)
@@ -34,6 +37,7 @@ public class LT0837New21Game {
 
     /**
      * 解法 1 · 记忆化搜索
+     * 推演 f[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 从 $0$ 开始每次均匀加 $[1,maxPts]$，达到 $k$ 停止，求点数不超过 $n$ 的概率。 $k,n≤ 10^4$，按每次抽牌展开博弈树不可行，应对「当前点数」做记忆化。 $dfs(i)$ 为已有 $i$ 点时的成功概率。 $i≥ k$ 时停止并按是否 $≤ n$ 返回； $i=k-1$ 可闭式算出。其余用相邻状态的差分把转移从 $O(maxPts)$ 降到 $O(1)$。 我们设计一个函数 $dfs(i)$，表示当前分数为 $i$ 时，到最终停止抽取数字时，分数不超过 $n$ 的概率。那么答案就是 $dfs(0)$。
      * 以上方法的时间复杂度为 O(k maxPts)，会超出时间限制，我们需要优化一下。 时间复杂度 O(k + maxPts)，空间复杂度 O(k + maxPts)。其中 k 为最大分数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0837.New%2021%20Game/README.md
@@ -60,6 +64,7 @@ public class LT0837New21Game {
                     return Math.min(n - k + 1, maxPts) * 1.0 / maxPts;
                 }
                 if (f[i] != 0) {
+                    // 需要交出的状态是 f[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i];
                 }
                 return f[i] = dfs(i + 1) + (dfs(i + 1) - dfs(i + maxPts + 1)) / maxPts;
@@ -84,10 +89,12 @@ public class LT0837New21Game {
                 for (int i = k; i < Math.min(n + 1, k + maxPts); ++i) {
                     f[i] = 1;
                 }
+                // 1. 写入 f[k - 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[k - 1] = Math.min(n - k + 1, maxPts) * 1.0 / maxPts;
                 for (int i = k - 2; i >= 0; --i) {
                     f[i] = f[i + 1] + (f[i + 1] - f[i + maxPts + 1]) / maxPts;
                 }
+                // 2. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[0];
             }
         }
@@ -105,7 +112,6 @@ public class LT0837New21Game {
 
             public double new21Game(int n, int k, int maxPts) {
                 dp = new double[k];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 for (int i = 0; i < dp.length; i++) dp[i] = -1.0;
                 return dfs(0, n, k, maxPts);
             }
@@ -115,11 +121,13 @@ public class LT0837New21Game {
                     return score <= n ? 1.0 : 0.0;
                 }
                 if (dp[score] != -1.0) {
+                    // 1. 需要交出的状态是 dp[score]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[score];
                 }
 
                 double prob = 0;
                 for (int i = 1; i <= maxPts; i++) {
+                    // 2. 样例 1 中，观察本行执行后 prob 的变化（节选）  1.0 → 2.0 → 3.0 → 4.0。
                     prob += dfs(score + i, n, k, maxPts);
                 }
 

@@ -1,4 +1,7 @@
 // LeetCode 1723 · 完成所有工作的最短时间 / Find Minimum Time to Finish All Jobs · Hard
+// 配套笔记  ../LT_1723_回溯_完成所有工作的最短时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,3],3] → 3
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #935
 // https://leetcode.cn/problems/find-minimum-time-to-finish-all-jobs/
 // DFS + 剪枝
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS + 剪枝
+// 以 dfs(0, k, jobs, cnt) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 长任务优先安排。递归把当前任务尝试分配给每名工人，用当前最好上限剪枝；工人负载相同的对称状态、空工人重复分配没有必要反复搜索。 本题与 2305. 公平分发饼干 基本一致，不同的地方仅在于 $k$ 值的大小。 剪枝优化：优化分配花费时间较大的工作，因此可以先对 $jobs$ 按照降序排列。
 // n个任务k名工人，最坏O(k^n+n log n)时间；任务排序栈O(log n)，递归和工人负载O(n+k)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1723.Find%20Minimum%20Time%20to%20Finish%20All%20Jobs/README.md
@@ -18,7 +22,6 @@ public:
     int minimumTimeRequired(vector<int>& jobs, int k) {
         vector<int> cnt(k);
         ans = 0x3f3f3f3f;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(jobs.begin(), jobs.end(), greater<int>());
         dfs(0, k, jobs, cnt);
         return ans;
@@ -41,7 +44,7 @@ public:
 }
 
 // 解法 2 · 深度优先搜索、排序
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+// 以 dfs(jobs, 0, times, ans) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间 O(k^{／jobs／})，空间 O(k)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1723.%20Find%20Minimum%20Time%20to%20Finish%20All%20Jobs
 namespace method2 {
@@ -51,7 +54,6 @@ class Solution {
     int ans = accumulate(jobs.begin(), jobs.end(), 0);
     vector<int> times(k);
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(jobs, greater<>());
     dfs(jobs, 0, times, ans);
     return ans;
@@ -60,6 +62,7 @@ class Solution {
  private:
   void dfs(const vector<int>& jobs, int s, vector<int>& times, int& ans) {
     if (s == jobs.size()) {
+      // ans 是滚动维护的历史最小值。新候选 ranges::max(times) 不能改进时保留原值。
       ans = min(ans, ranges::max(times));
       return;
     }
@@ -77,7 +80,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、排序、回溯
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(k^n * logr), the real complexity should be much less, but hard to analyze，空间 O(n + k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-minimum-time-to-finish-all-jobs.cpp
 namespace method3 {
@@ -87,10 +89,10 @@ namespace method3 {
 class Solution {
 public:
     int minimumTimeRequired(vector<int>& jobs, int k) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(jobs), end(jobs), greater<int>());
         int left = *max_element(cbegin(jobs), cend(jobs));
         int right = accumulate(cbegin(jobs), cend(jobs), 0);
+        // 当 left 和 right 指向同一位置，仍要处理这个位置。
         while (left <= right) {
             const auto& mid = left + (right - left) / 2;
             vector<int> counts(k);

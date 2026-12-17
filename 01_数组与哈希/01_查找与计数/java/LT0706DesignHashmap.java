@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 706 · 设计哈希映射 / Design HashMap · Easy
+ * 配套笔记  ../LT_0706_数组与哈希_设计哈希映射.md
+ * 从接口设计理解哈希桶与冲突处理。
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #293
  * https://leetcode.cn/problems/design-hashmap/
  * 静态数组实现

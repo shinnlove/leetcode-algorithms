@@ -11,6 +11,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 146 · LRU 缓存 / LRU Cache · Medium
+ * 配套笔记  ../LT_0146_数据结构设计_LRU_缓存.md
+ * 自测  容量为 2 时，写入 1、2，读取 1，再写入 3。读取同样刷新次序，所以此时应淘汰 2。
  * 14_数据结构设计 / 01_缓存与版本索引 · 全局 #4
  * https://leetcode.cn/problems/lru-cache/
  * 哈希表 + 双向链表、线性维护最近访问顺序、有序时间戳索引淘汰最旧项
@@ -44,6 +46,7 @@ public class LT0146LRUCache {
             private int capacity;
             private Node head = new Node();
             private Node tail = new Node();
+            // 1. 表负责按键找到节点，双向链表负责把最近访问的节点移到表头。
             private Map<Integer, Node> cache = new HashMap<>();
 
             public LRUCache(int capacity) {
@@ -58,6 +61,7 @@ public class LT0146LRUCache {
                     return -1;
                 }
                 Node node = cache.get(key);
+                // 2. 已有节点先脱链再放回头部，这次访问不新增键。
                 removeNode(node);
                 addToHead(node);
                 return node.val;
@@ -74,6 +78,7 @@ public class LT0146LRUCache {
                     cache.put(key, node);
                     addToHead(node);
                     if (++size > capacity) {
+                        // 3. 尾哨兵之前的真实节点最久没有被访问，淘汰时还要删掉哈希索引。
                         node = tail.prev;
                         cache.remove(node.key);
                         removeNode(node);
@@ -117,6 +122,7 @@ public class LT0146LRUCache {
                 for (int i = 0; i < cache.size(); i++) {
                     if (cache.get(i)[0] == key) {
                         int[] tmp = cache.remove(i);
+                        // 样例 1 中，观察本行执行后 cache 的变化（节选）  [[2,2],[1,1]] → [[4,4],[3,3]] → [[3,3],[4,4]]。
                         cache.add(tmp);
                         return tmp[1];
                     }

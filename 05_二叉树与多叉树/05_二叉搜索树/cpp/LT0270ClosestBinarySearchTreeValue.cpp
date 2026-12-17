@@ -1,4 +1,7 @@
 // LeetCode 270 · 最接近的二叉搜索树值 / Closest Binary Search Tree Value · Easy
+// 配套笔记  ../LT_0270_二叉树与多叉树_最接近的二叉搜索树值.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,5,1,3],3.714286] → 4
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #903
 // https://leetcode.cn/problems/closest-binary-search-tree-value/
 // 递归、迭代
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · 递归
+// 以 dfs(node) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 不必遍历整棵 BST：与 $target$ 比较后只走一侧。沿路更新与 $target$ 更近（并列取较小）的答案。 递归沿左或右下行即可。 我们定义一个递归函数 $dfs(node)$，表示从当前节点 $node$ 开始，寻找最接近目标值 $target$ 的节点。我们可以通过比较当前节点的值与目标值的差的绝对值，来更新答案，如果目标值小于当前节点的值，我们就递归地搜索左子树，否则我们递归地搜索右子树。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉搜索树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0270.Closest%20Binary%20Search%20Tree%20Value/README.md
@@ -26,6 +30,7 @@ class Solution {
 public:
     int closestValue(TreeNode* root, double target) {
         int ans = root->val;
+        // 给 diff 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         double diff = INT_MAX;
         function<void(TreeNode*)> dfs = [&](TreeNode* node) {
             if (!node) {
@@ -65,6 +70,7 @@ class Solution {
 public:
     int closestValue(TreeNode* root, double target) {
         int ans = root->val;
+        // 给 diff 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         double diff = INT_MAX;
         while (root) {
             double nxt = abs(root->val - target);

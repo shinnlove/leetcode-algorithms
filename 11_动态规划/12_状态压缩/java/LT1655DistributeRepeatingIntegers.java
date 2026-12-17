@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1655 · 分配重复整数 / Distribute Repeating Integers · Hard
+ * 配套笔记  ../LT_1655_动态规划_分配重复整数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2]] → false
+ * 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
  * 11_动态规划 / 12_状态压缩 · 全局 #1986
  * https://leetcode.cn/problems/distribute-repeating-integers/
  * 状态压缩动态规划 + 子集枚举
@@ -38,6 +41,7 @@ public class LT1655DistributeRepeatingIntegers {
                 for (int i = 1; i < 1 << m; ++i) {
                     for (int j = 0; j < m; ++j) {
                         if ((i >> j & 1) != 0) {
+                            // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                             s[i] = s[i ^ (1 << j)] + quantity[j];
                             break;
                         }
@@ -45,6 +49,7 @@ public class LT1655DistributeRepeatingIntegers {
                 }
                 Map<Integer, Integer> cnt = new HashMap<>(50);
                 for (int x : nums) {
+                    // 2. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 int n = cnt.size();
@@ -81,7 +86,6 @@ public class LT1655DistributeRepeatingIntegers {
 
     /**
      * 解法 2 · 动态规划、哈希计数、位运算
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(50 · 3^m)，空间 O(50 · 2^m)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1655.%20Distribute%20Repeating%20Integers
      */
@@ -98,7 +102,6 @@ public class LT1655DistributeRepeatingIntegers {
             // dp[i][j] := true if it's possible to distribute freqs[i..n), where j is
             // the bitmask of the selected quantity
             boolean[][] dp = new boolean[n + 1][maxMask];
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[n][maxMask - 1] = true;
 
             for (int i = n - 1; i >= 0; --i)
@@ -110,6 +113,7 @@ public class LT1655DistributeRepeatingIntegers {
                     dp[i][mask] = dp[i][mask] || dp[i + 1][mask | submask];
               }
 
+            // 1. 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[0][0];
           }
 
@@ -117,6 +121,7 @@ public class LT1655DistributeRepeatingIntegers {
             List<Integer> freqs = new ArrayList<>();
             Map<Integer, Integer> count = new HashMap<>();
             for (final int num : nums)
+              // 2. count 用 num 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(num, 1, Integer::sum);
             return new ArrayList<>(count.values());
           }
@@ -136,6 +141,7 @@ public class LT1655DistributeRepeatingIntegers {
             int sum = 0;
             for (int i = 0; i < quantity.length; ++i)
               if ((mask >> i & 1) == 1)
+                // 3. 本轮对 sum 的贡献是 quantity[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += quantity[i];
             return sum;
           }
@@ -144,7 +150,6 @@ public class LT1655DistributeRepeatingIntegers {
 
     /**
      * 解法 3 · 排序、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1601_1700/s1655_distribute_repeating_integers/Solution.java
      */
@@ -152,7 +157,7 @@ public class LT1655DistributeRepeatingIntegers {
         public static class Solution {
             public boolean canDistribute(int[] nums, int[] quantity) {
                 int[] counter = count(nums);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 quantity 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(quantity);
                 return dfs(counter, quantity, quantity.length - 1);
             }
@@ -181,6 +186,7 @@ public class LT1655DistributeRepeatingIntegers {
                 for (int n : nums) {
                     counter[n]++;
                 }
+                // 2. 直接重排 counter 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(counter);
                 return Arrays.copyOfRange(counter, counter.length - 50, counter.length);
             }

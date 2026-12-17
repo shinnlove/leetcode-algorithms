@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1922 · 统计好数字的数目 / Count Good Numbers · Medium
+ * 配套笔记  ../LT_1922_数学与数论_统计好数字的数目.md
+ * 奇偶位置独立选择后做模快速幂。
+ * 手算样例 1（参数列表 → 参考结果）  [1] → 5
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #490
  * https://leetcode.cn/problems/count-good-numbers/
  * 快速幂、逐项迭代
@@ -59,7 +63,6 @@ public class LT1922CountGoodNumbers {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return modPow(x * x % MOD, n / 2)` 给出了这一版最终取值的位置。
      * 时间 O(log n)，空间 O(log n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1922.%20Count%20Good%20Numbers
      */

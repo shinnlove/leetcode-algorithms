@@ -1,4 +1,7 @@
 // LeetCode 2830 · 销售利润最大化 / Maximize the Profit as the Salesman · Medium
+// 配套笔记  ../LT_2830_二分查找_销售利润最大化.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[0,0,1],[0,2,2],[1,3,2]]] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1630
 // https://leetcode.cn/problems/maximize-the-profit-as-the-salesman/
 // 排序 + 二分查找 + 动态规划、动态规划、状态遍历
@@ -16,7 +19,6 @@ namespace method1 {
 class Solution {
 public:
     int maximizeTheProfit(int n, vector<vector<int>>& offers) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(offers.begin(), offers.end(), [](const vector<int>& a, const vector<int>& b) {
             return a[1] < b[1];
         });
@@ -30,6 +32,7 @@ public:
             auto o = offers[i - 1];
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int j = lower_bound(g.begin(), g.end(), o[0]) - g.begin();
+            // 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i - 1], f[j] + o[2]);
         }
         return f[n];
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
 // 时间 O(n + ／offers／)，空间 O(n + ／offers／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2830.%20Maximize%20the%20Profit%20as%20the%20Salesman
 namespace method2 {
@@ -58,9 +60,9 @@ class Solution {
 
     for (int end = 1; end <= n; ++end) {
       // Get at least the same gold as selling the first `end - 1` houses.
-      // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[end] = dp[end - 1];
       for (const auto& [start, gold] : endToStartAndGolds[end - 1])
+        // 写入 dp[end] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[end] = max(dp[end], dp[start] + gold);
     }
 
@@ -86,6 +88,7 @@ public:
         for (int end = 0; end < n; end++) {
             f[end + 1] = f[end];
             for (auto& [start, gold] : groups[end]) {
+                // 写入 f[end + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[end + 1] = max(f[end + 1], f[start] + gold);
             }
         }

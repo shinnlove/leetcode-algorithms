@@ -1,4 +1,8 @@
 # LeetCode 1046 · 最后一块石头的重量 / Last Stone Weight · Easy
+# 配套笔记  ../LT_1046_堆与TopK_最后一块石头的重量.md
+# 每轮取最大两块石头再放回差值。
+# 手算样例 1（参数列表 → 参考结果）  [[2,7,4,1,8,1]] → 1
+# 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 # 09_堆与TopK / 05_优先队列模拟 · 全局 #438
 # https://leetcode.cn/problems/last-stone-weight/
 # 优先队列（大根堆）、排序、二分查找
@@ -23,10 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1046.Last%20Stone%20Weight/README.md
 class SolutionV1:
     def lastStoneWeight(self, stones: list[int]) -> int:
+        # 样例 1 中的一步  stones=[2,7,4,1,8,1] → h=[-2,-7,-4,-1,-8,-1]。
         h = [-x for x in stones]
         heapify(h)
         while len(h) > 1:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             y, x = -heappop(h), -heappop(h)
             if x != y:
                 heappush(h, x - y)
@@ -40,7 +44,7 @@ class SolutionV2:
     def lastStoneWeight(self, stones: List[int]) -> int:
 
         while len(stones) > 1:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 stones 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             stones.sort()
             cur = stones.pop() - stones.pop()
             if cur:
@@ -54,7 +58,7 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/last-stone-weight.md
 class SolutionV3:
     def lastStoneWeight(self, stones: List[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 stones 有序，后面的二分才能根据中点判断整侧元素。
         stones.sort()
         n = len(stones)
 

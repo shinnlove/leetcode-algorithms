@@ -1,4 +1,7 @@
 # LeetCode 250 · 统计同值子树 / Count Univalue Subtrees · Medium
+# 配套笔记  ../LT_0250_二叉树与多叉树_统计同值子树.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,1,5,5,5,null,5]] → 4
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1425
 # https://leetcode.cn/problems/count-univalue-subtrees/
 # 递归、逐项迭代
@@ -30,8 +33,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def countUnivalSubtrees(self, root: Optional[TreeNode]) -> int:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return True
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, r = dfs(root.left), dfs(root.right)
             if not l or not r:
                 return False
@@ -39,6 +44,7 @@ class SolutionV1:
             b = root.val if root.right is None else root.right.val
             if a == b == root.val:
                 nonlocal ans
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 return True
             return False
@@ -48,7 +54,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(h)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/250.%20Count%20Univalue%20Subtrees
 class SolutionV2:
@@ -61,6 +66,7 @@ class SolutionV2:
         return True
 
       if isUnival(root.left, root.val) & isUnival(root.right, root.val):
+        # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
         return root.val == val
 

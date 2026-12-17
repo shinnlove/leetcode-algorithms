@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 379 · 电话目录管理系统 / Design Phone Directory · Medium
+ * 配套笔记  ../LT_0379_数据结构设计_电话目录管理系统.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1781
  * https://leetcode.cn/problems/design-phone-directory/
  * 哈希表、逐项迭代
@@ -32,6 +34,7 @@ public class LT0379DesignPhoneDirectory {
 
             public PhoneDirectory(int maxNumbers) {
                 for (int i = 0; i < maxNumbers; ++i) {
+                    // 样例 1 中，观察本行执行后 available 的变化（节选）  [0] → [0,1] → [0,1,2]。
                     available.add(i);
                 }
             }
@@ -65,7 +68,6 @@ public class LT0379DesignPhoneDirectory {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return` 给出了这一版最终取值的位置。
      * 时间 O(1)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/379.%20Design%20Phone%20Directory
      */
@@ -82,6 +84,7 @@ public class LT0379DesignPhoneDirectory {
             if (next[number] == -1)
               return -1;
             final int availableNum = number;
+            // 样例 1 中，观察本行执行后 number 的变化（节选）  1 → 2 → 0。
             number = next[number];
             next[availableNum] = -1; // Mark as used.
             return availableNum;

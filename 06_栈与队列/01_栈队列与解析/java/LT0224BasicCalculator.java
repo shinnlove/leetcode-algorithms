@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 224 · 基本计算器 / Basic Calculator · Hard
+ * 配套笔记  ../LT_0224_栈与队列_基本计算器.md
+ * 支持括号和加减，保存符号上下文。
+ * 手算样例 1（参数列表 → 参考结果）  ["1 + 1"] → 2
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #113
  * https://leetcode.cn/problems/basic-calculator/
  * 栈
@@ -43,9 +47,11 @@ public class LT0224BasicCalculator {
                         int j = i;
                         int x = 0;
                         while (j < n && Character.isDigit(s.charAt(j))) {
+                            // 1. x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                             x = x * 10 + s.charAt(j) - '0';
                             j++;
                         }
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                         ans += sign * x;
                         i = j - 1;
                     } else if (c == '+') {
@@ -69,7 +75,6 @@ public class LT0224BasicCalculator {
 
     /**
      * 解法 2 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。与首解相比，省去双端队列、显式栈。 完整实现位于本题的 Java 文件。返回处 `return prenum + num * (isPlus ? 1 : -1)` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0201_0300/s0224_basic_calculator/Solution.java
      */
@@ -93,6 +98,7 @@ public class LT0224BasicCalculator {
                             if (num == 0) {
                                 num = (c - '0');
                             } else {
+                                // num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                                 num = num * 10 + c - '0';
                             }
                         } else if (c == '+') {

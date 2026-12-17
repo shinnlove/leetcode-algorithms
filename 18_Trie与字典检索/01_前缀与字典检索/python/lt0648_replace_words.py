@@ -1,4 +1,7 @@
 # LeetCode 648 · 单词替换 / Replace Words · Medium
+# 配套笔记  ../LT_0648_Trie与字典检索_单词替换.md
+# 手算样例 1（参数列表 → 参考结果）  [["cat","bat","rat"],"the cattle was rattled by the battery"] → "the cat was rat by the bat"
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1227
 # https://leetcode.cn/problems/replace-words/
 # 前缀树、逐项迭代
@@ -55,7 +58,6 @@ class SolutionV1:
         return " ".join(trie.search(w) for w in sentence.split())
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ' '.join([self.search(word) for word in words])` 给出了这一版最终取值的位置。
 # 词根总长度 D，句中词总长 S。Trie 版期望 O(D+S) 时间、O(D) 辅助，答案占 O(S)；若为每词枚举全部前缀并切片，需另计复制。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/648.%20Replace%20Words
 class SolutionV2:

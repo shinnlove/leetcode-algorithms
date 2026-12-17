@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3010 · 将数组分成最小总代价的子数组 I / Divide an Array Into Subarrays With Minimum Cost I · Easy
+ * 配套笔记  ../LT_3010_排序与分治_将数组分成最小总代价的子数组_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,12]] → 6
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #816
  * https://leetcode.cn/problems/divide-an-array-into-subarrays-with-minimum-cost-i/
  * 遍历找最小值和次小值
@@ -35,6 +38,7 @@ public class LT3010DivideAnArrayIntoSubarraysWithMinimumCostI {
             public int minimumCost(int[] nums) {
                 int a = nums[0], b = 100, c = 100;
                 for (int i = 1; i < nums.length; ++i) {
+                    // 边界自测  令 nums[i] 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (nums[i] < b) {
                         c = b;
                         b = nums[i];
@@ -50,7 +54,6 @@ public class LT3010DivideAnArrayIntoSubarraysWithMinimumCostI {
 
     /**
      * 解法 2 · 优先队列、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3010.java
      */
@@ -59,9 +62,9 @@ public class LT3010DivideAnArrayIntoSubarraysWithMinimumCostI {
         public int minimumCost(int[] nums) {
             PriorityQueue<Integer> minHeap = new PriorityQueue<>();
             for (int i = 1; i < nums.length; i++) {
+                // 样例 1 中，观察本行执行后 minHeap 的变化（节选）  [2] → [2,3] → [2,3,12]。
                 minHeap.offer(nums[i]);
             }
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             return nums[0] + minHeap.poll() + minHeap.poll();
         }
 

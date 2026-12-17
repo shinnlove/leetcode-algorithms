@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1363 · 形成三的最大倍数 / Largest Multiple of Three · Hard
+ * 配套笔记  ../LT_1363_动态规划_形成三的最大倍数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[8,1,9]] → "981"
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1957
  * https://leetcode.cn/problems/largest-multiple-of-three/
  * 贪心 + 动态规划 + 逆推、哈希计数
@@ -37,7 +40,7 @@ public class LT1363LargestMultipleOfThree {
     public static class Method1 {
         public static class Solution {
             public String largestMultipleOfThree(int[] digits) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 digits 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(digits);
                 int n = digits.length;
                 int[][] f = new int[n + 1][3];
@@ -48,6 +51,7 @@ public class LT1363LargestMultipleOfThree {
                 f[0][0] = 0;
                 for (int i = 1; i <= n; ++i) {
                     for (int j = 0; j < 3; ++j) {
+                        // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[i - 1][j], f[i - 1][(j - digits[i - 1] % 3 + 3) % 3] + 1);
                     }
                 }
@@ -73,7 +77,6 @@ public class LT1363LargestMultipleOfThree {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans.length() > 0 && ans.charAt(0) == '0' ? "0" : ans.toString()` 给出了这一版最终取值的位置。
      * n 个数位，计数分桶或按模 3 做状态。排序版 O(n log n)，逐位 DP 常数状态为 O(n)；保留重建记录或结果时空间 O(n)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1363.%20Largest%20Multiple%20of%20Three
      */
@@ -88,6 +91,7 @@ public class LT1363LargestMultipleOfThree {
 
             for (int digit : digits) {
               ++count[digit];
+              // 本轮对 sum 的贡献是 digit。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += digit;
             }
 

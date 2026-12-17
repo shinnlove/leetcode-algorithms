@@ -1,4 +1,7 @@
 # LeetCode 3558 · 给边赋权值的方案数 I / Number of Ways to Assign Edge Weights I · Medium
+# 配套笔记  ../LT_3558_二叉树与多叉树_给边赋权值的方案数_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2]]] → 1
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1482
 # https://leetcode.cn/problems/number-of-ways-to-assign-edge-weights-i/
 # DFS + 数学、显式栈 + 数学、BFS
@@ -27,10 +30,12 @@ class SolutionV1:
             res = 0
             for j in g[i]:
                 if j != fa:
+                    # 1. res 是滚动维护的历史最大值。新候选 dfs(j, i) + 1 不能改进时保留原值。
                     res = max(res, dfs(j, i) + 1)
             return res
 
         n = len(edges) + 1
+        # 2. 样例 1 中的一步  n=2 → g=[[],[],[]]。
         g = [[] for _ in range(n + 1)]
         for u, v in edges:
             g[u].append(v)
@@ -53,6 +58,7 @@ class SolutionV2:
         d = 0
         while stk:
             i, fa, dep = stk.pop()
+            # d 是滚动维护的历史最大值。新候选 dep 不能改进时保留原值。
             d = max(d, dep)
             for j in g[i]:
                 if j != fa:
@@ -60,7 +66,6 @@ class SolutionV2:
         return pow(2, d - 1, 10**9 + 7)
 
 # 解法 3 · BFS
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3558.%20Number%20of%20Ways%20to%20Assign%20Edge%20Weights%20I
 class SolutionV3:
@@ -78,8 +83,8 @@ class SolutionV3:
 
     step = 0
     while q:
+      # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
       for _ in range(len(q)):
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         u = q.popleft()
         for v in graph[u]:
           if v not in seen:

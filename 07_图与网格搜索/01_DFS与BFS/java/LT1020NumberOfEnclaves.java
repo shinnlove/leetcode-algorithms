@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1020 · 飞地的数量 / Number of Enclaves · Medium
+ * 配套笔记  ../LT_1020_图与网格搜索_飞地的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]] → 3
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #871
  * https://leetcode.cn/problems/number-of-enclaves/
  * DFS、BFS、显式栈
@@ -62,6 +65,7 @@ public class LT1020NumberOfEnclaves {
                 int ans = 0;
                 for (int[] row : grid) {
                     for (int x : row) {
+                        // 1. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += x;
                     }
                 }
@@ -70,6 +74,7 @@ public class LT1020NumberOfEnclaves {
 
             private void dfs(int i, int j) {
                 grid[i][j] = 0;
+                // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 for (int k = 0; k < 4; k++) {
                     int x = i + dirs[k], y = j + dirs[k + 1];
@@ -110,9 +115,9 @@ public class LT1020NumberOfEnclaves {
                         }
                     }
                 }
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 final int[] dirs = {-1, 0, 1, 0, -1};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1];
                     for (int k = 0; k < 4; ++k) {
@@ -126,6 +131,7 @@ public class LT1020NumberOfEnclaves {
                 int ans = 0;
                 for (int[] row : grid) {
                     for (int x : row) {
+                        // 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += x;
                     }
                 }
@@ -145,6 +151,7 @@ public class LT1020NumberOfEnclaves {
             public int numEnclaves(int[][] grid) {
                 // 飞地是到不了边界的陆地。对每一块陆地单独判断能否离岛，会在同一张图上反复搜索。 m,n\le 500，补集是「与边界连通的陆地」。 从边界上的 1 递归淹没时，一条贴着边界蜿蜒的陆地链会长到上千格，调用栈会先被用尽。 淹没只要求把能走到的格子标成 0，不依赖递归返回值。 因此用显式栈保存待淹没的格子。弹出后把四个方向上仍为 1 的邻居标 0 并入栈。四条边界都处理完后，网格里剩下的 1 就是飞地。
                 int m = grid.length, n = grid[0].length;
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 Deque<int[]> stk = new ArrayDeque<>();
                 for (int j = 0; j < n; j++) {
@@ -164,6 +171,7 @@ public class LT1020NumberOfEnclaves {
                 int ans = 0;
                 for (int[] row : grid) {
                     for (int x : row) {
+                        // 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += x;
                     }
                 }

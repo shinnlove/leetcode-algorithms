@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 110 · 平衡二叉树 / Balanced Binary Tree · Easy
+ * 配套笔记  ../LT_0110_二叉树与多叉树_平衡二叉树.md
+ * 后序同时返回高度和失衡信号。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #276
  * https://leetcode.cn/problems/balanced-binary-tree/
  * 自底向上的递归、深度优先搜索、迭代 DFS
@@ -33,9 +37,11 @@ public class LT0110BalancedBinaryTree {
             }
 
             private int height(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 0 → 1。
                 int l = height(root.left);
                 int r = height(root.right);
                 if (l == -1 || r == -1 || Math.abs(l - r) > 1) {
@@ -76,15 +82,18 @@ public class LT0110BalancedBinaryTree {
             }
 
             private int[] dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return new int[]{1, 0};
                 }
 
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int[] left = dfs(root.left);
                 int[] right = dfs(root.right);
 
                 boolean balanced = (left[0] == 1 && right[0] == 1) &&
                                     (Math.abs(left[1] - right[1]) <= 1);
+                // 3. 样例 1 中，观察本行执行后 height 的变化（节选）  1 → 1 → 1 → 2。
                 int height = 1 + Math.max(left[1], right[1]);
 
                 return new int[]{balanced ? 1 : 0, height};
@@ -123,12 +132,14 @@ public class LT0110BalancedBinaryTree {
 
                 while (!stack.isEmpty() || node != null) {
                     if (node != null) {
+                        // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [树节点(3)] → [树节点(3),树节点(9)] → [树节点(3),树节点(20)] → [树节点(3),树节点(20),树节点(15)]。
                         stack.push(node);
                         node = node.left;
                     } else {
                         node = stack.peek();
                         if (node.right == null || last == node.right) {
                             stack.pop();
+                            // 2. 查 depths 时，键 node.left 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                             int left = depths.getOrDefault(node.left, 0);
                             int right = depths.getOrDefault(node.right, 0);
                             if (Math.abs(left - right) > 1) return false;

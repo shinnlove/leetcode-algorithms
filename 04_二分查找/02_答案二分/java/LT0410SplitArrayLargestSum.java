@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 410 · 分割数组的最大值 / Split Array Largest Sum · Hard
+ * 配套笔记  ../LT_0410_二分查找_分割数组的最大值.md
+ * 固定分段数，最小化最大段和。
+ * 手算样例 1（参数列表 → 参考结果）  [[7,2,5,10,8],2] → 18
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #277
  * https://leetcode.cn/problems/split-array-largest-sum/
  * 二分查找、递归、动态规划 (自顶向下)
@@ -44,12 +48,15 @@ public class LT0410SplitArrayLargestSum {
                 // 枚举全部分割点组合，段数与长度都会爆炸。观察到：子数组和的上限越大，所需段数越少，可行性关于上限单调。 对上限 mid 二分，贪心从左累加，超过 mid 就新开一段，判断段数是否不超过 k。左界为 \max(nums)，右界为总和。 二分找最小可行上限，把组合搜索换成线性校验。
                 int left = 0, right = 0;
                 for (int x : nums) {
+                    // 1. left 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     left = Math.max(left, x);
                     right += x;
                 }
                 while (left < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (check(nums, mid, k)) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid + 1;
@@ -61,6 +68,7 @@ public class LT0410SplitArrayLargestSum {
             private boolean check(int[] nums, int mx, int k) {
                 int s = 1 << 30, cnt = 0;
                 for (int x : nums) {
+                    // 4. 样例 1 中，观察本行执行后 s 的变化（节选）  1073741831 → 9 → 14 → 24。
                     s += x;
                     if (s > mx) {
                         ++cnt;
@@ -94,9 +102,11 @@ public class LT0410SplitArrayLargestSum {
                     return Integer.MAX_VALUE;
                 }
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 int curSum = 0;
                 for (int j = i; j <= n - m; j++) {
+                    // 2. 样例 1 中，观察本行执行后 curSum 的变化（节选）  7 → 2 → 7 → 17。
                     curSum += nums[j];
                     res = Math.min(res, Math.max(curSum, dfs(nums, j + 1, m - 1, n)));
                 }
@@ -136,14 +146,15 @@ public class LT0410SplitArrayLargestSum {
                     return dp[i][m];
                 }
 
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MAX_VALUE;
                 int curSum = 0;
                 for (int j = i; j <= n - m; j++) {
+                    // 2. 样例 1 中，观察本行执行后 curSum 的变化（节选）  7 → 2 → 7 → 17。
                     curSum += nums[j];
                     res = Math.min(res, Math.max(curSum, dfs(nums, j + 1, m - 1, n)));
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 return dp[i][m] = res;
             }
         }

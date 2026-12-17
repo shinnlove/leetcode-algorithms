@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1948 · 删除系统中的重复文件夹 / Delete Duplicate Folders in System · Hard
+ * 配套笔记  ../LT_1948_Trie与字典检索_删除系统中的重复文件夹.md
+ * 手算样例 1（参数列表 → 参考结果）  [[["a"],["c"],["d"],["a","b"],["c","b"],["d","a"]]] → [["d"],["d","a"]]
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1752
  * https://leetcode.cn/problems/delete-duplicate-folders-in-system/
  * 字典树 + DFS、排序、哈希计数
@@ -68,9 +71,9 @@ public class LT1948DeleteDuplicateFoldersInSystem {
                         }
                         List<String> subs = new ArrayList<>();
                         for (var entry : node.children.entrySet()) {
+                            // 样例 1 中，观察本行执行后 subs 的变化（节选）  ["b()"] → ["a(b())"] → ["b()"] → ["a(b())","c(b())"]。
                             subs.add(entry.getKey() + "(" + apply(entry.getValue()) + ")");
                         }
-                        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                         Collections.sort(subs);
                         String s = String.join("", subs);
                         if (g.containsKey(s)) {
@@ -115,7 +118,6 @@ public class LT1948DeleteDuplicateFoldersInSystem {
 
     /**
      * 解法 2 · 排序、哈希计数
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(n * m * l + l * tlogt + l * t^2), m is the max number of folders in a path,，空间 O(l * t^2)；时间 O(10 · \Sigma ／paths[i][j]／)，空间 O(10 · \Sigma ／paths[i][j]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1948.%20Delete%20Duplicate%20Folders%20in%20System
      */
@@ -130,7 +132,6 @@ public class LT1948DeleteDuplicateFoldersInSystem {
             List<List<String>> ans = new ArrayList<>();
             Map<String, List<TrieNode>> subtreeToNodes = new HashMap<>();
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(paths,
                              Comparator.<List<String>>comparingInt(List::size).thenComparing((a, b) -> {
                                for (int i = 0; i < Math.min(a.size(), b.size()); ++i) {
@@ -182,6 +183,7 @@ public class LT1948DeleteDuplicateFoldersInSystem {
             for (final String s : node.children.keySet()) {
               TrieNode child = node.children.get(s);
               if (!child.deleted) {
+                // 样例 1 中，观察本行执行后 path 的变化（节选）  ["d"] → ["d","a"]。
                 path.add(s);
                 constructPath(child, path, ans);
                 path.remove(path.size() - 1);

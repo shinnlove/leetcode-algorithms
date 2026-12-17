@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2606 · 找到最大开销的子字符串 / Find the Substring With Maximum Cost · Medium
+ * 配套笔记  ../LT_2606_前后缀与差分_找到最大开销的子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["adaa","d",[-1000]] → 2
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1668
  * https://leetcode.cn/problems/find-the-substring-with-maximum-cost/
  * 前缀和 + 维护前缀和的最小值、转化为最大子数组和问题、哈希计数
@@ -53,8 +56,10 @@ public class LT2606FindTheSubstringWithMaximumCost {
                 int n = s.length();
                 for (int i = 0; i < n; ++i) {
                     int v = d[s.charAt(i) - 'a'];
+                    // 1. 本轮对 tot 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
                     tot += v;
                     ans = Math.max(ans, tot - mi);
+                    // 2. mi 是滚动维护的历史最小值。新候选 tot 不能改进时保留原值。
                     mi = Math.min(mi, tot);
                 }
                 return ans;
@@ -84,6 +89,7 @@ public class LT2606FindTheSubstringWithMaximumCost {
                 for (int i = 0; i < n; ++i) {
                     int v = d[s.charAt(i) - 'a'];
                     f = Math.max(f, 0) + v;
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, f);
                 }
                 return ans;
@@ -93,7 +99,6 @@ public class LT2606FindTheSubstringWithMaximumCost {
 
     /**
      * 解法 3 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间复杂度：O(n+／\Sigma／)，其中 n 为 nums 的长度，／\Sigma／ 为字符集合的大小，本题中字符均为小写字母，所以 ／\Sigma／=26。 空间复杂度：O(／\Sigma／)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/101/b/README.md
      */
@@ -113,6 +118,7 @@ public class LT2606FindTheSubstringWithMaximumCost {
                 int f = 0;
                 for (char c : s.toCharArray()) {
                     f = Math.max(f, 0) + mapping[c - 'a'];
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, f);
                 }
                 return ans;

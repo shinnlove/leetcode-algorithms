@@ -1,4 +1,7 @@
 # LeetCode 1792 · 最大平均通过率 / Maximum Average Pass Ratio · Medium
+# 配套笔记  ../LT_1792_贪心_最大平均通过率.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[3,5],[2,2]],2] → 0.78333
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #595
 # https://leetcode.cn/problems/maximum-average-pass-ratio/
 # 优先队列（增量大根堆）
@@ -25,9 +28,9 @@ class SolutionV1:
         h = [(a / b - (a + 1) / (b + 1), a, b) for a, b in classes]
         heapify(h)
         for _ in range(extraStudents):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _, a, b = heappop(h)
             a, b = a + 1, b + 1
+            # 样例 1 中的一步  a=3, b=4 → h=[(-0.06666667,3,5),(0.0,2,2),(-0.05,3,4)]。
             heappush(h, (a / b - (a + 1) / (b + 1), a, b))
         return sum(v[1] / v[2] for v in h) / len(classes)
 
@@ -36,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆
-# 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 C++/Java: O(／classes／ + ／extraStudents／ log ／classes／), Python: O((／classes／ + ／extraStudents／) log ／classes／)，空间 O(／classes／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1792.%20Maximum%20Average%20Pass%20Ratio
 class SolutionV2:
@@ -54,7 +56,6 @@ class SolutionV2:
     heapq.heapify(maxHeap)
 
     for _ in range(extraStudents):
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       _, pas, total = heapq.heappop(maxHeap)
       heapq.heappush(
           maxHeap, (-extraPassRatio(pas + 1, total + 1), pas + 1, total + 1))

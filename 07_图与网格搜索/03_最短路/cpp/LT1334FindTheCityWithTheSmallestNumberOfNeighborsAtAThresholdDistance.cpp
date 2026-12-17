@@ -1,4 +1,7 @@
 // LeetCode 1334 · 阈值距离内邻居最少的城市 / Find the City With the Smallest Number of Neighbors at a Threshold Distance · Medium
+// 配套笔记  ../LT_1334_图与网格搜索_阈值距离内邻居最少的城市.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,3],[1,2,1],[1,3,4],[2,3,1]],4] → 3
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1202
 // https://leetcode.cn/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/
 // Dijkstra 算法、Floyd 算法
@@ -33,6 +36,7 @@ public:
                         k = j;
                     }
                 }
+                // 记录已访问的位置 k。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[k] = true;
                 for (int j = 0; j < n; ++j) {
                     dist[j] = min(dist[j], dist[k] + g[k][j]);
@@ -78,6 +82,7 @@ public:
         int ans = n, cnt = n + 1;
         for (int i = n - 1; ~i; --i) {
             int t = count_if(g[i], g[i] + n, [&](int x) { return x <= distanceThreshold; });
+            // 边界自测  令 t 恰好等于 cnt，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (t < cnt) {
                 cnt = t;
                 ans = i;
@@ -89,7 +94,6 @@ public:
 }
 
 // 解法 3 · 前缀和与位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n^3)，空间 O(n^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance.cpp
 namespace method3 {
@@ -122,6 +126,7 @@ public:
                                  [&distanceThreshold](const auto& a, const auto& b) {
                                      return a + (b <= distanceThreshold);
                                  });
+            // 边界自测  令 num 恰好等于 min_num，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (num < min_num) {
                 min_num = num;
                 result = i;

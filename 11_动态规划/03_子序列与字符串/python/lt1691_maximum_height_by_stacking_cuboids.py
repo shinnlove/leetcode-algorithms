@@ -1,4 +1,7 @@
 # LeetCode 1691 · 堆叠长方体的最大高度 / Maximum Height by Stacking Cuboids  · Hard
+# 配套笔记  ../LT_1691_动态规划_堆叠长方体的最大高度.md
+# 手算样例 1（参数列表 → 参考结果）  [[[50,45,20],[95,37,53],[45,23,12]]] → 190
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1047
 # https://leetcode.cn/problems/maximum-height-by-stacking-cuboids/
 # 排序 + 动态规划
@@ -23,14 +26,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxHeight(self, cuboids: list[list[int]]) -> int:
         for c in cuboids:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 1. 直接重排 c 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             c.sort()
         cuboids.sort()
         n = len(cuboids)
+        # 2. 样例 1 中的一步  n=3 → f=[0,0,0]。
         f = [0] * n
         for i in range(n):
             for j in range(i):
                 if cuboids[j][1] <= cuboids[i][1] and cuboids[j][2] <= cuboids[i][2]:
+                    # 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], f[j])
             f[i] += cuboids[i][2]
         return max(f)
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-height-by-stacking-cuboids.cpp
 # Time:  O(n^2)
@@ -53,14 +57,15 @@ class SolutionV2(object):
         :rtype: int
         """
         for cuboid in cuboids:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 1. 直接重排 cuboid 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             cuboid.sort()
         cuboids.append([0, 0, 0])
+        # 2. 直接重排 cuboids 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         cuboids.sort()
         dp = [0]*len(cuboids)
         for i in range(1, len(cuboids)):
             for j in range(i):
                 if all(cuboids[j][k] <= cuboids[i][k] for k in range(3)):
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    # 3. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i] = max(dp[i], dp[j]+cuboids[i][2])
         return max(dp)

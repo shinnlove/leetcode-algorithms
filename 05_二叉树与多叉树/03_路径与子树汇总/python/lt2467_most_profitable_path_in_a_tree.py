@@ -1,4 +1,7 @@
 # LeetCode 2467 · 树上最大得分和路径 / Most Profitable Path in a Tree · Medium
+# 配套笔记  ../LT_2467_二叉树与多叉树_树上最大得分和路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,2],[1,3],[3,4]],3,[-2,4,2,-4,6]] → 6
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1170
 # https://leetcode.cn/problems/most-profitable-path-in-a-tree/
 # 两次 DFS、两次显式栈
@@ -41,6 +44,7 @@ class SolutionV1:
                 v += amount[i]
             nonlocal ans
             if len(g[i]) == 1 and g[i][0] == fa:
+                # 1. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                 ans = max(ans, v)
                 return
             for j in g[i]:
@@ -49,6 +53,7 @@ class SolutionV1:
 
         n = len(edges) + 1
         g = defaultdict(list)
+        # 2. 样例 1 中的一步  n=5 → ts=[5,5,5,5,5]。
         ts = [n] * n
         for a, b in edges:
             g[a].append(b)
@@ -74,12 +79,14 @@ class SolutionV2:
             g[b].append(a)
         parent = [-1] * n
         seen = [False] * n
+        # 1. 记录已访问的位置 0。若其他路径也能到达这里，需要判断标记的有效期。
         seen[0] = True
         stk = [0]
         while stk:
             i = stk.pop()
             for j in g[i]:
                 if not seen[j]:
+                    # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     seen[j] = True
                     parent[j] = i
                     stk.append(j)
@@ -98,6 +105,7 @@ class SolutionV2:
             elif t < ts[i]:
                 v += amount[i]
             if len(g[i]) == 1 and g[i][0] == fa:
+                # 3. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                 ans = max(ans, v)
                 continue
             for j in g[i]:
@@ -110,7 +118,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索
-# 先把关系映射到代表元，再对代表元做合并或比较。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(v, u, d + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2467.%20Most%20Profitable%20Path%20in%20a%20Tree
 class SolutionV3:
@@ -169,6 +177,7 @@ class SolutionV3:
     maxPath = -math.inf
     for v in tree[u]:
       if v != prev:
+        # maxPath 是滚动维护的历史最大值。新候选 self._getMoney(tree, v, u, amount) 不能改进时保留原值。
         maxPath = max(maxPath, self._getMoney(tree, v, u, amount))
 
     return amount[u] + maxPath

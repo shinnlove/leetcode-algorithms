@@ -1,4 +1,7 @@
 # LeetCode 3439 · 重新安排会议得到最多空余时间 I / Reschedule Meetings for Maximum Free Time I · Medium
+# 配套笔记  ../LT_3439_滑动窗口_重新安排会议得到最多空余时间_I.md
+# 手算样例 1（参数列表 → 参考结果）  [5,1,[1,3],[2,5]] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #773
 # https://leetcode.cn/problems/reschedule-meetings-for-maximum-free-time-i/
 # 滑动窗口、滑动窗口（空间优化）
@@ -24,14 +27,17 @@ class SolutionV1:
     def maxFreeTime(
         self, eventTime: int, k: int, startTime: list[int], endTime: list[int]
     ) -> int:
+        # 1. 样例 1 中的一步  startTime[0]=1 → nums=[1]。
         nums = [startTime[0]]
         for i in range(1, len(endTime)):
             nums.append(startTime[i] - endTime[i - 1])
         nums.append(eventTime - endTime[-1])
         ans = s = 0
         for i, x in enumerate(nums):
+            # 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             if i >= k:
+                # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s)
                 s -= nums[i - k]
         return ans
@@ -53,8 +59,10 @@ class SolutionV2:
 
         ans = s = 0
         for i in range(len(endTime) + 1):
+            # 1. 本轮对 s 的贡献是 f(i)。手推时保留累加前后的两个值，检查是否多算了一次。
             s += f(i)
             if i >= k:
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s)
                 s -= f(i - k)
         return ans

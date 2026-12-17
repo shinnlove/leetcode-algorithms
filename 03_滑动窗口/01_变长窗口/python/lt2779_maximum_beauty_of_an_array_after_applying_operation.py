@@ -1,4 +1,7 @@
 # LeetCode 2779 · 数组的最大美丽值 / Maximum Beauty of an Array After Applying Operation · Medium
+# 配套笔记  ../LT_2779_滑动窗口_数组的最大美丽值.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,6,1,2],2] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #911
 # https://leetcode.cn/problems/maximum-beauty-of-an-array-after-applying-operation/
 # 差分数组、Regular Window
@@ -23,20 +26,21 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2700-2799/2779.Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation/README.md
 class SolutionV1:
     def maximumBeauty(self, nums: list[int], k: int) -> int:
+        # 1. 样例 1 中的一步  nums=[4,6,1,2], k=2 → m=12。
         m = max(nums) + k * 2 + 2
         d = [0] * m
         for x in nums:
+            # 2. d 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             d[x] += 1
             d[x + k * 2 + 1] -= 1
         return max(accumulate(d))
 
 # 解法 2 · Regular Window
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2779.%20Maximum%20Beauty%20of%20an%20Array%20After%20Applying%20Operation
 class SolutionV2:
   def maximumBeauty(self, nums: list[int], k: int) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     nums.sort()
 
     # l and r track the maximum window instead of the valid window.
@@ -45,6 +49,7 @@ class SolutionV2:
       if nums[r] - nums[l] > 2 * k:
         l += 1
 
+    # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
     return r - l + 1
 
 Solution = SolutionV1

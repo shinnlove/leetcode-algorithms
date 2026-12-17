@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3770 · 可表示为连续质数和的最大质数 / Largest Prime from Consecutive Prime Sum · Medium
+ * 配套笔记  ../LT_3770_二分查找_可表示为连续质数和的最大质数.md
+ * 手算样例 1（参数列表 → 参考结果）  [20] → 17
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1519
  * https://leetcode.cn/problems/largest-prime-from-consecutive-prime-sum/
  * 预处理 + 二分查找、状态遍历
@@ -48,6 +51,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
 
                 for (int i = 2; i <= MX; i++) {
                     if (IS_PRIME[i]) {
+                        // 1. 样例 1 中，观察本行执行后 PRIMES 的变化（节选）  [2] → [2,3] → [2,3,5] → [2,3,5,7]。
                         PRIMES.add(i);
                         if ((long) i * i <= MX) {
                             for (int j = i * i; j <= MX; j += i) {
@@ -61,6 +65,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
                 int t = 0;
                 for (int x : PRIMES) {
                     t += x;
+                    // 2. 边界自测  令 t 恰好等于 MX，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (t > MX) {
                         break;
                     }
@@ -105,6 +110,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
                 isPrime[0] = isPrime[1] = false; // 0 和 1 不是质数
                 for (int i = 2; i <= MX; i++) {
                     if (isPrime[i]) {
+                        // 1. 样例 1 中，观察本行执行后 primes 的变化（节选）  [2] → [2,3] → [2,3,5] → [2,3,5,7]。
                         primes.add(i);
                         for (long j = (long) i * i; j <= MX; j += i) {
                             isPrime[(int) j] = false; // j 是质数 i 的倍数
@@ -117,6 +123,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
                 int j = 0;
                 for (int i = 2; i <= MX; i++) {
                     if (sum + primes.get(j) <= i) {
+                        // 2. 本轮对 sum 的贡献是 primes.get(j)。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += primes.get(j);
                         j++;
                         if (isPrime[sum]) {
@@ -160,6 +167,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
                 isPrime[0] = isPrime[1] = false; // 0 和 1 不是质数
                 for (int i = 2; i <= MX; i++) {
                     if (isPrime[i]) {
+                        // 1. 样例 1 中，观察本行执行后 primes 的变化（节选）  [2] → [2,3] → [2,3,5] → [2,3,5,7]。
                         primes.add(i);
                         for (long j = (long) i * i; j <= MX; j += i) {
                             isPrime[(int) j] = false; // j 是质数 i 的倍数
@@ -170,6 +178,7 @@ public class LT3770LargestPrimeFromConsecutivePrimeSum {
                 specialPrimes.add(0); // 哨兵
                 int sum = 0;
                 for (int p : primes) {
+                    // 2. 本轮对 sum 的贡献是 p。手推时保留累加前后的两个值，检查是否多算了一次。
                     sum += p;
                     if (sum > MX) {
                         break;

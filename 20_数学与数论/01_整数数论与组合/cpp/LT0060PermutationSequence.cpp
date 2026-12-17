@@ -1,4 +1,8 @@
 // LeetCode 60 · 排列序列 / Permutation Sequence · Hard
+// 配套笔记  ../LT_0060_数学与数论_排列序列.md
+// 阶乘数表示定位字典序第 K 个排列。
+// 手算样例 1（参数列表 → 参考结果）  [3,3] → "213"
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #430
 // https://leetcode.cn/problems/permutation-sequence/
 // 枚举、枚举所有候选 (回溯)
@@ -25,6 +29,7 @@ public:
                 if (k > fact)
                     k -= fact;
                 else {
+                    // 本轮对 ans 的贡献是 to_string(j)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += to_string(j);
                     vis[j] = 1;
                     break;
@@ -37,7 +42,7 @@ public:
 }
 
 // 解法 2 · 枚举所有候选 (回溯)
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+// 以 dfs(n, k, used, path) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 时间: O(n! * n) in the worst case (k = n!). 空间: O(n) for the recursion stack, the `used` array and the current path.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/permutation-sequence.md
 namespace method2 {
@@ -69,7 +74,6 @@ private:
 }
 
 // 解法 3 · Next Permutation
-// 代码使用反转顺序。与首解相比，省去位集合。 完整实现位于本题的 C++ 文件。返回处 `return perm` 给出了这一版最终取值的位置。
 // 时间: O(k * n), which is O(n! * n) in the worst case. 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/permutation-sequence.md
 namespace method3 {

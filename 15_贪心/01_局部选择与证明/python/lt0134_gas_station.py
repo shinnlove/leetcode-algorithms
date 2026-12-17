@@ -1,4 +1,8 @@
 # LeetCode 134 · 加油站 / Gas Station · Medium
+# 配套笔记  ../LT_0134_贪心_加油站.md
+# 当前油量负时可淘汰整段候选起点，总油量决定是否可行。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[3,4,5,1,2]] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #118
 # https://leetcode.cn/problems/gas-station/
 # 从任意起点开始遍历、双指针、枚举所有候选
@@ -24,14 +28,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def canCompleteCircuit(self, gas: list[int], cost: list[int]) -> int:
         n = len(gas)
+        # 1. 样例 1 中的一步  n=5 → i=4, j=4。
         i = j = n - 1
         cnt = s = 0
         while cnt < n:
+            # 2. 本轮对 s 的贡献是 gas[j] - cost[j]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += gas[j] - cost[j]
             cnt += 1
             j = (j + 1) % n
             while s < 0 and cnt < n:
                 i -= 1
+                # 3. 本轮对 s 的贡献是 gas[i] - cost[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += gas[i] - cost[i]
                 cnt += 1
         return -1 if s < 0 else i
@@ -45,6 +52,7 @@ class SolutionV2:
         n = len(gas)
         start, end = n - 1, 0
         tank = gas[start] - cost[start]
+        # 边界自测  令 start 恰好等于 end，不会进入循环体。若改变比较符号，最小反例是什么？
         while start > end:
             if tank < 0:
                 start -= 1
@@ -64,6 +72,7 @@ class SolutionV3:
 
         for i in range(n):
             tank = gas[i] - cost[i]
+            # 边界自测  令 tank 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if tank < 0:
                 continue
 

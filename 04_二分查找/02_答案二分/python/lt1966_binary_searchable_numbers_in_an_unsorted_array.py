@@ -1,4 +1,7 @@
 # LeetCode 1966 · 未排序数组中的可被二分查找的数 / Binary Searchable Numbers in an Unsorted Array · Medium
+# 配套笔记  ../LT_1966_二分查找_未排序数组中的可被二分查找的数.md
+# 手算样例 1（参数列表 → 参考结果）  [[7]] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1740
 # https://leetcode.cn/problems/binary-searchable-numbers-in-an-unsorted-array/
 # 维护前缀最大值和后缀最小值
@@ -22,10 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1966.Binary%20Searchable%20Numbers%20in%20an%20Unsorted%20Array/README.md
 class SolutionV1:
     def binarySearchableNumbers(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[7] → n=1。
         n = len(nums)
         ok = [1] * n
         mx, mi = -1000000, 1000000
         for i, x in enumerate(nums):
+            # 2. 边界自测  令 x 恰好等于 mx，不会进入这一分支。若改变比较符号，最小反例是什么？
             if x < mx:
                 ok[i] = 0
             else:
@@ -42,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1966.%20Binary%20Searchable%20Numbers%20in%20an%20Unsorted%20Array
 class SolutionV2:
@@ -66,7 +70,6 @@ class SolutionV2:
     return sum(prefixMaxs[i] < nums[i] < suffixMins[i] for i in range(n))
 
 # 解法 3 · 二分查找、哈希集合
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/binary-searchable-numbers-in-an-unsorted-array.cpp
 
@@ -86,5 +89,6 @@ class SolutionV3(object):
         for i in range(len(nums)):
             if left <= nums[i] <= right[i+1]:
                 result.add(nums[i])
+            # left 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
             left = max(left, nums[i])
         return len(result)

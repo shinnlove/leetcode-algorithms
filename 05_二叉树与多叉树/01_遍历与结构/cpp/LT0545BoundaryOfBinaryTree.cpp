@@ -1,4 +1,7 @@
 // LeetCode 545 · 二叉树的边界 / Boundary of Binary Tree · Medium
+// 配套笔记  ../LT_0545_二叉树与多叉树_二叉树的边界.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3,4]] → [1,3,4,2]
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #535
 // https://leetcode.cn/problems/boundary-of-binary-tree/
 // DFS、Simple Solution、Using PreOrder Traversal
@@ -34,8 +37,10 @@ public:
                 if (root->left != root->right) {
                     nums.push_back(root->val);
                     if (root->left) {
+                        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                         dfs(nums, root->left, i);
                     } else {
+                        // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                         dfs(nums, root->right, i);
                     }
                 }
@@ -99,6 +104,7 @@ public:
 
     vector<int> boundaryOfBinaryTree(TreeNode* root) {
         vector<int> res;
+        // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if (root == nullptr) {
             return res;
         }
@@ -197,6 +203,7 @@ private:
     }
 
     void preorder(TreeNode* cur, vector<int>& left_boundary, vector<int>& right_boundary, vector<int>& leaves, int flag) {
+        // 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if (cur == nullptr) {
             return;
         }

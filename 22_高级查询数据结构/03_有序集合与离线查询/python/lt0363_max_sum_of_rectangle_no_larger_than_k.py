@@ -1,4 +1,7 @@
 # LeetCode 363 · 矩形区域不超过 K 的最大数值和 / Max Sum of Rectangle No Larger Than K · Hard
+# 配套笔记  ../LT_0363_高级查询数据结构_矩形区域不超过_K_的最大数值和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[0,-2,3]],2] → 2
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1386
 # https://leetcode.cn/problems/max-sum-of-rectangle-no-larger-than-k/
 # 枚举边界 + 有序集合、二分查找、前缀和、有序集合
@@ -30,20 +33,22 @@ class SolutionV1:
             nums = [0] * n
             for j in range(i, m):
                 for h in range(n):
+                    # 1. 样例 1 中的一步  nums[0]=0, h=0, matrix[0][0]=1 → nums[0]=1。
                     nums[h] += matrix[j][h]
                 s = 0
                 ts = SortedSet([0])
                 for x in nums:
+                    # 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x
                     # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                     p = ts.bisect_left(s - k)
                     if p != len(ts):
+                        # 3. ans 是滚动维护的历史最大值。新候选 s - ts[p] 不能改进时保留原值。
                         ans = max(ans, s - ts[p])
                     ts.add(s)
         return ans
 
 # 解法 2 · 二分查找、前缀和、有序集合
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(min(m, n)^2 · max(m, n) · logmax(m, n))，空间 O(max(m, n))
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/363.%20Max%20Sum%20of%20Rectangle%20No%20Larger%20Than%20K
 from sortedcontainers import SortedList
@@ -69,6 +74,7 @@ class SolutionV2:
           # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
           it = accumulate.bisect_left(prefix - k)
           if it != len(accumulate):
+            # ans 是滚动维护的历史最大值。新候选 prefix - accumulate[it] 不能改进时保留原值。
             ans = max(ans, prefix - accumulate[it])
           accumulate.add(prefix)
 
@@ -113,5 +119,6 @@ class SolutionV3(object):
                         if r > 0 and c > 0:
                             d += sums[r - 1][c - 1]
                         if d <= k:
+                            # res 是滚动维护的历史最大值。新候选 d 不能改进时保留原值。
                             res = max(res, d)
         return res

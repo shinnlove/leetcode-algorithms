@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3314 · 构造最小位运算数组 I / Construct the Minimum Bitwise Array I · Easy
+ * 配套笔记  ../LT_3314_位运算_构造最小位运算数组_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,7]] → [-1,1,4,3]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1552
  * https://leetcode.cn/problems/construct-the-minimum-bitwise-array-i/
  * 位运算
@@ -41,6 +44,7 @@ public class LT3314ConstructTheMinimumBitwiseArrayI {
                         ans[i] = -1;
                     } else {
                         for (int j = 1; j < 32; ++j) {
+                            // 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                             if ((x >> j & 1) == 0) {
                                 ans[i] = x ^ 1 << (j - 1);
                                 break;
@@ -56,7 +60,6 @@ public class LT3314ConstructTheMinimumBitwiseArrayI {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3301_3400/s3314_construct_the_minimum_bitwise_array_i/Solution.java
      */

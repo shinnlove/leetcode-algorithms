@@ -1,4 +1,6 @@
 # LeetCode 146 · LRU 缓存 / LRU Cache · Medium
+# 配套笔记  ../LT_0146_数据结构设计_LRU_缓存.md
+# 自测  容量为 2 时，写入 1、2，读取 1，再写入 3。读取同样刷新次序，所以此时应淘汰 2。
 # 14_数据结构设计 / 01_缓存与版本索引 · 全局 #4
 # https://leetcode.cn/problems/lru-cache/
 # 哈希表 + 双向链表、线性维护最近访问顺序、有序时间戳索引淘汰最旧项
@@ -33,6 +35,7 @@ class LRUCacheV1:
     def __init__(self, capacity: int):
         self.size = 0
         self.capacity = capacity
+        # 1. 表负责按键找到节点，双向链表负责把最近访问的节点移到表头。
         self.cache = {}
         self.head = NodeV1()
         self.tail = NodeV1()
@@ -59,6 +62,7 @@ class LRUCacheV1:
             self.add_to_head(node)
             self.size += 1
             if self.size > self.capacity:
+                # 2. 尾哨兵之前的真实节点最久没有被访问，淘汰时还要删掉哈希索引。
                 node = self.tail.prev
                 self.cache.pop(node.key)
                 self.remove_node(node)
@@ -129,7 +133,6 @@ class LRUCacheV3:
     def put(self,key,value):
         self._touch(key,value)
         while len(self.data)>self.cap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             t,k=heappop(self.heap)
             if k in self.data and self.data[k][1]==t:del self.data[k]
 

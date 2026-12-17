@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2672 · 有相同颜色的相邻元素数目 / Number of Adjacent Elements With the Same Color · Medium
+ * 配套笔记  ../LT_2672_数组与哈希_有相同颜色的相邻元素数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[0,2],[1,2],[3,1],[1,1],[2,1]]] → [0,1,1,0,2]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1249
  * https://leetcode.cn/problems/number-of-adjacent-elements-with-the-same-color/
  * 题解实现

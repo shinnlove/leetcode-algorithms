@@ -1,4 +1,7 @@
 // LeetCode 2787 · 将一个数字表示成幂的和的方案数 / Ways to Express an Integer as Sum of Powers · Medium
+// 配套笔记  ../LT_2787_动态规划_将一个数字表示成幂的和的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  [10,2] → 1
+// 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 // 11_动态规划 / 04_背包与计数 · 全局 #955
 // https://leetcode.cn/problems/ways-to-express-an-integer-as-sum-of-powers/
 // 动态规划
@@ -15,6 +18,7 @@ class Solution {
 public:
     int numberOfWays(int n, int x) {
         const int mod = 1e9 + 7;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1][n + 1];
         memset(f, 0, sizeof(f));
         f[0][0] = 1;
@@ -27,13 +31,14 @@ public:
                 }
             }
         }
+        // 2. 需要交出的状态是 f[n][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][n];
     }
 };
 }
 
 // 解法 2 · knapsack 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()` 给出了这一版最终取值的位置。
+// 推演 dp[j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/ways-to-express-an-integer-as-sum-of-powers.cpp
 namespace method2 {
@@ -46,8 +51,8 @@ public:
     int numberOfWays(int n, int x) {
         static const int MOD = 1e9 + 7;
 
+        // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(n + 1);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1;
         for (int i = 1; i <= n; ++i) {
             const int i_pow_x = pow(i, x);

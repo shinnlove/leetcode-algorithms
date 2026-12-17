@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2523 · 范围内最接近的两个质数 / Closest Prime Numbers in Range · Medium
+ * 配套笔记  ../LT_2523_数学与数论_范围内最接近的两个质数.md
+ * 手算样例 1（参数列表 → 参考结果）  [10,19] → [11,13]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1083
  * https://leetcode.cn/problems/closest-prime-numbers-in-range/
  * 线性筛、二分查找
@@ -67,6 +70,7 @@ public class LT2523ClosestPrimeNumbersInRange {
                 int mi = 1 << 30;
                 for (int k = i; k < j; ++k) {
                     int d = prime[k + 1] - prime[k];
+                    // 边界自测  令 d 恰好等于 mi，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d < mi) {
                         mi = d;
                         ans[0] = prime[k];
@@ -120,6 +124,7 @@ public class LT2523ClosestPrimeNumbersInRange {
                     // nums[left] < target
                     // nums[right] >= target
                     int mid = left + (right - left) / 2;
+                    // 边界自测  令 nums[mid] 恰好等于 target，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (nums[mid] < target)
                         left = mid; // 范围缩小到 (mid, right)
                     else
@@ -133,7 +138,6 @@ public class LT2523ClosestPrimeNumbersInRange {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去位集合。 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2501_2600/s2523_closest_prime_numbers_in_range/Solution.java
      */
@@ -145,6 +149,7 @@ public class LT2523ClosestPrimeNumbersInRange {
                 int y = -1;
                 int prev = -1;
                 for (int i = left; i <= right; i++) {
+                    // 1. 样例 1 中，观察本行执行后 isPrime 的变化（节选）  false → true → false → true。
                     boolean isPrime = isPrime(i);
                     if (isPrime) {
                         if (prev != -1) {
@@ -153,6 +158,7 @@ public class LT2523ClosestPrimeNumbersInRange {
                                 diff = d;
                                 x = prev;
                                 y = i;
+                                // 2. 边界自测  令 diff 恰好等于 2，仍会进入这一分支。若改变比较符号，最小反例是什么？
                                 if (diff <= 2) {
                                     return new int[] {x, y};
                                 }

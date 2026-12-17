@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3546 · 等和矩阵分割 I / Equal Sum Grid Partition I · Medium
+ * 配套笔记  ../LT_3546_前后缀与差分_等和矩阵分割_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3]]] → true
+ * 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
  * 13_前后缀与差分 / 05_二维前缀和 · 全局 #1761
  * https://leetcode.cn/problems/equal-sum-grid-partition-i/
  * 枚举 + 前缀和
@@ -35,6 +38,7 @@ public class LT3546EqualSumGridPartitionI {
                 long s = 0;
                 for (var row : grid) {
                     for (int x : row) {
+                        // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += x;
                     }
                 }
@@ -45,6 +49,7 @@ public class LT3546EqualSumGridPartitionI {
                 long pre = 0;
                 for (int i = 0; i < m; ++i) {
                     for (int x : grid[i]) {
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  1 → 5。
                         pre += x;
                     }
                     if (pre * 2 == s && i < m - 1) {
@@ -67,7 +72,6 @@ public class LT3546EqualSumGridPartitionI {
 
     /**
      * 解法 2 · 前后缀
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3546_equal_sum_grid_partition_i/Solution.java
      */
@@ -88,6 +92,7 @@ public class LT3546EqualSumGridPartitionI {
                     }
                 }
                 for (long r : prefixRowWise) {
+                    // 样例 1 中，观察本行执行后 totalRowSum 的变化（节选）  5 → 10。
                     totalRowSum += r;
                 }
                 totalColSum = totalRowSum;

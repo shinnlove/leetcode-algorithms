@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3362 · 零数组变换 III / Zero Array Transformation III · Medium
+ * 配套笔记  ../LT_3362_堆与TopK_零数组变换_III.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,0,2],[[0,2],[0,2],[1,1]]] → 1
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #822
  * https://leetcode.cn/problems/zero-array-transformation-iii/
  * 贪心 + 差分数组 + 优先队列、BFS、排序、有序集合
@@ -38,22 +41,22 @@ public class LT3362ZeroArrayTransformationIII {
         public static class Solution {
             public int maxRemoval(int[] nums, int[][] queries) {
                 // 与前两题不同，询问可任选子集，目标是尽量少用（即多剩）。每位 i 需要至少 nums[i] 次覆盖，否则无解。 按左端排序后扫描 i：把已开始的区间右端丢进最大堆。仅当当前覆盖不足时，才取出仍覆盖 i 的最晚结束区间。 最晚结束的区间对后续更有用，因此贪心保留它们到不得不取之时。差分数组在 r+1 处回退覆盖。堆中剩余即为未使用的询问数。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(queries, (a, b) -> Integer.compare(a[0], b[0]));
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 int n = nums.length;
                 int[] d = new int[n + 1];
                 int s = 0, j = 0;
                 for (int i = 0; i < n; i++) {
+                    // 1. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += d[i];
                     while (j < queries.length && queries[j][0] <= i) {
+                        // 2. 样例 1 中，观察本行执行后 pq 的变化（节选）  [2] → [2,2] → [1]。
                         pq.offer(queries[j][1]);
                         j++;
                     }
                     while (s < nums[i] && !pq.isEmpty() && pq.peek() >= i) {
                         s++;
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
+                        // 3. d 以 pq.poll() + 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         d[pq.poll() + 1]--;
                     }
                     if (s < nums[i]) {
@@ -67,7 +70,6 @@ public class LT3362ZeroArrayTransformationIII {
 
     /**
      * 解法 2 · BFS、排序、有序集合
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n + qlog q)，空间 O(q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3362.%20Zero%20Array%20Transformation%20III
      */
@@ -78,7 +80,6 @@ public class LT3362ZeroArrayTransformationIII {
             Queue<Integer> available = new PriorityQueue<>(Collections.reverseOrder()); // available `r`s
             Queue<Integer> running = new PriorityQueue<>();                             // running `r`s
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(queries, Comparator.comparingInt((int[] query) -> query[0]));
 
             for (int i = 0; i < nums.length; ++i) {
@@ -89,7 +90,6 @@ public class LT3362ZeroArrayTransformationIII {
               while (nums[i] > running.size()) {
                 if (available.isEmpty() || available.peek() < i)
                   return -1;
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 running.offer(available.poll());
               }
             }

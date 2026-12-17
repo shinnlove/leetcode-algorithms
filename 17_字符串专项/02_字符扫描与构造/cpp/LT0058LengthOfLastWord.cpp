@@ -1,4 +1,8 @@
 // LeetCode 58 · 最后一个单词的长度 / Length of Last Word · Easy
+// 配套笔记  ../LT_0058_字符串专项_最后一个单词的长度.md
+// 逆向跳过末尾空格再数单词长度。
+// 手算样例 1（参数列表 → 参考结果）  ["Hello World"] → 5
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #152
 // https://leetcode.cn/problems/length-of-last-word/
 // 逆向遍历 + 双指针、Iteration - I、Iteration - II
@@ -37,6 +41,7 @@ class Solution {
 public:
     int lengthOfLastWord(string s) {
         int length = 0, i = 0;
+        // 边界自测  令 i 恰好等于 s.length()，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < s.length()) {
             if (s[i] == ' ') {
                 while (i < s.length() && s[i] == ' ') {

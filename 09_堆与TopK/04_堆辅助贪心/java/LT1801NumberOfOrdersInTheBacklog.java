@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1801 · 积压订单中的订单总数 / Number of Orders in the Backlog · Medium
+ * 配套笔记  ../LT_1801_堆与TopK_积压订单中的订单总数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[10,5,0],[15,2,1],[25,1,1],[30,4,0]]] → 6
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #1860
  * https://leetcode.cn/problems/number-of-orders-in-the-backlog/
  * 优先队列（大小根堆） + 模拟
@@ -35,10 +38,10 @@ public class LT1801NumberOfOrdersInTheBacklog {
                 PriorityQueue<int[]> buy = new PriorityQueue<>((a, b) -> b[0] - a[0]);
                 PriorityQueue<int[]> sell = new PriorityQueue<>((a, b) -> a[0] - b[0]);
                 for (var e : orders) {
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  10 → 15 → 25 → 30。
                     int p = e[0], a = e[1], t = e[2];
                     if (t == 0) {
                         while (a > 0 && !sell.isEmpty() && sell.peek()[0] <= p) {
-                            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                             var q = sell.poll();
                             int x = q[0], y = q[1];
                             if (a >= y) {
@@ -53,7 +56,6 @@ public class LT1801NumberOfOrdersInTheBacklog {
                         }
                     } else {
                         while (a > 0 && !buy.isEmpty() && buy.peek()[0] >= p) {
-                            // 从队首取出待扩展状态；新发现的状态从队尾加入。
                             var q = buy.poll();
                             int x = q[0], y = q[1];
                             if (a >= y) {
@@ -71,9 +73,11 @@ public class LT1801NumberOfOrdersInTheBacklog {
                 long ans = 0;
                 final int mod = (int) 1e9 + 7;
                 while (!buy.isEmpty()) {
+                    // 2. 本轮对 ans 的贡献是 buy.poll()[1]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += buy.poll()[1];
                 }
                 while (!sell.isEmpty()) {
+                    // 3. 本轮对 ans 的贡献是 sell.poll()[1]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += sell.poll()[1];
                 }
                 return (int) (ans % mod);

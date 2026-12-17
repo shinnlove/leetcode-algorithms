@@ -1,4 +1,8 @@
 // LeetCode 234 · 回文链表 / Palindrome Linked List · Easy
+// 配套笔记  ../LT_0234_链表_回文链表.md
+// 找中点并反转后半比较，留意是否恢复输入。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,1]] → true
+// 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 // 08_链表 / 01_反转与重连 · 全局 #107
 // https://leetcode.cn/problems/palindrome-linked-list/
 // 快慢指针、Convert To Array、栈
@@ -30,12 +34,14 @@ public:
         ListNode* fast = head->next;
         while (fast && fast->next) {
             slow = slow->next;
+            // 1. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
             fast = fast->next->next;
         }
         ListNode* pre = nullptr;
         ListNode* cur = slow->next;
         while (cur) {
             ListNode* t = cur->next;
+            // 2. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
             cur->next = pre;
             pre = cur;
             cur = t;
@@ -51,6 +57,7 @@ public:
 }
 
 // 解法 2 · 转存数组后排序
+// 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 // A palindrome reads the same forwards and backwards. Linked lists only allow forward traversal, making direct comparison difficult. The simplest approach is to convert the linked list to an array where we can use random access. Once we have an array, we can use two pointers from both ends moving toward the center, comparing values as we go.
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-linked-list.md
@@ -76,6 +83,7 @@ public:
             cur = cur->next;
         }
 
+        // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = 0, r = arr.size() - 1;
         while (l < r) {
             if (arr[l] != arr[r]) {
@@ -91,6 +99,7 @@ public:
 }
 
 // 解法 3 · 栈
+// 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 // A stack provides LIFO (last-in-first-out) access. If we push all elements onto a stack and then traverse the list while popping, we compare elements from the front and back simultaneously. This is similar to the array approach but uses a stack to reverse the order of comparison.
 // 时间: O(n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-linked-list.md

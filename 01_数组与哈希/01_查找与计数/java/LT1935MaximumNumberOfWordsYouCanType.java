@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1935 · 可以输入的最大单词数 / Maximum Number of Words You Can Type · Easy
+ * 配套笔记  ../LT_1935_数组与哈希_可以输入的最大单词数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["hello world","ad"] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1522
  * https://leetcode.cn/problems/maximum-number-of-words-you-can-type/
  * 数组或哈希表、优化前
@@ -104,6 +107,7 @@ public class LT1935MaximumNumberOfWordsYouCanType {
                 int ok = 1;
                 for (char c : text.toCharArray()) {
                     if (c == ' ') { // 上一个单词遍历完毕
+                        // 本轮对 ans 的贡献是 ok。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += ok;
                         ok = 1;
                     } else if ((brokenMask >> (c - 'a') & 1) > 0) { // c 在 brokenLetters 中

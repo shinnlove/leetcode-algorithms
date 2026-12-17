@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3794 · 反转字符串前缀 / Reverse String Prefix · Easy
+ * 配套笔记  ../LT_3794_双指针_反转字符串前缀.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd",2] → "bacd"
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1450
  * https://leetcode.cn/problems/reverse-string-prefix/
  * 模拟
@@ -41,7 +44,6 @@ public class LT3794ReverseStringPrefix {
 
     /**
      * 解法 2 · 前后缀
-     * 代码使用字符排序键。与首解相比，省去反转顺序。 完整实现位于本题的 Java 文件。返回处 `return new String(arr)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3701_3800/s3794_reverse_string_prefix/Solution.java
      */

@@ -1,4 +1,8 @@
 // LeetCode 3043 · 最长公共前缀的长度 / Find the Length of the Longest Common Prefix · Medium
+// 配套笔记  ../LT_3043_数组与哈希_最长公共前缀的长度.md
+// 整数十进制前缀转为集合或 Trie。
+// 手算样例 1（参数列表 → 参考结果）  [[1,10,100],[1000]] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #347
 // https://leetcode.cn/problems/find-the-length-of-the-longest-common-prefix/
 // 哈希表、字典树
@@ -25,6 +29,7 @@ public:
         for (int x : arr2) {
             for (; x; x /= 10) {
                 if (s.count(x)) {
+                    // mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = max(mx, x);
                     break;
                 }
@@ -36,7 +41,6 @@ public:
 }
 
 // 解法 2 · 字典树
-// 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
 // 时间 O(／arr1／ + ／arr2／)，空间 O(／arr1／ + ／arr2／)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3043.%20Find%20the%20Length%20of%20the%20Longest%20Common%20Prefix
 namespace method2 {
@@ -84,6 +88,7 @@ class Solution {
       trie.insert(to_string(num));
 
     for (const int num : arr2)
+      // ans 是滚动维护的历史最大值。新候选 trie.search(to_string(num)) 不能改进时保留原值。
       ans = max(ans, trie.search(to_string(num)));
 
     return ans;

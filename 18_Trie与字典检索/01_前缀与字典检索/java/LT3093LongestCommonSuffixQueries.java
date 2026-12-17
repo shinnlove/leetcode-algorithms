@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3093 · 最长公共后缀查询 / Longest Common Suffix Queries · Hard
+ * 配套笔记  ../LT_3093_Trie与字典检索_最长公共后缀查询.md
+ * 手算样例 1（参数列表 → 参考结果）  [["abcd","bcd","xbcd"],["cd","bcd","xyz"]] → [1,1,1]
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1604
  * https://leetcode.cn/problems/longest-common-suffix-queries/
  * 字典树、状态遍历
@@ -38,6 +41,7 @@ public class LT3093LongestCommonSuffixQueries {
         public static class Trie {
             private final int inf = 1 << 30;
             private Trie[] children = new Trie[26];
+            // 1. 给 length 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             private int length = inf;
             private int idx = inf;
 
@@ -48,6 +52,7 @@ public class LT3093LongestCommonSuffixQueries {
                     node.idx = i;
                 }
                 for (int k = w.length() - 1; k >= 0; --k) {
+                    // 2. 样例 1 中，观察本行执行后 idx 的变化（节选）  3 → 2 → 1 → 0。
                     int idx = w.charAt(k) - 'a';
                     if (node.children[idx] == null) {
                         node.children[idx] = new Trie();

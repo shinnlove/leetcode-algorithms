@@ -1,4 +1,7 @@
 // LeetCode 2471 · 逐层排序二叉树所需的最少操作数目 / Minimum Number of Operations to Sort a Binary Tree by Level · Medium
+// 配套笔记  ../LT_2471_二叉树与多叉树_逐层排序二叉树所需的最少操作数目.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,3,7,6,8,5,null,null,null,null,9,null,10]] → 3
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1157
 // https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/
 // BFS + 离散化 + 元素交换
@@ -30,7 +33,7 @@ public:
         auto f = [](vector<int>& t) {
             int n = t.size();
             vector<int> alls(t.begin(), t.end());
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 alls 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(alls.begin(), alls.end());
             unordered_map<int, int> m;
             int ans = 0;
@@ -46,14 +49,15 @@ public:
         };
         while (!q.empty()) {
             vector<int> t;
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto node = q.front();
                 q.pop();
                 t.emplace_back(node->val);
                 if (node->left) q.push(node->left);
                 if (node->right) q.push(node->right);
             }
+            // 3. 本轮对 ans 的贡献是 f(t)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f(t);
         }
         return ans;
@@ -62,7 +66,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索, 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn)，空间 O(w)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-operations-to-sort-a-binary-tree-by-level.cpp
 namespace method2 {
@@ -87,7 +90,6 @@ public:
             }
             vector<int> idx(size(q));
             iota(begin(idx), end(idx), 0);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(begin(idx), end(idx), [&](int a, int b) { return q[a]->val < q[b]->val; });
             for (int i = 0; i < size(idx); ++i) {
                 for (; idx[i] != i; swap(idx[idx[i]], idx[i]), ++result);

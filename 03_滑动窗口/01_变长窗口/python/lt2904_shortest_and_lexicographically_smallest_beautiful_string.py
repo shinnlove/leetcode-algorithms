@@ -1,4 +1,7 @@
 # LeetCode 2904 · 最短且字典序最小的美丽子字符串 / Shortest and Lexicographically Smallest Beautiful String · Medium
+# 配套笔记  ../LT_2904_滑动窗口_最短且字典序最小的美丽子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["100011001",3] → "11001"
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1532
 # https://leetcode.cn/problems/shortest-and-lexicographically-smallest-beautiful-string/
 # 枚举、双指针
@@ -26,6 +29,7 @@ class SolutionV1:
         ans = ""
         for i in range(n):
             for j in range(i + k, n + 1):
+                # 样例 1 中的一步  s="100011001", i=0, j=3 → t="100"。
                 t = s[i:j]
                 if t.count("1") == k and (
                     not ans or j - i < len(ans) or (j - i == len(ans) and t < ans)
@@ -42,6 +46,7 @@ class SolutionV2:
         i = j = cnt = 0
         n = len(s)
         ans = ""
+        # 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while j < n:
             cnt += s[j] == "1"
             while cnt > k or (i < j and s[i] == "0"):
@@ -59,7 +64,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 双指针, 滑动窗口
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return s[result[0]:result[1]+1] if result else ""` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/shortest-and-lexicographically-smallest-beautiful-string.cpp
 # Time:  O(n^2)
@@ -87,6 +91,7 @@ class SolutionV3(object):
         left = curr = 0
         for right in range(len(s)):
             curr += s[right] == '1'
+            # 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while curr == k+1:
                 curr -= s[left] == '1'
                 left += 1

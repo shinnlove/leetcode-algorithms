@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 909 · 蛇梯棋 / Snakes and Ladders · Medium
+ * 配套笔记  ../LT_0909_图与网格搜索_蛇梯棋.md
+ * 棋盘落点可能再跳转，注意只触发一次蛇梯。
+ * 手算样例 2（参数列表 → 参考结果）  [[[-1,-1],[-1,3]]] → 1
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #171
  * https://leetcode.cn/problems/snakes-and-ladders/
  * BFS
@@ -38,11 +42,11 @@ public class LT0909SnakesAndLadders {
                 q.offer(1);
                 int m = n * n;
                 boolean[] vis = new boolean[m + 1];
+                // 1. 记录已访问的位置 1。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[1] = true;
                 for (int ans = 0; !q.isEmpty(); ++ans) {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int x = q.poll();
                         if (x == m) {
                             return ans;
@@ -53,8 +57,10 @@ public class LT0909SnakesAndLadders {
                                 j = n - j - 1;
                             }
                             i = n - i - 1;
+                            // 2. 样例 1 中，观察本行执行后 z 的变化（节选）  15 → 3 → 4 → 5。
                             int z = board[i][j] == -1 ? y : board[i][j];
                             if (!vis[z]) {
+                                // 3. 记录已访问的位置 z。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[z] = true;
                                 q.offer(z);
                             }
@@ -82,8 +88,8 @@ public class LT0909SnakesAndLadders {
                 Set<Integer> visit = new HashSet<>();
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] cur = q.poll();
+                    // 样例 1 中，观察本行执行后 square 的变化（节选）  1 → 15 → 3 → 4。
                     int square = cur[0], moves = cur[1];
 
                     for (int i = 1; i <= 6; i++) {

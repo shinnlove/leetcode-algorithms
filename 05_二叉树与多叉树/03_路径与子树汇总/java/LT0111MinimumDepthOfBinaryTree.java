@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 111 · 二叉树的最小深度 / Minimum Depth of Binary Tree · Easy
+ * 配套笔记  ../LT_0111_二叉树与多叉树_二叉树的最小深度.md
+ * 最小深度不能把不存在的子树当作零高度候选。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → 2
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #414
  * https://leetcode.cn/problems/minimum-depth-of-binary-tree/
  * 递归、BFS、自顶向下 深度优先搜索
@@ -29,6 +33,7 @@ public class LT0111MinimumDepthOfBinaryTree {
     public static class Method1 {
         public static class Solution {
             public int minDepth(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -52,6 +57,7 @@ public class LT0111MinimumDepthOfBinaryTree {
     public static class Method2 {
         public static class Solution {
             public int minDepth(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
@@ -60,8 +66,8 @@ public class LT0111MinimumDepthOfBinaryTree {
                 int ans = 0;
                 while (true) {
                     ++ans;
+                    // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int n = q.size(); n > 0; n--) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
                         if (node.left == null && node.right == null) {
                             return ans;
@@ -80,13 +86,13 @@ public class LT0111MinimumDepthOfBinaryTree {
 
     /**
      * 解法 3 · 自顶向下 深度优先搜索
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/111.%20Minimum%20Depth%20of%20Binary%20Tree
      */
     public static class Method3 {
         public static class Solution {
           public int minDepth(TreeNode root) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return 0;
 
@@ -94,7 +100,6 @@ public class LT0111MinimumDepthOfBinaryTree {
 
             for (int step = 1; !q.isEmpty(); ++step)
               for (int sz = q.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 TreeNode node = q.poll();
                 if (node.left == null && node.right == null)
                   return step;

@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 75 · 颜色分类 / Sort Colors · Medium
+ * 配套笔记  ../LT_0075_双指针_颜色分类.md
+ * 三路划分，一次扫描区分三种值。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,0,2,1,1,0]] → [0,0,1,1,2,2]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #56
  * https://leetcode.cn/problems/sort-colors/
  * 荷兰国旗三路原地划分、统计三种颜色后回填、通用排序作为基线
@@ -40,6 +44,7 @@ public class LT0075SortColors {
         public static class Solution {
             public void sortColors(int[] nums) {
                 int i = -1, j = nums.length, k = 0;
+                // 边界自测  令 k 恰好等于 j，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k < j) {
                     if (nums[k] == 0) {
                         swap(nums, ++i, k++);
@@ -70,6 +75,7 @@ public class LT0075SortColors {
             public void sortColors(int[] nums) {
                 int[] count = new int[3];
                 for (int num : nums) {
+                    // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     count[num]++;
                 }
 
@@ -92,7 +98,7 @@ public class LT0075SortColors {
     public static class Method3 {
         public static class Solution {
             public void sortColors(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
             }
         }

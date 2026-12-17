@@ -1,4 +1,7 @@
 # LeetCode 2817 · 限制条件下元素之间的最小绝对差 / Minimum Absolute Difference Between Elements With Constraint · Medium
+# 配套笔记  ../LT_2817_二分查找_限制条件下元素之间的最小绝对差.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,3,2,4],2] → 0
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #865
 # https://leetcode.cn/problems/minimum-absolute-difference-between-elements-with-constraint/
 # 有序集合
@@ -26,12 +29,15 @@ class SolutionV1:
         sl = SortedList()
         ans = inf
         for i in range(x, len(nums)):
+            # 1. 样例 1 中的一步  nums[0]=4, i=2, x=2 → sl=[4]。
             sl.add(nums[i - x])
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(sl, nums[i])
             if j < len(sl):
+                # 2. ans 是滚动维护的历史最小值。新候选 sl[j] - nums[i] 不能改进时保留原值。
                 ans = min(ans, sl[j] - nums[i])
             if j:
+                # 3. ans 是滚动维护的历史最小值。新候选 nums[i] - sl[j - 1] 不能改进时保留原值。
                 ans = min(ans, nums[i] - sl[j - 1])
         return ans
 

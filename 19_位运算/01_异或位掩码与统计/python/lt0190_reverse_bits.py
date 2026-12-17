@@ -1,4 +1,8 @@
 # LeetCode 190 · 颠倒二进制位 / Reverse Bits · Easy
+# 配套笔记  ../LT_0190_位运算_颠倒二进制位.md
+# 固定处理三十二位，右移需注意符号扩展。
+# 手算样例 1（参数列表 → 参考结果）  [43261596] → 964176192
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #185
 # https://leetcode.cn/problems/reverse-bits/
 # 位运算、枚举所有候选
@@ -26,6 +30,7 @@ class SolutionV1:
         ans = 0
         for i in range(32):
             ans |= (n & 1) << (31 - i)
+            # 样例 1 中的一步  n=43261596 → n=21630798。
             n >>= 1
         return ans
 
@@ -37,6 +42,7 @@ class SolutionV2:
     def reverseBits(self, n: int) -> int:
         binary = ""
         for i in range(32):
+            # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
             if n & (1 << i):
                 binary += "1"
             else:

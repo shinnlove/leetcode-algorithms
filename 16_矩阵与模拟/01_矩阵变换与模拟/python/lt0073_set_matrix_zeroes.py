@@ -1,4 +1,8 @@
 # LeetCode 73 · 矩阵置零 / Set Matrix Zeroes · Medium
+# 配套笔记  ../LT_0073_矩阵与模拟_矩阵置零.md
+# 第一行第一列复用为标记，原始是否含零要单独保存。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,1],[1,0,1],[1,1,1]]] → [[1,0,1],[0,0,0],[1,0,1]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #57
 # https://leetcode.cn/problems/set-matrix-zeroes/
 # 数组标记、原地标记、Iteration (空间压缩)
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def setZeroes(self, matrix: list[list[int]]) -> None:
         m, n = len(matrix), len(matrix[0])
+        # 样例 1 中的一步  m=3 → row=[False,False,False]。
         row = [False] * m
         col = [False] * n
         for i in range(m):
@@ -72,6 +77,7 @@ class SolutionV3:
             for c in range(COLS):
                 if matrix[r][c] == 0:
                     matrix[0][c] = 0
+                    # 边界自测  令 r 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if r > 0:
                         matrix[r][0] = 0
                     else:

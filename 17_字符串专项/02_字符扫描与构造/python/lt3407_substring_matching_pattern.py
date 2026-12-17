@@ -1,4 +1,7 @@
 # LeetCode 3407 · 子字符串匹配模式 / Substring Matching Pattern · Easy
+# 配套笔记  ../LT_3407_字符串专项_子字符串匹配模式.md
+# 手算样例 1（参数列表 → 参考结果）  ["leetcode","ee*e"] → true
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1838
 # https://leetcode.cn/problems/substring-matching-pattern/
 # 字符串匹配、前缀和
@@ -25,6 +28,7 @@ class SolutionV1:
     def hasMatch(self, s: str, p: str) -> bool:
         i = 0
         for t in p.split("*"):
+            # 样例 1 中的一步  t="ee", i=0, s="leetcode" → j=1。
             j = s.find(t, i)
             if j == -1:
                 return False
@@ -32,7 +36,6 @@ class SolutionV1:
         return True
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return i != -1 and s.find(suffix, i + len(prefix)) != -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3407.%20Substring%20Matching%20Pattern
 class SolutionV2:
@@ -46,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · kmp
-# 代码使用前缀或后缀表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return True` 给出了这一版最终取值的位置。
 # 时间 O(n + m)，空间 O(m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/substring-matching-pattern.cpp
 # Time:  O(n + m)

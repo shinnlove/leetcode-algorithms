@@ -1,4 +1,7 @@
 # LeetCode 751 · IP 到 CIDR / IP to CIDR · Medium
+# 配套笔记  ../LT_0751_位运算_IP_到_CIDR.md
+# 手算样例 1（参数列表 → 参考结果）  ["255.0.0.7",10] → ["255.0.0.7/32","255.0.0.8/29","255.0.0.16/32"]
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1875
 # https://leetcode.cn/problems/ip-to-cidr/
 # 前缀和、位运算
@@ -37,12 +40,14 @@ class SolutionV1:
   def _getNum(self, x: list[str]) -> int:
     num = 0
     for i in range(4):
+      # 1. 样例 1 中的一步  num=0, x[0]="255", i=0 → num=255。
       num = num * 256 + int(x[i])
     return num
 
   def _maxLow(self, n: int) -> int | None:
     """Returns the maximum i s.t. 2^i < n."""
     for i in range(32):
+      # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
       if 1 << i + 1 > n:
         return 1 << i
 
@@ -75,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/ip-to-cidr.cpp
 # Time:  O(n)

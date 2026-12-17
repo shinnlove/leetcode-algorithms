@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2485 · 找出中枢整数 / Find the Pivot Integer · Easy
+ * 配套笔记  ../LT_2485_前后缀与差分_找出中枢整数.md
+ * 手算样例 1（参数列表 → 参考结果）  [8] → 6
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #767
  * https://leetcode.cn/problems/find-the-pivot-integer/
  * 枚举、数学
@@ -74,6 +77,7 @@ public class LT2485FindThePivotInteger {
             private static final Map<Integer, Integer> m = Map.of(1, 1, 8, 6, 49, 35, 288, 204);
 
             public int pivotInteger(int n) {
+                // 查 m 时，键 n 不存在就按 -1 处理。仅读取默认值不会向表里插入新键。
                 return m.getOrDefault(n, -1);
             }
         }

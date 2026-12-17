@@ -1,4 +1,8 @@
 # LeetCode 1614 · 括号的最大嵌套深度 / Maximum Nesting Depth of the Parentheses · Easy
+# 配套笔记  ../LT_1614_栈与队列_括号的最大嵌套深度.md
+# 只求最大嵌套深度。
+# 手算样例 1（参数列表 → 参考结果）  ["(1+(2*3)+((8)/4))+1"] → 3
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #426
 # https://leetcode.cn/problems/maximum-nesting-depth-of-the-parentheses/
 # 遍历、递归、栈
@@ -27,12 +31,15 @@ class SolutionV1:
         for c in s:
             if c == '(':
                 d += 1
+                # 1. ans 是滚动维护的历史最大值。新候选 d 不能改进时保留原值。
                 ans = max(ans, d)
             elif c == ')':
+                # 2. 样例 1 中的一步  d=2 → d=1。
                 d -= 1
         return ans
 
 # 解法 2 · 递归
+# 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # We can process the string from right to left using recursion. Each open parenthesis increases our depth count, and each close parenthesis decreases it. By tracking the maximum absolute value of this count at any point, we find the deepest nesting level. Processing from right to left means we encounter closing parentheses first, which decrement the counter, and opening parentheses later, which increment it.
 # 时间: O(n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-nesting-depth-of-the-parentheses.md
@@ -51,6 +58,7 @@ class SolutionV2:
             elif s[i] == ')':
                 cur -= 1
 
+            # res 是滚动维护的历史最大值。新候选 abs(cur) 不能改进时保留原值。
             res = max(res, abs(cur))
             return cur
 
@@ -68,6 +76,7 @@ class SolutionV3:
         for c in s:
             if c == "(":
                 stack.append(c)
+                # res 是滚动维护的历史最大值。新候选 len(stack) 不能改进时保留原值。
                 res = max(res, len(stack))
             elif c == ")":
                 stack.pop()

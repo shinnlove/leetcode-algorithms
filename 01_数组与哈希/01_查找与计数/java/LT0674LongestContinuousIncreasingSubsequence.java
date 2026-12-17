@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 674 · 最长连续递增序列 / Longest Continuous Increasing Subsequence · Easy
+ * 配套笔记  ../LT_0674_数组与哈希_最长连续递增序列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,7]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #760
  * https://leetcode.cn/problems/longest-continuous-increasing-subsequence/
  * 一次遍历、双指针
@@ -39,6 +42,7 @@ public class LT0674LongestContinuousIncreasingSubsequence {
                 int ans = 1;
                 for (int i = 1, cnt = 1; i < nums.length; ++i) {
                     if (nums[i - 1] < nums[i]) {
+                        // ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                         ans = Math.max(ans, ++cnt);
                     } else {
                         cnt = 1;
@@ -65,6 +69,7 @@ public class LT0674LongestContinuousIncreasingSubsequence {
                     while (j < n && nums[j - 1] < nums[j]) {
                         ++j;
                     }
+                    // ans 是滚动维护的历史最大值。新候选 j - i 不能改进时保留原值。
                     ans = Math.max(ans, j - i);
                     i = j;
                 }
@@ -76,7 +81,6 @@ public class LT0674LongestContinuousIncreasingSubsequence {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/13-Dynamic-Programming-1/13-5-LIS/0674-longest-continuous-increasing-subsequence/src/Solution.java
      */
@@ -94,7 +98,6 @@ public class LT0674LongestContinuousIncreasingSubsequence {
                 // dp[i]：以 nums[i] 结尾的最长连续递增的子序列的长度
                 int[] dp = new int[len];
                 // 初始化
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[0] = 1;
                 // 递推开始
                 int res = 1;

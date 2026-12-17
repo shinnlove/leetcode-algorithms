@@ -1,4 +1,7 @@
 # LeetCode 2266 · 统计打字方案数 / Count Number of Texts · Medium
+# 配套笔记  ../LT_2266_动态规划_统计打字方案数.md
+# 手算样例 1（参数列表 → 参考结果）  ["22233"] → 8
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1628
 # https://leetcode.cn/problems/count-number-of-texts/
 # 分组 + 动态规划
@@ -41,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return dp[0]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2266.%20Count%20Number%20of%20Texts
 class SolutionV2:
@@ -55,13 +57,13 @@ class SolutionV2:
       """Returns True if s[i..i + k) are the same digits."""
       if i + k > len(s):
         return False
+      # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
       for j in range(i + 1, i + k):
         if s[j] != s[i]:
           return False
       return True
 
     for i in reversed(range(n)):
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[i] = dp[i + 1]
       if isSame(pressedKeys, i, 2):
         dp[i] += dp[i + 2]
@@ -72,4 +74,5 @@ class SolutionV2:
         dp[i] += dp[i + 4]
       dp[i] %= MOD
 
+    # 2. 需要交出的状态是 dp[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
     return dp[0]

@@ -1,4 +1,7 @@
 # LeetCode 1342 · 将数字变成 0 的操作次数 / Number of Steps to Reduce a Number to Zero · Easy
+# 配套笔记  ../LT_1342_位运算_将数字变成_0_的操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  [14] → 6
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #744
 # https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-to-zero/
 # 题解实现
@@ -25,9 +28,11 @@ class SolutionV1:
         ans = 0
         while num:
             if num & 1:
+                # 1. 样例 1 中的一步  num=7 → num=6。
                 num -= 1
             else:
                 num >>= 1
+            # 2. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return ans
 
@@ -36,7 +41,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 位运算
-# 完整实现位于本题的 Python 文件。返回处 `return subtractSteps + divideSteps` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1342.%20Number%20of%20Steps%20to%20Reduce%20a%20Number%20to%20Zero
 class SolutionV2:

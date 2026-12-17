@@ -1,4 +1,8 @@
 // LeetCode 643 · 子数组最大平均数 I / Maximum Average Subarray I · Easy
+// 配套笔记  ../LT_0643_滑动窗口_子数组最大平均数_I.md
+// 固定 k 个元素维护和。
+// 手算样例 1（参数列表 → 参考结果）  [[1,12,-5,-6,50,3],4] → 12.75
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #146
 // https://leetcode.cn/problems/maximum-average-subarray-i/
 // 滑动窗口
@@ -17,6 +21,7 @@ public:
         int s = accumulate(nums.begin(), nums.begin() + k, 0);
         int ans = s;
         for (int i = k; i < nums.size(); ++i) {
+            // 本轮对 s 的贡献是 nums[i] - nums[i - k]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i] - nums[i - k];
             ans = max(ans, s);
         }
@@ -26,7 +31,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return result / k` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-average-subarray-i.cpp
 namespace method2 {
@@ -38,10 +42,12 @@ public:
     double findMaxAverage(vector<int>& nums, int k) {
         double sum = 0;
         for (int i = 0; i < k; ++i) {
+            // 1. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             sum += nums[i];
         }
         double result = sum;
         for (int i = k; i < nums.size(); ++i) {
+            // 2. 本轮对 sum 的贡献是 nums[i] - nums[i-k]。手推时保留累加前后的两个值，检查是否多算了一次。
             sum += nums[i] - nums[i-k];
             result = max(result, sum);
         }

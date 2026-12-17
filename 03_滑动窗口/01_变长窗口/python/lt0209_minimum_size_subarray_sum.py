@@ -1,4 +1,8 @@
 # LeetCode 209 · 长度最小的子数组 / Minimum Size Subarray Sum · Medium
+# 配套笔记  ../LT_0209_滑动窗口_长度最小的子数组.md
+# 正整数保证窗口和随扩展单调，求最短达标窗口。
+# 手算样例 1（参数列表 → 参考结果）  [7,[2,3,1,2,4,3]] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #60
 # https://leetcode.cn/problems/minimum-size-subarray-sum/
 # 前缀和 + 二分查找、双指针、滑动窗口
@@ -24,12 +28,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minSubArrayLen(self, target: int, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  nums=[2,3,1,2,4,3] → s=[0,2,5,6,8,12,15]。
         s = list(accumulate(nums, initial=0))
         ans = n + 1
         for i, x in enumerate(s):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(s, x + target)
             if j <= n:
+                # 2. ans 是滚动维护的历史最小值。新候选 j - i 不能改进时保留原值。
                 ans = min(ans, j - i)
         return ans if ans <= n else 0
 
@@ -42,8 +48,10 @@ class SolutionV2:
         l = s = 0
         ans = inf
         for r, x in enumerate(nums):
+            # 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             while s >= target:
+                # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 ans = min(ans, r - l + 1)
                 s -= nums[l]
                 l += 1
@@ -59,8 +67,10 @@ class SolutionV3:
         res = float("inf")
 
         for r in range(len(nums)):
+            # 1. 本轮对 total 的贡献是 nums[r]。手推时保留累加前后的两个值，检查是否多算了一次。
             total += nums[r]
             while total >= target:
+                # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 res = min(r - l + 1, res)
                 total -= nums[l]
                 l += 1

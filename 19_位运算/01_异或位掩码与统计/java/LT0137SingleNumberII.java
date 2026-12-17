@@ -15,6 +15,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 137 · 只出现一次的数字 II / Single Number II · Medium
+ * 配套笔记  ../LT_0137_位运算_只出现一次的数字_II.md
+ * 其余每个数出现三次，按位模三或有限状态机。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,3,2]] → 3
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #172
  * https://leetcode.cn/problems/single-number-ii/
  * 位运算、数字电路
@@ -43,8 +47,10 @@ public class LT0137SingleNumberII {
                 for (int i = 0; i < 32; i++) {
                     int cnt = 0;
                     for (int num : nums) {
+                        // 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                         cnt += num >> i & 1;
                     }
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 1 → 0 → 0。
                     cnt %= 3;
                     ans |= cnt << i;
                 }
@@ -65,6 +71,7 @@ public class LT0137SingleNumberII {
                 // 方法一对每个位扫描整数组。用两个整数 a,b 按位表示「该位出现次数模 3」，读入下一个数时按真值表更新，一遍扫描完成同样的模 3 计数。
                 int a = 0, b = 0;
                 for (int c : nums) {
+                    // 样例 1 中，观察本行执行后 aa 的变化（节选）  0 → 2 → 0 → 0。
                     int aa = (~a & b & c) | (a & ~b & ~c);
                     int bb = ~a & (b ^ c);
                     a = aa;
@@ -78,7 +85,6 @@ public class LT0137SingleNumberII {
 
     /**
      * 解法 3 · 位异或、位掩码、哈希表
-     * 完整实现位于本题的 Java 文件。返回处 `return counter1` 给出了这一版最终取值的位置。
      * 位宽 W，逐位计数 O(nW)，固定 32 位时为 O(n)，位寄存器 O(1)；频数表版期望 O(n) 空间。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_137.java
      */
@@ -93,8 +99,10 @@ public class LT0137SingleNumberII {
             int mask = 0;
             for (int num : nums) {
                 counter2 ^= counter1 & num;
+                // 1. 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
                 counter1 ^= num;
                 mask = ~(counter1 & counter2);
+                // 2. 样例 1 中，观察本行执行后 counter1 的变化（节选）  2 → 0 → 1 → 3。
                 counter1 &= mask;
                 counter2 &= mask;
             }

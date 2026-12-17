@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 665 · 非递减数列 / Non-decreasing Array · Medium
+ * 配套笔记  ../LT_0665_数组与哈希_非递减数列.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,3]] → true
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #948
  * https://leetcode.cn/problems/non-decreasing-array/
  * 两次遍历、贪心
@@ -40,6 +43,7 @@ public class LT0665NonDecreasingArray {
                 // 最多改一个数使数组非递减。出现两处下降则无解；一处下降时改左边或改右边都可能。 找到第一处 a>b，分别尝试把 a 改成 b、把 b 改成 a，再检查整段是否有序。没有下降则本身已合法。
                 for (int i = 0; i < nums.length - 1; ++i) {
                     int a = nums[i], b = nums[i + 1];
+                    // 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > b) {
                         nums[i] = b;
                         if (isSorted(nums)) {

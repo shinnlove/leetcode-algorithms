@@ -1,4 +1,7 @@
 // LeetCode 885 · 螺旋矩阵 III / Spiral Matrix III · Medium
+// 配套笔记  ../LT_0885_矩阵与模拟_螺旋矩阵_III.md
+// 手算样例 1（参数列表 → 参考结果）  [1,4,0,0] → [[0,0],[0,1],[0,2],[0,3]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1692
 // https://leetcode.cn/problems/spiral-matrix-iii/
 // 题解实现
@@ -19,6 +22,7 @@ public:
         ans.push_back({rStart, cStart});
         if (cnt == 1) return ans;
         for (int k = 1;; k += 2) {
+            // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             vector<vector<int>> dirs = {{0, 1, k}, {1, 0, k}, {0, -1, k + 1}, {-1, 0, k + 1}};
             for (auto& dir : dirs) {
                 int r = dir[0], c = dir[1], dk = dir[2];

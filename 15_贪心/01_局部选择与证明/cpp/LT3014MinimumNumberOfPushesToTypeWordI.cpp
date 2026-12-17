@@ -1,4 +1,7 @@
 // LeetCode 3014 · 输入单词需要的最少按键次数 I / Minimum Number of Pushes to Type Word I · Easy
+// 配套笔记  ../LT_3014_贪心_输入单词需要的最少按键次数_I.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcde"] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #830
 // https://leetcode.cn/problems/minimum-number-of-pushes-to-type-word-i/
 // 贪心、排序、哈希计数
@@ -28,7 +31,6 @@ public:
 }
 
 // 解法 2 · 排序、哈希计数
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3014.%20Minimum%20Number%20of%20Pushes%20to%20Type%20Word%20I
 namespace method2 {
@@ -39,9 +41,9 @@ class Solution {
     vector<int> count(26);
 
     for (const char c : word)
+      // count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[c - 'a'];
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(count, greater<>());
 
     for (int i = 0; i < 26; ++i)

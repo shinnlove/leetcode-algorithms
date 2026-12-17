@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 360 · 有序转化数组 / Sort Transformed Array · Medium
+ * 配套笔记  ../LT_0360_双指针_有序转化数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-4,-2,2,4],1,3,5] → [3,9,15,33]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1029
  * https://leetcode.cn/problems/sort-transformed-array/
  * 数学 + 双指针、逐项迭代
@@ -46,8 +49,10 @@ public class LT0360SortTransformedArray {
                 IntUnaryOperator f = x -> a * x * x + b * x + c;
 
                 for (int k = 0; k < n; k++) {
+                    // 1. 样例 1 中，观察本行执行后 y1 的变化（节选）  9 → 9 → 9 → 3。
                     int y1 = f.applyAsInt(nums[i]);
                     int y2 = f.applyAsInt(nums[j]);
+                    // 2. 边界自测  令 a 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > 0) {
                         if (y1 > y2) {
                             ans[n - k - 1] = y1;
@@ -73,7 +78,6 @@ public class LT0360SortTransformedArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return (a * x + b) * x + c` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/360.%20Sort%20Transformed%20Array
      */
@@ -108,7 +112,6 @@ public class LT0360SortTransformedArray {
 
     /**
      * 解法 3 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_360.java
      */
@@ -119,7 +122,7 @@ public class LT0360SortTransformedArray {
             for (int i = 0; i < nums.length; i++) {
                 result[i] = function(nums[i], a, b, c);
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先把 result 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
             Arrays.sort(result);
             return result;
         }

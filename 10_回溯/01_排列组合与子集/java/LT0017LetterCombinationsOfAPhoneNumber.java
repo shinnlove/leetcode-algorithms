@@ -11,6 +11,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 17 · 电话号码的字母组合 / Letter Combinations of a Phone Number · Medium
+ * 配套笔记  ../LT_0017_回溯_电话号码的字母组合.md
+ * 每位选择对应字母，按位置递归。
+ * 手算样例 1（参数列表 → 参考结果）  ["23"] → ["ad","ae","af","bd","be","bf","cd","ce","cf"]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #64
  * https://leetcode.cn/problems/letter-combinations-of-a-phone-number/
  * 遍历、DFS、按混合进制直接解码第 k 个组合
@@ -47,6 +51,7 @@ public class LT0017LetterCombinationsOfAPhoneNumber {
                 ans.add("");
                 String[] d = new String[] {"abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
                 for (char i : digits.toCharArray()) {
+                    // 样例 1 中，观察本行执行后 s 的变化（节选）  "abc" → "def"。
                     String s = d[i - '2'];
                     List<String> t = new ArrayList<>();
                     for (String a : ans) {
@@ -63,6 +68,7 @@ public class LT0017LetterCombinationsOfAPhoneNumber {
 
     /**
      * 解法 2 · DFS
+     * 以 dfs(0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 方法一已经能枚举全部答案，但每一层都新开一张前缀表，中间字符串占用的空间始终是 $O(4^n)$。 若只沿一条路径向下走、走完再回溯，额外空间可以压到 $O(n)$，即递归深度与路径长度。为此按下标深度优先搜索：选定当前数字的一个字母后推进，返回时撤销选择。答案集合不变，只是生成方式从按层扩展改为一条路径走到底。 我们可以使用深度优先搜索的方法，枚举所有可能的字母组合。假设当前已经产生了一部分字母组合，但是还有一些数字没有被穷举到，此时我们取出下一个数字所对应的字母，然后依次枚举这个数字所对应的每一个字母，将它们添加到前面已经产生的字母组合后面，形成所有可能的组合。 Java 空间补充：当前 Java 实现调用 toCharArray 会分配字符副本；峰值辅助空间还要计入同时存活的字符数组，不能只算哈希/计数容器。
      * 时间复杂度 O(4^n)，空间复杂度 O(n)。其中 n 是输入数字的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0017.Letter%20Combinations%20of%20a%20Phone%20Number/README.md
@@ -89,6 +95,7 @@ public class LT0017LetterCombinationsOfAPhoneNumber {
                     ans.add(t.toString());
                     return;
                 }
+                // 样例 1 中，观察本行执行后 s 的变化（节选）  "abc" → "def" → "def" → "def"。
                 String s = d[digits.charAt(i) - '2'];
                 for (char c : s.toCharArray()) {
                     t.append(c);

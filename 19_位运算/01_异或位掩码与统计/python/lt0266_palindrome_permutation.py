@@ -1,4 +1,7 @@
 # LeetCode 266 · 回文排列 / Palindrome Permutation · Easy
+# 配套笔记  ../LT_0266_位运算_回文排列.md
+# 手算样例 1（参数列表 → 参考结果）  ["code"] → false
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1271
 # https://leetcode.cn/problems/palindrome-permutation/
 # 计数、Using Array、Single Pass
@@ -37,6 +40,7 @@ class SolutionV2:
         count = 0
         for c in map:
             if c % 2:
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
         return count <= 1
 
@@ -53,6 +57,7 @@ class SolutionV3:
             if map[ord(s[i])] % 2 == 0:
                 count -= 1
             else:
+                # 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += 1
         return count <= 1
 

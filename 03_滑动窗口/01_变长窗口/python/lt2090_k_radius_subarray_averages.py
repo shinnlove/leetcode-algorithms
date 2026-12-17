@@ -1,4 +1,7 @@
 # LeetCode 2090 · 半径为 k 的子数组平均值 / K Radius Subarray Averages · Medium
+# 配套笔记  ../LT_2090_滑动窗口_半径为_k_的子数组平均值.md
+# 手算样例 1（参数列表 → 参考结果）  [[7,4,3,9,1,8,5,2,6],3] → [-1,-1,-1,5,4,4,-1,-1,-1]
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1582
 # https://leetcode.cn/problems/k-radius-subarray-averages/
 # 滑动窗口
@@ -23,9 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def getAverages(self, nums: list[int], k: int) -> list[int]:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=9 → ans=[-1,-1,-1,-1,-1,-1,-1,-1,-1]。
         ans = [-1] * n
         s = 0
         for i, x in enumerate(nums):
+            # 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             if i >= k * 2:
                 ans[i - k] = s // (k * 2 + 1)

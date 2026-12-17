@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 34 · 在排序数组中查找元素的第一个和最后一个位置 / Find First and Last Position of Element in Sorted Array · Medium
+ * 配套笔记  ../LT_0034_二分查找_在排序数组中查找元素的第一个和最后一个位置.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,7,7,8,8,10],8] → [3,4]
+ * 自测  用 [2,2,2] 和不存在的值自测。要找的是最早、最晚两个命中位置，任意一次命中还不够。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #31
  * https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/
  * 两次边界二分、先定位目标再追踪左右边界、线性记录首次和末次出现
@@ -49,10 +52,13 @@ public class LT0034FindFirstAndLastPositionOfElementInSortedArray {
             private int search(int[] nums, int x) {
                 int left = 0, right = nums.length;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (nums[mid] >= x) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -80,12 +86,14 @@ public class LT0034FindFirstAndLastPositionOfElementInSortedArray {
                 while (l <= r) {
                     int m = (l + r) / 2;
                     if (target > nums[m]) {
+                        // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = m + 1;
                     } else if (target < nums[m]) {
                         r = m - 1;
                     } else {
                         i = m;
                         if (leftBias) {
+                            // 2. 样例 1 中，观察本行执行后 r 的变化（节选）  3 → 2。
                             r = m - 1;
                         } else {
                             l = m + 1;

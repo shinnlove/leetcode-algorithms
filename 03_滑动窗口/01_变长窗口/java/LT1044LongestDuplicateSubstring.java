@@ -17,6 +17,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1044 · 最长重复子串 / Longest Duplicate Substring · Hard
+ * 配套笔记  ../LT_1044_滑动窗口_最长重复子串.md
+ * 答案长度二分，配合滚动哈希并处理碰撞。
+ * 手算样例 1（参数列表 → 参考结果）  ["banana"] → "ana"
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #477
  * https://leetcode.cn/problems/longest-duplicate-substring/
  * 字符串哈希 + 二分查找、二分查找、哈希计数、双指针
@@ -56,6 +60,7 @@ public class LT1044LongestDuplicateSubstring {
                 }
                 String ans = "";
                 int left = 0, right = n;
+                // 1. 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (left < right) {
                     int mid = (left + right + 1) >> 1;
                     String t = check(s, mid);
@@ -78,6 +83,7 @@ public class LT1044LongestDuplicateSubstring {
                     if (vis.contains(t)) {
                         return s.substring(i - 1, j);
                     }
+                    // 2. 样例 1 中，观察本行执行后 vis 的变化（节选）  [1694595] → [1694595,1679124] → [1900527,1694595,1679124] → [29080957612]。
                     vis.add(t);
                 }
                 return "";
@@ -87,7 +93,6 @@ public class LT1044LongestDuplicateSubstring {
 
     /**
      * 解法 2 · 二分查找、哈希计数、双指针
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1044.%20Longest%20Duplicate%20Substring
      */
@@ -104,6 +109,7 @@ public class LT1044LongestDuplicateSubstring {
             for (int i = 1; i < n; ++i)
               pows[i] = (int) (pows[i - 1] * BASE % HASH);
 
+            // 1. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
             while (l < r) {
               final int m = (l + r) / 2;
               final int start = getStart(s, m, pows);
@@ -137,6 +143,7 @@ public class LT1044LongestDuplicateSubstring {
             // Compute the hash value of s[:k].
             for (int i = 0; i < k; ++i)
               h = (h * BASE % HASH + val(s.charAt(i))) % HASH;
+            // 2. 样例 1 中，观察本行执行后 hashToStarts 的变化（节选）  {689:[]} → {465777:[]} → {17914:[]} → {17914:[]}。
             hashToStarts.put(h, new ArrayList<>());
             hashToStarts.get(h).add(0);
 
@@ -163,7 +170,6 @@ public class LT1044LongestDuplicateSubstring {
 
     /**
      * 解法 3 · 哈希集合、计数表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1001_1100/s1044_longest_duplicate_substring/Solution.java
      */
@@ -198,12 +204,14 @@ public class LT1044LongestDuplicateSubstring {
                     Set<Long> set;
                     int lo = 1;
                     int hi = n - idx.get(0);
+                    // 1. 当 lo 和 hi 指向同一位置，仍要处理这个位置。
                     while (lo <= hi) {
                         int len = (lo + hi) / 2;
                         set = new HashSet<>();
                         boolean found = false;
                         for (int nxt : idx) {
                             if (nxt + len <= n) {
+                                // 2. 样例 1 中，观察本行执行后 substrHash 的变化（节选）  1679124 → 1679124 → 219965354 → 1694595。
                                 long substrHash = getSubstrHash(nxt, nxt + len);
                                 if (set.contains(substrHash)) {
                                     found = true;

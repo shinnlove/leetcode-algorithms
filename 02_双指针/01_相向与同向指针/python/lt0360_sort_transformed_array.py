@@ -1,4 +1,7 @@
 # LeetCode 360 · 有序转化数组 / Sort Transformed Array · Medium
+# 配套笔记  ../LT_0360_双指针_有序转化数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[-4,-2,2,4],1,3,5] → [3,9,15,33]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #1029
 # https://leetcode.cn/problems/sort-transformed-array/
 # 数学 + 双指针、逐项迭代
@@ -30,9 +33,11 @@ class SolutionV1:
 
         n = len(nums)
         i, j = 0, n - 1
+        # 1. 样例 1 中的一步  n=4 → ans=[0,0,0,0]。
         ans = [0] * n
         for k in range(n):
             y1, y2 = f(nums[i]), f(nums[j])
+            # 2. 边界自测  令 a 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if a > 0:
                 if y1 > y2:
                     ans[n - k - 1] = y1
@@ -50,7 +55,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/360.%20Sort%20Transformed%20Array
 class SolutionV2:
@@ -74,6 +78,7 @@ class SolutionV2:
     i = n - 1 if upward else 0
     l = 0
     r = n - 1
+    # 当 l 和 r 指向同一位置，仍要处理这个位置。
     while l <= r:
       if upward:  # is the maximum in the both ends
         if quad[l] > quad[r]:

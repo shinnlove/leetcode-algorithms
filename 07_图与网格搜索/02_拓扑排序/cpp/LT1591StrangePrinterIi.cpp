@@ -1,4 +1,7 @@
 // LeetCode 1591 · 奇怪的打印机 II / Strange Printer II · Hard
+// 配套笔记  ../LT_1591_图与网格搜索_奇怪的打印机_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1],[1,2,2,1],[1,2,2,1],[1,1,1,1]]] → true
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1984
 // https://leetcode.cn/problems/strange-printer-ii/
 // 哈希集合
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(60 · mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1591.%20Strange%20Printer%20II
 namespace method1 {
@@ -31,8 +33,10 @@ class Solution {
       for (int i = 0; i < m; ++i)
         for (int j = 0; j < n; ++j)
           if (targetGrid[i][j] == color) {
+            // 1. minI 是滚动维护的历史最小值。新候选 i 不能改进时保留原值。
             minI = min(minI, i);
             minJ = min(minJ, j);
+            // 2. maxI 是滚动维护的历史最大值。新候选 i 不能改进时保留原值。
             maxI = max(maxI, i);
             maxJ = max(maxJ, j);
           }
@@ -70,7 +74,6 @@ class Solution {
 }
 
 // 解法 2 · 哈希计数、栈
-// 代码使用散列表、显式栈。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(c * m * n + e), c is the number of colors，空间 O(e)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/strange-printer-ii.cpp
 namespace method2 {
@@ -151,7 +154,6 @@ private:
 }
 
 // 解法 3 · 哈希计数
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(c * m * n + e), c is the number of colors，空间 O(e)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/strange-printer-ii.cpp
 namespace method3 {
@@ -169,8 +171,10 @@ public:
             for (int r = 0; r < size(targetGrid); ++r) {
                 for (int c = 0; c < size(targetGrid[r]); ++c) {
                     if (targetGrid[r][c] == color) {
+                        // 1. min_r 是滚动维护的历史最小值。新候选 r 不能改进时保留原值。
                         min_r = min(min_r, r);
                         min_c = min(min_c, c);
+                        // 2. max_r 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                         max_r = max(max_r, r);
                         max_c = max(max_c, c);
                     }

@@ -1,4 +1,7 @@
 // LeetCode 3600 · 升级后最大生成树稳定性 / Maximize Spanning Tree Stability with Upgrades · Hard
+// 配套笔记  ../LT_3600_图与网格搜索_升级后最大生成树稳定性.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[0,1,2,1],[1,2,3,0]],1] → 2
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1579
 // https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/
 // 二分查找 + 并查集
@@ -24,11 +27,11 @@ public:
     }
 
     int find(int x) {
+        // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
         if (p[x] != x) p[x] = find(p[x]);
         return p[x];
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) return false;
@@ -83,6 +86,7 @@ public:
         for (auto& e : edges) {
             int u = e[0], v = e[1], s = e[2], must = e[3];
             if (must) {
+                // 2. mn 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                 mn = min(mn, s);
                 if (!uf.unite(u, v)) {
                     return -1;
@@ -114,7 +118,6 @@ public:
 }
 
 // 解法 2 · 并查集, kruskal's algorithm, mst, maximum spanning 树, 贪心
-// 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n + eloge)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-spanning-tree-stability-with-upgrades.cpp
 namespace method2 {
@@ -137,9 +140,9 @@ public:
                 return -1;
             }
             ++cnt;
+            // 1. result 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             result = min(result, s);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(edges), end(edges), [](const auto& a, const auto& b) {
             return a[2] > b[2];
         });
@@ -155,6 +158,7 @@ public:
             if (cnt == (n - 1) - k) {
                 result = min(result, s);
             } else if (cnt == n - 1) {
+                // 2. result 是滚动维护的历史最小值。新候选 2 * s 不能改进时保留原值。
                 result = min(result, 2 * s);
             }
         }

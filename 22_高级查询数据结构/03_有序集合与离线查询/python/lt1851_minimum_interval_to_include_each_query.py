@@ -1,4 +1,7 @@
 # LeetCode 1851 · 包含每个查询的最小区间 / Minimum Interval to Include Each Query · Hard
+# 配套笔记  ../LT_1851_高级查询数据结构_包含每个查询的最小区间.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,4],[3,6],[4,4]],[2,3,4,5]] → [3,3,1,4]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1238
 # https://leetcode.cn/problems/minimum-interval-to-include-each-query/
 # 排序 + 离线查询 + 优先队列（小根堆）、Min 线段树 (Lazy Propagation)、枚举所有候选
@@ -24,9 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minInterval(self, intervals: list[list[int]], queries: list[int]) -> list[int]:
         n, m = len(intervals), len(queries)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 intervals 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         intervals.sort()
         queries = sorted((x, i) for i, x in enumerate(queries))
+        # 2. 样例 1 中的一步  m=4 → ans=[-1,-1,-1,-1]。
         ans = [-1] * m
         pq = []
         i = 0
@@ -36,7 +40,6 @@ class SolutionV1:
                 heappush(pq, (b - a + 1, b))
                 i += 1
             while pq and pq[0][1] < x:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappop(pq)
             if pq:
                 ans[j] = pq[0][0]
@@ -78,6 +81,7 @@ class SegmentTreeV2:
         if lo == hi:
             return self.tree[treeidx]
         mid = (lo + hi) // 2
+        # 边界自测  令 idx 恰好等于 mid，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if idx <= mid:
             return self.query(2 * treeidx + 1, lo, mid, idx)
         else:
@@ -99,7 +103,6 @@ class SolutionV2:
             points.append(q)
 
         # Compress the coordinates
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         points = sorted(set(points))
         compress = {points[i]: i for i in range(len(points))}
 

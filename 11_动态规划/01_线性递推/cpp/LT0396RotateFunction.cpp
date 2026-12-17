@@ -1,4 +1,7 @@
 // LeetCode 396 · 旋转函数 / Rotate Function · Medium
+// 配套笔记  ../LT_0396_动态规划_旋转函数.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,2,6]] → 26
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #621
 // https://leetcode.cn/problems/rotate-function/
 // 题解实现
@@ -18,11 +21,13 @@ public:
         int n = nums.size();
         for (int i = 0; i < n; ++i) {
             f += 1LL * i * nums[i];
+            // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
         }
         long long ans = f;
         for (int i = 1; i < n; ++i) {
             f = f + s - 1LL * n * nums[n - i];
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f);
         }
         return (int) ans;
@@ -31,7 +36,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/396.%20Rotate%20Function
 namespace method2 {
@@ -49,6 +53,7 @@ class Solution {
 
     for (int i = nums.size() - 1; i > 0; --i) {
       f += sum - nums.size() * nums[i];
+      // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, f);
     }
 

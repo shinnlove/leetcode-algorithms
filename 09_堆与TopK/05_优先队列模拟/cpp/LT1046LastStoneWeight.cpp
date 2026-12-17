@@ -1,4 +1,8 @@
 // LeetCode 1046 · 最后一块石头的重量 / Last Stone Weight · Easy
+// 配套笔记  ../LT_1046_堆与TopK_最后一块石头的重量.md
+// 每轮取最大两块石头再放回差值。
+// 手算样例 1（参数列表 → 参考结果）  [[2,7,4,1,8,1]] → 1
+// 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 // 09_堆与TopK / 05_优先队列模拟 · 全局 #438
 // https://leetcode.cn/problems/last-stone-weight/
 // 优先队列（大根堆）、排序、二分查找
@@ -15,12 +19,12 @@ namespace method1 {
 class Solution {
 public:
     int lastStoneWeight(vector<int>& stones) {
+        // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<int> pq;
         for (int x : stones) {
             pq.push(x);
         }
         while (pq.size() > 1) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int y = pq.top();
             pq.pop();
             int x = pq.top();
@@ -43,7 +47,7 @@ class Solution {
 public:
     int lastStoneWeight(vector<int>& stones) {
         while (stones.size() > 1) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 stones 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(stones.begin(), stones.end());
             int cur = stones.back() - stones[stones.size() - 2];
             stones.pop_back();
@@ -65,7 +69,7 @@ namespace method3 {
 class Solution {
 public:
     int lastStoneWeight(vector<int>& stones) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先使 stones 有序，后面的二分才能根据中点判断整侧元素。
         sort(stones.begin(), stones.end());
         int n = stones.size();
 

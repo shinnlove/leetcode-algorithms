@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 424 · 替换后的最长重复字符 / Longest Repeating Character Replacement · Medium
+ * 配套笔记  ../LT_0424_滑动窗口_替换后的最长重复字符.md
+ * 允许替换 K 个字符，使长度减最大频次不超过 K。
+ * 手算样例 1（参数列表 → 参考结果）  ["ABAB",2] → 4
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #201
  * https://leetcode.cn/problems/longest-repeating-character-replacement/
  * 双指针、滑动窗口、滑动窗口 (优化)
@@ -46,8 +50,10 @@ public class LT0424LongestRepeatingCharacterReplacement {
                 int l = 0, mx = 0;
                 int n = s.length();
                 for (int r = 0; r < n; ++r) {
+                    // 1. mx 是滚动维护的历史最大值。新候选 ++cnt[s.charAt(r) - 'A'] 不能改进时保留原值。
                     mx = Math.max(mx, ++cnt[s.charAt(r) - 'A']);
                     if (r - l + 1 - mx > k) {
+                        // 2. cnt 以 s.charAt(l++) - 'A' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --cnt[s.charAt(l++) - 'A'];
                     }
                 }
@@ -68,6 +74,7 @@ public class LT0424LongestRepeatingCharacterReplacement {
                 int res = 0;
                 HashSet<Character> charSet = new HashSet<>();
                 for (char c : s.toCharArray()) {
+                    // 1. 样例 1 中，观察本行执行后 charSet 的变化（节选）  [A] → [A,B] → [A,B] → [A,B]。
                     charSet.add(c);
                 }
 
@@ -78,6 +85,7 @@ public class LT0424LongestRepeatingCharacterReplacement {
                             count++;
                         }
 
+                        // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                         while ((r - l + 1) - count > k) {
                             if (s.charAt(l) == c) {
                                 count--;
@@ -107,13 +115,16 @@ public class LT0424LongestRepeatingCharacterReplacement {
 
                 int l = 0, maxf = 0;
                 for (int r = 0; r < s.length(); r++) {
+                    // 1. 查 count 时，键 s.charAt(r) 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(s.charAt(r), count.getOrDefault(s.charAt(r), 0) + 1);
                     maxf = Math.max(maxf, count.get(s.charAt(r)));
 
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     while ((r - l + 1) - maxf > k) {
                         count.put(s.charAt(l), count.get(s.charAt(l)) - 1);
                         l++;
                     }
+                    // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 3 → 4。
                     res = Math.max(res, r - l + 1);
                 }
 

@@ -1,4 +1,7 @@
 # LeetCode 1301 · 最大得分的路径数目 / Number of Paths with Max Score · Hard
+# 配套笔记  ../LT_1301_动态规划_最大得分的路径数目.md
+# 手算样例 1（参数列表 → 参考结果）  [["E23","2X2","12S"]] → [7,1]
+# 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 # 11_动态规划 / 05_网格与路径 · 全局 #1899
 # https://leetcode.cn/problems/number-of-paths-with-max-score/
 # 动态规划
@@ -17,6 +20,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 动态规划
+# 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # 从右下走到左上，每步只能向左、向上或左上。若枚举全部路径再比较得分， $n ≤ 100$，路径条数随格子增长而迅速增加，无法完成。同一格子会被多条路径到达，且题目同时要求最大得分及其方案数。 因此从终点倒推：记 $f[i][j]$ 为到达 $(i,j)$ 的最大得分， $g[i][j]$ 为取得该得分的方案数。格子 $(i,j)$ 只可能来自 $(i+1,j)$、 $(i,j+1)$、 $(i+1,j+1)$ 三者中可达且得分最优的前驱；得分严格更优则覆盖方案数，得分相同则累加。障碍与起点不计入数字，最后对方案数取模。
 # 时间复杂度 O(n^2)，空间复杂度 O(n^2)。其中 n 是数组的边长。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1301.Number%20of%20Paths%20with%20Max%20Score/README.md
@@ -32,6 +36,7 @@ class SolutionV1:
                 g[i][j] += g[x][y]
 
         n = len(board)
+        # 样例 1 中的一步  n=3 → f=[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]]。
         f = [[-1] * n for _ in range(n)]
         g = [[0] * n for _ in range(n)]
         f[-1][-1], g[-1][-1] = 0, 1
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 反转顺序实现
-# 代码使用反转顺序。与首解相比，省去二维状态表、递归调用。 完整实现位于本题的 Python 文件。返回处 `return dp[0][0]` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-paths-with-max-score.cpp
 # Time:  O(n^2)
@@ -66,7 +70,6 @@ class SolutionV2(object):
         directions = [[1, 0], [0, 1], [1, 1]]
         dp = [[[0, 0] for r in range(len(board[0])+1)]
               for r in range(2)]
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[(len(board)-1)%2][len(board[0])-1] = [0, 1]
         for r in reversed(range(len(board))):
             for c in reversed(range(len(board[0]))):
@@ -80,6 +83,7 @@ class SolutionV2(object):
                         dp[r%2][c][1] = (dp[r%2][c][1]+dp[(r+dr)%2][c+dc][1]) % MOD
                 if dp[r%2][c][1] and board[r][c] != 'E':
                     dp[r%2][c][0] += int(board[r][c])
+        # 需要交出的状态是 dp[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][0]
 
 

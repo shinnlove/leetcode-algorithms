@@ -1,4 +1,7 @@
 // LeetCode 1509 · 三次操作后最大值与最小值的最小差 / Minimum Difference Between Largest and Smallest Value in Three Moves · Medium
+// 配套笔记  ../LT_1509_贪心_三次操作后最大值与最小值的最小差.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,3,2,4]] → 0
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1408
 // https://leetcode.cn/problems/minimum-difference-between-largest-and-smallest-value-in-three-moves/
 // 排序 + 贪心
@@ -18,11 +21,12 @@ public:
         if (n < 5) {
             return 0;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(nums.begin(), nums.end());
         long long ans = 1L << 60;
         for (int l = 0; l <= 3; ++l) {
             int r = 3 - l;
+            // 2. ans 是滚动维护的历史最小值。新候选 1LL * nums[n - 1 - r] - nums[l] 不能改进时保留原值。
             ans = min(ans, 1LL * nums[n - 1 - r] - nums[l]);
         }
         return ans;
@@ -31,7 +35,6 @@ public:
 }
 
 // 解法 2 · 排序
-// 代码使用选择算法。与首解相比，省去位集合、字符排序键。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(n + klogk)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-difference-between-largest-and-smallest-value-in-three-moves.cpp
 namespace method2 {
@@ -42,11 +45,11 @@ class Solution {
 public:
     int minDifference(vector<int>& nums) {
         static const int k = 4;
+        // 边界自测  令 nums.size() 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (nums.size() <= k) {
             return 0;
         }
         nth_element(begin(nums), begin(nums) + k, end(nums));
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(nums), begin(nums) + k);
         nth_element(begin(nums) + k, max(begin(nums) + k, end(nums) - k), end(nums));
         sort(end(nums) - k, end(nums));

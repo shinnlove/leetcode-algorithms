@@ -1,4 +1,7 @@
 // LeetCode 68 · 文本左右对齐 / Text Justification · Hard
+// 配套笔记  ../LT_0068_字符串专项_文本左右对齐.md
+// 非末行平均分配空格，余数放左侧；末行左对齐。
+// 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 // 17_字符串专项 / 03_解析与编码 · 全局 #133
 // https://leetcode.cn/problems/text-justification/
 // 模拟
@@ -59,6 +62,7 @@ public:
         vector<string> line;
         int length = 0, i = 0;
 
+        // 边界自测  令 i 恰好等于 words.size()，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < words.size()) {
             if (length + words[i].size() + line.size() <= maxWidth) {
                 line.push_back(words[i]);
@@ -100,7 +104,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return s` 给出了这一版最终取值的位置。
 // 时间 O(\Sigma ／words[i]／)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/68.%20Text%20Justification
 namespace method3 {

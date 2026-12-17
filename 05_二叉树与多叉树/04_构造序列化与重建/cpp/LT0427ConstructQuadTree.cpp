@@ -1,4 +1,8 @@
 // LeetCode 427 · 建立四叉树 / Construct Quad Tree · Medium
+// 配套笔记  ../LT_0427_二叉树与多叉树_建立四叉树.md
+// 四叉树把均匀区域压缩成叶子。
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]]] → [[0,1],[1,0],[1,1],[1,1],[1,0]]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #306
 // https://leetcode.cn/problems/construct-quad-tree/
 // DFS、逐项迭代
@@ -82,7 +86,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `& { return num == grid[i][j]; })` 给出了这一版最终取值的位置。
 // 时间 O(n^2 log_4 n)，空间 O(log_4 n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/427.%20Construct%20Quad%20Tree
 namespace method2 {

@@ -1,4 +1,7 @@
 # LeetCode 1048 · 最长字符串链 / Longest String Chain · Medium
+# 配套笔记  ../LT_1048_动态规划_最长字符串链.md
+# 手算样例 1（参数列表 → 参考结果）  [["a","b","ba","bca","bda","bdca"]] → 4
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #568
 # https://leetcode.cn/problems/longest-string-chain/
 # 动态规划、动态规划 + 哈希表、动态规划 (自顶向下)
@@ -32,13 +35,14 @@ class SolutionV1:
                     i += 1
             return i == len(a)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words.sort(key=len)
         n = len(words)
+        # 1. 样例 1 中的一步  n=6 → f=[1,1,1,1,1,1]。
         f = [1] * n
         for i in range(n):
             for j in range(i):
                 if check(words[j], words[i]):
+                    # 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = max(f[i], f[j] + 1)
         return max(f)
 
@@ -48,7 +52,6 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1048.Longest%20String%20Chain/README.md
 class SolutionV2:
     def longestStrChain(self, words: list[str]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words.sort(key=len)
         f = {}
         ans = 0
@@ -56,8 +59,10 @@ class SolutionV2:
             x = 1
             for i in range(len(w)):
                 pred = w[:i] + w[i + 1 :]
+                # 1. x 是滚动维护的历史最大值。新候选 f.get(pred, 0) + 1 不能改进时保留原值。
                 x = max(x, f.get(pred, 0) + 1)
             f[w] = x
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, x)
         return ans
 
@@ -67,7 +72,6 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/longest-string-chain.md
 class SolutionV3:
     def longestStrChain(self, words: List[str]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         words.sort(key=lambda w: -len(w))
         word_index = {}  # map word to index
         for i, w in enumerate(words):
@@ -76,14 +80,15 @@ class SolutionV3:
         dp = {}  # index of word -> length of longest chain
         def dfs(i):
             if i in dp:
+                # 1. 需要交出的状态是 dp[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[i]
             res = 1
             for j in range(len(words[i])):
                 w = words[i]
                 pred = w[:j] + w[j+1:]
                 if pred in word_index:
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, 1 + dfs(word_index[pred]))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = res
             return res
 

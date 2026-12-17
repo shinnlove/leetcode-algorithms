@@ -1,4 +1,7 @@
 # LeetCode 2534 · 通过门的时间 / Time Taken to Cross the Door · Hard
+# 配套笔记  ../LT_2534_栈与队列_通过门的时间.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,1,2,4],[0,1,0,0,1]] → [0,3,1,2,4]
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1281
 # https://leetcode.cn/problems/time-taken-to-cross-the-door/
 # 队列 + 模拟
@@ -26,13 +29,13 @@ class SolutionV1:
         n = len(arrival)
         t = i = 0
         st = 1
+        # 样例 1 中的一步  n=5 → ans=[0,0,0,0,0]。
         ans = [0] * n
         while i < n or q[0] or q[1]:
             while i < n and arrival[i] <= t:
                 q[state[i]].append(i)
                 i += 1
             if q[0] and q[1]:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 ans[q[st].popleft()] = t
             elif q[0] or q[1]:
                 st = 0 if q[0] else 1
@@ -47,7 +50,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · queue, 模拟
-# 代码使用数位或集合异或、递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/time-taken-to-cross-the-door.cpp
 # Time:  O(n)
@@ -69,7 +71,6 @@ class SolutionV2(object):
             while curr[0] <= t and any(q):
                 if not q[direction[0]]:
                     direction[0] ^= 1
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 result[q[direction[0]].popleft()] = curr[0]
                 curr[0] += 1
     

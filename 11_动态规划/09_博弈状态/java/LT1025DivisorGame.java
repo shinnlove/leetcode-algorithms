@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1025 · 除数博弈 / Divisor Game · Easy
+ * 配套笔记  ../LT_1025_动态规划_除数博弈.md
+ * 手算样例 1（参数列表 → 参考结果）  [2] → true
+ * 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
  * 11_动态规划 / 09_博弈状态 · 全局 #599
  * https://leetcode.cn/problems/divisor-game/
  * 数学归纳法

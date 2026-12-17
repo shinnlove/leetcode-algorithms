@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2663 · 字典序最小的美丽字符串 / Lexicographically Smallest Beautiful String · Hard
+ * 配套笔记  ../LT_2663_贪心_字典序最小的美丽字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abcz",26] → "abda"
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1427
  * https://leetcode.cn/problems/lexicographically-smallest-beautiful-string/
  * 贪心
@@ -35,6 +38,7 @@ public class LT2663LexicographicallySmallestBeautifulString {
                 int n = s.length();
                 char[] cs = s.toCharArray();
                 for (int i = n - 1; i >= 0; --i) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  26 → 3。
                     int p = cs[i] - 'a' + 1;
                     for (int j = p; j < k; ++j) {
                         char c = (char) ('a' + j);
@@ -63,7 +67,6 @@ public class LT2663LexicographicallySmallestBeautifulString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return sb.toString()` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2663.%20Lexicographically%20Smallest%20Beautiful%20String
      */

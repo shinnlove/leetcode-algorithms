@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3714 · 最长的平衡子串 II / Longest Balanced Substring II · Medium
+ * 配套笔记  ../LT_3714_前后缀与差分_最长的平衡子串_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abbac"] → 4
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #898
  * https://leetcode.cn/problems/longest-balanced-substring-ii/
  * 枚举 + 前缀和 + 哈希表
@@ -50,6 +53,7 @@ public class LT3714LongestBalancedSubstringII {
                     while (j < n && s[j] == s[i]) {
                         j++;
                     }
+                    // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, j - i);
                     i = j;
                 }
@@ -64,6 +68,7 @@ public class LT3714LongestBalancedSubstringII {
                         i++;
                     }
                     Map<Integer, Integer> pos = new HashMap<>();
+                    // 2. 样例 1 中，观察本行执行后 pos 的变化（节选）  {0:-1} → {0:4} → {0:0} → {0:3}。
                     pos.put(0, i - 1);
                     int d = 0;
                     while (i < n && (s[i] == a || s[i] == b)) {
@@ -89,6 +94,7 @@ public class LT3714LongestBalancedSubstringII {
 
                 for (int i = 0; i < s.length; i++) {
                     char c = s[i];
+                    // 3. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[c - 'a'];
                     int x = cnt[0] - cnt[1];
                     int y = cnt[1] - cnt[2];
@@ -140,6 +146,7 @@ public class LT3714LongestBalancedSubstringII {
                     if (s.charAt(i) == s.charAt(i - 1)) {
                         currentLength++;
                     } else {
+                        // 1. maxLength 是滚动维护的历史最大值。新候选 currentLength 不能改进时保留原值。
                         maxLength = Math.max(maxLength, currentLength);
                         currentLength = 1;
                     }
@@ -150,6 +157,7 @@ public class LT3714LongestBalancedSubstringII {
             private int findLongestTwoCharBalanced(String s) {
                 int maxLength = 0;
                 for (int p = 0; p < CHARS.length; p++) {
+                    // 2. 样例 1 中，观察本行执行后 firstChar 的变化（节选）  a → b → c。
                     char firstChar = CHARS[p];
                     char secondChar = CHARS[(p + 1) % CHARS.length];
                     char excludedChar = CHARS[(p + 2) % CHARS.length];
@@ -240,6 +248,7 @@ public class LT3714LongestBalancedSubstringII {
                     long stateKey = encodeState(diff1, diff2);
 
                     if (stateMap.containsKey(stateKey)) {
+                        // 3. maxLength 是滚动维护的历史最大值。新候选 (i + 1) - stateMap.get(stateKey) 不能改进时保留原值。
                         maxLength = Math.max(maxLength, (i + 1) - stateMap.get(stateKey));
                     } else {
                         stateMap.put(stateKey, i + 1);

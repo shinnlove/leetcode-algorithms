@@ -1,4 +1,8 @@
 // LeetCode 881 · 救生艇 / Boats to Save People · Medium
+// 配套笔记  ../LT_0881_贪心_救生艇.md
+// 最重者必须上船，能与最轻者同船则配对。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2],3] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #341
 // https://leetcode.cn/problems/boats-to-save-people/
 // 贪心 + 双指针、计数 Sort
@@ -15,7 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int numRescueBoats(vector<int>& people, int limit) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 people 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(people.begin(), people.end());
         int ans = 0;
         for (int i = 0, j = people.size() - 1; i <= j; --j) {
@@ -40,6 +44,7 @@ public:
         int m = *max_element(people.begin(), people.end());
         vector<int> count(m + 1, 0);
         for (int p : people) {
+            // 1. count 以 p 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[p]++;
         }
 
@@ -49,9 +54,11 @@ public:
                 i++;
             }
             people[idx++] = i;
+            // 2. count 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[i]--;
         }
 
+        // 3. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int res = 0, l = 0, r = people.size() - 1;
         while (l <= r) {
             int remain = limit - people[r--];

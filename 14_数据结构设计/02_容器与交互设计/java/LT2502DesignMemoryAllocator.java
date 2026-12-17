@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2502 · 设计内存分配器 / Design Memory Allocator · Medium
+ * 配套笔记  ../LT_2502_数据结构设计_设计内存分配器.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #514
  * https://leetcode.cn/problems/design-memory-allocator/
  * 模拟、哈希表 + 有序集合
@@ -85,10 +87,12 @@ public class LT2502DesignMemoryAllocator {
                         int e = v - 1;
                         if (e - s + 1 >= size) {
                             tm.put(s, s + size - 1);
+                            // 1. 只有第一次遇到键 mID 才创建并写入 d，后续操作都复用同一份值。
                             d.computeIfAbsent(mID, k -> new ArrayList<>()).add(s);
                             return s;
                         }
                     }
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  0 → 0 → 1 → 0。
                     s = entry.getValue() + 1;
                 }
                 return -1;

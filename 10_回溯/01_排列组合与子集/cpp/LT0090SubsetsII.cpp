@@ -1,4 +1,8 @@
 // LeetCode 90 · 子集 II / Subsets II · Medium
+// 配套笔记  ../LT_0090_回溯_子集_II.md
+// 子集含重复值，同层去重。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2]] → [[],[1],[1,2],[1,2,2],[2],[2,2]]
+// 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 // 10_回溯 / 01_排列组合与子集 · 全局 #288
 // https://leetcode.cn/problems/subsets-ii/
 // 排序 + DFS、排序 + 二进制枚举、枚举所有候选
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · 排序 + DFS
+// 以 dfs(i + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 与「子集」一样做选或不选的 DFS，可以直接收集全部子集。存在重复元素时，同一多重集（例如 $[1, 2]$）会出现多次。 $n ≤ 10$，子集个数本身不多，却不满足「解集不能包含重复子集」。 相同值的不同下标被当成了不同选择。先排序使相同值相邻；在「不选」的那条分支上跳过后续相等元素，每种多重集便只生成一次。 排序后的 DFS 先选 $i$，回溯后再跳过所有等于 $nums[i]$ 的位置继续。选几个相同值由递归深度决定，不会并列出两份相同子集。 我们可以先对数组 $nums$ 进行排序，方便去重。 然后，我们设计一个函数 $dfs(i)$，表示当前从第 $i$ 个元素开始搜索子集。函数 $dfs(i)$ 的执行逻辑如下： 如果 $i ≥ n$，说明已经搜索完所有元素，将当前子集加入答案数组中，递归结束。 如果 $i < n$，将第 $i$ 个元素加入子集，执行 $dfs(i + 1)$，然后将第 $i$ 个元素从子集中移除。
 // 时间复杂度 O(n 2^n)，空间复杂度 O(n)。其中 n 是数组 nums 的长度。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0090.Subsets%20II/README.md
@@ -15,7 +20,7 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(nums);
         vector<vector<int>> ans;
         vector<int> t;
@@ -47,7 +52,7 @@ namespace method2 {
 class Solution {
 public:
     vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(nums);
         int n = nums.size();
         vector<vector<int>> ans;
@@ -81,7 +86,7 @@ class Solution {
     set<vector<int>> res;
 public:
     vector<vector<int>> subsetsWithDup(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         backtrack(nums, 0, {});
         return vector<vector<int>>(res.begin(), res.end());

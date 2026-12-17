@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2300 · 咒语和药水的成功对数 / Successful Pairs of Spells and Potions · Medium
+ * 配套笔记  ../LT_2300_二分查找_咒语和药水的成功对数.md
+ * 对每个咒语找首个合格药水。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,1,3],[1,2,3,4,5],7] → [4,0,3]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #308
  * https://leetcode.cn/problems/successful-pairs-of-spells-and-potions/
  * 排序 + 二分查找、排序 + 双指针、排序 + 双指针 (优化)
@@ -42,18 +46,20 @@ public class LT2300SuccessfulPairsOfSpellsAndPotions {
         public static class Solution {
             public int[] successfulPairs(int[] spells, int[] potions, long success) {
                 // 若对每个咒语扫描全部药水，时间复杂度为 O(nm)。 n, m \le 10^5，无法通过。 固定咒语 v 后，成功条件化为 potions[j] \ge \frac{success}{v}，只取决于药水强度的单调分界。为此先将药水升序排列，再用二分定位第一瓶满足阈值的药水，其后整段后缀均可配对。每个咒语只需一次对数查找。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 potions 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(potions);
                 int n = spells.length, m = potions.length;
                 int[] ans = new int[n];
                 for (int i = 0; i < n; ++i) {
                     int left = 0, right = m;
                     while (left < right) {
+                        // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                         int mid = (left + right) >> 1;
                         if ((long) spells[i] * potions[mid] >= success) {
+                            // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                             right = mid;
                         } else {
+                            // 4. 样例 1 中，观察本行执行后 left 的变化（节选）  1 → 3 → 5 → 2。
                             left = mid + 1;
                         }
                     }
@@ -76,7 +82,7 @@ public class LT2300SuccessfulPairsOfSpellsAndPotions {
                 int n = spells.length, m = potions.length;
                 int[] S = Arrays.copyOf(spells, n);
                 Map<Integer, Integer> count = new HashMap<>();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 spells 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(spells);
                 Arrays.sort(potions);
 
@@ -85,6 +91,7 @@ public class LT2300SuccessfulPairsOfSpellsAndPotions {
                     while (j >= 0 && (long) spells[i] * potions[j] >= success) {
                         j--;
                     }
+                    // 2. 样例 1 中，观察本行执行后 count 的变化（节选）  {1:0} → {1:0,3:3} → {1:0,3:3,5:4}。
                     count.put(spells[i], m - j - 1);
                 }
 
@@ -111,8 +118,8 @@ public class LT2300SuccessfulPairsOfSpellsAndPotions {
                 Integer[] sIdx = new Integer[n];
                 for (int i = 0; i < n; i++) sIdx[i] = i;
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(sIdx, Comparator.comparingInt(i -> spells[i]));
+                // 先把 potions 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(potions);
 
                 int j = m - 1;

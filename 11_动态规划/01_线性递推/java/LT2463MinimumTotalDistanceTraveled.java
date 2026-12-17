@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2463 · 最小移动总距离 / Minimum Total Distance Traveled · Hard
+ * 配套笔记  ../LT_2463_动态规划_最小移动总距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[0,4,6],[[2,2],[6,2]]] → 4
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1895
  * https://leetcode.cn/problems/minimum-total-distance-traveled/
  * 记忆化搜索、记忆化、动态规划、排序、递推
@@ -46,7 +49,6 @@ public class LT2463MinimumTotalDistanceTraveled {
             private int[][] factory;
 
             public long minimumTotalDistance(List<Integer> robot, int[][] factory) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(robot);
                 Arrays.sort(factory, (a, b) -> a[0] - b[0]);
                 this.robot = robot;
@@ -63,6 +65,7 @@ public class LT2463MinimumTotalDistanceTraveled {
                     return Long.MAX_VALUE / 1000;
                 }
                 if (f[i][j] != null) {
+                    // 1. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j];
                 }
                 long ans = dfs(i, j + 1);
@@ -72,6 +75,7 @@ public class LT2463MinimumTotalDistanceTraveled {
                         break;
                     }
                     t += Math.abs(robot.get(i + k) - factory[j][0]);
+                    // 2. ans 是滚动维护的历史最小值。新候选 t + dfs(i + k + 1, j + 1) 不能改进时保留原值。
                     ans = Math.min(ans, t + dfs(i + k + 1, j + 1));
                 }
                 f[i][j] = ans;
@@ -82,14 +86,12 @@ public class LT2463MinimumTotalDistanceTraveled {
 
     /**
      * 解法 2 · 记忆化、动态规划、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(／robot／^2／factory／)，空间 O(／robot／^2／factory／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2463.%20Minimum%20Total%20Distance%20Traveled
      */
     public static class Method2 {
         public static class Solution {
           public long minimumTotalDistance(List<Integer> robot, int[][] factory) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Collections.sort(robot);
             Arrays.sort(factory, Comparator.comparingInt(a -> a[0]));
             long[][][] mem = new long[robot.size()][factory.length][robot.size()];
@@ -103,6 +105,7 @@ public class LT2463MinimumTotalDistanceTraveled {
             if (j == factory.length)
               return Long.MAX_VALUE;
             if (mem[i][j][k] > 0)
+              // 需要交出的状态是 mem[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[i][j][k];
             final long skipFactory = minimumTotalDistance(robot, factory, i, j + 1, 0, mem);
             final int position = factory[j][0];
@@ -124,9 +127,9 @@ public class LT2463MinimumTotalDistanceTraveled {
     public static class Method3 {
         public static class Solution {
             public long minimumTotalDistance(List<Integer> robot, int[][] factory) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(factory, (a, b) -> a[0] - b[0]);
                 Integer[] r = robot.toArray(Integer[]::new);
+                // 1. 直接重排 r 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(r);
                 int m = r.length;
 
@@ -138,10 +141,12 @@ public class LT2463MinimumTotalDistanceTraveled {
                         long cost = 0;
                         for (int k = 1; k <= Math.min(j, fa[1]); k++) {
                             cost += Math.abs(r[j - k] - fa[0]);
+                            // 2. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[j] = Math.min(f[j], f[j - k] + cost);
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[m]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[m];
             }
         }

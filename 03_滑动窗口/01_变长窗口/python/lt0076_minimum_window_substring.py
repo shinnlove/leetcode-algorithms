@@ -1,4 +1,8 @@
 # LeetCode 76 · 最小覆盖子串 / Minimum Window Substring · Hard
+# 配套笔记  ../LT_0076_滑动窗口_最小覆盖子串.md
+# 维护需求覆盖，满足后尽量缩小。
+# 手算样例 1（参数列表 → 参考结果）  ["ADOBECODEBANC","ABC"] → "BANC"
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #51
 # https://leetcode.cn/problems/minimum-window-substring/
 # 计数 + 双指针、滑动窗口、枚举所有候选
@@ -23,15 +27,19 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0076.Minimum%20Window%20Substring/README.md
 class SolutionV1:
     def minWindow(self, s: str, t: str) -> str:
+        # 1. 样例 1 中的一步  t="ABC" → need={"A":1,"B":1,"C":1}。
         need = Counter(t)
         window = Counter()
         cnt = l = 0
         k, mi = -1, inf
         for r, c in enumerate(s):
+            # 2. window 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             window[c] += 1
             if need[c] >= window[c]:
+                # 3. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
             while cnt == len(t):
+                # 4. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 if r - l + 1 < mi:
                     mi = r - l + 1
                     k = l
@@ -64,11 +72,14 @@ class SolutionV2:
             if c in countT and window[c] == countT[c]:
                 have += 1
 
+            # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
             while have == need:
                 if (r - l + 1) < resLen:
                     res = [l, r]
+                    # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     resLen = r - l + 1
 
+                # 3. window 以 s[l] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 window[s[l]] -= 1
                 if s[l] in countT and window[s[l]] < countT[s[l]]:
                     have -= 1

@@ -1,4 +1,8 @@
 # LeetCode 771 · 宝石与石头 / Jewels and Stones · Easy
+# 配套笔记  ../LT_0771_数组与哈希_宝石与石头.md
+# 集合成员查询。
+# 手算样例 1（参数列表 → 参考结果）  ["aA","aAAbbbb"] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #408
 # https://leetcode.cn/problems/jewels-and-stones/
 # 哈希表或数组
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0771.Jewels%20and%20Stones/README.md
 class SolutionV1:
     def numJewelsInStones(self, jewels: str, stones: str) -> int:
+        # 样例 1 中的一步  jewels="aA" → s={"a","A"}。
         s = set(jewels)
         return sum(c in s for c in stones)
 

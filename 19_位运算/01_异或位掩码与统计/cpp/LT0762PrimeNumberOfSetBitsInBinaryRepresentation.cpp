@@ -1,4 +1,7 @@
 // LeetCode 762 · 二进制表示中质数个计算置位 / Prime Number of Set Bits in Binary Representation · Easy
+// 配套笔记  ../LT_0762_位运算_二进制表示中质数个计算置位.md
+// 手算样例 1（参数列表 → 参考结果）  [6,10] → 4
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1367
 // https://leetcode.cn/problems/prime-number-of-set-bits-in-binary-representation/
 // 数学 + 位运算
@@ -25,7 +28,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(log(R - L)) = O(1)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/prime-number-of-set-bits-in-binary-representation.cpp
 namespace method2 {
@@ -46,6 +48,7 @@ public:
 private:
     int bitCount(uint32_t n) {
         int count = 0;
+        // 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
         for (; n; n &= n - 1) {
             ++count;
         }

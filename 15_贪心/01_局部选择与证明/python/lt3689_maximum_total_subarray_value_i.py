@@ -1,4 +1,7 @@
 # LeetCode 3689 · 最大子数组总值 I / Maximum Total Subarray Value I · Medium
+# 配套笔记  ../LT_3689_贪心_最大子数组总值_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2],2] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #909
 # https://leetcode.cn/problems/maximum-total-subarray-value-i/
 # 脑筋急转弯

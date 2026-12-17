@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3935 · 插入后第 K 大更新的幂 I / Power Update After K-th Largest Insertion I · Medium
+ * 配套笔记  ../LT_3935_高级查询数据结构_插入后第_K_大更新的幂_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2],4,[[3,1],[1,2]]] → [64,4096]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1805
  * https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-i/
  * 两个有序集合
@@ -32,6 +35,7 @@ public class LT3935PowerUpdateAfterKThLargestInsertionI {
     public static class Method1 {
         public static class Solution {
             private void add(TreeMap<Integer, Integer> t, int x) {
+                // 1. t 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 t.merge(x, 1, Integer::sum);
             }
 
@@ -75,6 +79,7 @@ public class LT3935PowerUpdateAfterKThLargestInsertionI {
                 List<Integer> ans = new ArrayList<>();
 
                 for (int[] q : queries) {
+                    // 2. 样例 1 中，观察本行执行后 val 的变化（节选）  3 → 1。
                     int val = q[0];
                     int k = q[1];
 

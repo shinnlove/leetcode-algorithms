@@ -1,4 +1,8 @@
 # LeetCode 502 · IPO / IPO · Hard
+# 配套笔记  ../LT_0502_堆与TopK_IPO.md
+# 按资本解锁项目，再贪心选最大利润。
+# 手算样例 1（参数列表 → 参考结果）  [2,0,[1,2,3],[0,1,1]] → 4
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #257
 # https://leetcode.cn/problems/ipo/
 # 贪心 + 优先队列（双堆）
@@ -24,12 +28,12 @@ class SolutionV1:
     def findMaximizedCapital(
         self, k: int, w: int, profits: list[int], capital: list[int]
     ) -> int:
+        # 样例 1 中的一步  capital=[0,1,1], profits=[1,2,3] → h1=[(0,1),(1,2),(1,3)]。
         h1 = [(c, p) for c, p in zip(capital, profits)]
         heapify(h1)
         h2 = []
         while k:
             while h1 and h1[0][0] <= w:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappush(h2, -heappop(h1)[1])
             if not h2:
                 break
@@ -49,7 +53,6 @@ class SolutionV2:
     def findMaximizedCapital(self, k: int, w: int, profits: List[int], capital: List[int]) -> int:
         n = len(profits)
         indices = list(range(n))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         indices.sort(key=lambda i: capital[i])
 
         maxProfit, idx = [], 0
@@ -60,7 +63,6 @@ class SolutionV2:
 
             if not maxProfit:
                 break
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             w += -heapq.heappop(maxProfit)
 
         return w

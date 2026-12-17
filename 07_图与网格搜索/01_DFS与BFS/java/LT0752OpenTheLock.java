@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 752 · 打开转盘锁 / Open the Lock · Medium
+ * 配套笔记  ../LT_0752_图与网格搜索_打开转盘锁.md
+ * 转盘状态有禁用点，用状态字符串或整数编码。
+ * 手算样例 1（参数列表 → 参考结果）  [["0201","0101","0102","1212","2002"],"0202"] → 6
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #275
  * https://leetcode.cn/problems/open-the-lock/
  * 朴素 BFS、双向 BFS、A\*算法
@@ -56,7 +60,6 @@ public class LT0752OpenTheLock {
                     ++ans;
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         String p = q.poll();
                         for (String t : next(p)) {
                             if (target.equals(t)) {
@@ -137,8 +140,8 @@ public class LT0752OpenTheLock {
             private int extend(Map<String, Integer> m1, Map<String, Integer> m2, Deque<String> q) {
                 // 固定本层节点数量，新入队的节点留到下一层处理。
                 for (int n = q.size(); n > 0; --n) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String p = q.poll();
+                    // 样例 1 中，观察本行执行后 step 的变化（节选）  0 → 0 → 1 → 1。
                     int step = m1.get(p);
                     for (String t : next(p)) {
                         if (m1.containsKey(t) || s.contains(t)) {
@@ -200,7 +203,6 @@ public class LT0752OpenTheLock {
                 Map<String, Integer> dist = new HashMap<>();
                 dist.put(start, 0);
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     String state = q.poll().getValue();
                     int step = dist.get(state);
                     if (target.equals(state)) {
@@ -224,11 +226,13 @@ public class LT0752OpenTheLock {
                 for (int i = 0; i < 4; ++i) {
                     int a = s.charAt(i) - '0';
                     int b = target.charAt(i) - '0';
+                    // 1. 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (a > b) {
                         int t = a;
                         a = b;
                         b = t;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 2 → 2 → 4。
                     ans += Math.min(b - a, a + 10 - b);
                 }
                 return ans;

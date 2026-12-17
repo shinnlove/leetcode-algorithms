@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 346 · 数据流中的移动平均值 / Moving Average from Data Stream · Easy
+ * 配套笔记  ../LT_0346_数据结构设计_数据流中的移动平均值.md
+ * 固定容量队列与滚动和求均值。
+ * 手算样例 1（参数列表 → 参考结果）  [["MovingAverage","next","next","next","next"],[[3],[1],[10],[3],[5]]] → [null,1.0,5.5,4.66667,6.0]
+ * 自测  让两个操作紧邻边界发生，检查旧记录何时失效，以及重复调用会不会累计两次。
  * 14_数据结构设计 / 03_数据流与限流 · 全局 #474
  * https://leetcode.cn/problems/moving-average-from-data-stream/
  * 循环数组、队列
@@ -37,6 +41,7 @@ public class LT0346MovingAverageFromDataStream {
 
             public double next(int val) {
                 int i = cnt % data.length;
+                // 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 11 → 14 → 18。
                 s += val - data[i];
                 data[i] = val;
                 ++cnt;
@@ -65,6 +70,7 @@ public class LT0346MovingAverageFromDataStream {
                 if (q.size() == n) {
                     s -= q.pollFirst();
                 }
+                // 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,10] → [1,10,3] → [10,3,5]。
                 q.offer(val);
                 s += val;
                 return s * 1.0 / q.size();

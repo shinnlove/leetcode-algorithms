@@ -1,4 +1,7 @@
 # LeetCode 1590 · 使数组和能被 P 整除 / Make Sum Divisible by P · Medium
+# 配套笔记  ../LT_1590_前后缀与差分_使数组和能被_P_整除.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,4,2],6] → 1
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #659
 # https://leetcode.cn/problems/make-sum-divisible-by-p/
 # 前缀和 + 哈希表、枚举所有候选
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1590.Make%20Sum%20Divisible%20by%20P/README.md
 class SolutionV1:
     def minSubarray(self, nums: list[int], p: int) -> int:
+        # 1. 样例 1 中的一步  nums=[3,1,4,2], p=6 → k=4。
         k = sum(nums) % p
         if k == 0:
             return 0
@@ -33,6 +37,7 @@ class SolutionV1:
             cur = (cur + x) % p
             target = (cur - k + p) % p
             if target in last:
+                # 2. ans 是滚动维护的历史最小值。新候选 i - last[target] 不能改进时保留原值。
                 ans = min(ans, i - last[target])
             last[cur] = i
         return -1 if ans == len(nums) else ans
@@ -53,6 +58,7 @@ class SolutionV2:
             curSum = 0
             for i in range(n):
                 curSum += nums[i]
+                # 边界自测  令 i 恰好等于 l，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if i >= l:
                     curSum -= nums[i - l]
 
@@ -86,6 +92,7 @@ class SolutionV3:
             prefix = (cur_sum - remain + p) % p
             if prefix in remain_to_idx:
                 length = i - remain_to_idx[prefix]
+                # res 是滚动维护的历史最小值。新候选 length 不能改进时保留原值。
                 res = min(res, length)
             remain_to_idx[cur_sum] = i
 

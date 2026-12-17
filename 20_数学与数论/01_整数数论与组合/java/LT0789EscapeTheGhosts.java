@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 789 · 逃脱阻碍者 / Escape The Ghosts · Medium
+ * 配套笔记  ../LT_0789_数学与数论_逃脱阻碍者.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0],[0,3]],[0,1]] → true
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #2000
  * https://leetcode.cn/problems/escape-the-ghosts/
  * 曼哈顿距离
@@ -47,7 +50,6 @@ public class LT0789EscapeTheGhosts {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return Math.abs(p1[0] - p2[0]) + Math.abs(p1[1] - p2[1])` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0701_0800/s0789_escape_the_ghosts/Solution.java
      */
@@ -58,6 +60,7 @@ public class LT0789EscapeTheGhosts {
                 int selfDist = getDist(currPos, target);
                 for (int[] ghost : ghosts) {
                     int ghostDist = getDist(ghost, target);
+                    // 边界自测  令 ghostDist 恰好等于 selfDist，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if (ghostDist <= selfDist) {
                         return false;
                     }

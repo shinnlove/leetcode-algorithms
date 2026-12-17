@@ -1,4 +1,7 @@
 // LeetCode 3024 · 三角形类型 / Type of Triangle · Easy
+// 配套笔记  ../LT_3024_排序与分治_三角形类型.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,3,3]] → "equilateral"
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1308
 // https://leetcode.cn/problems/type-of-triangle/
 // 排序 + 分类讨论
@@ -14,7 +17,7 @@ namespace method1 {
 class Solution {
 public:
     string triangleType(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         if (nums[0] + nums[1] <= nums[2]) {
             return "none";

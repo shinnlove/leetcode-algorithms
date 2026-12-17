@@ -1,4 +1,8 @@
 // LeetCode 338 · 比特位计数 / Counting Bits · Easy
+// 配套笔记  ../LT_0338_动态规划_比特位计数.md
+// 用右移子问题或最低位消除递推每个数的位数。
+// 手算样例 1（参数列表 → 参考结果）  [2] → [0,1,1]
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #218
 // https://leetcode.cn/problems/counting-bits/
 // 位运算、动态规划、位运算 (DP)
@@ -42,6 +46,7 @@ public:
 }
 
 // 解法 3 · 位运算 (DP)
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // We want to compute the number of set bits (`1`s) for all numbers from `0` to `n` efficiently. A key observation from binary representation is: - Numbers repeat their bit patterns every time we reach a power of two - When a number is a power of two, it has exactly one `1` bit - Any number `i` can be written as: `i = highestPowerOfTwo ≤ i + remainder` So, the number of set bits in `i` is: > 1 (for the highest power of two) + …
 // 时间: O(n) 空间:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/counting-bits.md
@@ -49,6 +54,7 @@ namespace method3 {
 class Solution {
 public:
     vector<int> countBits(int n) {
+        // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(n + 1);
         int offset = 1;
 
@@ -56,7 +62,6 @@ public:
             if (offset * 2 == i) {
                 offset = i;
             }
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = 1 + dp[i - offset];
         }
         return dp;

@@ -1,4 +1,7 @@
 # LeetCode 3163 · 压缩字符串 III / String Compression III · Medium
+# 配套笔记  ../LT_3163_字符串专项_压缩字符串_III.md
+# 手算样例 1（参数列表 → 参考结果）  ["abcde"] → "1a1b1c1d1e"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #942
 # https://leetcode.cn/problems/string-compression-iii/
 # 双指针、逐项迭代
@@ -28,13 +31,13 @@ class SolutionV1:
         for c, v in g:
             k = len(list(v))
             while k:
+                # 样例 1 中的一步  k=1 → x=1。
                 x = min(9, k)
                 ans.append(str(x) + c)
                 k -= x
         return "".join(ans)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(ans)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3163.%20String%20Compression%20III
 class SolutionV2:
@@ -44,6 +47,7 @@ class SolutionV2:
     i = 0
     j = 0
 
+    # 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
     while i < n:
       count = 0
       while j < n and word[j] == word[i] and count < 9:

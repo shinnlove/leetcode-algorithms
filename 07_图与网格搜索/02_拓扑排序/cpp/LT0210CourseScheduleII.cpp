@@ -1,4 +1,8 @@
 // LeetCode 210 · 课程表 II / Course Schedule II · Medium
+// 配套笔记  ../LT_0210_图与网格搜索_课程表_II.md
+// 在无环判断基础上输出一种拓扑序。
+// 手算样例 1（参数列表 → 参考结果）  [2,[[1,0]]] → [0,1]
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #81
 // https://leetcode.cn/problems/course-schedule-ii/
 // 拓扑排序、Cycle Detection (DFS)、Topological Sort (DFS)
@@ -30,11 +34,11 @@ public:
         }
         vector<int> ans;
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
             ans.push_back(i);
             for (int j : g[i]) {
+                // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
                 if (--indeg[j] == 0) {
                     q.push(j);
                 }
@@ -100,6 +104,7 @@ private:
 }
 
 // 解法 3 · Topological Sort (DFS)
+// 以 dfs(nei) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // We want an order of courses such that every course appears after its prerequisites. This approach mixes Topological Sorting with DFS-style traversal. The idea is: - Start from courses that have no prerequisites (`indegree = 0`) - Once we take a course, we "remove" it by decreasing the `indegree` of courses that depend on it - When a dependent course's `indegree` becomes `0`, it is now safe to take, so we continue DFS from i…
 // 时间: O(V + E) 空间: O(V + E)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/course-schedule-ii.md
@@ -111,6 +116,7 @@ class Solution {
 
     void dfs(int node) {
         output.push_back(node);
+        // 去掉一条已经满足的依赖。剩余入度减到零才说明所有前置条件都已完成。
         indegree[node]--;
         for (int nei : adj[node]) {
             indegree[nei]--;

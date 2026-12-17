@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3650 · 边反转的最小路径总成本 / Minimum Cost Path with Edge Reversals · Medium
+ * 配套笔记  ../LT_3650_图与网格搜索_边反转的最小路径总成本.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[0,1,3],[3,1,1],[2,3,4],[0,2,2]]] → 5
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #661
  * https://leetcode.cn/problems/minimum-cost-path-with-edge-reversals/
  * Dijkstra 算法
@@ -52,9 +55,9 @@ public class LT3650MinimumCostPathWithEdgeReversals {
                 pq.offer(new int[] {0, 0});
 
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] cur = pq.poll();
                     int d = cur[0], u = cur[1];
+                    // 1. 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d > dist[u]) {
                         continue;
                     }
@@ -63,6 +66,7 @@ public class LT3650MinimumCostPathWithEdgeReversals {
                     }
                     for (int[] nei : g[u]) {
                         int v = nei[0], w = nei[1];
+                        // 2. 样例 1 中，观察本行执行后 nd 的变化（节选）  3 → 2 → 6 → 6。
                         int nd = d + w;
                         if (nd < dist[v]) {
                             dist[v] = nd;
@@ -78,7 +82,6 @@ public class LT3650MinimumCostPathWithEdgeReversals {
 
     /**
      * 解法 2 · 优先队列、队列
-     * 代码使用递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3650_minimum_cost_path_with_edge_reversals/Solution.java
      */
@@ -155,6 +158,7 @@ public class LT3650MinimumCostPathWithEdgeReversals {
                 for (int[] edge : edges) {
                     int u = edge[0];
                     int v = edge[1];
+                    // 样例 1 中，观察本行执行后 w 的变化（节选）  3 → 1 → 4 → 2。
                     int w = edge[2];
                     add(u, v, w);
                     add(v, u, 2 * w);

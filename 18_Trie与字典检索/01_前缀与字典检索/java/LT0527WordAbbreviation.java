@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 527 · 单词缩写 / Word Abbreviation · Hard
+ * 配套笔记  ../LT_0527_Trie与字典检索_单词缩写.md
+ * 手算样例 2（参数列表 → 参考结果）  [["aa","aaa"]] → ["aa","aaa"]
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1806
  * https://leetcode.cn/problems/word-abbreviation/
  * 分组字典树、枚举所有候选、Group + Least Common Prefix
@@ -74,6 +77,7 @@ public class LT0527WordAbbreviation {
             public List<String> wordsAbbreviation(List<String> words) {
                 Map<List<Integer>, Trie> tries = new HashMap<>();
                 for (var w : words) {
+                    // 样例 1 中，观察本行执行后 key 的变化（节选）  [4,4] → [3,3] → [8,11] → [2,4]。
                     var key = List.of(w.length(), w.charAt(w.length() - 1) - 'a');
                     tries.putIfAbsent(key, new Trie());
                     tries.get(key).insert(w);
@@ -92,7 +96,6 @@ public class LT0527WordAbbreviation {
 
     /**
      * 解法 2 · 枚举所有候选
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O((\Sigma ／words[i]／)^2)，空间 O(\Sigma ／words[i]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/527.%20Word%20Abbreviation
      */
@@ -110,7 +113,6 @@ public class LT0527WordAbbreviation {
             }
 
             for (List<IndexedWord> indexedWords : abbrevToIndexedWords.values()) {
-              // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
               Collections.sort(indexedWords, (a, b) -> a.word.compareTo(b.word));
               int[] lcp = new int[indexedWords.size()];
               for (int i = 1; i < indexedWords.size(); ++i) {
@@ -130,6 +132,7 @@ public class LT0527WordAbbreviation {
             final int num = n - (prefixIndex + 1) - 1;
             final int numLength = num < 10 ? 1 : num < 100 ? 2 : 3;
             final int abbrevLength = (prefixIndex + 1) + numLength + 1;
+            // 边界自测  令 abbrevLength 恰好等于 n，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (abbrevLength >= n)
               return s;
             return s.substring(0, prefixIndex + 1) + num + s.charAt(n - 1);
@@ -146,7 +149,6 @@ public class LT0527WordAbbreviation {
 
     /**
      * 解法 3 · Group + Least Common Prefix
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(\Sigma ／words[i]／log\Sigma ／words[i]／)，空间 O(\Sigma ／words[i]／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/527.%20Word%20Abbreviation
      */
@@ -186,6 +188,7 @@ public class LT0527WordAbbreviation {
             final int num = n - (prefixIndex + 1) - 1;
             final int numLength = num < 10 ? 1 : num < 100 ? 2 : 3;
             final int abbrevLength = (prefixIndex + 1) + numLength + 1;
+            // 边界自测  令 abbrevLength 恰好等于 n，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (abbrevLength >= n)
               return s;
             return s.substring(0, prefixIndex + 1) + num + s.charAt(n - 1);

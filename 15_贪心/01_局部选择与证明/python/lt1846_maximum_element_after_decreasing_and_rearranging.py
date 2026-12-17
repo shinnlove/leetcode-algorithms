@@ -1,4 +1,7 @@
 # LeetCode 1846 · 减小和重新排列数组后的最大元素 / Maximum Element After Decreasing and Rearranging · Medium
+# 配套笔记  ../LT_1846_贪心_减小和重新排列数组后的最大元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,1,2,1]] → 2
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1023
 # https://leetcode.cn/problems/maximum-element-after-decreasing-and-rearranging/
 # 排序 + 贪心、状态遍历
@@ -23,10 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1846.Maximum%20Element%20After%20Decreasing%20and%20Rearranging/README.md
 class SolutionV1:
     def maximumElementAfterDecrementingAndRearranging(self, arr: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先确定 arr 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         arr.sort()
         arr[0] = 1
         for i in range(1, len(arr)):
+            # 2. 样例 1 中的一步  i=1, arr[1]=1, arr[0]=1 → arr[1]=1。
             arr[i] = min(arr[i], arr[i - 1] + 1)
         return arr[-1]
 
@@ -39,6 +43,7 @@ class SolutionV2:
         n = len(arr)
         cnt = [0] * (n + 1)
         for x in arr:
+            # cnt 以 min(x, n) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[min(x, n)] += 1
 
         ans = 0

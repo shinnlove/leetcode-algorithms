@@ -1,4 +1,7 @@
 // LeetCode 3396 · 使数组元素互不相同所需的最少操作次数 / Minimum Number of Operations to Make Elements in Array Distinct · Easy
+// 配套笔记  ../LT_3396_数组与哈希_使数组元素互不相同所需的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,2,3,3,5,7]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1037
 // https://leetcode.cn/problems/minimum-number-of-operations-to-make-elements-in-array-distinct/
 // 哈希表 + 倒序遍历
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 频数表
-// 完整实现位于本题的 C++ 文件。返回处 `return 0` 给出了这一版最终取值的位置。
 // 时间 O(n + r)，空间 O(r)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-operations-to-make-elements-in-array-distinct.cpp
 namespace method2 {

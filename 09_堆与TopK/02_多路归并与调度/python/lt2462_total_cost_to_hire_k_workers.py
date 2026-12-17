@@ -1,4 +1,7 @@
 # LeetCode 2462 · 雇佣 K 位工人的总代价 / Total Cost to Hire K Workers · Medium
+# 配套笔记  ../LT_2462_堆与TopK_雇佣_K_位工人的总代价.md
+# 手算样例 1（参数列表 → 参考结果）  [[17,12,10,2,7,2,11,20,8],3,4] → 11
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #1016
 # https://leetcode.cn/problems/total-cost-to-hire-k-workers/
 # 优先队列（小根堆）、堆, 双指针
@@ -25,10 +28,10 @@ class SolutionV1:
     def totalCost(self, costs: list[int], k: int, candidates: int) -> int:
         n = len(costs)
         if candidates * 2 >= n:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             return sum(sorted(costs)[:k])
         pq = []
         for i, c in enumerate(costs[:candidates]):
+            # 1. 样例 1 中的一步  pq=[], c=17, i=0 → pq=[(17,0)]。
             heappush(pq, (c, i))
         for i in range(n - candidates, n):
             heappush(pq, (costs[i], i))
@@ -36,8 +39,8 @@ class SolutionV1:
         l, r = candidates, n - candidates - 1
         ans = 0
         for _ in range(k):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             c, i = heappop(pq)
+            # 2. 本轮对 ans 的贡献是 c。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += c
             if l > r:
                 continue
@@ -50,7 +53,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 堆, 双指针
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(c + klogc)，空间 O(c)；时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/total-cost-to-hire-k-workers.cpp
 # Time:  O(c + klogc)
@@ -74,8 +76,8 @@ class SolutionV2(object):
         result = 0
         for _ in range(k):
             if not min_heap2 or (min_heap1 and min_heap1[0] <= min_heap2[0]):
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 result += heapq.heappop(min_heap1)
+                # 边界自测  令 left 恰好等于 right，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if left <= right:
                     heapq.heappush(min_heap1, costs[left])
                     left += 1

@@ -1,4 +1,7 @@
 // LeetCode 2870 · 使数组为空的最少操作次数 / Minimum Number of Operations to Make Array Empty · Medium
+// 配套笔记  ../LT_2870_数组与哈希_使数组为空的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,3,3,2,2,4,2,3,4]] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1173
 // https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-empty/
 // 哈希表 + 贪心、递归、动态规划 (自顶向下)
@@ -17,6 +20,7 @@ public:
     int minOperations(vector<int>& nums) {
         unordered_map<int, int> count;
         for (int num : nums) {
+            // count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++count[num];
         }
         int ans = 0;
@@ -41,6 +45,7 @@ public:
     int minOperations(vector<int>& nums) {
         unordered_map<int, int> count;
         for (int num : nums) {
+            // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 
@@ -50,6 +55,7 @@ public:
             if (op == INT_MAX) {
                 return -1;
             }
+            // 2. 本轮对 res 的贡献是 op。手推时保留累加前后的两个值，检查是否多算了一次。
             res += op;
         }
 
@@ -82,6 +88,7 @@ public:
     int minOperations(vector<int>& nums) {
         unordered_map<int, int> count;
         for (int num : nums) {
+            // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
 
@@ -91,6 +98,7 @@ public:
             if (op == INT_MAX) {
                 return -1;
             }
+            // 2. 本轮对 res 的贡献是 op。手推时保留累加前后的两个值，检查是否多算了一次。
             res += op;
         }
 

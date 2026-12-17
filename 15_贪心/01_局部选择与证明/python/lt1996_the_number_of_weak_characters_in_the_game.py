@@ -1,4 +1,7 @@
 # LeetCode 1996 · 游戏中弱角色的数量 / The Number of Weak Characters in the Game · Medium
+# 配套笔记  ../LT_1996_贪心_游戏中弱角色的数量.md
+# 手算样例 1（参数列表 → 参考结果）  [[[5,5],[6,3],[3,6]]] → 0
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1644
 # https://leetcode.cn/problems/the-number-of-weak-characters-in-the-game/
 # 排序 + 遍历
@@ -22,11 +25,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1996.The%20Number%20of%20Weak%20Characters%20in%20the%20Game/README.md
 class SolutionV1:
     def numberOfWeakCharacters(self, properties: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  properties=[[5,5],[6,3],[3,6]] → properties=[[6,3],[5,5],[3,6]]。
         properties.sort(key=lambda x: (-x[0], x[1]))
         ans = mx = 0
         for _, x in properties:
             ans += x < mx
+            # 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
         return ans
 
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(sort)，空间 O(sort)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1996.%20The%20Number%20of%20Weak%20Characters%20in%20the%20Game
 class SolutionV2:
@@ -53,6 +56,7 @@ class SolutionV2:
 
     for attack, defense in properties:
       if maxDefenses[attack + 1] > defense:
+        # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
 
     return ans
@@ -60,7 +64,6 @@ class SolutionV2:
 
 
 # 解法 3 · 排序、哈希计数
-# 代码使用散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/the-number-of-weak-characters-in-the-game.cpp
 
@@ -74,8 +77,8 @@ class SolutionV3(object):
         for a, d in properties:
             lookup[a].append(d)
         result = max_d = 0
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for a in sorted(lookup.keys(), reverse=True):
             result += sum(d < max_d for d in lookup[a])
+            # max_d 是滚动维护的历史最大值。新候选 max(lookup[a]) 不能改进时保留原值。
             max_d = max(max_d, max(lookup[a]))
         return result

@@ -1,4 +1,8 @@
 // LeetCode 219 · 存在重复元素 II / Contains Duplicate II · Easy
+// 配套笔记  ../LT_0219_数组与哈希_存在重复元素_II.md
+// 增加下标距离限制，维护最近出现位置。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,1],3] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #135
 // https://leetcode.cn/problems/contains-duplicate-ii/
 // 哈希表、哈希集合、枚举所有候选
@@ -43,6 +47,7 @@ public:
                 window.erase(nums[L]);
                 L++;
             }
+            // 在 window 中查找 nums[R]。用 find 查询可以避免下标访问在缺失时插入新键。
             if (window.find(nums[R]) != window.end()) {
                 return true;
             }

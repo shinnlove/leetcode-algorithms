@@ -1,4 +1,7 @@
 // LeetCode 121 · 买卖股票的最佳时机 / Best Time to Buy and Sell Stock · Easy
+// 配套笔记  ../LT_0121_动态规划_买卖股票的最佳时机.md
+// 手算样例 1（参数列表 → 参考结果）  [[7,1,5,3,6,4]] → 5
+// 自测  价格只跌时答案为 0。每个卖出日都只能使用此前的买入价。
 // 11_动态规划 / 02_状态机与股票 · 全局 #23
 // https://leetcode.cn/problems/best-time-to-buy-and-sell-stock/
 // 枚举 + 维护前缀最小值、相邻日收益上的最大子数组、分治合并最低买价与最高卖价
@@ -15,6 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int maxProfit(vector<int>& prices) {
+        // 把今天当作卖出日，历史最低买入价能给出截至今天的最佳买卖差额。
         int ans = 0, mi = prices[0];
         for (int& v : prices) {
             ans = max(ans, v - mi);
@@ -35,6 +39,7 @@ public:
     int maxProfit(vector<int>& a){
         int ending=0,best=0;
         for(int i=1;i<(int)a.size();i++){
+            // best 是滚动维护的历史最大值。新候选 ending 不能改进时保留原值。
             ending=max(0,ending+a[i]-a[i-1]);best=max(best,ending);
         }
         return best;

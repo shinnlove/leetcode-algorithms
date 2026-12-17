@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1059 · 从起点到终点的所有路径 / All Paths from Source Lead to Destination · Medium
+ * 配套笔记  ../LT_1059_图与网格搜索_从起点到终点的所有路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[0,2]],0,2] → false
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1736
  * https://leetcode.cn/problems/all-paths-from-source-lead-to-destination/
  * DFS
@@ -27,6 +30,7 @@ public class LT1059AllPathsFromSourceLeadToDestination {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(source) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 要确认从 $source$ 出发的每条路径都停在 $destination$ 且图中无环通向别处。 $n,m≤ 10^4$，应对每个点记忆「正在访问 / 已确认可达终点」，以免重复搜索。 终点若仍有出边则不能作为终止。DFS 遇状态 $1$ 为环；无出边则必须等于终点；否则先标 $1$ 再要求所有后继成功，最后标 $2$。 从 $source$ 出发的搜索结果即为答案。
      * 时间复杂度 O(n + m)，空间复杂度 O(n + m)。其中 n 和 m 分别为节点数和边数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1059.All%20Paths%20from%20Source%20Lead%20to%20Destination/README.md
@@ -73,7 +77,6 @@ public class LT1059AllPathsFromSourceLeadToDestination {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return graph` 给出了这一版最终取值的位置。
      * 遍历每个顶点、每条边常数次，含构图 O(V+E) 时间与 O(V+E) 空间；复制邻居列表与输出也在此界内。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1059.java
      */

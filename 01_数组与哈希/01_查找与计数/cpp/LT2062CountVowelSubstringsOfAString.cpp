@@ -1,4 +1,7 @@
 // LeetCode 2062 · 统计字符串中的元音子字符串 / Count Vowel Substrings of a String · Easy
+// 配套笔记  ../LT_2062_数组与哈希_统计字符串中的元音子字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["aeiouu"] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1432
 // https://leetcode.cn/problems/count-vowel-substrings-of-a-string/
 // 暴力枚举 + 哈希表、哈希计数
@@ -36,7 +39,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 完整实现位于本题的 C++ 文件。返回处 `return kVowels.find(c) != string_view::npos` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2062.%20Count%20Vowel%20Substrings%20of%20a%20String
 namespace method2 {
@@ -73,13 +75,13 @@ class Solution {
 
   bool isVowel(char c) {
     static constexpr string_view kVowels = "aeiou";
+    // 在 kVowels 中查找 c。用 find 查询可以避免下标访问在缺失时插入新键。
     return kVowels.find(c) != string_view::npos;
   }
 };
 }
 
 // 解法 3 · 哈希计数、哈希集合
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-vowel-substrings-of-a-string.cpp
 namespace method3 {
@@ -105,6 +107,7 @@ private:
                 left = right = i + 1;
                 continue;
             }
+            // cnt 以 word[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[word[i]];
             for (; size(cnt) > k - 1; ++right) {
                 if (!--cnt[word[right]]) {

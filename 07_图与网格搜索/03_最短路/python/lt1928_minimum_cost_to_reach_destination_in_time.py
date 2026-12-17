@@ -1,4 +1,7 @@
 # LeetCode 1928 · 规定时间内到达终点的最小花费 / Minimum Cost to Reach Destination in Time · Hard
+# 配套笔记  ../LT_1928_图与网格搜索_规定时间内到达终点的最小花费.md
+# 手算样例 1（参数列表 → 参考结果）  [30,[[0,1,10],[1,2,10],[2,5,10],[0,3,1],[3,4,10],[4,5,15]],[5,1,2,20,20,3]] → 11
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #891
 # https://leetcode.cn/problems/minimum-cost-to-reach-destination-in-time/
 # 动态规划、堆
@@ -27,17 +30,18 @@ class SolutionV1:
     ) -> int:
         m, n = maxTime, len(passingFees)
         f = [[inf] * n for _ in range(m + 1)]
+        # 1. 样例 1 中的一步  passingFees[0]=5 → f[0][0]=5。
         f[0][0] = passingFees[0]
         for i in range(1, m + 1):
             for x, y, t in edges:
                 if t <= i:
+                    # 2. 写入 f[i][x] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][x] = min(f[i][x], f[i - t][y] + passingFees[x])
                     f[i][y] = min(f[i][y], f[i - t][x] + passingFees[y])
         ans = min(f[i][n - 1] for i in range(m + 1))
         return ans if ans < inf else -1
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1928.%20Minimum%20Cost%20to%20Reach%20Destination%20in%20Time
 class SolutionV2:
@@ -74,7 +78,6 @@ class SolutionV2:
     minHeap = [(cost[src], dist[src], src)]  # (cost[u], dist[u], u)
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       currCost, d, u = heapq.heappop(minHeap)
       if u == dst:
         return cost[dst]
@@ -99,7 +102,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · Dijkstra's algorithm
-# 代码使用优先队列、散列表。与首解相比，省去二维状态表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O((／E／ + ／V／) * log／V／) = O(／E／ * log／V／),，空间 O(／E／ + ／V／) = O(／E／)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-reach-destination-in-time.cpp
 # Time:  O((|E| + |V|) * log|V|) = O(|E| * log|V|),
@@ -127,7 +129,6 @@ class SolutionV3(object):
         best[0] = 0
         min_heap = [(passingFees[0], 0, 0)]
         while min_heap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             result, u, w = heapq.heappop(min_heap)
             if w > maxTime:  # state with best[u] < w can't be filtered, which may have less cost
                 continue

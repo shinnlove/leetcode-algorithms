@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2551 · 将珠子放入背包中 / Put Marbles in Bags · Hard
+ * 配套笔记  ../LT_2551_堆与TopK_将珠子放入背包中.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5,1],2] → 4
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #611
  * https://leetcode.cn/problems/put-marbles-in-bags/
  * 问题转化 + 排序、动态规划 (自顶向下)、堆
@@ -47,12 +50,12 @@ public class LT2551PutMarblesInBags {
                 for (int i = 0; i < n - 1; ++i) {
                     arr[i] = weights[i] + weights[i + 1];
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 long ans = 0;
                 for (int i = 0; i < k - 1; ++i) {
                     ans -= arr[i];
+                    // 2. 本轮对 ans 的贡献是 arr[n - 2 - i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += arr[n - 2 - i];
                 }
                 return ans;
@@ -62,6 +65,7 @@ public class LT2551PutMarblesInBags {
 
     /**
      * 解法 2 · 动态规划 (自顶向下)
+     * 以 dfs(0, k - 1, weights, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * We need to partition marbles into k bags and find the difference between maximum and minimum possible scores. Each bag's cost is the sum of its first and last marble weights. Using memoization, we can explore all possible partition points. At each position, we decide whether to make a cut (starting a new bag) or continue the current bag, tracking both max and min scores simultaneously.
      * 时间: O(n * k) 空间: O(n * k)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/put-marbles-in-bags.md
@@ -77,6 +81,7 @@ public class LT2551PutMarblesInBags {
             }
 
             private long[] dfs(int i, int k, int[] weights, int n) {
+                // 样例 1 中，观察本行执行后 key 的变化（节选）  "0,1" → "1,0" → "1,1" → "2,0"。
                 String key = i + "," + k;
                 if (cache.containsKey(key)) return cache.get(key);
                 if (k == 0) return new long[]{0L, 0L};
@@ -115,18 +120,17 @@ public class LT2551PutMarblesInBags {
                 PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
                 for (int i = 0; i < weights.length - 1; i++) {
+                    // 样例 1 中，观察本行执行后 split 的变化（节选）  4 → 8 → 6。
                     int split = weights[i] + weights[i + 1];
 
                     if (minHeap.size() < k - 1) minHeap.offer(split);
                     else if (split > minHeap.peek()) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         minHeap.poll();
                         minHeap.offer(split);
                     }
 
                     if (maxHeap.size() < k - 1) maxHeap.offer(split);
                     else if (split < maxHeap.peek()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         maxHeap.poll();
                         maxHeap.offer(split);
                     }

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2419 · 按位与最大的最长子数组 / Longest Subarray With Maximum Bitwise AND · Medium
+ * 配套笔记  ../LT_2419_位运算_按位与最大的最长子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,2,2]] → 2
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1852
  * https://leetcode.cn/problems/longest-subarray-with-maximum-bitwise-and/
  * 脑筋急转弯
@@ -36,6 +39,7 @@ public class LT2419LongestSubarrayWithMaximumBitwiseAnd {
                 int ans = 0, cnt = 0;
                 for (int x : nums) {
                     if (x == mx) {
+                        // ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                         ans = Math.max(ans, ++cnt);
                     } else {
                         cnt = 0;

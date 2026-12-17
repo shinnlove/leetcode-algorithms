@@ -1,4 +1,8 @@
 // LeetCode 31 · 下一个排列 / Next Permutation · Medium
+// 配套笔记  ../LT_0031_双指针_下一个排列.md
+// 找最后一个上升位置，交换后逆序后缀。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,3,2]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #128
 // https://leetcode.cn/problems/next-permutation/
 // 两次遍历、贪心、枚举所有候选
@@ -46,6 +50,7 @@ public:
         while (i >= 0 && nums[i] >= nums[i + 1]) {
             i--;
         }
+        // 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (i >= 0) {
             int j = n - 1;
             while (nums[j] <= nums[i]) {
@@ -70,7 +75,7 @@ class Solution {
 public:
     void nextPermutation(vector<int>& nums) {
         auto perms = permute(nums);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 perms 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(perms.begin(), perms.end());
         for (int i = 0; i < perms.size(); i++) {
             if (perms[i] == nums) {
@@ -83,6 +88,7 @@ public:
 
 private:
     vector<vector<int>> permute(vector<int> nums) {
+        // 2. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         vector<vector<int>> res;
         vector<int> path;

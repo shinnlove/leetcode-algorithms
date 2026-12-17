@@ -1,4 +1,7 @@
 // LeetCode 1439 · 有序矩阵中的第 k 个最小数组和 / Find the Kth Smallest Sum of a Matrix With Sorted Rows · Hard
+// 配套笔记  ../LT_1439_二分查找_有序矩阵中的第_k_个最小数组和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,3,11],[2,4,6]],5] → 7
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1325
 // https://leetcode.cn/problems/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows/
 // 逐行遍历 + 排序
@@ -25,7 +28,7 @@ public:
                     cur[i++] = pre[j] + v;
                 }
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 先使 cur 有序，后面的二分才能根据中点判断整侧元素。
             sort(cur, cur + i);
             size = min(i, k);
             for (int j = 0; j < size; ++j) {
@@ -38,7 +41,6 @@ public:
 }
 
 // 解法 2 · 堆
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(m * klogk)，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows.cpp
 namespace method2 {
@@ -58,12 +60,12 @@ public:
 private:
     vector<int> kSmallestPairs(const vector<int>& nums1, const vector<int>&  nums2, int k) {
         vector<int> result;
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> min_heap;
         for (int c = 0; c < min(int(nums1.size()), k); ++c) {
             min_heap.emplace(nums1[c] + nums2[0], 0);
         }
         while (result.size() != k && !min_heap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             const auto [total, c] = min_heap.top(); min_heap.pop();
             result.emplace_back(total);
             if (c + 1 == nums2.size()) {
@@ -77,7 +79,6 @@ private:
 }
 
 // 解法 3 · 堆、二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 // 时间 O((k + m) * log(m * MAX_NUM)) ~ O(k * m * log(m * MAX_NUM))，空间 O(m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-kth-smallest-sum-of-a-matrix-with-sorted-rows.cpp
 namespace method3 {
@@ -90,11 +91,13 @@ public:
         }
         int left = mat.size(), right = mat.size() * max_num;
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             const auto& mid = left + (right - left) / 2;
             const auto& cnt = countArraysHaveSumLessOrEqual(mat, k, 0, mid);
             if (cnt >= k) {
                 right = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }

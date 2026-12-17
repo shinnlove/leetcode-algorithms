@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3454 · 分割正方形 II / Separate Squares II · Hard
+ * 配套笔记  ../LT_3454_二分查找_分割正方形_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[2,2,1]]] → 1.0
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1467
  * https://leetcode.cn/problems/separate-squares-ii/
  * 扫描线
@@ -55,6 +58,7 @@ public class LT3454SeparateSquaresIi {
                 tr[u].l = l;
                 tr[u].r = r;
                 if (l != r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     build(u << 1, l, mid);
                     build(u << 1 | 1, mid + 1, r);
@@ -96,6 +100,7 @@ public class LT3454SeparateSquaresIi {
                 Set<Integer> xs = new HashSet<>();
                 List<int[]> segs = new ArrayList<>();
                 for (int[] sq : squares) {
+                    // 2. 样例 1 中，观察本行执行后 x1 的变化（节选）  0 → 2。
                     int x1 = sq[0], y1 = sq[1], l = sq[2];
                     int x2 = x1 + l, y2 = y1 + l;
                     xs.add(x1);
@@ -103,13 +108,13 @@ public class LT3454SeparateSquaresIi {
                     segs.add(new int[] {y1, x1, x2, 1});
                     segs.add(new int[] {y2, x1, x2, -1});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 segs.sort(Comparator.comparingInt(a -> a[0]));
                 int[] st = new int[xs.size()];
                 int i = 0;
                 for (int x : xs) {
                     st[i++] = x;
                 }
+                // 3. 先使 st 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(st);
                 SegmentTree tree = new SegmentTree(st);
                 Map<Integer, Integer> d = new HashMap<>(st.length);
@@ -204,6 +209,7 @@ public class LT3454SeparateSquaresIi {
                     if (ql <= l && r <= qr) {
                         count[idx] += val;
                     } else {
+                        // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                         int mid = (l + r) / 2;
                         update(2 * idx + 1, l, mid, ql, qr, val);
                         update(2 * idx + 2, mid + 1, r, ql, qr, val);
@@ -237,6 +243,7 @@ public class LT3454SeparateSquaresIi {
                     int x = s[0];
                     int y = s[1];
                     int l = s[2];
+                    // 2. 样例 1 中，观察本行执行后 x2 的变化（节选）  1 → 3。
                     int x2 = x + l;
                     int y2 = y + l;
                     events[idx++] = new Event(y, x, x2, 1);
@@ -244,13 +251,14 @@ public class LT3454SeparateSquaresIi {
                     xList.add(x);
                     xList.add(x2);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 先使 events 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(events);
                 int m = xList.size();
                 int[] xCords = new int[m];
                 for (int i = 0; i < m; i++) {
                     xCords[i] = xList.get(i);
                 }
+                // 4. 先使 xCords 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(xCords);
                 int uniqueCount = 0;
                 for (int i = 0; i < m; i++) {

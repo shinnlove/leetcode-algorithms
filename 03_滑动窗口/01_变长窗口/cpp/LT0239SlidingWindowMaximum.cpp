@@ -1,4 +1,8 @@
 // LeetCode 239 · 滑动窗口最大值 / Sliding Window Maximum · Hard
+// 配套笔记  ../LT_0239_滑动窗口_滑动窗口最大值.md
+// 窗口向右移动时删除过期下标，队尾淘汰不可能再成为最大值的元素。
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,-1,-3,5,3,6,7],3] → [3,3,5,5,6,7]
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #79
 // https://leetcode.cn/problems/sliding-window-maximum/
 // 优先队列（大根堆）、单调队列、线段树
@@ -9,7 +13,7 @@ using namespace std;
 
 // 解法 1 · 优先队列（大根堆）
 // 每个窗口内再扫一遍求最大，总时间为 $O(nk)$。大根堆可在对数时间内给出当前最大，过期下标在堆顶时再弹出。 先放入前 $k-1$ 个，随后每纳入一个新元素并清理过期堆顶，堆顶即为该窗口最大值。 我们可以使用优先队列（大根堆）来维护滑动窗口中的最大值。 先将前 $k-1$ 个元素加入优先队列，接下来从第 $k$ 个元素开始，将新元素加入优先队列，同时判断堆顶元素是否滑出窗口，如果滑出窗口则将堆顶元素弹出。然后我们将堆顶元素加入结果数组。
-// 时间复杂度 O(n log k)，空间复杂度 O(k)。其中 n 为数组长度。
+// 最坏时间 O(n log n)，辅助空间 O(n)。仅删除过期堆顶，严格递增时较小的过期元素会留在堆中。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0239.Sliding%20Window%20Maximum/README.md
 namespace method1 {
 class Solution {
@@ -23,7 +27,6 @@ public:
         vector<int> ans;
         for (int i = k - 1; i < n; ++i) {
             q.push({nums[i], -i});
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (-q.top().second <= i - k) {
                 q.pop();
             }
@@ -90,8 +93,10 @@ public:
     }
 
     int query(int l, int r) {
+        // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int res = INT_MIN;
         for (l += n, r += n + 1; l < r; l >>= 1, r >>= 1) {
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             if (l & 1) res = max(res, tree[l++]);
             if (r & 1) res = max(res, tree[--r]);
         }

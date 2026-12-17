@@ -1,4 +1,7 @@
 // LeetCode 3225 · 网格图操作后的最大分数 / Maximum Score From Grid Operations · Hard
+// 配套笔记  ../LT_3225_动态规划_网格图操作后的最大分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,0,0,0],[0,0,3,0,0],[0,1,0,0,0],[5,0,0,3,0],[0,0,0,0,2]]] → 11
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1226
 // https://leetcode.cn/problems/maximum-score-from-grid-operations/
 // 动态规划 + 前缀和
@@ -50,6 +53,7 @@ public:
         for (int h1 = 0; h1 <= n; ++h1) {
             for (int h2 = 0; h2 <= n; ++h2) {
                 if (f[h1][h2] != inf) {
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, f[h1][h2] + max(0LL, s[n - 1][h2] - s[n - 1][h1]));
                 }
             }
@@ -60,7 +64,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(prevPick)` 给出了这一版最终取值的位置。
 // 时间 O(n^3)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3225.%20Maximum%20Score%20From%20Grid%20Operations
 namespace method2 {
@@ -89,6 +92,7 @@ class Solution {
       // previous selected elements.
       for (int curr = 0; curr <= n; ++curr)
         for (int prev = 0; prev <= n; ++prev)
+          // 边界自测  令 curr 恰好等于 prev，不会进入这一分支。若改变比较符号，最小反例是什么？
           if (curr > prev) {
             // 1. The current bottom is deeper than the previous bottom.
             // Get the score of grid[prev..curr)[j - 1] for pick and skip.
@@ -112,7 +116,6 @@ class Solution {
 }
 
 // 解法 3 · 前缀和, 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return ranges::max(dp[1])` 给出了这一版最终取值的位置。
 // 时间 O(n^3)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-score-from-grid-operations.cpp
 namespace method3 {

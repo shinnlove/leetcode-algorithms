@@ -1,4 +1,8 @@
 // LeetCode 1493 · 删掉一个元素以后全为 1 的最长子数组 / Longest Subarray of 1's After Deleting One Element · Medium
+// 配套笔记  ../LT_1493_滑动窗口_删掉一个元素以后全为_1_的最长子数组.md
+// 必须删除一个元素，答案要扣除删除位置。
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,0,1]] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #221
 // https://leetcode.cn/problems/longest-subarray-of-1s-after-deleting-one-element/
 // 枚举、双指针、双指针（优化）
@@ -29,6 +33,7 @@ public:
         }
         int ans = 0;
         for (int i = 0; i < n; ++i) {
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, left[i] + right[i + 1]);
         }
         return ans;
@@ -50,6 +55,7 @@ public:
             while (cnt > 1) {
                 cnt -= nums[j++] ^ 1;
             }
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j);
         }
         return ans;
@@ -68,6 +74,7 @@ public:
         int cnt = 0, l = 0;
         for (int x : nums) {
             cnt += x ^ 1;
+            // 边界自测  令 cnt 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (cnt > 1) {
                 cnt -= nums[l++] ^ 1;
             }

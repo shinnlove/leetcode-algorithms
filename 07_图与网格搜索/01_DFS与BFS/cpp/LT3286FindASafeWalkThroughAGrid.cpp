@@ -1,4 +1,7 @@
 // LeetCode 3286 · 穿越网格图的安全路径 / Find a Safe Walk Through a Grid · Medium
+// 配套笔记  ../LT_3286_图与网格搜索_穿越网格图的安全路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,1,0,0,0],[0,1,0,1,0],[0,0,0,1,0]],1] → true
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1236
 // https://leetcode.cn/problems/find-a-safe-walk-through-a-grid/
 // BFS
@@ -20,9 +23,9 @@ public:
         dist[0][0] = grid[0][0];
         queue<pair<int, int>> q;
         q.emplace(0, 0);
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [x, y] = q.front();
             q.pop();
             for (int i = 0; i < 4; ++i) {
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 广度优先搜索、哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n)，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-a-safe-walk-through-a-grid.cpp
 namespace method2 {
@@ -51,6 +53,7 @@ namespace method2 {
 class Solution {
 public:
     bool findSafeWalk(vector<vector<int>>& grid, int health) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions = {{0, 1}, {0, -1},
                                                           {1, 0}, {-1, 0}};
         const pair<int, int> b = {0, 0}, t = {size(grid) - 1, size(grid[0]) - 1};

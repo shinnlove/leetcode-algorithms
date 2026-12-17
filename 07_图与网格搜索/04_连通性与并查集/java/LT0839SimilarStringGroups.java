@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 839 · 相似字符串组 / Similar String Groups · Hard
+ * 配套笔记  ../LT_0839_图与网格搜索_相似字符串组.md
+ * 手算样例 1（参数列表 → 参考结果）  [["tars","rats","arts","star"]] → 2
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1074
  * https://leetcode.cn/problems/similar-string-groups/
  * 并查集
@@ -47,12 +50,14 @@ public class LT0839SimilarStringGroups {
 
             public int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  1 → 2。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -81,7 +86,6 @@ public class LT0839SimilarStringGroups {
                                 ++diff;
                             }
                         }
-                        // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         if (diff <= 2 && uf.union(i, j)) {
                             --cnt;
                         }
@@ -95,7 +99,6 @@ public class LT0839SimilarStringGroups {
 
     /**
      * 解法 2 · 层次、队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0839_similar_string_groups/Solution.java
      */
@@ -106,6 +109,7 @@ public class LT0839SimilarStringGroups {
                 int res = 0;
                 for (int i = 0; i < strs.length; i++) {
                     if (!visited[i]) {
+                        // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2。
                         res++;
                         bfs(i, visited, strs);
                     }
@@ -116,15 +120,16 @@ public class LT0839SimilarStringGroups {
             private void bfs(int i, boolean[] visited, String[] strs) {
                 Queue<String> qu = new LinkedList<>();
                 qu.add(strs[i]);
+                // 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[i] = true;
                 while (!qu.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     String s = qu.poll();
                     for (int j = 0; j < strs.length; j++) {
                         if (visited[j]) {
                             continue;
                         }
                         if (isSimilar(s, strs[j])) {
+                            // 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                             visited[j] = true;
                             qu.add(strs[j]);
                         }

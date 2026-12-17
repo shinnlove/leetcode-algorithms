@@ -1,4 +1,7 @@
 # LeetCode 3217 · 从链表中移除在数组中存在的节点 / Delete Nodes From Linked List Present in Array · Medium
+# 配套笔记  ../LT_3217_链表_从链表中移除在数组中存在的节点.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[1,2,3,4,5]] → [4,5]
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #732
 # https://leetcode.cn/problems/delete-nodes-from-linked-list-present-in-array/
 # 哈希表
@@ -30,11 +33,14 @@ class SolutionV1:
         self, nums: list[int], head: Optional[ListNode]
     ) -> Optional[ListNode]:
         s = set(nums)
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         pre = dummy = ListNode(next=head)
         while pre.next:
             if pre.next.val in s:
+                # 2. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
                 pre.next = pre.next.next
             else:
+                # 3. 样例 1 中的一步  pre.next=4→5, pre=0→4→5 → pre=4→5。
                 pre = pre.next
         return dummy.next
 

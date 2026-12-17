@@ -1,4 +1,7 @@
 # LeetCode 2148 · 元素计数 / Count Elements With Strictly Smaller and Greater Elements  · Easy
+# 配套笔记  ../LT_2148_排序与分治_元素计数.md
+# 手算样例 1（参数列表 → 参考结果）  [[11,7,2,15]] → 2
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1753
 # https://leetcode.cn/problems/count-elements-with-strictly-smaller-and-greater-elements/
 # 求最小值和最大值

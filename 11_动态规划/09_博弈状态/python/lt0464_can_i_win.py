@@ -1,4 +1,7 @@
 # LeetCode 464 · 我能赢吗 / Can I Win · Medium
+# 配套笔记  ../LT_0464_动态规划_我能赢吗.md
+# 手算样例 1（参数列表 → 参考结果）  [10,11] → false
+# 自测  每走一步都要明确下一步由谁决策。若记录当前玩家的优势，轮到对手时视角也随之改变。
 # 11_动态规划 / 09_博弈状态 · 全局 #899
 # https://leetcode.cn/problems/can-i-win/
 # 状态压缩 + 记忆化搜索、记忆化、动态规划、位运算、位运算
@@ -24,11 +27,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0464.Can%20I%20Win/README.md
 class SolutionV1:
     def canIWin(self, maxChoosableInteger: int, desiredTotal: int) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(mask: int, s: int) -> bool:
             for i in range(1, maxChoosableInteger + 1):
                 if mask >> i & 1 ^ 1:
+                    # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     if s + i >= desiredTotal or not dfs(mask | 1 << i, s + i):
                         return True
             return False
@@ -38,7 +42,6 @@ class SolutionV1:
         return dfs(0, 0)
 
 # 解法 2 · 记忆化、动态规划、位运算
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(n \codt turns)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/464.%20Can%20I%20Win
 class SolutionV2:
@@ -59,6 +62,7 @@ class SolutionV2:
       if total <= 0:
         return False
       return any((used >> i & 1) == 0
+                 # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                  and not dp(total - i, used | 1 << i)
                  for i in range(1, maxChoosableInteger + 1))
 
@@ -80,6 +84,7 @@ class SolutionV3(object):
         """
         def canIWinHelper(maxChoosableInteger, desiredTotal, visited, lookup):
             if visited in lookup:
+                # 需要交出的状态是 lookup[visited]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return lookup[visited]
 
             mask = 1

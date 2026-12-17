@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 145 · 二叉树的后序遍历 / Binary Tree Postorder Traversal · Easy
+ * 配套笔记  ../LT_0145_二叉树与多叉树_二叉树的后序遍历.md
+ * 递归：后序是「左、右、根」。递归先走完左右再记录根。 n\le 100，递归栈可以接受。进阶要求迭代。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [3,2,1]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #619
  * https://leetcode.cn/problems/binary-tree-postorder-traversal/
  * 递归、栈实现后序遍历、Morris 实现后序遍历
@@ -35,11 +39,14 @@ public class LT0145BinaryTreePostorderTraversal {
             }
 
             private void dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(root.left);
                 dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [3] → [3,2] → [3,2,1]。
                 ans.add(root.val);
             }
         }
@@ -55,12 +62,14 @@ public class LT0145BinaryTreePostorderTraversal {
         public static class Solution {
             public List<Integer> postorderTraversal(TreeNode root) {
                 LinkedList<Integer> ans = new LinkedList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
                 Deque<TreeNode> stk = new ArrayDeque<>();
                 stk.push(root);
                 while (!stk.isEmpty()) {
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3)。
                     TreeNode node = stk.pop();
                     ans.addFirst(node.val);
                     if (node.left != null) {
@@ -88,6 +97,7 @@ public class LT0145BinaryTreePostorderTraversal {
                 while (root != null) {
                     if (root.right == null) {
                         ans.addFirst(root.val);
+                        // 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(3) → 树节点(1)。
                         root = root.left;
                     } else {
                         TreeNode next = root.right;

@@ -1,4 +1,8 @@
 # LeetCode 987 · 二叉树的垂序遍历 / Vertical Order Traversal of a Binary Tree · Hard
+# 配套笔记  ../LT_0987_二叉树与多叉树_二叉树的垂序遍历.md
+# 同列同行还需按值排序，不能直接照搬 314。
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,20,null,null,15,7]] → [[9],[3,15],[20],[7]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #358
 # https://leetcode.cn/problems/vertical-order-traversal-of-a-binary-tree/
 # DFS + 排序
@@ -29,20 +33,23 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def verticalTraversal(self, root: Optional[TreeNode]) -> list[list[int]]:
         def dfs(root: Optional[TreeNode], i: int, j: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             nodes.append((j, i, root.val))
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, i + 1, j - 1)
             dfs(root.right, i + 1, j + 1)
 
         nodes = []
         dfs(root, 0, 0)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 直接重排 nodes 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nodes.sort()
         ans = []
         prev = -2000
         for j, _, val in nodes:
             if prev != j:
+                # 4. 样例 1 中的一步  ans=[] → ans=[[]]。
                 ans.append([])
                 prev = j
             ans[-1].append(val)
@@ -74,7 +81,6 @@ class SolutionV2:
         leftmost_col, rightmost_col = 0, 0
 
         while queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node, row, column = queue.popleft()
 
             if column < leftmost_col:
@@ -97,7 +103,7 @@ class SolutionV2:
         for column_values in columns_values:
             vertical_traversal.append([])
 
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 column_values 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             column_values.sort()
             for _, value in column_values:
                 vertical_traversal[-1].append(value)
@@ -107,7 +113,7 @@ class SolutionV2:
 
 
 # 解法 3 · 深度优先搜索、排序、哈希计数
-# 代码使用散列表。 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
+# 以 dfs(node.left, x - 1, y - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 时间 O(nlog n/k) = O(nlog n), 其中 k = \text{width(tree)}，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/987.%20Vertical%20Order%20Traversal%20of%20a%20Binary%20Tree
 class SolutionV3:
@@ -119,12 +125,12 @@ class SolutionV3:
       if not node:
         return
       xToNodes[x].append((-y, node.val))
+      # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
       dfs(node.left, x - 1, y - 1)
       dfs(node.right, x + 1, y - 1)
 
     dfs(root, 0, 0)
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for _, nodes in sorted(xToNodes.items(), key=lambda x: x[0]):
       ans.append([val for _, val in sorted(nodes)])
 

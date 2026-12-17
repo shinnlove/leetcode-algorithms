@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3327 · 判断 DFS 字符串是否是回文串 / Check if DFS Strings Are Palindromes · Hard
+ * 配套笔记  ../LT_3327_二叉树与多叉树_判断_DFS_字符串是否是回文串.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-1,0,0,1,1,2],"aababa"] → [true,true,false,true,true,true]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1870
  * https://leetcode.cn/problems/check-if-dfs-strings-are-palindromes/
  * DFS + 字符串哈希、显式栈 + 字符串哈希、逐项迭代
@@ -34,6 +37,7 @@ public class LT3327CheckIfDfsStringsArePalindromes {
 
     /**
      * 解法 1 · DFS + 字符串哈希
+     * 以 dfs(0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 每个子树的 $dfsStr$ 是一段连续区间，需判断其是否回文。 $n ≤ 10^5$，不能对每个节点再扫描一遍字符串。 一次 DFS 按遍历顺序写出整棵树的 $dfsStr$，并记下每个节点对应的 $[l, r]$。 对正串与反串分别建哈希后， $O(1)$ 比较区间前半与反串对应前半是否相等，即可判断回文。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为字符串 s 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3300-3399/3327.Check%20if%20DFS%20Strings%20Are%20Palindromes/README.md
@@ -93,6 +97,7 @@ public class LT3327CheckIfDfsStringsArePalindromes {
             }
 
             private void dfs(int i) {
+                // 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 1 → 1 → 2。
                 int l = dfsStr.length() + 1;
                 for (int j : g[i]) {
                     dfs(j);
@@ -165,6 +170,7 @@ public class LT3327CheckIfDfsStringsArePalindromes {
                 Hashing h2 = new Hashing(new StringBuilder(dfsStr).reverse().toString(), base, mod);
                 boolean[] ans = new boolean[n];
                 for (int i = 0; i < n; ++i) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 1 → 4 → 1。
                     int l = pos[i][0], r = pos[i][1];
                     int k = r - l + 1;
                     long v1 = h1.query(l, l + k / 2 - 1);
@@ -178,7 +184,6 @@ public class LT3327CheckIfDfsStringsArePalindromes {
 
     /**
      * 解法 3 · DFS
-     * 先把关系映射到代表元，再对代表元做合并或比较。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3327.%20Check%20if%20DFS%20Strings%20Are%20Palindromes
      */
@@ -242,8 +247,10 @@ public class LT3327CheckIfDfsStringsArePalindromes {
             int[] p = new int[t.length()];
             int center = 0;
             for (int i = 1; i < t.length() - 1; ++i) {
+              // 1. 样例 1 中，观察本行执行后 rightBoundary 的变化（节选）  0 → 1 → 3 → 3。
               int rightBoundary = center + p[center];
               int mirrorIndex = center - (i - center);
+              // 2. 边界自测  令 rightBoundary 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (rightBoundary > i)
                 p[i] = Math.min(rightBoundary - i, p[mirrorIndex]);
               // Try to expand the palindrome centered at i.

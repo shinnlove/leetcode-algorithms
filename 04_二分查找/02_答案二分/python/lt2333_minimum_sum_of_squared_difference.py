@@ -1,4 +1,7 @@
 # LeetCode 2333 · 最小差值平方和 / Minimum Sum of Squared Difference · Medium
+# 配套笔记  ../LT_2333_二分查找_最小差值平方和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,10,20,19],0,0] → 579
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #602
 # https://leetcode.cn/problems/minimum-sum-of-squared-difference/
 # 贪心 + 计数、贪心 + Max-堆 (Amortized)、贪心 + Max-堆 (Grouped by Count)
@@ -31,6 +34,7 @@ class SolutionV1:
         for a, b in zip(nums1, nums2):
             v = abs(a - b)
             cnt[v] += 1
+            # 1. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v
             mx = max(mx, v)
         if s <= k:
@@ -40,6 +44,7 @@ class SolutionV1:
                 continue
             take = min(cnt[v], k)
             k -= take
+            # 2. 样例 1 中的一步  cnt[17]=1, v=17, take=0 → cnt[17]=1。
             cnt[v] -= take
             cnt[v - 1] += take
             if k == 0:
@@ -47,7 +52,6 @@ class SolutionV1:
         return sum(v * v * cnt[v] for v in range(mx + 1))
 
 # 解法 2 · 贪心 + Max-堆 (Amortized)
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间: O(n log V log n) (amortized) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
 class SolutionV2:
@@ -60,8 +64,8 @@ class SolutionV2:
 
         heapq.heapify(maxheap)
 
+        # 边界自测  令 K 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
         while K > 0:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             curr = -heapq.heappop(maxheap)
             diff = max(K // n, 1)
             heapq.heappush(maxheap, -(curr - diff))
@@ -70,7 +74,6 @@ class SolutionV2:
         return sum(diff * diff for diff in maxheap)
 
 # 解法 3 · 贪心 + Max-堆 (Grouped by Count)
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间: O(n log n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/minimum-sum-of-squared-difference.md
 class SolutionV3:
@@ -82,6 +85,7 @@ class SolutionV3:
             res += num * num
 
         k = k1 + k2
+        # 边界自测  令 res 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if res <= k:
             return 0
 
@@ -90,7 +94,6 @@ class SolutionV3:
         heapq.heapify(maxHeap)
 
         while k > 0 and maxHeap:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             negTop, cnt = heapq.heappop(maxHeap)
             top = -negTop
             nxt = -maxHeap[0][0] if maxHeap else 0

@@ -1,4 +1,8 @@
 # LeetCode 714 · 买卖股票的最佳时机含手续费 / Best Time to Buy and Sell Stock with Transaction Fee · Medium
+# 配套笔记  ../LT_0714_动态规划_买卖股票的最佳时机含手续费.md
+# 卖出时增加手续费约束。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,8,4,9],2] → 8
+# 自测  在同一天写入多个状态时，用表格分开昨日与今日。确认每个转移依赖的是哪一天。
 # 11_动态规划 / 02_状态机与股票 · 全局 #196
 # https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/
 # 记忆化搜索、动态规划、动态规划（空间优化）
@@ -22,13 +26,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0714.Best%20Time%20to%20Buy%20and%20Sell%20Stock%20with%20Transaction%20Fee/README.md
 class SolutionV1:
     def maxProfit(self, prices: list[int], fee: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             if i >= len(prices):
                 return 0
+            # 2. 样例 1 中的一步  i=4, j=1 → ans=7。
             ans = dfs(i + 1, j)
             if j:
+                # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, prices[i] + dfs(i + 1, 0) - fee)
             else:
                 ans = max(ans, -prices[i] + dfs(i + 1, 1))
@@ -46,8 +52,10 @@ class SolutionV2:
         f = [[0] * 2 for _ in range(n)]
         f[0][1] = -prices[0]
         for i in range(1, n):
+            # 1. 写入 f[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i][0] = max(f[i - 1][0], f[i - 1][1] + prices[i] - fee)
             f[i][1] = max(f[i - 1][1], f[i - 1][0] - prices[i])
+        # 2. 需要交出的状态是 f[n - 1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n - 1][0]
 
 # 解法 3 · 动态规划（空间优化）

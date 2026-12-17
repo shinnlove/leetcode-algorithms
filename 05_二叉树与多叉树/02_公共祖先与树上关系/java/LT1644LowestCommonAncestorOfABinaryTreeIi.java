@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1644 · 二叉树的最近公共祖先 II / Lowest Common Ancestor of a Binary Tree II · Medium
+ * 配套笔记  ../LT_1644_二叉树与多叉树_二叉树的最近公共祖先_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4],5,1] → 3
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #1517
  * https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree-ii/
  * 递归（后序遍历）、Two variables
@@ -45,9 +48,11 @@ public class LT1644LowestCommonAncestorOfABinaryTreeIi {
             }
 
             private boolean dfs(TreeNode root, TreeNode p, TreeNode q) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return false;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 boolean l = dfs(root.left, p, q);
                 boolean r = dfs(root.right, p, q);
                 if (l && r) {
@@ -63,7 +68,6 @@ public class LT1644LowestCommonAncestorOfABinaryTreeIi {
 
     /**
      * 解法 2 · Two variables
-     * 完整实现位于本题的 Java 文件。返回处 `return left == null ? right : left` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1644.%20Lowest%20Common%20Ancestor%20of%20a%20Binary%20Tree%20II
      */
@@ -79,6 +83,7 @@ public class LT1644LowestCommonAncestorOfABinaryTreeIi {
           }
 
           private TreeNode getLCA(TreeNode root, TreeNode p, TreeNode q) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null || root == p || root == q)
               return root;
             TreeNode left = getLCA(root.left, p, q);

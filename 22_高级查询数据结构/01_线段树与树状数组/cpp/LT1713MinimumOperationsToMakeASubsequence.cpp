@@ -1,4 +1,7 @@
 // LeetCode 1713 · 得到子序列的最少操作次数 / Minimum Operations to Make a Subsequence · Hard
+// 配套笔记  ../LT_1713_高级查询数据结构_得到子序列的最少操作次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,1,3],[9,4,2,3,4]] → 2
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1357
 // https://leetcode.cn/problems/minimum-operations-to-make-a-subsequence/
 // 最长递增子序列 + 树状数组、二分查找
@@ -23,6 +26,7 @@ public:
         , c(n + 1) {}
 
     void update(int x, int v) {
+        // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
         for (; x <= n; x += x & -x) {
             c[x] = max(c[x], v);
         }
@@ -31,6 +35,7 @@ public:
     int query(int x) {
         int ans = 0;
         for (; x > 0; x -= x & -x) {
+            // 2. ans 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
             ans = max(ans, c[x]);
         }
         return ans;
@@ -55,6 +60,7 @@ public:
         int ans = 0;
         for (int x : nums) {
             int v = tree.query(x - 1) + 1;
+            // 3. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
             ans = max(ans, v);
             tree.update(x, v);
         }
@@ -64,7 +70,6 @@ public:
 }
 
 // 解法 2 · 二分查找
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1713.%20Minimum%20Operations%20to%20Make%20a%20Subsequence
 namespace method2 {
@@ -107,7 +112,6 @@ class Solution {
 }
 
 // 解法 3 · 线段树 solution
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-make-a-subsequence.cpp
 namespace method3 {
@@ -163,9 +167,11 @@ private:
             push(L); push(R);
             while (L <= R) {
                 if ((L & 1) == 1) {
+                    // 1. result 是滚动维护的历史最大值。新候选 tree_[L++] 不能改进时保留原值。
                     result = max(result, tree_[L++]);
                 }
                 if ((R & 1) == 0) {
+                    // 2. result 是滚动维护的历史最大值。新候选 tree_[R--] 不能改进时保留原值。
                     result = max(result, tree_[R--]);
                 }
                 L >>= 1; R >>= 1;

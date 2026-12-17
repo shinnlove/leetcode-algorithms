@@ -1,4 +1,7 @@
 // LeetCode 485 · 最大连续 1 的个数 / Max Consecutive Ones · Easy
+// 配套笔记  ../LT_0485_数组与哈希_最大连续_1_的个数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,0,1,1,1]] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #356
 // https://leetcode.cn/problems/max-consecutive-ones/
 // 一次遍历、枚举所有候选
@@ -18,6 +21,7 @@ public:
         int ans = 0, cnt = 0;
         for (int x : nums) {
             if (x) {
+                // ans 是滚动维护的历史最大值。新候选 ++cnt 不能改进时保留原值。
                 ans = max(ans, ++cnt);
             } else {
                 cnt = 0;
@@ -43,6 +47,7 @@ public:
                 if (nums[j] == 0) break;
                 cnt++;
             }
+            // res 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             res = max(res, cnt);
         }
         return res;

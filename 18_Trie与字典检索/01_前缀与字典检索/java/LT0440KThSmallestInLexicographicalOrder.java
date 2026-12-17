@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 440 · 字典序的第K小数字 / K-th Smallest in Lexicographical Order · Hard
+ * 配套笔记  ../LT_0440_Trie与字典检索_字典序的第K小数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [13,2] → 10
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #1103
  * https://leetcode.cn/problems/k-th-smallest-in-lexicographical-order/
  * 字典树计数 + 贪心构造、枚举所有候选
@@ -42,6 +45,7 @@ public class LT0440KThSmallestInLexicographicalOrder {
                 this.n = n;
                 long curr = 1;
                 --k;
+                // 1. 边界自测  令 k 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k > 0) {
                     int cnt = count(curr);
                     if (k >= cnt) {
@@ -59,6 +63,7 @@ public class LT0440KThSmallestInLexicographicalOrder {
                 long next = curr + 1;
                 long cnt = 0;
                 while (curr <= n) {
+                    // 2. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 5。
                     cnt += Math.min(n - curr + 1, next - curr);
                     next *= 10;
                     curr *= 10;
@@ -79,9 +84,9 @@ public class LT0440KThSmallestInLexicographicalOrder {
             public int findKthNumber(int n, int k) {
                 List<String> nums = new ArrayList<>();
                 for (int num = 1; num <= n; num++) {
+                    // 样例 1 中，观察本行执行后 nums 的变化（节选）  ["1"] → ["1","2"] → ["1","2","3"] → ["1","2","3","4"]。
                     nums.add(Integer.toString(num));
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(nums);
                 return Integer.parseInt(nums.get(k - 1));
             }

@@ -1,4 +1,8 @@
 // LeetCode 50 · Pow(x, n) / Pow(x, n) · Medium
+// 配套笔记  ../LT_0050_数学与数论_Pow(x,_n).md
+// 快速幂，负指数先用 long 接住 Integer.MIN_VALUE。
+// 手算样例 1（参数列表 → 参考结果）  [2.0,10] → 1024.0
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #101
 // https://leetcode.cn/problems/powx-n/
 // 数学（快速幂）、Binary Exponentiation (递归)

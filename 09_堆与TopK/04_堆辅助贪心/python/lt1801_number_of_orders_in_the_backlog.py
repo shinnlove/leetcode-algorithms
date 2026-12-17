@@ -1,4 +1,7 @@
 # LeetCode 1801 · 积压订单中的订单总数 / Number of Orders in the Backlog · Medium
+# 配套笔记  ../LT_1801_堆与TopK_积压订单中的订单总数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[10,5,0],[15,2,1],[25,1,1],[30,4,0]]] → 6
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #1860
 # https://leetcode.cn/problems/number-of-orders-in-the-backlog/
 # 优先队列（大小根堆） + 模拟
@@ -26,14 +29,15 @@ class SolutionV1:
         for p, a, t in orders:
             if t == 0:
                 while a and sell and sell[0][0] <= p:
-                    # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     x, y = heappop(sell)
+                    # 1. 边界自测  令 a 恰好等于 y，仍会进入这一分支。若改变比较符号，最小反例是什么？
                     if a >= y:
                         a -= y
                     else:
                         heappush(sell, (x, y - a))
                         a = 0
                 if a:
+                    # 2. 样例 1 中的一步  buy=[], p=10, a=5 → buy=[(-10,5)]。
                     heappush(buy, (-p, a))
             else:
                 while a and buy and -buy[0][0] >= p:

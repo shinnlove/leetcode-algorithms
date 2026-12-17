@@ -1,4 +1,7 @@
 # LeetCode 3935 · 插入后第 K 大更新的幂 I / Power Update After K-th Largest Insertion I · Medium
+# 配套笔记  ../LT_3935_高级查询数据结构_插入后第_K_大更新的幂_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[2],4,[[3,1],[1,2]]] → [64,4096]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1805
 # https://leetcode.cn/problems/power-update-after-k-th-largest-insertion-i/
 # 两个有序集合
@@ -30,6 +33,7 @@ class SolutionV1:
         self, nums: list[int], p: int, queries: list[list[int]]
     ) -> list[int]:
         l = SortedList()
+        # 样例 1 中的一步  nums=[2] → r=[2]。
         r = SortedList(nums)
         ans = []
         mod = 10**9 + 7

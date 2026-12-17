@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1390 · 四因数 / Four Divisors · Medium
+ * 配套笔记  ../LT_1390_数组与哈希_四因数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[21,4,7]] → 32
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1144
  * https://leetcode.cn/problems/four-divisors/
  * 因数分解
@@ -34,6 +37,7 @@ public class LT1390FourDivisors {
             public int sumFourDivisors(int[] nums) {
                 int ans = 0;
                 for (int x : nums) {
+                    // 1. 本轮对 ans 的贡献是 f(x)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += f(x);
                 }
                 return ans;
@@ -44,6 +48,7 @@ public class LT1390FourDivisors {
                 for (int i = 2; i <= x / i; ++i) {
                     if (x % i == 0) {
                         ++cnt;
+                        // 2. 本轮对 s 的贡献是 i。手推时保留累加前后的两个值，检查是否多算了一次。
                         s += i;
                         if (i * i != x) {
                             ++cnt;

@@ -1,4 +1,7 @@
 # LeetCode 1457 · 二叉树中的伪回文路径 / Pseudo-Palindromic Paths in a Binary Tree · Medium
+# 配套笔记  ../LT_1457_二叉树与多叉树_二叉树中的伪回文路径.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,1,3,1,null,1]] → 2
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1713
 # https://leetcode.cn/problems/pseudo-palindromic-paths-in-a-binary-tree/
 # DFS + 位运算、显式栈 + 位运算、深度优先搜索
@@ -30,11 +33,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def pseudoPalindromicPaths(self, root: Optional[TreeNode]) -> int:
         def dfs(root: Optional[TreeNode], mask: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 样例 1 中的一步  mask=0, root.val=2, root=节点(2) → mask=4。
             mask ^= 1 << root.val
             if root.left is None and root.right is None:
                 return int((mask & (mask - 1)) == 0)
+            # 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             return dfs(root.left, mask) + dfs(root.right, mask)
 
         return dfs(root, 0)
@@ -55,6 +61,7 @@ class SolutionV2:
         stk = [(root, 0)]
         while stk:
             node, mask = stk.pop()
+            # 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if node is None:
                 continue
             mask ^= 1 << node.val
@@ -66,6 +73,7 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 深度优先搜索
+# 以 dfs(cur) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A path can form a palindrome if at most one digit has an odd count (that digit would go in the middle). As we traverse from root to leaf, we track the count of each digit and maintain a running count of how many digits have odd frequency. At each leaf, we check if the odd count is at most `1`.
 # 时间: O(n) 空间: O(h) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/pseudo-palindromic-paths-in-a-binary-tree.md

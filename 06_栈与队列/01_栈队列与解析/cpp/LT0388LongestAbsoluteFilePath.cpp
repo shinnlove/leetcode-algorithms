@@ -1,4 +1,7 @@
 // LeetCode 388 · 文件的最长绝对路径 / Longest Absolute File Path · Medium
+// 配套笔记  ../LT_0388_栈与队列_文件的最长绝对路径.md
+// 手算样例 1（参数列表 → 参考结果）  ["dir＼n＼tsubdir1＼n＼tsubdir2＼n＼t＼tfile.ext"] → 20
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #639
 // https://leetcode.cn/problems/longest-absolute-file-path/
 // 题解实现
@@ -48,6 +51,7 @@ public:
                 continue;
             }
 
+            // ans 是滚动维护的历史最大值。新候选 cur 不能改进时保留原值。
             ans = max(ans, cur);
         }
         return ans;
@@ -56,7 +60,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(d), d is the max depth of the paths
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-absolute-file-path.cpp
 namespace method2 {
@@ -81,6 +84,7 @@ public:
             const auto depth = line.length() - name.length();
 
             if (name.find('.') != string::npos) {
+                // max_len 是滚动维护的历史最大值。新候选 path_len[depth] + name.length() 不能改进时保留原值。
                 max_len = max(max_len, path_len[depth] + name.length());
             } else {
                 path_len[depth + 1] = path_len[depth] + name.length() + 1;
@@ -92,7 +96,6 @@ public:
 }
 
 // 解法 3 · 栈
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return token.find('.') != string::npos` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/388.%20Longest%20Absolute%20File%20Path
 namespace method3 {

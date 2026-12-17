@@ -1,4 +1,8 @@
 # LeetCode 77 · 组合 / Combinations · Medium
+# 配套笔记  ../LT_0077_回溯_组合.md
+# 组合只向更大的下标递归。
+# 手算样例 1（参数列表 → 参考结果）  [4,2] → [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]
+# 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 # 10_回溯 / 01_排列组合与子集 · 全局 #164
 # https://leetcode.cn/problems/combinations/
 # 回溯（两种方式）、题解实现、Iteration
@@ -25,12 +29,15 @@ class SolutionV1:
     def combine(self, n: int, k: int) -> list[list[int]]:
         def dfs(i: int):
             if len(t) == k:
+                # 1. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if i > n:
                 return
+            # 2. 样例 1 中的一步  i=1, t=[] → t=[1]。
             t.append(i)
             dfs(i + 1)
+            # 3. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop()
             dfs(i + 1)
 
@@ -40,6 +47,7 @@ class SolutionV1:
         return ans
 
 # 解法 2 · DFS
+# 以 dfs(j + 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 方法一按「选或不选」走到深度 $n$，不选的那一支仍会把后面的数字走完。 方法二改为枚举下一个被选中的 $j \in [i, n]$，递归深度等于已经选出的个数，搜索树更贴近长度为 $k$ 的组合。答案不变，只是把剩余候选用循环展开。
 # 含输出的时间上界 O(2ⁿ + k·C(n,k))，递归栈和路径 O(n)，结果 O(k·C(n,k))。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0077.Combinations/README.md
@@ -47,6 +55,7 @@ class SolutionV2:
     def combine(self, n: int, k: int) -> list[list[int]]:
         def dfs(i: int):
             if len(t) == k:
+                # 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                 ans.append(t[:])
                 return
             if i > n:
@@ -71,6 +80,7 @@ class SolutionV3:
         i = 0
         comb = [0] * k
 
+        # 边界自测  令 i 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
         while i >= 0:
             comb[i] += 1
             if comb[i] > n:

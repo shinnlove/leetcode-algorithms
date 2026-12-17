@@ -1,4 +1,8 @@
 # LeetCode 242 · 有效的字母异位词 / Valid Anagram · Easy
+# 配套笔记  ../LT_0242_数组与哈希_有效的字母异位词.md
+# 比较两个字符串的字符频数。
+# 手算样例 1（参数列表 → 参考结果）  ["anagram","nagaram"] → true
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #123
 # https://leetcode.cn/problems/valid-anagram/
 # 计数、排序、哈希表
@@ -25,8 +29,10 @@ class SolutionV1:
     def isAnagram(self, s: str, t: str) -> bool:
         if len(s) != len(t):
             return False
+        # 1. 样例 1 中的一步  s="anagram" → cnt={"a":3,"n":1,"g":1,"r":1,"m":1}。
         cnt = Counter(s)
         for c in t:
+            # 2. cnt 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[c] -= 1
             if cnt[c] < 0:
                 return False
@@ -41,10 +47,10 @@ class SolutionV2:
         if len(s) != len(t):
             return False
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(s) == sorted(t)
 
 # 解法 3 · 哈希表
+# 先从 s[i] 的读写顺序入手，检查重复键再次出现时要保留什么信息。
 # If two strings are anagrams, they must use the same characters with the same frequencies. Instead of sorting, we can count how many times each character appears in both strings. By using two hash maps (or dictionaries), we track the frequency of every character in each string. If both frequency maps match exactly, then the strings contain the same characters with same frequencies, meaning they are anagrams.
 # 时间: O(n + m) 空间: O(1) since we have at most 26 different characters.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/is-anagram.md

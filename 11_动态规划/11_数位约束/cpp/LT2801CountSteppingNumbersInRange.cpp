@@ -1,4 +1,7 @@
 // LeetCode 2801 · 统计范围内的步进数字数目 / Count Stepping Numbers in Range · Hard
+// 配套笔记  ../LT_2801_动态规划_统计范围内的步进数字数目.md
+// 手算样例 1（参数列表 → 参考结果）  ["1","11"] → 10
+// 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 // 11_动态规划 / 11_数位约束 · 全局 #1505
 // https://leetcode.cn/problems/count-stepping-numbers-in-range/
 // 数位 DP、记忆化、动态规划
@@ -17,6 +20,7 @@ public:
     int countSteppingNumbers(string low, string high) {
         const int mod = 1e9 + 7;
         int m = high.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m + 1][10];
         memset(f, -1, sizeof(f));
         string num = high;
@@ -26,6 +30,7 @@ public:
                 return lead ? 0 : 1;
             }
             if (!lead && !limit && f[pos][pre] != -1) {
+                // 2. 需要交出的状态是 f[pos][pre]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[pos][pre];
             }
             int up = limit ? num[pos] - '0' : 9;
@@ -62,7 +67,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return mem[i][prevDigit][tight1][tight2] = res` 给出了这一版最终取值的位置。
 // 时间 O(／high／ · 10 · 2^2 · 10)，空间 O(／high／ · 10 · 2^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2801.%20Count%20Stepping%20Numbers%20in%20Range
 namespace method2 {
@@ -130,6 +134,7 @@ class Solution {
             if (i == m)
                 return is_num; // is_num 为 true 表示得到了一个合法数字
             if (!is_limit && is_num && memo[i][pre] != -1)
+                // 需要交出的状态是 memo[i][pre]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return memo[i][pre];
             int res = 0;
             if (!is_num) // 可以跳过当前数位

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 809 · 情感丰富的文字 / Expressive Words · Medium
+ * 配套笔记  ../LT_0809_双指针_情感丰富的文字.md
+ * 手算样例 1（参数列表 → 参考结果）  ["heeellooo",["hello","hi","helo"]] → 1
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1923
  * https://leetcode.cn/problems/expressive-words/
  * 遍历计数 + 双指针、逐项迭代
@@ -48,6 +51,7 @@ public class LT0809ExpressiveWords {
 
             private boolean check(String s, String t) {
                 int m = s.length(), n = t.length();
+                // 1. 边界自测  令 n 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n > m) {
                     return false;
                 }
@@ -60,6 +64,7 @@ public class LT0809ExpressiveWords {
                     while (k < m && s.charAt(k) == s.charAt(i)) {
                         ++k;
                     }
+                    // 2. 样例 1 中，观察本行执行后 c1 的变化（节选）  1 → 3 → 2 → 3。
                     int c1 = k - i;
                     i = k;
                     k = j;
@@ -79,7 +84,6 @@ public class LT0809ExpressiveWords {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return j == m` 给出了这一版最终取值的位置。
      * 时间 O(／words／max(／words[i]／)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/809.%20Expressive%20Words
      */

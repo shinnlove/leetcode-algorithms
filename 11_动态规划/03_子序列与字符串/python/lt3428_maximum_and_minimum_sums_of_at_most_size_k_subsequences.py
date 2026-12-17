@@ -1,4 +1,7 @@
 # LeetCode 3428 · 最多 K 个元素的子序列的最值之和 / Maximum and Minimum Sums of at Most Size K Subsequences · Medium
+# 配套笔记  ../LT_3428_动态规划_最多_K_个元素的子序列的最值之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3],2] → 24
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1763
 # https://leetcode.cn/problems/maximum-and-minimum-sums-of-at-most-size-k-subsequences/
 # 排序
@@ -17,7 +20,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nk)，空间 O(nk)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3428.%20Maximum%20and%20Minimum%20Sums%20of%20at%20Most%20Size%20K%20Subsequences
 class SolutionV1:
@@ -38,6 +40,7 @@ class SolutionV1:
 
     def getComb(n: int, k: int) -> list[list[int]]:
       """C(n, k) = C(n - 1, k) + C(n - 1, k - 1)"""
+      # 1. 样例 1 中的一步  k=1, n=3 → comb=[[0,0],[0,0],[0,0],[0,0]]。
       comb = [[0] * (k + 1) for _ in range(n + 1)]
       for i in range(n + 1):
         comb[i][0] = 1
@@ -49,7 +52,7 @@ class SolutionV1:
     comb = getComb(n, k - 1)
     ans = 0
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     nums.sort()
 
     # i: available numbers from the left of nums[i] or

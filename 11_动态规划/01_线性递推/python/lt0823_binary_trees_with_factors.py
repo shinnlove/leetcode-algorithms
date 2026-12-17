@@ -1,4 +1,7 @@
 # LeetCode 823 · 带因子的二叉树 / Binary Trees With Factors · Medium
+# 配套笔记  ../LT_0823_动态规划_带因子的二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4]] → 3
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1560
 # https://leetcode.cn/problems/binary-trees-with-factors/
 # 动态规划
@@ -24,9 +27,10 @@ class SolutionV1:
     def numFactoredBinaryTrees(self, arr: list[int]) -> int:
         mod = 10**9 + 7
         n = len(arr)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         arr.sort()
         idx = {v: i for i, v in enumerate(arr)}
+        # 2. 样例 1 中的一步  n=2 → f=[1,1]。
         f = [1] * n
         for i, a in enumerate(arr):
             for j in range(i):
@@ -40,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/823.%20Binary%20Trees%20With%20Factors
 class SolutionV2:
@@ -49,7 +52,7 @@ class SolutionV2:
     n = len(arr)
     # dp[i] := the number of binary trees with arr[i] as the root
     dp = [1] * n
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     arr.sort()
     numToIndex = {a: i for i, a in enumerate(arr)}
 
@@ -58,7 +61,6 @@ class SolutionV2:
         if root % arr[j] == 0:  # arr[j] is the left subtree
           right = root // arr[j]
           if right in numToIndex:
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] += dp[j] * dp[numToIndex[right]]
             dp[i] %= MOD
 

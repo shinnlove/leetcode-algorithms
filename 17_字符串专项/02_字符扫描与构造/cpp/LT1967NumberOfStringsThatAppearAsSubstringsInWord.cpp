@@ -1,4 +1,7 @@
 // LeetCode 1967 · 作为子字符串出现在单词中的字符串数目 / Number of Strings That Appear as Substrings in Word · Easy
+// 配套笔记  ../LT_1967_字符串专项_作为子字符串出现在单词中的字符串数目.md
+// 手算样例 1（参数列表 → 参考结果）  [["a","abc","bc","d"],"abc"] → 3
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #856
 // https://leetcode.cn/problems/number-of-strings-that-appear-as-substrings-in-word/
 // 模拟、暴力、AC 自动机
@@ -87,7 +90,6 @@ struct AhoCorasick {
 
         // BFS
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             Node* cur = q.front();
             q.pop();
             for (int i = 0; i < 26; i++) {

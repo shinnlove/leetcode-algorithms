@@ -1,4 +1,8 @@
 // LeetCode 1043 · 分隔数组以得到最大和 / Partition Array for Maximum Sum · Medium
+// 配套笔记  ../LT_1043_动态规划_分隔数组以得到最大和.md
+// 枚举最后一个分段及该段最大值。
+// 手算样例 1（参数列表 → 参考结果）  [[1,15,7,9,2,5,10],3] → 84
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #427
 // https://leetcode.cn/problems/partition-array-for-maximum-sum/
 // 动态规划、递归、动态规划 (自顶向下)
@@ -16,15 +20,18 @@ class Solution {
 public:
     int maxSumAfterPartitioning(vector<int>& arr, int k) {
         int n = arr.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1];
         memset(f, 0, sizeof(f));
         for (int i = 1; i <= n; ++i) {
             int mx = 0;
             for (int j = i; j > max(0, i - k); --j) {
+                // 2. mx 是滚动维护的历史最大值。新候选 arr[j - 1] 不能改进时保留原值。
                 mx = max(mx, arr[j - 1]);
                 f[i] = max(f[i], f[j - 1] + mx * (i - j + 1));
             }
         }
+        // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
@@ -49,8 +56,10 @@ private:
 
         int cur_max = 0, res = 0;
         for (int j = i; j < min((int)arr.size(), i + k); j++) {
+            // 1. cur_max 是滚动维护的历史最大值。新候选 arr[j] 不能改进时保留原值。
             cur_max = max(cur_max, arr[j]);
             int window_size = j - i + 1;
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, dfs(j + 1, arr, k) + cur_max * window_size);
         }
 
@@ -67,6 +76,7 @@ namespace method3 {
 class Solution {
 public:
     int maxSumAfterPartitioning(vector<int>& arr, int k) {
+        // 1. 分开记录 cache 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> cache(arr.size() + 1, -1);
         cache[arr.size()] = 0;
         return dfs(0, arr, k, cache);
@@ -75,11 +85,13 @@ public:
 private:
     int dfs(int i, vector<int>& arr, int k, vector<int>& cache) {
         if (cache[i] != -1) {
+            // 2. 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return cache[i];
         }
 
         int cur_max = 0, res = 0;
         for (int j = i; j < min((int)arr.size(), i + k); j++) {
+            // 3. cur_max 是滚动维护的历史最大值。新候选 arr[j] 不能改进时保留原值。
             cur_max = max(cur_max, arr[j]);
             int window_size = j - i + 1;
             res = max(res, dfs(j + 1, arr, k, cache) + cur_max * window_size);

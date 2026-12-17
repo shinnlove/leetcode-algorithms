@@ -1,4 +1,7 @@
 // LeetCode 3578 · 统计极差最大为 K 的分割方式数 / Count Partitions With Max-Min Difference at Most K · Medium
+// 配套笔记  ../LT_3578_动态规划_统计极差最大为_K_的分割方式数.md
+// 手算样例 1（参数列表 → 参考结果）  [[9,4,1,3,7],4] → 6
+// 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 // 11_动态规划 / 08_区间选择与分段 · 全局 #756
 // https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/
 // 动态规划 + 双指针 + 有序集合、单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
@@ -18,6 +21,7 @@ public:
         const int mod = 1e9 + 7;
         multiset<int> sl;
         int n = nums.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1, 0), g(n + 1, 0);
         f[0] = 1;
         g[0] = 1;
@@ -32,13 +36,13 @@ public:
             f[r] = (g[r - 1] - (l >= 2 ? g[l - 2] : 0) + mod) % mod;
             g[r] = (g[r - 1] + f[r]) % mod;
         }
+        // 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
 }
 
 // 解法 2 · 单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-partitions-with-max-min-difference-at-most-k.cpp
 namespace method2 {
@@ -52,8 +56,8 @@ public:
         static const int MOD = 1e9 + 7;
 
         deque<int> max_dq, min_dq;
+        // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> dp(size(nums) + 1);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1;
         for (int right = 0, left = 0, suffix = 0; right < size(nums); ++right) {
             suffix = (suffix + dp[right]) % MOD;

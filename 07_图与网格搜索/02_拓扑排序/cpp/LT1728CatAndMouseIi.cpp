@@ -1,4 +1,7 @@
 // LeetCode 1728 · 猫和老鼠 II / Cat and Mouse II · Hard
+// 配套笔记  ../LT_1728_图与网格搜索_猫和老鼠_II.md
+// 手算样例 1（参数列表 → 参考结果）  [["####F","#C...","M...."],1,2] → true
+// 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 // 07_图与网格搜索 / 02_拓扑排序 · 全局 #1888
 // https://leetcode.cn/problems/cat-and-mouse-ii/
 // 拓扑排序、记忆化、动态规划
@@ -14,6 +17,7 @@ using namespace std;
 namespace method1 {
 class Solution {
 private:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     const int dirs[5] = {-1, 0, 1, 0, -1};
 
     int calc(vector<vector<int>>& gMouse, vector<vector<int>>& gCat, int mouseStart, int catStart, int hole) {
@@ -41,7 +45,6 @@ private:
         }
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto state = q.front();
             q.pop();
             int m = get<0>(state), c = get<1>(state), t = get<2>(state);
@@ -134,7 +137,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return i * n + j` 给出了这一版最终取值的位置。
 // 时间 O(m^3n^3 · (m + n))，空间 O(m^3n^3)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1728.%20Cat%20and%20Mouse%20II
 namespace method2 {
@@ -236,7 +238,6 @@ class Solution {
 }
 
 // 解法 3 · 广度优先搜索、哈希计数、哈希集合
-// 代码使用哈希集合。与首解相比，省去二维状态表、递归调用。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O((m * n)^2 * (m + n))，空间 O((m * n)^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/cat-and-mouse-ii.cpp
 namespace method3 {
@@ -249,6 +250,7 @@ private:
 
 public:
     bool canMouseWin(vector<string>& grid, int catJump, int mouseJump) {
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         static const vector<pair<int, int>> directions{{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
         
         const int R = size(grid), C = size(grid[0]);
@@ -315,7 +317,6 @@ public:
             }
         }
         while (!empty(q)) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             const auto [i, j, t, c] = q.front(); q.pop();
             for (const auto& [ni, nj, nt] : parents(graph, i, j, t)) {
                 if (color[ni][nj][nt - 1] != DRAW) {

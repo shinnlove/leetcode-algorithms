@@ -1,4 +1,6 @@
 # LeetCode 1905 · 统计子岛屿 / Count Sub Islands · Medium
+# 配套笔记  ../LT_1905_图与网格搜索_统计子岛屿.md
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1562
 # https://leetcode.cn/problems/count-sub-islands/
 # DFS、显式栈、广度优先搜索
@@ -25,6 +27,7 @@ class SolutionV1:
     def countSubIslands(self, grid1: list[list[int]], grid2: list[list[int]]) -> int:
         def dfs(i: int, j: int) -> int:
             ok = grid1[i][j]
+            # 1. 样例 1 中的一步  j=3 → grid2[1][3]=0。
             grid2[i][j] = 0
             for a, b in pairwise(dirs):
                 x, y = i + a, j + b
@@ -33,6 +36,7 @@ class SolutionV1:
             return ok
 
         m, n = len(grid1), len(grid1[0])
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         return sum(dfs(i, j) for i in range(m) for j in range(n) if grid2[i][j])
 
@@ -57,6 +61,7 @@ class SolutionV2:
             return ok
 
         m, n = len(grid1), len(grid1[0])
+        # 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         return sum(flood(i, j) for i in range(m) for j in range(n) if grid2[i][j])
 
@@ -68,6 +73,7 @@ class SolutionV3:
     def countSubIslands(self, grid1: List[List[int]], grid2: List[List[int]]) -> int:
         ROWS, COLS = len(grid1), len(grid1[0])
         visit = [[False] * COLS for _ in range(ROWS)]
+        # 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         directions = [1, 0, -1, 0, 1]
 
         def bfs(r, c):
@@ -76,7 +82,6 @@ class SolutionV3:
             res = True
 
             while queue:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 r, c = queue.popleft()
                 if grid1[r][c] == 0:
                     res = False
@@ -93,6 +98,7 @@ class SolutionV3:
             for c in range(COLS):
                 if grid2[r][c] == 1 and not visit[r][c]:
                     if bfs(r, c):
+                        # 2. 本轮对 count 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         count += 1
         return count
 

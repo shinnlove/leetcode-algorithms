@@ -1,4 +1,7 @@
 # LeetCode 1658 · 将 x 减到 0 的最小操作数 / Minimum Operations to Reduce X to Zero · Medium
+# 配套笔记  ../LT_1658_前后缀与差分_将_x_减到_0_的最小操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,4,2,3],5] → 2
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #601
 # https://leetcode.cn/problems/minimum-operations-to-reduce-x-to-zero/
 # 哈希表 + 前缀和、双指针、前缀和 + 二分查找
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1658.Minimum%20Operations%20to%20Reduce%20X%20to%20Zero/README.md
 class SolutionV1:
     def minOperations(self, nums: list[int], x: int) -> int:
+        # 1. 样例 1 中的一步  nums=[1,1,4,2,3], x=5 → s=6。
         s = sum(nums) - x
         vis = {0: -1}
         mx, t = -1, 0
@@ -31,6 +35,7 @@ class SolutionV1:
             if t not in vis:
                 vis[t] = i
             if t - s in vis:
+                # 2. mx 是滚动维护的历史最大值。新候选 i - vis[t - s] 不能改进时保留原值。
                 mx = max(mx, i - vis[t - s])
         return -1 if mx == -1 else len(nums) - mx
 
@@ -49,6 +54,7 @@ class SolutionV2:
                 t -= nums[j]
                 j += 1
             if t == s:
+                # mx 是滚动维护的历史最大值。新候选 i - j + 1 不能改进时保留原值。
                 mx = max(mx, i - j + 1)
         return -1 if mx == -1 else len(nums) - mx
 
@@ -86,6 +92,7 @@ class SolutionV3:
         for i in range(n - 1, 0, -1):
             suffixSum += nums[i]
             if suffixSum == x:
+                # res 是滚动维护的历史最小值。新候选 n - i 不能改进时保留原值。
                 res = min(res, n - i)
                 break
             if suffixSum > x: break

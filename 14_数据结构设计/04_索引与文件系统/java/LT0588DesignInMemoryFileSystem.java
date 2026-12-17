@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 588 · 设计内存文件系统 / Design In-Memory File System · Hard
+ * 配套笔记  ../LT_0588_数据结构设计_设计内存文件系统.md
+ * 自测  先建立一个已有条目，再尝试访问不存在的分支。确认只读操作不会意外创建新条目。
  * 14_数据结构设计 / 04_索引与文件系统 · 全局 #574
  * https://leetcode.cn/problems/design-in-memory-file-system/
  * Using separate Directory and File List、Using unified Directory and File List
@@ -56,7 +58,6 @@ public class LT0588DesignInMemoryFileSystem {
                 }
                 files.addAll(new ArrayList < > (t.dirs.keySet()));
                 files.addAll(new ArrayList < > (t.files.keySet()));
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(files);
                 return files;
             }
@@ -125,7 +126,6 @@ public class LT0588DesignInMemoryFileSystem {
                     }
                 }
                 List < String > res_files = new ArrayList < > (t.files.keySet());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(res_files);
                 return res_files;
             }

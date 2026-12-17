@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3081 · 替换字符串中的问号使分数最小 / Replace Question Marks in String to Minimize Its Value · Medium
+ * 配套笔记  ../LT_3081_堆与TopK_替换字符串中的问号使分数最小.md
+ * 手算样例 1（参数列表 → 参考结果）  ["???"] → "abc"
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1671
  * https://leetcode.cn/problems/replace-question-marks-in-string-to-minimize-its-value/
  * 贪心 + 优先队列、贪心
@@ -45,6 +48,7 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
                     if (c == '?') {
                         ++k;
                     } else {
+                        // 1. cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[c - 'a'];
                     }
                 }
@@ -55,12 +59,11 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
                 }
                 int[] t = new int[k];
                 for (int j = 0; j < k; ++j) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
                     t[j] = p[1];
                     pq.offer(new int[] {p[0] + 1, p[1]});
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先确定 t 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(t);
 
                 for (int i = 0, j = 0; i < n; ++i) {
@@ -88,14 +91,16 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
                 int q = 0;
                 for (char c : s) {
                     if (c != '?') {
+                        // 1. freq 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         freq[c - 'a']++;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  1 → 2 → 3。
                         q++;
                     }
                 }
 
                 int[] f = freq.clone();
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 先确定 f 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(f);
 
                 int limit, extra;
@@ -117,6 +122,7 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
                     target[j] = limit;
                     if (extra > 0) { // 还可以多分配一个
                         extra--;
+                        // 4. target 以 j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         target[j]++;
                     }
                 }
@@ -140,7 +146,6 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
 
     /**
      * 解法 3 · 计数表
-     * 完整实现位于本题的 Java 文件。返回处 `return new String(str)` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3001_3100/s3081_replace_question_marks_in_string_to_minimize_its_value/Solution.java
      */
@@ -154,13 +159,17 @@ public class LT3081ReplaceQuestionMarksInStringToMinimizeItsValue {
                 char[] str = s.toCharArray();
                 for (char c : str) {
                     if (c != '?') {
+                        // 1. count 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         count[c - 'a']++;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 time 的变化（节选）  1 → 2 → 3。
                         time++;
                     }
                 }
+                // 3. 给 minTime 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int minTime = Integer.MAX_VALUE;
                 for (int i = 0; i < 26; i++) {
+                    // 4. minTime 是滚动维护的历史最小值。新候选 count[i] 不能改进时保留原值。
                     minTime = Math.min(minTime, count[i]);
                 }
                 while (time > 0) {

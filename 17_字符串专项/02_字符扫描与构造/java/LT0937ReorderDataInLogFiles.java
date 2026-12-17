@@ -16,6 +16,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 937 · 重新排列日志文件 / Reorder Data in Log Files · Medium
+ * 配套笔记  ../LT_0937_字符串专项_重新排列日志文件.md
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1364
  * https://leetcode.cn/problems/reorder-data-in-log-files/
  * 自定义排序
@@ -35,11 +37,11 @@ public class LT0937ReorderDataInLogFiles {
     public static class Method1 {
         public static class Solution {
             public String[] reorderLogFiles(String[] logs) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(logs, (log1, log2) -> {
                     String[] split1 = log1.split(" ", 2);
                     String[] split2 = log2.split(" ", 2);
 
+                    // 样例 1 中，观察本行执行后 isLetter1 的变化（节选）  true → false → false → true。
                     boolean isLetter1 = Character.isLetter(split1[1].charAt(0));
                     boolean isLetter2 = Character.isLetter(split2[1].charAt(0));
 
@@ -62,7 +64,6 @@ public class LT0937ReorderDataInLogFiles {
 
     /**
      * 解法 2 · 有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return reorderedLogs` 给出了这一版最终取值的位置。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_937.java
      */
@@ -73,6 +74,7 @@ public class LT0937ReorderDataInLogFiles {
             List<String> digitLogList = new ArrayList<>();
             for (String log : logs) {
                 int firstSpaceIndex = log.indexOf(' ');
+                // 样例 1 中，观察本行执行后 id 的变化（节选）  "dig1" → "let1" → "dig2" → "let2"。
                 String id = log.substring(0, firstSpaceIndex);
                 if (Character.isAlphabetic(log.charAt(firstSpaceIndex + 1))) {
                     String key = log.substring(firstSpaceIndex + 1) + id;

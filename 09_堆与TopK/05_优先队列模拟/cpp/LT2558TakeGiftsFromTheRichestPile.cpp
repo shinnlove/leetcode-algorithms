@@ -1,4 +1,7 @@
 // LeetCode 2558 · 从数量最多的堆取走礼物 / Take Gifts From the Richest Pile · Easy
+// 配套笔记  ../LT_2558_堆与TopK_从数量最多的堆取走礼物.md
+// 手算样例 1（参数列表 → 参考结果）  [[25,64,9,4,100],4] → 29
+// 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 // 09_堆与TopK / 05_优先队列模拟 · 全局 #1012
 // https://leetcode.cn/problems/take-gifts-from-the-richest-pile/
 // 优先队列（大根堆）、模拟
@@ -62,7 +65,6 @@ public:
         priority_queue<int> pq(gifts.begin(), gifts.end());
 
         for (int t = 0; t < k; t++) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             int n = pq.top(); pq.pop();
             pq.push((int)floor(sqrt(n)));
         }

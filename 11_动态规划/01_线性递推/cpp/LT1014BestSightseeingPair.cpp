@@ -1,4 +1,7 @@
 // LeetCode 1014 · 最佳观光组合 / Best Sightseeing Pair · Medium
+// 配套笔记  ../LT_1014_动态规划_最佳观光组合.md
+// 手算样例 1（参数列表 → 参考结果）  [[8,1,5,2,6]] → 11
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #708
 // https://leetcode.cn/problems/best-sightseeing-pair/
 // 枚举
@@ -16,6 +19,7 @@ public:
     int maxScoreSightseeingPair(vector<int>& values) {
         int ans = 0, mx = 0;
         for (int j = 0; j < values.size(); ++j) {
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, mx + values[j] - j);
             mx = max(mx, values[j] + j);
         }

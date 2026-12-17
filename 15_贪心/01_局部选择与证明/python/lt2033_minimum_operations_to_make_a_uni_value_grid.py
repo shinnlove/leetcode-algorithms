@@ -1,4 +1,7 @@
 # LeetCode 2033 · 获取单值网格的最小操作数 / Minimum Operations to Make a Uni-Value Grid · Medium
+# 配套笔记  ../LT_2033_贪心_获取单值网格的最小操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[2,4],[6,8]],2] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1703
 # https://leetcode.cn/problems/minimum-operations-to-make-a-uni-value-grid/
 # 贪心
@@ -23,13 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def minOperations(self, grid: list[list[int]], x: int) -> int:
         nums = []
+        # 1. 样例 1 中的一步  grid[0][0]=2, x=2 → mod=0。
         mod = grid[0][0] % x
         for row in grid:
             for v in row:
                 if v % x != mod:
                     return -1
                 nums.append(v)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         nums.sort()
         mid = nums[len(nums) >> 1]
         return sum(abs(v - mid) // x for v in nums)
@@ -39,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n) on average，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-make-a-uni-value-grid.cpp
 # Time:  O(m * n) on average
@@ -57,6 +60,7 @@ class SolutionV2(object):
         def nth_element(nums, n, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

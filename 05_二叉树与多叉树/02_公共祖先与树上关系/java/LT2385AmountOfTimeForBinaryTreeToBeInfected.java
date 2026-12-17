@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2385 · 感染二叉树需要的总时间 / Amount of Time for Binary Tree to Be Infected · Medium
+ * 配套笔记  ../LT_2385_二叉树与多叉树_感染二叉树需要的总时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,5,3,null,4,10,6,9,2],3] → 4
+ * 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
  * 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #729
  * https://leetcode.cn/problems/amount-of-time-for-binary-tree-to-be-infected/
  * 两次 DFS、显式栈、BFS、哈希计数
@@ -37,6 +40,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
             }
 
             private void dfs(TreeNode node, TreeNode fa) {
+                // 1. 处理 node 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (node == null) {
                     return;
                 }
@@ -44,6 +48,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
                     g.computeIfAbsent(node.val, k -> new ArrayList<>()).add(fa.val);
                     g.computeIfAbsent(fa.val, k -> new ArrayList<>()).add(node.val);
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(node.left, node);
                 dfs(node.right, node);
             }
@@ -52,6 +57,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
                 int ans = 0;
                 for (int nxt : g.getOrDefault(node, Arrays.asList())) {
                     if (nxt != fa) {
+                        // 3. ans 是滚动维护的历史最大值。新候选 1 + dfs2(nxt, node) 不能改进时保留原值。
                         ans = Math.max(ans, 1 + dfs2(nxt, node));
                     }
                 }
@@ -87,6 +93,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
                 }
                 while (!stk.isEmpty()) {
                     Frame cur = stk.pop();
+                    // 1. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(5) → 树节点(4) → 树节点(9)。
                     TreeNode node = cur.node;
                     TreeNode fa = cur.fa;
                     if (fa != null) {
@@ -119,6 +126,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
                         int best = 0;
                         for (int nxt : nxts) {
                             if (nxt != fa) {
+                                // 2. best 是滚动维护的历史最大值。新候选 1 + dist.get(nxt) 不能改进时保留原值。
                                 best = Math.max(best, 1 + dist.get(nxt));
                             }
                         }
@@ -132,7 +140,6 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
 
     /**
      * 解法 3 · BFS、哈希计数
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2385.%20Amount%20of%20Time%20for%20Binary%20Tree%20to%20Be%20Infected
      */
@@ -145,8 +152,8 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
             Set<Integer> seen = new HashSet<>(Arrays.asList(start));
 
             for (; !q.isEmpty(); ++ans) {
+              // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
               for (int sz = q.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int u = q.poll();
                 if (!graph.containsKey(u))
                   continue;
@@ -169,6 +176,7 @@ public class LT2385AmountOfTimeForBinaryTreeToBeInfected {
 
             while (!q.isEmpty()) {
               Pair<TreeNode, Integer> pair = q.poll();
+              // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(1) → 树节点(5) → 树节点(3) → 树节点(4)。
               TreeNode node = pair.getKey();
               final int parent = pair.getValue();
               if (parent != -1) {

@@ -1,4 +1,7 @@
 // LeetCode 1526 · 形成目标数组的子数组最少增加次数 / Minimum Number of Increments on Subarrays to Form a Target Array · Hard
+// 配套笔记  ../LT_1526_动态规划_形成目标数组的子数组最少增加次数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,2,1]] → 3
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1010
 // https://leetcode.cn/problems/minimum-number-of-increments-on-subarrays-to-form-a-target-array/
 // 动态规划、线段树
@@ -35,6 +38,7 @@ class SegmentTree {
 public:
     int n;
     vector<int> A, tree;
+    // 给 INF 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     const int INF = INT_MAX;
 
     SegmentTree(vector<int>& arr) {

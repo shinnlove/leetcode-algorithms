@@ -1,4 +1,7 @@
 # LeetCode 3578 · 统计极差最大为 K 的分割方式数 / Count Partitions With Max-Min Difference at Most K · Medium
+# 配套笔记  ../LT_3578_动态规划_统计极差最大为_K_的分割方式数.md
+# 手算样例 1（参数列表 → 参考结果）  [[9,4,1,3,7],4] → 6
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #756
 # https://leetcode.cn/problems/count-partitions-with-max-min-difference-at-most-k/
 # 动态规划 + 双指针 + 有序集合、单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
@@ -27,6 +30,7 @@ class SolutionV1:
         mod = 10**9 + 7
         sl = SortedList()
         n = len(nums)
+        # 1. 样例 1 中的一步  n=5 → f=[1,0,0,0,0,0]。
         f = [1] + [0] * n
         g = [1] + [0] * n
         l = 1
@@ -37,10 +41,10 @@ class SolutionV1:
                 l += 1
             f[r] = (g[r - 1] - (g[l - 2] if l >= 2 else 0) + mod) % mod
             g[r] = (g[r - 1] + f[r]) % mod
+        # 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 # 解法 2 · 单调队列, 双指针, 滑动窗口, 动态规划, 前缀和
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-partitions-with-max-min-difference-at-most-k.cpp
 # Time:  O(n)
@@ -60,7 +64,6 @@ class SolutionV2(object):
         MOD = 10**9+7
         max_dq, min_dq = collections.deque(), collections.deque()
         dp = [0]*(len(nums)+1)
-        # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1
         left = suffix = 0
         for right in range(len(nums)):
@@ -73,13 +76,13 @@ class SolutionV2(object):
             min_dq.append(right)
             while nums[max_dq[0]]-nums[min_dq[0]] > k:
                 if min_dq[0] == left:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     min_dq.popleft()
                 if max_dq[0] == left:
                     max_dq.popleft()
                 suffix = (suffix-dp[left])%MOD
                 left += 1
             dp[right+1] = suffix
+        # 需要交出的状态是 dp[-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[-1]
 
 Solution = SolutionV1

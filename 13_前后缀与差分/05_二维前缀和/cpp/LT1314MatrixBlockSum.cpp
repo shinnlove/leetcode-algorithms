@@ -1,4 +1,7 @@
 // LeetCode 1314 · 矩阵区域和 / Matrix Block Sum · Medium
+// 配套笔记  ../LT_1314_前后缀与差分_矩阵区域和.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],1] → [[12,21,16],[27,45,33],[24,39,28]]
+// 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 // 13_前后缀与差分 / 05_二维前缀和 · 全局 #889
 // https://leetcode.cn/problems/matrix-block-sum/
 // 二维前缀和
@@ -40,7 +43,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1314.%20Matrix%20Block%20Sum
 namespace method2 {

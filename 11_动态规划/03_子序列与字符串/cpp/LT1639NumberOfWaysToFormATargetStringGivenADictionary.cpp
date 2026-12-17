@@ -1,4 +1,7 @@
 // LeetCode 1639 · 通过给定词典构造目标字符串的方案数 / Number of Ways to Form a Target String Given a Dictionary · Hard
+// 配套笔记  ../LT_1639_动态规划_通过给定词典构造目标字符串的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  [["acca","bbbb","caca"],"aba"] → 6
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #949
 // https://leetcode.cn/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/
 // 预处理 + 记忆化搜索、预处理 + 动态规划、动态规划 (自顶向下)
@@ -23,6 +26,7 @@ public:
                 ++cnt[j][w[j] - 'a'];
             }
         }
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m][n];
         memset(f, -1, sizeof(f));
         function<int(int, int)> dfs = [&](int i, int j) -> int {
@@ -33,6 +37,7 @@ public:
                 return 0;
             }
             if (f[i][j] != -1) {
+                // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j];
             }
             int ans = dfs(i, j + 1);
@@ -54,6 +59,7 @@ public:
     int numWays(vector<string>& words, string target) {
         int m = target.size(), n = words[0].size();
         const int mod = 1e9 + 7;
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         long long f[m + 1][n + 1];
         memset(f, 0, sizeof(f));
         fill(f[0], f[0] + n + 1, 1);
@@ -69,12 +75,14 @@ public:
                 f[i][j] %= mod;
             }
         }
+        // 2. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n];
     }
 };
 }
 
 // 解法 3 · 动态规划 (自顶向下)
+// 推演 dp[i][k] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // The naive recursion is slow because we check every word at each step. We can precompute how many times each character appears at each column position. Then instead of iterating through all words, we simply multiply by the count of matching characters.
 // 时间: O(m * (n + N)) 空间: O(n * m)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/number-of-ways-to-form-a-target-string-given-a-dictionary.md
@@ -107,9 +115,9 @@ private:
         if (dp[i][k] != -1) return dp[i][k];
 
         int c = target[i] - 'a';
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[i][k] = dfs(i, k + 1, target, n, m);  // Skip k position
         dp[i][k] = (dp[i][k] + (long long) cnt[k][c] * dfs(i + 1, k + 1, target, n, m)) % MOD;
+        // 需要交出的状态是 dp[i][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[i][k];
     }
 };

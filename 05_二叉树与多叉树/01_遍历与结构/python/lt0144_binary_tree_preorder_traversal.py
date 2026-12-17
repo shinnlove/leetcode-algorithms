@@ -1,4 +1,8 @@
 # LeetCode 144 · 二叉树的前序遍历 / Binary Tree Preorder Traversal · Easy
+# 配套笔记  ../LT_0144_二叉树与多叉树_二叉树的前序遍历.md
+# 前序为根左右，可用栈模拟递归。
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3]] → [1,2,3]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #312
 # https://leetcode.cn/problems/binary-tree-preorder-traversal/
 # 递归遍历、栈实现非递归遍历、Morris 实现前序遍历
@@ -29,9 +33,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def preorderTraversal(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             ans.append(root.val)
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             dfs(root.right)
 
@@ -52,6 +58,7 @@ class SolutionV1:
 class SolutionV2:
     def preorderTraversal(self, root: Optional[TreeNode]) -> list[int]:
         ans = []
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
         stk = [root]

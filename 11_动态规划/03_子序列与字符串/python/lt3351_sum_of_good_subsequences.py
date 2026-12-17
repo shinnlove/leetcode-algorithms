@@ -1,4 +1,7 @@
 # LeetCode 3351 · 好子序列的元素之和 / Sum of Good Subsequences · Hard
+# 配套笔记  ../LT_3351_动态规划_好子序列的元素之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 14
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #1775
 # https://leetcode.cn/problems/sum-of-good-subsequences/
 # 题解实现、动态规划、状态遍历
@@ -28,6 +31,7 @@ class SolutionV1:
         f = defaultdict(int)
         g = defaultdict(int)
         for x in nums:
+            # 样例 1 中的一步  x=1 → f[1]=1。
             f[x] += x
             g[x] += 1
             f[x] += f[x - 1] + g[x - 1] * x
@@ -37,7 +41,6 @@ class SolutionV1:
         return sum(f.values()) % mod
 
 # 解法 2 · 动态规划
-# 完整实现位于本题的 Python 文件。返回处 `return sum(dp) % MOD` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3351.%20Sum%20of%20Good%20Subsequences
 class SolutionV2:
@@ -51,7 +54,6 @@ class SolutionV2:
 
     for num in nums:
       seqsToAppend = 1 + endsIn[num - 1] + endsIn[num + 1]
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[num] = (seqsToAppend * num +
                  (dp[num] + dp[num - 1] + dp[num + 1])) % MOD
       endsIn[num] += seqsToAppend % MOD
@@ -59,6 +61,7 @@ class SolutionV2:
     return sum(dp) % MOD
 
 # 解法 3 · 状态递推
+# 推演 f[x] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 # - 时间复杂度：$O(n)$，其中 $n$ 是 $nums$ 的长度。 - 空间复杂度：$O(n)$。 也可以用数组代替哈希表，效率更高。
 # 时间复杂度：O(n+U)，其中 n 是 nums 的长度，U=max(nums)。 空间复杂度：O(n+U)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/423/c/README.md

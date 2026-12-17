@@ -1,4 +1,7 @@
 // LeetCode 1716 · 计算力扣银行的钱 / Calculate Money in Leetcode Bank · Easy
+// 配套笔记  ../LT_1716_数学与数论_计算力扣银行的钱.md
+// 手算样例 1（参数列表 → 参考结果）  [4] → 10
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1080
 // https://leetcode.cn/problems/calculate-money-in-leetcode-bank/
 // 数学
@@ -23,7 +26,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return (a + b) * (b - a + 1) / 2` 给出了这一版最终取值的位置。
 // 时间 O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1716.%20Calculate%20Money%20in%20Leetcode%20Bank
 namespace method2 {

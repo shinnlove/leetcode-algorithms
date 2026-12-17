@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1105 · 填充书架 / Filling Bookcase Shelves · Medium
+ * 配套笔记  ../LT_1105_动态规划_填充书架.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,3],[2,3],[1,1],[1,1],[1,1],[1,2]],4] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1440
  * https://leetcode.cn/problems/filling-bookcase-shelves/
  * 动态规划
@@ -35,6 +38,7 @@ public class LT1105FillingBookcaseShelves {
                 int n = books.length;
                 int[] f = new int[n + 1];
                 for (int i = 1; i <= n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 w 的变化（节选）  1 → 2 → 2 → 1。
                     int w = books[i - 1][0], h = books[i - 1][1];
                     f[i] = f[i - 1] + h;
                     for (int j = i - 1; j > 0; --j) {
@@ -42,10 +46,12 @@ public class LT1105FillingBookcaseShelves {
                         if (w > shelfWidth) {
                             break;
                         }
+                        // 2. h 是滚动维护的历史最大值。新候选 books[j - 1][1] 不能改进时保留原值。
                         h = Math.max(h, books[j - 1][1]);
                         f[i] = Math.min(f[i], f[j - 1] + h);
                     }
                 }
+                // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n];
             }
         }

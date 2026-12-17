@@ -11,6 +11,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 207 · 课程表 / Course Schedule · Medium
+ * 配套笔记  ../LT_0207_图与网格搜索_课程表.md
+ * 手算样例 1（参数列表 → 参考结果）  [2,[[1,0]]] → true
+ * 自测  先修关系 [a,b] 表示先读 b 再读 a。没有依赖的课程也要计入总数。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #11
  * https://leetcode.cn/problems/course-schedule/
  * 拓扑排序、Cycle Detection (DFS)、Kosaraju 强连通分量判环
@@ -46,17 +49,18 @@ public class LT0207CourseSchedule {
                 int[] indeg = new int[numCourses];
                 for (int[] p : prerequisites) {
                     int a = p[0], b = p[1];
+                    // 1. b 是先修课，完成它之后才能减少 a 尚需满足的条件数。
                     g[b].add(a);
                     ++indeg[a];
                 }
                 Deque<Integer> q = new ArrayDeque<>();
                 for (int i = 0; i < numCourses; ++i) {
+                    // 2. 此时所有前置条件已满足，可以加入待修课程。
                     if (indeg[i] == 0) {
                         q.offer(i);
                     }
                 }
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int i = q.poll();
                     --numCourses;
                     for (int j : g[i]) {
@@ -65,6 +69,7 @@ public class LT0207CourseSchedule {
                         }
                     }
                 }
+                // 3. 尚有未完成的课程说明依赖环使它们无法全部解锁。
                 return numCourses == 0;
             }
         }
@@ -72,6 +77,7 @@ public class LT0207CourseSchedule {
 
     /**
      * 解法 2 · 三色 DFS 判环
+     * 以 dfs(c) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * Each course is a node, and each prerequisite is a directed edge. You can finish all courses only if there is no cycle in this directed graph. A cycle means: - Course A needs B - B needs C - C needs A So you’re stuck forever. We use DFS with cycle detection: - While doing DFS, keep track of courses in the current recursion path. - If we visit a course already in the current path → cycle found. - If a course has no prerequisi…
      * 时间: O(V + E) 空间: O(V + E)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/course-schedule.md
@@ -85,6 +91,7 @@ public class LT0207CourseSchedule {
 
             public boolean canFinish(int numCourses, int[][] prerequisites) {
                 for (int i = 0; i < numCourses; i++) {
+                    // 样例 1 中，观察本行执行后 preMap 的变化（节选）  {0:[]} → {0:[],1:[]}。
                     preMap.put(i, new ArrayList<>());
                 }
                 for (int[] prereq : prerequisites) {
@@ -139,6 +146,7 @@ public class LT0207CourseSchedule {
                         if(seen[u])continue;seen[u]=true;work.push(~u);
                         for(int v:g.get(u))if(!seen[v])work.push(v);}}
                 Arrays.fill(seen,false);
+                // 记录已访问的位置 u])continue;seen[u。若其他路径也能到达这里，需要判断标记的有效期。
                 for(int i=n-1;i>=0;i--){int u=order.get(i);if(seen[u])continue;seen[u]=true;
                     for(int v:rev.get(u))if(!seen[v])return false;}
                 return true;

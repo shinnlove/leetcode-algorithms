@@ -1,4 +1,8 @@
 // LeetCode 1552 · 两球之间的磁力 / Magnetic Force Between Two Balls · Medium
+// 配套笔记  ../LT_1552_二分查找_两球之间的磁力.md
+// 间距越大越难放满，求最大可行间距。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,7],3] → 3
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #498
 // https://leetcode.cn/problems/magnetic-force-between-two-balls/
 // 二分查找
@@ -14,7 +18,7 @@ namespace method1 {
 class Solution {
 public:
     int maxDistance(vector<int>& position, int m) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先使 position 有序，后面的二分才能根据中点判断整侧元素。
         ranges::sort(position);
         int l = 1, r = position.back();
         auto count = [&](int f) {
@@ -29,6 +33,7 @@ public:
             return cnt;
         };
         while (l < r) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r + 1) >> 1;
             if (count(mid) >= m) {
                 l = mid;
@@ -42,20 +47,20 @@ public:
 }
 
 // 解法 2 · 二分查找、排序、双指针
-// 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 O(sort + nlog (max - min))，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1552.%20Magnetic%20Force%20Between%20Two%20Balls
 namespace method2 {
 class Solution {
  public:
   int maxDistance(vector<int>& position, int m) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 1. 先把 position 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
     ranges::sort(position);
 
     int l = 1;
     int r = position.back() - position.front();
 
     while (l < r) {
+      // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
       const int mid = r - (r - l) / 2;
       if (numBalls(position, mid) >= m)  // There're too many balls.
         l = mid;
@@ -81,7 +86,6 @@ class Solution {
 }
 
 // 解法 3 · 二分查找、排序
-// 代码使用递归调用。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlogn + nlogr), r is the range of positions，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/magnetic-force-between-two-balls.cpp
 namespace method3 {
@@ -91,14 +95,15 @@ namespace method3 {
 class Solution {
 public:
     int maxDistance(vector<int>& position, int m) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(position), end(position));
         int left = 0, right = position.back() - position.front();
         while (left <= right) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             const auto& mid = left + (right - left) / 2;
             if (!check(position, m, mid)) {
                 right = mid - 1;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 left = mid + 1;
             }
         }

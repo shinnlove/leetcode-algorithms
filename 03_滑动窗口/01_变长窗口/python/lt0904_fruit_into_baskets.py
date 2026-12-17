@@ -1,4 +1,8 @@
 # LeetCode 904 · 水果成篮 / Fruit Into Baskets · Medium
+# 配套笔记  ../LT_0904_滑动窗口_水果成篮.md
+# 最多保留两种水果。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,1]] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #195
 # https://leetcode.cn/problems/fruit-into-baskets/
 # 哈希表 + 滑动窗口、单调变长滑动窗口、滑动窗口 - III
@@ -26,13 +30,16 @@ class SolutionV1:
         cnt = Counter()
         ans = j = 0
         for i, x in enumerate(fruits):
+            # 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
             while len(cnt) > 2:
                 y = fruits[j]
+                # 2. cnt 以 y 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[y] -= 1
                 if cnt[y] == 0:
                     cnt.pop(y)
                 j += 1
+            # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1)
         return ans
 
@@ -45,9 +52,11 @@ class SolutionV2:
         cnt = Counter()
         j = 0
         for x in fruits:
+            # 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
             if len(cnt) > 2:
                 y = fruits[j]
+                # 2. cnt 以 y 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[y] -= 1
                 if cnt[y] == 0:
                     cnt.pop(y)
@@ -70,6 +79,7 @@ class SolutionV3:
         for r in range(len(fruits)):
             f = fruits[r]
             if f == fruit1:
+                # 1. 本轮对 total 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 total += 1
                 fruit1_lastIdx = r
             elif f == fruit2 or fruit2 == -1:
@@ -85,6 +95,7 @@ class SolutionV3:
                 l = fruit1_lastIdx + 1
                 fruit1 = f
                 fruit1_lastIdx = r
+            # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             res = max(res, r - l + 1)
 
         return res

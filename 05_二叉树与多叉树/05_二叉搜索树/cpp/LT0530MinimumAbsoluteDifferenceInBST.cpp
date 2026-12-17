@@ -1,4 +1,8 @@
 // LeetCode 530 · 二叉搜索树的最小绝对差 / Minimum Absolute Difference in BST · Easy
+// 配套笔记  ../LT_0530_二叉树与多叉树_二叉搜索树的最小绝对差.md
+// 最小差只需比较中序相邻值。
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,6,1,3]] → 1
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #249
 // https://leetcode.cn/problems/minimum-absolute-difference-in-bst/
 // 中序遍历、显式栈中序遍历
@@ -31,9 +35,11 @@ public:
             if (!root) {
                 return;
             }
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             ans = min(ans, root->val - pre);
             pre = root->val;
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->right);
         };
         dfs(root);
@@ -75,6 +81,7 @@ public:
                 stk.emplace_back(node->left, 0);
                 continue;
             }
+            // ans 是滚动维护的历史最小值。新候选 node->val - pre 不能改进时保留原值。
             ans = min(ans, node->val - pre);
             pre = node->val;
             stk.emplace_back(node->right, 0);
@@ -85,7 +92,6 @@ public:
 }
 
 // 解法 3 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(n)，辅助 O(h)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-absolute-difference-in-bst.cpp
 namespace method3 {

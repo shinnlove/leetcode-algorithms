@@ -1,4 +1,7 @@
 // LeetCode 832 · 翻转图像 / Flipping an Image · Easy
+// 配套笔记  ../LT_0832_双指针_翻转图像.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[1,0,1],[0,0,0]]] → [[1,0,0],[0,1,0],[1,1,1]]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #644
 // https://leetcode.cn/problems/flipping-an-image/
 // 双指针、逐项迭代
@@ -16,6 +19,7 @@ class Solution {
 public:
     vector<vector<int>> flipAndInvertImage(vector<vector<int>>& image) {
         for (auto& row : image) {
+            // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int i = 0, j = row.size() - 1;
             for (; i < j; ++i, --j) {
                 if (row[i] == row[j]) {
@@ -33,7 +37,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return A` 给出了这一版最终取值的位置。
 // 时间 O(n^2)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/832.%20Flipping%20an%20Image
 namespace method2 {

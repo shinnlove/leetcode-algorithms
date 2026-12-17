@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 772 · 基本计算器 III / Basic Calculator III · Hard
+ * 配套笔记  ../LT_0772_栈与队列_基本计算器_III.md
+ * 同时有括号和乘除，可递归下降或双栈。
+ * 手算样例 1（参数列表 → 参考结果）  ["1+1"] → 2
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #492
  * https://leetcode.cn/problems/basic-calculator-iii/
  * 题解实现、栈、Solve Isolated Expressions With 递归
@@ -43,6 +47,7 @@ public class LT0772BasicCalculatorIII {
             public int calculate(String s) {
                 Deque<Character> q = new ArrayDeque<>();
                 for (char c : s.toCharArray()) {
+                    // 1. 样例 1 中，观察本行执行后 q 的变化（节选）  [1] → [1,+] → [1,+,1]。
                     q.offer(c);
                 }
                 return dfs(q);
@@ -53,9 +58,9 @@ public class LT0772BasicCalculatorIII {
                 char sign = '+';
                 List<Long> stk = new ArrayList<>();
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     char c = q.poll();
                     if (Character.isDigit(c)) {
+                        // 2. num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         num = num * 10 + (c - '0');
                     }
                     if (c == '(') {
@@ -130,6 +135,7 @@ public class LT0772BasicCalculatorIII {
                         if (previousOperator == '*' || previousOperator == '/') {
                             stack.push(evaluate(previousOperator, stack.pop(), curr));
                         } else {
+                            // 样例 1 中，观察本行执行后 stack 的变化（节选）  ["1"] → ["1","1"]。
                             stack.push(evaluate(previousOperator, curr, "0"));
                         }
 
@@ -188,11 +194,13 @@ public class LT0772BasicCalculatorIII {
                         i[0]++;
                         curr = solve(s, i);
                     } else if (Character.isDigit(c)) {
+                        // 1. curr 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                         curr = curr * 10 + Character.getNumericValue(c);
                     } else {
                         if (previousOperator == '*' || previousOperator == '/') {
                             stack.push(evaluate(previousOperator, stack.pop(), curr));
                         } else {
+                            // 2. 样例 1 中，观察本行执行后 stack 的变化（节选）  [1] → [1,1]。
                             stack.push(evaluate(previousOperator, curr, 0));
                         }
 

@@ -1,4 +1,8 @@
 # LeetCode 628 · 三个数的最大乘积 / Maximum Product of Three Numbers · Easy
+# 配套笔记  ../LT_0628_数学与数论_三个数的最大乘积.md
+# 最大乘积可能来自三个最大值或两个最小负数。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,-3]] → -6
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #353
 # https://leetcode.cn/problems/maximum-product-of-three-numbers/
 # 排序 + 分类讨论、一次遍历
@@ -22,9 +26,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0628.Maximum%20Product%20of%20Three%20Numbers/README.md
 class SolutionV1:
     def maximumProduct(self, nums: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         a = nums[-1] * nums[-2] * nums[-3]
+        # 2. 样例 1 中的一步  nums[-1]=2, nums[0]=-3, nums[1]=1 → b=-6。
         b = nums[-1] * nums[0] * nums[1]
         return max(a, b)
 

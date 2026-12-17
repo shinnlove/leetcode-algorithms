@@ -16,6 +16,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 735 · 小行星碰撞 / Asteroid Collision · Medium
+ * 配套笔记  ../LT_0735_栈与队列_小行星碰撞.md
+ * 只有右行与后续左行相遇时才碰撞。
+ * 手算样例 1（参数列表 → 参考结果）  [[5,10,-5]] → [5,10]
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #110
  * https://leetcode.cn/problems/asteroid-collision/
  * 栈
@@ -38,6 +42,7 @@ public class LT0735AsteroidCollision {
                 // 行星只在「右行遇到左行」时相撞，同向或相离都不会撞。 n\le 10^4，模拟每一对碰撞需要按存活序列处理，栈正好保存仍向右、尚未被摧毁的行星。 正数不会与左侧相撞，直接入栈。负数则不断与栈顶的正数比质量：栈顶更小则爆炸并继续，相等则双方消失，栈顶更大则当前行星消失。 从左到右扫一遍，每个行星至多入栈出栈一次，时间 O(n)。
                 Deque<Integer> stk = new ArrayDeque<>();
                 for (int x : asteroids) {
+                    // 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x > 0) {
                         stk.offerLast(x);
                     } else {
@@ -59,7 +64,6 @@ public class LT0735AsteroidCollision {
 
     /**
      * 解法 2 · 单调栈
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_735.java
      */
@@ -77,11 +81,13 @@ public class LT0735AsteroidCollision {
                         stack.pop();
                     }
                 } else {
+                    // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [5] → [10,5]。
                     stack.push(asteroids[i]);
                 }
             }
             int[] result = new int[stack.size()];
             int i = stack.size();
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stack.isEmpty()) {
                 result[--i] = stack.pop();
             }

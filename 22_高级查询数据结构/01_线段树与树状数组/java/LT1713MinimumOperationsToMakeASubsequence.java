@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1713 · 得到子序列的最少操作次数 / Minimum Operations to Make a Subsequence · Hard
+ * 配套笔记  ../LT_1713_高级查询数据结构_得到子序列的最少操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,1,3],[9,4,2,3,4]] → 2
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1357
  * https://leetcode.cn/problems/minimum-operations-to-make-a-subsequence/
  * 最长递增子序列 + 树状数组、二分查找
@@ -50,6 +53,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
             }
 
             public void update(int x, int v) {
+                // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
                 for (; x <= n; x += x & -x) {
                     c[x] = Math.max(c[x], v);
                 }
@@ -58,6 +62,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
             public int query(int x) {
                 int ans = 0;
                 for (; x > 0; x -= x & -x) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
                     ans = Math.max(ans, c[x]);
                 }
                 return ans;
@@ -69,6 +74,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
                 int m = target.length;
                 Map<Integer, Integer> d = new HashMap<>(m);
                 for (int i = 0; i < m; i++) {
+                    // 3. 样例 1 中，观察本行执行后 d 的变化（节选）  {5:1} → {5:1,1:2} → {5:1,1:2,3:3}。
                     d.put(target[i], i + 1);
                 }
                 List<Integer> nums = new ArrayList<>();
@@ -81,6 +87,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
                 int ans = 0;
                 for (int x : nums) {
                     int v = tree.query(x - 1) + 1;
+                    // 4. ans 是滚动维护的历史最大值。新候选 v 不能改进时保留原值。
                     ans = Math.max(ans, v);
                     tree.update(x, v);
                 }
@@ -91,7 +98,6 @@ public class LT1713MinimumOperationsToMakeASubsequence {
 
     /**
      * 解法 2 · 二分查找
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1713.%20Minimum%20Operations%20to%20Make%20a%20Subsequence
      */
@@ -134,7 +140,6 @@ public class LT1713MinimumOperationsToMakeASubsequence {
 
     /**
      * 解法 3 · 二分查找、哈希表
-     * 代码使用二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1713_minimum_operations_to_make_a_subsequence/Solution.java
      */
@@ -143,6 +148,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
             public int minOperations(int[] target, int[] arr) {
                 Map<Integer, Integer> map = new HashMap<>();
                 for (int i = 0; i < target.length; i++) {
+                    // 1. 样例 1 中，观察本行执行后 map 的变化（节选）  {5:0} → {1:1,5:0} → {1:1,3:2,5:0}。
                     map.put(target[i], i);
                 }
                 List<Integer> list = new ArrayList<>();
@@ -160,6 +166,7 @@ public class LT1713MinimumOperationsToMakeASubsequence {
                 int[] arr = new int[n];
                 for (int num : list) {
                     int index = Arrays.binarySearch(arr, 0, l, num);
+                    // 2. 边界自测  令 index 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (index < 0) {
                         index = ~index;
                     }

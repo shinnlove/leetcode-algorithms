@@ -1,4 +1,8 @@
 # LeetCode 1331 · 数组序号转换 / Rank Transform of an Array · Easy
+# 配套笔记  ../LT_1331_数组与哈希_数组序号转换.md
+# 离散化后输出排名。
+# 手算样例 1（参数列表 → 参考结果）  [[40,10,20,30]] → [4,1,2,3]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #454
 # https://leetcode.cn/problems/rank-transform-of-an-array/
 # 离散化、排序
@@ -23,20 +27,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1331.Rank%20Transform%20of%20an%20Array/README.md
 class SolutionV1:
     def arrayRankTransform(self, arr: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  arr=[40,10,20,30] → t=[10,20,30,40]。
         t = sorted(set(arr))
         # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
         return [bisect_right(t, x) for x in arr]
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1331.%20Rank%20Transform%20of%20an%20Array
 class SolutionV2:
   def arrayRankTransform(self, arr: list[int]) -> list[int]:
     rank = {}
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for a in sorted(arr):
       if a not in rank:
         rank[a] = len(rank) + 1
@@ -60,5 +62,4 @@ class SolutionV3(object):
         :type arr: List[int]
         :rtype: List[int]
         """
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return map({x: i+1 for i, x in enumerate(sorted(set(arr)))}.get, arr)

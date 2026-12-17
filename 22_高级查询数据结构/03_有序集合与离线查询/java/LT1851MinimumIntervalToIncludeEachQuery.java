@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1851 · 包含每个查询的最小区间 / Minimum Interval to Include Each Query · Hard
+ * 配套笔记  ../LT_1851_高级查询数据结构_包含每个查询的最小区间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,4],[3,6],[4,4]],[2,3,4,5]] → [3,3,1,4]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1238
  * https://leetcode.cn/problems/minimum-interval-to-include-each-query/
  * 排序 + 离线查询 + 优先队列（小根堆）、Min 线段树 (Lazy Propagation)、枚举所有候选
@@ -42,7 +45,6 @@ public class LT1851MinimumIntervalToIncludeEachQuery {
         public static class Solution {
             public int[] minInterval(int[][] intervals, int[] queries) {
                 int n = intervals.length, m = queries.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
                 int[][] qs = new int[m][0];
                 for (int i = 0; i < m; ++i) {
@@ -60,7 +62,6 @@ public class LT1851MinimumIntervalToIncludeEachQuery {
                         ++i;
                     }
                     while (!pq.isEmpty() && pq.peek()[1] < q[0]) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         pq.poll();
                     }
                     if (!pq.isEmpty()) {
@@ -138,6 +139,7 @@ public class LT1851MinimumIntervalToIncludeEachQuery {
             public int[] minInterval(int[][] intervals, int[] queries) {
                 List<Integer> points = new ArrayList<>();
                 for (int[] interval : intervals) {
+                    // 样例 1 中，观察本行执行后 points 的变化（节选）  [1] → [1,4,2] → [1,4,2,4,3]。
                     points.add(interval[0]);
                     points.add(interval[1]);
                 }
@@ -145,7 +147,6 @@ public class LT1851MinimumIntervalToIncludeEachQuery {
                     points.add(q);
                 }
                 points = new ArrayList<>(new HashSet<>(points));
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(points);
 
                 // Compress the points to indices
@@ -192,6 +193,7 @@ public class LT1851MinimumIntervalToIncludeEachQuery {
                 for (int q : queries) {
                     int cur = -1;
                     for (int[] interval : intervals) {
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                         int l = interval[0], r = interval[1];
                         if (l <= q && q <= r) {
                             if (cur == -1 || (r - l + 1) < cur) {

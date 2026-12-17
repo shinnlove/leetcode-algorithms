@@ -1,4 +1,7 @@
 # LeetCode 916 · 单词子集 / Word Subsets · Medium
+# 配套笔记  ../LT_0916_数组与哈希_单词子集.md
+# 手算样例 1（参数列表 → 参考结果）  [["amazon","apple","facebook","google","leetcode"],["e","o"]] → ["facebook","google","leetcode"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #748
 # https://leetcode.cn/problems/word-subsets/
 # 计数、枚举所有候选
@@ -25,6 +28,7 @@ class SolutionV1:
     def wordSubsets(self, words1: list[str], words2: list[str]) -> list[str]:
         cnt = Counter()
         for b in words2:
+            # 样例 1 中的一步  b="e" → t={"e":1}。
             t = Counter(b)
             for c, v in t.items():
                 cnt[c] = max(cnt[c], v)

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 545 · 二叉树的边界 / Boundary of Binary Tree · Medium
+ * 配套笔记  ../LT_0545_二叉树与多叉树_二叉树的边界.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3,4]] → [1,3,4,2]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #535
  * https://leetcode.cn/problems/boundary-of-binary-tree/
  * DFS、Simple Solution、Using PreOrder Traversal
@@ -38,8 +41,10 @@ public class LT0545BoundaryOfBinaryTree {
                 List<Integer> left = new ArrayList<>();
                 List<Integer> leaves = new ArrayList<>();
                 List<Integer> right = new ArrayList<>();
+                // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(left, root.left, 0);
                 dfs(leaves, root, 1);
+                // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 dfs(right, root.right, 2);
 
                 ans.addAll(left);
@@ -50,6 +55,7 @@ public class LT0545BoundaryOfBinaryTree {
             }
 
             private void dfs(List<Integer> nums, TreeNode root, int i) {
+                // 3. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
@@ -64,6 +70,7 @@ public class LT0545BoundaryOfBinaryTree {
                     }
                 } else if (i == 1) {
                     if (root.left == root.right) {
+                        // 4. 样例 1 中，观察本行执行后 nums 的变化（节选）  [3] → [3,4]。
                         nums.add(root.val);
                     } else {
                         dfs(nums, root.left, i);
@@ -97,6 +104,7 @@ public class LT0545BoundaryOfBinaryTree {
 
             public void addLeaves(List<Integer> res, TreeNode root) {
                 if (isLeaf(root)) {
+                    // 1. 样例 1 中，观察本行执行后 res 的变化（节选）  [1,3] → [1,3,4]。
                     res.add(root.val);
                 } else {
                     if (root.left != null) {
@@ -111,6 +119,7 @@ public class LT0545BoundaryOfBinaryTree {
             public List<Integer> boundaryOfBinaryTree(TreeNode root) {
                 ArrayList<Integer> res = new ArrayList<>();
 
+                // 2. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return res;
                 }
@@ -203,6 +212,7 @@ public class LT0545BoundaryOfBinaryTree {
             }
 
             public void preorder(TreeNode cur, List < Integer > left_boundary, List < Integer > right_boundary, List < Integer > leaves, int flag) {
+                // 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (cur == null)
                     return;
 

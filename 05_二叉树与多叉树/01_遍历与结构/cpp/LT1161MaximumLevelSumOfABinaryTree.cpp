@@ -1,4 +1,8 @@
 // LeetCode 1161 · 最大层内元素和 / Maximum Level Sum of a Binary Tree · Medium
+// 配套笔记  ../LT_1161_二叉树与多叉树_最大层内元素和.md
+// 每层求和，保留最早最大层。
+// 手算样例 1（参数列表 → 参考结果）  [[1,7,0,7,-8,null,null]] → 2
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #234
 // https://leetcode.cn/problems/maximum-level-sum-of-a-binary-tree/
 // BFS、DFS
@@ -26,14 +30,15 @@ class Solution {
 public:
     int maxLevelSum(TreeNode* root) {
         queue<TreeNode*> q{{root}};
+        // 1. 给 mx 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int mx = INT_MIN;
         int ans = 0;
         int i = 0;
         while (!q.empty()) {
             ++i;
             int s = 0;
+            // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for (int n = q.size(); n; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 root = q.front();
                 q.pop();
                 s += root->val;
@@ -75,6 +80,7 @@ public:
     int maxLevelSum(TreeNode* root) {
         vector<int> s;
         dfs(root, 0, s);
+        // 1. 给 mx 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int mx = INT_MIN;
         int ans = 0;
         for (int i = 0; i < s.size(); ++i)
@@ -88,6 +94,7 @@ public:
             s.push_back(root->val);
         else
             s[i] += root->val;
+        // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         dfs(root->left, i + 1, s);
         dfs(root->right, i + 1, s);
     }

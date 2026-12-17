@@ -1,4 +1,7 @@
 # LeetCode 1329 · 将矩阵按对角线排序 / Sort the Matrix Diagonally · Medium
+# 配套笔记  ../LT_1329_矩阵与模拟_将矩阵按对角线排序.md
+# 手算样例 1（参数列表 → 参考结果）  [[[3,3,1,1],[2,2,1,2],[1,1,1,2]]] → [[1,1,1,1],[1,2,2,2],[1,2,3,3]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1931
 # https://leetcode.cn/problems/sort-the-matrix-diagonally/
 # 排序
@@ -23,12 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def diagonalSort(self, mat: list[list[int]]) -> list[list[int]]:
         m, n = len(mat), len(mat[0])
+        # 样例 1 中的一步  m=3, n=4 → g=[[],[],[],[],[],[],[]]。
         g = [[] for _ in range(m + n)]
         for i, row in enumerate(mat):
             for j, x in enumerate(row):
                 g[m - i + j].append(x)
         for e in g:
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             e.sort(reverse=True)
         for i in range(m):
             for j in range(n):
@@ -40,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数
-# 代码使用反转顺序、散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n * log(min(m, n))，空间 O(m * n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-the-matrix-diagonally.cpp
 # Time:  O(m * n * log(min(m, n))
@@ -60,7 +62,7 @@ class SolutionV2(object):
             for j in range(len(mat[0])):
                 lookup[i-j].append(mat[i][j])
         for v in lookup.values():
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 v 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             v.sort()
         for i in reversed(range(len(mat))):
             for j in reversed(range(len(mat[0]))):

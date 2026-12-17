@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1494 · 并行课程 II / Parallel Courses II · Hard
+ * 配套笔记  ../LT_1494_动态规划_并行课程_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,[[2,1],[3,1],[1,4]],2] → 3
+ * 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
  * 11_动态规划 / 12_状态压缩 · 全局 #1297
  * https://leetcode.cn/problems/parallel-courses-ii/
  * 状态压缩 + BFS + 子集枚举、动态规划、位运算
@@ -46,6 +49,7 @@ public class LT1494ParallelCoursesIi {
                 Set<Integer> vis = new HashSet<>();
                 vis.add(0);
                 while (!q.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  [0,0] → [12,1] → [14,2] → [30,3]。
                     var p = q.pollFirst();
                     int cur = p[0], t = p[1];
                     if (cur == (1 << (n + 1)) - 2) {
@@ -54,6 +58,7 @@ public class LT1494ParallelCoursesIi {
                     int nxt = 0;
                     for (int i = 1; i <= n; ++i) {
                         if ((cur & d[i]) == d[i]) {
+                            // 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                             nxt |= 1 << i;
                         }
                     }
@@ -79,7 +84,6 @@ public class LT1494ParallelCoursesIi {
 
     /**
      * 解法 2 · 动态规划、位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return dp[(1 << n) - 1]` 给出了这一版最终取值的位置。
      * 时间 O(2^n · n)，空间 O(2^n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1494.%20Parallel%20Courses%20II
      */
@@ -99,7 +103,6 @@ public class LT1494ParallelCoursesIi {
               prereq[nextCourse] |= 1 << prevCourse;
             }
 
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = 0; // Don't need time to finish 0 course.
 
             for (int i = 0; i < dp.length; ++i) {
@@ -108,6 +111,7 @@ public class LT1494ParallelCoursesIi {
               // Can take the j-th course if i contains all of j's prerequisites.
               for (int j = 0; j < n; ++j)
                 if ((i & prereq[j]) == prereq[j])
+                  // 1. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                   coursesCanBeTaken |= 1 << j;
               // Don't take any course which is already taken.
               // (i represents set of courses that are already taken)
@@ -120,6 +124,7 @@ public class LT1494ParallelCoursesIi {
                   dp[i | s] = Math.min(dp[i | s], dp[i] + 1);
             }
 
+            // 2. 需要交出的状态是 dp[(1 << n) - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return dp[(1 << n) - 1];
           }
         }

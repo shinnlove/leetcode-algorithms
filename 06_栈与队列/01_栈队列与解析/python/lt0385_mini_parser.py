@@ -1,4 +1,7 @@
 # LeetCode 385 · 迷你语法分析器 / Mini Parser · Medium
+# 配套笔记  ../LT_0385_栈与队列_迷你语法分析器.md
+# 手算样例 1（参数列表 → 参考结果）  ["324"] → 324
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #1294
 # https://leetcode.cn/problems/mini-parser/
 # 递归、栈
@@ -62,6 +65,7 @@ class SolutionV1:
         depth, j = 0, 1
         for i in range(1, len(s)):
             if depth == 0 and (s[i] == ',' or i == len(s) - 1):
+                # 样例 2 中的一步  s="[123,[456,[789]]]", j=1, i=4 → ans=[123]。
                 ans.add(self.deserialize(s[j:i]))
                 j = i + 1
             elif s[i] == '[':
@@ -115,6 +119,7 @@ class SolutionV2:
             if c == '-':
                 neg = True
             elif c.isdigit():
+                # x 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 x = x * 10 + int(c)
             elif c == '[':
                 stk.append(NestedInteger())

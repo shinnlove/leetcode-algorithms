@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 632 · 最小区间 / Smallest Range Covering Elements from K Lists · Hard
+ * 配套笔记  ../LT_0632_堆与TopK_最小区间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[4,10,15,24,26],[0,9,12,20],[5,18,22,30]]] → [20,24]
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #581
  * https://leetcode.cn/problems/smallest-range-covering-elements-from-k-lists/
  * 排序 + 滑动窗口、堆
@@ -52,8 +55,6 @@ public class LT0632SmallestRangeCoveringElementsFromKLists {
                         t[j++] = new int[] {x, i};
                     }
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(t, (a, b) -> a[0] - b[0]);
                 int j = 0;
                 Map<Integer, Integer> cnt = new HashMap<>();
@@ -61,9 +62,11 @@ public class LT0632SmallestRangeCoveringElementsFromKLists {
                 for (int[] e : t) {
                     int b = e[0];
                     int v = e[1];
+                    // 1. cnt 用 v 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(v, 1, Integer::sum);
                     while (cnt.size() == k) {
                         int a = t[j][0];
+                        // 2. 样例 1 中，观察本行执行后 w 的变化（节选）  1 → 0 → 2 → 1。
                         int w = t[j][1];
                         int x = b - a - (ans[1] - ans[0]);
                         if (x < 0 || (x == 0 && a < ans[0])) {
@@ -83,7 +86,6 @@ public class LT0632SmallestRangeCoveringElementsFromKLists {
 
     /**
      * 解法 2 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n^2log k), 其中 n = ／nums／，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/632.%20Smallest%20Range%20Covering%20Elements%20from%20K%20Lists
      */
@@ -92,12 +94,14 @@ public class LT0632SmallestRangeCoveringElementsFromKLists {
           public int[] smallestRange(List<List<Integer>> nums) {
             record T(int i, int j, int num) {} // num := nums[i][j]
             Queue<T> minHeap = new PriorityQueue<>(Comparator.comparingInt(T::num));
+            // 1. 给 mn 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int mn = Integer.MAX_VALUE;
             int mx = Integer.MIN_VALUE;
 
             for (int i = 0; i < nums.size(); ++i) {
               final int num = nums.get(i).get(0);
               minHeap.offer(new T(i, 0, num));
+              // 2. mn 是滚动维护的历史最小值。新候选 num 不能改进时保留原值。
               mn = Math.min(mn, num);
               mx = Math.max(mx, num);
             }
@@ -107,10 +111,10 @@ public class LT0632SmallestRangeCoveringElementsFromKLists {
 
             while (minHeap.size() == nums.size()) {
               final int i = minHeap.peek().i;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int j = minHeap.poll().j;
               if (j + 1 < nums.get(i).size()) {
                 minHeap.offer(new T(i, j + 1, nums.get(i).get(j + 1)));
+                // 3. mx 是滚动维护的历史最大值。新候选 nums.get(i).get(j + 1) 不能改进时保留原值。
                 mx = Math.max(mx, nums.get(i).get(j + 1));
                 mn = minHeap.peek().num;
               }

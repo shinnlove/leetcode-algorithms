@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 537 · 复数乘法 / Complex Number Multiplication · Medium
+ * 配套笔记  ../LT_0537_字符串专项_复数乘法.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1+1i","1+1i"] → "0+2i"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1465
  * https://leetcode.cn/problems/complex-number-multiplication/
  * 模拟
@@ -49,7 +52,6 @@ public class LT0537ComplexNumberMultiplication {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return String.valueOf(numberPart * Integer.valueOf(p)) + "i"` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_537.java
      */

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2571 · 将整数减少到零需要的最少操作数 / Minimum Operations to Reduce an Integer to 0 · Medium
+ * 配套笔记  ../LT_2571_贪心_将整数减少到零需要的最少操作数.md
+ * 手算样例 1（参数列表 → 参考结果）  [39] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1426
  * https://leetcode.cn/problems/minimum-operations-to-reduce-an-integer-to-0/
  * 贪心 + 位运算
@@ -38,6 +41,7 @@ public class LT2571MinimumOperationsToReduceAnIntegerTo0 {
                         ++cnt;
                     } else if (cnt > 0) {
                         ++ans;
+                        // 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 0。
                         cnt = cnt == 1 ? 0 : 1;
                     }
                 }

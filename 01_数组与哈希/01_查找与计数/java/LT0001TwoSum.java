@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1 · 两数之和 / Two Sum · Easy
+ * 配套笔记  ../LT_0001_数组与哈希_两数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,7,11,15],9] → [0,1]
+ * 自测  [3,3] 的目标是 6。若查到的是自身下标，这一对仍然无效。试一试把补数查询移到写入之前。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1
  * https://leetcode.cn/problems/two-sum/
  * 单遍哈希、带原下标排序与相向双指针、枚举下标对
@@ -41,11 +44,13 @@ public class LT0001TwoSum {
     public static class Method1 {
         public static class Solution {
             public int[] twoSum(int[] nums, int target) {
+                // 1. seen 把已读数值映射到一个可用的原下标，题目要返回位置。
                 Map<Integer, Integer> seen = new HashMap<>();
                 for (int right = 0; right < nums.length; right++) {
                     // 只查询左侧前缀，因此相等的数可以配对，同一个下标不能用两次。
                     Integer left = seen.get(target - nums[right]);
                     if (left != null) return new int[]{left, right};
+                    // 2. 写在查询之后，保证当前元素无法和自己配对。
                     seen.put(nums[right], right);
                 }
                 throw new IllegalArgumentException("No pair");
@@ -64,10 +69,11 @@ public class LT0001TwoSum {
             public int[] twoSum(int[] nums, int target) {
                 int[][] sorted = new int[nums.length][2];
                 for (int i = 0; i < nums.length; i++) sorted[i] = new int[]{nums[i], i};
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 按值排序，保留成对的原下标供最后返回。
                 Arrays.sort(sorted, (a, b) -> Integer.compare(a[0], b[0]));
                 for (int lo = 0, hi = sorted.length - 1; lo < hi;) {
                     long total = (long) sorted[lo][0] + sorted[hi][0];
+                    // 2. 命中时返回原数组位置。排序后的左右游标不一定等于原位置。
                     if (total == target) return new int[]{sorted[lo][1], sorted[hi][1]};
                     // 总和太小，lo 与比 hi 更小的数也不能配对，可以排除整行。
                     if (total < target) lo++; else hi--;

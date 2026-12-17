@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3330 · 找到初始输入字符串 I / Find the Original Typed String I · Easy
+ * 配套笔记  ../LT_3330_字符串专项_找到初始输入字符串_I.md
+ * 手算样例 1（参数列表 → 参考结果）  ["abbcccc"] → 5
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1043
  * https://leetcode.cn/problems/find-the-original-typed-string-i/
  * 直接遍历

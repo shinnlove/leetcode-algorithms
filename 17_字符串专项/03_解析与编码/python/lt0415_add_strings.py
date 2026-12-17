@@ -1,4 +1,8 @@
 # LeetCode 415 · 字符串相加 / Add Strings · Easy
+# 配套笔记  ../LT_0415_字符串专项_字符串相加.md
+# 十进制字符串相加，避免转成大整数。
+# 手算样例 1（参数列表 → 参考结果）  ["11","123"] → "134"
+# 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
 # 17_字符串专项 / 03_解析与编码 · 全局 #217
 # https://leetcode.cn/problems/add-strings/
 # 双指针、逐项迭代
@@ -27,6 +31,7 @@ class SolutionV1:
         ans = []
         c = 0
         while i >= 0 or j >= 0 or c:
+            # 1. 样例 1 中的一步  i=1, num1[1]="1" → a=1。
             a = 0 if i < 0 else int(num1[i])
             b = 0 if j < 0 else int(num2[j])
             c, v = divmod(a + b + c, 10)
@@ -42,6 +47,7 @@ class SolutionV1:
         i, j = len(num1) - 1, len(num2) - 1
         ans = []
         c = 0
+        # 2. 边界自测  令 i 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
         while i >= 0:
             c = int(num1[i]) - c - (0 if j < 0 else int(num2[j]))
             ans.append(str((c + 10) % 10))
@@ -54,7 +60,6 @@ class SolutionV1:
         return ''.join(ans[::-1])
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(reversed(ans))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/415.%20Add%20Strings
 class SolutionV2:
@@ -65,6 +70,7 @@ class SolutionV2:
     j = len(num2) - 1
 
     while i >= 0 or j >= 0 or carry:
+      # 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if i >= 0:
         carry += int(num1[i])
       if j >= 0:

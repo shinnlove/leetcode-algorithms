@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 122 · 买卖股票的最佳时机 II / Best Time to Buy and Sell Stock II · Medium
+ * 配套笔记  ../LT_0122_动态规划_买卖股票的最佳时机_II.md
+ * 允许多次交易，可累加正收益或持有状态 DP。
+ * 手算样例 1（参数列表 → 参考结果）  [[7,1,5,3,6,4]] → 7
+ * 自测  在同一天写入多个状态时，用表格分开昨日与今日。确认每个转移依赖的是哪一天。
  * 11_动态规划 / 02_状态机与股票 · 全局 #71
  * https://leetcode.cn/problems/best-time-to-buy-and-sell-stock-ii/
  * 贪心、动态规划、动态规划（空间优化）
@@ -43,6 +47,7 @@ public class LT0122BestTimeToBuyAndSellStockII {
                 // 可以交易任意次，但不能同时持有。把一段上涨拆成相邻两天的差价再求和，与「谷买峰卖」得到的利润相同。 n \le 3\times 10^4。因此遍历相邻两天，只累加正差价。
                 int ans = 0;
                 for (int i = 1; i < prices.length; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 4 → 4 → 7。
                     ans += Math.max(0, prices[i] - prices[i - 1]);
                 }
                 return ans;
@@ -64,9 +69,11 @@ public class LT0122BestTimeToBuyAndSellStockII {
                 int[][] f = new int[n][2];
                 f[0][0] = -prices[0];
                 for (int i = 1; i < n; ++i) {
+                    // 1. 写入 f[i][0] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][0] = Math.max(f[i - 1][0], f[i - 1][1] - prices[i]);
                     f[i][1] = Math.max(f[i - 1][1], f[i - 1][0] + prices[i]);
                 }
+                // 2. 需要交出的状态是 f[n - 1][1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n - 1][1];
             }
         }
@@ -88,8 +95,10 @@ public class LT0122BestTimeToBuyAndSellStockII {
                     int[] g = new int[2];
                     g[0] = Math.max(f[0], f[1] - prices[i]);
                     g[1] = Math.max(f[1], f[0] + prices[i]);
+                    // 1. 样例 1 中，观察本行执行后 f 的变化（节选）  [-1,0] → [-1,4] → [1,4] → [1,7]。
                     f = g;
                 }
+                // 2. 需要交出的状态是 f[1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[1];
             }
         }

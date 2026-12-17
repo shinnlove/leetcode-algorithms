@@ -1,4 +1,6 @@
 # LeetCode 3369 · 设计数组统计跟踪器 / Design an Array Statistics Tracker  · Hard
+# 配套笔记  ../LT_3369_数据结构设计_设计数组统计跟踪器.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1859
 # https://leetcode.cn/problems/design-an-array-statistics-tracker/
 # 队列 + 哈希表 + 有序集合
@@ -38,7 +40,6 @@ class StatisticsTrackerV1:
         self.s += number
 
     def removeFirstAddedNumber(self) -> None:
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         number = self.q.popleft()
         self.sl.remove(number)
         self.sl2.discard((number, self.cnt[number]))
@@ -69,7 +70,6 @@ StatisticsTracker = StatisticsTrackerV1
 from sortedcontainers import SortedDict, SortedSet, SortedList
 
 # 解法 2 · 堆、广度优先搜索、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间 Constructor: O(n) addNumber(number: int): O(log addNumber()) removeFirstAddedNumber(): O(log addNumber(number: int)) getMean(): O(1) getMedian(): O(1) getMode(): O(addNumber(number: int))，空间 O(addNumber(number: int))
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3369.%20Design%20an%20Array%20Statistics%20Tracker
 from sortedcontainers import SortedList
@@ -91,7 +91,6 @@ class StatisticsTrackerV2:
     self.sum += number
 
   def removeFirstAddedNumber(self) -> None:
-    # 从队首取出待扩展状态；新发现的状态从队尾加入。
     number = self.q.popleft()
     self.count[number] -= 1
     self.sortedList.remove(number)
@@ -112,5 +111,4 @@ class StatisticsTrackerV2:
       number = self.modeMaxHeap[0][1]
       if self.count[number] == frequency:
         return number
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       heapq.heappop(self.modeMaxHeap)

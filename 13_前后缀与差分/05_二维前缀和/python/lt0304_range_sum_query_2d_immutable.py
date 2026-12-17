@@ -1,4 +1,7 @@
 # LeetCode 304 · 二维区域和检索 - 矩阵不可变 / Range Sum Query 2D - Immutable · Medium
+# 配套笔记  ../LT_0304_前后缀与差分_二维区域和检索_-_矩阵不可变.md
+# 二维矩形和用容斥，边界多留一行一列。
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #440
 # https://leetcode.cn/problems/range-sum-query-2d-immutable/
 # 二维前缀和、One Dimensional 前缀和、Two Dimensional 前缀和
@@ -61,6 +64,7 @@ class NumMatrixV2:
     def sumRegion(self, row1: int, col1: int, row2: int, col2: int) -> int:
         res = 0
         for row in range(row1, row2 + 1):
+            # 边界自测  令 col1 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if col1 > 0:
                 res += self.prefixSum[row][col2] - self.prefixSum[row][col1 - 1]
             else:

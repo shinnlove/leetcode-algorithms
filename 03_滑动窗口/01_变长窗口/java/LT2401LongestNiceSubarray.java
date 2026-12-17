@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2401 · 最长优雅子数组 / Longest Nice Subarray · Medium
+ * 配套笔记  ../LT_2401_滑动窗口_最长优雅子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,8,48,10]] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #846
  * https://leetcode.cn/problems/longest-nice-subarray/
  * 双指针、逐项迭代、暴力枚举
@@ -46,9 +49,11 @@ public class LT2401LongestNiceSubarray {
                 int ans = 0, mask = 0;
                 for (int l = 0, r = 0; r < nums.length; ++r) {
                     while ((mask & nums[r]) != 0) {
+                        // 1. 样例 1 中，观察本行执行后 mask 的变化（节选）  0 → 56 → 48。
                         mask ^= nums[l++];
                     }
                     mask |= nums[r];
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans = Math.max(ans, r - l + 1);
                 }
                 return ans;
@@ -58,7 +63,6 @@ public class LT2401LongestNiceSubarray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2401.%20Longest%20Nice%20Subarray
      */
@@ -72,6 +76,7 @@ public class LT2401LongestNiceSubarray {
               while ((used & nums[r]) > 0)
                 used ^= nums[l++];
               used |= nums[r];
+              // 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
               ans = Math.max(ans, r - l + 1);
             }
 
@@ -96,6 +101,7 @@ public class LT2401LongestNiceSubarray {
                     while (j >= 0 && (or & nums[j]) == 0) { // nums[j] 与子数组中的任意元素 AND 均为 0
                         or |= nums[j--]; // 加到子数组中
                     }
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, i - j);
                 }
                 return ans;

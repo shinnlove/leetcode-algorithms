@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3583 · 统计特殊三元组 / Count Special Triplets · Medium
+ * 配套笔记  ../LT_3583_数组与哈希_统计特殊三元组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[6,3,6]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1473
  * https://leetcode.cn/problems/count-special-triplets/
  * 枚举中间数字 + 哈希表
@@ -35,14 +38,17 @@ public class LT3583CountSpecialTriplets {
                 Map<Integer, Integer> left = new HashMap<>();
                 Map<Integer, Integer> right = new HashMap<>();
                 for (int x : nums) {
+                    // 1. right 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     right.merge(x, 1, Integer::sum);
                 }
                 long ans = 0;
                 final int mod = (int) 1e9 + 7;
                 for (int x : nums) {
                     right.merge(x, -1, Integer::sum);
+                    // 2. 查 left 时，键 x * 2 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     ans = (ans + 1L * left.getOrDefault(x * 2, 0) * right.getOrDefault(x * 2, 0) % mod)
                         % mod;
+                    // 3. left 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     left.merge(x, 1, Integer::sum);
                 }
                 return (int) ans;

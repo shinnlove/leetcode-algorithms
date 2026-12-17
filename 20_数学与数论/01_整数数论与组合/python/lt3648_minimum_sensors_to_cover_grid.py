@@ -1,4 +1,7 @@
 # LeetCode 3648 · 覆盖网格的最少传感器数目 / Minimum Sensors to Cover Grid · Medium
+# 配套笔记  ../LT_3648_数学与数论_覆盖网格的最少传感器数目.md
+# 手算样例 1（参数列表 → 参考结果）  [5,5,1] → 4
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1318
 # https://leetcode.cn/problems/minimum-sensors-to-cover-grid/
 # 分块覆盖与向上取整

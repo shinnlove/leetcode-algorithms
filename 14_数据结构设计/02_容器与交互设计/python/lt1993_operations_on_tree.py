@@ -1,4 +1,6 @@
 # LeetCode 1993 · 树上的操作 / Operations on Tree · Medium
+# 配套笔记  ../LT_1993_数据结构设计_树上的操作.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1292
 # https://leetcode.cn/problems/operations-on-tree/
 # DFS、显式栈、广度优先搜索
@@ -18,6 +20,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
+# 以 dfs(y) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 加锁、解锁是单点更新；升级要求自身与祖先均未锁、且子孙中至少一把锁，成功后解开全部子孙并锁住自身。 $n≤ 2000$，沿父链与 DFS 子孙均可接受。 数组记下锁的用户，邻接表存孩子。升级先爬父指针拒绝已锁祖先，再 DFS 解锁子孙并记录是否找到锁。
 # 时间复杂度方面，初始化和 upgrade 函数的时间复杂度均为 O(n)，而 lock 和 unlock 函数的时间复杂度均为 O(1)。空间复杂度 O(n)。其中 n 是节点的数量。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1900-1999/1993.Operations%20on%20Tree/README.md
@@ -158,7 +161,6 @@ class LockingTreeV3:
 
         lockedCount, q = 0, deque([num])
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = q.popleft()
             if self.locked[node]:
                 self.locked[node] = 0

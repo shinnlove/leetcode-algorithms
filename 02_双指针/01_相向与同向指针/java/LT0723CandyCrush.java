@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 723 · 粉碎糖果 / Candy Crush · Medium
+ * 配套笔记  ../LT_0723_双指针_粉碎糖果.md
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #996
  * https://leetcode.cn/problems/candy-crush/
  * 模拟、Separate Steps: Find, Crush, Drop
@@ -48,6 +50,7 @@ public class LT0723CandyCrush {
                             if (board[i][j] != 0 && Math.abs(board[i][j]) == Math.abs(board[i][j - 1])
                                 && Math.abs(board[i][j]) == Math.abs(board[i][j - 2])) {
                                 run = true;
+                                // 1. 样例 1 中，观察本行执行后 val 的变化（节选）  2 → 5 → 5 → 3。
                                 int val = Math.abs(board[i][j]);
                                 board[i][j] = board[i][j - 1] = board[i][j - 2] = -val;
                             }
@@ -72,6 +75,7 @@ public class LT0723CandyCrush {
                                     k--;
                                 }
                             }
+                            // 2. 边界自测  令 k 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
                             while (k >= 0) {
                                 board[k][j] = 0;
                                 k--;
@@ -130,6 +134,7 @@ public class LT0723CandyCrush {
 
             void crush(int[][] board, Set<Pair<Integer, Integer>> crushedSet) {
                 for (Pair<Integer, Integer> pair : crushedSet) {
+                    // 1. 样例 1 中，观察本行执行后 r 的变化（节选）  9 → 8 → 7 → 8。
                     int r = pair.getKey();
                     int c = pair.getValue();
                     board[r][c] = 0;
@@ -143,6 +148,7 @@ public class LT0723CandyCrush {
                     // Iterate over each column
                     for (int r = m - 1; r >= 0; r--) {
                         if (board[r][c] == 0) {
+                            // 2. lowestZero 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                             lowestZero = Math.max(lowestZero, r);
                         } else if (lowestZero >= 0) {
                             int temp = board[r][c];
@@ -231,11 +237,13 @@ public class LT0723CandyCrush {
                     // Iterate over each column
                     for (int r = m - 1; r >= 0; r--) {
                         if (board[r][c] == 0) {
+                            // 1. lowestZero 是滚动维护的历史最大值。新候选 r 不能改进时保留原值。
                             lowestZero = Math.max(lowestZero, r);
                         } else if (lowestZero >= 0) {
                             int temp = board[r][c];
                             board[r][c] = board[lowestZero][c];
                             board[lowestZero][c] = temp;
+                            // 2. 样例 1 中，观察本行执行后 lowestZero 的变化（节选）  8 → 7 → 6 → 5。
                             lowestZero--;
                         }
                     }

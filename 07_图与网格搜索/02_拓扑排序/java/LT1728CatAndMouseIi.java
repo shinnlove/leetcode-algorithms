@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1728 · 猫和老鼠 II / Cat and Mouse II · Hard
+ * 配套笔记  ../LT_1728_图与网格搜索_猫和老鼠_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [["####F","#C...","M...."],1,2] → true
+ * 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
  * 07_图与网格搜索 / 02_拓扑排序 · 全局 #1888
  * https://leetcode.cn/problems/cat-and-mouse-ii/
  * 拓扑排序、记忆化、动态规划
@@ -38,6 +41,7 @@ public class LT1728CatAndMouseIi {
      */
     public static class Method1 {
         public static class Solution {
+            // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
             private final int[] dirs = {-1, 0, 1, 0, -1};
 
             public boolean canMouseWin(String[] grid, int catJump, int mouseJump) {
@@ -114,9 +118,9 @@ public class LT1728CatAndMouseIi {
                 }
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] state = q.poll();
                     int m = state[0], c = state[1], t = state[2];
+                    // 2. 样例 1 中，观察本行执行后 result 的变化（节选）  1 → 2 → 2 → 2。
                     int result = ans[m][c][t];
                     for (int[] prevState : getPrevStates(gMouse, gCat, state, ans)) {
                         int pm = prevState[0], pc = prevState[1], pt = prevState[2];
@@ -161,7 +165,6 @@ public class LT1728CatAndMouseIi {
 
     /**
      * 解法 2 · 记忆化、动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return i * n + j` 给出了这一版最终取值的位置。
      * 时间 O(m^3n^3 · (m + n))，空间 O(m^3n^3)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1728.%20Cat%20and%20Mouse%20II
      */
@@ -257,7 +260,6 @@ public class LT1728CatAndMouseIi {
 
     /**
      * 解法 3 · 位异或、记忆化、递归
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1728_cat_and_mouse_ii/Solution.java
      */
@@ -303,6 +305,7 @@ public class LT1728CatAndMouseIi {
             }
 
             private List<Integer>[] buildGraph(int jump, String[] grid) {
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] dirs = {{-1, 0}, {1, 0}, {0, 1}, {0, -1}};
                 int m = grid.length;
                 int n = grid[0].length();
@@ -314,6 +317,7 @@ public class LT1728CatAndMouseIi {
                         if (grid[i].charAt(j) == '#') {
                             continue;
                         }
+                        // 2. 样例 1 中，观察本行执行后 list 的变化（节选）  [4] → [6] → [7] → [8]。
                         list.add(i * n + j);
                         for (int[] dir : dirs) {
                             for (int step = 1; step <= jump; step++) {

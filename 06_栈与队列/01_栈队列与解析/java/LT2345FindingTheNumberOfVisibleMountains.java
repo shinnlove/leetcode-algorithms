@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2345 · 寻找可见山的数量 / Finding the Number of Visible Mountains · Medium
+ * 配套笔记  ../LT_2345_栈与队列_寻找可见山的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[2,2],[6,3],[5,4]]] → 2
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #1742
  * https://leetcode.cn/problems/finding-the-number-of-visible-mountains/
  * 区间排序 + 遍历
@@ -38,11 +41,12 @@ public class LT2345FindingTheNumberOfVisibleMountains {
                     int x = peaks[i][0], y = peaks[i][1];
                     arr[i] = new int[] {x - y, x + y};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> a[0] == b[0] ? b[1] - a[1] : a[0] - b[0]);
                 int ans = 0;
+                // 1. 给 cur 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int cur = Integer.MIN_VALUE;
                 for (int i = 0; i < n; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 1 → 3。
                     int l = arr[i][0], r = arr[i][1];
                     if (r <= cur) {
                         continue;

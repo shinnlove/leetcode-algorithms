@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3752 · 字典序最小和为目标值且绝对值是排列的数组 / Lexicographically Smallest Negated Permutation that Sums to Target · Medium
+ * 配套笔记  ../LT_3752_双指针_字典序最小和为目标值且绝对值是排列的数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,0] → [-3,1,2]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1419
  * https://leetcode.cn/problems/lexicographically-smallest-negated-permutation-that-sums-to-target/
  * 从大到小确定负号

@@ -1,4 +1,7 @@
 # LeetCode 2441 · 与对应负数同时存在的最大正整数 / Largest Positive Integer That Exists With Its Negative · Easy
+# 配套笔记  ../LT_2441_数组与哈希_与对应负数同时存在的最大正整数.md
+# 手算样例 1（参数列表 → 参考结果）  [[-1,2,-3,3]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1256
 # https://leetcode.cn/problems/largest-positive-integer-that-exists-with-its-negative/
 # 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2441.Largest%20Positive%20Integer%20That%20Exists%20With%20Its%20Negative/README.md
 class SolutionV1:
     def findMaxK(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[-1,2,-3,3] → s={2,3,-3,-1}。
         s = set(nums)
         return max((x for x in s if -x in s), default=-1)
 

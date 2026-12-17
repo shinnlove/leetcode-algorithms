@@ -1,4 +1,7 @@
 # LeetCode 2289 · 使数组按非递减顺序排列 / Steps to Make Array Non-decreasing · Medium
+# 配套笔记  ../LT_2289_链表_使数组按非递减顺序排列.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,3,4,4,7,3,6,11,8,5,11]] → 3
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #1663
 # https://leetcode.cn/problems/steps-to-make-array-non-decreasing/
 # 单调栈
@@ -27,7 +30,7 @@ class SolutionV1:
         dp = [0] * n
         for i in range(n - 1, -1, -1):
             while stk and nums[i] > nums[stk[-1]]:
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                # 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i] = max(dp[i] + 1, dp[stk.pop()])
             stk.append(i)
         return max(dp)

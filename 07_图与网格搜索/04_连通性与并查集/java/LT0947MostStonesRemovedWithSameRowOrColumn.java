@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 947 · 移除最多的同行或同列石头 / Most Stones Removed with Same Row or Column · Medium
+ * 配套笔记  ../LT_0947_图与网格搜索_移除最多的同行或同列石头.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]] → 5
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #516
  * https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/
  * 并查集、并查集（优化）、状态遍历
@@ -55,12 +58,14 @@ public class LT0947MostStonesRemovedWithSameRowOrColumn {
             public int find(int x) {
                 // 同行或同列的石头可互相到达，一个连通块最后只能留一块，故答案为 n 减去连通块数。两两检查是否同行同列并入并查集，成功合并的次数即为可移除数。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  1 → 2 → 3 → 4。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -84,7 +89,6 @@ public class LT0947MostStonesRemovedWithSameRowOrColumn {
                 for (int i = 0; i < n; ++i) {
                     for (int j = 0; j < i; ++j) {
                         if (stones[i][0] == stones[j][0] || stones[i][1] == stones[j][1]) {
-                            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                             ans += uf.union(i, j) ? 1 : 0;
                         }
                     }
@@ -117,12 +121,14 @@ public class LT0947MostStonesRemovedWithSameRowOrColumn {
             public int find(int x) {
                 // 方法一对石头两两连边，为平方级。行与列本身可作为并查集元素：把列加上偏移后与行合并，同一行或同一列自动连通。剩余块数等于不同行根的个数。
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
             public boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 10001 → 1 → 10001。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) {
                     return false;
@@ -143,7 +149,6 @@ public class LT0947MostStonesRemovedWithSameRowOrColumn {
                 int m = 10001;
                 UnionFind uf = new UnionFind(m << 1);
                 for (int[] st : stones) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(st[0], st[1] + m);
                 }
                 Set<Integer> s = new HashSet<>();
@@ -169,6 +174,7 @@ public class LT0947MostStonesRemovedWithSameRowOrColumn {
 
                 final int OFFSET = 10001;
                 for (int[] p : stones) {
+                    // 样例 1 中，观察本行执行后 fx 的变化（节选）  0 → 10001 → 1 → 10002。
                     int fx = find(p[0], fa);
                     int fy = find(p[1] + OFFSET, fa);
                     fa.put(fx, fy);

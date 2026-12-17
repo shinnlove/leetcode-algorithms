@@ -1,4 +1,7 @@
 # LeetCode 1910 · 删除一个字符串中所有出现的给定子字符串 / Remove All Occurrences of a Substring · Medium
+# 配套笔记  ../LT_1910_栈与队列_删除一个字符串中所有出现的给定子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["daabcbaabcbc","abc"] → "dab"
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #569
 # https://leetcode.cn/problems/remove-all-occurrences-of-a-substring/
 # 暴力替换、栈
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def removeOccurrences(self, s: str, part: str) -> str:
         while part in s:
+            # 样例 1 中的一步  part="abc", s="daabcbaabcbc" → s="dabaabcbc"。
             s = s.replace(part, '', 1)
         return s
 
@@ -45,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · kmp solution
-# 完整实现位于本题的 Python 文件。返回处 `return "".join(result)` 给出了这一版最终取值的位置。
 # 时间 O(n + m)，空间 O(n + m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/remove-all-occurrences-of-a-substring.cpp
 # Time:  O(n + m)

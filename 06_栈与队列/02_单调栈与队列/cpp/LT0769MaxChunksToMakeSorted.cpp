@@ -1,4 +1,7 @@
 // LeetCode 769 · 最多能完成排序的块 / Max Chunks To Make Sorted · Medium
+// 配套笔记  ../LT_0769_栈与队列_最多能完成排序的块.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,3,2,1,0]] → 1
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #700
 // https://leetcode.cn/problems/max-chunks-to-make-sorted/
 // 贪心 + 一次遍历、单调栈
@@ -16,6 +19,7 @@ public:
     int maxChunksToSorted(vector<int>& arr) {
         int ans = 0, mx = 0;
         for (int i = 0; i < arr.size(); ++i) {
+            // mx 是滚动维护的历史最大值。新候选 arr[i] 不能改进时保留原值。
             mx = max(mx, arr[i]);
             ans += i == mx;
         }
@@ -32,6 +36,7 @@ namespace method2 {
 class Solution {
 public:
     int maxChunksToSorted(vector<int>& arr) {
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         for (int v : arr) {
             if (stk.empty() || v >= stk.top()) {
@@ -39,6 +44,7 @@ public:
             } else {
                 int mx = stk.top();
                 stk.pop();
+                // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
                 while (!stk.empty() && stk.top() > v) {
                     stk.pop();
                 }

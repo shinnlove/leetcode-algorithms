@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 914 · 卡牌分组 / X of a Kind in a Deck of Cards · Easy
+ * 配套笔记  ../LT_0914_数组与哈希_卡牌分组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,4,3,2,1]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1353
  * https://leetcode.cn/problems/x-of-a-kind-in-a-deck-of-cards/
  * 最大公约数
@@ -34,6 +37,7 @@ public class LT0914XOfAKindInADeckOfCards {
             public boolean hasGroupsSizeX(int[] deck) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int x : deck) {
+                    // cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 int g = cnt.get(deck[0]);

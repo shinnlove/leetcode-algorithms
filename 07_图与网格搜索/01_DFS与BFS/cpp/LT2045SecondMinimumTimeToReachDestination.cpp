@@ -1,4 +1,7 @@
 // LeetCode 2045 · 到达目的地的第二短时间 / Second Minimum Time to Reach Destination · Hard
+// 配套笔记  ../LT_2045_图与网格搜索_到达目的地的第二短时间.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[1,2],[1,3],[1,4],[3,4],[4,5]],3,5] → 13
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #1477
 // https://leetcode.cn/problems/second-minimum-time-to-reach-destination/
 // BFS
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · BFS
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／V／ + ／E／), 其中 ／V／ = n and ／E／ = ／edges／，空间 O(／V／ + ／E／), 其中 ／V／ = n and ／E／ = ／edges／
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2045.%20Second%20Minimum%20Time%20to%20Reach%20Destination
 namespace method1 {
@@ -29,7 +31,6 @@ class Solution {
     }
 
     while (!q.empty()) {
-      // 从队首取出待扩展状态；新发现的状态从队尾加入。
       const auto [u, prevTime] = q.front();
       q.pop();
       // Start from green.
@@ -57,7 +58,6 @@ class Solution {
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(／V／ + ／E／) = O(／E／) since graph is connected, O(／E／) >= O(／V／)，空间 O(／V／ + ／E／) = O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/second-minimum-time-to-reach-destination.cpp
 namespace method2 {
@@ -124,7 +124,6 @@ private:
 }
 
 // 解法 3 · 广度优先搜索
-// 代码使用递归调用。与首解相比，省去双端队列。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(／V／ + ／E／) = O(／E／) since graph is connected, O(／E／) >= O(／V／)，空间 O(／V／ + ／E／) = O(／E／)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/second-minimum-time-to-reach-destination.cpp
 namespace method3 {

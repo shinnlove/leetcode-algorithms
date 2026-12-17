@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 164 · 最大间距 / Maximum Gap · Medium
+ * 配套笔记  ../LT_0164_排序与分治_最大间距.md
+ * 利用最大间距下界设计桶，答案来自桶间。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,6,9,1]] → 3
+ * 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
  * 21_排序与分治 / 01_排序实现与比较器 · 全局 #461
  * https://leetcode.cn/problems/maximum-gap/
  * 桶排序
@@ -41,6 +45,7 @@ public class LT0164MaximumGap {
                 int inf = 0x3f3f3f3f;
                 int mi = inf, mx = -inf;
                 for (int v : nums) {
+                    // 1. mi 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
                     mi = Math.min(mi, v);
                     mx = Math.max(mx, v);
                 }
@@ -56,12 +61,14 @@ public class LT0164MaximumGap {
                     buckets[i][0] = Math.min(buckets[i][0], v);
                     buckets[i][1] = Math.max(buckets[i][1], v);
                 }
+                // 2. 给 prev 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int prev = inf;
                 int ans = 0;
                 for (int[] bucket : buckets) {
                     if (bucket[0] > bucket[1]) {
                         continue;
                     }
+                    // 3. ans 是滚动维护的历史最大值。新候选 bucket[0] - prev 不能改进时保留原值。
                     ans = Math.max(ans, bucket[0] - prev);
                     prev = bucket[1];
                 }
@@ -73,7 +80,6 @@ public class LT0164MaximumGap {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0101_0200/s0164_maximum_gap/Solution.java
      */
@@ -83,11 +89,13 @@ public class LT0164MaximumGap {
                 if (nums.length < 2) {
                     return 0;
                 }
+                // 1. 给 ret 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ret = Integer.MIN_VALUE;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length - 1; i++) {
                     if ((nums[i + 1] - nums[i]) > ret) {
+                        // 3. 样例 1 中，观察本行执行后 ret 的变化（节选）  2 → 3。
                         ret = (nums[i + 1] - nums[i]);
                     }
                 }

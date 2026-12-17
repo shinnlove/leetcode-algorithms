@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 31 · 下一个排列 / Next Permutation · Medium
+ * 配套笔记  ../LT_0031_双指针_下一个排列.md
+ * 找最后一个上升位置，交换后逆序后缀。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → [1,3,2]
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #128
  * https://leetcode.cn/problems/next-permutation/
  * 两次遍历、贪心、枚举所有候选
@@ -49,6 +53,7 @@ public class LT0031NextPermutation {
                         break;
                     }
                 }
+                // 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i >= 0) {
                     for (int j = n - 1; j > i; --j) {
                         if (nums[j] > nums[i]) {
@@ -85,6 +90,7 @@ public class LT0031NextPermutation {
                 while (i >= 0 && nums[i] >= nums[i + 1]) {
                     i--;
                 }
+                // 边界自测  令 i 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (i >= 0) {
                     int j = n - 1;
                     while (nums[j] <= nums[i]) {
@@ -116,7 +122,6 @@ public class LT0031NextPermutation {
         public static class Solution {
             public void nextPermutation(int[] nums) {
                 List<List<Integer>> perms = permute(nums.clone());
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(perms, (a, b) -> {
                     for (int i = 0; i < a.size(); i++) {
                         int diff = a.get(i) - b.get(i);
@@ -142,6 +147,7 @@ public class LT0031NextPermutation {
 
             private List<List<Integer>> permute(int[] nums) {
                 List<List<Integer>> res = new ArrayList<>();
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 boolean[] used = new boolean[nums.length];
                 List<Integer> path = new ArrayList<>();
@@ -158,6 +164,7 @@ public class LT0031NextPermutation {
                     if (used[i]) continue;
                     if (i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;
                     used[i] = true;
+                    // 2. 样例 1 中，观察本行执行后 path 的变化（节选）  [1] → [1,2] → [1,2,3] → [1,3]。
                     path.add(nums[i]);
                     dfs(nums, used, path, res);
                     path.remove(path.size() - 1);

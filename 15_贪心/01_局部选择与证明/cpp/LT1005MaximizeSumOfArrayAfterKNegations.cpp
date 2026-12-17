@@ -1,4 +1,7 @@
 // LeetCode 1005 · K 次取反后最大化的数组和 / Maximize Sum Of Array After K Negations · Easy
+// 配套笔记  ../LT_1005_贪心_K_次取反后最大化的数组和.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,3],1] → 5
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1825
 // https://leetcode.cn/problems/maximize-sum-of-array-after-k-negations/
 // 贪心 + 计数、排序
@@ -17,6 +20,7 @@ public:
     int largestSumAfterKNegations(vector<int>& nums, int k) {
         unordered_map<int, int> cnt;
         for (int& x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         for (int x = -100; x < 0 && k > 0; ++x) {
@@ -30,6 +34,7 @@ public:
         if ((k & 1) && !cnt[0]) {
             for (int x = 1; x <= 100; ++x) {
                 if (cnt[x]) {
+                    // 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     --cnt[x];
                     ++cnt[-x];
                     break;
@@ -46,14 +51,13 @@ public:
 }
 
 // 解法 2 · 排序
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1005.%20Maximize%20Sum%20Of%20Array%20After%20K%20Negations
 namespace method2 {
 class Solution {
  public:
   int largestSumAfterKNegations(vector<int>& nums, int k) {
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(nums);
 
     for (int i = 0; i < nums.size(); ++i) {
@@ -70,7 +74,6 @@ class Solution {
 }
 
 // 解法 3 · 快速选择 solution
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(A.cbegin(), A.cend(), 0) -` 给出了这一版最终取值的位置。
 // 时间 O(n) ~ O(n^2), O(n) on average.，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-sum-of-array-after-k-negations.cpp
 namespace method3 {

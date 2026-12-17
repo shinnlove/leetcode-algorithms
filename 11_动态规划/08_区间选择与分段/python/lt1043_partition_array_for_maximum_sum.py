@@ -1,4 +1,8 @@
 # LeetCode 1043 · 分隔数组以得到最大和 / Partition Array for Maximum Sum · Medium
+# 配套笔记  ../LT_1043_动态规划_分隔数组以得到最大和.md
+# 枚举最后一个分段及该段最大值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,15,7,9,2,5,10],3] → 84
+# 自测  在两个相邻候选发生边界相等时，检查上一段能否与下一段拼接，避免重计分界点。
 # 11_动态规划 / 08_区间选择与分段 · 全局 #427
 # https://leetcode.cn/problems/partition-array-for-maximum-sum/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -24,12 +28,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxSumAfterPartitioning(self, arr: list[int], k: int) -> int:
         n = len(arr)
+        # 1. 样例 1 中的一步  n=7 → f=[0,0,0,0,0,0,0,0]。
         f = [0] * (n + 1)
         for i in range(1, n + 1):
             mx = 0
             for j in range(i, max(0, i - k), -1):
+                # 2. mx 是滚动维护的历史最大值。新候选 arr[j - 1] 不能改进时保留原值。
                 mx = max(mx, arr[j - 1])
                 f[i] = max(f[i], f[j - 1] + mx * (i - j + 1))
+        # 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n]
 
 # 解法 2 · 递归
@@ -45,8 +52,10 @@ class SolutionV2:
             cur_max = 0
             res = 0
             for j in range(i, min(len(arr), i + k)):
+                # 1. cur_max 是滚动维护的历史最大值。新候选 arr[j] 不能改进时保留原值。
                 cur_max = max(cur_max, arr[j])
                 window_size = j - i + 1
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, dfs(j + 1) + cur_max * window_size)
 
             return res
@@ -63,13 +72,16 @@ class SolutionV3:
 
         def dfs(i):
             if i in cache:
+                # 1. 需要交出的状态是 cache[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return cache[i]
 
             cur_max = 0
             res = 0
             for j in range(i, min(len(arr), i + k)):
+                # 2. cur_max 是滚动维护的历史最大值。新候选 arr[j] 不能改进时保留原值。
                 cur_max = max(cur_max, arr[j])
                 window_size = j - i + 1
+                # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, dfs(j + 1) + cur_max * window_size)
 
             cache[i] = res

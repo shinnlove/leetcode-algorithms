@@ -1,4 +1,7 @@
 // LeetCode 2904 · 最短且字典序最小的美丽子字符串 / Shortest and Lexicographically Smallest Beautiful String · Medium
+// 配套笔记  ../LT_2904_滑动窗口_最短且字典序最小的美丽子字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["100011001",3] → "11001"
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1532
 // https://leetcode.cn/problems/shortest-and-lexicographically-smallest-beautiful-string/
 // 枚举、双指针
@@ -41,6 +44,7 @@ public:
         int i = 0, j = 0, cnt = 0;
         int n = s.size();
         string ans = "";
+        // 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (j < n) {
             cnt += s[j] == '1';
             while (cnt > k || (i < j && s[i] == '0')) {

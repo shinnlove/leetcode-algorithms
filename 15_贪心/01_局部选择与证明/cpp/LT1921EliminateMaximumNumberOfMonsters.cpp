@@ -1,4 +1,7 @@
 // LeetCode 1921 · 消灭怪物的最大数量 / Eliminate Maximum Number of Monsters · Medium
+// 配套笔记  ../LT_1921_贪心_消灭怪物的最大数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,3,4],[1,1,1]] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1437
 // https://leetcode.cn/problems/eliminate-maximum-number-of-monsters/
 // 排序 + 贪心、Min-堆
@@ -20,7 +23,7 @@ public:
         for (int i = 0; i < n; ++i) {
             times.push_back((dist[i] - 1) / speed[i]);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先确定 times 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         sort(times.begin(), times.end());
         for (int i = 0; i < n; ++i) {
             if (times[i] < i) {
@@ -40,6 +43,7 @@ namespace method2 {
 class Solution {
 public:
     int eliminateMaximum(vector<int>& dist, vector<int>& speed) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<double, vector<double>, greater<double>> minHeap;
         for (int i = 0; i < dist.size(); i++) {
             minHeap.push((double)dist[i] / speed[i]);
@@ -47,7 +51,6 @@ public:
 
         int res = 0;
         while (!minHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             if (res >= minHeap.top()) {
                 return res;
             }

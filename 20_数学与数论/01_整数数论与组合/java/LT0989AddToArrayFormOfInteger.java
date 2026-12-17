@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 989 · 数组形式的整数加法 / Add to Array-Form of Integer · Easy
+ * 配套笔记  ../LT_0989_数学与数论_数组形式的整数加法.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,0,0],34] → [1,2,3,4]
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #829
  * https://leetcode.cn/problems/add-to-array-form-of-integer/
  * 模拟、Without Reverse()
@@ -40,6 +43,7 @@ public class LT0989AddToArrayFormOfInteger {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = num.length - 1; i >= 0 || k > 0; --i) {
                     k += (i >= 0 ? num[i] : 0);
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [4] → [4,3] → [4,3,2] → [4,3,2,1]。
                     ans.add(k % 10);
                     k /= 10;
                 }
@@ -62,6 +66,7 @@ public class LT0989AddToArrayFormOfInteger {
                 int carry = 0, i = num.length - 1;
 
                 while (i >= 0 || k > 0 || carry > 0) {
+                    // 样例 1 中，观察本行执行后 digit 的变化（节选）  4 → 3 → 0 → 0。
                     int digit = k % 10;
                     int sum = carry + (i >= 0 ? num[i] : 0) + digit;
 

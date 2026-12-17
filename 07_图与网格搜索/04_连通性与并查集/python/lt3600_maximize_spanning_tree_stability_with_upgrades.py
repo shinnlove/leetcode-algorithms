@@ -1,4 +1,7 @@
 # LeetCode 3600 · 升级后最大生成树稳定性 / Maximize Spanning Tree Stability with Upgrades · Hard
+# 配套笔记  ../LT_3600_图与网格搜索_升级后最大生成树稳定性.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[0,1,2,1],[1,2,3,0]],1] → 2
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1579
 # https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/
 # 二分查找 + 并查集
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n):
         self.p = list(range(n))
+        # 1. 样例 1 中的一步  n=3 → self.size=[1,1,1]。
         self.size = [1] * n
         self.cnt = n
 
@@ -51,7 +55,6 @@ class SolutionV1:
             uf = UnionFindV1(n)
             for u, v, s, _ in edges:
                 if s >= lim:
-                    # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     uf.union(u, v)
             rem = k
             for u, v, s, _ in edges:
@@ -64,6 +67,7 @@ class SolutionV1:
         mn = 10**6
         for u, v, s, must in edges:
             if must:
+                # 2. mn 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                 mn = min(mn, s)
                 if not uf.union(u, v):
                     return -1
@@ -85,7 +89,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 并查集, kruskal's algorithm, mst, maximum spanning 树, 贪心
-# 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n + eloge)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-spanning-tree-stability-with-upgrades.cpp
 # Time:  O(n + eloge)
@@ -134,9 +137,9 @@ class SolutionV2(object):
                 continue
             if not uf.union_set(u, v):
                 return -1
+            # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             cnt += 1
             result = min(result, s)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         edges.sort(key=lambda x: -x[2])
         for u, v, s, m in edges:
             if m:
@@ -145,7 +148,9 @@ class SolutionV2(object):
                 continue
             cnt += 1
             if cnt == (n-1)-k:
+                # 2. result 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                 result = min(result, s)
             elif cnt == n-1:
+                # 3. result 是滚动维护的历史最小值。新候选 2*s 不能改进时保留原值。
                 result = min(result, 2*s)
         return result if cnt == n-1 else -1

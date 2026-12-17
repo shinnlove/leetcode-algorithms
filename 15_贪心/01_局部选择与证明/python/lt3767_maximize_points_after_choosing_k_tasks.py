@@ -1,4 +1,7 @@
 # LeetCode 3767 · 选择 K 个任务的最大总分数 / Maximize Points After Choosing K Tasks · Medium
+# 配套笔记  ../LT_3767_贪心_选择_K_个任务的最大总分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,2,10],[10,3,8],2] → 22
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1725
 # https://leetcode.cn/problems/maximize-points-after-choosing-k-tasks/
 # 贪心 + 排序
@@ -23,11 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxPoints(self, technique1: list[int], technique2: list[int], k: int) -> int:
         n = len(technique1)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 样例 1 中的一步  n=3 → idx=[2,1,0]。
         idx = sorted(range(n), key=lambda i: -(technique1[i] - technique2[i]))
         ans = sum(technique2)
         for i in idx[:k]:
             ans -= technique2[i]
+            # 2. 本轮对 ans 的贡献是 technique1[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += technique1[i]
         for i in idx[k:]:
             if technique1[i] >= technique2[i]:
@@ -40,7 +44,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 快速选择, 贪心
-# 完整实现位于本题的 Python 文件。返回处 `return sum(technique1[idxs[i]] if i < k else max(technique1[idxs[i]], technique2[idxs[i]]) for i in range(len(technique1)))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-points-after-choosing-k-tasks.cpp
 # Time:  O(n)
@@ -61,6 +64,7 @@ class SolutionV2(object):
         def nth_element(nums, n, left=0, compare=lambda a, b: a < b):
             def tri_partition(nums, left, right, target, compare):
                 mid = left
+                # 边界自测  令 mid 恰好等于 right，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while mid <= right:
                     if nums[mid] == target:
                         mid += 1

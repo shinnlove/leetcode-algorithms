@@ -1,4 +1,7 @@
 // LeetCode 1738 · 找出第 K 大的异或坐标值 / Find Kth Largest XOR Coordinate Value · Medium
+// 配套笔记  ../LT_1738_堆与TopK_找出第_K_大的异或坐标值.md
+// 手算样例 1（参数列表 → 参考结果）  [[[5,2],[1,6]],1] → 7
+// 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 // 09_堆与TopK / 01_TopK与选择 · 全局 #1739
 // https://leetcode.cn/problems/find-kth-largest-xor-coordinate-value/
 // 二维前缀异或 + 排序或快速选择
@@ -23,7 +26,7 @@ public:
                 ans.push_back(s[i + 1][j + 1]);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 ans 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(ans.begin(), ans.end());
         return ans[ans.size() - k];
     }
@@ -31,7 +34,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return vals[k - 1]` 给出了这一版最终取值的位置。
 // 时间 O(m * n) on average，空间 O(m * n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-kth-largest-xor-coordinate-value.cpp
 namespace method2 {

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 847 · 访问所有节点的最短路径 / Shortest Path Visiting All Nodes · Hard
+ * 配套笔记  ../LT_0847_图与网格搜索_访问所有节点的最短路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[0],[0],[0]]] → 4
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #762
  * https://leetcode.cn/problems/shortest-path-visiting-all-nodes/
  * 状态压缩 + BFS、BFS(A\* 算法)、BFS、动态规划、位运算
@@ -47,20 +50,22 @@ public class LT0847ShortestPathVisitingAllNodes {
                 boolean[][] vis = new boolean[n][1 << n];
                 for (int i = 0; i < n; ++i) {
                     q.offer(new int[] {i, 1 << i});
+                    // 1. 记录已访问的位置 i, 1 << i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][1 << i] = true;
                 }
                 for (int ans = 0;; ++ans) {
                     // 固定本层节点数量，新入队的节点留到下一层处理。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] p = q.poll();
                         int i = p[0], st = p[1];
                         if (st == (1 << n) - 1) {
                             return ans;
                         }
                         for (int j : graph[i]) {
+                            // 2. 样例 1 中，观察本行执行后 nst 的变化（节选）  3 → 5 → 9 → 3。
                             int nst = st | 1 << j;
                             if (!vis[j][nst]) {
+                                // 3. 记录已访问的位置 j, nst。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j][nst] = true;
                                 q.offer(new int[] {j, nst});
                             }
@@ -94,13 +99,13 @@ public class LT0847ShortestPathVisitingAllNodes {
                     dist[i][1 << i] = 0;
                 }
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = q.poll();
                     int u = p[1], state = p[2];
                     if (state == (1 << n) - 1) {
                         return dist[u][state];
                     }
                     for (int v : graph[u]) {
+                        // 样例 1 中，观察本行执行后 nxt 的变化（节选）  3 → 5 → 9 → 9。
                         int nxt = state | (1 << v);
                         if (dist[v][nxt] > dist[u][state] + 1) {
                             dist[v][nxt] = dist[u][state] + 1;
@@ -137,19 +142,22 @@ public class LT0847ShortestPathVisitingAllNodes {
                 boolean[][] vis = new boolean[n][1 << n];
                 for (int i = 0; i < n; ++i) {
                     q.offer(new int[] {i, 1 << i});
+                    // 1. 记录已访问的位置 i, 1 << i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][1 << i] = true;
                 }
                 for (int ans = 0;; ++ans) {
+                    // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int k = q.size(); k > 0; --k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         var p = q.poll();
                         int i = p[0], st = p[1];
                         if (st == (1 << n) - 1) {
                             return ans;
                         }
                         for (int j : graph[i]) {
+                            // 3. 样例 1 中，观察本行执行后 nst 的变化（节选）  3 → 5 → 9 → 3。
                             int nst = st | 1 << j;
                             if (!vis[j][nst]) {
+                                // 4. 记录已访问的位置 j, nst。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j][nst] = true;
                                 q.offer(new int[] {j, nst});
                             }

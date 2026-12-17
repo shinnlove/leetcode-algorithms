@@ -1,4 +1,7 @@
 # LeetCode 858 · 镜面反射 / Mirror Reflection · Medium
+# 配套笔记  ../LT_0858_数学与数论_镜面反射.md
+# 手算样例 1（参数列表 → 参考结果）  [2,1] → 2
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1772
 # https://leetcode.cn/problems/mirror-reflection/
 # 数学
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0858.Mirror%20Reflection/README.md
 class SolutionV1:
     def mirrorReflection(self, p: int, q: int) -> int:
+        # 样例 1 中的一步  p=2, q=1 → g=1。
         g = gcd(p, q)
         p = (p // g) % 2
         q = (q // g) % 2

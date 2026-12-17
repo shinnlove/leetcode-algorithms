@@ -1,4 +1,7 @@
 # LeetCode 842 · 将数组拆分成斐波那契序列 / Split Array into Fibonacci Sequence · Medium
+# 配套笔记  ../LT_0842_回溯_将数组拆分成斐波那契序列.md
+# 手算样例 1（参数列表 → 参考结果）  ["1101111"] → [11,0,11,11]
+# 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
 # 10_回溯 / 02_约束搜索与剪枝 · 全局 #1509
 # https://leetcode.cn/problems/split-array-into-fibonacci-sequence/
 # 回溯 + 剪枝
@@ -29,6 +32,7 @@ class SolutionV1:
             for j in range(i, n):
                 if j > i and num[i] == '0':
                     break
+                # 1. 样例 1 中的一步  x=0, num[0]="1", j=0 → x=1。
                 x = x * 10 + int(num[j])
                 if x > 2**31 - 1 or (len(ans) > 2 and x > ans[-2] + ans[-1]):
                     break
@@ -36,6 +40,7 @@ class SolutionV1:
                     ans.append(x)
                     if dfs(j + 1):
                         return True
+                    # 2. 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
                     ans.pop()
             return False
 
@@ -49,7 +54,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return []` 给出了这一版最终取值的位置。
 # 时间 O(n^3)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/split-array-into-fibonacci-sequence.cpp
 # Time:  O(n^3)

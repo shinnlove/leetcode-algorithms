@@ -1,4 +1,7 @@
 // LeetCode 1202 · 交换字符串中的元素 / Smallest String With Swaps · Medium
+// 配套笔记  ../LT_1202_图与网格搜索_交换字符串中的元素.md
+// 手算样例 1（参数列表 → 参考结果）  ["dcab",[[0,3],[1,2]]] → "bacd"
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1328
 // https://leetcode.cn/problems/smallest-string-with-swaps/
 // 并查集、DFS、排序
@@ -21,6 +24,7 @@ public:
         vector<char> d[n];
         function<int(int)> find = [&](int x) -> int {
             if (p[x] != x) {
+                // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x]);
             }
             return p[x];
@@ -33,7 +37,6 @@ public:
             d[find(i)].push_back(s[i]);
         }
         for (auto& e : d) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             sort(e.rbegin(), e.rend());
         }
         for (int i = 0; i < n; ++i) {
@@ -66,6 +69,7 @@ public:
         vector<int> idx;
 
         auto dfs = [&](this auto&& dfs, int x) -> void {
+            // 1. 记录已访问的位置 x。若其他路径也能到达这里，需要判断标记的有效期。
             vis[x] = true;
             idx.push_back(x); // 收集这个连通块的下标
             for (int y : g[x]) {
@@ -82,13 +86,14 @@ public:
 
             idx.clear();
             dfs(start);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 2. 直接重排 idx 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             ranges::sort(idx); // 下标从小到大排序
 
             string t;
             for (int i : idx) {
                 t += s[i];
             }
+            // 3. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             ranges::sort(t); // 字母从小到大排序
 
             // 小的字母填入小的下标，大的字母填入大的下标
@@ -103,7 +108,6 @@ public:
 }
 
 // 解法 3 · 并查集、排序、哈希计数
-// 先把关系映射到代表元，再对代表元做合并或比较。候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 // 时间 O(nlog^* n + sort(s))，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1202.%20Smallest%20String%20With%20Swaps
 namespace method3 {
@@ -142,6 +146,7 @@ class Solution {
   string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
     string ans;
     UnionFind uf(s.length());
+    // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     unordered_map<int, priority_queue<char, vector<char>, greater<>>>
         indexToLetters;
 

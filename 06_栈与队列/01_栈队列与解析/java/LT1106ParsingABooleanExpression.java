@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1106 · 解析布尔表达式 / Parsing A Boolean Expression · Hard
+ * 配套笔记  ../LT_1106_栈与队列_解析布尔表达式.md
+ * 手算样例 1（参数列表 → 参考结果）  ["&(|(f))"] → false
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #918
  * https://leetcode.cn/problems/parsing-a-boolean-expression/
  * 栈、DFS
@@ -41,6 +44,7 @@ public class LT1106ParsingABooleanExpression {
                 Deque<Character> stk = new ArrayDeque<>();
                 for (char c : expression.toCharArray()) {
                     if (c != '(' && c != ')' && c != ',') {
+                        // 样例 1 中，观察本行执行后 stk 的变化（节选）  [&] → [|,&] → [f,|,&]。
                         stk.push(c);
                     } else if (c == ')') {
                         int t = 0, f = 0;
@@ -64,7 +68,7 @@ public class LT1106ParsingABooleanExpression {
 
     /**
      * 解法 2 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(expression, left, i - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 顺序解析令牌 O(n) 时间，显式或递归栈 O(括号嵌套深度)，保守上界 O(n)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1106.%20Parsing%20A%20Boolean%20Expression
      */

@@ -1,4 +1,8 @@
 // LeetCode 912 · 排序数组 / Sort an Array · Medium
+// 配套笔记  ../LT_0912_排序与分治_排序数组.md
+// 掌握稳定归并或原地快速排序，并说明最坏复杂度。
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,3,1]] → [1,2,3,5]
+// 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 // 21_排序与分治 / 01_排序实现与比较器 · 全局 #244
 // https://leetcode.cn/problems/sort-an-array/
 // 快速排序、归并排序、堆 Sort
@@ -16,6 +20,7 @@ class Solution {
 public:
     vector<int> sortArray(vector<int>& nums) {
         function<void(int, int)> quick_sort = [&](int l, int r) {
+            // 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (l >= r) {
                 return;
             }
@@ -48,6 +53,7 @@ class Solution {
 public:
     vector<int> sortArray(vector<int>& nums) {
         function<void(int, int)> merge_sort = [&](int l, int r) {
+            // 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if (l >= r) {
                 return;
             }

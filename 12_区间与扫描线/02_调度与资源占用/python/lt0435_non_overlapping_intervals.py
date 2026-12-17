@@ -1,4 +1,8 @@
 # LeetCode 435 · 无重叠区间 / Non-overlapping Intervals · Medium
+# 配套笔记  ../LT_0435_区间与扫描线_无重叠区间.md
+# 最多保留互不重叠区间，优先选最早结束。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4],[1,3]]] → 1
+# 自测  先确认同一时刻的结束和开始能否共用资源，等号决定两段能否视为兼容。
 # 12_区间与扫描线 / 02_调度与资源占用 · 全局 #139
 # https://leetcode.cn/problems/non-overlapping-intervals/
 # 排序 + 贪心、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -23,11 +27,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0435.Non-overlapping%20Intervals/README.md
 class SolutionV1:
     def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         intervals.sort(key=lambda x: x[1])
+        # 1. 样例 1 中的一步  intervals=[[1,2],[2,3],[1,3],[3,4]] → ans=4。
         ans = len(intervals)
         pre = -inf
         for l, r in intervals:
+            # 2. 边界自测  令 pre 恰好等于 l，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if pre <= l:
                 ans -= 1
                 pre = r
@@ -39,7 +44,6 @@ class SolutionV1:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/non-overlapping-intervals.md
 class SolutionV2:
     def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         intervals.sort(key = lambda x: x[1])
         n = len(intervals)
         memo = {}
@@ -49,8 +53,10 @@ class SolutionV2:
                 return memo[i]
 
             res = 1
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if intervals[i][1] <= intervals[j][0]:
+                    # 2. res 是滚动维护的历史最大值。新候选 1 + dfs(j) 不能改进时保留原值。
                     res = max(res, 1 + dfs(j))
             memo[i] = res
             return res
@@ -63,16 +69,15 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/non-overlapping-intervals.md
 class SolutionV3:
     def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         intervals.sort(key=lambda x: x[1])
         n = len(intervals)
         dp = [0] * n
 
         for i in range(n):
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = 1
             for j in range(i):
                 if intervals[j][1] <= intervals[i][0]:
+                    # 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i] = max(dp[i], 1 + dp[j])
 
         max_non_overlapping = max(dp)

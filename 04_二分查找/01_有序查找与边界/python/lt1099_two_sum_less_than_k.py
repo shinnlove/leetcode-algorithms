@@ -1,4 +1,7 @@
 # LeetCode 1099 · 小于 K 的两数之和 / Two Sum Less Than K · Easy
+# 配套笔记  ../LT_1099_二分查找_小于_K_的两数之和.md
+# 手算样例 1（参数列表 → 参考结果）  [[34,23,1,24,75,33,54,8],60] → 58
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1507
 # https://leetcode.cn/problems/two-sum-less-than-k/
 # 排序 + 二分查找、排序 + 双指针、计数 Sort
@@ -23,13 +26,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1099.Two%20Sum%20Less%20Than%20K/README.md
 class SolutionV1:
     def twoSumLessThanK(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         ans = -1
         for i, x in enumerate(nums):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            # 2. 样例 1 中的一步  nums=[1,8,23,24,33,34,54,75], k=60, x=1 → j=6。
             j = bisect_left(nums, k - x, lo=i + 1) - 1
             if i < j:
+                # 3. ans 是滚动维护的历史最大值。新候选 x + nums[j] 不能改进时保留原值。
                 ans = max(ans, x + nums[j])
         return ans
 
@@ -39,12 +44,13 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1099.Two%20Sum%20Less%20Than%20K/README.md
 class SolutionV2:
     def twoSumLessThanK(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         i, j = 0, len(nums) - 1
         ans = -1
         while i < j:
             if (s := nums[i] + nums[j]) < k:
+                # 2. ans 是滚动维护的历史最大值。新候选 s 不能改进时保留原值。
                 ans = max(ans, s)
                 i += 1
             else:
@@ -52,7 +58,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 计数 Sort
-# 完整实现位于本题的 Python 文件。返回处 `return res` 给出了这一版最终取值的位置。
 # 时间: O(n + m) 空间: O(m)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/two-sum-less-than-k.md
 class SolutionV3:
@@ -68,6 +73,7 @@ class SolutionV3:
                 hi -= 1
             else:
                 if count[lo] > (0 if lo < hi else 1):
+                    # res 是滚动维护的历史最大值。新候选 lo + hi 不能改进时保留原值。
                     res = max(res, lo + hi)
                 lo += 1
         return res

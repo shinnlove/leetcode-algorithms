@@ -1,4 +1,7 @@
 # LeetCode 3446 · 按对角线进行矩阵排序 / Sort Matrix by Diagonals · Medium
+# 配套笔记  ../LT_3446_排序与分治_按对角线进行矩阵排序.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,7,3],[9,8,2],[4,5,6]]] → [[8,2,3],[9,6,7],[4,5,1]]
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1027
 # https://leetcode.cn/problems/sort-matrix-by-diagonals/
 # 模拟 + 排序
@@ -30,7 +33,7 @@ class SolutionV1:
                 t.append(grid[i][j])
                 i += 1
                 j += 1
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            # 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             t.sort()
             i, j = k, 0
             while i < n and j < n:
@@ -57,7 +60,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 排序、哈希计数
-# 代码使用二维状态表、散列表。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3446.%20Sort%20Matrix%20by%20Diagonals
 class SolutionV2:
@@ -71,7 +73,6 @@ class SolutionV2:
         diag[i - j].append(num)
 
     for key in diag:
-      # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
       diag[key].sort(reverse=key < 0)
 
     for i in range(n):

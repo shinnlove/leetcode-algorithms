@@ -1,4 +1,7 @@
 # LeetCode 3047 · 求交集区域内的最大正方形面积 / Find the Largest Area of Square Inside Two Rectangles · Medium
+# 配套笔记  ../LT_3047_数学与数论_求交集区域内的最大正方形面积.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,1]],[[3,3],[4,4],[6,6]]] → 1
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1296
 # https://leetcode.cn/problems/find-the-largest-area-of-square-inside-two-rectangles/
 # 枚举、优化前
@@ -29,10 +32,12 @@ class SolutionV1:
         for ((x1, y1), (x2, y2)), ((x3, y3), (x4, y4)) in combinations(
             zip(bottomLeft, topRight), 2
         ):
+            # 1. 样例 1 中的一步  x2=3, x4=4, x1=1 → w=1。
             w = min(x2, x4) - max(x1, x3)
             h = min(y2, y4) - max(y1, y3)
             e = min(w, h)
             if e > 0:
+                # 2. ans 是滚动维护的历史最大值。新候选 e * e 不能改进时保留原值。
                 ans = max(ans, e * e)
         return ans
 
@@ -50,6 +55,7 @@ class SolutionV2:
                 width = min(tx, tx2) - max(bx, bx2)  # 右上横坐标 - 左下横坐标
                 height = min(ty, ty2) - max(by, by2)  # 右上纵坐标 - 左下纵坐标
                 side = min(width, height)
+                # max_side 是滚动维护的历史最大值。新候选 side 不能改进时保留原值。
                 max_side = max(max_side, side)
         return max_side ** 2
 

@@ -1,4 +1,8 @@
 # LeetCode 986 · 区间列表的交集 / Interval List Intersections · Medium
+# 配套笔记  ../LT_0986_双指针_区间列表的交集.md
+# 两个有序不相交列表，用双指针求交集。
+# 手算样例 2（参数列表 → 参考结果）  [[[1,3],[5,9]],[]] → []
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #370
 # https://leetcode.cn/problems/interval-list-intersections/
 # 双指针、Line Sweep、枚举所有候选
@@ -30,9 +34,11 @@ class SolutionV1:
         while i < len(firstList) and j < len(secondList):
             s1, e1, s2, e2 = *firstList[i], *secondList[j]
             l, r = max(s1, s2), min(e1, e2)
+            # 1. 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
             if l <= r:
                 ans.append([l, r])
             if e1 < e2:
+                # 2. 样例 1 中的一步  i=0 → i=1。
                 i += 1
             else:
                 j += 1
@@ -46,16 +52,17 @@ class SolutionV2:
     def intervalIntersection(self, firstList: List[List[int]], secondList: List[List[int]]) -> List[List[int]]:
         mp = defaultdict(int)
         for s, e in firstList:
+            # 1. mp 以 s 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             mp[s] += 1
             mp[e + 1] -= 1
         for s, e in secondList:
             mp[s] += 1
+            # 2. mp 以 e + 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             mp[e + 1] -= 1
 
         res = []
         active = 0
         prev = None
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for x in sorted(mp):
             if active == 2:
                 res.append([prev, x - 1])

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 363 · 矩形区域不超过 K 的最大数值和 / Max Sum of Rectangle No Larger Than K · Hard
+ * 配套笔记  ../LT_0363_高级查询数据结构_矩形区域不超过_K_的最大数值和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,0,1],[0,-2,3]],2] → 2
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1386
  * https://leetcode.cn/problems/max-sum-of-rectangle-no-larger-than-k/
  * 枚举边界 + 有序集合、二分查找、前缀和、有序集合
@@ -40,6 +43,7 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
                 int m = matrix.length;
                 int n = matrix[0].length;
                 final int inf = 1 << 30;
+                // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int ans = -inf;
                 for (int i = 0; i < m; ++i) {
                     int[] nums = new int[n];
@@ -51,11 +55,14 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
                         TreeSet<Integer> ts = new TreeSet<>();
                         ts.add(0);
                         for (int x : nums) {
+                            // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                             s += x;
                             Integer y = ts.ceiling(s - k);
                             if (y != null) {
+                                // 3. ans 是滚动维护的历史最大值。新候选 s - y 不能改进时保留原值。
                                 ans = Math.max(ans, s - y);
                             }
+                            // 4. 样例 1 中，观察本行执行后 ts 的变化（节选）  [0,1] → [0,1] → [0,1,2] → [0,1]。
                             ts.add(s);
                         }
                     }
@@ -67,7 +74,6 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
 
     /**
      * 解法 2 · 二分查找、前缀和、有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(min(m, n)^2 · max(m, n) · logmax(m, n))，空间 O(max(m, n))
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/363.%20Max%20Sum%20of%20Rectangle%20No%20Larger%20Than%20K
      */
@@ -76,6 +82,7 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
           public int maxSumSubmatrix(int[][] matrix, int k) {
             final int m = matrix.length;
             final int n = matrix[0].length;
+            // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MIN_VALUE;
 
             for (int baseCol = 0; baseCol < n; ++baseCol) {
@@ -88,9 +95,11 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
                 TreeSet<Integer> accumulate = new TreeSet<>(Arrays.asList(0));
                 int prefix = 0;
                 for (final int sum : sums) {
+                  // 2. 样例 1 中，观察本行执行后 prefix 的变化（节选）  1 → 1 → 1 → -1。
                   prefix += sum;
                   final Integer lo = accumulate.ceiling(prefix - k);
                   if (lo != null)
+                    // 3. ans 是滚动维护的历史最大值。新候选 prefix - lo 不能改进时保留原值。
                     ans = Math.max(ans, prefix - lo);
                   accumulate.add(prefix);
                 }
@@ -105,7 +114,6 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
 
     /**
      * 解法 3 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0301_0400/s0363_max_sum_of_rectangle_no_larger_than_k/Solution.java
      */
@@ -117,6 +125,7 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
                 }
                 int row = matrix.length;
                 int col = matrix[0].length;
+                // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int res = Integer.MIN_VALUE;
                 for (int i = 0; i < col; i++) {
                     int[] sum = new int[row];
@@ -125,6 +134,7 @@ public class LT0363MaxSumOfRectangleNoLargerThanK {
                             sum[r] += matrix[r][j];
                         }
                         int curr = 0;
+                        // 2. 样例 1 中，观察本行执行后 max 的变化（节选）  1 → 1 → 2。
                         int max = sum[0];
                         for (int n : sum) {
                             curr = Math.max(n, curr + n);

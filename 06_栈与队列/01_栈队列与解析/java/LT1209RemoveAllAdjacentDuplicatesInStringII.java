@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1209 · 删除字符串中的所有相邻重复项 II / Remove All Adjacent Duplicates in String II · Medium
+ * 配套笔记  ../LT_1209_栈与队列_删除字符串中的所有相邻重复项_II.md
+ * 抵消阈值从二改为 K，栈节点附带计数。
+ * 手算样例 1（参数列表 → 参考结果）  ["abcd",2] → "abcd"
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #328
  * https://leetcode.cn/problems/remove-all-adjacent-duplicates-in-string-ii/
  * 栈、双指针、枚举所有候选
@@ -112,6 +116,7 @@ public class LT1209RemoveAllAdjacentDuplicatesInStringII {
                     for (int i = 1; i < s.length(); i++) {
                         if (cur != s.charAt(i)) {
                             cnt = 0;
+                            // 样例 1 中，观察本行执行后 cur 的变化（节选）  b → c → d。
                             cur = s.charAt(i);
                         }
                         cnt++;

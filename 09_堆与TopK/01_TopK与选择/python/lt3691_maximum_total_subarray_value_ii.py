@@ -1,4 +1,7 @@
 # LeetCode 3691 · 最大子数组总值 II / Maximum Total Subarray Value II · Hard
+# 配套笔记  ../LT_3691_堆与TopK_最大子数组总值_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2],2] → 4
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #1745
 # https://leetcode.cn/problems/maximum-total-subarray-value-ii/
 # ST 表 + 优先队列
@@ -24,6 +27,7 @@ class SparseTableRMQV1:
     def __init__(self, data: list[int]):
         self.n = len(data)
         self.max_log = self.n.bit_length() + 1
+        # 1. 样例 1 中的一步  self.max_log=3, self.n=3 → self.f_max=[[0,0,0],[0,0,0],[0,0,0]]。
         self.f_max = [[0] * self.max_log for _ in range(self.n)]
         self.f_min = [[0] * self.max_log for _ in range(self.n)]
 
@@ -64,8 +68,8 @@ class SolutionV1:
 
         ans = 0
         for _ in range(k):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             val, l, r = heappop(pq)
+            # 2. 本轮对 ans 的贡献是 -val。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += -val
             if r > l:
                 val = st.query_max(l, r - 1) - st.query_min(l, r - 1)
@@ -77,7 +81,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆, 排序, 双指针
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O((n + k) * logn)，空间 O(n + k)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-total-subarray-value-ii.cpp
 # Time:  O((n + k) * logn)
@@ -102,13 +105,11 @@ class SolutionV2(object):
             return (i, j)
             
         idxs = list(range(len(nums)))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idxs.sort(key=lambda x: (nums[x], x))
         lookup = {(0, len(nums)-1):(0, len(idxs)-1)}
         max_heap = [(-(nums[idxs[len(idxs)-1]]-nums[idxs[0]]), (0, len(idxs)-1))]
         result = 0
         while k:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             v, (l, r) = heapq.heappop(max_heap)
             i, j = lookup[(l, r)]
             nl, nr = min(idxs[i], idxs[j]), max(idxs[i], idxs[j])
@@ -134,7 +135,6 @@ import heapq
 
 
 # 解法 3 · 堆, 线段树
-# 代码使用反转顺序、线段树。与首解相比，省去二维状态表。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((n + k) * logn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-total-subarray-value-ii.cpp
 import heapq
@@ -156,6 +156,7 @@ class SolutionV3(object):
                     self.tree[i] = query_fn(self.tree[i<<1], self.tree[(i<<1)+1])
 
             def query(self, L, R):
+                # 边界自测  令 L 恰好等于 R，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if L > R:
                     return None
                 L += self.base
@@ -179,7 +180,6 @@ class SolutionV3(object):
         heapq.heapify(max_heap)
         result = 0
         for _ in range(k):
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             v, (i, j) = heappop(max_heap)
             result += -v
             if i <= j-1:

@@ -1,4 +1,8 @@
 // LeetCode 242 · 有效的字母异位词 / Valid Anagram · Easy
+// 配套笔记  ../LT_0242_数组与哈希_有效的字母异位词.md
+// 比较两个字符串的字符频数。
+// 手算样例 1（参数列表 → 参考结果）  ["anagram","nagaram"] → true
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #123
 // https://leetcode.cn/problems/valid-anagram/
 // 计数、排序、哈希表
@@ -20,6 +24,7 @@ public:
         }
         vector<int> cnt(26);
         for (int i = 0; i < s.size(); ++i) {
+            // cnt 以 s[i] - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[s[i] - 'a'];
             --cnt[t[i] - 'a'];
         }
@@ -40,7 +45,7 @@ public:
             return false;
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 s 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(s.begin(), s.end());
         sort(t.begin(), t.end());
         return s == t;
@@ -63,6 +68,7 @@ public:
         unordered_map<char, int> countS;
         unordered_map<char, int> countT;
         for (int i = 0; i < s.length(); i++) {
+            // countS 以 s[i] 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             countS[s[i]]++;
             countT[t[i]]++;
         }

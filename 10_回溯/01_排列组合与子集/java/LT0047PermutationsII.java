@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 47 · 全排列 II / Permutations II · Medium
+ * 配套笔记  ../LT_0047_回溯_全排列_II.md
+ * 输入可重复，排序后跳过同层等值分支。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,1,2]] → [[1,1,2],[1,2,1],[2,1,1]]
+ * 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
  * 10_回溯 / 01_排列组合与子集 · 全局 #309
  * https://leetcode.cn/problems/permutations-ii/
  * 排序 + 回溯、回溯 (哈希集合)、Iteration
@@ -47,8 +51,7 @@ public class LT0047PermutationsII {
 
             public List<List<Integer>> permuteUnique(int[] nums) {
                 // 若直接套上一题的回溯，再用集合去除重复结果，当 n \le 8 且数组含相同数字时，搜索树会被复制多份，事后去重既慢又费空间。 两个相同的数在同一层交换顺序，得到的仍是同一个排列。因此相同值在同一层只应被选择一次。 为此先让相等的数相邻，并在同一层跳过「前一个相同值尚未使用」的情况。每个位置上每种值只展开一次，生成的都是不重复排列。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 this.nums = nums;
                 vis = new boolean[nums.length];
@@ -58,6 +61,7 @@ public class LT0047PermutationsII {
 
             private void dfs(int i) {
                 if (i == nums.length) {
+                    // 2. 保存当前路径的快照。若只把共享对象放入结果，后面撤销选择会连已保存的答案也改掉。
                     ans.add(new ArrayList<>(t));
                     return;
                 }
@@ -66,6 +70,7 @@ public class LT0047PermutationsII {
                         continue;
                     }
                     t.add(nums[j]);
+                    // 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = true;
                     dfs(i + 1);
                     vis[j] = false;
@@ -101,6 +106,7 @@ public class LT0047PermutationsII {
                 for (int i = 0; i < nums.length; i++) {
                     if (nums[i] != Integer.MIN_VALUE) {
                         int temp = nums[i];
+                        // 样例 1 中，观察本行执行后 perm 的变化（节选）  [1] → [1,1] → [1,1,2] → [1,2]。
                         perm.add(nums[i]);
                         nums[i] = Integer.MIN_VALUE;
                         backtrack(nums, perm);
@@ -122,7 +128,7 @@ public class LT0047PermutationsII {
         public static class Solution {
             public List<List<Integer>> permuteUnique(int[] nums) {
                 int n = nums.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 List<List<Integer>> res = new ArrayList<>();
                 res.add(toList(nums));
@@ -138,6 +144,7 @@ public class LT0047PermutationsII {
 
                     swap(nums, i, j);
                     reverse(nums, i + 1, n - 1);
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [[1,1,2],[1,2,1]] → [[1,1,2],[1,2,1],[2,1,1]]。
                     res.add(toList(nums));
                 }
 

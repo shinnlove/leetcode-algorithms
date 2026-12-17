@@ -1,4 +1,7 @@
 // LeetCode 2707 · 字符串中的额外字符 / Extra Characters in a String · Medium
+// 配套笔记  ../LT_2707_动态规划_字符串中的额外字符.md
+// 手算样例 1（参数列表 → 参考结果）  ["leetscode",["leet","code","leetcode"]] → 1
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1413
 // https://leetcode.cn/problems/extra-characters-in-a-string/
 // 哈希表 + 动态规划、字典树 + 动态规划、递归 (May Exceed Time Limit)
@@ -17,16 +20,19 @@ public:
     int minExtraChar(string s, vector<string>& dictionary) {
         unordered_set<string> ss(dictionary.begin(), dictionary.end());
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1];
         f[0] = 0;
         for (int i = 1; i <= n; ++i) {
             f[i] = f[i - 1] + 1;
             for (int j = 0; j < i; ++j) {
                 if (ss.count(s.substr(j, i - j))) {
+                    // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i] = min(f[i], f[j]);
                 }
             }
         }
+        // 3. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
@@ -63,6 +69,7 @@ public:
         }
 
         int n = s.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[n + 1];
         f[0] = 0;
         for (int i = 1; i <= n; ++i) {
@@ -78,12 +85,14 @@ public:
                 }
             }
         }
+        // 2. 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n];
     }
 };
 }
 
 // 解法 3 · 递归 (May Exceed Time Limit)
+// 以 dfs(0, s, words) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // At each position in the string, we have two choices: either skip the current character (counting it as extra), or try to match a dictionary word starting at this position. If a word matches, we can jump past it without counting those characters as extra. This recursive approach explores all possibilities. For each index, we take the minimum of skipping one character versus matching any dictionary word that starts at that in…
 // 时间: O(n * 2 ^ n + m * k) 空间: O(n + m * k)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/extra-characters-in-a-string.md
@@ -104,6 +113,7 @@ private:
         int res = 1 + dfs(i + 1, s, words);
         for (int j = i; j < s.size(); j++) {
             if (words.count(s.substr(i, j - i + 1))) {
+                // res 是滚动维护的历史最小值。新候选 dfs(j + 1, s, words) 不能改进时保留原值。
                 res = min(res, dfs(j + 1, s, words));
             }
         }

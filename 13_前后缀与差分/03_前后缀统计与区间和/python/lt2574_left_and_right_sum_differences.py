@@ -1,4 +1,7 @@
 # LeetCode 2574 · 左右元素和的差值 / Left and Right Sum Differences · Easy
+# 配套笔记  ../LT_2574_前后缀与差分_左右元素和的差值.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,4,8,3]] → [15,1,11,22]
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #600
 # https://leetcode.cn/problems/left-and-right-sum-differences/
 # 前缀和、$O(1)$ extra space
@@ -26,13 +29,13 @@ class SolutionV1:
         l, r = 0, sum(nums)
         ans = []
         for x in nums:
+            # 样例 1 中的一步  r=25, x=10 → r=15。
             r -= x
             ans.append(abs(l - r))
             l += x
         return ans
 
 # 解法 2 · $O(1)$ extra space
-# 完整实现位于本题的 Python 文件。返回处 `return [abs(l - r) for l, r in zip(leftSum, rightSum)]` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2574.%20Left%20and%20Right%20Sum%20Differences
 class SolutionV2:
@@ -44,6 +47,7 @@ class SolutionV2:
     suffix = 0
 
     for i in range(n):
+      # 边界自测  令 i 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if i > 0:
         prefix += nums[i - 1]
       leftSum[i] = prefix

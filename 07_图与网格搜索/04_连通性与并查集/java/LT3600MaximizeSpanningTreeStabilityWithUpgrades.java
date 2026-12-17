@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3600 · 升级后最大生成树稳定性 / Maximize Spanning Tree Stability with Upgrades · Hard
+ * 配套笔记  ../LT_3600_图与网格搜索_升级后最大生成树稳定性.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1,2,1],[1,2,3,0]],1] → 2
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1579
  * https://leetcode.cn/problems/maximize-spanning-tree-stability-with-upgrades/
  * 二分查找 + 并查集
@@ -46,13 +49,14 @@ public class LT3600MaximizeSpanningTreeStabilityWithUpgrades {
 
             int find(int x) {
                 if (p[x] != x) {
+                    // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
             }
 
-            // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
             boolean union(int a, int b) {
+                // 2. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 1 → 0。
                 int pa = find(a), pb = find(b);
                 if (pa == pb) return false;
                 if (size[pa] > size[pb]) {
@@ -107,6 +111,7 @@ public class LT3600MaximizeSpanningTreeStabilityWithUpgrades {
                 for (int[] e : edges) {
                     int u = e[0], v = e[1], s = e[2], must = e[3];
                     if (must == 1) {
+                        // 3. mn 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
                         mn = Math.min(mn, s);
                         if (!uf.union(u, v)) {
                             return -1;
@@ -140,7 +145,6 @@ public class LT3600MaximizeSpanningTreeStabilityWithUpgrades {
 
     /**
      * 解法 2 · 并查集
-     * 先把关系映射到代表元，再对代表元做合并或比较。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3600_maximize_spanning_tree_stability_with_upgrades/Solution.java
      */
@@ -150,11 +154,13 @@ public class LT3600MaximizeSpanningTreeStabilityWithUpgrades {
                 int low = 0;
                 int high = 0;
                 for (int[] edge : edges) {
+                    // 1. high 是滚动维护的历史最大值。新候选 edge[2] 不能改进时保留原值。
                     high = Math.max(high, edge[2]);
                 }
                 high *= 2;
                 int ans = -1;
                 while (low <= high) {
+                    // 2. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 1 → 2。
                     int mid = (low + high) / 2;
                     if (feasible(mid, n, edges, k)) {
                         ans = mid;
@@ -181,7 +187,6 @@ public class LT3600MaximizeSpanningTreeStabilityWithUpgrades {
                     int v = edge[1];
                     int s = edge[2];
                     int m = edge[3];
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     if (m == 1 && (s < t || !uf.union(u, v))) {
                         return false;
                     }

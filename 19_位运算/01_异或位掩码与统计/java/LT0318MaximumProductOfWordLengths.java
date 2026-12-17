@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 318 · 最大单词长度乘积 / Maximum Product of Word Lengths · Medium
+ * 配套笔记  ../LT_0318_位运算_最大单词长度乘积.md
+ * 手算样例 1（参数列表 → 参考结果）  [["abcw","baz","foo","bar","xtfn","abcdef"]] → 16
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1035
  * https://leetcode.cn/problems/maximum-product-of-word-lengths/
  * 位运算、题解实现
@@ -46,6 +49,7 @@ public class LT0318MaximumProductOfWordLengths {
                     }
                     for (int j = 0; j < i; ++j) {
                         if ((mask[i] & mask[j]) == 0) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  12 → 12 → 12 → 16。
                             ans = Math.max(ans, words[i].length() * words[j].length());
                         }
                     }
@@ -75,6 +79,7 @@ public class LT0318MaximumProductOfWordLengths {
                     for (var e : mask.entrySet()) {
                         int y = e.getKey(), b = e.getValue();
                         if ((x & y) == 0) {
+                            // ans 是滚动维护的历史最大值。新候选 a * b 不能改进时保留原值。
                             ans = Math.max(ans, a * b);
                         }
                     }
@@ -88,7 +93,6 @@ public class LT0318MaximumProductOfWordLengths {
 
     /**
      * 解法 3 · 位掩码
-     * 代码使用递归调用。与首解相比，省去字符排序键。 完整实现位于本题的 Java 文件。返回处 `return mask` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0301_0400/s0318_maximum_product_of_word_lengths/Solution.java
      */
@@ -102,6 +106,7 @@ public class LT0318MaximumProductOfWordLengths {
                     masks[i] = getMask(words[i]);
                 }
                 for (int i = 0; i < n; i++) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; j++) {
                         if ((masks[i] & masks[j]) == 0) {
                             res = Math.max(res, words[i].length() * words[j].length());
@@ -115,6 +120,7 @@ public class LT0318MaximumProductOfWordLengths {
                 int mask = 0;
                 for (int i = 0; i < s.length(); i++) {
                     char c = s.charAt(i);
+                    // 2. 样例 1 中，观察本行执行后 mask 的变化（节选）  1 → 3 → 7 → 4194311。
                     mask = mask | (1 << (c - 'a'));
                 }
                 return mask;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1444 · 切披萨的方案数 / Number of Ways of Cutting a Pizza · Hard
+ * 配套笔记  ../LT_1444_动态规划_切披萨的方案数.md
+ * 手算样例 1（参数列表 → 参考结果）  [["A..","AAA","..."],3] → 3
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #1887
  * https://leetcode.cn/problems/number-of-ways-of-cutting-a-pizza/
  * 二维前缀和 + 记忆化搜索、记忆化、动态规划、前缀和
@@ -61,11 +64,13 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
                     return s[m][n] - s[i][n] - s[m][j] + s[i][j] > 0 ? 1 : 0;
                 }
                 if (f[i][j][k] != null) {
+                    // 1. 需要交出的状态是 f[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j][k];
                 }
                 int ans = 0;
                 for (int x = i + 1; x < m; ++x) {
                     if (s[x][n] - s[i][n] - s[x][j] + s[i][j] > 0) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 2 → 2 → 0。
                         ans = (ans + dfs(x, j, k - 1)) % mod;
                     }
                 }
@@ -81,7 +86,6 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
 
     /**
      * 解法 2 · 记忆化、动态规划、前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return (prefix[row2][col2] - prefix[row1][col2] - //` 给出了这一版最终取值的位置。
      * 时间 O(MNk · (M + N))，空间 O(MNk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1444.%20Number%20of%20Ways%20of%20Cutting%20a%20Pizza
      */
@@ -110,6 +114,7 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
             if (k == 0)
               return hasApple(prefix, m, M, n, N) ? 1 : 0;
             if (mem[m][n][k] != -1)
+              // 需要交出的状态是 mem[m][n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
               return mem[m][n][k];
 
             mem[m][n][k] = 0;
@@ -140,7 +145,7 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
 
     /**
      * 解法 3 · 前后缀、动态规划、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 推演 dp[i][j][s] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1444_number_of_ways_of_cutting_a_pizza/Solution.java
      */
@@ -170,7 +175,6 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
                 for (int i = 0; i < m; ++i) {
                     for (int j = 0; j < n; ++j) {
                         for (int s = 0; s < k; ++s) {
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                             dp[i][j][s] = -1;
                         }
                     }
@@ -183,6 +187,7 @@ public class LT1444NumberOfWaysOfCuttingAPizza {
                     return hasApple(prefix, m, n, temp1 - 1, temp2 - 1) ? 1 : 0;
                 }
                 if (dp[m][n][k] != -1) {
+                    // 需要交出的状态是 dp[m][n][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[m][n][k];
                 }
                 int local = 0;

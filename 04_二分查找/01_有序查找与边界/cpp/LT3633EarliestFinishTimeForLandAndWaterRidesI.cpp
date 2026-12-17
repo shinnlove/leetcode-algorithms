@@ -1,4 +1,7 @@
 // LeetCode 3633 · 最早完成陆地和水上游乐设施的时间 I / Earliest Finish Time for Land and Water Rides I · Easy
+// 配套笔记  ../LT_3633_二分查找_最早完成陆地和水上游乐设施的时间_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,8],[4,1],[6],[3]] → 9
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #742
 // https://leetcode.cn/problems/earliest-finish-time-for-land-and-water-rides-i/
 // 枚举 + 贪心
@@ -20,10 +23,13 @@ public:
     }
 
     int calc(vector<int>& a1, vector<int>& t1, vector<int>& a2, vector<int>& t2) {
+        // 1. 给 minEnd 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int minEnd = INT_MAX;
         for (int i = 0; i < a1.size(); ++i) {
+            // 2. minEnd 是滚动维护的历史最小值。新候选 a1[i] + t1[i] 不能改进时保留原值。
             minEnd = min(minEnd, a1[i] + t1[i]);
         }
+        // 3. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = INT_MAX;
         for (int i = 0; i < a2.size(); ++i) {
             ans = min(ans, max(minEnd, a2[i]) + t2[i]);

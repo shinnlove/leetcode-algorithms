@@ -1,4 +1,7 @@
 # LeetCode 1944 · 队列中可以看到的人数 / Number of Visible People in a Queue · Hard
+# 配套笔记  ../LT_1944_栈与队列_队列中可以看到的人数.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,6,8,5,11,9]] → [3,1,2,1,1,0]
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #540
 # https://leetcode.cn/problems/number-of-visible-people-in-a-queue/
 # 单调栈、枚举所有候选
@@ -24,9 +27,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def canSeePersonsCount(self, heights: list[int]) -> list[int]:
         n = len(heights)
+        # 1. 样例 1 中的一步  n=6 → ans=[0,0,0,0,0,0]。
         ans = [0] * n
         stk = []
         for i in range(n - 1, -1, -1):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and stk[-1] < heights[i]:
                 ans[i] += 1
                 stk.pop()
@@ -46,9 +51,11 @@ class SolutionV2:
 
         for i in range(n):
             maxi = cnt = 0
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if min(heights[i], heights[j]) > maxi:
                     cnt += 1
+                # 2. maxi 是滚动维护的历史最大值。新候选 heights[j] 不能改进时保留原值。
                 maxi = max(maxi, heights[j])
 
             res.append(cnt)

@@ -1,4 +1,6 @@
 # LeetCode 2043 · 简易银行系统 / Simple Bank System · Medium
+# 配套笔记  ../LT_2043_数据结构设计_简易银行系统.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #803
 # https://leetcode.cn/problems/simple-bank-system/
 # 模拟

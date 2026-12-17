@@ -1,4 +1,7 @@
 # LeetCode 2429 · 最小异或 / Minimize XOR · Medium
+# 配套笔记  ../LT_2429_贪心_最小异或.md
+# 手算样例 1（参数列表 → 参考结果）  [3,5] → 3
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1558
 # https://leetcode.cn/problems/minimize-xor/
 # 贪心 + 位运算
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2429.Minimize%20XOR/README.md
 class SolutionV1:
     def minimizeXor(self, num1: int, num2: int) -> int:
+        # 样例 1 中的一步  num2=5 → cnt=2。
         cnt = num2.bit_count()
         x = 0
         for i in range(30, -1, -1):
@@ -39,7 +43,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 位运算, 贪心
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(logn)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimize-xor.cpp
 # Time:  O(logn)

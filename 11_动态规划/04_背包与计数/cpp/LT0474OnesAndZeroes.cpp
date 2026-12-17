@@ -1,4 +1,7 @@
 // LeetCode 474 · 一和零 / Ones and Zeroes · Medium
+// 配套笔记  ../LT_0474_动态规划_一和零.md
+// 手算样例 1（参数列表 → 参考结果）  [["10","0001","111001","1","0"],5,3] → 4
+// 自测  用只有一个候选的输入检验能否重复选择。滚动更新时，遍历方向会改变这一限制。
 // 11_动态规划 / 04_背包与计数 · 全局 #584
 // https://leetcode.cn/problems/ones-and-zeroes/
 // 动态规划、动态规划（空间优化）、递归
@@ -23,11 +26,13 @@ public:
                 for (int k = 0; k <= n; ++k) {
                     f[i][j][k] = f[i - 1][j][k];
                     if (j >= a && k >= b) {
+                        // 1. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = max(f[i][j][k], f[i - 1][j - a][k - b] + 1);
                     }
                 }
             }
         }
+        // 2. 需要交出的状态是 f[sz][m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[sz][m][n];
     }
 
@@ -46,16 +51,19 @@ namespace method2 {
 class Solution {
 public:
     int findMaxForm(vector<string>& strs, int m, int n) {
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         int f[m + 1][n + 1];
         memset(f, 0, sizeof(f));
         for (auto& s : strs) {
             auto [a, b] = count(s);
             for (int i = m; i >= a; --i) {
                 for (int j = n; j >= b; --j) {
+                    // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[i - a][j - b] + 1);
                 }
             }
         }
+        // 3. 需要交出的状态是 f[m][n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[m][n];
     }
 
@@ -67,6 +75,7 @@ public:
 }
 
 // 解法 3 · 递归
+// 以 dfs(0, m, n, arr) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // This problem is a variant of the 0/1 knapsack problem with two constraints instead of one. For each binary string, we must decide whether to include it in our subset or not. We can try all possible combinations by exploring two branches at each string: include it (if we have enough zeros and ones remaining) or skip it. The goal is to maximize the count of strings we can include while staying within the budget of `m` zeros a…
 // 时间: O(2 ^ N) 空间: O(N) for recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/ones-and-zeroes.md
@@ -91,6 +100,7 @@ private:
 
         int res = dfs(i + 1, m, n, arr);
         if (m >= arr[i][0] && n >= arr[i][1]) {
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, 1 + dfs(i + 1, m - arr[i][0], n - arr[i][1], arr));
         }
         return res;

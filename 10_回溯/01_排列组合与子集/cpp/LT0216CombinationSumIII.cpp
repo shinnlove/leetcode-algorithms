@@ -1,4 +1,8 @@
 // LeetCode 216 · 组合总和 III / Combination Sum III · Medium
+// 配套笔记  ../LT_0216_回溯_组合总和_III.md
+// 限定 1..9 且恰好 K 个数。
+// 手算样例 1（参数列表 → 参考结果）  [3,7] → [[1,2,4]]
+// 自测  区分按下标选择与按值去重。画出前两层，确认同一路径是否允许再次选择当前元素。
 // 10_回溯 / 01_排列组合与子集 · 全局 #362
 // https://leetcode.cn/problems/combination-sum-iii/
 // 剪枝 + 回溯（两种方式）、二进制枚举
@@ -7,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · 剪枝 + 回溯（两种方式）
+// 以 dfs(i + 1, s - i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 从 $1$ 到 $9$ 中选 $k$ 个数使其和为 $n$，全集很小，可以全部枚举。按数字递增决策“选或不选”，并在剩余和、已选个数或数字越界时剪枝。 函数 $dfs(i,s)$ 表示当前考虑到 $i$、剩余和为 $s$，选 $i$ 则递归 $dfs(i+1,s-i)$，否则 $dfs(i+1,s)$。 我们设计一个函数 $dfs(i, s)$，表示当前枚举到数字 $i$，还剩下和为 $s$ 的数字需要枚举，当前搜索路径为 $t$，答案为 $ans$。 函数 $dfs(i, s)$ 的执行逻辑如下： 方式一： - 如果 $s = 0$，且当前搜索路径 $t$ 的长度为 $k$，说明找到了一组答案，将 $t$ 加入 $ans$ 中，然后返回。 - 如果 $i \gt 9$ 或者 $i \gt s$ 或者当前搜索路径 $t$ 的长度大于 $k$，说明当前搜索路径不可能是答案，直接返回。
 // 时间复杂度 O(2^9 · 9)，空间复杂度 O(k)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0216.Combination%20Sum%20III/README.md
@@ -28,6 +33,7 @@ public:
             }
             t.emplace_back(i);
             dfs(i + 1, s - i);
+            // 撤回刚才的选择，使兄弟分支从相同的前缀继续搜索。
             t.pop_back();
             dfs(i + 1, s);
         };
@@ -67,7 +73,6 @@ public:
 }
 
 // 解法 3 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return` 给出了这一版最终取值的位置。
 // 时间 O(k * C(n, k))，空间 O(k)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/combination-sum-iii.cpp
 namespace method3 {

@@ -1,4 +1,7 @@
 # LeetCode 388 · 文件的最长绝对路径 / Longest Absolute File Path · Medium
+# 配套笔记  ../LT_0388_栈与队列_文件的最长绝对路径.md
+# 手算样例 1（参数列表 → 参考结果）  ["dir＼n＼tsubdir1＼n＼tsubdir2＼n＼t＼tfile.ext"] → 20
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #639
 # https://leetcode.cn/problems/longest-absolute-file-path/
 # 题解实现
@@ -33,6 +36,7 @@ class SolutionV1:
 
             cur, isFile = 0, False
             while i < n and input[i] != '\n':
+                # 1. 样例 1 中的一步  cur=0 → cur=1。
                 cur += 1
                 if input[i] == '.':
                     isFile = True
@@ -51,6 +55,7 @@ class SolutionV1:
                 stk.append(cur)
                 continue
 
+            # 2. ans 是滚动维护的历史最大值。新候选 cur 不能改进时保留原值。
             ans = max(ans, cur)
 
         return ans
@@ -60,7 +65,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。与首解相比，省去显式栈。 完整实现位于本题的 Python 文件。返回处 `return max_len` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(d), d is the max depth of the paths
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-absolute-file-path.cpp
 # Time:  O(n)
@@ -87,6 +91,7 @@ class SolutionV2(object):
             name = line.lstrip('\t')
             depth = len(line) - len(name)
             if '.' in name:
+                # max_len 是滚动维护的历史最大值。新候选 path_len[depth] + len(name) 不能改进时保留原值。
                 max_len = max(max_len, path_len[depth] + len(name))
             else:
                 path_len[depth + 1] = path_len[depth] + len(name) + 1

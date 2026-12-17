@@ -1,4 +1,7 @@
 # LeetCode 1669 · 合并两个链表 / Merge In Between Linked Lists · Medium
+# 配套笔记  ../LT_1669_链表_合并两个链表.md
+# 手算样例 1（参数列表 → 参考结果）  [[10,1,13,6,9,5],3,4,[1000000,1000001,1000002]] → [10,1,13,1000000,1000001,1000002,5]
+# 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
 # 08_链表 / 02_合并与排序 · 全局 #1207
 # https://leetcode.cn/problems/merge-in-between-linked-lists/
 # 模拟、双指针
@@ -35,10 +38,12 @@ class SolutionV1:
             p = p.next
         for _ in range(b):
             q = q.next
+        # 1. 把 p 的后继改为 list2。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         p.next = list2
         while p.next:
             p = p.next
         p.next = q.next
+        # 2. 把 q 的后继改为 None。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         q.next = None
         return list1
 
@@ -65,10 +70,12 @@ class SolutionV2:
             curr = curr.next
             i += 1
 
+        # 1. 把 head 的后继改为 list2。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         head.next = list2
 
         while list2.next:
             list2 = list2.next
+        # 2. 把 list2 的后继改为 curr。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         list2.next = curr
 
         return list1
@@ -78,6 +85,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # We can solve this problem recursively by reducing the indices `a` and `b` as we move deeper into `list1`. When `a` reaches 1, we have found the insertion point and can attach `list2`. We then continue recursing with `list2`'s tail to skip over the nodes that should be removed (while `b` counts down). When `b` reaches 0, we have passed all nodes to remove and can connect the tail of `list2` to the remaining nodes of `list1`.
 # 时间: O(n + m) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/merge-in-between-linked-lists.md
@@ -90,6 +98,7 @@ class SolutionV3:
     def mergeInBetween(self, list1: ListNode, a: int, b: int, list2: ListNode) -> ListNode:
         if a == 1 :
             nxt = list1.next
+            # 把 list1 的后继改为 list2。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             list1.next = list2
             while list2.next:
                 list2 = list2.next

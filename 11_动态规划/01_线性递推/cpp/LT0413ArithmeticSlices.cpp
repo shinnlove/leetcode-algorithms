@@ -1,4 +1,7 @@
 // LeetCode 413 · 等差数列划分 / Arithmetic Slices · Medium
+// 配套笔记  ../LT_0413_动态规划_等差数列划分.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 3
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #537
 // https://leetcode.cn/problems/arithmetic-slices/
 // 遍历计数、$O(n)$ space
@@ -24,6 +27,7 @@ public:
                 d = nums[i + 1] - nums[i];
                 cnt = 0;
             }
+            // 本轮对 ans 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt;
         }
         return ans;
@@ -32,7 +36,6 @@ public:
 }
 
 // 解法 2 · $O(n)$ space
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/413.%20Arithmetic%20Slices
 namespace method2 {
@@ -44,6 +47,7 @@ class Solution {
 
     for (int i = 2; i < nums.size(); ++i)
       if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2])
+        // 本轮对 ans 的贡献是 ++dp。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += ++dp;
       else
         dp = 0;
@@ -54,7 +58,7 @@ class Solution {
 }
 
 // 解法 3 · $O(1)$ space
-// 完整实现位于本题的 C++ 文件。返回处 `return accumulate(dp.begin(), dp.end(), 0)` 给出了这一版最终取值的位置。
+// 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/413.%20Arithmetic%20Slices
 namespace method3 {
@@ -65,6 +69,7 @@ class Solution {
     if (n < 3)
       return 0;
 
+    // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
     vector<int> dp(
         n);  // dp[i] := the number of arithmetic slices ending in index i
 

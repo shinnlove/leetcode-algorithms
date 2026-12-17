@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 37 · 解数独 / Sudoku Solver · Hard
+ * 配套笔记  ../LT_0037_回溯_解数独.md
+ * 数独行列宫约束，选择更少候选的位置可加速。
+ * 自测  沿一个必然失败的分支走到返回处。下一个兄弟分支不应继承上一个分支的临时选择。
  * 10_回溯 / 02_约束搜索与剪枝 · 全局 #323
  * https://leetcode.cn/problems/sudoku-solver/
  * 回溯、逐项迭代
@@ -30,6 +33,7 @@ public class LT0037SudokuSolver {
 
     /**
      * 解法 1 · 回溯
+     * 以 dfs(0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 空格最多八十余个，每个有 $9$ 种填法，直接枚举全部填法不可行。必须在违反行、列、宫约束时立即停止。 与「有效的数独」相同，反复扫描棋盘以检查某数字是否已用，代价较高。我们可以先将已填数字记入 $row$、 $col$、 $block$，再只对空格列表 $t$ 做搜索。 $dfs(k)$ 处理第 $k$ 个空格，枚举尚未占用的 $v$，写入后递归；找到解后用 $ok$ 截断，不再继续换数。回溯时恢复占用标记，成功路径上棋盘中的数字予以保留。 我们用数组 $row$, $col$, $box$ 分别记录每一行、每一列、每个 3x3 宫格中数字是否出现过。如果数字 $i$ 在第 $r$ 行、第 $c$ 列、第 $b$ 个 3x3 宫格中出现过，那么 $row[r][i]$, $col[c][i]$, $box[b][i]$ 都为 $true$。
      * 保守时间 O(9^E)，辅助空间 O(E+81)，E 为空格数；固定 9×9 题面下约束数组大小为常数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0037.Sudoku%20Solver/README.md
@@ -82,7 +86,7 @@ public class LT0037SudokuSolver {
 
     /**
      * 解法 2 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(board, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 NP-Complete，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/37.%20Sudoku%20Solver
      */
@@ -126,7 +130,7 @@ public class LT0037SudokuSolver {
 
     /**
      * 解法 3 · 回溯 (哈希集合)
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 以 dfs(board, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间: O(9 ^ m) 空间: O(m)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/sudoku-solver.md
      */
@@ -139,6 +143,7 @@ public class LT0037SudokuSolver {
 
             public void solveSudoku(char[][] board) {
                 for (int i = 0; i < 9; i++) {
+                    // 样例 1 中，观察本行执行后 rows 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     rows.add(new HashSet<>());
                     cols.add(new HashSet<>());
                     boxes.add(new HashSet<>());

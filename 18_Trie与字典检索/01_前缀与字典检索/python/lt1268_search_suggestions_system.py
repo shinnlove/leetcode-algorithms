@@ -1,4 +1,8 @@
 # LeetCode 1268 · 搜索推荐系统 / Search Suggestions System · Medium
+# 配套笔记  ../LT_1268_Trie与字典检索_搜索推荐系统.md
+# 每个前缀输出字典序最小三个候选。
+# 手算样例 2（参数列表 → 参考结果）  [["havana"],"havana"] → [["havana"],["havana"],["havana"],["havana"],["havana"],["havana"]]
+# 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 # 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #176
 # https://leetcode.cn/problems/search-suggestions-system/
 # 排序 + 前缀树、排序 + 二分查找、排序 + 二分查找 (Built-In Function)
@@ -34,6 +38,7 @@ class TrieV1:
                 node.children[idx] = TrieV1()
             node = node.children[idx]
             if len(node.v) < 3:
+                # 1. 样例 1 中的一步  i=1, node.v=[0] → node.v=[0,1]。
                 node.v.append(i)
 
     def search(self, w):
@@ -52,7 +57,7 @@ class SolutionV1:
     def suggestedProducts(
         self, products: list[str], searchWord: str
     ) -> list[list[str]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 2. 直接重排 products 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         products.sort()
         trie = TrieV1()
         for i, w in enumerate(products):
@@ -67,7 +72,7 @@ class SolutionV2:
     def suggestedProducts(self, products: List[str], searchWord: str) -> List[List[str]]:
         res = []
         m = len(searchWord)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 products 有序，后面的二分才能根据中点判断整侧元素。
         products.sort()
 
         prefix = []
@@ -109,13 +114,14 @@ class SolutionV3:
     def suggestedProducts(self, products: List[str], searchWord: str) -> List[List[str]]:
         res = []
         m = len(searchWord)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 products 有序，后面的二分才能根据中点判断整侧元素。
         products.sort()
 
         prefix = ""
         start = 0
         for i in range(m):
             prefix += searchWord[i]
+            # 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             start = bisect_left(products, prefix, start)
 
             cur = []

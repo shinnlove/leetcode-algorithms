@@ -1,4 +1,7 @@
 // LeetCode 2948 · 交换得到字典序最小的数组 / Make Lexicographically Smallest Array by Swapping Elements · Medium
+// 配套笔记  ../LT_2948_图与网格搜索_交换得到字典序最小的数组.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,5,3,9,8],2] → [1,3,5,8,9]
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #853
 // https://leetcode.cn/problems/make-lexicographically-smallest-array-by-swapping-elements/
 // 排序
@@ -17,7 +20,6 @@ public:
         int n = nums.size();
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return nums[i] < nums[j];
         });
@@ -28,6 +30,7 @@ public:
                 ++j;
             }
             vector<int> t(idx.begin() + i, idx.begin() + j);
+            // 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             sort(t.begin(), t.end());
             for (int k = i; k < j; ++k) {
                 ans[t[k - i]] = nums[idx[k]];
@@ -50,7 +53,7 @@ public:
         int n = nums.size();
         vector<int> pos(n);
         ranges::iota(pos, 0); // 初始化 pos[i] = i
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 pos 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         ranges::sort(pos, {}, [&](int i) { return nums[i]; });
         // 排序后，nums[pos[i]] 是递增的
 
@@ -69,7 +72,6 @@ public:
         vector<int> ans(n);
         for (int i = 0; i < n; i++) {
             auto& q = groups[belong[i]];
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             ans[i] = q.front();
             q.pop();
         }

@@ -1,4 +1,7 @@
 # LeetCode 1637 · 两点之间不包含任何点的最宽垂直区域 / Widest Vertical Area Between Two Points Containing No Points · Easy
+# 配套笔记  ../LT_1637_排序与分治_两点之间不包含任何点的最宽垂直区域.md
+# 手算样例 1（参数列表 → 参考结果）  [[[8,7],[9,9],[7,4],[9,7]]] → 1
+# 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 # 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1575
 # https://leetcode.cn/problems/widest-vertical-area-between-two-points-containing-no-points/
 # 排序、桶排序、枚举所有候选
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1600-1699/1637.Widest%20Vertical%20Area%20Between%20Two%20Points%20Containing%20No%20Points/README.md
 class SolutionV1:
     def maxWidthOfVerticalArea(self, points: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 points 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         points.sort()
         return max(b[0] - a[0] for a, b in pairwise(points))
 
@@ -48,6 +51,7 @@ class SolutionV2:
         for curmin, curmax in buckets:
             if curmin > curmax:
                 continue
+            # ans 是滚动维护的历史最大值。新候选 curmin - prev 不能改进时保留原值。
             ans = max(ans, curmin - prev)
             prev = curmax
         return ans
@@ -76,6 +80,7 @@ class SolutionV3:
                         break
 
                 if not hasPoints:
+                    # res 是滚动维护的历史最大值。新候选 abs(x1 - x2) 不能改进时保留原值。
                     res = max(res, abs(x1 - x2))
 
         return res

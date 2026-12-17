@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3637 · 三段式数组 I / Trionic Array I · Easy
+ * 配套笔记  ../LT_3637_数组与哈希_三段式数组_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,3,5,4,2,6]] → true
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #873
  * https://leetcode.cn/problems/trionic-array-i/
  * 一次遍历
@@ -35,6 +38,7 @@ public class LT3637TrionicArrayI {
                 int n = nums.length;
                 int p = 0;
                 while (p < n - 2 && nums[p] < nums[p + 1]) {
+                    // 样例 1 中，观察本行执行后 p 的变化（节选）  1 → 2。
                     p++;
                 }
                 if (p == 0) {

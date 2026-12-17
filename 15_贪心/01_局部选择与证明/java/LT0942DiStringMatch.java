@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 942 · 增减字符串匹配 / DI String Match · Easy
+ * 配套笔记  ../LT_0942_贪心_增减字符串匹配.md
+ * 手算样例 1（参数列表 → 参考结果）  ["IDID"] → [0,4,1,3,2]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1079
  * https://leetcode.cn/problems/di-string-match/
  * 贪心
@@ -53,7 +56,6 @@ public class LT0942DiStringMatch {
 
     /**
      * 解法 2 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_942.java
      */
@@ -62,6 +64,7 @@ public class LT0942DiStringMatch {
         public int[] diStringMatch(String S) {
             Queue<Integer> deque = new ArrayDeque<>();
             for (int i = 0; i <= S.length(); i++) {
+                // 样例 1 中，观察本行执行后 deque 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                 deque.add(i);
             }
             int[] result = new int[S.length() + 1];

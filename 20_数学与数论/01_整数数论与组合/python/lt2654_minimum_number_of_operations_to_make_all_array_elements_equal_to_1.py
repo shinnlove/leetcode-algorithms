@@ -1,4 +1,7 @@
 # LeetCode 2654 · 使数组所有元素变成 1 的最少操作次数 / Minimum Number of Operations to Make All Array Elements Equal to 1 · Medium
+# 配套笔记  ../LT_2654_数学与数论_使数组所有元素变成_1_的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,6,3,4]] → 4
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1491
 # https://leetcode.cn/problems/minimum-number-of-operations-to-make-all-array-elements-equal-to-1/
 # 数学
@@ -26,12 +29,14 @@ class SolutionV1:
         cnt = nums.count(1)
         if cnt:
             return n - cnt
+        # 1. 样例 1 中的一步  n=4 → mi=5。
         mi = n + 1
         for i in range(n):
             g = 0
             for j in range(i, n):
                 g = gcd(g, nums[j])
                 if g == 1:
+                    # 2. mi 是滚动维护的历史最小值。新候选 j - i + 1 不能改进时保留原值。
                     mi = min(mi, j - i + 1)
         return -1 if mi > n else n - 1 + mi - 1
 
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 数学, 数论, constructive algorithms
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return result+(len(nums)-1) if result != float("inf") else -1` 给出了这一版最终取值的位置。
 # 时间 O(n^2)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-number-of-operations-to-make-all-array-elements-equal-to-1.cpp
 # Time:  O(n^2)
@@ -67,6 +71,7 @@ class SolutionV2(object):
             for j in range(i+1, len(nums)):
                 g = gcd(g, nums[j])
                 if g == 1:
+                    # result 是滚动维护的历史最小值。新候选 j-i 不能改进时保留原值。
                     result = min(result, j-i)
                     break
         return result+(len(nums)-1) if result != float("inf") else -1

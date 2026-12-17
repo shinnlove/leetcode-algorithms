@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1213 · 三个有序数组的交集 / Intersection of Three Sorted Arrays · Easy
+ * 配套笔记  ../LT_1213_二分查找_三个有序数组的交集.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[1,2,5,7,9],[1,3,4,5,8]] → [1,5]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1474
  * https://leetcode.cn/problems/intersection-of-three-sorted-arrays/
  * 计数、二分查找、哈希表
@@ -51,6 +54,7 @@ public class LT1213IntersectionOfThreeSortedArrays {
                 }
                 for (int x : arr3) {
                     if (++cnt[x] == 3) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,5]。
                         ans.add(x);
                     }
                 }
@@ -73,6 +77,7 @@ public class LT1213IntersectionOfThreeSortedArrays {
                     int i = Arrays.binarySearch(arr2, x);
                     int j = Arrays.binarySearch(arr3, x);
                     if (i >= 0 && j >= 0) {
+                        // 样例 1 中，观察本行执行后 ans 的变化（节选）  [1] → [1,5]。
                         ans.add(x);
                     }
                 }
@@ -83,7 +88,6 @@ public class LT1213IntersectionOfThreeSortedArrays {
 
     /**
      * 解法 3 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间: O(n + m + k) 空间: O(n + m + k)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/intersection-of-three-sorted-arrays.md
      */
@@ -93,6 +97,7 @@ public class LT1213IntersectionOfThreeSortedArrays {
                 Map<Integer, Integer> count = new HashMap<>();
                 for (int[] arr : new int[][] { arr1, arr2, arr3 }) {
                     for (int num : arr) {
+                        // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         count.put(num, count.getOrDefault(num, 0) + 1);
                     }
                 }
@@ -100,6 +105,7 @@ public class LT1213IntersectionOfThreeSortedArrays {
                 List<Integer> res = new ArrayList<>();
                 for (int num : arr1) {
                     if (count.get(num) == 3) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [1] → [1,5]。
                         res.add(num);
                     }
                 }

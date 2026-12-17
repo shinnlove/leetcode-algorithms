@@ -1,4 +1,7 @@
 // LeetCode 491 · 非递减子序列 / Non-decreasing Subsequences · Medium
+// 配套笔记  ../LT_0491_回溯_非递减子序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,6,7,7]] → [[4,6],[4,6,7],[4,6,7,7],[4,7],[4,7,7],[6,7],[6,7,7],[7,7]]
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1559
 // https://leetcode.cn/problems/non-decreasing-subsequences/
 // DFS
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(0, -1000, t, nums, ans) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 所有长度至少为 $2$ 的非严格递增子序列，且结果不能重复。数组未排序，不能先排序再选。 DFS 到下标 $u$：若 $nums[u]≥ last$ 则可选入；仅当 $nums[u]\ne last$ 才走「不选」分支。后者避免「跳过一个值再选相同值」与「选了再继续」重复。 $last$ 初值为足够小的哨兵，保证第一个数总能被选。长度大于 $1$ 才收录。
 // 子序列最多 2ⁿ 个。枚举并复制每个结果，保守 O(n·2ⁿ) 时间，返回 O(n·2ⁿ)，搜索路径 O(n)。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0491.Non-decreasing%20Subsequences/README.md
@@ -36,7 +40,6 @@ public:
 }
 
 // 解法 2 · 深度优先搜索、哈希集合
-// 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n · 2^n)，空间 O(n^2)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/491.%20Increasing%20Subsequences
 namespace method2 {

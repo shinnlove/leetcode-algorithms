@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 98 · 验证二叉搜索树 / Validate Binary Search Tree · Medium
+ * 配套笔记  ../LT_0098_二叉树与多叉树_验证二叉搜索树.md
+ * 验证整个子树范围，不能只比较直接子节点。
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → true
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #103
  * https://leetcode.cn/problems/validate-binary-search-tree/
  * 递归、广度优先搜索、枚举所有候选
@@ -36,9 +40,11 @@ public class LT0098ValidateBinarySearchTree {
             }
 
             private boolean dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return true;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 if (!dfs(root.left)) {
                     return false;
                 }
@@ -46,6 +52,7 @@ public class LT0098ValidateBinarySearchTree {
                     return false;
                 }
                 prev = root;
+                // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.right);
             }
         }
@@ -76,6 +83,7 @@ public class LT0098ValidateBinarySearchTree {
 
         public static class Solution {
             public boolean isValidBST(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return true;
                 }
@@ -84,8 +92,8 @@ public class LT0098ValidateBinarySearchTree {
                 queue.offer(new Object[]{root, Long.MIN_VALUE, Long.MAX_VALUE});
 
                 while (!queue.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     Object[] current = queue.poll();
+                    // 2. 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(2) → 树节点(1) → 树节点(3)。
                     TreeNode node = (TreeNode) current[0];
                     long left = (long) current[1];
                     long right = (long) current[2];
@@ -140,6 +148,7 @@ public class LT0098ValidateBinarySearchTree {
             }
 
             public boolean isValidBST(TreeNode root) {
+                // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return true;
                 }

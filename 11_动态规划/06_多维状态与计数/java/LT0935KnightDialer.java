@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 935 · 骑士拨号器 / Knight Dialer · Medium
+ * 配套笔记  ../LT_0935_动态规划_骑士拨号器.md
+ * 手算样例 1（参数列表 → 参考结果）  [1] → 10
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #850
  * https://leetcode.cn/problems/knight-dialer/
  * 递推、矩阵快速幂加速递推
@@ -78,6 +81,7 @@ public class LT0935KnightDialer {
                 int[][] res = pow(base, n - 1);
                 int ans = 0;
                 for (int x : res[0]) {
+                    // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 3 → 4。
                     ans = (ans + x) % mod;
                 }
                 return ans;
@@ -99,6 +103,7 @@ public class LT0935KnightDialer {
             private int[][] pow(int[][] a, int n) {
                 int[][] res = new int[1][a.length];
                 Arrays.fill(res[0], 1);
+                // 2. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     if ((n & 1) == 1) {
                         res = mul(res, a);

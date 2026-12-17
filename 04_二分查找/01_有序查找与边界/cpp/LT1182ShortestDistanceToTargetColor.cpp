@@ -1,4 +1,7 @@
 // LeetCode 1182 · 与目标颜色间的最短距离 / Shortest Distance to Target Color · Medium
+// 配套笔记  ../LT_1182_二分查找_与目标颜色间的最短距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,2,1,3,2,2,3,3],[[1,3],[2,2],[6,1]]] → [3,0,3]
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #1789
 // https://leetcode.cn/problems/shortest-distance-to-target-color/
 // 预处理
@@ -44,7 +47,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1182.%20Shortest%20Distance%20to%20Target%20Color
 namespace method2 {

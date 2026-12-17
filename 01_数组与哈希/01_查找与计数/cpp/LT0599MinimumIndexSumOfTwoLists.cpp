@@ -1,4 +1,7 @@
 // LeetCode 599 · 两个列表的最小索引总和 / Minimum Index Sum of Two Lists · Easy
+// 配套笔记  ../LT_0599_数组与哈希_两个列表的最小索引总和.md
+// 手算样例 2（参数列表 → 参考结果）  [["Shogun","Tapioca Express","Burger King","KFC"],["KFC","Shogun","Burger King"]] → ["Shogun"]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1651
 // https://leetcode.cn/problems/minimum-index-sum-of-two-lists/
 // 哈希表
@@ -19,6 +22,7 @@ public:
             d[list2[i]] = i;
         }
         vector<string> ans;
+        // 给 mi 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int mi = INT_MAX;
         for (int i = 0; i < list1.size(); ++i) {
             if (d.contains(list1[i])) {

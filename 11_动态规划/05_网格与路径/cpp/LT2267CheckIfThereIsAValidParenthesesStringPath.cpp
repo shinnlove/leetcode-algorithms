@@ -1,4 +1,7 @@
 // LeetCode 2267 · 检查是否有合法括号字符串路径 /  Check if There Is a Valid Parentheses String Path · Hard
+// 配套笔记  ../LT_2267_动态规划_检查是否有合法括号字符串路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[["(","(","("],[")","(",")"],["(","(",")"],["(","(",")"]]] → true
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1602
 // https://leetcode.cn/problems/check-if-there-is-a-valid-parentheses-string-path/
 // DFS + 剪枝、记忆化、动态规划
@@ -8,6 +11,7 @@
 using namespace std;
 
 // 解法 1 · DFS + 剪枝
+// 以 dfs(x, y, k) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 只向右或向下走，路径括号序列必须合法。 $m,n ≤ 100$，路径长度固定为 $m+n-1$。长度为奇数、起点是右括号或终点是左括号时必不合法。其余情况若搜索全部路径则指数过多，但合法前缀的平衡 $k$ 有上界：后面剩下的格子数必须还能把 $k$ 降到 $0$。 记忆化 $dfs(i,j,k)$：先按当前格更新 $k$，若 $k<0$ 或 $k$ 大于剩余步数则剪枝；终点要求 $k=0$。状态数 $O(mn(m+n))$。
 // 时间复杂度 O(mn(m + n))，空间复杂度 O(mn(m + n))。其中 m 和 n 分别是矩阵的行数和列数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2200-2299/2267.Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path/README.md
@@ -48,7 +52,6 @@ public:
 }
 
 // 解法 2 · 记忆化、动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return mem[i][j][k] = hasValidPath(grid, i + 1, j, k, mem) |` 给出了这一版最终取值的位置。
 // 时间 O(mn(m + n))，空间 O(mn(m + n))
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2267.%20Check%20if%20There%20Is%20a%20Valid%20Parentheses%20String%20Path
 namespace method2 {
@@ -75,6 +78,7 @@ class Solution {
     if (i == grid.size() - 1 && j == grid[0].size() - 1)
       return k == 0;
     if (mem[i][j][k] != -1)
+      // 需要交出的状态是 mem[i][j][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
       return mem[i][j][k];
     return mem[i][j][k] = hasValidPath(grid, i + 1, j, k, mem) |
                           hasValidPath(grid, i, j + 1, k, mem);
@@ -83,7 +87,6 @@ class Solution {
 }
 
 // 解法 3 · 动态规划 with bitsets
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back().first == 0` 给出了这一版最终取值的位置。
 // 时间 O((m * n) * (m + n) / 32)，空间 O(n * (m + n) / 32)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/check-if-there-is-a-valid-parentheses-string-path.cpp
 namespace method3 {
@@ -99,7 +102,6 @@ public:
         }
         vector<bitset<100>> dp(size(grid[0]) + 1);
         for (int i = 0; i < size(grid); ++i) {
-            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0][0] = !i;
             for (int j = 0; j < size(grid[0]); ++j) {
                 dp[j + 1] = (grid[i][j] == '(') ? (dp[j] | dp[j + 1]) << 1: (dp[j] | dp[j + 1]) >> 1;
@@ -125,6 +127,7 @@ public:
             dp[0] = !i ? pair(0, 0) : pair(MAX_M + MAX_N, -(MAX_M + MAX_N));
             for (int j = 0; j < size(grid[0]); ++j) {
                 const int d = (grid[i][j] == '(') ? 1 : -1;
+                // 写入 dp[j + 1] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[j + 1] = {min(dp[j + 1].first, dp[j].first) + d, max(dp[j + 1].second, dp[j].second) + d};
                 // bitset pattern is like xxx1010101xxxx (in fact, it is not always true in this problem where some paths are invalid)
                 if (dp[j + 1].second < 0) {

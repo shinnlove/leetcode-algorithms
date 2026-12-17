@@ -1,4 +1,7 @@
 // LeetCode 333 · 最大二叉搜索子树 / Largest BST Subtree · Medium
+// 配套笔记  ../LT_0333_二叉树与多叉树_最大二叉搜索子树.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,5,15,1,8,null,7]] → 3
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1756
 // https://leetcode.cn/problems/largest-bst-subtree/
 // 题解实现、Pre-Order Traversal、Pre-Order Traversal Optimized
@@ -35,9 +38,11 @@ public:
 
     vector<int> dfs(TreeNode* root) {
         if (!root) return {INT_MAX, INT_MIN, 0};
+        // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
         auto left = dfs(root->left);
         auto right = dfs(root->right);
         if (left[1] < root->val && root->val < right[0]) {
+            // 2. ans 是滚动维护的历史最大值。新候选 left[2] + right[2] + 1 不能改进时保留原值。
             ans = max(ans, left[2] + right[2] + 1);
             return {min(root->val, left[0]), max(root->val, right[1]), left[2] + right[2] + 1};
         }

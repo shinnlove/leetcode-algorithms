@@ -1,4 +1,7 @@
 # LeetCode 944 · 删列造序 / Delete Columns to Make Sorted · Easy
+# 配套笔记  ../LT_0944_字符串专项_删列造序.md
+# 手算样例 1（参数列表 → 参考结果）  [["cba","daf","ghi"]] → 1
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #837
 # https://leetcode.cn/problems/delete-columns-to-make-sorted/
 # 逐列比较、排序
@@ -28,19 +31,18 @@ class SolutionV1:
         for j in range(m):
             for i in range(1, n):
                 if strs[i][j] < strs[i - 1][j]:
+                    # 样例 1 中的一步  ans=0 → ans=1。
                     ans += 1
                     break
         return ans
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间复杂度：O(nm)，其中 n 是 strs 的长度，m 是 strs[i] 的长度。 空间复杂度：O(1)。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/111/b/944.md
 class SolutionV2:
     def minDeletionSize(self, strs: List[str]) -> int:
         ans = 0
         for col in zip(*strs):
-            # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             if list(col) != sorted(col):
                 ans += 1
         return ans

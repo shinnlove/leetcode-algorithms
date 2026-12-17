@@ -1,4 +1,7 @@
 # LeetCode 1380 · 矩阵中的幸运数 / Lucky Numbers in a Matrix · Easy
+# 配套笔记  ../LT_1380_矩阵与模拟_矩阵中的幸运数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[3,7,8],[9,11,13],[15,16,17]]] → [15]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1648
 # https://leetcode.cn/problems/lucky-numbers-in-a-matrix/
 # 维护行最小值和列最大值
@@ -31,7 +34,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(m * n)，空间 O(m + n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lucky-numbers-in-a-matrix.cpp
 import itertools

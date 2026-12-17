@@ -1,4 +1,7 @@
 // LeetCode 303 · 区域和检索 - 数组不可变 / Range Sum Query - Immutable · Easy
+// 配套笔记  ../LT_0303_前后缀与差分_区域和检索_-_数组不可变.md
+// 静态一维区间和，用两个前缀相减。
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #279
 // https://leetcode.cn/problems/range-sum-query-immutable/
 // 前缀和、线段树、枚举所有候选
@@ -63,6 +66,7 @@ public:
         int sum = 0;
         left += n;
         right += n + 1;
+        // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (left < right) {
             if (left % 2 == 1) sum += tree[left++];
             if (right % 2 == 1) sum += tree[--right];
@@ -101,6 +105,7 @@ public:
     int sumRange(int left, int right) {
         int res = 0;
         for (int i = left; i <= right; i++) {
+            // 本轮对 res 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             res += nums[i];
         }
         return res;

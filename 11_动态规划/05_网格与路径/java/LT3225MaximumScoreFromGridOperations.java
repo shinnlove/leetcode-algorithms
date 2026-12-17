@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3225 · 网格图操作后的最大分数 / Maximum Score From Grid Operations · Hard
+ * 配套笔记  ../LT_3225_动态规划_网格图操作后的最大分数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,0,0,0,0],[0,0,3,0,0],[0,1,0,0,0],[5,0,0,3,0],[0,0,0,0,2]]] → 11
+ * 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
  * 11_动态规划 / 05_网格与路径 · 全局 #1226
  * https://leetcode.cn/problems/maximum-score-from-grid-operations/
  * 动态规划 + 前缀和
@@ -65,6 +68,7 @@ public class LT3225MaximumScoreFromGridOperations {
                             suf[h2] = Math.max(suf[h2 + 1], v);
                         }
                         for (int hp = 0; hp <= n; ++hp) {
+                            // 1. 样例 1 中，观察本行执行后 add 的变化（节选）  0 → 0 → 0 → 0。
                             long add = Math.max(0, s[j][hp] - s[j][h1]);
                             long v1 = pre[hp] == inf ? inf : pre[hp] + add;
                             g[hp][h1] = Math.max(v1, suf[hp + 1]);
@@ -76,6 +80,7 @@ public class LT3225MaximumScoreFromGridOperations {
                 for (int h1 = 0; h1 <= n; ++h1) {
                     for (int h2 = 0; h2 <= n; ++h2) {
                         if (f[h1][h2] != inf) {
+                            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, f[h1][h2] + Math.max(0, s[n - 1][h2] - s[n - 1][h1]));
                         }
                     }
@@ -88,7 +93,6 @@ public class LT3225MaximumScoreFromGridOperations {
 
     /**
      * 解法 2 · 前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return Arrays.stream(prevPick).max().getAsLong()` 给出了这一版最终取值的位置。
      * 时间 O(n^3)，空间 O(n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3225.%20Maximum%20Score%20From%20Grid%20Operations
      */
@@ -117,6 +121,7 @@ public class LT3225MaximumScoreFromGridOperations {
               // previous selected elements.
               for (int curr = 0; curr <= n; ++curr)
                 for (int prev = 0; prev <= n; ++prev)
+                  // 1. 边界自测  令 curr 恰好等于 prev，不会进入这一分支。若改变比较符号，最小反例是什么？
                   if (curr > prev) {
                     // 1. The current bottom is deeper than the previous bottom.
                     // Get the score of grid[prev..curr)[j - 1] for pick and skip.
@@ -130,6 +135,7 @@ public class LT3225MaximumScoreFromGridOperations {
                     currPick[curr] = Math.max(currPick[curr], prevPick[prev] + score);
                     currSkip[curr] = Math.max(currSkip[curr], prevPick[prev]);
                   }
+              // 2. 样例 1 中，观察本行执行后 prevPick 的变化（节选）  [1,1,1,0,5,5] → [8,8,5,5,5,5] → [8,8,8,8,8,8] → [10,10,10,10,11,11]。
               prevPick = currPick;
               prevSkip = currSkip;
             }
@@ -141,7 +147,6 @@ public class LT3225MaximumScoreFromGridOperations {
 
     /**
      * 解法 3 · 动态规划
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3201_3300/s3225_maximum_score_from_grid_operations/Solution.java
      */
@@ -160,18 +165,22 @@ public class LT3225MaximumScoreFromGridOperations {
                     long sum = 0;
                     long pre = 0;
                     for (int[] ints : grid) {
+                        // 1. 本轮对 sum 的贡献是 ints[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += ints[i];
                     }
                     for (int j = n - 1; j >= 0; --j) {
+                        // 2. 样例 1 中，观察本行执行后 s2 的变化（节选）  5 → 5 → 0 → 0。
                         long s2 = sum;
                         dp12[j] = s2 + dp3[n];
                         for (int k = 0; k <= j; ++k) {
                             s2 -= grid[k][i];
                             long v = Math.max(dp1[k] + s2, dp3[j] + s2);
+                            // 3. v 是滚动维护的历史最大值。新候选 pre + s2 不能改进时保留原值。
                             v = Math.max(v, pre + s2);
                             dp12[j] = Math.max(dp12[j], v);
                             if (k == j) {
                                 dp22[j] = dp32[j] = v;
+                                // 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                                 res = Math.max(res, v);
                             }
                         }

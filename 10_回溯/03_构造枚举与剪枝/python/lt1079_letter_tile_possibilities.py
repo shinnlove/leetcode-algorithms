@@ -1,4 +1,7 @@
 # LeetCode 1079 · 活字印刷 / Letter Tile Possibilities · Medium
+# 配套笔记  ../LT_1079_回溯_活字印刷.md
+# 手算样例 1（参数列表 → 参考结果）  ["AAB"] → 8
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1134
 # https://leetcode.cn/problems/letter-tile-possibilities/
 # 计数 + 回溯
@@ -17,6 +20,7 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · 计数 + 回溯
+# 以 dfs(cnt: Counter) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 不同序列由字母的可重排列组成， $n≤ 7$，全排列规模可接受，但相同字母会重复计数。应按剩余次数搜索而非按位置。 $dfs(cnt)$ 枚举当前还剩正数的字母，选用一次后递归，每次选用都对应一个非空序列。 回溯加减计数，入口对整袋字母的频次调用一次。
 # 时间复杂度 O(nn!)，空间复杂度 O(n)。其中 n 为字母种类数。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1079.Letter%20Tile%20Possibilities/README.md
@@ -32,6 +36,7 @@ class SolutionV1:
                     cnt[i] += 1
             return ans
 
+        # 样例 1 中的一步  tiles="AAB" → cnt={"A":2,"B":1}。
         cnt = Counter(tiles)
         return dfs(cnt)
 
@@ -40,7 +45,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/letter-tile-possibilities.cpp
 # Time:  O(n^2)

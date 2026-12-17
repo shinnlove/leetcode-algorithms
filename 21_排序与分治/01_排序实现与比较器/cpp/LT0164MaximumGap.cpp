@@ -1,4 +1,8 @@
 // LeetCode 164 · 最大间距 / Maximum Gap · Medium
+// 配套笔记  ../LT_0164_排序与分治_最大间距.md
+// 利用最大间距下界设计桶，答案来自桶间。
+// 手算样例 1（参数列表 → 参考结果）  [[3,6,9,1]] → 3
+// 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
 // 21_排序与分治 / 01_排序实现与比较器 · 全局 #461
 // https://leetcode.cn/problems/maximum-gap/
 // 桶排序
@@ -21,6 +25,7 @@ public:
         if (n < 2) return 0;
         int mi = inf, mx = -inf;
         for (int v : nums) {
+            // 1. mi 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
             mi = min(mi, v);
             mx = max(mx, v);
         }
@@ -33,9 +38,11 @@ public:
             buckets[i].second = max(buckets[i].second, v);
         }
         int ans = 0;
+        // 2. 给 prev 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int prev = inf;
         for (auto [curmin, curmax] : buckets) {
             if (curmin > curmax) continue;
+            // 3. ans 是滚动维护的历史最大值。新候选 curmin - prev 不能改进时保留原值。
             ans = max(ans, curmin - prev);
             prev = curmax;
         }

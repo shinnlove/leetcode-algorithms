@@ -1,4 +1,7 @@
 # LeetCode 812 · 最大三角形面积 / Largest Triangle Area · Easy
+# 配套笔记  ../LT_0812_数学与数论_最大三角形面积.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0],[0,1],[1,0],[0,2],[2,0]]] → 2.0
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #1174
 # https://leetcode.cn/problems/largest-triangle-area/
 # 枚举三点面积公式
@@ -29,6 +32,7 @@ class SolutionV1:
                     u1, v1 = x2 - x1, y2 - y1
                     u2, v2 = x3 - x1, y3 - y1
                     t = abs(u1 * v2 - u2 * v1) / 2
+                    # ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
                     ans = max(ans, t)
         return ans
 

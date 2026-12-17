@@ -1,4 +1,7 @@
 // LeetCode 2843 · 统计对称整数的数目 /   Count Symmetric Integers · Easy
+// 配套笔记  ../LT_2843_数学与数论_统计对称整数的数目.md
+// 手算样例 1（参数列表 → 参考结果）  [1,100] → 9
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1107
 // https://leetcode.cn/problems/count-symmetric-integers/
 // 枚举、上下界数位 DP
@@ -30,6 +33,7 @@ public:
             return a == b ? 1 : 0;
         };
         for (int x = low; x <= high; ++x) {
+            // 本轮对 ans 的贡献是 f(x)。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += f(x);
         }
         return ans;
@@ -38,6 +42,7 @@ public:
 }
 
 // 解法 2 · 上下界数位 DP
+// 以 dfs(0, -1, 0, true, true) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // - 时间复杂度：$O((high - low)log high)$。 - 空间复杂度：$O(log high)$。 如果 $high = 10^{18}$，方法一就超时了，怎么办？ 前置知识： 状态定义：$dfs(i, start, diff,limitLow,limitHigh)$ 表示构造第 $i$ 位及其之后数位的合法方案数，其余参数的含义为： - $start$ 表示从左往右第一个非零数字的下标。用于判断现在处于对称整数的左半还是右半。 - $diff$ 表示左半数字与右半数字之差。如果最终 $diff=0$，则说明我们成功构造出一个对称整数。 - $limitHigh$ 表示当前是否受到了 $high$ 的约束（我们要构造的数字不能超过 $high$）。若为真，则第 $i$ 位填入的数字至多为 $high[i]$，否则至多为 $9$，这个数记作 $hi$。
 // 时间复杂度：O(D^2n^3)，其中 D=10，n=O(log high)。由于每个状态只会计算一次，动态规划的时间复杂度 = 状态个数 × 单个状态的计算时间。本题 i 有 O(n) 个，start 有 O(n) 个，diff 有 O(Dn) 个，所以状态个数为 O(Dn^3)，单个状态的计算时间为 O(D)，所以总的时间复杂度为 O(D^2n^3)。 空间复杂度：O(Dn^3)。保存多少状态，就需要多少空间。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/361/a/README.md
@@ -94,7 +99,6 @@ public:
 }
 
 // 解法 3 · 乘除取位、递归调用实现
-// 代码使用乘除取位、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return false` 给出了这一版最终取值的位置。
 // 时间 O(high)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2843.%20Count%20Symmetric%20Integers
 namespace method3 {

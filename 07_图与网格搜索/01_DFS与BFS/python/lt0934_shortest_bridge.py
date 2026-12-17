@@ -1,4 +1,8 @@
 # LeetCode 934 · 最短的桥 / Shortest Bridge · Medium
+# 配套笔记  ../LT_0934_图与网格搜索_最短的桥.md
+# 先找一座岛，再多源 BFS 找连接距离。
+# 手算样例 1（参数列表 → 参考结果）  [[[0,1],[1,0]]] → 1
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #319
 # https://leetcode.cn/problems/shortest-bridge/
 # DFS + BFS、并查集 + 广度优先搜索
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def shortestBridge(self, grid: list[list[int]]) -> int:
         def dfs(i, j):
+            # 1. 样例 1 中的一步  i=0, j=1, q=[] → q=[(0,1)]。
             q.append((i, j))
             grid[i][j] = 2
             for a, b in pairwise(dirs):
@@ -32,14 +37,15 @@ class SolutionV1:
                     dfs(x, y)
 
         n = len(grid)
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         q = deque()
         i, j = next((i, j) for i in range(n) for j in range(n) if grid[i][j])
         dfs(i, j)
         ans = 0
         while 1:
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 i, j = q.popleft()
                 for a, b in pairwise(dirs):
                     x, y = i + a, j + b
@@ -49,6 +55,7 @@ class SolutionV1:
                         if grid[x][y] == 0:
                             grid[x][y] = 2
                             q.append((x, y))
+            # 4. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
 
 # 解法 2 · 并查集 + 广度优先搜索
@@ -90,7 +97,6 @@ class SolutionV2:
                 if grid[r][c] == 1:
                     first_island = dsu.find(idx(r, c))
                     if c + 1 < n and grid[r][c + 1] == 1:
-                        # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                         dsu.union(idx(r, c), idx(r, c + 1))
                     if r + 1 < n and grid[r + 1][c] == 1:
                         dsu.union(idx(r, c), idx(r + 1, c))
@@ -110,7 +116,6 @@ class SolutionV2:
         res = 0
         while q:
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 r, c = q.popleft()
                 for dx, dy in direct:
                     nr, nc = r + dx, c + dy
@@ -121,6 +126,7 @@ class SolutionV2:
                             grid[nr][nc] = 1
                             dsu.union(idx(r, c), idx(nr, nc))
                             q.append((nr, nc))
+            # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             res += 1
 
 Solution = SolutionV1
@@ -128,6 +134,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 深度优先搜索 + 广度优先搜索 - I
+# 以 dfs(r, c) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The problem asks for the minimum number of 0s to flip to connect two islands. This is essentially finding the shortest path between the two islands across water. First, we identify one island completely using DFS and mark all its cells as visited. Then, we use BFS to expand outward from this island. BFS naturally finds the shortest path because it explores all cells at distance 1 before distance 2, and so on. The moment we …
 # 时间: O(n ^ 2) 空间: O(n ^ 2)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/shortest-bridge.md
@@ -152,7 +159,6 @@ class SolutionV3:
             res, q = 0, deque(visit)
             while q:
                 for _ in range(len(q)):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     r, c = q.popleft()
                     for dr, dc in direct:
                         curR, curC = r + dr, c + dc
@@ -162,6 +168,7 @@ class SolutionV3:
                             return res
                         q.append((curR, curC))
                         visit.add((curR, curC))
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
 
         for r in range(N):

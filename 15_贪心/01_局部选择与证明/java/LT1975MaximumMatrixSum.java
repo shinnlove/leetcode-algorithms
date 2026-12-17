@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1975 · 最大方阵和 / Maximum Matrix Sum · Medium
+ * 配套笔记  ../LT_1975_贪心_最大方阵和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,-1],[-1,1]]] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #648
  * https://leetcode.cn/problems/maximum-matrix-sum/
  * 贪心
@@ -37,8 +40,10 @@ public class LT1975MaximumMatrixSum {
                 int mi = 1 << 30, cnt = 0;
                 for (int[] row : matrix) {
                     for (int x : row) {
+                        // 1. 样例 1 中，观察本行执行后 cnt 的变化（节选）  0 → 1 → 2 → 2。
                         cnt += x < 0 ? 1 : 0;
                         int y = Math.abs(x);
+                        // 2. mi 是滚动维护的历史最小值。新候选 y 不能改进时保留原值。
                         mi = Math.min(mi, y);
                         s += y;
                     }
@@ -51,7 +56,6 @@ public class LT1975MaximumMatrixSum {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return absSum - oddNeg * minAbs * 2` 给出了这一版最终取值的位置。
      * 时间 O(n^2)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1975.%20Maximum%20Matrix%20Sum
      */
@@ -59,6 +63,7 @@ public class LT1975MaximumMatrixSum {
         public static class Solution {
           public long maxMatrixSum(int[][] matrix) {
             long absSum = 0;
+            // 1. 给 minAbs 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int minAbs = Integer.MAX_VALUE;
             // 0 := even number of negatives
             // 1 := odd number of negatives
@@ -67,6 +72,7 @@ public class LT1975MaximumMatrixSum {
             for (int[] row : matrix)
               for (final int num : row) {
                 absSum += Math.abs(num);
+                // 2. minAbs 是滚动维护的历史最小值。新候选 Math.abs(num) 不能改进时保留原值。
                 minAbs = Math.min(minAbs, Math.abs(num));
                 if (num < 0)
                   oddNeg ^= 1;

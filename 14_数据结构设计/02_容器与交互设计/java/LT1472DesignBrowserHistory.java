@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1472 · 设计浏览器历史记录 / Design Browser History · Medium
+ * 配套笔记  ../LT_1472_数据结构设计_设计浏览器历史记录.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #763
  * https://leetcode.cn/problems/design-browser-history/
  * 双栈
@@ -77,6 +79,7 @@ public class LT1472DesignBrowserHistory {
             }
 
             public void visit(String url) {
+                // 样例 1 中，观察本行执行后 cur 的变化（节选）  1 → 2 → 3 → 3。
                 cur++;
                 if (cur == history.size()) {
                     history.add(url);

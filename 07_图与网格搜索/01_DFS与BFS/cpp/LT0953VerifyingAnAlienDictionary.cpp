@@ -1,4 +1,7 @@
 // LeetCode 953 · 验证外星语词典 / Verifying an Alien Dictionary · Easy
+// 配套笔记  ../LT_0953_图与网格搜索_验证外星语词典.md
+// 手算样例 1（参数列表 → 参考结果）  [["hello","leetcode"],"hlabcdefgijkmnopqrstuvwxyz"] → true
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #580
 // https://leetcode.cn/problems/verifying-an-alien-dictionary/
 // 题解实现

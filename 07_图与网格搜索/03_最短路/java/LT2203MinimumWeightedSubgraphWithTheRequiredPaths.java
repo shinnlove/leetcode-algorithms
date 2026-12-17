@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2203 · 包含要求路径的最小带权子图 / Minimum Weighted Subgraph With the Required Paths · Hard
+ * 配套笔记  ../LT_2203_图与网格搜索_包含要求路径的最小带权子图.md
+ * 手算样例 1（参数列表 → 参考结果）  [6,[[0,2,2],[0,5,6],[1,0,3],[1,4,5],[2,1,1],[2,3,3],[2,3,4],[3,4,2],[4,5,1]],0,1,5] → 9
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1290
  * https://leetcode.cn/problems/minimum-weighted-subgraph-with-the-required-paths/
  * 堆
@@ -30,7 +33,6 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
 
     /**
      * 解法 1 · 堆
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(／V／log ／E／)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2203.%20Minimum%20Weighted%20Subgraph%20With%20the%20Required%20Paths
      */
@@ -83,8 +85,8 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
 
             while (!minHeap.isEmpty()) {
               final long d = minHeap.peek().getKey();
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int u = minHeap.poll().getValue();
+              // 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (d > dist[u])
                 continue;
               for (Pair<Integer, Integer> pair : graph[u]) {
@@ -121,6 +123,7 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
                     rg[i] = new ArrayList<>();
                 }
                 for (int[] e : edges) {
+                    // 1. 样例 1 中，观察本行执行后 f 的变化（节选）  0 → 0 → 1 → 1。
                     int f = e[0], t = e[1];
                     long w = e[2];
                     g[f].add(new Pair<>(t, w));
@@ -151,10 +154,10 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
                     = new PriorityQueue<>(Comparator.comparingLong(Pair::getKey));
                 q.offer(new Pair<>(0L, u));
                 while (!q.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Pair<Long, Integer> p = q.poll();
                     long d = p.getKey();
                     u = p.getValue();
+                    // 2. 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d > dist[u]) {
                         continue;
                     }
@@ -175,7 +178,6 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
 
     /**
      * 解法 3 · 优先队列、位异或、队列
-     * 代码使用二维状态表、数位或集合异或。与首解相比，省去显式栈。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2203_minimum_weighted_subgraph_with_the_required_paths/Solution.java
      */
@@ -200,7 +202,6 @@ public class LT2203MinimumWeightedSubgraphWithTheRequiredPaths {
                 queue.offer(new Node(1, src2, 0));
                 weight[1][src2] = 0;
                 while (!queue.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     Node curr = queue.poll();
                     if (curr.vertex == dest && curr.index == 2) {
                         return curr.weight;

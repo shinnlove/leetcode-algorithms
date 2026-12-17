@@ -1,4 +1,8 @@
 # LeetCode 652 · 寻找重复的子树 / Find Duplicate Subtrees · Medium
+# 配套笔记  ../LT_0652_二叉树与多叉树_寻找重复的子树.md
+# 后序序列化与频数：每棵子树编码为根值、左编码、右编码，空节点也写入标记。编码第二次出现时收录根节点，之后不重复收录同一种结构。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,null,2,4,null,null,4]] → [[2,4],[4]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #607
 # https://leetcode.cn/problems/find-duplicate-subtrees/
 # 后序遍历、枚举所有候选 (DFS)、哈希计数
@@ -33,11 +37,14 @@ class SolutionV1:
         self, root: Optional[TreeNode]
     ) -> list[Optional[TreeNode]]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return '#'
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             v = f'{root.val},{dfs(root.left)},{dfs(root.right)}'
             counter[v] += 1
             if counter[v] == 2:
+                # 3. 样例 1 中的一步  root=节点(4), ans=[] → ans=[节点(4)]。
                 ans.append(root)
             return v
 
@@ -72,6 +79,7 @@ class SolutionV2:
             if not root:
                 return
             subTree.append(root)
+            # 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             dfs(root.right)
 
@@ -82,6 +90,7 @@ class SolutionV2:
         for i in range(len(subTree)):
             if subTree[i] in seen:
                 continue
+            # 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(subTree)):
                 if subTree[j] in seen:
                     continue
@@ -94,7 +103,6 @@ class SolutionV2:
         return res
 
 # 解法 3 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/652.%20Find%20Duplicate%20Subtrees
 class SolutionV3:

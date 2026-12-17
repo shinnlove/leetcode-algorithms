@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2462 · 雇佣 K 位工人的总代价 / Total Cost to Hire K Workers · Medium
+ * 配套笔记  ../LT_2462_堆与TopK_雇佣_K_位工人的总代价.md
+ * 手算样例 1（参数列表 → 参考结果）  [[17,12,10,2,7,2,11,20,8],3,4] → 11
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #1016
  * https://leetcode.cn/problems/total-cost-to-hire-k-workers/
  * 优先队列（小根堆）、堆, 双指针
@@ -42,10 +45,10 @@ public class LT2462TotalCostToHireKWorkers {
                 int n = costs.length;
                 long ans = 0;
                 if (candidates * 2 >= n) {
-                    // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 1. 直接重排 costs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(costs);
                     for (int i = 0; i < k; ++i) {
+                        // 2. 本轮对 ans 的贡献是 costs[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += costs[i];
                     }
                     return ans;
@@ -58,8 +61,8 @@ public class LT2462TotalCostToHireKWorkers {
                 }
                 int l = candidates, r = n - candidates - 1;
                 while (k-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
+                    // 3. 本轮对 ans 的贡献是 p[0]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += p[0];
                     if (l > r) {
                         continue;
@@ -77,7 +80,6 @@ public class LT2462TotalCostToHireKWorkers {
 
     /**
      * 解法 2 · 堆, 双指针
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(c + klogc)，空间 O(c)；时间 O(nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2462.%20Total%20Cost%20to%20Hire%20K%20Workers
      */
@@ -86,6 +88,7 @@ public class LT2462TotalCostToHireKWorkers {
           public long totalCost(int[] costs, int k, int candidates) {
             long ans = 0;
             int i = 0;
+            // 1. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = costs.length - 1;
             Queue<Integer> minHeapL = new PriorityQueue<>();
             Queue<Integer> minHeapR = new PriorityQueue<>();
@@ -96,14 +99,15 @@ public class LT2462TotalCostToHireKWorkers {
               while (minHeapR.size() < candidates && i <= j)
                 minHeapR.offer(costs[j--]);
               if (minHeapL.isEmpty())
+                // 2. 本轮对 ans 的贡献是 minHeapR.poll()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += minHeapR.poll();
               else if (minHeapR.isEmpty())
+                // 3. 本轮对 ans 的贡献是 minHeapL.poll()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += minHeapL.poll();
               // Both `minHeapL` and `minHeapR` are not empty.
               else if (minHeapL.peek() <= minHeapR.peek())
                 ans += minHeapL.poll();
               else
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 ans += minHeapR.poll();
             }
 
@@ -115,7 +119,6 @@ public class LT2462TotalCostToHireKWorkers {
 
     /**
      * 解法 3 · 优先队列、队列
-     * 代码使用显式栈。与首解相比，省去排序。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2462.java
      */
@@ -125,10 +128,12 @@ public class LT2462TotalCostToHireKWorkers {
             PriorityQueue<Integer> leftHeap = new PriorityQueue<>();
             PriorityQueue<Integer> rightHeap = new PriorityQueue<>();
             int left = 0;
+            // 1. right 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int right = costs.length - 1;
             long totalCost = 0;
             while (k-- > 0) {
                 while (leftHeap.size() < candidates && left <= right) {
+                    // 2. 样例 1 中，观察本行执行后 leftHeap 的变化（节选）  [17] → [12,17] → [10,17,12] → [2,10,12,17]。
                     leftHeap.add(costs[left++]);
                 }
                 while (rightHeap.size() < candidates && left <= right) {
@@ -146,10 +151,8 @@ public class LT2462TotalCostToHireKWorkers {
 
                 //this less than or equal handles the tie breaking part
                 if (leftMin <= rightMin) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     totalCost += leftHeap.poll();
                 } else {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     totalCost += rightHeap.poll();
                 }
             }

@@ -1,4 +1,7 @@
 # LeetCode 2641 · 二叉树的堂兄弟节点 II / Cousins in Binary Tree II · Medium
+# 配套笔记  ../LT_2641_二叉树与多叉树_二叉树的堂兄弟节点_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,4,9,1,10,null,7]] → [0,0,0,7,7,null,11]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1166
 # https://leetcode.cn/problems/cousins-in-binary-tree-ii/
 # 两次 DFS、BFS、状态遍历
@@ -30,9 +33,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def replaceValueInTree(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
         def dfs1(root: Optional[TreeNode], depth: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if len(s) <= depth:
+                # 2. 样例 1 中的一步  s=[] → s=[0]。
                 s.append(0)
             s[depth] += root.val
             dfs1(root.left, depth + 1)
@@ -76,9 +81,11 @@ class SolutionV2:
             for node in q:
                 if node.left:
                     t.append(node.left)
+                    # 1. 本轮对 s 的贡献是 node.left.val。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += node.left.val
                 if node.right:
                     t.append(node.right)
+                    # 2. 本轮对 s 的贡献是 node.right.val。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += node.right.val
             for node in q:
                 sub = (node.left.val if node.left else 0) + (

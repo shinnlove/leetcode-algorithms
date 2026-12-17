@@ -1,4 +1,7 @@
 // LeetCode 1927 · 求和游戏 / Sum Game · Medium
+// 配套笔记  ../LT_1927_贪心_求和游戏.md
+// 手算样例 1（参数列表 → 参考结果）  ["5023"] → false
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1774
 // https://leetcode.cn/problems/sum-game/
 // 分类讨论
@@ -37,7 +40,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return c == '?' ? 4.5 : c - '0'` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1927.%20Sum%20Game
 namespace method2 {
@@ -48,6 +50,7 @@ class Solution {
     double ans = 0.0;
 
     for (int i = 0; i < n / 2; ++i)
+      // 本轮对 ans 的贡献是 getExpectation(num[i])。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += getExpectation(num[i]);
 
     for (int i = n / 2; i < n; ++i)

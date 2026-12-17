@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 214 · 最短回文串 / Shortest Palindrome · Hard
+ * 配套笔记  ../LT_0214_字符串专项_最短回文串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aacecaaa"] → "aaacecaaa"
+ * 自测  分别以单个字符和两个字符之间为中心，检查奇偶长度的回文边界。
  * 17_字符串专项 / 01_回文与中心扩展 · 全局 #590
  * https://leetcode.cn/problems/shortest-palindrome/
  * 字符串哈希、KMP 算法
@@ -45,6 +48,7 @@ public class LT0214ShortestPalindrome {
                 int n = s.length();
                 for (int i = 0; i < n; ++i) {
                     int t = s.charAt(i) - 'a' + 1;
+                    // 样例 1 中，观察本行执行后 prefix 的变化（节选）  1 → 132 → 17295 → 2265650。
                     prefix = (int) (((long) prefix * base + t) % mod);
                     suffix = (int) ((suffix + (long) t * mul) % mod);
                     mul = (int) (((long) mul * base) % mod);

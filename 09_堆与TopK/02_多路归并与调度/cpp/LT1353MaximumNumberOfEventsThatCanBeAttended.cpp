@@ -1,4 +1,8 @@
 // LeetCode 1353 · 最多可以参加的会议数目 / Maximum Number of Events That Can Be Attended · Medium
+// 配套笔记  ../LT_1353_堆与TopK_最多可以参加的会议数目.md
+// 按天选最早结束的可参加会议。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4]]] → 3
+// 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 // 09_堆与TopK / 02_多路归并与调度 · 全局 #360
 // https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/
 // 哈希表 + 贪心 + 优先队列、堆、排序
@@ -20,13 +24,14 @@ public:
         for (auto& event : events) {
             int s = event[0], e = event[1];
             g[s].push_back(e);
+            // 1. l 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             l = min(l, s);
             r = max(r, e);
         }
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> pq;
         int ans = 0;
         for (int s = l; s <= r; ++s) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             while (!pq.empty() && pq.top() < s) {
                 pq.pop();
             }
@@ -44,7 +49,6 @@ public:
 }
 
 // 解法 2 · 堆、排序
-// 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1353.%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended
 namespace method2 {
@@ -54,9 +58,10 @@ class Solution {
     int ans = 0;
     int d = 0;  // the current day
     int i = 0;  // events' index
+    // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
     priority_queue<int, vector<int>, greater<>> minHeap;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    // 2. 直接重排 events 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     ranges::sort(events);
 
     while (!minHeap.empty() || i < events.size()) {
@@ -73,7 +78,6 @@ class Solution {
       ++ans;
       ++d;
       // Pop the events that can't be attended.
-      // 取出当前优先级最高的候选，后续更新可能产生新的候选。
       while (!minHeap.empty() && minHeap.top() < d)
         minHeap.pop();
     }

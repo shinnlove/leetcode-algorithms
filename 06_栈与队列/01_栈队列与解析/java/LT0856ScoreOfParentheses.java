@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 856 · 括号的分数 / Score of Parentheses · Medium
+ * 配套笔记  ../LT_0856_栈与队列_括号的分数.md
+ * 按嵌套与相邻规则计算分数。
+ * 手算样例 1（参数列表 → 参考结果）  ["()"] → 1
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #376
  * https://leetcode.cn/problems/score-of-parentheses/
  * 计数、递归、栈
@@ -60,7 +64,7 @@ public class LT0856ScoreOfParentheses {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(s, start + 1, i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间: O(n ^ 2) 空间: O(n) for recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/score-of-parentheses.md
      */
@@ -94,7 +98,6 @@ public class LT0856ScoreOfParentheses {
 
     /**
      * 解法 3 · 栈
-     * 完整实现位于本题的 Java 文件。返回处 `return stack.peek()` 给出了这一版最终取值的位置。
      * 时间: O(n) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/score-of-parentheses.md
      */

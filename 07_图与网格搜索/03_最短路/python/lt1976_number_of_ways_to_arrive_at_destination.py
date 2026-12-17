@@ -1,4 +1,7 @@
 # LeetCode 1976 · 到达目的地的方案数 / Number of Ways to Arrive at Destination · Medium
+# 配套笔记  ../LT_1976_图与网格搜索_到达目的地的方案数.md
+# 手算样例 1（参数列表 → 参考结果）  [7,[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]] → 4
+# 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 # 07_图与网格搜索 / 03_最短路 · 全局 #597
 # https://leetcode.cn/problems/number-of-ways-to-arrive-at-destination/
 # 朴素 Dijkstra 算法、堆
@@ -25,6 +28,7 @@ class SolutionV1:
     def countPaths(self, n: int, roads: list[list[int]]) -> int:
         g = [[inf] * n for _ in range(n)]
         for u, v, t in roads:
+            # 1. 样例 1 中的一步  v=1, u=0, t=2 → g[0][1]=2, g[1][0]=2。
             g[u][v] = g[v][u] = t
         g[0][0] = 0
         dist = [inf] * n
@@ -37,6 +41,7 @@ class SolutionV1:
             for j in range(n):
                 if not vis[j] and (t == -1 or dist[j] < dist[t]):
                     t = j
+            # 2. 记录已访问的位置 t。若其他路径也能到达这里，需要判断标记的有效期。
             vis[t] = True
             for j in range(n):
                 if j == t:
@@ -51,7 +56,6 @@ class SolutionV1:
         return f[-1] % mod
 
 # 解法 2 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1976.%20Number%20of%20Ways%20to%20Arrive%20at%20Destination
 class SolutionV2:
@@ -79,8 +83,8 @@ class SolutionV2:
     minHeap = [(dist[src], src)]
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, u = heapq.heappop(minHeap)
+      # 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
       if d > dist[u]:
         continue
       for v, w in graph[u]:
@@ -99,7 +103,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 堆、动态规划、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O((／E／ + ／V／) * log／V／) = O(／E／ * log／V／),，空间 O(／E／ + ／V／) = O(／E／)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-arrive-at-destination.cpp
 # Time:  O((|E| + |V|) * log|V|) = O(|E| * log|V|),
@@ -123,11 +126,10 @@ class SolutionV3(object):
             best[start] = 0
             min_heap = [(0, start)]
             dp = [0]*(len(adj))  # modified, add dp to keep number of ways
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[0] = 1
             while min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 curr, u = heapq.heappop(min_heap)
+                # 边界自测  令 best[u] 恰好等于 curr，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if best[u] < curr:
                     continue
                 if u == target:  # modified, early return

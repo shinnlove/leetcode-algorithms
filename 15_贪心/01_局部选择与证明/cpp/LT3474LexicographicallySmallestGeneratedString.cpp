@@ -1,4 +1,7 @@
 // LeetCode 3474 · 字典序最小的生成字符串 / Lexicographically Smallest Generated String · Hard
+// 配套笔记  ../LT_3474_贪心_字典序最小的生成字符串.md
+// 手算样例 1（参数列表 → 参考结果）  ["TFTF","ab"] → "ababa"
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1666
 // https://leetcode.cn/problems/lexicographically-smallest-generated-string/
 // 贪心、暴力修改
@@ -119,7 +122,6 @@ public:
 }
 
 // 解法 3 · kmp, 双指针, 滑动窗口, deque, 贪心
-// 完整实现位于本题的 C++ 文件。返回处 `return result.substr(m + 1)` 给出了这一版最终取值的位置。
 // 时间 O(n + m)，空间 O(n + m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lexicographically-smallest-generated-string.cpp
 namespace method3 {
@@ -153,6 +155,7 @@ public:
                 continue;
             }
             const int diff = i - prev;
+            // 边界自测  令 diff 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (diff < m) {
                 if (prefix[m - 1] + 1 == m - diff) {
                     for (int j = 0; j < diff; ++j) {

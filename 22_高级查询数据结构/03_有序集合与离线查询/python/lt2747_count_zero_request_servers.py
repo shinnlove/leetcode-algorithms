@@ -1,4 +1,7 @@
 # LeetCode 2747 · 统计没有收到请求的服务器数目 / Count Zero Request Servers · Medium
+# 配套笔记  ../LT_2747_高级查询数据结构_统计没有收到请求的服务器数目.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[1,3],[2,6],[1,5]],5,[10,11]] → [1,2]
+# 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
 # 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1550
 # https://leetcode.cn/problems/count-zero-request-servers/
 # 离线查询 + 排序 + 双指针、排序
@@ -26,7 +29,7 @@ class SolutionV1:
         self, n: int, logs: list[list[int]], x: int, queries: list[int]
     ) -> list[int]:
         cnt = Counter()
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 样例 1 中的一步  logs=[[1,3],[2,6],[1,5]] → logs=[[1,3],[1,5],[2,6]]。
         logs.sort(key=lambda x: x[1])
         ans = [0] * len(queries)
         j = k = 0
@@ -44,7 +47,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort(n) + sort(q) + qlog n)，空间 O(n + q)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2747.%20Count%20Zero%20Request%20Servers
 from dataclasses import dataclass
@@ -71,7 +73,6 @@ class SolutionV2:
     ans = [0] * len(queries)
     count = [0] * (n + 1)
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     logs.sort(key=lambda x: x[1])
 
     i = 0

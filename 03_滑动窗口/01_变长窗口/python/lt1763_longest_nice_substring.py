@@ -1,4 +1,7 @@
 # LeetCode 1763 · 最长的美好子字符串 / Longest Nice Substring · Easy
+# 配套笔记  ../LT_1763_滑动窗口_最长的美好子字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["YazaAay"] → "aAa"
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1376
 # https://leetcode.cn/problems/longest-nice-substring/
 # 枚举 + 哈希表、枚举 + 位运算、哈希集合、前缀和
@@ -28,6 +31,7 @@ class SolutionV1:
         for i in range(n):
             ss = set()
             for j in range(i, n):
+                # 样例 1 中的一步  s[0]="Y", j=0, ss=set() → ss={"Y"}。
                 ss.add(s[j])
                 if (
                     all(c.lower() in ss and c.upper() in ss for c in ss)
@@ -56,7 +60,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 哈希集合、前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlog n) \to O(n^2)，空间 O(nlog n) \to O(n^2)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1763.%20Longest%20Nice%20Substring
 class SolutionV3:

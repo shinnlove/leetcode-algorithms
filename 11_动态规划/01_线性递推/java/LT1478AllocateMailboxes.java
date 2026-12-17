@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1478 · 安排邮筒 / Allocate Mailboxes · Hard
+ * 配套笔记  ../LT_1478_动态规划_安排邮筒.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,8,10,20],3] → 5
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1264
  * https://leetcode.cn/problems/allocate-mailboxes/
  * 动态规划
@@ -33,11 +36,12 @@ public class LT1478AllocateMailboxes {
     public static class Method1 {
         public static class Solution {
             public int minDistance(int[] houses, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 houses 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(houses);
                 int n = houses.length;
                 int[][] g = new int[n][n];
                 for (int i = n - 2; i >= 0; --i) {
+                    // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         g[i][j] = g[i + 1][j - 1] + houses[j] - houses[i];
                     }
@@ -51,6 +55,7 @@ public class LT1478AllocateMailboxes {
                     f[i][1] = g[0][i];
                     for (int j = 2; j <= k && j <= i + 1; ++j) {
                         for (int p = 0; p < i; ++p) {
+                            // 3. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.min(f[i][j], f[p][j - 1] + g[p + 1][i]);
                         }
                     }
@@ -63,14 +68,13 @@ public class LT1478AllocateMailboxes {
 
     /**
      * 解法 2 · 动态规划、双指针、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1401_1500/s1478_allocate_mailboxes/Solution.java
      */
     public static class Method2 {
         public static class Solution {
             public int minDistance(int[] houses, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 houses 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(houses);
                 int n = houses.length;
                 int[][] dp = new int[n][k + 1];
@@ -82,16 +86,18 @@ public class LT1478AllocateMailboxes {
 
             private int recur(int[] houses, int idx, int k, int[][] dp) {
                 if (dp[idx][k] != -1) {
+                    // 2. 需要交出的状态是 dp[idx][k]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[idx][k];
                 }
                 if (k == 1) {
                     int dist = calDist(houses, idx, houses.length - 1);
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                     dp[idx][k] = dist;
                     return dp[idx][k];
                 }
+                // 3. 给 min 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int min = Integer.MAX_VALUE;
                 for (int i = idx; i + k - 1 < houses.length; i++) {
+                    // 4. 样例 1 中，观察本行执行后 dist 的变化（节选）  0 → 0 → 4 → 6。
                     int dist = calDist(houses, idx, i);
                     dist += recur(houses, i + 1, k - 1, dp);
                     min = Math.min(min, dist);

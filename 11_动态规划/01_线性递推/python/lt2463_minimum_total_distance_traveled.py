@@ -1,4 +1,7 @@
 # LeetCode 2463 · 最小移动总距离 / Minimum Total Distance Traveled · Hard
+# 配套笔记  ../LT_2463_动态规划_最小移动总距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,4,6],[[2,2],[6,2]]] → 4
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1895
 # https://leetcode.cn/problems/minimum-total-distance-traveled/
 # 记忆化搜索、记忆化、动态规划、排序、递推
@@ -24,23 +27,25 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2463.Minimum%20Total%20Distance%20Traveled/README.md
 class SolutionV1:
     def minimumTotalDistance(self, robot: list[int], factory: list[list[int]]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i, j):
             if i == len(robot):
                 return 0
             if j == len(factory):
                 return inf
+            # 2. 样例 1 中的一步  i=0, j=1 → ans=inf。
             ans = dfs(i, j + 1)
             t = 0
             for k in range(factory[j][1]):
                 if i + k == len(robot):
                     break
                 t += abs(robot[i + k] - factory[j][0])
+                # 3. ans 是滚动维护的历史最小值。新候选 t + dfs(i + k + 1, j + 1) 不能改进时保留原值。
                 ans = min(ans, t + dfs(i + k + 1, j + 1))
             return ans
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 4. 直接重排 robot 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         robot.sort()
         factory.sort()
         ans = dfs(0, 0)
@@ -48,7 +53,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 记忆化、动态规划、排序
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(／robot／^2／factory／)，空间 O(／robot／^2／factory／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2463.%20Minimum%20Total%20Distance%20Traveled
 class SolutionV2:
@@ -57,7 +61,7 @@ class SolutionV2:
       robot: list[int],
       factory: list[list[int]],
   ) -> int:
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+    # 直接重排 robot 会改变下标对应的元素。后面若需要原下标，必须另行保留。
     robot.sort()
     factory.sort()
 
@@ -86,8 +90,8 @@ class SolutionV2:
 class SolutionV3:
     def minimumTotalDistance(self, robot: List[int], factory: List[List[int]]) -> int:
         m = len(robot)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         factory.sort(key=lambda f: f[0])
+        # 1. 直接重排 robot 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         robot.sort()
 
         f = [0] + [inf] * m
@@ -96,6 +100,7 @@ class SolutionV3:
                 cost = 0
                 for k in range(1, min(j, limit) + 1):
                     cost += abs(robot[j - k] - pos)
+                    # 2. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[j] = min(f[j], f[j - k] + cost)
         return f[m]
 

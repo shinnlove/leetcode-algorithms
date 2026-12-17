@@ -1,4 +1,7 @@
 // LeetCode 764 · 最大加号标志 / Largest Plus Sign · Medium
+// 配套笔记  ../LT_0764_动态规划_最大加号标志.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[[4,2]]] → 2
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1973
 // https://leetcode.cn/problems/largest-plus-sign/
 // 动态规划
@@ -15,7 +18,6 @@ class Solution {
 public:
     int orderOfLargestPlusSign(int n, vector<vector<int>>& mines) {
         vector<vector<int>> dp(n, vector<int>(n, n));
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         for (auto& e : mines) dp[e[0]][e[1]] = 0;
         for (int i = 0; i < n; ++i) {
             int left = 0, right = 0, up = 0, down = 0;
@@ -24,13 +26,16 @@ public:
                 right = dp[i][k] ? right + 1 : 0;
                 up = dp[j][i] ? up + 1 : 0;
                 down = dp[k][i] ? down + 1 : 0;
+                // 1. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][j] = min(dp[i][j], left);
                 dp[i][k] = min(dp[i][k], right);
+                // 2. 写入 dp[j][i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[j][i] = min(dp[j][i], up);
                 dp[k][i] = min(dp[k][i], down);
             }
         }
         int ans = 0;
+        // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         for (auto& e : dp) ans = max(ans, *max_element(e.begin(), e.end()));
         return ans;
     }
@@ -38,7 +43,6 @@ public:
 }
 
 // 解法 2 · 位异或、动态规划、哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2)，辅助 O(n^2)
 // 参考 https://github.com/zqfang/leetcode/blob/e9deacf0082492474a2576ac662e4a601e233f21/C%2B%2B/largest-plus-sign.cpp
 namespace method2 {
@@ -57,11 +61,11 @@ public:
         for (int i = 0; i < N; ++i) {
             for (int j = 0, l = 0; j < N; ++j) {
                 l = lookup.count(make_pair(i, j)) ? 0 : l + 1;
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][j] = l;
             }
             for (int j = N - 1, l = 0; j >= 0; --j) {
                 l = lookup.count(make_pair(i, j)) ? 0 : l + 1;
+                // 1. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][j] = min(dp[i][j], l);
             }
         }
@@ -74,6 +78,7 @@ public:
             for (int i = N - 1, l = 0; i >= 0; --i) {
                 l = lookup.count(make_pair(i, j)) ? 0 : l + 1;
                 dp[i][j] = min(dp[i][j], l);
+                // 2. result 是滚动维护的历史最大值。新候选 dp[i][j] 不能改进时保留原值。
                 result = max(result, dp[i][j]);
             }
         }

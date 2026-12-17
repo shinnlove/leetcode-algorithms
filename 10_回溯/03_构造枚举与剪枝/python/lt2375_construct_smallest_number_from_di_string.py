@@ -1,4 +1,7 @@
 # LeetCode 2375 · 根据模式串构造最小数字 / Construct Smallest Number From DI String · Medium
+# 配套笔记  ../LT_2375_回溯_根据模式串构造最小数字.md
+# 手算样例 1（参数列表 → 参考结果）  ["IIIDIDDD"] → "123549876"
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1165
 # https://leetcode.cn/problems/construct-smallest-number-from-di-string/
 # DFS、栈
@@ -36,10 +39,12 @@ class SolutionV1:
                         continue
                     if u and pattern[u - 1] == 'D' and int(t[-1]) <= i:
                         continue
+                    # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i] = True
                     t.append(str(i))
                     dfs(u + 1)
                     vis[i] = False
+                    # 2. 样例 1 中的一步  t=["1","2","3","4"] → t=["1","2","3"]。
                     t.pop()
 
         vis = [False] * 10
@@ -49,7 +54,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 栈
-# 完整实现位于本题的 Python 文件。返回处 `return ''.join(ans)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2375.%20Construct%20Smallest%20Number%20From%20DI%20String
 class SolutionV2:
@@ -61,6 +65,7 @@ class SolutionV2:
       maxSorFar = stack[-1]
       if c == 'I':
         while stack:
+          # maxSorFar 是滚动维护的历史最大值。新候选 stack[-1] 不能改进时保留原值。
           maxSorFar = max(maxSorFar, stack[-1])
           ans.append(stack.pop())
       stack.append(chr(ord(maxSorFar) + 1))
@@ -75,7 +80,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · constructive algorithms
-# 代码使用反转顺序。与首解相比，省去递归调用。 完整实现位于本题的 Python 文件。返回处 `return "".join(map(str, result))` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/construct-smallest-number-from-di-string.cpp
 # Time:  O(n)

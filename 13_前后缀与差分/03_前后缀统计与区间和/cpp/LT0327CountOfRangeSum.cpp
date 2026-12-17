@@ -1,4 +1,7 @@
 // LeetCode 327 · 区间和的个数 / Count of Range Sum · Hard
+// 配套笔记  ../LT_0327_前后缀与差分_区间和的个数.md
+// 手算样例 1（参数列表 → 参考结果）  [[-2,5,-1],-2,2] → 3
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #545
 // https://leetcode.cn/problems/count-of-range-sum/
 // 前缀和 + 树状数组、前缀和、分治
@@ -29,6 +32,7 @@ public:
     int query(int x) {
         int s = 0;
         while (x) {
+            // 1. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += c[x];
             x -= x & -x;
         }
@@ -56,7 +60,7 @@ public:
             arr[j + 1] = s[i] - lower;
             arr[j + 2] = s[i] - upper;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr, arr + (n + 1) * 3);
         int m = unique(arr, arr + (n + 1) * 3) - arr;
         BinaryIndexedTree tree(m);
@@ -64,6 +68,7 @@ public:
         for (int i = 0; i <= n; ++i) {
             // 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             int l = lower_bound(arr, arr + m, s[i] - upper) - arr + 1;
+            // 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             int r = lower_bound(arr, arr + m, s[i] - lower) - arr + 1;
             ans += tree.query(r) - tree.query(l - 1);
             tree.update(lower_bound(arr, arr + m, s[i]) - arr + 1, 1);
@@ -74,7 +79,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/327.%20Count%20of%20Range%20Sum
 namespace method2 {
@@ -115,10 +119,10 @@ class Solution {
         ++lo;
       while (hi <= r && prefix[hi] - prefix[i] <= upper)
         ++hi;
+      // 本轮对 ans 的贡献是 hi - lo。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += hi - lo;
     }
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     vector<long> sorted(r - l + 1);
     int k = 0;      // sorted's index
     int i = l;      // left's index
@@ -144,7 +148,6 @@ class Solution {
 }
 
 // 解法 3 · 分治
-// 完整实现位于本题的 C++ 文件。返回处 `return count` 给出了这一版最终取值的位置。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-of-range-sum.cpp
 namespace method3 {
@@ -179,6 +182,7 @@ public:
             while (j < end && (*sums)[j] - (*sums)[i] <= upper) {
                 ++j;
             }
+            // 本轮对 count 的贡献是 j - k。手推时保留累加前后的两个值，检查是否多算了一次。
             count += j - k;
 
             // Merge the two sorted arrays into tmp.

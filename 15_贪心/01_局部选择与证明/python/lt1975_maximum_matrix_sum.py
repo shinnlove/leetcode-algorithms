@@ -1,4 +1,7 @@
 # LeetCode 1975 · 最大方阵和 / Maximum Matrix Sum · Medium
+# 配套笔记  ../LT_1975_贪心_最大方阵和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,-1],[-1,1]]] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #648
 # https://leetcode.cn/problems/maximum-matrix-sum/
 # 贪心
@@ -26,8 +29,10 @@ class SolutionV1:
         s = cnt = 0
         for row in matrix:
             for x in row:
+                # 1. 样例 1 中的一步  cnt=0, x=-1 → cnt=1。
                 cnt += x < 0
                 y = abs(x)
+                # 2. mi 是滚动维护的历史最小值。新候选 y 不能改进时保留原值。
                 mi = min(mi, y)
                 s += y
         return s if cnt % 2 == 0 else s - mi * 2

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 405 · 数字转换为十六进制数 / Convert a Number to Hexadecimal · Easy
+ * 配套笔记  ../LT_0405_位运算_数字转换为十六进制数.md
+ * 手算样例 1（参数列表 → 参考结果）  [26] → "1a"
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #993
  * https://leetcode.cn/problems/convert-a-number-to-hexadecimal/
  * 题解实现
@@ -38,6 +41,7 @@ public class LT0405ConvertANumberToHexadecimal {
                 StringBuilder sb = new StringBuilder();
                 while (num != 0) {
                     int x = num & 15;
+                    // 边界自测  令 x 恰好等于 10，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (x < 10) {
                         sb.append(x);
                     } else {

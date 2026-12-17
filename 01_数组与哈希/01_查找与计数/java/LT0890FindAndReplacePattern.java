@@ -19,6 +19,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 890 · 查找和替换模式 / Find and Replace Pattern · Medium
+ * 配套笔记  ../LT_0890_数组与哈希_查找和替换模式.md
+ * 哈希表：每个单词与pattern建立一一映射，正向一致还不够，不同源字符不能都映到同一个目标字符。逐位置验证，两张映射共同约束。
+ * 手算样例 1（参数列表 → 参考结果）  [["abc","deq","mee","aqq","dkd","ccc"],"abb"] → ["mee","aqq"]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #859
  * https://leetcode.cn/problems/find-and-replace-pattern/
  * 哈希表、哈希集合
@@ -57,6 +61,7 @@ public class LT0890FindAndReplacePattern {
                 int[] m1 = new int[128];
                 int[] m2 = new int[128];
                 for (int i = 0; i < s.length(); ++i) {
+                    // 样例 1 中，观察本行执行后 c1 的变化（节选）  a → b → c → d。
                     char c1 = s.charAt(i);
                     char c2 = t.charAt(i);
                     if (m1[c1] != m2[c2]) {
@@ -72,7 +77,6 @@ public class LT0890FindAndReplacePattern {
 
     /**
      * 解法 2 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n * l)，空间 O(1)
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_890.java
      */
@@ -91,6 +95,7 @@ public class LT0890FindAndReplacePattern {
                             break;
                         }
                     } else {
+                        // 样例 1 中，观察本行执行后 map 的变化（节选）  {a:a} → {a:a,b:b} → {a:d} → {a:d,b:e}。
                         map.put(pattern.charAt(i), word.charAt(i));
                         if (!set.add(word.charAt(i))) {
                             match = false;
@@ -110,7 +115,6 @@ public class LT0890FindAndReplacePattern {
 
     /**
      * 解法 3 · 散列表实现
-     * 代码使用散列表。与首解相比，省去字符编码表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/890.%20Find%20and%20Replace%20Pattern
      */

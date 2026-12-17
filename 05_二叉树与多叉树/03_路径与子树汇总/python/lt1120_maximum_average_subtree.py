@@ -1,4 +1,7 @@
 # LeetCode 1120 · 子树的最大平均值 / Maximum Average Subtree · Medium
+# 配套笔记  ../LT_1120_二叉树与多叉树_子树的最大平均值.md
+# 手算样例 1（参数列表 → 参考结果）  [[5,6,1]] → 6.0
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1711
 # https://leetcode.cn/problems/maximum-average-subtree/
 # 递归、Postorder Traversal
@@ -30,13 +33,16 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maximumAverageSubtree(self, root: Optional[TreeNode]) -> float:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             ls, ln = dfs(root.left)
             rs, rn = dfs(root.right)
             s = root.val + ls + rs
             n = 1 + ln + rn
             nonlocal ans
+            # 3. ans 是滚动维护的历史最大值。新候选 s / n 不能改进时保留原值。
             ans = max(ans, s / n)
             return s, n
 
@@ -63,6 +69,7 @@ class SolutionV2:
         return self.max_average(root).max_average
 
     def max_average(self, root):
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return self.State(0, 0, 0)
 

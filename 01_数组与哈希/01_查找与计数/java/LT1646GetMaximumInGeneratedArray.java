@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1646 · 获取生成数组中的最大值 / Get Maximum in Generated Array · Easy
+ * 配套笔记  ../LT_1646_数组与哈希_获取生成数组中的最大值.md
+ * 手算样例 1（参数列表 → 参考结果）  [7] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1828
  * https://leetcode.cn/problems/get-maximum-in-generated-array/
  * 模拟、逐项迭代
@@ -37,6 +40,7 @@ public class LT1646GetMaximumInGeneratedArray {
     public static class Method1 {
         public static class Solution {
             public int getMaximumGenerated(int n) {
+                // 边界自测  令 n 恰好等于 2，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n < 2) {
                     return n;
                 }
@@ -52,7 +56,6 @@ public class LT1646GetMaximumInGeneratedArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return Arrays.stream(nums).max().getAsInt()` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1646.%20Get%20Maximum%20in%20Generated%20Array
      */

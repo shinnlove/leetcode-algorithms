@@ -1,4 +1,7 @@
 // LeetCode 2134 · 最少交换次数来组合所有的 1 II / Minimum Swaps to Group All 1's Together II · Medium
+// 配套笔记  ../LT_2134_滑动窗口_最少交换次数来组合所有的_1_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,1,0,1,1,0,0]] → 1
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1346
 // https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/
 // 滑动窗口
@@ -20,6 +23,7 @@ public:
         int mx = cnt;
         for (int i = k; i < n + k; ++i) {
             cnt += nums[i % n] - nums[(i - k + n) % n];
+            // mx 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             mx = max(mx, cnt);
         }
         return k - mx;
@@ -28,7 +32,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return k - maxOnes` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2134.%20Minimum%20Swaps%20to%20Group%20All%201%27s%20Together%20II
 namespace method2 {
@@ -45,6 +48,7 @@ class Solution {
         --ones;
       if (nums[i % n])
         ++ones;
+      // maxOnes 是滚动维护的历史最大值。新候选 ones 不能改进时保留原值。
       maxOnes = max(maxOnes, ones);
     }
 

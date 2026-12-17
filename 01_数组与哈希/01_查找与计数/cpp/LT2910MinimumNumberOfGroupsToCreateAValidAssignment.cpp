@@ -1,4 +1,7 @@
 // LeetCode 2910 · 合法分组的最少组数 / Minimum Number of Groups to Create a Valid Assignment · Medium
+// 配套笔记  ../LT_2910_数组与哈希_合法分组的最少组数.md
+// 手算样例 1（参数列表 → 参考结果）  [[3,2,3,2,3]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1669
 // https://leetcode.cn/problems/minimum-number-of-groups-to-create-a-valid-assignment/
 // 哈希表 + 枚举
@@ -16,10 +19,12 @@ public:
     int minGroupsForValidAssignment(vector<int>& nums) {
         unordered_map<int, int> cnt;
         for (int x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x]++;
         }
         int k = 1e9;
         for (auto& [_, v] : cnt) {
+            // 2. k 是滚动维护的历史最小值。新候选 v 不能改进时保留原值。
             k = min(k, v);
         }
         for (;; --k) {
@@ -40,7 +45,6 @@ public:
 }
 
 // 解法 2 · 哈希计数
-// 代码使用递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2910.%20Minimum%20Number%20of%20Groups%20to%20Create%20a%20Valid%20Assignment
 namespace method2 {
@@ -51,9 +55,11 @@ class Solution {
     int minFreq = nums.size();
 
     for (const int num : nums)
+      // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       ++count[num];
 
     for (const auto& [_, freq] : count)
+      // 2. minFreq 是滚动维护的历史最小值。新候选 freq 不能改进时保留原值。
       minFreq = min(minFreq, freq);
 
     for (int groupSize = minFreq; groupSize >= 1; --groupSize) {

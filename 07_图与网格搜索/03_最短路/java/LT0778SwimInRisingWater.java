@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 778 · 水位上升的泳池中游泳 / Swim in Rising Water · Hard
+ * 配套笔记  ../LT_0778_图与网格搜索_水位上升的泳池中游泳.md
+ * 给定水位后判断起终点连通。
+ * 手算样例 1（参数列表 → 参考结果）  [[[0,2],[1,3]]] → 3
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #466
  * https://leetcode.cn/problems/swim-in-rising-water/
  * 并查集、深度优先搜索、二分查找 + DFS
@@ -61,9 +65,11 @@ public class LT0778SwimInRisingWater {
                     }
                 }
 
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
 
                 for (int t = 0; t < m; t++) {
+                    // 2. 样例 1 中，观察本行执行后 id 的变化（节选）  0 → 2 → 1 → 3。
                     int id = hi[t];
                     int x = id / n, y = id % n;
                     for (int k = 0; k < 4; k++) {
@@ -85,6 +91,7 @@ public class LT0778SwimInRisingWater {
 
     /**
      * 解法 2 · 深度优先搜索
+     * 以 dfs(grid, visit, 0, 0, t) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * Here we turn the problem into a yes/no question: > “If the water level is `t`, can I reach the bottom-right?” At water level `t`, you are only allowed to step on cells with `grid[r][c] <= t`. So we try a DFS that only walks through “allowed” cells. Then we increase `t` gradually from the smallest possible height to the largest, and return the first `t` where reaching the end becomes possible.
      * 时间: O(n ^ 4) 空间: O(n ^ 2)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/swim-in-rising-water.md
@@ -97,6 +104,7 @@ public class LT0778SwimInRisingWater {
                 int minH = grid[0][0], maxH = grid[0][0];
                 for (int row = 0; row < n; row++) {
                     for (int col = 0; col < n; col++) {
+                        // maxH 是滚动维护的历史最大值。新候选 grid[row][col] 不能改进时保留原值。
                         maxH = Math.max(maxH, grid[row][col]);
                         minH = Math.min(minH, grid[row][col]);
                     }
@@ -144,6 +152,7 @@ public class LT0778SwimInRisingWater {
                 int minH = grid[0][0], maxH = grid[0][0];
                 for (int row = 0; row < n; row++) {
                     for (int col = 0; col < n; col++) {
+                        // 1. maxH 是滚动维护的历史最大值。新候选 grid[row][col] 不能改进时保留原值。
                         maxH = Math.max(maxH, grid[row][col]);
                         minH = Math.min(minH, grid[row][col]);
                     }
@@ -155,6 +164,7 @@ public class LT0778SwimInRisingWater {
                     if (dfs(grid, visit, 0, 0, m)) {
                         r = m;
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 3。
                         l = m + 1;
                     }
                     for (int row = 0; row < n; row++) {

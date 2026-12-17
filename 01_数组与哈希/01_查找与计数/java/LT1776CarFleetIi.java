@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1776 · 车队 II / Car Fleet II · Hard
+ * 配套笔记  ../LT_1776_数组与哈希_车队_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[4,3],[7,2]]] → [1.0,-1.0,3.0,-1.0]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1334
  * https://leetcode.cn/problems/car-fleet-ii/
  * 栈、状态遍历
@@ -55,6 +58,7 @@ public class LT1776CarFleetIi {
                         }
                         stk.pop();
                     }
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  [3] → [2,3] → [1] → [0,1]。
                     stk.push(i);
                 }
                 return ans;
@@ -76,11 +80,13 @@ public class LT1776CarFleetIi {
                 ArrayDeque<Integer> st = new ArrayDeque<>(); // 栈底用时长，栈顶用时短
 
                 for (int i = cars.length - 1; i >= 0; i--) {
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  7 → 4 → 2 → 1。
                     int p = cars[i][0];
                     int v = cars[i][1];
                     while (!st.isEmpty()) {
                         int j = st.peek();
                         int w = cars[j][1];
+                        // 2. 边界自测  令 v 恰好等于 w，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (v > w) {
                             double t = (double) (cars[j][0] - p) / (v - w);
                             if (ans[j] < 0 || t <= ans[j]) { // 车 i 与车 j 相遇
@@ -105,7 +111,6 @@ public class LT1776CarFleetIi {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用递归调用。 完整实现位于本题的 Java 文件。返回处 `return 1.0 * dist / speed` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1776_car_fleet_ii/Solution.java
      */
@@ -118,10 +123,12 @@ public class LT1776CarFleetIi {
                 for (int i = n - 1; i >= 0; i--) {
                     ans[i] = -1.0;
                     int[] presentCar = cars[i];
+                    // 1. 样例 1 中，观察本行执行后 presentCarSpeed 的变化（节选）  2 → 3 → 1 → 2。
                     int presentCarSpeed = presentCar[1];
                     while (!stack.isEmpty()) {
                         int previousCar = stack.peekLast();
                         int previousCarSpeed = cars[previousCar][1];
+                        // 2. 边界自测  令 presentCarSpeed 恰好等于 previousCarSpeed，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (presentCarSpeed > previousCarSpeed
                                 && (ans[previousCar] == -1.0
                                         || catchTime(cars, i, previousCar) <= ans[previousCar])) {

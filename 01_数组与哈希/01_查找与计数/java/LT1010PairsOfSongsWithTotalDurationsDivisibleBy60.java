@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1010 · 总持续时间可被 60 整除的歌曲 / Pairs of Songs With Total Durations Divisible by 60 · Medium
+ * 配套笔记  ../LT_1010_数组与哈希_总持续时间可被_60_整除的歌曲.md
+ * 手算样例 1（参数列表 → 参考结果）  [[30,20,150,100,40]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #978
  * https://leetcode.cn/problems/pairs-of-songs-with-total-durations-divisible-by-60/
  * 数学 + 计数、逐项迭代
@@ -45,6 +48,7 @@ public class LT1010PairsOfSongsWithTotalDurationsDivisibleBy60 {
                 for (int x : time) {
                     x %= 60;
                     int y = (60 - x) % 60;
+                    // 本轮对 ans 的贡献是 cnt[y]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cnt[y];
                     ++cnt[x];
                 }
@@ -55,7 +59,6 @@ public class LT1010PairsOfSongsWithTotalDurationsDivisibleBy60 {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 固定长度窗口或固定模数，遍历 O(n)，额外状态数固定，辅助 O(1)。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1010.%20Pairs%20of%20Songs%20With%20Total%20Durations%20Divisible%20by%2060
      */
@@ -68,6 +71,7 @@ public class LT1010PairsOfSongsWithTotalDurationsDivisibleBy60 {
             for (int t : time) {
               t %= 60;
               ans += count[(60 - t) % 60];
+              // count 以 t 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
               ++count[t];
             }
 
@@ -79,7 +83,6 @@ public class LT1010PairsOfSongsWithTotalDurationsDivisibleBy60 {
 
     /**
      * 解法 3 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1010.java
      */
@@ -96,10 +99,12 @@ public class LT1010PairsOfSongsWithTotalDurationsDivisibleBy60 {
             int result = 0;
             Map<Integer, Integer> map = new HashMap<>();
             for (int t : time) {
+                // 1. 样例 1 中，观察本行执行后 d 的变化（节选）  30 → 40 → 30 → 20。
                 int d = (60 - t % 60) % 60;
                 if (map.containsKey(d)) {
                     result += map.get(d);
                 }
+                // 2. 查 map 时，键 t % 60 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(t % 60, map.getOrDefault(t % 60, 0) + 1);
             }
             return result;

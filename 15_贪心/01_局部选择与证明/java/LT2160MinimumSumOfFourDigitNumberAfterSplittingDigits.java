@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2160 · 拆分数位后四位数字的最小和 / Minimum Sum of Four Digit Number After Splitting Digits · Easy
+ * 配套笔记  ../LT_2160_贪心_拆分数位后四位数字的最小和.md
+ * 手算样例 1（参数列表 → 参考结果）  [2932] → 52
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1856
  * https://leetcode.cn/problems/minimum-sum-of-four-digit-number-after-splitting-digits/
  * 题解实现
@@ -35,9 +38,10 @@ public class LT2160MinimumSumOfFourDigitNumberAfterSplittingDigits {
                 int[] nums = new int[4];
                 for (int i = 0; num != 0; ++i) {
                     nums[i] = num % 10;
+                    // 1. 样例 1 中，观察本行执行后 num 的变化（节选）  293 → 29 → 2 → 0。
                     num /= 10;
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 return 10 * (nums[0] + nums[1]) + nums[2] + nums[3];
             }
@@ -47,7 +51,6 @@ public class LT2160MinimumSumOfFourDigitNumberAfterSplittingDigits {
 
     /**
      * 解法 2 · 排序
-     * 代码使用字符排序键。与首解相比，省去乘除取位。 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(1)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2160.%20Minimum%20Sum%20of%20Four%20Digit%20Number%20After%20Splitting%20Digits
      */
@@ -55,7 +58,7 @@ public class LT2160MinimumSumOfFourDigitNumberAfterSplittingDigits {
         public static class Solution {
           public int minimumSum(int num) {
             char[] chars = String.valueOf(num).toCharArray();
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 直接重排 chars 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(chars);
             return (chars[0] - '0') * 10 + (chars[2] - '0') + (chars[1] - '0') * 10 + (chars[3] - '0');
           }

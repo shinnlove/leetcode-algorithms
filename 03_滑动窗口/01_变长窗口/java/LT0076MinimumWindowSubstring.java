@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 76 · 最小覆盖子串 / Minimum Window Substring · Hard
+ * 配套笔记  ../LT_0076_滑动窗口_最小覆盖子串.md
+ * 维护需求覆盖，满足后尽量缩小。
+ * 手算样例 1（参数列表 → 参考结果）  ["ADOBECODEBANC","ABC"] → "BANC"
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #51
  * https://leetcode.cn/problems/minimum-window-substring/
  * 计数 + 双指针、滑动窗口、枚举所有候选
@@ -45,6 +49,7 @@ public class LT0076MinimumWindowSubstring {
                 int[] need = new int[128];
                 int[] window = new int[128];
                 for (char c : t.toCharArray()) {
+                    // 1. need 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++need[c];
                 }
                 int m = s.length(), n = t.length();
@@ -55,6 +60,7 @@ public class LT0076MinimumWindowSubstring {
                         ++cnt;
                     }
                     while (cnt == n) {
+                        // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                         if (r - l + 1 < mi) {
                             mi = r - l + 1;
                             k = l;
@@ -63,6 +69,7 @@ public class LT0076MinimumWindowSubstring {
                         if (window[c] <= need[c]) {
                             --cnt;
                         }
+                        // 3. window 以 c 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --window[c];
                         ++l;
                     }
@@ -86,19 +93,23 @@ public class LT0076MinimumWindowSubstring {
                 Map<Character, Integer> countT = new HashMap<>();
                 Map<Character, Integer> window = new HashMap<>();
                 for (char c : t.toCharArray()) {
+                    // 1. 查 countT 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     countT.put(c, countT.getOrDefault(c, 0) + 1);
                 }
 
                 int have = 0, need = countT.size();
                 int[] res = {-1, -1};
+                // 2. 给 resLen 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int resLen = Integer.MAX_VALUE;
                 int l = 0;
 
                 for (int r = 0; r < s.length(); r++) {
                     char c = s.charAt(r);
+                    // 3. 查 window 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     window.put(c, window.getOrDefault(c, 0) + 1);
 
                     if (countT.containsKey(c) && window.get(c).equals(countT.get(c))) {
+                        // 4. 样例 1 中，观察本行执行后 have 的变化（节选）  1 → 2 → 3 → 3。
                         have++;
                     }
 
@@ -136,15 +147,18 @@ public class LT0076MinimumWindowSubstring {
 
                 Map<Character, Integer> countT = new HashMap<>();
                 for (char c : t.toCharArray()) {
+                    // 1. 查 countT 时，键 c 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     countT.put(c, countT.getOrDefault(c, 0) + 1);
                 }
 
                 int[] res = {-1, -1};
+                // 2. 给 resLen 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int resLen = Integer.MAX_VALUE;
 
                 for (int i = 0; i < s.length(); i++) {
                     Map<Character, Integer> countS = new HashMap<>();
                     for (int j = i; j < s.length(); j++) {
+                        // 3. 查 countS 时，键 s.charAt(j) 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         countS.put(s.charAt(j), countS.getOrDefault(s.charAt(j), 0) + 1);
 
                         boolean flag = true;
@@ -156,6 +170,7 @@ public class LT0076MinimumWindowSubstring {
                         }
 
                         if (flag && (j - i + 1) < resLen) {
+                            // 4. 样例 1 中，观察本行执行后 resLen 的变化（节选）  6 → 5 → 4。
                             resLen = j - i + 1;
                             res[0] = i;
                             res[1] = j;

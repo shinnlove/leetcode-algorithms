@@ -1,4 +1,8 @@
 # LeetCode 772 · 基本计算器 III / Basic Calculator III · Hard
+# 配套笔记  ../LT_0772_栈与队列_基本计算器_III.md
+# 同时有括号和乘除，可递归下降或双栈。
+# 手算样例 1（参数列表 → 参考结果）  ["1+1"] → 2
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #492
 # https://leetcode.cn/problems/basic-calculator-iii/
 # 题解实现、栈、Solve Isolated Expressions With 递归
@@ -26,9 +30,10 @@ class SolutionV1:
         def dfs(q):
             num, sign, stk = 0, "+", []
             while q:
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
+                # 1. 样例 1 中的一步  q=["1","+","1"] → c="1"。
                 c = q.popleft()
                 if c.isdigit():
+                    # 2. num 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     num = num * 10 + int(c)
                 if c == "(":
                     num = dfs(q)
@@ -71,6 +76,7 @@ class SolutionV2:
 
         for c in s:
             if c.isdigit():
+                # curr 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 curr = curr * 10 + int(c)
             elif c == "(":
                 stack.append(previous_operator)
@@ -116,6 +122,7 @@ class SolutionV3:
                     i[0] += 1
                     curr = solve(i)
                 elif c.isdigit():
+                    # curr 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                     curr = curr * 10 + int(c)
                 else:
                     if previous_operator in "*/":

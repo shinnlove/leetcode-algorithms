@@ -1,4 +1,8 @@
 # LeetCode 451 · 根据字符出现频率排序 / Sort Characters By Frequency · Medium
+# 配套笔记  ../LT_0451_堆与TopK_根据字符出现频率排序.md
+# 输出对象改为完整频率排序字符串。
+# 手算样例 1（参数列表 → 参考结果）  ["tree"] → "eert"
+# 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
 # 09_堆与TopK / 01_TopK与选择 · 全局 #315
 # https://leetcode.cn/problems/sort-characters-by-frequency/
 # 哈希表 + 排序、Bucket Sort
@@ -23,8 +27,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0451.Sort%20Characters%20By%20Frequency/README.md
 class SolutionV1:
     def frequencySort(self, s: str) -> str:
+        # 样例 1 中的一步  s="tree" → cnt={"t":1,"r":1,"e":2}。
         cnt = Counter(s)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return ''.join(c * v for c, v in sorted(cnt.items(), key=lambda x: -x[1]))
 
 # 解法 2 · Bucket Sort
@@ -59,10 +63,10 @@ class SolutionV3:
     def frequencySort(self, s: str) -> str:
         count = [0] * 123
         for c in s:
+            # count 以 ord(c) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[ord(c)] += 1
 
         freq = [(chr(i), count[i]) for i in range(123) if count[i] > 0]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         freq.sort(key=lambda x: (-x[1], x[0]))
 
         return ''.join(char * freq for char, freq in freq)

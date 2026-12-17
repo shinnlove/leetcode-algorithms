@@ -1,4 +1,7 @@
 // LeetCode 2116 · 判断一个括号字符串是否有效 / Check if a Parentheses String Can Be Valid · Medium
+// 配套笔记  ../LT_2116_栈与队列_判断一个括号字符串是否有效.md
+// 手算样例 1（参数列表 → 参考结果）  ["))()))","010100"] → true
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #900
 // https://leetcode.cn/problems/check-if-a-parentheses-string-can-be-valid/
 // 贪心 + 两次遍历
@@ -44,7 +47,6 @@ public:
 }
 
 // 解法 2 · 反转顺序、递归调用实现
-// 代码使用反转顺序、递归调用。 完整实现位于本题的 C++ 文件。返回处 `return true` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2116.%20Check%20if%20a%20Parentheses%20String%20Can%20Be%20Valid
 namespace method2 {

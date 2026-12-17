@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 693 · 交替位二进制数 / Binary Number with Alternating Bits · Easy
+ * 配套笔记  ../LT_0693_位运算_交替位二进制数.md
+ * 模拟：判断相邻二进制位是否严格交替。逐位比较即可。   反复取最低位并右移，与上一比特相同则失败，扫完为真。
+ * 手算样例 1（参数列表 → 参考结果）  [5] → true
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #875
  * https://leetcode.cn/problems/binary-number-with-alternating-bits/
  * 模拟、位运算
@@ -38,6 +42,7 @@ public class LT0693BinaryNumberWithAlternatingBits {
             public boolean hasAlternatingBits(int n) {
                 int prev = -1;
                 while (n != 0) {
+                    // 样例 1 中，观察本行执行后 curr 的变化（节选）  1 → 0 → 1。
                     int curr = n & 1;
                     if (prev == curr) {
                         return false;
@@ -68,7 +73,6 @@ public class LT0693BinaryNumberWithAlternatingBits {
 
     /**
      * 解法 3 · 位异或、位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return Integer.bitCount(((n >> 1) ^ n) + 1) == 1` 给出了这一版最终取值的位置。
      * 扫描 W 位 O(W)，直接异或判定在机器字模型 O(1)，辅助 O(1)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_693.java
      */

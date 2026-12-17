@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 857 · 雇佣 K 名工人的最低成本 / Minimum Cost to Hire K Workers · Hard
+ * 配套笔记  ../LT_0857_堆与TopK_雇佣_K_名工人的最低成本.md
+ * 手算样例 1（参数列表 → 参考结果）  [[10,20,5],[70,50,30],2] → 105.0
+ * 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
  * 09_堆与TopK / 04_堆辅助贪心 · 全局 #882
  * https://leetcode.cn/problems/minimum-cost-to-hire-k-workers/
  * 贪心 + 优先队列（大根堆）
@@ -38,18 +41,17 @@ public class LT0857MinimumCostToHireKWorkers {
                 for (int i = 0; i < n; ++i) {
                     t[i] = new Pair<>((double) wage[i] / quality[i], quality[i]);
                 }
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(t, (a, b) -> Double.compare(a.getKey(), b.getKey()));
                 PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> b - a);
                 double ans = 1e18;
                 int tot = 0;
                 for (Pair<Double,Integer> e : t) {
+                    // 1. 本轮对 tot 的贡献是 e.getValue()。手推时保留累加前后的两个值，检查是否多算了一次。
                     tot += e.getValue();
                     pq.offer(e.getValue());
                     if (pq.size() == k) {
+                        // 2. ans 是滚动维护的历史最小值。新候选 tot * e.getKey() 不能改进时保留原值。
                         ans = Math.min(ans, tot * e.getKey());
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         tot -= pq.poll();
                     }
                 }
@@ -88,11 +90,11 @@ public class LT0857MinimumCostToHireKWorkers {
                     };
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(workers, Comparator.comparingDouble(a -> a[0]));
                 PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
 
                 for (double[] worker : workers) {
+                    // 1. 样例 1 中，观察本行执行后 ratio 的变化（节选）  2.5 → 6.0 → 7.0。
                     double ratio = worker[0];
                     int q = (int) worker[1];
 
@@ -100,11 +102,11 @@ public class LT0857MinimumCostToHireKWorkers {
                     totalQuality += q;
 
                     if (maxHeap.size() > k) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         totalQuality -= maxHeap.poll();
                     }
 
                     if (maxHeap.size() == k) {
+                        // 2. res 是滚动维护的历史最小值。新候选 totalQuality * ratio 不能改进时保留原值。
                         res = Math.min(res, totalQuality * ratio);
                     }
                 }
@@ -117,7 +119,6 @@ public class LT0857MinimumCostToHireKWorkers {
 
     /**
      * 解法 3 · 堆、排序
-     * 代码使用双端队列。与首解相比，省去递归调用。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(sort) + nlog k)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/857.%20Minimum%20Cost%20to%20Hire%20K%20Workers
      */
@@ -133,17 +134,19 @@ public class LT0857MinimumCostToHireKWorkers {
             for (int i = 0; i < quality.length; ++i)
               workers[i] = new Pair<>((double) wage[i] / quality[i], quality[i]);
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 workers 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(workers, Comparator.comparingDouble(Pair::getKey));
 
             for (Pair<Double, Integer> worker : workers) {
               final double wagePerQuality = worker.getKey();
               final int q = worker.getValue();
+              // 2. 样例 1 中，观察本行执行后 maxHeap 的变化（节选）  [20] → [20,5] → [20,5,10]。
               maxHeap.offer(q);
               qualitySum += q;
               if (maxHeap.size() > k)
                 qualitySum -= maxHeap.poll();
               if (maxHeap.size() == k)
+                // 3. ans 是滚动维护的历史最小值。新候选 qualitySum * wagePerQuality 不能改进时保留原值。
                 ans = Math.min(ans, qualitySum * wagePerQuality);
             }
 

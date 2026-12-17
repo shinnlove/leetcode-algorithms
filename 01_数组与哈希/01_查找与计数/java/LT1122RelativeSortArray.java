@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1122 · 数组的相对排序 / Relative Sort Array · Easy
+ * 配套笔记  ../LT_1122_数组与哈希_数组的相对排序.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,1,3,2,4,6,7,9,2,19],[2,1,4,3,9,6]] → [2,2,2,1,4,3,3,9,6,7,19]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #906
  * https://leetcode.cn/problems/relative-sort-array/
  * 自定义排序、计数排序、哈希表
@@ -43,13 +46,13 @@ public class LT1122RelativeSortArray {
             public int[] relativeSortArray(int[] arr1, int[] arr2) {
                 Map<Integer, Integer> pos = new HashMap<>(arr2.length);
                 for (int i = 0; i < arr2.length; ++i) {
+                    // 样例 1 中，观察本行执行后 pos 的变化（节选）  {2:0} → {1:1,2:0} → {1:1,2:0,4:2} → {1:1,2:0,3:3,4:2}。
                     pos.put(arr2[i], i);
                 }
                 int[][] arr = new int[arr1.length][0];
                 for (int i = 0; i < arr.length; ++i) {
                     arr[i] = new int[] {arr1[i], pos.getOrDefault(arr1[i], arr2.length + arr1[i])};
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(arr, (a, b) -> a[1] - b[1]);
                 for (int i = 0; i < arr.length; ++i) {
                     arr1[i] = arr[i][0];
@@ -71,8 +74,10 @@ public class LT1122RelativeSortArray {
                 int[] cnt = new int[1001];
                 int mi = 1001, mx = 0;
                 for (int x : arr1) {
+                    // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x];
                     mi = Math.min(mi, x);
+                    // 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
                 int m = arr1.length;
@@ -80,6 +85,7 @@ public class LT1122RelativeSortArray {
                 int i = 0;
                 for (int x : arr2) {
                     while (cnt[x] > 0) {
+                        // 3. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                         --cnt[x];
                         ans[i++] = x;
                     }
@@ -111,13 +117,14 @@ public class LT1122RelativeSortArray {
                 List<Integer> end = new ArrayList<>();
                 for (int num : arr1) {
                     if (!arr2Set.contains(num)) end.add(num);
+                    // 1. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(num, count.getOrDefault(num, 0) + 1);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(end);
 
                 List<Integer> res = new ArrayList<>();
                 for (int num : arr2) {
+                    // 2. 样例 1 中，观察本行执行后 freq 的变化（节选）  3 → 1 → 1 → 2。
                     int freq = count.get(num);
                     for (int i = 0; i < freq; i++) res.add(num);
                 }

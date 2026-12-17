@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 643 · 子数组最大平均数 I / Maximum Average Subarray I · Easy
+ * 配套笔记  ../LT_0643_滑动窗口_子数组最大平均数_I.md
+ * 固定 k 个元素维护和。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,12,-5,-6,50,3],4] → 12.75
+ * 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
  * 03_滑动窗口 / 02_定长窗口 · 全局 #146
  * https://leetcode.cn/problems/maximum-average-subarray-i/
  * 滑动窗口
@@ -34,10 +38,12 @@ public class LT0643MaximumAverageSubarrayI {
             public double findMaxAverage(int[] nums, int k) {
                 int s = 0;
                 for (int i = 0; i < k; ++i) {
+                    // 1. 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += nums[i];
                 }
                 int ans = s;
                 for (int i = k; i < nums.length; ++i) {
+                    // 2. 本轮对 s 的贡献是 (nums[i] - nums[i - k])。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += (nums[i] - nums[i - k]);
                     ans = Math.max(ans, s);
                 }

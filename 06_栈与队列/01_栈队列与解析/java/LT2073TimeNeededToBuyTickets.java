@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2073 · 买票需要的时间 / Time Needed to Buy Tickets · Easy
+ * 配套笔记  ../LT_2073_栈与队列_买票需要的时间.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,2],2] → 6
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #754
  * https://leetcode.cn/problems/time-needed-to-buy-tickets/
  * 一次遍历、Queue
@@ -39,6 +42,7 @@ public class LT2073TimeNeededToBuyTickets {
             public int timeRequiredToBuy(int[] tickets, int k) {
                 int ans = 0;
                 for (int i = 0; i < tickets.length; ++i) {
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  2 → 4 → 6。
                     ans += Math.min(tickets[i], i <= k ? tickets[k] : tickets[k] - 1);
                 }
                 return ans;
@@ -59,13 +63,13 @@ public class LT2073TimeNeededToBuyTickets {
                 Queue<Integer> queue = new LinkedList<>();
 
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 queue 的变化（节选）  [0] → [0,1] → [0,1,2]。
                     queue.add(i);
                 }
 
                 int time = 0;
                 while (!queue.isEmpty()) {
                     time++;
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int cur = queue.poll();
                     tickets[cur]--;
                     if (tickets[cur] == 0) {

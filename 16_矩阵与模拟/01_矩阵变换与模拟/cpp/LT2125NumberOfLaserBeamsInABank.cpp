@@ -1,4 +1,7 @@
 // LeetCode 2125 · 银行中的激光束数量 / Number of Laser Beams in a Bank · Medium
+// 配套笔记  ../LT_2125_矩阵与模拟_银行中的激光束数量.md
+// 手算样例 1（参数列表 → 参考结果）  [["011001","000000","010100","001000"]] → 8
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1415
 // https://leetcode.cn/problems/number-of-laser-beams-in-a-bank/
 // 逐行统计
@@ -40,6 +43,7 @@ public:
 
         for (int i = 1; i < bank.size(); i++) {
             int curr = countOnes(bank[i]);
+            // 边界自测  令 curr 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (curr > 0) {
                 res += prev * curr;
                 prev = curr;

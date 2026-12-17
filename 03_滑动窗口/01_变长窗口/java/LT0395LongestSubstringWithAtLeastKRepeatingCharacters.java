@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 395 · 至少有 K 个重复字符的最长子串 / Longest Substring with At Least K Repeating Characters · Medium
+ * 配套笔记  ../LT_0395_滑动窗口_至少有_K_个重复字符的最长子串.md
+ * 限制每种字符至少出现 K 次，可枚举种类数或分治。
+ * 手算样例 1（参数列表 → 参考结果）  ["aaabb",3] → 3
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #317
  * https://leetcode.cn/problems/longest-substring-with-at-least-k-repeating-characters/
  * 分治、哈希计数
@@ -49,6 +53,7 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
             private int dfs(int l, int r) {
                 int[] cnt = new int[26];
                 for (int i = l; i <= r; ++i) {
+                    // 1. cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                 }
                 char split = 0;
@@ -59,6 +64,7 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
                     }
                 }
                 if (split == 0) {
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     return r - l + 1;
                 }
                 int i = l;
@@ -75,6 +81,7 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
                         ++j;
                     }
                     int t = dfs(i, j - 1);
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, t);
                     i = j;
                 }
@@ -85,7 +92,6 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
 
     /**
      * 解法 2 · 哈希计数
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 时间 O(26n) = O(n)，空间 O(26) = O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/395.%20Longest%20Substring%20with%20At%20Least%20K%20Repeating%20Characters
      */
@@ -94,6 +100,7 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
           public int longestSubstring(String s, int k) {
             int ans = 0;
             for (int n = 1; n <= 26; ++n)
+              // 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
               ans = Math.max(ans, longestSubstringWithNUniqueLetters(s, k, n));
             return ans;
           }
@@ -119,6 +126,7 @@ public class LT0395LongestSubstringWithAtLeastKRepeatingCharacters {
               // Since both the number of unique letters and the number of letters
               // having frequency >= k are equal to n, this is a valid window.
               if (lettersHavingKFreq == n) // Implicit: uniqueLetters == n
+                // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 res = Math.max(res, r - l + 1);
             }
 

@@ -1,4 +1,8 @@
 # LeetCode 203 · 移除链表元素 / Remove Linked List Elements · Easy
+# 配套笔记  ../LT_0203_链表_移除链表元素.md
+# 用哑节点统一移除头部与中间节点。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,6,3,4,5,6],6] → [1,2,3,4,5]
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #366
 # https://leetcode.cn/problems/remove-linked-list-elements/
 # 题解实现、枚举所有候选
@@ -28,16 +32,20 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def removeElements(self, head: ListNode, val: int) -> ListNode:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = ListNode(-1, head)
         pre = dummy
         while pre.next:
             if pre.next.val != val:
+                # 2. 样例 1 中的一步  pre.next=4→5→6, pre=3→4→5→6 → pre=4→5→6。
                 pre = pre.next
             else:
+                # 3. 改写当前后继使链条反向。下一轮要接着走原来的后继，因此必须保留那条路径。
                 pre.next = pre.next.next
         return dummy.next
 
 # 解法 2 · 枚举所有候选
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # A straightforward approach is to extract all values we want to keep into an array, then build a new linked list from scratch. We traverse the original list, skipping nodes with the target value, and collect the remaining values. Finally, we create new nodes from this array and link them together. This works but requires extra space and creates entirely new nodes.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-linked-list-elements.md
@@ -63,6 +71,7 @@ class SolutionV2:
         cur = res
         for i in range(1, len(arr)):
             node = ListNode(arr[i])
+            # 把 cur 的后继改为 node。在这里断开旧边前，确认原后继仍可通过其他变量找到。
             cur.next = node
             cur = cur.next
 
@@ -73,6 +82,7 @@ Solution = SolutionV1
 
 
 # 解法 3 · 递归
+# 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 # Recursion naturally fits linked list problems because each node is structurally similar to the rest of the list. We recursively process the remainder of the list first, then decide whether to include the current node. If the current node matches the target value, we skip it by returning the already-processed next portion. Otherwise, we attach the current node to the processed tail and return it.
 # 时间: O(n) 空间: O(n) for recursion stack.
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-linked-list-elements.md

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2221 · 数组的三角和 / Find Triangular Sum of an Array · Medium
+ * 配套笔记  ../LT_2221_数学与数论_数组的三角和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → 8
+ * 自测  若计算中含有除法，先确认是否可以整除。对分子取模后直接做整数除法可能改变结果。
  * 20_数学与数论 / 03_组合计数与模运算 · 全局 #1312
  * https://leetcode.cn/problems/find-triangular-sum-of-an-array/
  * 模拟、组合数学
@@ -49,7 +52,6 @@ public class LT2221FindTriangularSumOfAnArray {
 
     /**
      * 解法 2 · 组合数学
-     * 完整实现位于本题的 Java 文件。返回处 `return ans % MOD` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/75/b/2221.md
      */
@@ -98,8 +100,10 @@ public class LT2221FindTriangularSumOfAnArray {
 
             private int pow(int x, int n) {
                 int res = 1;
+                // 1. 边界自测  令 n 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (n > 0) {
                     if (n % 2 > 0) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 1 → 1 → 1。
                         res = res * x % MOD;
                     }
                     x = x * x % MOD;

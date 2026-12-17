@@ -1,4 +1,7 @@
 // LeetCode 1827 · 最少操作使数组递增 / Minimum Operations to Make the Array Increasing · Easy
+// 配套笔记  ../LT_1827_贪心_最少操作使数组递增.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,1,1]] → 3
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1228
 // https://leetcode.cn/problems/minimum-operations-to-make-the-array-increasing/
 // 一次遍历

@@ -1,4 +1,7 @@
 // LeetCode 839 · 相似字符串组 / Similar String Groups · Hard
+// 配套笔记  ../LT_0839_图与网格搜索_相似字符串组.md
+// 手算样例 1（参数列表 → 参考结果）  [["tars","rats","arts","star"]] → 2
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1074
 // https://leetcode.cn/problems/similar-string-groups/
 // 并查集
@@ -19,7 +22,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -37,6 +39,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -69,7 +72,6 @@ public:
 }
 
 // 解法 2 · 并查集、哈希计数、哈希集合
-// 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n^2 * l), l is the average length of words，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/similar-string-groups.cpp
 namespace method2 {

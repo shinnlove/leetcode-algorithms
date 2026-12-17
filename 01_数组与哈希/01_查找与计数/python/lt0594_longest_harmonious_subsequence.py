@@ -1,4 +1,8 @@
 # LeetCode 594 · 最长和谐子序列 / Longest Harmonious Subsequence · Easy
+# 配套笔记  ../LT_0594_数组与哈希_最长和谐子序列.md
+# 候选值只能相差一，比较相邻频次。
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,2,2,5,2,3,7]] → 5
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #458
 # https://leetcode.cn/problems/longest-harmonious-subsequence/
 # 哈希表
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0594.Longest%20Harmonious%20Subsequence/README.md
 class SolutionV1:
     def findLHS(self, nums: list[int]) -> int:
+        # 样例 1 中的一步  nums=[1,3,2,2,5,2,3,7] → cnt={1:1,3:2,2:3,5:1,7:1}。
         cnt = Counter(nums)
         return max((c + cnt[x + 1] for x, c in cnt.items() if cnt[x + 1]), default=0)
 
@@ -45,5 +50,6 @@ class SolutionV2(object):
         longest = 0
         for num in nums_set:
             if num + 1 in counter:
+                # longest 是滚动维护的历史最大值。新候选 counter[num] + counter[num + 1] 不能改进时保留原值。
                 longest = max(longest, counter[num] + counter[num + 1])
         return longest

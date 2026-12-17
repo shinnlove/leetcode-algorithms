@@ -1,4 +1,8 @@
 // LeetCode 1909 · 删除一个元素使数组严格递增 / Remove One Element to Make the Array Strictly Increasing · Easy
+// 配套笔记  ../LT_1909_数组与哈希_删除一个元素使数组严格递增.md
+// 遍历：枚举删除位置再检查严格递增需要 O(n^2)。 n 通常不超过 10^3 量级时尚可，但只需删除至多一个元素，破坏点至多一处。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,10,5,7]] → true
+// 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
 // 01_数组与哈希 / 02_数组原地处理 · 全局 #1061
 // https://leetcode.cn/problems/remove-one-element-to-make-the-array-strictly-increasing/
 // 遍历
@@ -21,6 +25,7 @@ public:
                 if (i == k) {
                     continue;
                 }
+                // 边界自测  令 pre 恰好等于 nums[i]，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (pre >= nums[i]) {
                     return false;
                 }

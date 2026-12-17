@@ -1,4 +1,7 @@
 // LeetCode 861 · 翻转矩阵后的得分 / Score After Flipping Matrix · Medium
+// 配套笔记  ../LT_0861_贪心_翻转矩阵后的得分.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,1],[1,0,1,0],[1,1,0,0]]] → 39
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1620
 // https://leetcode.cn/problems/score-after-flipping-matrix/
 // 贪心、Heuristic
@@ -27,6 +30,7 @@ public:
         for (int j = 0; j < n; ++j) {
             int cnt = 0;
             for (int i = 0; i < m; ++i) {
+                // 本轮对 cnt 的贡献是 grid[i][j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += grid[i][j];
             }
             ans += max(cnt, m - cnt) * (1 << (n - j - 1));
@@ -37,7 +41,6 @@ public:
 }
 
 // 解法 2 · Heuristic
-// 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/861.%20Score%20After%20Flipping%20Matrix
 namespace method2 {
@@ -60,6 +63,7 @@ class Solution {
 
     // Add a binary number for each row.
     for (const vector<int>& row : grid)
+      // 本轮对 ans 的贡献是 binary(row)。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += binary(row);
 
     return ans;

@@ -17,6 +17,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2347 · 最好的扑克手牌 / Best Poker Hand · Easy
+ * 配套笔记  ../LT_2347_数组与哈希_最好的扑克手牌.md
+ * 手算样例 1（参数列表 → 参考结果）  [[13,2,3,1,9],["a","a","a","a","a"]] → "Flush"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1807
  * https://leetcode.cn/problems/best-poker-hand/
  * 计数
@@ -59,7 +62,6 @@ public class LT2347BestPokerHand {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2301_2400/s2347_best_poker_hand/Solution.java
      */
@@ -69,6 +71,7 @@ public class LT2347BestPokerHand {
                 HashMap<Character, Integer> map = new HashMap<>();
                 for (char suit : suits) {
                     if (map.containsKey(suit)) {
+                        // 样例 1 中，观察本行执行后 map 的变化（节选）  {a:2} → {a:3} → {a:4} → {a:5}。
                         map.put(suit, map.get(suit) + 1);
                         if (map.get(suit) == 5) {
                             return "Flush";
@@ -99,7 +102,6 @@ public class LT2347BestPokerHand {
 
     /**
      * 解法 3 · 哈希表、哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2347.java
      */
@@ -115,6 +117,7 @@ public class LT2347BestPokerHand {
             }
             Map<Integer, Integer> map = new HashMap<>();
             for (int i : ranks) {
+                // 查 map 时，键 i 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(i, map.getOrDefault(i, 0) + 1);
             }
             for (Map.Entry<Integer, Integer> entry : map.entrySet()) {

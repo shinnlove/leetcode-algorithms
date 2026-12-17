@@ -1,4 +1,8 @@
 # LeetCode 693 · 交替位二进制数 / Binary Number with Alternating Bits · Easy
+# 配套笔记  ../LT_0693_位运算_交替位二进制数.md
+# 模拟：判断相邻二进制位是否严格交替。逐位比较即可。   反复取最低位并右移，与上一比特相同则失败，扫完为真。
+# 手算样例 1（参数列表 → 参考结果）  [5] → true
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #875
 # https://leetcode.cn/problems/binary-number-with-alternating-bits/
 # 模拟、位运算
@@ -24,6 +28,7 @@ class SolutionV1:
     def hasAlternatingBits(self, n: int) -> bool:
         prev = -1
         while n:
+            # 样例 1 中的一步  n=5 → curr=1。
             curr = n & 1
             if prev == curr:
                 return False

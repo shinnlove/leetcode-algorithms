@@ -1,4 +1,7 @@
 # LeetCode 2364 · 统计坏数对的数目 / Count Number of Bad Pairs · Medium
+# 配套笔记  ../LT_2364_数组与哈希_统计坏数对的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,1,3,3]] → 5
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1059
 # https://leetcode.cn/problems/count-number-of-bad-pairs/
 # 式子转换 + 哈希表、枚举所有候选
@@ -26,6 +29,7 @@ class SolutionV1:
         cnt = Counter()
         ans = 0
         for i, x in enumerate(nums):
+            # 本轮对 ans 的贡献是 i - cnt[i - x]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += i - cnt[i - x]
             cnt[i - x] += 1
         return ans
@@ -38,8 +42,10 @@ class SolutionV2:
     def countBadPairs(self, nums: List[int]) -> int:
         n, res = len(nums), 0
         for i in range(n - 1):
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 if j - i != nums[j] - nums[i]:
+                    # 2. 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += 1
         return res
 

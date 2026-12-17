@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1888 · 使二进制字符串字符交替的最少反转次数 / Minimum Number of Flips to Make the Binary String Alternating · Medium
+ * 配套笔记  ../LT_1888_滑动窗口_使二进制字符串字符交替的最少反转次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["111000"] → 2
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #789
  * https://leetcode.cn/problems/minimum-number-of-flips-to-make-the-binary-string-alternating/
  * 滑动窗口、动态规划、枚举所有候选
@@ -58,6 +61,7 @@ public class LT1888MinimumNumberOfFlipsToMakeTheBinaryStringAlternating {
                     if (s.charAt(i) != target.charAt((i + n) & 1)) {
                         ++cnt;
                     }
+                    // ans 是滚动维护的历史最小值。新候选 Math.min(cnt, n - cnt) 不能改进时保留原值。
                     ans = Math.min(ans, Math.min(cnt, n - cnt));
                 }
                 return ans;
@@ -81,6 +85,7 @@ public class LT1888MinimumNumberOfFlipsToMakeTheBinaryStringAlternating {
                     if ((i & 1) == 1) {
                         start_1 += s.charAt(i) == '1' ? 1 : 0;
                     } else {
+                        // 1. 样例 1 中，观察本行执行后 start_1 的变化（节选）  0 → 1 → 2。
                         start_1 += s.charAt(i) == '0' ? 1 : 0;
                     }
                 }
@@ -103,6 +108,7 @@ public class LT1888MinimumNumberOfFlipsToMakeTheBinaryStringAlternating {
                         dp0--;
                         dp1++;
                     }
+                    // 2. ans 是滚动维护的历史最小值。新候选 Math.min(dp0, dp1) 不能改进时保留原值。
                     ans = Math.min(ans, Math.min(dp0, dp1));
                 }
 
@@ -130,6 +136,7 @@ public class LT1888MinimumNumberOfFlipsToMakeTheBinaryStringAlternating {
                 }
 
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 newS 的变化（节选）  "111000" → "110001" → "100011" → "000111"。
                     String newS = s.substring(i) + s.substring(0, i);
                     res = Math.min(res, Math.min(diff(alt1, newS), diff(alt2, newS)));
                 }

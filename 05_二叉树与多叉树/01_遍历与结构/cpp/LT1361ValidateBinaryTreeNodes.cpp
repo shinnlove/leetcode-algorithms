@@ -1,4 +1,7 @@
 // LeetCode 1361 · 验证二叉树 / Validate Binary Tree Nodes · Medium
+// 配套笔记  ../LT_1361_二叉树与多叉树_验证二叉树.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[1,-1,3,-1],[2,-1,-1,-1]] → true
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1224
 // https://leetcode.cn/problems/validate-binary-tree-nodes/
 // 并查集、入度统计 + BFS、深度优先搜索
@@ -20,6 +23,7 @@ public:
         bool vis[n];
         memset(vis, 0, sizeof(vis));
         function<int(int)> find = [&](int x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             return p[x] == x ? x : p[x] = find(p[x]);
         };
         for (int i = 0, m = n; i < m; ++i) {
@@ -29,6 +33,7 @@ public:
                         return false;
                     }
                     p[find(i)] = find(j);
+                    // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = true;
                     --n;
                 }
@@ -77,7 +82,6 @@ public:
         vis.insert(root);
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int i = q.front();
             q.pop();
 

@@ -1,4 +1,7 @@
 # LeetCode 3007 · 价值和小于等于 K 的最大数字 / Maximum Number That Sum of the Prices Is Less Than or Equal to K · Medium
+# 配套笔记  ../LT_3007_动态规划_价值和小于等于_K_的最大数字.md
+# 手算样例 1（参数列表 → 参考结果）  [9,1] → 6
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #1689
 # https://leetcode.cn/problems/maximum-number-that-sum-of-the-prices-is-less-than-or-equal-to-k/
 # 二分查找 + 数位 DP、二分查找、位运算、试填法（逐位构造）
@@ -24,7 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/3000-3099/3007.Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K/README.md
 class SolutionV1:
     def findMaximumNumber(self, k: int, x: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(pos, limit, cnt):
             if pos == 0:
@@ -32,6 +35,7 @@ class SolutionV1:
             ans = 0
             up = (self.num >> (pos - 1) & 1) if limit else 1
             for i in range(up + 1):
+                # 2. 样例 1 中的一步  ans=0, pos=1, limit=False → ans=1。
                 ans += dfs(pos - 1, limit and i == up, cnt + (i == 1 and pos % x == 0))
             return ans
 
@@ -48,7 +52,6 @@ class SolutionV1:
         return l
 
 # 解法 2 · 二分查找、位运算
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(log 10^5)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3007.%20Maximum%20Number%20That%20Sum%20of%20the%20Prices%20Is%20Less%20Than%20or%20Equal%20to%20K
 class SolutionV2:
@@ -60,6 +63,7 @@ class SolutionV2:
       num += 1
       for i in range(num.bit_length(), 0, -1):
         if i % x == 0:
+          # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
           groupSize = 1 << i
           halfGroupSize = 1 << i - 1
           sumPrices += num // groupSize * halfGroupSize
@@ -82,6 +86,7 @@ class SolutionV3:
             cnt = (pre1 << i) + (i // x << i >> 1)
             if cnt <= k:
                 k -= cnt
+                # 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 num |= 1 << i
                 pre1 += (i + 1) % x == 0
         return num - 1

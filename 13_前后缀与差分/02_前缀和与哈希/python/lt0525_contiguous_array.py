@@ -1,4 +1,8 @@
 # LeetCode 525 · 连续数组 / Contiguous Array · Medium
+# 配套笔记  ../LT_0525_前后缀与差分_连续数组.md
+# 把零映射为负一，等量问题转为和为零。
+# 手算样例 1（参数列表 → 参考结果）  [[0,1]] → 2
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #204
 # https://leetcode.cn/problems/contiguous-array/
 # 前缀和 + 哈希表、枚举所有候选
@@ -26,10 +30,13 @@ class SolutionV1:
         d = {0: -1}
         ans = s = 0
         for i, x in enumerate(nums):
+            # 1. 本轮对 s 的贡献是 1 if x else -1。手推时保留累加前后的两个值，检查是否多算了一次。
             s += 1 if x else -1
             if s in d:
+                # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, i - d[s])
             else:
+                # 3. 样例 1 中的一步  s=-1, i=0 → d[-1]=0。
                 d[s] = i
         return ans
 
@@ -59,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/525.%20Contiguous%20Array
 class SolutionV3:
@@ -70,6 +76,7 @@ class SolutionV3:
 
     for i, num in enumerate(nums):
       prefix += 1 if num else -1
+      # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
       ans = max(ans, i - prefixToIndex.setdefault(prefix, i))
 
     return ans

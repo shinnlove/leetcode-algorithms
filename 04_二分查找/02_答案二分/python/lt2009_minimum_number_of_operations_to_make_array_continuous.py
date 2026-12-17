@@ -1,4 +1,7 @@
 # LeetCode 2009 · 使数组连续的最少操作数 / Minimum Number of Operations to Make Array Continuous · Hard
+# 配套笔记  ../LT_2009_二分查找_使数组连续的最少操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,2,5,3]] → 0
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1494
 # https://leetcode.cn/problems/minimum-number-of-operations-to-make-array-continuous/
 # 排序 + 去重 + 二分查找、排序 + 去重 + 双指针、滑动窗口 (优化)
@@ -23,12 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2009.Minimum%20Number%20of%20Operations%20to%20Make%20Array%20Continuous/README.md
 class SolutionV1:
     def minOperations(self, nums: list[int]) -> int:
+        # 1. 样例 1 中的一步  nums=[4,2,5,3] → ans=4, n=4。
         ans = n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(set(nums))
         for i, v in enumerate(nums):
             # 定位第一个严格大于目标值的位置，相等元素会被归到左侧。
             j = bisect_right(nums, v + n - 1)
+            # 2. ans 是滚动维护的历史最小值。新候选 n - (j - i) 不能改进时保留原值。
             ans = min(ans, n - (j - i))
         return ans
 
@@ -39,12 +43,12 @@ class SolutionV1:
 class SolutionV2:
     def minOperations(self, nums: list[int]) -> int:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(set(nums))
         ans, j = n, 0
         for i, v in enumerate(nums):
             while j < len(nums) and nums[j] - v <= n - 1:
                 j += 1
+            # ans 是滚动维护的历史最小值。新候选 n - (j - i) 不能改进时保留原值。
             ans = min(ans, n - (j - i))
         return ans
 
@@ -55,7 +59,7 @@ class SolutionV2:
 class SolutionV3:
     def minOperations(self, nums: List[int]) -> int:
         length = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         res = length
         n = 1

@@ -1,4 +1,7 @@
 # LeetCode 1110 · 删点成林 / Delete Nodes And Return Forest · Medium
+# 配套笔记  ../LT_1110_二叉树与多叉树_删点成林.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7],[3,5]] → [[1,2,null,4],[6],[7]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #572
 # https://leetcode.cn/problems/delete-nodes-and-return-forest/
 # DFS、哈希集合
@@ -32,8 +35,10 @@ class SolutionV1:
         self, root: Optional[TreeNode], to_delete: list[int]
     ) -> list[TreeNode]:
         def dfs(root: Optional[TreeNode]) -> Optional[TreeNode]:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return None
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root.left, root.right = dfs(root.left), dfs(root.right)
             if root.val not in s:
                 return root
@@ -43,6 +48,7 @@ class SolutionV1:
                 ans.append(root.right)
             return None
 
+        # 3. 样例 1 中的一步  to_delete=[3,5] → s={3,5}。
         s = set(to_delete)
         ans = []
         if dfs(root):
@@ -50,7 +56,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，辅助 O(h + d), d is the number of to_delete
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/delete-nodes-and-return-forest.cpp
 # Time:  O(n)

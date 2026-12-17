@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 488 · 祖玛游戏 / Zuma Game · Hard
+ * 配套笔记  ../LT_0488_动态规划_祖玛游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  ["WRRBBW","RB"] → -1
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #1448
  * https://leetcode.cn/problems/zuma-game/
  * DFS、记忆化、哈希集合
@@ -27,7 +30,6 @@ public class LT0488ZumaGame {
 
     /**
      * 解法 1 · DFS、记忆化、哈希集合
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(m^2n^2), 其中 m = ／board／ and n = ／hand／，空间 O(m^2n^2)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/488.%20Zuma%20Game
      */
@@ -43,6 +45,7 @@ public class LT0488ZumaGame {
             final String hashKey = board + '#' + hand;
             if (mem.containsKey(hashKey))
               return mem.get(hashKey);
+            // 1. 样例 1 中，观察本行执行后 board 的变化（节选）  "WRRBBW#" → "RWRRBBW#" → "BRWRRBBW#" → "RBWRRBBW#"。
             board = deDup(board);
             if (board.equals("#"))
               return 0;
@@ -59,6 +62,7 @@ public class LT0488ZumaGame {
             if (sb.length() == 0) // infeasible
               return Integer.MAX_VALUE;
 
+            // 2. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
             int ans = Integer.MAX_VALUE;
 
             for (int i = 0; i < board.length(); ++i)
@@ -68,6 +72,7 @@ public class LT0488ZumaGame {
                 String newBoard = board.substring(0, i) + hs.charAt(j) + board.substring(i);
                 final int res = dfs(newBoard, newHand, mem);
                 if (res < Integer.MAX_VALUE)
+                  // 3. ans 是滚动维护的历史最小值。新候选 1 + res 不能改进时保留原值。
                   ans = Math.min(ans, 1 + res);
               }
 
@@ -236,12 +241,13 @@ public class LT0488ZumaGame {
             private static long encode(String stateStr, boolean sortFlag) {
                 final char[] stateChars = stateStr.toCharArray();
                 if (sortFlag) {
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                    // 1. 直接重排 stateChars 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                     Arrays.sort(stateChars);
                 }
 
                 long stateBits = 0;
                 for (char ch : stateChars) {
+                    // 2. 样例 1 中，观察本行执行后 stateBits 的变化（节选）  4 → 33 → 265 → 2123。
                     stateBits = (stateBits << 3) | Zuma.encode(ch);
                 }
                 return stateBits;
@@ -264,7 +270,7 @@ public class LT0488ZumaGame {
 
     /**
      * 解法 3 · 动态规划、哈希表、递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
+     * 以 dfs(board, hand) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0401_0500/s0488_zuma_game/Solution.java
      */
@@ -322,6 +328,7 @@ public class LT0488ZumaGame {
                 int i = 1;
                 while (i < original.length()) {
                     if (original.charAt(i) == original.charAt(i - 1)) {
+                        // 样例 1 中，观察本行执行后 count 的变化（节选）  2 → 3 → 2 → 2。
                         count++;
                         i++;
                     } else {

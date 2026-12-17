@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 261 · 以图判树 / Graph Valid Tree · Medium
+ * 配套笔记  ../LT_0261_图与网格搜索_以图判树.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[0,1],[0,2],[0,3],[1,4]]] → true
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #784
  * https://leetcode.cn/problems/graph-valid-tree/
  * 并查集、DFS、广度优先搜索
@@ -49,6 +52,7 @@ public class LT0261GraphValidTree {
                     p[i] = i;
                 }
                 for (int[] e : edges) {
+                    // 1. 样例 1 中，观察本行执行后 pa 的变化（节选）  0 → 1 → 2 → 3。
                     int pa = find(e[0]), pb = find(e[1]);
                     if (pa == pb) {
                         return false;
@@ -61,6 +65,7 @@ public class LT0261GraphValidTree {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -70,6 +75,7 @@ public class LT0261GraphValidTree {
 
     /**
      * 解法 2 · DFS
+     * 以 dfs(0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 并查集按边检测环。也可先要求边数为 $n-1$，再从 $0$ 做 DFS，访问结点数等于 $n$ 则连通且无额外边。 我们也可以使用深度优先搜索来判断是否存在环。我们可以使用一个数组 $vis$ 来记录访问过的节点，搜索时，我们先将节点标记为已访问，然后遍历与该节点相邻的节点，如果相邻节点已经访问过，则跳过，否则递归访问相邻节点。最后，我们判断是否所有节点都被访问过，如果有未访问过的节点，说明无法构成树，返回 `false`。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是节点数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0261.Graph%20Valid%20Tree/README.md
@@ -96,6 +102,7 @@ public class LT0261GraphValidTree {
             }
 
             private void dfs(int i) {
+                // 样例 1 中，观察本行执行后 vis 的变化（节选）  [0] → [0,1] → [0,1,4] → [0,1,2,4]。
                 vis.add(i);
                 for (int j : g[i]) {
                     if (!vis.contains(j)) {
@@ -121,6 +128,7 @@ public class LT0261GraphValidTree {
 
                 List<List<Integer>> adj = new ArrayList<>();
                 for (int i = 0; i < n; i++) {
+                    // 样例 1 中，观察本行执行后 adj 的变化（节选）  [[]] → [[],[]] → [[],[],[]] → [[],[],[],[]]。
                     adj.add(new ArrayList<>());
                 }
 
@@ -135,7 +143,6 @@ public class LT0261GraphValidTree {
                 visit.add(0);
 
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] pair = q.poll();
                     int node = pair[0], parent = pair[1];
                     for (int nei : adj.get(node)) {

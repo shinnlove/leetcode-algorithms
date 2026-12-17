@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1901 · 寻找峰值 II / Find a Peak Element II · Medium
+ * 配套笔记  ../LT_1901_二分查找_寻找峰值_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4],[3,2]]] → [0,1]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #534
  * https://leetcode.cn/problems/find-a-peak-element-ii/
  * 二分查找
@@ -36,11 +39,14 @@ public class LT1901FindAPeakElementII {
                 int l = 0, r = mat.length - 1;
                 int n = mat[0].length;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     int j = maxPos(mat[mid]);
                     if (mat[mid][j] > mat[mid + 1][j]) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }

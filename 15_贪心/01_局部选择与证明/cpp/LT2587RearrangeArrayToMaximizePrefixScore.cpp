@@ -1,4 +1,7 @@
 // LeetCode 2587 · 重排数组以得到最大前缀分数 / Rearrange Array to Maximize Prefix Score · Medium
+// 配套笔记  ../LT_2587_贪心_重排数组以得到最大前缀分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,-1,0,1,-3,3,-3]] → 6
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1927
 // https://leetcode.cn/problems/rearrange-array-to-maximize-prefix-score/
 // 贪心 + 排序
@@ -14,11 +17,11 @@ namespace method1 {
 class Solution {
 public:
     int maxScore(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(nums.rbegin(), nums.rend());
         long long s = 0;
         int n = nums.size();
         for (int i = 0; i < n; ++i) {
+            // 本轮对 s 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += nums[i];
             if (s <= 0) {
                 return i;
@@ -30,7 +33,6 @@ public:
 }
 
 // 解法 2 · 排序、前缀和
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间 O(sort)，空间 O(sort)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2587.%20Rearrange%20Array%20to%20Maximize%20Prefix%20Score
 namespace method2 {
@@ -39,11 +41,11 @@ class Solution {
   int maxScore(vector<int>& nums) {
     long prefix = 0;
 
-    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     ranges::sort(nums, greater<>());
 
     for (int i = 0; i < nums.size(); ++i) {
       prefix += nums[i];
+      // 边界自测  令 prefix 恰好等于 0，仍会进入这一分支。若改变比较符号，最小反例是什么？
       if (prefix <= 0)
         return i;
     }

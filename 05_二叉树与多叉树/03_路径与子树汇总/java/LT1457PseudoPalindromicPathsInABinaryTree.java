@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1457 · 二叉树中的伪回文路径 / Pseudo-Palindromic Paths in a Binary Tree · Medium
+ * 配套笔记  ../LT_1457_二叉树与多叉树_二叉树中的伪回文路径.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,1,3,1,null,1]] → 2
+ * 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
  * 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1713
  * https://leetcode.cn/problems/pseudo-palindromic-paths-in-a-binary-tree/
  * DFS + 位运算、显式栈 + 位运算、深度优先搜索
@@ -48,13 +51,16 @@ public class LT1457PseudoPalindromicPathsInABinaryTree {
             }
 
             private int dfs(TreeNode root, int mask) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 样例 1 中，观察本行执行后 mask 的变化（节选）  4 → 12 → 4 → 14。
                 mask ^= 1 << root.val;
                 if (root.left == null && root.right == null) {
                     return (mask & (mask - 1)) == 0 ? 1 : 0;
                 }
+                // 3. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 return dfs(root.left, mask) + dfs(root.right, mask);
             }
         }
@@ -92,6 +98,7 @@ public class LT1457PseudoPalindromicPathsInABinaryTree {
                     masks.push(0);
                 }
                 while (!nodes.isEmpty()) {
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(2) → 树节点(3) → 树节点(3) → 树节点(1)。
                     TreeNode node = nodes.pop();
                     int mask = masks.pop() ^ (1 << node.val);
                     if (node.left == null && node.right == null) {
@@ -145,14 +152,17 @@ public class LT1457PseudoPalindromicPathsInABinaryTree {
             }
 
             private int dfs(TreeNode cur, Map<Integer, Integer> count, int[] odd) {
+                // 1. 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (cur == null) return 0;
 
+                // 2. 查 count 时，键 cur.val 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 count.put(cur.val, count.getOrDefault(cur.val, 0) + 1);
                 int odd_change = (count.get(cur.val) % 2 == 1) ? 1 : -1;
                 odd[0] += odd_change;
 
                 int res;
                 if (cur.left == null && cur.right == null) {
+                    // 3. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 0 → 1。
                     res = (odd[0] <= 1) ? 1 : 0;
                 } else {
                     res = dfs(cur.left, count, odd) + dfs(cur.right, count, odd);

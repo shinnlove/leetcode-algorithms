@@ -1,4 +1,7 @@
 # LeetCode 2008 · 出租车的最大盈利 / Maximum Earnings From Taxi · Medium
+# 配套笔记  ../LT_2008_二分查找_出租车的最大盈利.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[2,5,4],[1,5,1]]] → 7
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1839
 # https://leetcode.cn/problems/maximum-earnings-from-taxi/
 # 记忆化搜索 + 二分查找、动态规划 + 二分查找、Iterate start
@@ -23,17 +26,18 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2008.Maximum%20Earnings%20From%20Taxi/README.md
 class SolutionV1:
     def maxTaxiEarnings(self, n: int, rides: list[list[int]]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int) -> int:
             if i >= len(rides):
                 return 0
+            # 2. 样例 1 中的一步  rides[0]=[1,5,1], i=0 → st=1, ed=5, tip=1。
             st, ed, tip = rides[i]
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(rides, ed, lo=i + 1, key=lambda x: x[0])
             return max(dfs(i + 1), dfs(j) + ed - st + tip)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 3. 先使 rides 有序，后面的二分才能根据中点判断整侧元素。
         rides.sort()
         return dfs(0)
 
@@ -43,17 +47,16 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2008.Maximum%20Earnings%20From%20Taxi/README.md
 class SolutionV2:
     def maxTaxiEarnings(self, n: int, rides: list[list[int]]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         rides.sort(key=lambda x: x[1])
         f = [0] * (len(rides) + 1)
         for i, (st, ed, tip) in enumerate(rides, 1):
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             j = bisect_left(rides, st + 1, hi=i, key=lambda x: x[1])
+            # 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
             f[i] = max(f[i - 1], f[j] + ed - st + tip)
         return f[-1]
 
 # 解法 3 · Iterate start
-# 完整实现位于本题的 Python 文件。返回处 `return dp[n]` 给出了这一版最终取值的位置。
 # 时间 O(n + ／rides／)，空间 O(n + ／rides／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2008.%20Maximum%20Earnings%20From%20Taxi
 class SolutionV3:
@@ -67,9 +70,9 @@ class SolutionV3:
       endToStartAndEarns[end].append((start, earn))
 
     for i in range(1, n + 1):
-      # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
       dp[i] = dp[i - 1]
       for start, earn in endToStartAndEarns[i]:
+        # 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
         dp[i] = max(dp[i], dp[start] + earn)
 
     return dp[n]

@@ -1,4 +1,7 @@
 // LeetCode 3480 · 删除一个冲突对后最大子数组数目 / Maximize Subarrays After Removing One Conflicting Pair · Hard
+// 配套笔记  ../LT_3480_前后缀与差分_删除一个冲突对后最大子数组数目.md
+// 手算样例 1（参数列表 → 参考结果）  [4,[[2,3],[1,4]]] → 9
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1459
 // https://leetcode.cn/problems/maximize-subarrays-after-removing-one-conflicting-pair/
 // 枚举 + 维护最小与次小值、优化前
@@ -37,11 +40,14 @@ public:
                     b2 = b;
                 }
             }
+            // 1. 本轮对 ans 的贡献是 b1 - a。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += b1 - a;
             cnt[b1] += b2 - b1;
+            // 2. add 是滚动维护的历史最大值。新候选 cnt[b1] 不能改进时保留原值。
             add = max(add, cnt[b1]);
         }
 
+        // 3. 本轮对 ans 的贡献是 add。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += add;
         return ans;
     }
@@ -49,7 +55,6 @@ public:
 }
 
 // 解法 2 · 优化前
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 // 时间复杂度：O(nlog n)。瓶颈在排序上。 空间复杂度：O(n)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/440/d/README.md
 namespace method2 {
@@ -72,10 +77,11 @@ public:
         for (int i = n; i > 0; i--) {
             // 维护最小 b 和次小 b
             b.insert(b.end(), groups[i].begin(), groups[i].end());
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 b 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             ranges::sort(b);
             b.resize(2);
 
+            // 2. 本轮对 ans 的贡献是 b[0] - i。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += b[0] - i;
             extra[b[0]] += b[1] - b[0];
         }

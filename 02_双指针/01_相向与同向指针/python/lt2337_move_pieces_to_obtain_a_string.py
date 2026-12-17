@@ -1,4 +1,7 @@
 # LeetCode 2337 · 移动片段得到字符串 / Move Pieces to Obtain a String · Medium
+# 配套笔记  ../LT_2337_双指针_移动片段得到字符串.md
+# 手算样例 1（参数列表 → 参考结果）  ["_L__R__R_","L______RR"] → true
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #513
 # https://leetcode.cn/problems/move-pieces-to-obtain-a-string/
 # 双指针、题解实现、Queue
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2300-2399/2337.Move%20Pieces%20to%20Obtain%20a%20String/README.md
 class SolutionV1:
     def canChange(self, start: str, target: str) -> bool:
+        # 样例 1 中的一步  start="_L__R__R_" → a=[("L",1),("R",4),("R",7)]。
         a = [(v, i) for i, v in enumerate(start) if v != '_']
         b = [(v, i) for i, v in enumerate(target) if v != '_']
         if len(a) != len(b):
@@ -60,7 +64,6 @@ class SolutionV2:
             i, j = i + 1, j + 1
 
 # 解法 3 · Queue
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/move-pieces-to-obtain-a-string.md
 class SolutionV3:
@@ -77,7 +80,6 @@ class SolutionV3:
             return False
 
         while startQ:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = startQ.popleft()
             j = targetQ.popleft()
             if start[i] != target[j]:

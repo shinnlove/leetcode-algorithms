@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2560 · 打家劫舍 IV / House Robber IV · Medium
+ * 配套笔记  ../LT_2560_二分查找_打家劫舍_IV.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,9],2] → 5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #570
  * https://leetcode.cn/problems/house-robber-iv/
  * 二分查找 + 贪心
@@ -35,10 +38,13 @@ public class LT2560HouseRobberIV {
                 // 能力定义为所偷房屋金额的最大值，房屋不能相邻，要偷至少 k 间并最小化该能力。枚举子集在 n\le 10^5 下不可行。 能力 x 越大越容易凑满 k 间，故对 x 二分。检验时从左到右贪心：金额不超过 x 且与上一间不相邻就偷，能偷满 k 则 x 可行。 bisect\_left 给出最小可行能力。
                 int left = 0, right = (int) 1e9;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (f(nums, mid) >= k) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -71,11 +77,14 @@ public class LT2560HouseRobberIV {
             public int minCapability(int[] nums, int k) {
                 int left = 0, right = 0;
                 for (int x : nums) {
+                    // 1. right 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     right = Math.max(right, x);
                 }
                 while (left + 1 < right) { // 开区间写法
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (check(nums, k, mid)) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;
@@ -91,6 +100,7 @@ public class LT2560HouseRobberIV {
                         f0 = f1;
                     } else {
                         int tmp = f1;
+                        // 4. 样例 1 中，观察本行执行后 f1 的变化（节选）  1 → 1 → 1 → 1。
                         f1 = Math.max(f1, f0 + 1);
                         f0 = tmp;
                     }
@@ -118,6 +128,7 @@ public class LT2560HouseRobberIV {
               if (numStolenHouses(nums, m) >= k)
                 r = m;
               else
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 

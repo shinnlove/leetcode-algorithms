@@ -1,4 +1,7 @@
 # LeetCode 3483 · 不同三位偶数的数目 / Unique 3-Digit Even Numbers · Easy
+# 配套笔记  ../LT_3483_数组与哈希_不同三位偶数的数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → 12
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #867
 # https://leetcode.cn/problems/unique-3-digit-even-numbers/
 # 哈希表 + 枚举、哈希集合、回溯、枚举个位数 + 组合数学
@@ -34,11 +37,11 @@ class SolutionV1:
                 for k, c in enumerate(digits):
                     if c == 0 or k in (i, j):
                         continue
+                    # 样例 1 中的一步  c=1, b=3, a=2 → s={312,132,412}。
                     s.add(c * 100 + b * 10 + a)
         return len(s)
 
 # 解法 2 · 哈希集合、回溯
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^3)，空间 O(n^3)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3483.%20Unique%203-Digit%20Even%20Numbers
 class SolutionV2:
@@ -81,6 +84,7 @@ class SolutionV3:
                 if c == 1:
                     s -= 1
                 elif c == 2:
+                    # 本轮对 s 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += 1
 
             ans += k * nz - s

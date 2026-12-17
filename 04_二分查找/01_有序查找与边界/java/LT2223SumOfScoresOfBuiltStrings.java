@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2223 · 构造字符串的总得分和 / Sum of Scores of Built Strings · Hard
+ * 配套笔记  ../LT_2223_二分查找_构造字符串的总得分和.md
+ * 手算样例 1（参数列表 → 参考结果）  ["babab"] → 9
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1819
  * https://leetcode.cn/problems/sum-of-scores-of-built-strings/
  * 题解实现
@@ -48,6 +51,7 @@ public class LT2223SumOfScoresOfBuiltStrings {
                 }
                 long ans = n;
                 for (int x : z) {
+                    // 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += x;
                 }
                 return ans;

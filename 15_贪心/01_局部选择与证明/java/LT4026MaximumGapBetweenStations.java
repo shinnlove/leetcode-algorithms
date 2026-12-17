@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 4026 · 工位的最大间隔 / Maximum Gap Between Stations · Medium
+ * 配套笔记  ../LT_4026_贪心_工位的最大间隔.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aa","aaaa"] → 3
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1493
  * https://leetcode.cn/problems/maximum-gap-between-stations/
  * 贪心
@@ -55,6 +58,7 @@ public class LT4026MaximumGapBetweenStations {
                         pre++;
                     }
 
+                    // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = Math.max(ans, suf[i + 1] - pre);
                     pre++;
                 }
@@ -67,7 +71,6 @@ public class LT4026MaximumGapBetweenStations {
 
     /**
      * 解法 2 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return result` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g4001_4100/s4026_maximum_gap_between_stations/Solution.java
      */
@@ -96,6 +99,7 @@ public class LT4026MaximumGapBetweenStations {
                     while (station[pos] != skill[i]) {
                         ++pos;
                     }
+                    // result 是滚动维护的历史最大值。新候选 last[i + 1] - pos 不能改进时保留原值。
                     result = Math.max(result, last[i + 1] - pos);
                     ++pos;
                 }

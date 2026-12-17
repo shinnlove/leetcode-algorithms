@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2126 · 摧毁小行星 / Destroying Asteroids · Medium
+ * 配套笔记  ../LT_2126_贪心_摧毁小行星.md
+ * 手算样例 1（参数列表 → 参考结果）  [10,[3,9,19,5,21]] → true
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1945
  * https://leetcode.cn/problems/destroying-asteroids/
  * 排序 + 贪心、优化前
@@ -40,7 +43,7 @@ public class LT2126DestroyingAsteroids {
     public static class Method1 {
         public static class Solution {
             public boolean asteroidsDestroyed(int mass, int[] asteroids) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先确定 asteroids 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(asteroids);
                 long m = mass;
                 for (int x : asteroids) {
@@ -56,7 +59,6 @@ public class LT2126DestroyingAsteroids {
 
     /**
      * 解法 2 · 优化前
-     * 完整实现位于本题的 Java 文件。返回处 `return true` 给出了这一版最终取值的位置。
      * 排序主导 O(n log n) 时间，计数、结果缓冲与排序工作空间保守上界 O(n)。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/274/c/2126.md
      */
@@ -65,6 +67,7 @@ public class LT2126DestroyingAsteroids {
             public boolean asteroidsDestroyed(int mass, int[] asteroids) {
                 int mx = 0;
                 for (int x : asteroids) {
+                    // mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                 }
     
@@ -97,7 +100,6 @@ public class LT2126DestroyingAsteroids {
 
     /**
      * 解法 3 · 二分查找、双指针、哈希表、排序
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+B log(M+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），B 为对随机访问序列的二分次数，M 为最大搜索范围，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2126.java
      */
@@ -106,6 +108,7 @@ public class LT2126DestroyingAsteroids {
         public boolean asteroidsDestroyed(int mass, int[] asteroids) {
             Map<Integer, Integer> map = new HashMap<>();
             for (int a : asteroids) {
+                // 1. 查 map 时，键 a 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 map.put(a, map.getOrDefault(a, 0) + 1);
             }
             int[] nums = new int[map.keySet().size()];
@@ -113,7 +116,7 @@ public class LT2126DestroyingAsteroids {
             for (int key : map.keySet()) {
                 nums[i++] = key;
             }
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 2. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
             Arrays.sort(nums);
             int startIndex = 0;
             long sum = mass;
@@ -136,6 +139,7 @@ public class LT2126DestroyingAsteroids {
 
         private int binarySearch(long sum, int[] nums, int left, int right) {
             while (left < right) {
+                // 3. 样例 1 中，观察本行执行后 mid 的变化（节选）  2 → 3 → 3。
                 int mid = left + (right - left) / 2;
                 if (nums[mid] < sum) {
                     left = mid + 1;

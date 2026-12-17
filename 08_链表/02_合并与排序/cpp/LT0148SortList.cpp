@@ -1,4 +1,8 @@
 // LeetCode 148 · 排序链表 / Sort List · Medium
+// 配套笔记  ../LT_0148_链表_排序链表.md
+// 链表归并排序，重点是切断与合并。
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,1,3]] → [1,2,3,4]
+// 自测  将其中一条链缩短到一个节点，确认它先结束时，余下节点接在哪里。
 // 08_链表 / 02_合并与排序 · 全局 #68
 // https://leetcode.cn/problems/sort-list/
 // 自底向上按步长归并、自顶向下切半归并、转存数组排序后回写链表
@@ -35,6 +39,7 @@ public:
             cur = cur->next;
         }
 
+        // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         ListNode dummy(0);
         dummy.next = head;
         int step = 1;
@@ -46,6 +51,7 @@ public:
                 ListNode* right = split(left, step);
                 curr = split(right, step);
                 ListNode* merged = merge(left, right);
+                // 2. 把 prev 的后继改为 merged。在这里断开旧边前，确认原后继仍可通过其他变量找到。
                 prev->next = merged;
                 while (prev->next) {
                     prev = prev->next;
@@ -64,6 +70,7 @@ private:
             head = head->next;
         }
         ListNode* nextPart = head->next;
+        // 3. 把 head 的后继改为 nullptr。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         head->next = nullptr;
         return nextPart;
     }
@@ -114,6 +121,7 @@ public:
         ListNode* left = head;
         ListNode* right = getMid(head);
         ListNode* temp = right->next;
+        // 1. 把 right 的后继改为 nullptr。在这里断开旧边前，确认原后继仍可通过其他变量找到。
         right->next = nullptr;
         right = temp;
 
@@ -128,12 +136,14 @@ private:
         ListNode* fast = head->next;
         while (fast && fast->next) {
             slow = slow->next;
+            // 2. 快指针一次走两步，先检查快指针本身和它的直接后继是否存在。
             fast = fast->next->next;
         }
         return slow;
     }
 
     ListNode* merge(ListNode* list1, ListNode* list2) {
+        // 3. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         ListNode dummy(0);
         ListNode* tail = &dummy;
 
@@ -161,6 +171,7 @@ private:
 }
 
 // 解法 3 · 转存数组排序后回写链表
+// 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
 // Linked lists are notoriously difficult to sort in place due to lack of random access. A straightforward workaround is to extract all node values into an array, sort the array using a built-in sorting algorithm, and then write the sorted values back into the linked list nodes. This leverages efficient array sorting while preserving the original list structure.
 // 时间: O(n log n) 空间: O(n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/sort-list.md
@@ -188,7 +199,7 @@ public:
             cur = cur->next;
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         cur = head;
         for (int val : arr) {

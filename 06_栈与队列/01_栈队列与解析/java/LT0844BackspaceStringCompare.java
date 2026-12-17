@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 844 · 比较含退格的字符串 / Backspace String Compare · Easy
+ * 配套笔记  ../LT_0844_栈与队列_比较含退格的字符串.md
+ * 可分别构造结果，也可逆向跳过待删字符。
+ * 手算样例 1（参数列表 → 参考结果）  ["ab#c","ad#c"] → true
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #453
  * https://leetcode.cn/problems/backspace-string-compare/
  * 双指针、栈、Reverse iteration
@@ -41,6 +45,7 @@ public class LT0844BackspaceStringCompare {
     public static class Method1 {
         public static class Solution {
             public boolean backspaceCompare(String s, String t) {
+                // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int i = s.length() - 1, j = t.length() - 1;
                 int skip1 = 0, skip2 = 0;
                 for (; i >= 0 || j >= 0; --i, --j) {
@@ -99,6 +104,7 @@ public class LT0844BackspaceStringCompare {
                             res.remove(res.size() - 1);
                         }
                     } else {
+                        // 样例 1 中，观察本行执行后 res 的变化（节选）  [a] → [a,b] → [a,c] → [a]。
                         res.add(c);
                     }
                 }
@@ -128,6 +134,7 @@ public class LT0844BackspaceStringCompare {
                     } else if (backspace > 0) {
                         backspace--;
                     } else {
+                        // 样例 1 中，观察本行执行后 res 的变化（节选）  [c] → [c,a] → [c] → [c,a]。
                         res.add(s.charAt(i));
                     }
                 }

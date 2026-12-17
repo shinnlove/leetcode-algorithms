@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2016 · 增量元素之间的最大差值 / Maximum Difference Between Increasing Elements · Easy
+ * 配套笔记  ../LT_2016_数组与哈希_增量元素之间的最大差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[7,1,5,4]] → 4
+ * 自测  在第一次覆盖原数组之前，找出尚未读取的区间。检查覆盖后的旧值是否仍有用途。
  * 01_数组与哈希 / 02_数组原地处理 · 全局 #718
  * https://leetcode.cn/problems/maximum-difference-between-increasing-elements/
  * 维护前缀最小值
@@ -36,8 +39,10 @@ public class LT2016MaximumDifferenceBetweenIncreasingElements {
                 int ans = -1;
                 for (int x : nums) {
                     if (x > mi) {
+                        // 1. ans 是滚动维护的历史最大值。新候选 x - mi 不能改进时保留原值。
                         ans = Math.max(ans, x - mi);
                     } else {
+                        // 2. 样例 1 中，观察本行执行后 mi 的变化（节选）  7 → 1。
                         mi = x;
                     }
                 }
@@ -49,7 +54,6 @@ public class LT2016MaximumDifferenceBetweenIncreasingElements {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2016.%20Maximum%20Difference%20Between%20Increasing%20Elements
      */
@@ -61,6 +65,7 @@ public class LT2016MaximumDifferenceBetweenIncreasingElements {
 
             for (int i = 1; i < nums.length; ++i) {
               if (nums[i] > mn)
+                // ans 是滚动维护的历史最大值。新候选 nums[i] - mn 不能改进时保留原值。
                 ans = Math.max(ans, nums[i] - mn);
               mn = Math.min(mn, nums[i]);
             }

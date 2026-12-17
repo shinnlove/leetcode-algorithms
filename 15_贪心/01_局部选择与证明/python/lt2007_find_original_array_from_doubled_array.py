@@ -1,4 +1,7 @@
 # LeetCode 2007 · 从双倍数组中还原原数组 / Find Original Array From Doubled Array · Medium
+# 配套笔记  ../LT_2007_贪心_从双倍数组中还原原数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,6,8]] → [1,3,4]
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #820
 # https://leetcode.cn/problems/find-original-array-from-doubled-array/
 # 排序、BFS、排序
@@ -23,22 +26,23 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2007.Find%20Original%20Array%20From%20Doubled%20Array/README.md
 class SolutionV1:
     def findOriginalArray(self, changed: list[int]) -> list[int]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 changed 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         changed.sort()
         cnt = Counter(changed)
         ans = []
         for x in changed:
             if cnt[x] == 0:
                 continue
+            # 2. cnt 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[x] -= 1
             if cnt[x << 1] <= 0:
                 return []
+            # 3. cnt 以 x << 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[x << 1] -= 1
             ans.append(x)
         return ans
 
 # 解法 2 · BFS、排序
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2007.%20Find%20Original%20Array%20From%20Doubled%20Array
 class SolutionV2:
@@ -46,10 +50,8 @@ class SolutionV2:
     ans = []
     q = collections.deque()
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     for num in sorted(changed):
       if q and num == q[0]:
-        # 从队首取出待扩展状态；新发现的状态从队尾加入。
         q.popleft()
       else:
         q.append(num * 2)

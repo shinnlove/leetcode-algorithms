@@ -1,4 +1,7 @@
 // LeetCode 3300 · 替换为数位和以后的最小元素 / Minimum Element After Replacement With Digit Sum · Easy
+// 配套笔记  ../LT_3300_数学与数论_替换为数位和以后的最小元素.md
+// 手算样例 1（参数列表 → 参考结果）  [[10,12,13,14]] → 1
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1361
 // https://leetcode.cn/problems/minimum-element-after-replacement-with-digit-sum/
 // 模拟
@@ -20,6 +23,7 @@ public:
             for (; x > 0; x /= 10) {
                 y += x % 10;
             }
+            // ans 是滚动维护的历史最小值。新候选 y 不能改进时保留原值。
             ans = min(ans, y);
         }
         return ans;
@@ -28,15 +32,16 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return digitSum` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3300.%20Minimum%20Element%20After%20Replacement%20With%20Digit%20Sum
 namespace method2 {
 class Solution {
  public:
   int minElement(vector<int>& nums) {
+    // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
     int ans = INT_MAX;
     for (const int num : nums)
+      // 2. ans 是滚动维护的历史最小值。新候选 getDigitSum(num) 不能改进时保留原值。
       ans = min(ans, getDigitSum(num));
     return ans;
   }

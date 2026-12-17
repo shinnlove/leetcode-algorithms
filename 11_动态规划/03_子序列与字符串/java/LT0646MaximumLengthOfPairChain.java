@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 646 · 最长数对链 / Maximum Length of Pair Chain · Medium
+ * 配套笔记  ../LT_0646_动态规划_最长数对链.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4]]] → 2
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #991
  * https://leetcode.cn/problems/maximum-length-of-pair-chain/
  * 排序 + 贪心、动态规划 (自顶向下)、动态规划 (自底向上)
@@ -42,13 +45,13 @@ public class LT0646MaximumLengthOfPairChain {
         public static class Solution {
             public int findLongestChain(int[][] pairs) {
                 // 数对链要求严格递增，类似最长递增子序列，DP 为 O(n^2)，对数可达 10^3 以上时希望更快。 按右端点排序后，能接就接：右端越小越容易再接后面的对。一次扫描即得多条链的最大长度。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pairs, (a, b) -> Integer.compare(a[1], b[1]));
                 int ans = 0, pre = Integer.MIN_VALUE;
                 for (int[] p : pairs) {
+                    // 1. 边界自测  令 pre 恰好等于 p[0]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (pre < p[0]) {
                         ++ans;
+                        // 2. 样例 1 中，观察本行执行后 pre 的变化（节选）  2 → 4。
                         pre = p[1];
                     }
                 }
@@ -69,7 +72,6 @@ public class LT0646MaximumLengthOfPairChain {
 
             public int findLongestChain(int[][] pairs) {
                 int n = pairs.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pairs, (a, b) -> Integer.compare(a[1], b[1]));
                 dp = new int[n][n + 1];
 
@@ -85,15 +87,17 @@ public class LT0646MaximumLengthOfPairChain {
                     return 0;
                 }
                 if (dp[i][j + 1] != -1) {
+                    // 1. 需要交出的状态是 dp[i][j + 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i][j + 1];
                 }
 
+                // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  0 → 1 → 0 → 1。
                 int res = dfs(pairs, i + 1, j, n);
                 if (j == -1 || pairs[j][1] < pairs[i][0]) {
+                    // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = Math.max(res, 1 + dfs(pairs, i + 1, i, n));
                 }
 
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][j + 1] = res;
                 return res;
             }
@@ -102,6 +106,7 @@ public class LT0646MaximumLengthOfPairChain {
 
     /**
      * 解法 3 · 动态规划 (自底向上)
+     * 推演 dp[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * We can build the solution iteratively. For each pair, we look at all previous pairs and find the longest chain that can be extended by the current pair. After sorting by end values, `dp[i]` represents the longest chain ending at pair `i`.
      * 时间: O(n ^ 2) 空间: O(n)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-length-of-pair-chain.md
@@ -110,7 +115,6 @@ public class LT0646MaximumLengthOfPairChain {
         public static class Solution {
             public int findLongestChain(int[][] pairs) {
                 int n = pairs.length;
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(pairs, (a, b) -> Integer.compare(a[1], b[1]));
                 int[] dp = new int[n];
                 Arrays.fill(dp, 1);
@@ -118,7 +122,7 @@ public class LT0646MaximumLengthOfPairChain {
                 for (int i = 0; i < n; i++) {
                     for (int j = 0; j < i; j++) {
                         if (pairs[j][1] < pairs[i][0]) {
-                            // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                            // 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             dp[i] = Math.max(dp[i], dp[j] + 1);
                         }
                     }

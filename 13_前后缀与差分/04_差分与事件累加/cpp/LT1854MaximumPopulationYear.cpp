@@ -1,4 +1,7 @@
 // LeetCode 1854 · 人口最多的年份 / Maximum Population Year · Easy
+// 配套笔记  ../LT_1854_前后缀与差分_人口最多的年份.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1993,1999],[2000,2010]]] → 1993
+// 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 // 13_前后缀与差分 / 04_差分与事件累加 · 全局 #749
 // https://leetcode.cn/problems/maximum-population-year/
 // 差分数组
@@ -19,12 +22,14 @@ public:
         for (auto& log : logs) {
             int a = log[0] - offset;
             int b = log[1] - offset;
+            // 1. d 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++d[a];
             --d[b];
         }
         int s = 0, mx = 0;
         int j = 0;
         for (int i = 0; i < 101; ++i) {
+            // 2. 本轮对 s 的贡献是 d[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += d[i];
             if (mx < s) {
                 mx = s;

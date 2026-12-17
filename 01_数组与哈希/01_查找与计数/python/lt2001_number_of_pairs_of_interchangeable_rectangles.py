@@ -1,4 +1,7 @@
 # LeetCode 2001 · 可互换矩形的组数 / Number of Pairs of Interchangeable Rectangles · Medium
+# 配套笔记  ../LT_2001_数组与哈希_可互换矩形的组数.md
+# 手算样例 1（参数列表 → 参考结果）  [[[4,8],[3,6],[10,20],[15,30]]] → 6
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1778
 # https://leetcode.cn/problems/number-of-pairs-of-interchangeable-rectangles/
 # 数学 + 哈希表、哈希表 (两次扫描)、哈希表 (单次扫描)
@@ -26,9 +29,11 @@ class SolutionV1:
         ans = 0
         cnt = Counter()
         for w, h in rectangles:
+            # 1. 样例 1 中的一步  w=4, h=8 → g=4。
             g = gcd(w, h)
             w, h = w // g, h // g
             ans += cnt[(w, h)]
+            # 2. cnt 以 (w, h) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[(w, h)] += 1
         return ans
 
@@ -44,6 +49,7 @@ class SolutionV2:
 
         res = 0
         for c in count.values():
+            # 边界自测  令 c 恰好等于 1，不会进入这一分支。若改变比较符号，最小反例是什么？
             if c > 1:
                 res += (c * (c - 1)) // 2
         return res

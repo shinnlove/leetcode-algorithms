@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1930 · 长度为 3 的不同回文子序列 / Unique Length-3 Palindromic Subsequences · Medium
+ * 配套笔记  ../LT_1930_前后缀与差分_长度为_3_的不同回文子序列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aabca"] → 3
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #608
  * https://leetcode.cn/problems/unique-length-3-palindromic-subsequences/
  * 枚举两端字符 + 哈希表、Sequential Matching for Each Palindrome、Iterate On Middle Characters
@@ -44,6 +47,7 @@ public class LT1930UniqueLength3PalindromicSubsequences {
                 // 长度为 3 的回文子序列形如 c\_c，中间字符任意。 n\le 10^5，枚举全部三元组不可行。 字母仅 26 种，两端字符可枚举。对固定 c，取其首次与末次出现之间的不同字符个数，即为以 c 为两端的不同回文个数。 \texttt{find}/\texttt{rfind} 定位两端，中间用集合去重，总时间 O(n|\Sigma|)。
                 int ans = 0;
                 for (char c = 'a'; c <= 'z'; ++c) {
+                    // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 2 → 3 → -1。
                     int l = s.indexOf(c), r = s.lastIndexOf(c);
                     int mask = 0;
                     for (int i = l + 1; i < r; ++i) {
@@ -71,6 +75,7 @@ public class LT1930UniqueLength3PalindromicSubsequences {
                 int res = 0;
                 for (char ends = 'a'; ends <= 'z'; ends++) {
                     for (char mid = 'a'; mid <= 'z'; mid++) {
+                        // 1. 样例 1 中，观察本行执行后 seq 的变化（节选）  "aaa" → "aba" → "aca" → "ada"。
                         String seq = "" + ends + mid + ends;
                         int idx = 0, found = 0;
                         for (char c : s.toCharArray()) {
@@ -82,6 +87,7 @@ public class LT1930UniqueLength3PalindromicSubsequences {
                                 }
                             }
                         }
+                        // 2. 本轮对 res 的贡献是 found。手推时保留累加前后的两个值，检查是否多算了一次。
                         res += found;
                     }
                 }
@@ -104,10 +110,12 @@ public class LT1930UniqueLength3PalindromicSubsequences {
                 int[] right = new int[26];
 
                 for (char c : s.toCharArray()) {
+                    // 1. right 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     right[c - 'a']++;
                 }
 
                 for (int i = 0; i < s.length(); i++) {
+                    // 2. right 以 s.charAt(i) - 'a' 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     right[s.charAt(i) - 'a']--;
                     if (right[s.charAt(i) - 'a'] == 0) {
                         right[s.charAt(i) - 'a'] = -1;
@@ -119,6 +127,7 @@ public class LT1930UniqueLength3PalindromicSubsequences {
                             res.add("" + s.charAt(i) + c);
                         }
                     }
+                    // 3. 样例 1 中，观察本行执行后 left 的变化（节选）  [a] → [a] → [a,b] → [a,b,c]。
                     left.add(s.charAt(i));
                 }
 

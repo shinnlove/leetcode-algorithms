@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2441 · 与对应负数同时存在的最大正整数 / Largest Positive Integer That Exists With Its Negative · Easy
+ * 配套笔记  ../LT_2441_数组与哈希_与对应负数同时存在的最大正整数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[-1,2,-3,3]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1256
  * https://leetcode.cn/problems/largest-positive-integer-that-exists-with-its-negative/
  * 哈希表
@@ -36,10 +39,12 @@ public class LT2441LargestPositiveIntegerThatExistsWithItsNegative {
                 int ans = -1;
                 Set<Integer> s = new HashSet<>();
                 for (int x : nums) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  [-1] → [-1,2] → [-1,2,-3] → [-1,2,-3,3]。
                     s.add(x);
                 }
                 for (int x : s) {
                     if (s.contains(-x)) {
+                        // 2. ans 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                         ans = Math.max(ans, x);
                     }
                 }
@@ -51,7 +56,6 @@ public class LT2441LargestPositiveIntegerThatExistsWithItsNegative {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2441_largest_positive_integer_that_exists_with_its_negative/Solution.java
      */
@@ -65,7 +69,7 @@ public class LT2441LargestPositiveIntegerThatExistsWithItsNegative {
                         arr[j++] = k;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(arr);
                 Arrays.sort(nums);
                 for (int i = 0; i < nums.length; i++) {

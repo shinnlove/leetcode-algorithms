@@ -1,4 +1,7 @@
 # LeetCode 1717 · 删除子字符串的最大得分 / Maximum Score From Removing Substrings · Medium
+# 配套笔记  ../LT_1717_栈与队列_删除子字符串的最大得分.md
+# 手算样例 1（参数列表 → 参考结果）  ["cdbcbbaaabab",4,5] → 19
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #910
 # https://leetcode.cn/problems/maximum-score-from-removing-substrings/
 # 贪心
@@ -23,12 +26,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maximumGain(self, s: str, x: int, y: int) -> int:
         a, b = "a", "b"
+        # 1. 边界自测  令 x 恰好等于 y，不会进入这一分支。若改变比较符号，最小反例是什么？
         if x < y:
             x, y = y, x
             a, b = b, a
         ans = cnt1 = cnt2 = 0
         for c in s:
             if c == a:
+                # 2. 样例 1 中的一步  cnt1=0 → cnt1=1。
                 cnt1 += 1
             elif c == b:
                 if cnt1:
@@ -47,7 +52,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return points` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1717.%20Maximum%20Score%20From%20Removing%20Substrings
 class SolutionV2:

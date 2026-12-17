@@ -1,4 +1,7 @@
 # LeetCode 3761 · 镜像对之间最小绝对距离 / Minimum Absolute Distance Between Mirror Pairs · Medium
+# 配套笔记  ../LT_3761_数组与哈希_镜像对之间最小绝对距离.md
+# 手算样例 1（参数列表 → 参考结果）  [[12,21,45,33,54]] → 1
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #974
 # https://leetcode.cn/problems/minimum-absolute-distance-between-mirror-pairs/
 # 哈希表
@@ -25,6 +28,7 @@ class SolutionV1:
         def reverse(x: int) -> int:
             y = 0
             while x:
+                # 1. 样例 1 中的一步  x=12 → v=2。
                 v = x % 10
                 y = y * 10 + v
                 x //= 10
@@ -34,6 +38,7 @@ class SolutionV1:
         ans = inf
         for i, x in enumerate(nums):
             if x in pos:
+                # 2. ans 是滚动维护的历史最小值。新候选 i - pos[x] 不能改进时保留原值。
                 ans = min(ans, i - pos[x])
             pos[reverse(x)] = i
         return -1 if ans == inf else ans
@@ -53,6 +58,7 @@ class SolutionV2:
 
         for j, x in enumerate(nums):
             if x in last_index:
+                # ans 是滚动维护的历史最小值。新候选 j - last_index[x] 不能改进时保留原值。
                 ans = min(ans, j - last_index[x])
 
             # 计算 reverse(x)，不用字符串

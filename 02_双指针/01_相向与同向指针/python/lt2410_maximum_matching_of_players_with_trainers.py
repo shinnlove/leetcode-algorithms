@@ -1,4 +1,7 @@
 # LeetCode 2410 · 运动员和训练师的最大匹配数 / Maximum Matching of Players With Trainers · Medium
+# 配套笔记  ../LT_2410_双指针_运动员和训练师的最大匹配数.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,7,9],[8,2,5,8]] → 2
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #847
 # https://leetcode.cn/problems/maximum-matching-of-players-with-trainers/
 # 贪心 + 双指针、贪心 + 双指针（遍历训练师）
@@ -22,7 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2410.Maximum%20Matching%20of%20Players%20With%20Trainers/README.md
 class SolutionV1:
     def matchPlayersAndTrainers(self, players: list[int], trainers: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 players 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         players.sort()
         trainers.sort()
         j, n = 0, len(trainers)
@@ -40,7 +43,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2400-2499/2410.Maximum%20Matching%20of%20Players%20With%20Trainers/README.md
 class SolutionV2:
     def matchPlayersAndTrainers(self, players: list[int], trainers: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 players 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         players.sort()
         trainers.sort()
         j = 0

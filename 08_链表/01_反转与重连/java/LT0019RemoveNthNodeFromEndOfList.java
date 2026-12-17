@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 19 · 删除链表的倒数第 N 个结点 / Remove Nth Node From End of List · Medium
+ * 配套笔记  ../LT_0019_链表_删除链表的倒数第_N_个结点.md
+ * 让前指针领先 N 步，统一处理删除头节点。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],2] → [1,2,3,5]
+ * 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
  * 08_链表 / 01_反转与重连 · 全局 #61
  * https://leetcode.cn/problems/remove-nth-node-from-end-of-list/
  * 快慢指针、双指针、枚举所有候选
@@ -31,8 +35,10 @@ public class LT0019RemoveNthNodeFromEndOfList {
             public ListNode removeNthFromEnd(ListNode head, int n) {
                 // 先遍历一遍得到长度 L，再走 L - n 步删除结点，时间复杂度为 O(n)。在 sz \le 30 的范围内可以接受，但题目进阶要求一趟扫描。 不到末尾就无法确定倒数第 n 个结点的位置，而删除还需要它的前驱。我们可以让快指针先走出 n 步的间距，再与慢指针一起前进：快指针到达表尾时，慢指针恰好停在待删结点的前驱。设置虚拟头结点，可使删除头结点与删除中间结点共用同一套逻辑。
                 ListNode dummy = new ListNode(0, head);
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode fast = dummy, slow = dummy;
                 while (n-- > 0) {
+                    // 2. 样例 1 中，观察本行执行后 fast 的变化（节选）  链节点(1) → 链节点(2)。
                     fast = fast.next;
                 }
                 while (fast.next != null) {
@@ -65,11 +71,13 @@ public class LT0019RemoveNthNodeFromEndOfList {
 
         public static class Solution {
             public ListNode removeNthFromEnd(ListNode head, int n) {
+                // 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
                 ListNode dummy = new ListNode(0, head);
                 ListNode left = dummy;
                 ListNode right = head;
 
                 while (n > 0) {
+                    // 2. 样例 1 中，观察本行执行后 right 的变化（节选）  链节点(2) → 链节点(3)。
                     right = right.next;
                     n--;
                 }
@@ -87,6 +95,7 @@ public class LT0019RemoveNthNodeFromEndOfList {
 
     /**
      * 解法 3 · 枚举所有候选
+     * 画一条只有两个节点的链，在每次改写 next 或移动游标后重新标记入口。
      * We store all nodes in an array so we can directly access the node that is `n` positions from the end. Once we know which node to delete, we simply adjust the `next` pointer of the previous node.
      * 时间: O(N) 空间: O(N)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/remove-node-from-end-of-linked-list.md
@@ -109,6 +118,7 @@ public class LT0019RemoveNthNodeFromEndOfList {
                 ListNode cur = head;
                 while (cur != null) {
                     nodes.add(cur);
+                    // 样例 1 中，观察本行执行后 cur 的变化（节选）  链节点(2) → 链节点(3) → 链节点(4) → 链节点(5)。
                     cur = cur.next;
                 }
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 956 · 最高的广告牌 / Tallest Billboard · Hard
+ * 配套笔记  ../LT_0956_动态规划_最高的广告牌.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6]] → 6
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1894
  * https://leetcode.cn/problems/tallest-billboard/
  * 记忆化搜索、动态规划
@@ -42,6 +45,7 @@ public class LT0956TallestBillboard {
             public int tallestBillboard(int[] rods) {
                 int s = 0;
                 for (int x : rods) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 n = rods.length;
@@ -55,9 +59,11 @@ public class LT0956TallestBillboard {
                     return j == 0 ? 0 : -(1 << 30);
                 }
                 if (f[i][j] != null) {
+                    // 2. 需要交出的状态是 f[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return f[i][j];
                 }
                 int ans = Math.max(dfs(i + 1, j), dfs(i + 1, j + rods[i]));
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = Math.max(ans, dfs(i + 1, Math.abs(rods[i] - j)) + Math.min(j, rods[i]));
                 return f[i][j] = ans;
             }
@@ -76,6 +82,7 @@ public class LT0956TallestBillboard {
                 int n = rods.length;
                 int s = 0;
                 for (int x : rods) {
+                    // 1. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 int[][] f = new int[n + 1][s + 1];
@@ -89,6 +96,7 @@ public class LT0956TallestBillboard {
                     for (int j = 0; j <= t; ++j) {
                         f[i][j] = f[i - 1][j];
                         if (j >= x) {
+                            // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i][j], f[i - 1][j - x]);
                         }
                         if (j + x <= t) {
@@ -99,6 +107,7 @@ public class LT0956TallestBillboard {
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[n][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n][0];
             }
         }

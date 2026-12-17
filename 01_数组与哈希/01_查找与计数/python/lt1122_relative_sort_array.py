@@ -1,4 +1,7 @@
 # LeetCode 1122 · 数组的相对排序 / Relative Sort Array · Easy
+# 配套笔记  ../LT_1122_数组与哈希_数组的相对排序.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,1,3,2,4,6,7,9,2,19],[2,1,4,3,9,6]] → [2,2,2,1,4,3,3,9,6,7,19]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #906
 # https://leetcode.cn/problems/relative-sort-array/
 # 自定义排序、计数排序、哈希表
@@ -23,8 +26,8 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1100-1199/1122.Relative%20Sort%20Array/README.md
 class SolutionV1:
     def relativeSortArray(self, arr1: list[int], arr2: list[int]) -> list[int]:
+        # 样例 1 中的一步  arr2=[2,1,4,3,9,6] → pos={2:0,1:1,4:2,3:3,9:4,6:5}。
         pos = {x: i for i, x in enumerate(arr2)}
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return sorted(arr1, key=lambda x: pos.get(x, 1000 + x))
 
 # 解法 2 · 计数排序
@@ -56,8 +59,8 @@ class SolutionV3:
         for num in arr1:
             if num not in arr2_set:
                 end.append(num)
+            # arr1_count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             arr1_count[num] += 1
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         end.sort()
 
         res = []

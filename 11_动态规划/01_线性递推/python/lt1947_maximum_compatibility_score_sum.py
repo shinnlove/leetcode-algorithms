@@ -1,4 +1,7 @@
 # LeetCode 1947 · 最大兼容性评分和 / Maximum Compatibility Score Sum · Medium
+# 配套笔记  ../LT_1947_动态规划_最大兼容性评分和.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1,0],[1,0,1],[0,0,1]],[[1,0,0],[0,0,1],[1,1,0]]] → 8
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1661
 # https://leetcode.cn/problems/maximum-compatibility-score-sum/
 # 预处理 + 回溯
@@ -27,6 +30,7 @@ class SolutionV1:
         def dfs(i: int, s: int):
             if i >= m:
                 nonlocal ans
+                # 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, s)
                 return
             for j in range(m):
@@ -37,6 +41,7 @@ class SolutionV1:
 
         ans = 0
         m = len(students)
+        # 2. 样例 1 中的一步  m=3 → vis=[False,False,False]。
         vis = [False] * m
         g = [[0] * m for _ in range(m)]
         for i, x in enumerate(students):
@@ -50,7 +55,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · weighted bipartite matching solution
-# 完整实现位于本题的 Python 文件。返回处 `return -hungarian([[-score(s, m) for m in mentors] for s in students])[0]` 给出了这一版最终取值的位置。
 # 时间 O(m^2 * (n + m))，空间 O(m^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-compatibility-score-sum.cpp
 # Time:  O(m^2 * (n + m))
@@ -86,6 +90,7 @@ class SolutionV2(object):
                         if done[j]:
                             continue
                         cur = a[i0-1][j-1]-u[i0]-v[j]
+                        # 边界自测  令 cur 恰好等于 dist[j]，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if cur < dist[j]:
                             dist[j], pre[j] = cur, j0
                         if dist[j] < delta:
@@ -115,7 +120,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 动态规划 solution
-# 完整实现位于本题的 Python 文件。返回处 `return dp[-1][0]` 给出了这一版最终取值的位置。
 # 时间 O(m * (n + 2^m))，空间 O(2^m)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-compatibility-score-sum.cpp
 import itertools
@@ -129,6 +133,7 @@ class SolutionV3(object):
         def popcount(n):  # Time: O(logn) ~= O(1) if n is a 32-bit number
             result = 0
             while n:
+                # 1. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
                 n &= n-1
                 result += 1
             return result
@@ -150,7 +155,8 @@ class SolutionV3(object):
             bit = 1
             for i in range(len(nums2)):
                 if (mask&bit) == 0:
-                    # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    # 2. 写入 dp[mask|bit] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[mask|bit] = max(dp[mask|bit], (dp[mask][0]+(len(students[0])-popcount(nums1[dp[mask][1]]^nums2[i])), dp[mask][1]+1))
                 bit <<= 1
+        # 3. 需要交出的状态是 dp[-1][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[-1][0]

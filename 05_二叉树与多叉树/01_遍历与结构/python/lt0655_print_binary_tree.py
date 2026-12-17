@@ -1,4 +1,7 @@
 # LeetCode 655 · 输出二叉树 / Print Binary Tree · Medium
+# 配套笔记  ../LT_0655_二叉树与多叉树_输出二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2]] → [["","1",""],["2","",""]]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1164
 # https://leetcode.cn/problems/print-binary-tree/
 # 两次 DFS、两次 BFS
@@ -29,6 +32,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def printTree(self, root: Optional[TreeNode]) -> list[list[str]]:
         def height(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return -1
             return 1 + max(height(root.left), height(root.right))
@@ -37,6 +41,7 @@ class SolutionV1:
             if root is None:
                 return
             ans[r][c] = str(root.val)
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, r + 1, c - 2 ** (h - r - 1))
             dfs(root.right, r + 1, c + 2 ** (h - r - 1))
 
@@ -63,8 +68,8 @@ class SolutionV2:
             h = -1
             while q:
                 h += 1
+                # 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                 for _ in range(len(q)):
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     root = q.popleft()
                     if root.left:
                         q.append(root.left)
@@ -90,7 +95,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(h * 2^h)，辅助 O(h * 2^h)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/print-binary-tree.cpp
 # Time:  O(h * 2^h)

@@ -1,4 +1,8 @@
 # LeetCode 400 · 第 N 位数字 / Nth Digit · Medium
+# 配套笔记  ../LT_0400_数学与数论_第_N_位数字.md
+# 按位数区间减去整块数字长度。
+# 手算样例 1（参数列表 → 参考结果）  [3] → 3
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #397
 # https://leetcode.cn/problems/nth-digit/
 # 数学
@@ -27,6 +31,7 @@ class SolutionV1:
             n -= k * cnt
             k += 1
             cnt *= 10
+        # 样例 1 中的一步  k=1, n=3 → num=3。
         num = 10 ** (k - 1) + (n - 1) // k
         idx = (n - 1) % k
         return int(str(num)[idx])
@@ -36,7 +41,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 乘除取位、递归调用实现
-# 代码使用乘除取位、递归调用。 完整实现位于本题的 Python 文件。返回处 `return getDigit(targetNum, pos, digitSize)` 给出了这一版最终取值的位置。
 # 时间 O(log n)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/400.%20Nth%20Digit
 class SolutionV2:

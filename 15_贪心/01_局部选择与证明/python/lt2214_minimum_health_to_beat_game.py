@@ -1,4 +1,7 @@
 # LeetCode 2214 · 通关游戏所需的最低生命值 / Minimum Health to Beat Game · Medium
+# 配套笔记  ../LT_2214_贪心_通关游戏所需的最低生命值.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,7,4,3],4] → 13
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1820
 # https://leetcode.cn/problems/minimum-health-to-beat-game/
 # 贪心

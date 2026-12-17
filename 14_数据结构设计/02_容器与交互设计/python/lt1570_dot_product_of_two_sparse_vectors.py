@@ -1,4 +1,7 @@
 # LeetCode 1570 · 两个稀疏向量的点积 / Dot Product of Two Sparse Vectors · Medium
+# 配套笔记  ../LT_1570_数据结构设计_两个稀疏向量的点积.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,0,0,2,3],[0,3,0,4,0]] → 8
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #616
 # https://leetcode.cn/problems/dot-product-of-two-sparse-vectors/
 # 哈希表
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1570.Dot%20Product%20of%20Two%20Sparse%20Vectors/README.md
 class SparseVectorV1:
     def __init__(self, nums: list[int]):
+        # 样例 1 中的一步  nums=[1,0,0,2,3] → self.d={0:1,3:2,4:3}。
         self.d = {i: v for i, v in enumerate(nums) if v}
 
     # Return the dotProduct of two sparse vectors

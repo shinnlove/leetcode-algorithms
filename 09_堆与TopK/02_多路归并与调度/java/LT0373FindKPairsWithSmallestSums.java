@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 373 · 查找和最小的 K 对数字 / Find K Pairs with Smallest Sums · Medium
+ * 配套笔记  ../LT_0373_堆与TopK_查找和最小的_K_对数字.md
+ * 两个有序数组的笛卡尔积，用堆懒扩展候选。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,7,11],[2,4,6],3] → [[1,2],[1,4],[1,6]]
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #198
  * https://leetcode.cn/problems/find-k-pairs-with-smallest-sums/
  * 题解实现
@@ -38,8 +42,8 @@ public class LT0373FindKPairsWithSmallestSums {
                 }
                 List<List<Integer>> ans = new ArrayList<>();
                 while (!q.isEmpty() && k > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] e = q.poll();
+                    // 样例 1 中，观察本行执行后 ans 的变化（节选）  [[1,2]] → [[1,2],[1,4]] → [[1,2],[1,4],[1,6]]。
                     ans.add(Arrays.asList(nums1[e[1]], nums2[e[2]]));
                     --k;
                     if (e[2] + 1 < nums2.length) {
@@ -54,7 +58,6 @@ public class LT0373FindKPairsWithSmallestSums {
 
     /**
      * 解法 2 · 堆
-     * 代码使用双端队列、显式栈。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(klog k)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/373.%20Find%20K%20Pairs%20with%20Smallest%20Sums
      */
@@ -70,8 +73,8 @@ public class LT0373FindKPairsWithSmallestSums {
 
             while (!minHeap.isEmpty() && ans.size() < k) {
               final int i = minHeap.peek().i;
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final int j = minHeap.poll().j;
+              // 样例 1 中，观察本行执行后 ans 的变化（节选）  [[1,2]] → [[1,2],[1,4]] → [[1,2],[1,4],[1,6]]。
               ans.add(Arrays.asList(nums1[i], nums2[j]));
               if (j + 1 < nums2.length)
                 minHeap.offer(new T(i, j + 1, nums1[i] + nums2[j + 1]));

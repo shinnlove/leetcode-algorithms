@@ -1,4 +1,7 @@
 # LeetCode 2163 · 删除元素后和的最小差值 / Minimum Difference in Sums After Removal of Elements · Hard
+# 配套笔记  ../LT_2163_堆与TopK_删除元素后和的最小差值.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,2]] → -1
+# 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 # 09_堆与TopK / 04_堆辅助贪心 · 全局 #706
 # https://leetcode.cn/problems/minimum-difference-in-sums-after-removal-of-elements/
 # 优先队列（大小根堆）+ 前后缀和 + 枚举分割点
@@ -26,13 +29,14 @@ class SolutionV1:
         n = m // 3
 
         s = 0
+        # 1. 样例 1 中的一步  m=3 → pre=[0,0,0,0]。
         pre = [0] * (m + 1)
         q1 = []
         for i, x in enumerate(nums[: n * 2], 1):
+            # 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             s += x
             heappush(q1, -x)
             if len(q1) > n:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 s -= -heappop(q1)
             pre[i] = s
 
@@ -54,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 堆, 前缀和
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-difference-in-sums-after-removal-of-elements.cpp
 # Time:  O(nlogn)
@@ -87,5 +90,6 @@ class SolutionV2(object):
         for i in reversed(range(len(nums)//3)):
             x = heapq.heappushpop(min_heap, nums[i+len(nums)//3])
             suffix += -x+nums[i+len(nums)//3]
+            # result 是滚动维护的历史最小值。新候选 prefix[i]-suffix 不能改进时保留原值。
             result = min(result, prefix[i]-suffix)
         return result

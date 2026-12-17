@@ -1,4 +1,7 @@
 # LeetCode 2458 · 移除子树后的二叉树高度 / Height of Binary Tree After Subtree Removal Queries · Hard
+# 配套笔记  ../LT_2458_二叉树与多叉树_移除子树后的二叉树高度.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,4,2,null,6,5,null,null,null,null,null,7],[4]] → [2]
+# 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1280
 # https://leetcode.cn/problems/height-of-binary-tree-after-subtree-removal-queries/
 # 两次 DFS、DFS、记忆化
@@ -30,6 +33,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def treeQueries(self, root: Optional[TreeNode], queries: list[int]) -> list[int]:
         def f(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
             l, r = f(root.left), f(root.right)
@@ -41,6 +45,7 @@ class SolutionV1:
                 return
             depth += 1
             res[root.val] = rest
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left, depth, max(rest, depth + d[root.right]))
             dfs(root.right, depth, max(rest, depth + d[root.left]))
 
@@ -51,12 +56,11 @@ class SolutionV1:
         return [res[v] for v in queries]
 
 # 解法 2 · DFS、记忆化
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2458.%20Height%20of%20Binary%20Tree%20After%20Subtree%20Removal%20Queries
 class SolutionV2:
   def treeQueries(self, root: TreeNode | None, queries: list[int]) -> list[int]:
-    # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+    # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
     @lru_cache(None)
     def height(root: TreeNode | None) -> int:
       if not root:
@@ -71,6 +75,7 @@ class SolutionV2:
       if not root:
         return
       valToMaxHeight[root.val] = maxHeight
+      # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
       dfs(root.left, depth + 1, max(maxHeight, depth + height(root.right)))
       dfs(root.right, depth + 1, max(maxHeight, depth + height(root.left)))
 
@@ -82,7 +87,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 显式栈深搜
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/height-of-binary-tree-after-subtree-removal-queries.cpp
 # Time:  O(n)

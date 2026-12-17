@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2213 · 由单个字符重复的最长子字符串 / Longest Substring of One Repeating Character · Hard
+ * 配套笔记  ../LT_2213_高级查询数据结构_由单个字符重复的最长子字符串.md
+ * 手算样例 1（参数列表 → 参考结果）  ["babacc","bcb",[1,3,3]] → [3,3,4]
+ * 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
  * 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1824
  * https://leetcode.cn/problems/longest-substring-of-one-repeating-character/
  * 线段树
@@ -57,6 +60,7 @@ public class LT2213LongestSubstringOfOneRepeatingCharacter {
                 if (l == r) {
                     return;
                 }
+                // 1. 样例 1 中，观察本行执行后 mid 的变化（节选）  3 → 2 → 1 → 5。
                 int mid = (l + r) >> 1;
                 build(u << 1, l, mid);
                 build(u << 1 | 1, mid + 1, r);
@@ -87,6 +91,7 @@ public class LT2213LongestSubstringOfOneRepeatingCharacter {
                     ans = query(u << 1, l, r);
                 }
                 if (l > mid) {
+                    // 2. ans 是滚动维护的历史最大值。新候选 query(u << 1 | 1, l, r) 不能改进时保留原值。
                     ans = Math.max(ans, query(u << 1 | 1, l, r));
                 }
                 return ans;

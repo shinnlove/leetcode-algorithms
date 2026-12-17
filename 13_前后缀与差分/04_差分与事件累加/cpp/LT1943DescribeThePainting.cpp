@@ -1,4 +1,7 @@
 // LeetCode 1943 · 描述绘画结果 / Describe the Painting · Medium
+// 配套笔记  ../LT_1943_前后缀与差分_描述绘画结果.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,4,5],[4,7,7],[1,7,9]]] → [[1,4,14],[4,7,16]]
+// 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
 // 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1569
 // https://leetcode.cn/problems/describe-the-painting/
 // 差分数组、有序集合
@@ -31,6 +34,7 @@ public:
                 if (cur > 0) ans.push_back({i, j, cur});
                 i = j;
             }
+            // 本轮对 cur 的贡献是 it.second。手推时保留累加前后的两个值，检查是否多算了一次。
             cur += it.second;
         }
         return ans;
@@ -39,7 +43,6 @@ public:
 }
 
 // 解法 2 · 有序集合
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(sort + nlog n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1943.%20Describe%20the%20Painting
 namespace method2 {
@@ -60,6 +63,7 @@ class Solution {
     }
 
     for (const auto& [i, mix] : line) {
+      // 边界自测  令 runningMix 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (runningMix > 0)
         ans.push_back({prevIndex, i, runningMix});
       runningMix += mix;
@@ -72,7 +76,6 @@ class Solution {
 }
 
 // 解法 3 · 排序、哈希计数
-// 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/describe-the-painting.cpp
 namespace method3 {
@@ -88,7 +91,6 @@ public:
             counts[s[1]] -= s[2];
         }
         vector<pair<int, int64_t>> points(cbegin(counts), cend(counts));
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(begin(points), end(points));
 
         vector<vector<long long>> result;

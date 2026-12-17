@@ -1,4 +1,7 @@
 # LeetCode 1192 · 查找集群内的关键连接 / Critical Connections in a Network · Hard
+# 配套笔记  ../LT_1192_图与网格搜索_查找集群内的关键连接.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[[0,1],[1,2],[2,0],[1,3]]] → [[1,3]]
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #579
 # https://leetcode.cn/problems/critical-connections-in-a-network/
 # Tarjan 算法
@@ -41,6 +44,7 @@ class SolutionV1:
 
         g = [[] for _ in range(n)]
         for a, b in connections:
+            # 样例 1 中的一步  b=1, g[0]=[], a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
 
@@ -56,7 +60,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 深度优先搜索
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
 # 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/critical-connections-in-a-network.cpp
 # Time:  O(|V| + |E|)
@@ -81,6 +84,7 @@ class SolutionV2(object):
                     continue
                 dfs(edges, u, v, idx, lowlinks, lookup, result)
                 lowlinks[u] = min(lowlinks[u], lowlinks[v])
+                # 边界自测  令 lowlinks[v] 恰好等于 curr_idx，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if lowlinks[v] > curr_idx:
                     # if any lowlink of neighbors is larger than curr_idx
                     result.append([u, v])

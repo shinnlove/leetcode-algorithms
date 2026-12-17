@@ -1,4 +1,8 @@
 // LeetCode 88 · 合并两个有序数组 / Merge Sorted Array · Easy
+// 配套笔记  ../LT_0088_双指针_合并两个有序数组.md
+// 从后往前合并，避免覆盖未读数据。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,0,0,0],3,[2,5,6],3] → [1,2,2,3,5,6]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #89
 // https://leetcode.cn/problems/merge-sorted-array/
 // 双指针、排序、Three Pointers With Extra Space
@@ -33,7 +37,7 @@ public:
         for (int i = 0; i < n; i++) {
             nums1[i + m] = nums2[i];
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums1.begin(), nums1.end());
     }
 };

@@ -1,4 +1,7 @@
 # LeetCode 2785 · 将字符串中的元音字母排序 / Sort Vowels in a String · Medium
+# 配套笔记  ../LT_2785_字符串专项_将字符串中的元音字母排序.md
+# 手算样例 1（参数列表 → 参考结果）  ["lEetcOde"] → "lEOtcede"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1205
 # https://leetcode.cn/problems/sort-vowels-in-a-string/
 # 排序、哈希计数
@@ -24,13 +27,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sortVowels(self, s: str) -> str:
         vs = [c for c in s if c.lower() in "aeiou"]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 vs 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         vs.sort()
         cs = list(s)
         j = 0
         for i, c in enumerate(cs):
             if c.lower() in "aeiou":
                 cs[i] = vs[j]
+                # 2. 样例 1 中的一步  j=0 → j=1。
                 j += 1
         return "".join(cs)
 
@@ -53,6 +57,7 @@ class SolutionV2:
                     # 找下一个出现次数大于 0 的元音字母
                     cur = next(c for c in it if cnt[c])
                 t[i] = cur
+                # cnt 以 cur 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[cur] -= 1
         return ''.join(t)
 
@@ -61,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 计数排序
-# 代码使用反转顺序、递归调用。与首解相比，省去排序。 完整实现位于本题的 Python 文件。返回处 `return "".join(VOWELS[vowels.pop()] if x in LOOKUP else x for x in s)` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sort-vowels-in-a-string.cpp
 # Time:  O(n)
@@ -79,11 +83,13 @@ class SolutionV3(object):
                 return
             count = [0]*(max(nums)+1)
             for num in nums:
+                # 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count[num] += 1
             for i in range(1, len(count)):
                 count[i] += count[i-1]
             for i in reversed(range(len(nums))):  # inplace but unstable sort
                 while nums[i] >= 0:
+                    # 2. count 以 nums[i] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                     count[nums[i]] -= 1
                     j = count[nums[i]]
                     nums[i], nums[j] = nums[j], ~nums[i]

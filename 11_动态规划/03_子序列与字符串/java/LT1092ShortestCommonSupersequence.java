@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1092 · 最短公共超序列 / Shortest Common Supersequence  · Hard
+ * 配套笔记  ../LT_1092_动态规划_最短公共超序列.md
+ * 动态规划 + 构造：先求两个前缀的LCS长度。倒推时相同字符只取一次，不同字符沿LCS较大方向取对应字符；剩余前缀全部补入，再反转结果。
+ * 手算样例 1（参数列表 → 参考结果）  ["abac","cab"] → "cabac"
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #641
  * https://leetcode.cn/problems/shortest-common-supersequence/
  * 动态规划 + 构造、动态规划 (自顶向下)、动态规划 (自顶向下) + Tracing
@@ -34,6 +38,7 @@ public class LT1092ShortestCommonSupersequence {
 
     /**
      * 解法 1 · 动态规划 + 构造
+     * 推演 f[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 先求两个前缀的LCS长度。倒推时相同字符只取一次，不同字符沿LCS较大方向取对应字符；剩余前缀全部补入，再反转结果。 我们先用动态规划求出两个字符串的最长公共子序列，然后根据最长公共子序列构造出最短公共超序列。 定义 $f[i][j]$ 表示字符串 $str1$ 的前 $i$ 个字符和字符串 $str2$ 的前 $j$ 个字符的最长公共子序列的长度。状态转移方程如下： $$ f[i][j] = \begin{cases} 0 & i = 0 \text{ or } j = 0 \\ f[i - 1][j - 1] + 1 & str1[i - 1] = str2[j - 1] \\ max(f[i - 1][j], f[i][j - 1]) & str1[i - 1] \neq str2[j - 1] \end{cases} $$ 接下来我们基于 $f[i][j]$ 构造出最短公共超序列。
      * 时间复杂度 O(mn)，空间复杂度 O(mn)。其中 m 和 n 分别是字符串 str1 和 str2 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1000-1099/1092.Shortest%20Common%20Supersequence/README.md
@@ -49,6 +54,7 @@ public class LT1092ShortestCommonSupersequence {
                         if (str1.charAt(i - 1) == str2.charAt(j - 1)) {
                             f[i][j] = f[i - 1][j - 1] + 1;
                         } else {
+                            // 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i][j] = Math.max(f[i - 1][j], f[i][j - 1]);
                         }
                     }
@@ -78,6 +84,7 @@ public class LT1092ShortestCommonSupersequence {
 
     /**
      * 解法 2 · 动态规划 (自顶向下)
+     * 推演 cache[i][j] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * A supersequence must contain both strings as subsequences. The shortest one minimizes redundancy by sharing as many characters as possible between the two strings. This is directly related to the Longest Common Subsequence (LCS) problem. Using recursion with memoization, at each position we have a choice: if the characters match, we include it once and move both pointers. If they differ, we try including either character an…
      * 时间: O(n * m * min(n, m)) 空间: O(n * m * min(n, m))
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/shortest-common-supersequence.md
@@ -103,6 +110,7 @@ public class LT1092ShortestCommonSupersequence {
                 if (i == n) {
                     List<Character> res = new ArrayList<>();
                     for (int k = m - 1; k >= j; k--) {
+                        // 样例 1 中，观察本行执行后 res 的变化（节选）  [b] → [b,a] → [b]。
                         res.add(str2.charAt(k));
                     }
                     cache[i][j] = res;
@@ -167,15 +175,16 @@ public class LT1092ShortestCommonSupersequence {
 
             private int dfs(int i, int j, String str1, String str2) {
                 if (dp[i][j] != -1) return dp[i][j];
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 if (i == n) return dp[i][j] = m - j;
                 if (j == m) return dp[i][j] = n - i;
 
                 if (str1.charAt(i) == str2.charAt(j)) {
                     dp[i][j] = 1 + dfs(i + 1, j + 1, str1, str2);
                 } else {
+                    // 1. 写入 dp[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i][j] = 1 + Math.min(dfs(i + 1, j, str1, str2), dfs(i, j + 1, str1, str2));
                 }
+                // 2. 需要交出的状态是 dp[i][j]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return dp[i][j];
             }
 

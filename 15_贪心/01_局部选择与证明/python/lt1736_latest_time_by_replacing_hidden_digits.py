@@ -1,4 +1,7 @@
 # LeetCode 1736 · 替换隐藏数字得到的最晚时间 / Latest Time by Replacing Hidden Digits · Easy
+# 配套笔记  ../LT_1736_贪心_替换隐藏数字得到的最晚时间.md
+# 手算样例 1（参数列表 → 参考结果）  ["2?:?0"] → "23:50"
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1889
 # https://leetcode.cn/problems/latest-time-by-replacing-hidden-digits/
 # 贪心
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1736.Latest%20Time%20by%20Replacing%20Hidden%20Digits/README.md
 class SolutionV1:
     def maximumTime(self, time: str) -> str:
+        # 样例 1 中的一步  time="2?:?0" → t=["2","?",":","?","0"]。
         t = list(time)
         if t[0] == '?':
             t[0] = '1' if '4' <= t[1] <= '9' else '2'

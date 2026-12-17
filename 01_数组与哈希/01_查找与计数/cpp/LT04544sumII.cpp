@@ -1,4 +1,8 @@
 // LeetCode 454 · 四数相加 II / 4Sum II · Medium
+// 配套笔记  ../LT_0454_数组与哈希_四数相加_II.md
+// 四个数组拆成两组，对两两和做频数匹配。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2],[-2,-1],[-1,2],[0,2]] → 2
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #920
 // https://leetcode.cn/problems/4sum-ii/
 // 哈希表
@@ -17,12 +21,14 @@ public:
         unordered_map<int, int> cnt;
         for (int a : nums1) {
             for (int b : nums2) {
+                // 1. cnt 以 a + b 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++cnt[a + b];
             }
         }
         int ans = 0;
         for (int c : nums3) {
             for (int d : nums4) {
+                // 2. 本轮对 ans 的贡献是 cnt[-(c + d)]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[-(c + d)];
             }
         }

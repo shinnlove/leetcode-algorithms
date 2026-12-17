@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1323 · 6 和 9 组成的最大数字 / Maximum 69 Number · Easy
+ * 配套笔记  ../LT_1323_贪心_6_和_9_组成的最大数字.md
+ * 手算样例 1（参数列表 → 参考结果）  [9669] → 9969
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #842
  * https://leetcode.cn/problems/maximum-69-number/
  * 贪心

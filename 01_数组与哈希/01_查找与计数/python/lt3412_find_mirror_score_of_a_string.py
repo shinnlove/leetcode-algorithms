@@ -1,4 +1,7 @@
 # LeetCode 3412 · 计算字符串的镜像分数 / Find Mirror Score of a String · Medium
+# 配套笔记  ../LT_3412_数组与哈希_计算字符串的镜像分数.md
+# 手算样例 1（参数列表 → 参考结果）  ["aczzx"] → 5
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1565
 # https://leetcode.cn/problems/find-mirror-score-of-a-string/
 # 哈希表、逐项迭代、栈
@@ -30,13 +33,14 @@ class SolutionV1:
             y = chr(ord("a") + ord("z") - ord(x))
             if d[y]:
                 j = d[y].pop()
+                # 1. 本轮对 ans 的贡献是 i - j。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += i - j
             else:
+                # 2. 样例 1 中的一步  i=0, d={"z":[]}, x="a" → d["a"]=[0]。
                 d[x].append(i)
         return ans
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3412.%20Find%20Mirror%20Score%20of%20a%20String
 class SolutionV2:
@@ -65,6 +69,7 @@ class SolutionV3:
         for i, c in enumerate(map(ord, s)):
             c -= ord('a')
             if stk[25 - c]:
+                # 本轮对 ans 的贡献是 i - stk[25 - c].pop()。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += i - stk[25 - c].pop()
             else:
                 stk[c].append(i)

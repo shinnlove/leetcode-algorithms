@@ -1,4 +1,7 @@
 // LeetCode 49 · 字母异位词分组 / Group Anagrams · Medium
+// 配套笔记  ../LT_0049_数组与哈希_字母异位词分组.md
+// 手算样例 1（参数列表 → 参考结果）  [["eat","tea","tan","ate","nat","bat"]] → [["bat"],["nat","tan"],["ate","eat","tea"]]
+// 自测  eat 与 tea 有相同字符及重数。仅比较字符集合会把 abb 与 aab 误分到同组。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #17
 // https://leetcode.cn/problems/group-anagrams/
 // 哈希表、计数、全局排序后按相邻键分组
@@ -18,7 +21,7 @@ public:
         unordered_map<string, vector<string>> d;
         for (auto& s : strs) {
             string k = s;
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 将异位词映射到同一份排序后的字符序列，组中仍保留原单词。
             sort(k.begin(), k.end());
             d[k].emplace_back(s);
         }
@@ -40,6 +43,7 @@ public:
         unordered_map<string, vector<string>> d;
         for (auto& s : strs) {
             int cnt[26] = {0};
+            // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             for (auto& c : s) ++cnt[c - 'a'];
             string k;
             for (int i = 0; i < 26; ++i) {
@@ -66,7 +70,6 @@ class Solution {
 public:
     vector<vector<string>> groupAnagrams(vector<string>& words){
         vector<pair<string,string>> items;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         for(const auto&w:words){string key=w;sort(key.begin(),key.end());items.emplace_back(key,w);}
         sort(items.begin(),items.end());vector<vector<string>> out;string previous;
         for(const auto& [key,w]:items){if(out.empty()||key!=previous){out.emplace_back();previous=key;}out.back().push_back(w);}

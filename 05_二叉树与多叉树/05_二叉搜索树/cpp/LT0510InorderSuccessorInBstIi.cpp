@@ -1,4 +1,7 @@
 // LeetCode 510 · 二叉搜索树中的中序后继 II / Inorder Successor in BST II · Medium
+// 配套笔记  ../LT_0510_二叉树与多叉树_二叉搜索树中的中序后继_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3],1] → 2
+// 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 // 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1497
 // https://leetcode.cn/problems/inorder-successor-in-bst-ii/
 // 分情况讨论

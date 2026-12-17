@@ -1,4 +1,7 @@
 // LeetCode 639 · 解码方法 II / Decode Ways II · Hard
+// 配套笔记  ../LT_0639_动态规划_解码方法_II.md
+// 手算样例 1（参数列表 → 参考结果）  ["*"] → 9
+// 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 // 11_动态规划 / 03_子序列与字符串 · 全局 #1623
 // https://leetcode.cn/problems/decode-ways-ii/
 // 滚动动态规划与通配符计数
@@ -19,8 +22,8 @@ public:
     int numDecodings(string s) {
         static const int M = 1000000007;
         static const int W = 3;
+        // 分开记录 dp 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<long long> dp(W);
-        // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
         dp[0] = 1;
         dp[1] = s[0] == '*' ? 9 : (s[0] != '0' ? dp[0] : 0);
         for (int i = 1; i < s.length(); ++i) {

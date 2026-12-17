@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1943 · 描述绘画结果 / Describe the Painting · Medium
+ * 配套笔记  ../LT_1943_前后缀与差分_描述绘画结果.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,4,5],[4,7,7],[1,7,9]]] → [[1,4,14],[4,7,16]]
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #1569
  * https://leetcode.cn/problems/describe-the-painting/
  * 差分数组、有序集合
@@ -39,6 +42,7 @@ public class LT1943DescribeThePainting {
             public List<List<Long>> splitPainting(int[][] segments) {
                 TreeMap<Integer, Long> d = new TreeMap<>();
                 for (int[] e : segments) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 4 → 1。
                     int l = e[0], r = e[1], c = e[2];
                     d.put(l, d.getOrDefault(l, 0L) + c);
                     d.put(r, d.getOrDefault(r, 0L) - c);
@@ -56,6 +60,7 @@ public class LT1943DescribeThePainting {
                         }
                         i = j;
                     }
+                    // 2. 本轮对 cur 的贡献是 e.getValue()。手推时保留累加前后的两个值，检查是否多算了一次。
                     cur += e.getValue();
                 }
                 return ans;
@@ -65,7 +70,6 @@ public class LT1943DescribeThePainting {
 
     /**
      * 解法 2 · 有序集合
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(sort + nlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1943.%20Describe%20the%20Painting
      */
@@ -81,6 +85,7 @@ public class LT1943DescribeThePainting {
               final int start = segment[0];
               final int end = segment[1];
               final int color = segment[2];
+              // 1. 样例 1 中，观察本行执行后 line 的变化（节选）  {1:5} → {1:5,4:2} → {1:14,4:2,7:-7}。
               line.merge(start, (long) color, Long::sum);
               line.merge(end, (long) -color, Long::sum);
             }
@@ -88,6 +93,7 @@ public class LT1943DescribeThePainting {
             for (Map.Entry<Integer, Long> entry : line.entrySet()) {
               final int i = entry.getKey();
               final long mix = entry.getValue();
+              // 2. 边界自测  令 runningMix 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (runningMix > 0)
                 ans.add(List.of((long) prevIndex, (long) i, runningMix));
               runningMix += mix;

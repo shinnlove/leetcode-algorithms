@@ -1,4 +1,7 @@
 # LeetCode 3714 · 最长的平衡子串 II / Longest Balanced Substring II · Medium
+# 配套笔记  ../LT_3714_前后缀与差分_最长的平衡子串_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["abbac"] → 4
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #898
 # https://leetcode.cn/problems/longest-balanced-substring-ii/
 # 枚举 + 前缀和 + 哈希表
@@ -29,6 +32,7 @@ class SolutionV1:
                 j = i + 1
                 while j < n and s[j] == s[i]:
                     j += 1
+                # 1. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, j - i)
                 i = j
             return res
@@ -44,6 +48,7 @@ class SolutionV1:
                 while i < n and s[i] in (a, b):
                     d += 1 if s[i] == a else -1
                     if d in pos:
+                        # 2. 样例 1 中的一步  res=0, i=1, pos[0]=-1 → res=2。
                         res = max(res, i - pos[d])
                     else:
                         pos[d] = i
@@ -55,6 +60,7 @@ class SolutionV1:
             cnt = Counter()
             res = 0
             for i, c in enumerate(s):
+                # 3. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 cnt[c] += 1
                 k = (cnt["a"] - cnt["b"], cnt["b"] - cnt["c"])
                 if k in pos:
@@ -73,7 +79,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 哈希表, 前缀和
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-substring-ii.cpp
 # Time:  O(n)
@@ -92,8 +97,10 @@ class SolutionV2(object):
         def count1():
             result = cnt = 0
             for i in range(len(s)):
+                # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 if i+1 == len(s) or s[i+1] != s[i]:
+                    # 2. result 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                     result = max(result, cnt)
                     cnt = 0
             return result
@@ -111,6 +118,7 @@ class SolutionV2(object):
                     lookup = collections.defaultdict(int, {cnt:i})
                     continue
                 if cnt in lookup:
+                    # 3. result 是滚动维护的历史最大值。新候选 i-lookup[cnt] 不能改进时保留原值。
                     result = max(result, i-lookup[cnt])
                 else:
                     lookup[cnt] = i

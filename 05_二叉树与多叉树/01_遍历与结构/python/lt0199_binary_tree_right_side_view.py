@@ -1,4 +1,7 @@
 # LeetCode 199 · 二叉树的右视图 / Binary Tree Right Side View · Medium
+# 配套笔记  ../LT_0199_二叉树与多叉树_二叉树的右视图.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,5,null,4]] → [1,3,4]
+# 自测  右视图按深度选最右节点。即使根有右孩子，更深一层的最右节点仍可能位于左子树。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #25
 # https://leetcode.cn/problems/binary-tree-right-side-view/
 # BFS、DFS、自底向上合并左右子树视图
@@ -30,13 +33,15 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def rightSideView(self, root: Optional[TreeNode]) -> list[int]:
         ans = []
+        # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return ans
+        # 2. 样例 1 中的一步  root=节点(1) → q=[节点(1)]。
         q = deque([root])
         while q:
             ans.append(q[0].val)
+            # 3. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
             for _ in range(len(q)):
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 node = q.popleft()
                 if node.right:
                     q.append(node.right)
@@ -57,10 +62,12 @@ class SolutionV1:
 class SolutionV2:
     def rightSideView(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(root: Optional[TreeNode], depth: int) -> None:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if len(ans) == depth:
                 ans.append(root.val)
+            # 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right, depth + 1)
             dfs(root.left, depth + 1)
 

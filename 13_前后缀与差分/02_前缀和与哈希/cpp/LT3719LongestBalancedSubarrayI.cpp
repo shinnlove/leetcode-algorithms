@@ -1,4 +1,7 @@
 // LeetCode 3719 · 最长平衡子数组 I / Longest Balanced Subarray I · Medium
+// 配套笔记  ../LT_3719_前后缀与差分_最长平衡子数组_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,5,4,3]] → 4
+// 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 // 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1393
 // https://leetcode.cn/problems/longest-balanced-subarray-i/
 // 哈希表 + 枚举
@@ -22,9 +25,11 @@ public:
             for (int j = i; j < n; ++j) {
                 if (!vis.contains(nums[j])) {
                     vis.insert(nums[j]);
+                    // 1. cnt 以 nums[j] & 1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[nums[j] & 1];
                 }
                 if (cnt[0] == cnt[1]) {
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, j - i + 1);
                 }
             }
@@ -35,7 +40,6 @@ public:
 }
 
 // 解法 2 · 线段树, 二分查找, 前缀和
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(nlogn)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-balanced-subarray-i.cpp
 namespace method2 {
@@ -60,6 +64,7 @@ public:
             lookup[nums[i - 1]] = i;
             st.update(lookup[nums[i - 1]], n - 1, +d);
             const auto& l = i - st.binary_search(curr);
+            // 边界自测  令 l 恰好等于 result，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (l > result) {
                 result = l;
             }

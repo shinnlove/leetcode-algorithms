@@ -1,4 +1,7 @@
 // LeetCode 760 · 找出变位映射 / Find Anagram Mappings · Easy
+// 配套笔记  ../LT_0760_数组与哈希_找出变位映射.md
+// 手算样例 1（参数列表 → 参考结果）  [[12,28,46,32,50],[50,12,32,46,28]] → [1,4,3,2,0]
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1977
 // https://leetcode.cn/problems/find-anagram-mappings/
 // 哈希表、位运算 + 排序、枚举所有候选
@@ -47,7 +50,7 @@ public:
         }
 
         // Sort both lists so that the original integers end up at the same index.
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums1 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums1.begin(), nums1.end());
         sort(nums2.begin(), nums2.end());
 

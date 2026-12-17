@@ -1,4 +1,7 @@
 # LeetCode 294 · 翻转游戏 II / Flip Game II · Medium
+# 配套笔记  ../LT_0294_动态规划_翻转游戏_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["++++"] → true
+# 自测  为每一位写出对应对象。用只有一个置位的状态检验加入、移出或覆盖操作。
 # 11_动态规划 / 12_状态压缩 · 全局 #1780
 # https://leetcode.cn/problems/flip-game-ii/
 # 状态压缩 + 记忆化搜索、Sprague-Grundy 定理、记忆化
@@ -23,10 +26,11 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0200-0299/0294.Flip%20Game%20II/README.md
 class SolutionV1:
     def canWin(self, currentState: str) -> bool:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(mask):
             for i in range(n - 1):
+                # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                 if (mask & (1 << i)) == 0 or (mask & (1 << (i + 1)) == 0):
                     continue
                 if dfs(mask ^ (1 << i) ^ (1 << (i + 1))):
@@ -48,6 +52,7 @@ class SolutionV2:
     def canWin(self, currentState: str) -> bool:
         def win(i):
             if sg[i] != -1:
+                # 需要交出的状态是 sg[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return sg[i]
             vis = [False] * n
             for j in range(i - 1):
@@ -71,7 +76,6 @@ class SolutionV2:
         return ans > 0
 
 # 解法 3 · 记忆化
-# 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。
 # 时间 O(3^{n / 2})，空间 O(3^{n / 2})
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/294.%20Flip%20Game%20II
 class SolutionV3:

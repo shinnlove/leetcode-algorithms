@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3310 · 移除可疑的方法 / Remove Methods From Project · Medium
+ * 配套笔记  ../LT_3310_图与网格搜索_移除可疑的方法.md
+ * 手算样例 1（参数列表 → 参考结果）  [4,1,[[1,2],[0,1],[3,2]]] → [0,1,2,3]
+ * 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
  * 07_图与网格搜索 / 01_DFS与BFS · 全局 #1344
  * https://leetcode.cn/problems/remove-methods-from-project/
  * 两次 DFS、两次显式栈、BFS
@@ -67,6 +70,7 @@ public class LT3310RemoveMethodsFromProject {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     if (!suspicious[i]) {
+                        // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                         ans.add(i);
                     }
                 }
@@ -83,6 +87,7 @@ public class LT3310RemoveMethodsFromProject {
             }
 
             private void dfs2(int i) {
+                // 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i] = true;
                 for (int j : f[i]) {
                     if (!vis[j]) {
@@ -131,6 +136,7 @@ public class LT3310RemoveMethodsFromProject {
                     if (suspicious[i] || vis[i]) {
                         continue;
                     }
+                    // 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i] = true;
                     stk.push(i);
                     while (!stk.isEmpty()) {
@@ -138,6 +144,7 @@ public class LT3310RemoveMethodsFromProject {
                         for (int j : f[u]) {
                             if (!vis[j]) {
                                 suspicious[j] = false;
+                                // 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                                 vis[j] = true;
                                 stk.push(j);
                             }
@@ -147,6 +154,7 @@ public class LT3310RemoveMethodsFromProject {
                 List<Integer> ans = new ArrayList<>();
                 for (int i = 0; i < n; ++i) {
                     if (!suspicious[i]) {
+                        // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [0] → [0,1] → [0,1,2] → [0,1,2,3]。
                         ans.add(i);
                     }
                 }
@@ -157,7 +165,6 @@ public class LT3310RemoveMethodsFromProject {
 
     /**
      * 解法 3 · BFS
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3310.%20Remove%20Methods%20From%20Project
      */
@@ -176,13 +183,16 @@ public class LT3310RemoveMethodsFromProject {
 
             Queue<Integer> q = new ArrayDeque<>(List.of(k));
             boolean[] seen = new boolean[n];
+            // 1. 记录已访问的位置 k。若其他路径也能到达这里，需要判断标记的有效期。
             seen[k] = true;
 
             while (!q.isEmpty())
+              // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
               for (int sz = q.size(); sz > 0; --sz)
                 for (final int v : graph[q.poll()])
                   if (!seen[v]) {
                     q.offer(v);
+                    // 3. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
                     seen[v] = true;
                   }
 

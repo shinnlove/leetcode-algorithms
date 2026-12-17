@@ -1,4 +1,7 @@
 # LeetCode 272 · 最接近的二叉搜索树值 II / Closest Binary Search Tree Value II · Hard
+# 配套笔记  ../LT_0272_二叉树与多叉树_最接近的二叉搜索树值_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[1],0.0,1] → [1]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1383
 # https://leetcode.cn/problems/closest-binary-search-tree-value-ii/
 # 题解实现、排序 With Custom Comparator、Traverse With 堆
@@ -30,17 +33,19 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def closestKValues(self, root: TreeNode, target: float, k: int) -> list[int]:
         def dfs(root):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             if len(q) < k:
                 q.append(root.val)
             else:
                 if abs(root.val - target) >= abs(q[0] - target):
                     return
-                # 从队首取出待扩展状态；新发现的状态从队尾加入。
                 q.popleft()
                 q.append(root.val)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
 
         q = deque()
@@ -48,6 +53,7 @@ class SolutionV1:
         return list(q)
 
 # 解法 2 · 排序 With Custom Comparator
+# 以 dfs(node, arr) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # The simplest approach is to collect all node values from the tree and then sort them based on their distance to the target. Once sorted, the first k elements are the closest values. This works because we just need the k values closest to the target, regardless of their original position in the tree.
 # 时间: O(n · log n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/closest-binary-search-tree-value-ii.md
@@ -58,17 +64,18 @@ class SolutionV2:
                 return
 
             arr.append(node.val)
+            # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left, arr)
             dfs(node.right, arr)
 
         arr = []
         dfs(root, arr)
 
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr.sort(key = lambda x: (abs(x - target), x))
         return arr[:k]
 
 # 解法 3 · Traverse With 堆
+# 以 dfs(node, heap) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # Instead of sorting all values, we can use a max-heap of size k to track the k closest values seen so far. As we traverse the tree, we compare each node's distance to the target with the farthest element in our heap. If the current node is closer, we replace the farthest element. This avoids sorting the entire array.
 # 时间: O(n · log k) 空间: O(n+k)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/closest-binary-search-tree-value-ii.md
@@ -82,10 +89,10 @@ class SolutionV3:
                 heapq.heappush(heap, (-abs(node.val - target), node.val))
             else:
                 if abs(node.val - target) <= abs(heap[0][0]):
-                    # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     heapq.heappop(heap)
                     heapq.heappush(heap, (-abs(node.val - target), node.val))
 
+            # 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(node.left, heap)
             dfs(node.right, heap)
 

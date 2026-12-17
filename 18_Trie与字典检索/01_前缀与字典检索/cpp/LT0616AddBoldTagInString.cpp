@@ -1,4 +1,7 @@
 // LeetCode 616 · 给字符串添加加粗标签 / Add Bold Tag in String · Medium
+// 配套笔记  ../LT_0616_Trie与字典检索_给字符串添加加粗标签.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcxyz123",["abc","123"]] → "<b>abc</b>xyz<b>123</b>"
+// 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
 // 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #975
 // https://leetcode.cn/problems/add-bold-tag-in-string/
 // 前缀树 + 区间合并、Mark Bold Characters
@@ -57,6 +60,7 @@ public:
                 t.push_back({st, ed});
                 st = a, ed = b;
             } else
+                // ed 是滚动维护的历史最大值。新候选 b 不能改进时保留原值。
                 ed = max(ed, b);
         }
         t.push_back({st, ed});

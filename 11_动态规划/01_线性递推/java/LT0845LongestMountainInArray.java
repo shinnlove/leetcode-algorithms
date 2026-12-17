@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 845 · 数组中的最长山脉 / Longest Mountain in Array · Medium
+ * 配套笔记  ../LT_0845_动态规划_数组中的最长山脉.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,1,4,7,3,2,5]] → 5
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #573
  * https://leetcode.cn/problems/longest-mountain-in-array/
  * 预处理 + 枚举、一次遍历（枚举左侧山脚）
@@ -29,6 +32,7 @@ public class LT0845LongestMountainInArray {
 
     /**
      * 解法 1 · 预处理 + 枚举
+     * 推演 f[i] 时，把本轮新写入的状态和上一轮仍需读取的状态分别标出来。
      * 山形子数组先严格上升再严格下降，长度至少为 $3$。 $n≤ 10^4$，枚举峰并分别向两侧扩展可行，但会重复走同一段坡。 预处理 $f[i]$ 为以 $i$ 结尾的最长上升长度， $g[i]$ 为以 $i$ 开头的最长下降长度。仅当两侧都大于 $1$ 时， $f[i]+g[i]-1$ 才是一座山。 我们定义两个数组 $f$ 和 $g$，其中 $f[i]$ 表示以 $arr[i]$ 结尾的最长上升子序列的长度，而 $g[i]$ 表示以 $arr[i]$ 开头的最长下降子序列的长度。那么对于每个下标 $i$，如果 $f[i] \gt 1$ 且 $g[i] \gt 1$，那么以 $arr[i]$ 为山顶的山脉的长度为 $f[i] + g[i] - 1$，我们只需要枚举所有的 $i$，找出最大的那个值即可。
      * 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为数组 arr 的长度。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0800-0899/0845.Longest%20Mountain%20in%20Array/README.md
@@ -52,6 +56,7 @@ public class LT0845LongestMountainInArray {
                     if (arr[i] > arr[i + 1]) {
                         g[i] = g[i + 1] + 1;
                         if (f[i] > 1) {
+                            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, f[i] + g[i] - 1);
                         }
                     }
@@ -74,6 +79,7 @@ public class LT0845LongestMountainInArray {
                 int n = arr.length;
                 int ans = 0;
                 for (int l = 0, r = 0; l + 2 < n; l = r) {
+                    // 1. 样例 1 中，观察本行执行后 r 的变化（节选）  1 → 2。
                     r = l + 1;
                     if (arr[l] < arr[r]) {
                         while (r + 1 < n && arr[r] < arr[r + 1]) {
@@ -83,6 +89,7 @@ public class LT0845LongestMountainInArray {
                             while (r + 1 < n && arr[r] > arr[r + 1]) {
                                 ++r;
                             }
+                            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             ans = Math.max(ans, r - l + 1);
                         } else {
                             ++r;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3423 · 循环数组中相邻元素的最大差值 / Maximum Difference Between Adjacent Elements in a Circular Array · Easy
+ * 配套笔记  ../LT_3423_数组与哈希_循环数组中相邻元素的最大差值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,4]] → 3
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1130
  * https://leetcode.cn/problems/maximum-difference-between-adjacent-elements-in-a-circular-array/
  * 模拟
@@ -35,6 +38,7 @@ public class LT3423MaximumDifferenceBetweenAdjacentElementsInACircularArray {
                 int n = nums.length;
                 int ans = Math.abs(nums[0] - nums[n - 1]);
                 for (int i = 1; i < n; ++i) {
+                    // ans 是滚动维护的历史最大值。新候选 Math.abs(nums[i] - nums[i - 1]) 不能改进时保留原值。
                     ans = Math.max(ans, Math.abs(nums[i] - nums[i - 1]));
                 }
                 return ans;

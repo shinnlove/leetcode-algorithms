@@ -1,4 +1,7 @@
 # LeetCode 1343 · 大小为 K 且平均值大于等于阈值的子数组数目 / Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold · Medium
+# 配套笔记  ../LT_1343_滑动窗口_大小为_K_且平均值大于等于阈值的子数组数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,2,2,5,5,5,8],3,4] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #817
 # https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/
 # 滑动窗口、枚举所有候选
@@ -23,10 +26,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1300-1399/1343.Number%20of%20Sub-arrays%20of%20Size%20K%20and%20Average%20Greater%20than%20or%20Equal%20to%20Threshold/README.md
 class SolutionV1:
     def numOfSubarrays(self, arr: list[int], k: int, threshold: int) -> int:
+        # 1. 样例 1 中的一步  threshold=4, k=3 → threshold=12。
         threshold *= k
         s = sum(arr[:k])
         ans = int(s >= threshold)
         for i in range(k, len(arr)):
+            # 2. 本轮对 s 的贡献是 arr[i] - arr[i - k]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += arr[i] - arr[i - k]
             ans += int(s >= threshold)
         return ans
@@ -46,6 +51,7 @@ class SolutionV2:
                 sum_ += arr[i]
 
             if sum_ / k >= threshold:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
             l += 1
 
@@ -69,6 +75,7 @@ class SolutionV3:
         for r in range(k - 1, len(arr)):
             sum_ = prefix_sum[r + 1] - prefix_sum[l]
             if sum_ / k >= threshold:
+                # 本轮对 res 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += 1
             l += 1
 

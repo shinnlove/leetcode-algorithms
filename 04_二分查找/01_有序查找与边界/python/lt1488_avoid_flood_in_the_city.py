@@ -1,4 +1,7 @@
 # LeetCode 1488 · 避免洪水泛滥 / Avoid Flood in The City · Medium
+# 配套笔记  ../LT_1488_二分查找_避免洪水泛滥.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4]] → [-1,-1,-1,-1]
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #664
 # https://leetcode.cn/problems/avoid-flood-in-the-city/
 # 贪心 + 二分查找、状态遍历
@@ -24,6 +27,7 @@ from sortedcontainers import SortedList, SortedDict, SortedSet
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1488.Avoid%20Flood%20in%20The%20City/README.md
 class SolutionV1:
     def avoidFlood(self, rains: list[int]) -> list[int]:
+        # 样例 1 中的一步  rains=[1,2,3,4] → n=4。
         n = len(rains)
         ans = [-1] * n
         sunny = SortedList()
@@ -74,6 +78,7 @@ class SolutionV2:
                 if dry_day >= i:
                     return []  # 无法阻止洪水
                 ans[dry_day] = lake
+                # 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 fa[dry_day] = find(dry_day + 1)  # 删除 dry_day
             fa[i] = i + 1  # 删除 i
             full_day[lake] = i  # 插入或更新装满日
@@ -84,7 +89,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 堆、哈希计数
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/avoid-flood-in-the-city.cpp
 # Time:  O(nlogn)
@@ -113,8 +117,8 @@ class SolutionV3(object):
                     heapq.heappush(min_heap, lookup[lake][-1])
                 result.append(-1)
             elif min_heap:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 j = heapq.heappop(min_heap)
+                # 边界自测  令 j 恰好等于 i，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if j < i:
                     return []
                 result.append(rains[j])

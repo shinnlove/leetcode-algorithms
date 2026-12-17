@@ -1,4 +1,8 @@
 # LeetCode 213 · 打家劫舍 II / House Robber II · Medium
+# 配套笔记  ../LT_0213_动态规划_打家劫舍_II.md
+# 环使首尾冲突，拆成两个线性区间。
+# 手算样例 1（参数列表 → 参考结果）  [[2,3,2]] → 3
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #233
 # https://leetcode.cn/problems/house-robber-ii/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -30,16 +34,19 @@ class SolutionV1:
             return max(f, g)
 
         if len(nums) == 1:
+            # 需要交出的状态是 nums[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return nums[0]
         return max(_rob(nums[1:]), _rob(nums[:-1]))
 
 # 解法 2 · 递归
+# 以 dfs(i, flag) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # This is House Robber II, where houses are in a circle. So the first and last house cannot both be robbed. To handle the circular constraint, we split the problem into two linear cases: 1. Rob from house `0` to `n-2` (exclude last house) 2. Rob from house `1` to `n-1` (exclude first house) The recursive function explores: - Skip the current house - Rob the current house and jump two steps ahead A flag is used to ensure that …
 # 时间: O(2 ^ n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/house-robber-ii.md
 class SolutionV2:
     def rob(self, nums: List[int]) -> int:
         if len(nums) == 1:
+            # 需要交出的状态是 nums[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return nums[0]
         def dfs(i, flag):
             if i >= len(nums) or (flag and i == len(nums) - 1):
@@ -56,6 +63,7 @@ class SolutionV2:
 class SolutionV3:
     def rob(self, nums: List[int]) -> int:
         if len(nums) == 1:
+            # 1. 需要交出的状态是 nums[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return nums[0]
 
         memo = [[-1] * 2 for _ in range(len(nums))]
@@ -64,6 +72,7 @@ class SolutionV3:
             if i >= len(nums) or (flag and i == len(nums) - 1):
                 return 0
             if memo[i][flag] != -1:
+                # 2. 需要交出的状态是 memo[i][flag]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return memo[i][flag]
             memo[i][flag] = max(dfs(i + 1, flag),
                             nums[i] + dfs(i + 2, flag or (i == 0)))

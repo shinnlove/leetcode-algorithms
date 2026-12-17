@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2316 · 统计无向图中无法互相到达点对数 / Count Unreachable Pairs of Nodes in an Undirected Graph · Medium
+ * 配套笔记  ../LT_2316_图与网格搜索_统计无向图中无法互相到达点对数.md
+ * 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[0,2],[1,2]]] → 0
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1188
  * https://leetcode.cn/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/
  * DFS、显式栈、逐项迭代
@@ -56,6 +59,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
                 for (int i = 0; i < n; ++i) {
                     int t = dfs(i);
                     ans += s * t;
+                    // 1. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += t;
                 }
                 return ans;
@@ -65,9 +69,11 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
                 if (vis[i]) {
                     return 0;
                 }
+                // 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i] = true;
                 int cnt = 1;
                 for (int j : g[i]) {
+                    // 3. 本轮对 cnt 的贡献是 dfs(j)。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += dfs(j);
                 }
                 return cnt;
@@ -96,6 +102,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
                 for (int i = 0; i < n; ++i) {
                     int t = dfs(g, vis, i);
                     ans += s * t;
+                    // 1. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += t;
                 }
                 return ans;
@@ -105,6 +112,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
                 if (vis[i]) {
                     return 0;
                 }
+                // 2. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[i] = true;
                 int cnt = 0;
                 Deque<Integer> stk = new ArrayDeque<>();
@@ -114,6 +122,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
                     ++cnt;
                     for (int j : g[u]) {
                         if (!vis[j]) {
+                            // 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[j] = true;
                             stk.push(j);
                         }
@@ -126,7 +135,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
 
     /**
      * 解法 3 · DFS
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(graph, i, seen) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2316.%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph
      */
@@ -158,6 +167,7 @@ public class LT2316CountUnreachablePairsOfNodesInAnUndirectedGraph {
             if (seen[u])
               return 0;
 
+            // 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
             seen[u] = true;
             int ans = 1;
             for (final int v : graph[u])

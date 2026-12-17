@@ -1,4 +1,8 @@
 // LeetCode 120 · 三角形最小路径和 / Triangle · Medium
+// 配套笔记  ../LT_0120_动态规划_三角形最小路径和.md
+// 三角形只需考虑两个相邻下层位置。
+// 手算样例 1（参数列表 → 参考结果）  [[[2],[3,4],[6,5,7],[4,1,8,3]]] → 11
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #186
 // https://leetcode.cn/problems/triangle/
 // 动态规划、动态规划（空间优化）、递归
@@ -19,9 +23,11 @@ public:
         vector<vector<int>> f(n + 1, vector<int>(n + 1, 0));
         for (int i = n - 1; i >= 0; --i) {
             for (int j = 0; j <= i; ++j) {
+                // 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i][j] = min(f[i + 1][j], f[i + 1][j + 1]) + triangle[i][j];
             }
         }
+        // 2. 需要交出的状态是 f[0][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0][0];
     }
 };
@@ -36,18 +42,22 @@ class Solution {
 public:
     int minimumTotal(vector<vector<int>>& triangle) {
         int n = triangle.size();
+        // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
         vector<int> f(n + 1, 0);
         for (int i = n - 1; i >= 0; --i) {
             for (int j = 0; j <= i; ++j) {
+                // 2. 写入 f[j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[j] = min(f[j], f[j + 1]) + triangle[i][j];
             }
         }
+        // 3. 需要交出的状态是 f[0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[0];
     }
 };
 }
 
 // 解法 3 · 递归
+// 以 dfs(0, 0, triangle) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Starting from the top of the triangle, at each position we can move either directly down or diagonally down-right. We want to find the path from top to bottom with the minimum sum. This naturally leads to a recursive approach: from position `(row, col)`, we add the current value and recurse to both possible next positions, taking the minimum result. The base case is reaching past the bottom row, where we return `0`.
 // 时间: O(2 ^ n) 空间: O(n) for recursion stack.
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/triangle.md

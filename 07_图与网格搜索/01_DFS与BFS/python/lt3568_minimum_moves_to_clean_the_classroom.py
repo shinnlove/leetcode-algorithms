@@ -1,4 +1,7 @@
 # LeetCode 3568 · 清理教室的最少移动 / Minimum Moves to Clean the Classroom · Medium
+# 配套笔记  ../LT_3568_图与网格搜索_清理教室的最少移动.md
+# 手算样例 1（参数列表 → 参考结果）  [["S.","XL"],2] → 2
+# 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 # 07_图与网格搜索 / 01_DFS与BFS · 全局 #1152
 # https://leetcode.cn/problems/minimum-moves-to-clean-the-classroom/
 # BFS
@@ -31,6 +34,7 @@ class SolutionV1:
                     x, y = i, j
                 elif c == "L":
                     d[i][j] = cnt
+                    # 1. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
         if cnt == 0:
             return 0
@@ -40,6 +44,7 @@ class SolutionV1:
         ]
         q = [(x, y, energy, (1 << cnt) - 1)]
         vis[x][y][energy][(1 << cnt) - 1] = True
+        # 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         dirs = (-1, 0, 1, 0, -1)
         ans = 0
         while q:
@@ -62,6 +67,7 @@ class SolutionV1:
                         if not vis[x][y][nxt_energy][nxt_mask]:
                             vis[x][y][nxt_energy][nxt_mask] = True
                             q.append((x, y, nxt_energy, nxt_mask))
+            # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += 1
         return -1
 
@@ -70,7 +76,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 广度优先搜索, 状态压缩
-# 代码使用散列表。 完整实现位于本题的 Python 文件。返回处 `return -1` 给出了这一版最终取值的位置。
 # 时间 O(m * n * 2^l)，空间 O(m * n * 2^l)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-moves-to-clean-the-classroom.cpp
 # Time:  O(m * n * 2^l)

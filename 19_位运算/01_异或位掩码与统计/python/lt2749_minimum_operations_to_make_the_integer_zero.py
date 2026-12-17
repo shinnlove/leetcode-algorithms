@@ -1,4 +1,7 @@
 # LeetCode 2749 · 得到整数零需要执行的最少操作数 / Minimum Operations to Make the Integer Zero · Medium
+# 配套笔记  ../LT_2749_位运算_得到整数零需要执行的最少操作数.md
+# 手算样例 1（参数列表 → 参考结果）  [3,-2] → 3
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #1087
 # https://leetcode.cn/problems/minimum-operations-to-make-the-integer-zero/
 # 枚举
@@ -24,6 +27,7 @@ class SolutionV1:
     def makeTheIntegerZero(self, num1: int, num2: int) -> int:
         for k in count(1):
             x = num1 - k * num2
+            # 边界自测  令 x 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
             if x < 0:
                 break
             if x.bit_count() <= k <= x:
@@ -35,7 +39,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 数学, linear search, bit manipulations
-# 完整实现位于本题的 Python 文件。返回处 `return -1` 给出了这一版最终取值的位置。
 # 时间 O(1)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-operations-to-make-the-integer-zero.cpp
 # Time:  O(1)

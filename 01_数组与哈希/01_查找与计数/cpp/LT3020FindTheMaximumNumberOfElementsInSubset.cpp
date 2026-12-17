@@ -1,4 +1,7 @@
 // LeetCode 3020 · 子集中元素的最大数量 / Find the Maximum Number of Elements in Subset · Medium
+// 配套笔记  ../LT_3020_数组与哈希_子集中元素的最大数量.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,4,1,2,2]] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #747
 // https://leetcode.cn/problems/find-the-maximum-number-of-elements-in-subset/
 // 哈希表 + 枚举
@@ -16,6 +19,7 @@ public:
     int maximumLength(vector<int>& nums) {
         unordered_map<long long, int> cnt;
         for (int x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int ans = cnt[1] - (cnt[1] % 2 ^ 1);
@@ -28,6 +32,7 @@ public:
                 t += 2;
             }
             t += cnt.count(x) ? 1 : -1;
+            // 2. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             ans = max(ans, t);
         }
         return ans;
@@ -36,7 +41,6 @@ public:
 }
 
 // 解法 2 · 频数表, 动态规划
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-the-maximum-number-of-elements-in-subset.cpp
 namespace method2 {
@@ -49,6 +53,7 @@ public:
     int maximumLength(vector<int>& nums) {
         unordered_map<int64_t, int> cnt;
         for (const auto& x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         unordered_map<int64_t, int> dp;
@@ -56,6 +61,7 @@ public:
         for (const auto& k_v : cnt) {
             int64_t x = k_v.first;
             if (x == 1) {
+                // 2. result 是滚动维护的历史最大值。新候选 cnt[x] - (cnt[x] % 2 == 0 ? 1 : 0) 不能改进时保留原值。
                 result = max(result, cnt[x] - (cnt[x] % 2 == 0 ? 1 : 0));
                 continue;
             }
@@ -67,7 +73,6 @@ public:
                 if (!cnt.count(x)) {
                     x = stk.back(); stk.pop_back();
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[x] = 1;
             }
             int l = dp[x];
@@ -75,6 +80,7 @@ public:
                 l += 2;
                 dp[stk.back()] = l; stk.pop_back();
             }
+            // 3. result 是滚动维护的历史最大值。新候选 l 不能改进时保留原值。
             result = max(result, l);
         }
         return result;

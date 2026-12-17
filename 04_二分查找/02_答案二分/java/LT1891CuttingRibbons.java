@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1891 · 割绳子 / Cutting Ribbons · Medium
+ * 配套笔记  ../LT_1891_二分查找_割绳子.md
+ * 手算样例 1（参数列表 → 参考结果）  [[9,7,5],3] → 5
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #992
  * https://leetcode.cn/problems/cutting-ribbons/
  * 二分查找
@@ -36,12 +39,15 @@ public class LT1891CuttingRibbons {
                 // 绳子只能切短，求能得到至少 k 段的最大等长。长度越大段数越少，具有单调性。 对长度在 [0,\max ribbons] 上二分：统计 \sum \lfloor x/mid\rfloor 是否不少于 k。可行则尝试更长，否则缩短。
                 int left = 0, right = 0;
                 for (int x : ribbons) {
+                    // 1. right 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     right = Math.max(right, x);
                 }
                 while (left < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right + 1) >>> 1;
                     int cnt = 0;
                     for (int x : ribbons) {
+                        // 3. 样例 1 中，观察本行执行后 cnt 的变化（节选）  1 → 2 → 3 → 1。
                         cnt += x / mid;
                     }
                     if (cnt >= k) {
@@ -58,7 +64,6 @@ public class LT1891CuttingRibbons {
 
     /**
      * 解法 2 · 二分查找、双指针
-     * 代码使用递归调用。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(nlog(max - min))，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1891.%20Cutting%20Ribbons
      */
@@ -73,6 +78,7 @@ public class LT1891CuttingRibbons {
               if (!isCutPossible(ribbons, m, k))
                 r = m;
               else
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 
@@ -91,7 +97,6 @@ public class LT1891CuttingRibbons {
 
     /**
      * 解法 3 · 二分查找、双指针、排序
-     * 代码使用排序。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+B log(M+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），B 为对随机访问序列的二分次数，M 为最大搜索范围。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1891.java
      */
@@ -104,6 +109,7 @@ public class LT1891CuttingRibbons {
             long sum = 0L;
             int max = ribbons[0];
             for (int num : ribbons) {
+                // 1. 本轮对 sum 的贡献是 num。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += num;
                 max = Math.max(max, num);
             }
@@ -112,15 +118,17 @@ public class LT1891CuttingRibbons {
             } else if (sum == k) {
                 return 1;
             } else {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先把 ribbons 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(ribbons);
                 int left = 1;
                 int right = max;
                 int ans = 1;
                 while (left < right) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = left + (right - left) / 2;
                     int count = 0;
                     for (int i = ribbons.length - 1; i >= 0; i--) {
+                        // 4. 样例 1 中，观察本行执行后 count 的变化（节选）  1 → 2 → 3 → 1。
                         count += ribbons[i] / mid;
                         if (count >= k) {
                             ans = Math.max(ans, mid);

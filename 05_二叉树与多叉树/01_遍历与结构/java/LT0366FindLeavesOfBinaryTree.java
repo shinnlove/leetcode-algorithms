@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 366 · 寻找二叉树的叶子节点 / Find Leaves of Binary Tree · Medium
+ * 配套笔记  ../LT_0366_二叉树与多叉树_寻找二叉树的叶子节点.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5]] → [[4,5,3],[2],[1]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1091
  * https://leetcode.cn/problems/find-leaves-of-binary-tree/
  * DFS、逐项迭代
@@ -51,11 +54,14 @@ public class LT0366FindLeavesOfBinaryTree {
             }
 
             private int dfs(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return 0;
                 }
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 int l = dfs(root.left);
                 int r = dfs(root.right);
+                // 3. 样例 1 中，观察本行执行后 h 的变化（节选）  0 → 0 → 1 → 0。
                 int h = Math.max(l, r);
                 if (ans.size() == h) {
                     ans.add(new ArrayList<>());
@@ -68,7 +74,6 @@ public class LT0366FindLeavesOfBinaryTree {
 
     /**
      * 解法 2 · 位运算
-     * 完整实现位于本题的 Java 文件。返回处 `return h` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(h)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/366.%20Find%20Leaves%20of%20Binary%20Tree
      */
@@ -82,6 +87,7 @@ public class LT0366FindLeavesOfBinaryTree {
 
           // Returns the depth of the root (0-indexed).
           private int depth(TreeNode root, List<List<Integer>> ans) {
+            // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null)
               return -1;
 
@@ -109,10 +115,12 @@ public class LT0366FindLeavesOfBinaryTree {
             private List<Pair<Integer, Integer>> pairs;
 
             private int getHeight(TreeNode root) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) return -1;
 
                 // first calculate the height of the left and right children
                 int leftHeight = getHeight(root.left);
+                // 2. 样例 1 中，观察本行执行后 rightHeight 的变化（节选）  -1 → -1 → 0 → -1。
                 int rightHeight = getHeight(root.right);
 
                 // based on the height of the left and right children, obtain the height of the current (parent) node
@@ -131,7 +139,6 @@ public class LT0366FindLeavesOfBinaryTree {
                 getHeight(root);
 
                 // sort all the (height, val) pairs
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(this.pairs, Comparator.comparing(p -> p.getKey()));
 
                 int n = this.pairs.size(), height = 0, i = 0;

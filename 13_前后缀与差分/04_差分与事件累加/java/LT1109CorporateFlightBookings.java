@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1109 · 航班预订统计 / Corporate Flight Bookings · Medium
+ * 配套笔记  ../LT_1109_前后缀与差分_航班预订统计.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,10],[2,3,20],[2,5,25]],5] → [10,55,45,25,25]
+ * 自测  对照端点相等的两个区间，确认何时撤销前一段的影响，再计算当前点的总量。
  * 13_前后缀与差分 / 04_差分与事件累加 · 全局 #908
  * https://leetcode.cn/problems/corporate-flight-bookings/
  * 差分数组、树状数组 + 差分思想
@@ -39,8 +42,10 @@ public class LT1109CorporateFlightBookings {
                 // 每次预订给闭区间 [first,last] 加上同一增量。若对区间内每个航班逐格修改，总时间与区间长度之和成正比，最坏达 O(nm)。 差分数组在左端点 +seats、在 last+1 处 -seats，把一次区间更新降为两次单点操作；最后对差分数组求前缀和，即还原每个航班的座位数。
                 int[] ans = new int[n];
                 for (int[] e : bookings) {
+                    // 1. 样例 1 中，观察本行执行后 first 的变化（节选）  1 → 2 → 2。
                     int first = e[0], last = e[1], seats = e[2];
                     ans[first - 1] += seats;
+                    // 2. 边界自测  令 last 恰好等于 n，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (last < n) {
                         ans[last] -= seats;
                     }
@@ -65,6 +70,7 @@ public class LT1109CorporateFlightBookings {
                 // 方法一的差分数组依赖最后一次整体前缀和，适合离线出答案。树状数组把「单点加、前缀查」均做到 O(\log n)：对 first 加、 last+1 减后，查询位置 i 的前缀和即航班 i 的座位数。本题无需在线查询，渐近略慢，作为区间更新的另一种实现。
                 BinaryIndexedTree tree = new BinaryIndexedTree(n);
                 for (int[] e : bookings) {
+                    // 1. 样例 1 中，观察本行执行后 first 的变化（节选）  1 → 2 → 2。
                     int first = e[0], last = e[1], seats = e[2];
                     tree.update(first, seats);
                     tree.update(last + 1, -seats);
@@ -96,6 +102,7 @@ public class LT1109CorporateFlightBookings {
             public int query(int x) {
                 int s = 0;
                 while (x > 0) {
+                    // 2. 本轮对 s 的贡献是 c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += c[x];
                     x -= x & -x;
                 }

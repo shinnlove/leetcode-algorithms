@@ -1,4 +1,7 @@
 # LeetCode 532 · 数组中的 k-diff 数对 / K-diff Pairs in an Array · Medium
+# 配套笔记  ../LT_0532_二分查找_数组中的_k-diff_数对.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,4,1,5],2] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1044
 # https://leetcode.cn/problems/k-diff-pairs-in-an-array/
 # 哈希表、逐项迭代
@@ -30,11 +33,11 @@ class SolutionV1:
                 ans.add(x - k)
             if x + k in vis:
                 ans.add(x)
+            # 样例 1 中的一步  x=3, vis=set() → vis={3}。
             vis.add(x)
         return len(ans)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/532.%20K-diff%20Pairs%20in%20an%20Array
 class SolutionV2:
@@ -45,6 +48,7 @@ class SolutionV2:
     for i, num in enumerate(nums):
       target = num + k
       if target in numToIndex and numToIndex[target] != i:
+        # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
         ans += 1
         del numToIndex[target]
 

@@ -1,4 +1,7 @@
 // LeetCode 593 · 有效的正方形 / Valid Square · Medium
+// 配套笔记  ../LT_0593_数学与数论_有效的正方形.md
+// 手算样例 1（参数列表 → 参考结果）  [[0,0],[1,1],[1,0],[0,1]] → true
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #868
 // https://leetcode.cn/problems/valid-square/
 // 数学、哈希集合、回溯
@@ -34,7 +37,6 @@ public:
 }
 
 // 解法 2 · 哈希集合、回溯
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(4^2) = O(1)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/593.%20Valid%20Square
 namespace method2 {
@@ -46,6 +48,7 @@ class Solution {
     vector<vector<int>> points{p1, p2, p3, p4};
 
     for (int i = 0; i < 4; ++i)
+      // 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
       for (int j = i + 1; j < 4; ++j)
         distSet.insert(dist(points[i], points[j]));
 

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 484 · 寻找排列 / Find Permutation · Medium
+ * 配套笔记  ../LT_0484_贪心_寻找排列.md
+ * 手算样例 1（参数列表 → 参考结果）  ["I"] → [1,2]
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #1782
  * https://leetcode.cn/problems/find-permutation/
  * 贪心、Using 栈、双指针
@@ -47,6 +50,7 @@ public class LT0484FindPermutation {
                     ans[i] = i + 1;
                 }
                 int i = 0;
+                // 边界自测  令 i 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < n) {
                     int j = i;
                     while (j < n && s.charAt(j) == 'D') {
@@ -115,6 +119,7 @@ public class LT0484FindPermutation {
                 res[0] = 1;
                 int i = 1;
 
+                // 边界自测  令 i 恰好等于 s.length()，仍会进入循环体。若改变比较符号，最小反例是什么？
                 while (i <= s.length()) {
                     res[i] = i + 1;
                     int j = i;

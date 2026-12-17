@@ -1,4 +1,7 @@
 // LeetCode 1380 · 矩阵中的幸运数 / Lucky Numbers in a Matrix · Easy
+// 配套笔记  ../LT_1380_矩阵与模拟_矩阵中的幸运数.md
+// 手算样例 1（参数列表 → 参考结果）  [[[3,7,8],[9,11,13],[15,16,17]]] → [15]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1648
 // https://leetcode.cn/problems/lucky-numbers-in-a-matrix/
 // 维护行最小值和列最大值
@@ -39,7 +42,6 @@ public:
 }
 
 // 解法 2 · 哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(m * n)，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/lucky-numbers-in-a-matrix.cpp
 namespace method2 {
@@ -54,6 +56,7 @@ public:
         for (int c = 0; c < matrix[0].size(); ++c) {
             int max_cell = 0;
             for (int r = 0; r < matrix.size(); ++r) {
+                // max_cell 是滚动维护的历史最大值。新候选 matrix[r][c] 不能改进时保留原值。
                 max_cell = max(max_cell, matrix[r][c]);
             }
             cols.emplace(max_cell);
@@ -81,7 +84,6 @@ private:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return res` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1380.%20Lucky%20Numbers%20in%20a%20Matrix
 namespace method3 {
@@ -100,6 +102,7 @@ class Solution {
   int maxNumOfColumn(const vector<vector<int>>& matrix, int j) {
     int res = 0;
     for (int i = 0; i < matrix.size(); ++i)
+      // res 是滚动维护的历史最大值。新候选 matrix[i][j] 不能改进时保留原值。
       res = max(res, matrix[i][j]);
     return res;
   }

@@ -1,4 +1,7 @@
 # LeetCode 89 · 格雷编码 / Gray Code · Medium
+# 配套笔记  ../LT_0089_回溯_格雷编码.md
+# 手算样例 1（参数列表 → 参考结果）  [2] → [0,1,3,2]
+# 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 # 10_回溯 / 03_构造枚举与剪枝 · 全局 #1234
 # https://leetcode.cn/problems/gray-code/
 # 二进制码转格雷码
@@ -53,7 +56,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 位运算
-# 代码使用反转顺序。与首解相比，省去数位或集合异或。 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(2^n)，空间 O(2^n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/89.%20Gray%20Code
 class SolutionV3:

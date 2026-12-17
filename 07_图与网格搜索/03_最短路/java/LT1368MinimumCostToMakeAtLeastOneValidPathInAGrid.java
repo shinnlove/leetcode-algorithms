@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1368 · 使网格图至少有一条有效路径的最小代价 / Minimum Cost to Make at Least One Valid Path in a Grid · Hard
+ * 配套笔记  ../LT_1368_图与网格搜索_使网格图至少有一条有效路径的最小代价.md
+ * 双端队列 BFS：顺着箭头走权重0，修改箭头后走权重1。0边入队首、1边入队尾，使首次正式弹出的节点拥有最小代价；过期重复节点跳过。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,1,1,1],[2,2,2,2],[1,1,1,1],[2,2,2,2]]] → 3
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #658
  * https://leetcode.cn/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/
  * 双端队列 BFS、BFS、DFS、动态规划
@@ -42,9 +46,9 @@ public class LT1368MinimumCostToMakeAtLeastOneValidPathInAGrid {
                 boolean[][] vis = new boolean[m][n];
                 Deque<int[]> q = new ArrayDeque<>();
                 q.offer(new int[] {0, 0, 0});
+                // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[][] dirs = {{0, 0}, {0, 1}, {0, -1}, {1, 0}, {-1, 0}};
                 while (!q.isEmpty()) {
-                    // 从队首取出待扩展状态；新发现的状态从队尾加入。
                     int[] p = q.poll();
                     int i = p[0], j = p[1], d = p[2];
                     if (i == m - 1 && j == n - 1) {
@@ -53,6 +57,7 @@ public class LT1368MinimumCostToMakeAtLeastOneValidPathInAGrid {
                     if (vis[i][j]) {
                         continue;
                     }
+                    // 2. 记录已访问的位置 i, j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[i][j] = true;
                     for (int k = 1; k <= 4; ++k) {
                         int x = i + dirs[k][0], y = j + dirs[k][1];
@@ -72,7 +77,6 @@ public class LT1368MinimumCostToMakeAtLeastOneValidPathInAGrid {
 
     /**
      * 解法 2 · BFS、DFS、动态规划
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1368.%20Minimum%20Cost%20to%20Make%20at%20Least%20One%20Valid%20Path%20in%20a%20Grid
      */
@@ -88,8 +92,8 @@ public class LT1368MinimumCostToMakeAtLeastOneValidPathInAGrid {
             dfs(grid, 0, 0, /*cost=*/0, q, mem);
 
             for (int cost = 1; !q.isEmpty(); ++cost)
+              // 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
               for (int sz = q.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 Pair<Integer, Integer> pair = q.poll();
                 final int i = pair.getKey();
                 final int j = pair.getValue();

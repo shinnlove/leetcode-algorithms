@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 331 · 验证二叉树的前序序列化 / Verify Preorder Serialization of a Binary Tree · Medium
+ * 配套笔记  ../LT_0331_二叉树与多叉树_验证二叉树的前序序列化.md
+ * 手算样例 1（参数列表 → 参考结果）  ["9,3,4,#,#,1,#,#,2,#,6,#,#"] → true
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1641
  * https://leetcode.cn/problems/verify-preorder-serialization-of-a-binary-tree/
  * 栈、逐项迭代
@@ -41,6 +44,7 @@ public class LT0331VerifyPreorderSerializationOfABinaryTree {
             public boolean isValidSerialization(String preorder) {
                 List<String> stk = new ArrayList<>();
                 for (String s : preorder.split(",")) {
+                    // 样例 1 中，观察本行执行后 stk 的变化（节选）  ["9"] → ["9","3"] → ["9","3","4"] → ["9","3","4","#"]。
                     stk.add(s);
                     while (stk.size() >= 3 && stk.get(stk.size() - 1).equals("#")
                         && stk.get(stk.size() - 2).equals("#") && !stk.get(stk.size() - 3).equals("#")) {
@@ -57,7 +61,6 @@ public class LT0331VerifyPreorderSerializationOfABinaryTree {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return degree == 0` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/331.%20Verify%20Preorder%20Serialization%20of%20a%20Binary%20Tree
      */
@@ -81,7 +84,6 @@ public class LT0331VerifyPreorderSerializationOfABinaryTree {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用双端队列。 完整实现位于本题的 Java 文件。返回处 `return stack.size() == 1 && stack.peekLast().equals("#")` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_331.java
      */
@@ -92,6 +94,7 @@ public class LT0331VerifyPreorderSerializationOfABinaryTree {
              * if it's a "#", we see if the top of the stack is a "#" or not,
              * 1. if it's a "#", we pop it and keep popping numbers from the stack,
              * 2. if it's not a "#", we push the "#" onto the stack*/
+            // 处理 preorder 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (preorder == null || preorder.length() == 0) {
                 return false;
             }

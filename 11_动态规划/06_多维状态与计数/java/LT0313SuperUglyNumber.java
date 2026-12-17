@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 313 · 超级丑数 / Super Ugly Number · Medium
+ * 配套笔记  ../LT_0313_动态规划_超级丑数.md
+ * 手算样例 1（参数列表 → 参考结果）  [12,[2,7,13,19]] → 32
+ * 自测  若把两个状态的某一维合并，后续可选的转移是否仍一致？据此判断这一维能否省去。
  * 11_动态规划 / 06_多维状态与计数 · 全局 #956
  * https://leetcode.cn/problems/super-ugly-number/
  * 优先队列（小根堆）、堆
@@ -42,14 +45,13 @@ public class LT0313SuperUglyNumber {
                 q.offer(1);
                 int x = 0;
                 while (n-- > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     x = q.poll();
                     while (!q.isEmpty() && q.peek() == x) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         q.poll();
                     }
                     for (int k : primes) {
                         if (k <= Integer.MAX_VALUE / x) {
+                            // 样例 1 中，观察本行执行后 q 的变化（节选）  [2] → [2,7] → [2,7,13] → [2,7,13,19]。
                             q.offer(k * x);
                         }
                         if (x % k == 0) {
@@ -64,7 +66,6 @@ public class LT0313SuperUglyNumber {
 
     /**
      * 解法 2 · 堆
-     * 完整实现位于本题的 Java 文件。返回处 `return uglyNums[n - 1]` 给出了这一版最终取值的位置。
      * 时间 O(nlog k)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/313.%20Super%20Ugly%20Number
      */
@@ -87,6 +88,7 @@ public class LT0313SuperUglyNumber {
               uglyNums[i] = next;
             }
 
+            // 需要交出的状态是 uglyNums[n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return uglyNums[n - 1];
           }
         }
@@ -95,7 +97,6 @@ public class LT0313SuperUglyNumber {
 
     /**
      * 解法 3 · Similar to 264. Ugly Number II
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(nk)，空间 O(k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/313.%20Super%20Ugly%20Number
      */
@@ -115,12 +116,12 @@ public class LT0313SuperUglyNumber {
             for (int i = 1; i < n; ++i) {
               uglyNums[i] = (int) minHeap.peek().value;
               while (minHeap.peek().value == uglyNums[i]) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 final UglyNum u = minHeap.poll();
                 minHeap.offer(new UglyNum(u.prime, u.index + 1, (long) u.prime * uglyNums[u.index]));
               }
             }
 
+            // 需要交出的状态是 uglyNums[n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
             return uglyNums[n - 1];
           }
         }

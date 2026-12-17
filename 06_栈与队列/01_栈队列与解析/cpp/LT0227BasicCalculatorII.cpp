@@ -1,4 +1,8 @@
 // LeetCode 227 · 基本计算器 II / Basic Calculator II · Medium
+// 配套笔记  ../LT_0227_栈与队列_基本计算器_II.md
+// 无括号但有乘除，先消化高优先级。
+// 手算样例 1（参数列表 → 参考结果）  ["3+2*2"] → 7
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #206
 // https://leetcode.cn/problems/basic-calculator-ii/
 // 栈、Similar to 772. Basic Calculator III
@@ -20,6 +24,7 @@ public:
         stack<int> stk;
         for (int i = 0; i < n; ++i) {
             char c = s[i];
+            // v 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
             if (isdigit(c)) v = v * 10 + (c - '0');
             if (i == n - 1 || c == '+' || c == '-' || c == '*' || c == '/') {
                 if (sign == '+')
@@ -50,7 +55,6 @@ public:
 }
 
 // 解法 2 · Similar to 772. Basic Calculator III
-// 完整实现位于本题的 C++ 文件。返回处 `return ans + prevNum` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/227.%20Basic%20Calculator%20II
 namespace method2 {
@@ -65,6 +69,7 @@ class Solution {
     for (int i = 0; i < s.length(); ++i) {
       const char c = s[i];
       if (isdigit(c))
+        // currNum 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
         currNum = currNum * 10 + (c - '0');
       if (!isdigit(c) && !isspace(c) || i == s.length() - 1) {
         if (op == '+' || op == '-') {
@@ -86,7 +91,6 @@ class Solution {
 }
 
 // 解法 3 · 散列表、递归调用实现
-// 代码使用散列表、递归调用。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/basic-calculator-ii.cpp
 namespace method3 {
@@ -104,6 +108,7 @@ public:
         int64_t operand = 0;
         for (int i = 0; i < size(s); ++i) {
             if (isdigit(s[i])) {
+                // operand 中已有的十进制数字先左移一位，再把读到的新数字放进个位。
                 operand = operand * 10 + s[i] - '0';
                 if (i + 1 == size(s) || !isdigit(s[i + 1])) {
                     operands.emplace(operand);

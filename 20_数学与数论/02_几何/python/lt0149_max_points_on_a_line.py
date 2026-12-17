@@ -1,4 +1,8 @@
 # LeetCode 149 · 直线上最多的点数 / Max Points on a Line · Hard
+# 配套笔记  ../LT_0149_数学与数论_直线上最多的点数.md
+# 用约分后的斜率对计数，处理垂直线与符号。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[2,2],[3,3]]] → 3
+# 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 # 20_数学与数论 / 02_几何 · 全局 #232
 # https://leetcode.cn/problems/max-points-on-a-line/
 # 暴力枚举、枚举 + 哈希表、数学
@@ -27,14 +31,17 @@ class SolutionV1:
         ans = 1
         for i in range(n):
             x1, y1 = points[i]
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2 = points[j]
                 cnt = 2
                 for k in range(j + 1, n):
+                    # 2. 样例 1 中的一步  points[2]=[3,3], k=2 → x3=3, y3=3。
                     x3, y3 = points[k]
                     a = (y2 - y1) * (x3 - x1)
                     b = (y3 - y1) * (x2 - x1)
                     cnt += a == b
+                # 3. ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                 ans = max(ans, cnt)
         return ans
 
@@ -52,12 +59,14 @@ class SolutionV2:
         for i in range(n):
             x1, y1 = points[i]
             cnt = Counter()
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 x2, y2 = points[j]
                 dx, dy = x2 - x1, y2 - y1
                 g = gcd(dx, dy)
                 k = (dx // g, dy // g)
                 cnt[k] += 1
+                # 2. ans 是滚动维护的历史最大值。新候选 cnt[k] + 1 不能改进时保留原值。
                 ans = max(ans, cnt[k] + 1)
         return ans
 
@@ -78,11 +87,13 @@ class SolutionV3:
 
         res = 1
         for i in range(n):
+            # 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 slope = get_slope(points[i], points[j])
                 cnt = 2
                 for k in range(j + 1, n):
                     if slope == get_slope(points[i], points[k]):
+                        # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                         cnt += 1
                 res = max(res, cnt)
 

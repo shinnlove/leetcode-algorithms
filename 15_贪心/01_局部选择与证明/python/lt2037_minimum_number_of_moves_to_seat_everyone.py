@@ -1,4 +1,7 @@
 # LeetCode 2037 · 使每位学生都有座位的最少移动次数 / Minimum Number of Moves to Seat Everyone · Easy
+# 配套笔记  ../LT_2037_贪心_使每位学生都有座位的最少移动次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,5],[2,7,4]] → 4
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #1305
 # https://leetcode.cn/problems/minimum-number-of-moves-to-seat-everyone/
 # 排序、计数 Sort、计数 Sort (优化)
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2000-2099/2037.Minimum%20Number%20of%20Moves%20to%20Seat%20Everyone/README.md
 class SolutionV1:
     def minMovesToSeat(self, seats: list[int], students: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 seats 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         seats.sort()
         students.sort()
         return sum(abs(a - b) for a, b in zip(seats, students))
@@ -39,8 +42,10 @@ class SolutionV2:
         count_students = [0] * max_index
 
         for seat in seats:
+            # 1. count_seats 以 seat 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count_seats[seat] += 1
         for student in students:
+            # 2. count_students 以 student 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count_students[student] += 1
 
         i = j = res = 0
@@ -51,6 +56,7 @@ class SolutionV2:
             if count_students[j] == 0:
                 j += 1
             if count_seats[i] and count_students[j]:
+                # 3. 本轮对 res 的贡献是 abs(i - j)。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += abs(i - j)
                 count_seats[i] -= 1
                 count_students[j] -= 1
@@ -68,6 +74,7 @@ class SolutionV3:
 
         def count_sort(arr, count):
             for num in arr:
+                # count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 count[num] += 1
 
         count_sort(seats, count_seats)

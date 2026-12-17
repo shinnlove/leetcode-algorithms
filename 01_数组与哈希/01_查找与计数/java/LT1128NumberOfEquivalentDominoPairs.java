@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1128 · 等价多米诺骨牌对的数量 / Number of Equivalent Domino Pairs · Easy
+ * 配套笔记  ../LT_1128_数组与哈希_等价多米诺骨牌对的数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,1],[3,4],[5,6]]] → 1
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #933
  * https://leetcode.cn/problems/number-of-equivalent-domino-pairs/
  * 计数
@@ -36,6 +39,7 @@ public class LT1128NumberOfEquivalentDominoPairs {
                 int ans = 0;
                 for (int[] e : dominoes) {
                     int x = e[0] < e[1] ? e[0] * 10 + e[1] : e[1] * 10 + e[0];
+                    // 本轮对 ans 的贡献是 cnt[x]++。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += cnt[x]++;
                 }
                 return ans;
@@ -46,7 +50,6 @@ public class LT1128NumberOfEquivalentDominoPairs {
 
     /**
      * 解法 2 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1128.%20Number%20of%20Equivalent%20Domino%20Pairs
      */
@@ -58,6 +61,7 @@ public class LT1128NumberOfEquivalentDominoPairs {
 
             for (int[] domino : dominoes) {
               int key = Math.min(domino[0], domino[1]) * 10 + Math.max(domino[0], domino[1]);
+              // 查 count 时，键 key 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               ans += count.getOrDefault(key, 0);
               count.merge(key, 1, Integer::sum);
             }

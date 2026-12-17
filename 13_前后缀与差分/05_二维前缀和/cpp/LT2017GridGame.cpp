@@ -1,4 +1,7 @@
 // LeetCode 2017 · 网格游戏 / Grid Game · Medium
+// 配套笔记  ../LT_2017_前后缀与差分_网格游戏.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,5,4],[1,5,1]]] → 4
+// 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 // 13_前后缀与差分 / 05_二维前缀和 · 全局 #1814
 // https://leetcode.cn/problems/grid-game/
 // 前缀和、枚举所有候选
@@ -23,6 +26,7 @@ public:
         for (int& v : grid[0]) s1 += v;
         for (int j = 0; j < n; ++j) {
             s1 -= grid[0][j];
+            // ans 是滚动维护的历史最小值。新候选 max(s1, s2) 不能改进时保留原值。
             ans = min(ans, max(s1, s2));
             s2 += grid[1][j];
         }
@@ -40,6 +44,7 @@ class Solution {
 public:
     long long gridGame(vector<vector<int>>& grid) {
         int cols = grid[0].size();
+        // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long res = LLONG_MAX;
 
         long long top1 = 0;
@@ -60,9 +65,11 @@ public:
                 for (int k = j; k < i; k++) {
                     bottom2 += grid[1][k];
                 }
+                // 2. robot2 是滚动维护的历史最大值。新候选 top2 + bottom2 不能改进时保留原值。
                 robot2 = max(robot2, top2 + bottom2);
             }
 
+            // 3. res 是滚动维护的历史最小值。新候选 robot2 不能改进时保留原值。
             res = min(res, robot2);
         }
 
@@ -79,12 +86,14 @@ namespace method3 {
 class Solution {
 public:
     long long gridGame(vector<vector<int>>& grid) {
+        // 1. 给 res 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         long long res = LLONG_MAX;
         long long topSum = accumulate(grid[0].begin(), grid[0].end(), 0LL);
         long long bottomSum = 0;
 
         for (int i = 0; i < grid[0].size(); i++) {
             topSum -= grid[0][i];
+            // 2. res 是滚动维护的历史最小值。新候选 max(topSum, bottomSum) 不能改进时保留原值。
             res = min(res, max(topSum, bottomSum));
             bottomSum += grid[1][i];
         }

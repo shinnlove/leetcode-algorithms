@@ -1,4 +1,7 @@
 // LeetCode 3730 · 跳跃燃烧的最大卡路里 / Maximum Calories Burnt from Jumps · Medium
+// 配套笔记  ../LT_3730_贪心_跳跃燃烧的最大卡路里.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,7,9]] → 181
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1724
 // https://leetcode.cn/problems/maximum-calories-burnt-from-jumps/
 // 贪心 + 排序
@@ -14,10 +17,11 @@ namespace method1 {
 class Solution {
 public:
     long long maxCaloriesBurnt(vector<int>& heights) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先确定 heights 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
         ranges::sort(heights);
         long long ans = 0;
         int pre = 0;
+        // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int r = heights.size() - 1;
         for (int l = 0; l < r; ++l, --r) {
             ans += 1LL * (heights[r] - pre) * (heights[r] - pre);

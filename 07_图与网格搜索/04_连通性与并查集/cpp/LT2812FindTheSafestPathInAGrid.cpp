@@ -1,4 +1,7 @@
 // LeetCode 2812 · 找出最安全路径 / Find the Safest Path in a Grid · Medium
+// 配套笔记  ../LT_2812_图与网格搜索_找出最安全路径.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,0],[0,0,0],[0,0,1]]] → 0
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #562
 // https://leetcode.cn/problems/find-the-safest-path-in-a-grid/
 // 多源 BFS + 排序 + 并查集、Multi Source BFS + Dijkstra's Algorithm、Multi Source BFS + Dijkstra's Algorithm (Overwriting the Input)
@@ -23,7 +26,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) return false;
@@ -33,6 +35,7 @@ public:
     }
 
     int find(int x) {
+        // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
         if (p[x] != x) p[x] = find(p[x]);
         return p[x];
     }
@@ -56,9 +59,9 @@ public:
                 }
             }
         }
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [i, j] = q.front();
             q.pop();
             for (int k = 0; k < 4; ++k) {
@@ -75,7 +78,7 @@ public:
                 t.emplace_back(dist[i][j], i, j);
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 3. 直接重排 t 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(t.begin(), t.end());
         reverse(t.begin(), t.end());
         UnionFind uf(n * n);
@@ -101,12 +104,14 @@ public:
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-the-safest-path-in-a-grid.md
 namespace method2 {
 class Solution {
+    // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     static constexpr int directions[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
 public:
     int maximumSafenessFactor(vector<vector<int>>& grid) {
         int N = grid.size();
         vector<vector<int>> minDist = precompute(grid, N);
+        // 2. 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
         priority_queue<vector<int>> maxHeap;
         vector<vector<bool>> visit(N, vector<bool>(N, false));
 
@@ -114,7 +119,6 @@ public:
         visit[0][0] = true;
 
         while (!maxHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             vector<int> cur = maxHeap.top(); maxHeap.pop();
             int dist = cur[0], r = cur[1], c = cur[2];
 
@@ -149,7 +153,6 @@ private:
         }
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             vector<int> cur = q.front();
             q.pop();
             int r = cur[0], c = cur[1], dist = cur[2];
@@ -180,6 +183,7 @@ class Solution {
 public:
     int maximumSafenessFactor(vector<vector<int>>& grid) {
         int N = grid.size();
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> directions = {0, 1, 0, -1, 0};
         vector<vector<int>>& minDist = grid;
 
@@ -196,7 +200,6 @@ public:
         }
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             int node = q.front(); q.pop();
             int r = node / N, c = node % N;
             for (int i = 0; i < 4; i++) {
@@ -214,7 +217,6 @@ public:
         maxHeap.push({safeFactor[0], 0});
 
         while (!maxHeap.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [dist, node] = maxHeap.top(); maxHeap.pop();
             int r = node / N, c = node % N;
             if (r == N - 1 && c == N - 1) {

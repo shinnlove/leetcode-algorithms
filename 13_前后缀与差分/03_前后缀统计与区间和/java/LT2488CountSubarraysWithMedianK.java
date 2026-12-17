@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2488 · 统计中位数为 K 的子数组 / Count Subarrays With Median K · Hard
+ * 配套笔记  ../LT_2488_前后缀与差分_统计中位数为_K_的子数组.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,2,1,4,5],4] → 3
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1147
  * https://leetcode.cn/problems/count-subarrays-with-median-k/
  * 遍历 + 计数、写法一：哈希表
@@ -44,11 +47,13 @@ public class LT2488CountSubarraysWithMedianK {
                 int[] cnt = new int[n << 1 | 1];
                 int ans = 1;
                 int x = 0;
+                // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                 for (int j = i + 1; j < n; ++j) {
                     x += nums[j] > k ? 1 : -1;
                     if (x >= 0 && x <= 1) {
                         ++ans;
                     }
+                    // 2. cnt 以 x + n 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[x + n];
                 }
                 x = 0;
@@ -83,6 +88,7 @@ public class LT2488CountSubarraysWithMedianK {
                     if (x == k) {
                         foundK = true;
                     } else if (x < k) {
+                        // 1. 样例 1 中，观察本行执行后 sum 的变化（节选）  4 → 3 → 2。
                         sum--;
                     } else {
                         sum++;
@@ -90,6 +96,7 @@ public class LT2488CountSubarraysWithMedianK {
                     if (!foundK) {
                         cnt[sum]++; // 统计 k 左边的前缀和的出现次数
                     } else {
+                        // 2. 本轮对 ans 的贡献是 cnt[sum] + cnt[sum - 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                         ans += cnt[sum] + cnt[sum - 1];
                     }
                 }
@@ -101,7 +108,6 @@ public class LT2488CountSubarraysWithMedianK {
 
     /**
      * 解法 3 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2488.%20Count%20Subarrays%20With%20Median%20K
      */
@@ -117,6 +123,7 @@ public class LT2488CountSubarraysWithMedianK {
                 --balance;
               else if (nums[i] > k)
                 ++balance;
+              // count 用 balance 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
               count.merge(balance, 1, Integer::sum);
             }
 

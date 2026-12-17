@@ -1,4 +1,8 @@
 # LeetCode 890 · 查找和替换模式 / Find and Replace Pattern · Medium
+# 配套笔记  ../LT_0890_数组与哈希_查找和替换模式.md
+# 哈希表：每个单词与pattern建立一一映射，正向一致还不够，不同源字符不能都映到同一个目标字符。逐位置验证，两张映射共同约束。
+# 手算样例 1（参数列表 → 参考结果）  [["abc","deq","mee","aqq","dkd","ccc"],"abb"] → ["mee","aqq"]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #859
 # https://leetcode.cn/problems/find-and-replace-pattern/
 # 哈希表、哈希集合
@@ -34,7 +38,6 @@ class SolutionV1:
         return [word for word in words if match(word, pattern)]
 
 # 解法 2 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * l)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-and-replace-pattern.cpp
 # Time:  O(n * l)

@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 631 · 设计 Excel 求和公式 / Design Excel Sum Formula · Hard
+ * 配套笔记  ../LT_0631_数据结构设计_设计_Excel_求和公式.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1431
  * https://leetcode.cn/problems/design-excel-sum-formula/
  * 哈希集合
@@ -21,7 +23,6 @@ import java.util.stream.*;
 public class LT0631DesignExcelSumFormula {
     /**
      * 解法 1 · 哈希集合
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 Constructor: O(height · width) set(row: int, column: chr, val: int) get(row: int, column: chr): O(1) sum(row: int, column: chr, numbers: list[str]): O(／numbers／)，空间 O(height · width)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/631.%20Design%20Excel%20Sum%20Formula
      */
@@ -82,6 +83,7 @@ public class LT0631DesignExcelSumFormula {
               final char endCol = tokens.getValue().charAt(0);
               for (int i = startRow - 1; i < endRow; ++i)
                 for (int j = startCol - 'A'; j < endCol - 'A' + 1; ++j)
+                  // count 用 i * width + j 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                   count.merge(i * width + j, 1, Integer::sum);
             }
 

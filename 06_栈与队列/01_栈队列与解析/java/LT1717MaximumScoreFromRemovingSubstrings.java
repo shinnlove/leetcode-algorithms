@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1717 · 删除子字符串的最大得分 / Maximum Score From Removing Substrings · Medium
+ * 配套笔记  ../LT_1717_栈与队列_删除子字符串的最大得分.md
+ * 手算样例 1（参数列表 → 参考结果）  ["cdbcbbaaabab",4,5] → 19
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #910
  * https://leetcode.cn/problems/maximum-score-from-removing-substrings/
  * 贪心
@@ -34,6 +37,7 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
             public int maximumGain(String s, int x, int y) {
                 // 每次删除 ab 得 x、删除 ba 得 y，删除会改变邻接。搜索所有删除顺序在长串上不可行。 一段仅含 a,b 的子串无论怎么删，最终只剩一种字符，操作次数由两种字母的个数决定。应先删分值更高的模式。 若 x<y 则交换字母与分值。扫描时优先用计数匹配高分对；遇到其它字符或结束时，再用 \min(cnt_a,cnt_b) 结算低分对。
                 char a = 'a', b = 'b';
+                // 1. 边界自测  令 x 恰好等于 y，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x < y) {
                     int t = x;
                     x = y;
@@ -47,6 +51,7 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
                 for (int i = 0; i < n; ++i) {
                     char c = s.charAt(i);
                     if (c == a) {
+                        // 2. 样例 1 中，观察本行执行后 cnt1 的变化（节选）  1 → 1 → 2 → 1。
                         cnt1++;
                     } else if (c == b) {
                         if (cnt1 > 0) {
@@ -70,7 +75,6 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
 
     /**
      * 解法 2 · 字符排序键、显式栈、递归调用实现
-     * 代码使用字符排序键、显式栈、递归调用。 完整实现位于本题的 Java 文件。返回处 `return points` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1717.%20Maximum%20Score%20From%20Removing%20Substrings
      */
@@ -98,6 +102,7 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
                 stack1.pop();
                 points += point1;
               } else {
+                // 样例 1 中，观察本行执行后 stack1 的变化（节选）  [c] → [c,d] → [c,d,b] → [c,d,b,c]。
                 stack1.push(c);
               }
 
@@ -118,7 +123,6 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
 
     /**
      * 解法 3 · 字符排序键、递归调用实现
-     * 代码使用字符排序键、递归调用。 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1717_maximum_score_from_removing_substrings/Solution.java
      */
@@ -127,6 +131,7 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
         public static class Solution {
             public int maximumGain(String s, int x, int y) {
                 char[] v = s.toCharArray();
+                // 1. 边界自测  令 x 恰好等于 y，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (x > y) {
                     return helper(v, 'a', 'b', x) + helper(v, 'b', 'a', y);
                 } else {
@@ -140,6 +145,7 @@ public class LT1717MaximumScoreFromRemovingSubstrings {
                 int res = 0;
                 while (right < v.length) {
                     if (v[right] != c2) {
+                        // 2. 样例 1 中，观察本行执行后 left 的变化（节选）  0 → 1 → 2 → 3。
                         left = right;
                     } else {
                         while (left >= 0) {

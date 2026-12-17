@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 68 · 文本左右对齐 / Text Justification · Hard
+ * 配套笔记  ../LT_0068_字符串专项_文本左右对齐.md
+ * 非末行平均分配空格，余数放左侧；末行左对齐。
+ * 自测  跟踪下一个尚未解析的字符位置。每完成一个片段后，检查是否还需要消费分隔符。
  * 17_字符串专项 / 03_解析与编码 · 全局 #133
  * https://leetcode.cn/problems/text-justification/
  * 模拟
@@ -37,6 +40,7 @@ public class LT0068TextJustification {
                 for (int i = 0, n = words.length; i < n;) {
                     List<String> t = new ArrayList<>();
                     t.add(words[i]);
+                    // 样例 1 中，观察本行执行后 cnt 的变化（节选）  4 → 7 → 14。
                     int cnt = words[i].length();
                     ++i;
                     while (i < n && cnt + 1 + words[i].length() <= maxWidth) {
@@ -79,9 +83,11 @@ public class LT0068TextJustification {
                 List<String> line = new ArrayList<>();
                 int length = 0, i = 0;
 
+                // 1. 边界自测  令 i 恰好等于 words.length，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (i < words.length) {
                     // If the current word can fit in the line
                     if (length + words[i].length() + line.size() <= maxWidth) {
+                        // 2. 样例 1 中，观察本行执行后 line 的变化（节选）  ["This"] → ["This","is"] → ["This","is","an"] → ["example"]。
                         line.add(words[i]);
                         length += words[i].length();
                         i++;

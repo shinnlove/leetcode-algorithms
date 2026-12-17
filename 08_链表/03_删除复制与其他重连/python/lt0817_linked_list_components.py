@@ -1,4 +1,7 @@
 # LeetCode 817 · 链表组件 / Linked List Components · Medium
+# 配套笔记  ../LT_0817_链表_链表组件.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,2,3],[0,1,3]] → 2
+# 自测  令操作发生在头节点和尾节点，分别检查外部入口与最后一个节点的后继。
 # 08_链表 / 03_删除复制与其他重连 · 全局 #1158
 # https://leetcode.cn/problems/linked-list-components/
 # 哈希表 + 链表一次遍历
@@ -28,10 +31,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def numComponents(self, head: Optional[ListNode], nums: list[int]) -> int:
         ans = 0
+        # 1. 样例 1 中的一步  nums=[0,1,3] → s={0,1,3}。
         s = set(nums)
         while head:
             while head and head.val not in s:
                 head = head.next
+            # 2. 本轮对 ans 的贡献是 head is not None。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += head is not None
             while head and head.val in s:
                 head = head.next

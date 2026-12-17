@@ -1,4 +1,7 @@
 # LeetCode 396 · 旋转函数 / Rotate Function · Medium
+# 配套笔记  ../LT_0396_动态规划_旋转函数.md
+# 手算样例 1（参数列表 → 参考结果）  [[4,3,2,6]] → 26
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #621
 # https://leetcode.cn/problems/rotate-function/
 # 题解实现
@@ -24,9 +27,11 @@ class SolutionV1:
     def maxRotateFunction(self, nums: list[int]) -> int:
         f = sum(i * v for i, v in enumerate(nums))
         n, s = len(nums), sum(nums)
+        # 1. 样例 1 中的一步  f=25 → ans=25。
         ans = f
         for i in range(1, n):
             f = f + s - n * nums[n - i]
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f)
         return ans
 

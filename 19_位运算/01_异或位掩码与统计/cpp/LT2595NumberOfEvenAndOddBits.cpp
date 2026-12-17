@@ -1,4 +1,7 @@
 // LeetCode 2595 · 奇偶位数 / Number of Even and Odd Bits · Easy
+// 配套笔记  ../LT_2595_位运算_奇偶位数.md
+// 手算样例 1（参数列表 → 参考结果）  [50] → [1,2]
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #1675
 // https://leetcode.cn/problems/number-of-even-and-odd-bits/
 // 枚举、位运算

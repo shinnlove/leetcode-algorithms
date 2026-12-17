@@ -1,4 +1,7 @@
 # LeetCode 788 · 旋转数字 / Rotated Digits · Medium
+# 配套笔记  ../LT_0788_动态规划_旋转数字.md
+# 手算样例 1（参数列表 → 参考结果）  [10] → 4
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #724
 # https://leetcode.cn/problems/rotated-digits/
 # 直接枚举、数位 DP
@@ -29,6 +32,7 @@ class SolutionV1:
                 v = t % 10
                 if d[v] == -1:
                     return False
+                # 样例 1 中的一步  d[1]=1, v=1, k=1 → y=1。
                 y = d[v] * k + y
                 k *= 10
                 t //= 10
@@ -38,12 +42,13 @@ class SolutionV1:
         return sum(check(i) for i in range(1, n + 1))
 
 # 解法 2 · 数位 DP
+# 以 dfs(0, 0, True) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 方法一对更大的 $n$ 会偏慢。合法性只取决于数位，可用数位 DP 统计 $[1,n]$。 $dfs(i,ok,limit)$： $ok$ 表示是否已出现 $2/5/6/9$， $limit$ 为上界约束。非法位不递推，末位返回 $ok$。 对于区间 $[l,..r]$ 问题，我们一般会将其转化为 $[1,..r]$ 然后再减去 $[1,..l - 1]$ 的问题，即： $$ ans = \sum_{i=1}^{r} ans_i - \sum_{i=1}^{l-1} ans_i $$ 不过对于本题而言，我们只需要求出区间 $[1,..r]$ 的值即可。 这里我们用记忆化搜索来实现数位 DP。从起点向下搜索，到最底层得到方案数，一层层向上返回答案并累加，最后从搜索起点得到最终的答案。 基本步骤如下： 我们将数字 $n$ 转为字符串 $s$。
 # 时间复杂度 O(D log n)，空间复杂度 O(log n)。其中 D = 10。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0700-0799/0788.Rotated%20Digits/README.md
 class SolutionV2:
     def rotatedDigits(self, n: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, ok: int, limit: bool) -> int:
             if i >= len(s):
@@ -65,7 +70,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 动态规划、哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(logn)，空间 O(logn)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/rotated-digits.cpp
 # Time:  O(logn)

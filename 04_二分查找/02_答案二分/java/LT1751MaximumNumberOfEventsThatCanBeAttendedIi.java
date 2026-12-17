@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1751 · 最多可以参加的会议数目 II / Maximum Number of Events That Can Be Attended II · Hard
+ * 配套笔记  ../LT_1751_二分查找_最多可以参加的会议数目_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,4],[3,4,3],[2,3,1]],2] → 7
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1245
  * https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended-ii/
  * 记忆化搜索 + 二分查找、动态规划 + 二分查找、记忆化、动态规划、排序
@@ -45,7 +48,6 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
             private int n;
 
             public int maxValue(int[][] events, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(events, (a, b) -> a[0] - b[0]);
                 this.events = events;
                 n = events.length;
@@ -66,12 +68,16 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
             }
 
             private int search(int[][] events, int x, int lo) {
+                // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 3。
                 int l = lo, r = n;
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (events[mid][0] > x) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 4. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -89,14 +95,15 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
     public static class Method2 {
         public static class Solution {
             public int maxValue(int[][] events, int k) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(events, (a, b) -> a[1] - b[1]);
                 int n = events.length;
                 int[][] f = new int[n + 1][k + 1];
                 for (int i = 1; i <= n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 st 的变化（节选）  1 → 2 → 3。
                     int st = events[i - 1][0], val = events[i - 1][2];
                     int p = search(events, st, i - 1);
                     for (int j = 1; j <= k; ++j) {
+                        // 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j] = Math.max(f[i - 1][j], f[p][j - 1] + val);
                     }
                 }
@@ -106,8 +113,10 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
             private int search(int[][] events, int x, int hi) {
                 int l = 0, r = hi;
                 while (l < r) {
+                    // 3. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r) >> 1;
                     if (events[mid][1] >= x) {
+                        // 4. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
                         l = mid + 1;
@@ -120,7 +129,6 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
 
     /**
      * 解法 3 · 记忆化、动态规划、排序
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(nklog n)，空间 O(nk)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1751.%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended%20II
      */
@@ -128,7 +136,6 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
         public static class Solution {
           public int maxValue(int[][] events, int k) {
             Integer[][] mem = new Integer[events.length][k + 1];
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(events, Comparator.comparingInt((int[] event) -> event[0])
                                     .thenComparing((int[] event) -> event[1]));
             return maxValue(events, 0, k, mem);
@@ -155,6 +162,7 @@ public class LT1751MaximumNumberOfEventsThatCanBeAttendedIi {
               if (events[m][0] >= target)
                 r = m;
               else
+                // 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
             return l;

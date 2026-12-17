@@ -1,4 +1,7 @@
 # LeetCode 2593 · 标记所有元素后数组的分数 / Find Score of an Array After Marking All Elements · Medium
+# 配套笔记  ../LT_2593_堆与TopK_标记所有元素后数组的分数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,3,4,5,2]] → 7
+# 自测  两个事件在同一时刻发生时，哪一步先执行？比较器需要覆盖题面规定的次级顺序。
 # 09_堆与TopK / 05_优先队列模拟 · 全局 #988
 # https://leetcode.cn/problems/find-score-of-an-array-after-marking-all-elements/
 # 优先队列（小根堆）、排序、转换 + 分组循环
@@ -24,13 +27,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findScore(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=6 → vis=[False,False,False,False,False,False]。
         vis = [False] * n
         q = [(x, i) for i, x in enumerate(nums)]
         heapify(q)
         ans = 0
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             x, i = heappop(q)
+            # 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x
             vis[i] = True
             for j in (i - 1, i + 1):
@@ -48,11 +52,11 @@ class SolutionV2:
     def findScore(self, nums: list[int]) -> int:
         n = len(nums)
         vis = [False] * (n + 2)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         idx = sorted(range(n), key=lambda i: (nums[i], i))
         ans = 0
         for i in idx:
             if not vis[i + 1]:
+                # 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += nums[i]
                 vis[i] = vis[i + 2] = True
         return ans
@@ -70,6 +74,7 @@ class SolutionV3:
             while i + 1 < n and nums[i] > nums[i + 1]:  # 找到下坡的坡底
                 i += 1
             for j in range(i, i0 - 1, -2):  # 从坡底 i 到坡顶 i0，每隔一个累加
+                # 本轮对 ans 的贡献是 nums[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += nums[j]
             i += 2  # i 选了 i+1 不能选
         return ans

@@ -1,4 +1,7 @@
 # LeetCode 3661 · 可以被机器人摧毁的最大墙壁数目 / Maximum Walls Destroyed by Robots · Hard
+# 配套笔记  ../LT_3661_二分查找_可以被机器人摧毁的最大墙壁数目.md
+# 手算样例 1（参数列表 → 参考结果）  [[4],[3],[1,10]] → 1
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #1735
 # https://leetcode.cn/problems/maximum-walls-destroyed-by-robots/
 # 记忆化搜索、动态规划
@@ -23,17 +26,19 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxWalls(self, robots: list[int], distance: list[int], walls: list[int]) -> int:
         n = len(robots)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(zip(robots, distance), key=lambda x: x[0])
+        # 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
         walls.sort()
 
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 2. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             if i < 0:
                 return 0
+            # 3. 样例 1 中的一步  arr[0][0]=4, i=0, arr[0][1]=3 → left=1。
             left = arr[i][0] - arr[i][1]
             if i > 0:
+                # 4. left 是滚动维护的历史最大值。新候选 arr[i - 1][0] + 1 不能改进时保留原值。
                 left = max(left, arr[i - 1][0] + 1)
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             l = bisect_left(walls, left)
@@ -61,17 +66,19 @@ class SolutionV1:
 class SolutionV2:
     def maxWalls(self, robots: list[int], distance: list[int], walls: list[int]) -> int:
         n = len(robots)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(zip(robots, distance), key=lambda x: x[0])
+        # 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
         walls.sort()
         f = [[0, 0] for _ in range(n)]
         for i in range(n):
             for j in range(2):
                 left = arr[i][0] - arr[i][1]
                 if i:
+                    # 2. left 是滚动维护的历史最大值。新候选 arr[i - 1][0] + 1 不能改进时保留原值。
                     left = max(left, arr[i - 1][0] + 1)
                 # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
                 l = bisect_left(walls, left)
+                # 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
                 r = bisect_left(walls, arr[i][0] + 1)
                 ans = (f[i - 1][0] if i else 0) + r - l
                 right = arr[i][0] + arr[i][1]
@@ -100,8 +107,8 @@ maxV3 = lambda a, b: b if b > a else a
 class SolutionV3:
     def maxWalls(self, robots: List[int], distance: List[int], walls: List[int]) -> int:
         n, m = len(robots), len(walls)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         a = [(0, 0)] + sorted(zip(robots, distance), key=lambda p: p[0]) + [(inf, 0)]
+        # 1. 先使 walls 有序，后面的二分才能根据中点判断整侧元素。
         walls.sort()
 
         f0 = f1 = left = cur = right0 = right1 = 0
@@ -113,6 +120,7 @@ class SolutionV3:
             while left < m and walls[left] < left_x:
                 left += 1
             while cur < m and walls[cur] < x:
+                # 2. 本轮对 cur 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cur += 1
             cur1 = cur
             if cur < m and walls[cur] == x:

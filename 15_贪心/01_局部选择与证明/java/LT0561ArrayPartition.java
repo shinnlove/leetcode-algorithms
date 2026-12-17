@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 561 · 数组拆分 / Array Partition · Easy
+ * 配套笔记  ../LT_0561_贪心_数组拆分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2]] → 4
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #605
  * https://leetcode.cn/problems/array-partition/
  * 排序
@@ -32,10 +35,11 @@ public class LT0561ArrayPartition {
     public static class Method1 {
         public static class Solution {
             public int arrayPairSum(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 int ans = 0;
                 for (int i = 0; i < nums.length; i += 2) {
+                    // 2. 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += nums[i];
                 }
                 return ans;

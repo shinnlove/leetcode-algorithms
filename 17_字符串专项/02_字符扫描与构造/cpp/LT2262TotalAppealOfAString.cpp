@@ -1,4 +1,7 @@
 // LeetCode 2262 · 字符串的总引力 / Total Appeal of A String · Hard
+// 配套笔记  ../LT_2262_字符串专项_字符串的总引力.md
+// 手算样例 1（参数列表 → 参考结果）  ["abbca"] → 28
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1324
 // https://leetcode.cn/problems/total-appeal-of-a-string/
 // 枚举、组合计数
@@ -29,7 +32,6 @@ public:
 }
 
 // 解法 2 · 组合计数
-// 完整实现位于本题的 C++ 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(26) = O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2262.%20Total%20Appeal%20of%20A%20String
 namespace method2 {

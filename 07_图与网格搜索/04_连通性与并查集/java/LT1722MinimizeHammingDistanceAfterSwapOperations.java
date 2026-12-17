@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1722 · 执行交换操作后的最小汉明距离 / Minimize Hamming Distance After Swap Operations · Medium
+ * 配套笔记  ../LT_1722_图与网格搜索_执行交换操作后的最小汉明距离.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4],[2,1,4,5],[[0,1],[2,3]]] → 1
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1568
  * https://leetcode.cn/problems/minimize-hamming-distance-after-swap-operations/
  * 并查集 + 哈希表、DFS、哈希计数
@@ -50,6 +53,7 @@ public class LT1722MinimizeHammingDistanceAfterSwapOperations {
                 Map<Integer, Map<Integer, Integer>> cnt = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
                     int j = find(i);
+                    // 1. 只有第一次遇到键 j 才创建并写入 cnt，后续操作都复用同一份值。
                     cnt.computeIfAbsent(j, k -> new HashMap<>()).merge(source[i], 1, Integer::sum);
                 }
                 int ans = 0;
@@ -65,6 +69,7 @@ public class LT1722MinimizeHammingDistanceAfterSwapOperations {
 
             private int find(int x) {
                 if (p[x] != x) {
+                    // 2. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                     p[x] = find(p[x]);
                 }
                 return p[x];
@@ -98,6 +103,7 @@ public class LT1722MinimizeHammingDistanceAfterSwapOperations {
                         Map<Integer, Integer> diff = new HashMap<>();
                         dfs(x, source, target, g, vis, diff);
                         for (int c : diff.values()) {
+                            // 本轮对 ans 的贡献是 Math.abs(c)。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += Math.abs(c);
                         }
                     }
@@ -122,7 +128,6 @@ public class LT1722MinimizeHammingDistanceAfterSwapOperations {
 
     /**
      * 解法 3 · 并查集、哈希计数
-     * 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlog^* n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1722.%20Minimize%20Hamming%20Distance%20After%20Swap%20Operations
      */

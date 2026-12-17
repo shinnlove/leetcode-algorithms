@@ -1,4 +1,8 @@
 # LeetCode 218 · 天际线问题 / The Skyline Problem · Hard
+# 配套笔记  ../LT_0218_高级查询数据结构_天际线问题.md
+# 扫描横坐标事件，维护当前活动建筑最高高度。
+# 手算样例 2（参数列表 → 参考结果）  [[[0,2,3],[2,5,3]]] → [[0,3],[5,0]]
+# 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 # 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #446
 # https://leetcode.cn/problems/the-skyline-problem/
 # Merge 排序
@@ -17,7 +21,6 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · Merge 排序
-# 完整实现位于本题的 Python 文件。返回处 `return` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/218.%20The%20Skyline%20Problem
 class SolutionV1:
@@ -68,6 +71,7 @@ class SolutionV1:
       return
     if ans and ans[-1][1] == y:
       return
+    # 样例 1 中的一步  x=2, y=10, ans=[] → ans=[[2,10]]。
     ans.append([x, y])
 
 Solution = SolutionV1
@@ -86,7 +90,7 @@ class SolutionV2:
         skys, lines, pq = [], [], PriorityQueue()
         for build in buildings:
             lines.extend([build[0], build[1]])
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 直接重排 lines 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         lines.sort()
         city, n = 0, len(buildings)
         for line in lines:

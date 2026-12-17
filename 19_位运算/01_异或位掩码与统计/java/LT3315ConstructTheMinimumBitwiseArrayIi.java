@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3315 · 构造最小位运算数组 II / Construct the Minimum Bitwise Array II · Medium
+ * 配套笔记  ../LT_3315_位运算_构造最小位运算数组_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,5,7]] → [-1,1,4,3]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1614
  * https://leetcode.cn/problems/construct-the-minimum-bitwise-array-ii/
  * 位运算
@@ -40,6 +43,7 @@ public class LT3315ConstructTheMinimumBitwiseArrayIi {
                         ans[i] = -1;
                     } else {
                         for (int j = 1; j < 32; ++j) {
+                            // 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
                             if ((x >> j & 1) == 0) {
                                 ans[i] = x ^ 1 << (j - 1);
                                 break;
@@ -55,7 +59,6 @@ public class LT3315ConstructTheMinimumBitwiseArrayIi {
 
     /**
      * 解法 2 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去位集合、数位或集合异或。 完整实现位于本题的 Java 文件。返回处 `return leadingOne >> 1` 给出了这一版最终取值的位置。
      * 时间 O(\Sigma lognums[i]) \approx O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3315.%20Construct%20the%20Minimum%20Bitwise%20Array%20II
      */

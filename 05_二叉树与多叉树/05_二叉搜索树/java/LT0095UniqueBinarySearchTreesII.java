@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 95 · 不同的二叉搜索树 II / Unique Binary Search Trees II · Medium
+ * 配套笔记  ../LT_0095_二叉树与多叉树_不同的二叉搜索树_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [3] → [[1,null,2,null,3],[1,null,3,2],[2,1,3],[3,1,null,null,2],[3,2,null,1]]
+ * 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
  * 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #551
  * https://leetcode.cn/problems/unique-binary-search-trees-ii/
  * DFS、递归、动态规划 (自顶向下)
@@ -22,6 +25,7 @@ import java.util.stream.*;
 public class LT0095UniqueBinarySearchTreesII {
     /**
      * 解法 1 · DFS
+     * 以 dfs(1, n) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 要枚举 $1..n$ 能构成的全部二叉搜索树。一旦选定根 $v$，左子树只能用 $[1, v-1]$，右子树只能用 $[v+1, n]$，左右彼此独立。因此可以按区间切分：枚举根，递归生成左右所有形态，再做笛卡尔积；空区间对应一棵空树。 $n ≤ 8$，卡特兰数不大，直接搜索即可。 我们设计一个函数 $dfs(i, j)$，返回由 $[i, j]$ 组成的所有可行的二叉搜索树，那么答案就是 $dfs(1, n)$。 函数 $dfs(i, j)$ 的执行步骤如下： 1. 如果 $i > j$，那么说明此时没有数字可以构成二叉搜索树，返回由一个空节点组成的列表。
      * 时间复杂度 O(n × G(n))，空间复杂度 O(n × G(n))。其中 G(n) 是卡特兰数。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0095.Unique%20Binary%20Search%20Trees%20II/README.md
@@ -44,6 +48,7 @@ public class LT0095UniqueBinarySearchTreesII {
                     List<TreeNode> right = dfs(v + 1, j);
                     for (TreeNode l : left) {
                         for (TreeNode r : right) {
+                            // 样例 1 中，观察本行执行后 ans 的变化（节选）  [树节点(3)] → [树节点(2)] → [树节点(2)] → [树节点(2),树节点(3)]。
                             ans.add(new TreeNode(v, l, r));
                         }
                     }
@@ -82,6 +87,7 @@ public class LT0095UniqueBinarySearchTreesII {
 
             private List<TreeNode> generate(int left, int right) {
                 List<TreeNode> res = new ArrayList<>();
+                // 1. 边界自测  令 left 恰好等于 right，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (left > right) {
                     res.add(null);
                     return res;
@@ -93,6 +99,7 @@ public class LT0095UniqueBinarySearchTreesII {
 
                     for (TreeNode leftTree : leftTrees) {
                         for (TreeNode rightTree : rightTrees) {
+                            // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [树节点(3)] → [树节点(2)] → [树节点(2)] → [树节点(2),树节点(3)]。
                             res.add(new TreeNode(val, leftTree, rightTree));
                         }
                     }
@@ -140,11 +147,11 @@ public class LT0095UniqueBinarySearchTreesII {
                 for (int val = left; val <= right; val++) {
                     for (TreeNode leftTree : generate(left, val - 1)) {
                         for (TreeNode rightTree : generate(val + 1, right)) {
+                            // 样例 1 中，观察本行执行后 res 的变化（节选）  [树节点(3)] → [树节点(2)] → [树节点(2)] → [树节点(2),树节点(3)]。
                             res.add(new TreeNode(val, leftTree, rightTree));
                         }
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 return dp[left][right] = res;
             }
         }

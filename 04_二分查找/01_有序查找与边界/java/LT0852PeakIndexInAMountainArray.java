@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 852 · 山脉数组的峰顶索引 / Peak Index in a Mountain Array · Medium
+ * 配套笔记  ../LT_0852_二分查找_山脉数组的峰顶索引.md
+ * 山脉单峰，判断上升下降即可。
+ * 手算样例 1（参数列表 → 参考结果）  [[0,1,0]] → 1
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #357
  * https://leetcode.cn/problems/peak-index-in-a-mountain-array/
  * 题解实现
@@ -34,10 +38,13 @@ public class LT0852PeakIndexInAMountainArray {
             public int peakIndexInMountainArray(int[] arr) {
                 int left = 1, right = arr.length - 2;
                 while (left < right) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >> 1;
                     if (arr[mid] > arr[mid + 1]) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         left = mid + 1;
                     }
                 }
@@ -49,7 +56,6 @@ public class LT0852PeakIndexInAMountainArray {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0852_peak_index_in_a_mountain_array/Solution.java
      */

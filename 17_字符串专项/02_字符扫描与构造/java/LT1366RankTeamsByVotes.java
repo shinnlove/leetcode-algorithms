@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1366 · 通过投票对团队排名 / Rank Teams by Votes · Medium
+ * 配套笔记  ../LT_1366_字符串专项_通过投票对团队排名.md
+ * 手算样例 1（参数列表 → 参考结果）  [["ABC","ACB","ABC","ACB","ACB"]] → "ACB"
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1385
  * https://leetcode.cn/problems/rank-teams-by-votes/
  * 计数 + 自定义排序
@@ -36,6 +39,7 @@ public class LT1366RankTeamsByVotes {
                 int[][] cnt = new int[26][m + 1];
                 for (var vote : votes) {
                     for (int i = 0; i < m; ++i) {
+                        // cnt 以 vote.charAt(i) - 'A'][i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt[vote.charAt(i) - 'A'][i];
                     }
                 }
@@ -43,7 +47,6 @@ public class LT1366RankTeamsByVotes {
                 for (int i = 0; i < m; ++i) {
                     s[i] = votes[0].charAt(i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(s, (a, b) -> {
                     int i = a - 'A', j = b - 'A';
                     for (int k = 0; k < m; ++k) {

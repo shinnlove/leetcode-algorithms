@@ -1,4 +1,7 @@
 # LeetCode 1443 · 收集树上所有苹果的最少时间 / Minimum Time to Collect All Apples in a Tree · Medium
+# 配套笔记  ../LT_1443_二叉树与多叉树_收集树上所有苹果的最少时间.md
+# 手算样例 1（参数列表 → 参考结果）  [7,[[0,1],[0,2],[1,4],[1,5],[2,3],[2,6]],[false,false,true,false,true,true,false]] → 8
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1150
 # https://leetcode.cn/problems/minimum-time-to-collect-all-apples-in-a-tree/
 # DFS、显式栈、Topological Sort (Kahn's Algorithm)
@@ -26,6 +29,7 @@ class SolutionV1:
         def dfs(u, cost):
             if vis[u]:
                 return 0
+            # 1. 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
             vis[u] = True
             nxt_cost = 0
             for v in g[u]:
@@ -36,6 +40,7 @@ class SolutionV1:
 
         g = defaultdict(list)
         for u, v in edges:
+            # 2. 样例 1 中的一步  v=1, g={}, u=0 → g[0]=[1]。
             g[u].append(v)
             g[v].append(u)
         vis = [False] * n
@@ -91,7 +96,6 @@ class SolutionV3:
 
         time = [0] * n
         while queue:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             node = queue.popleft()
             for nei in adj[node]:
                 if indegree[nei] <= 0:

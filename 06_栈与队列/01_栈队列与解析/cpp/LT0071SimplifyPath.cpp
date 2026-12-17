@@ -1,4 +1,8 @@
 // LeetCode 71 · 简化路径 / Simplify Path · Medium
+// 配套笔记  ../LT_0071_栈与队列_简化路径.md
+// 路径段栈处理点与双点。
+// 手算样例 1（参数列表 → 参考结果）  ["/home/"] → "/home"
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #111
 // https://leetcode.cn/problems/simplify-path/
 // 栈
@@ -77,7 +81,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去双端队列、显式栈。 完整实现位于本题的 C++ 文件。返回处 `return ss.str()` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/simplify-path.cpp
 namespace method3 {

@@ -1,4 +1,7 @@
 # LeetCode 124 · 二叉树中的最大路径和 / Binary Tree Maximum Path Sum · Hard
+# 配套笔记  ../LT_0124_二叉树与多叉树_二叉树中的最大路径和.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 6
+# 自测  向父节点延伸的路径至多选择一条子链，经过当前节点的完整路径却可以同时取两侧。
 # 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #43
 # https://leetcode.cn/problems/binary-tree-maximum-path-sum/
 # 后序递归维护向下单臂与全局路径、显式后序栈与单臂贡献表、逐个选最高节点，分别计算两侧单臂
@@ -29,11 +32,14 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def maxPathSum(self, root: Optional[TreeNode]) -> int:
         def dfs(root: Optional[TreeNode]) -> int:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             left = max(0, dfs(root.left))
             right = max(0, dfs(root.right))
             nonlocal ans
+            # 3. ans 是滚动维护的历史最大值。新候选 root.val + left + right 不能改进时保留原值。
             ans = max(ans, root.val + left + right)
             return root.val + max(left, right)
 
@@ -69,6 +75,7 @@ class SolutionV3:
         best=-math.inf; work=[root]
         while work:
             u=work.pop()
+            # best 是滚动维护的历史最大值。新候选 u.val+arm(u.left)+arm(u.right) 不能改进时保留原值。
             best=max(best,u.val+arm(u.left)+arm(u.right))
             if u.left: work.append(u.left)
             if u.right: work.append(u.right)

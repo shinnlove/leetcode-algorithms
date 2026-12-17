@@ -1,4 +1,7 @@
 # LeetCode 2283 · 判断一个数的数字计数是否等于数位的值 / Check if Number Has Equal Digit Count and Digit Value · Easy
+# 配套笔记  ../LT_2283_字符串专项_判断一个数的数字计数是否等于数位的值.md
+# 手算样例 1（参数列表 → 参考结果）  ["1210"] → true
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1919
 # https://leetcode.cn/problems/check-if-number-has-equal-digit-count-and-digit-value/
 # 计数 + 枚举

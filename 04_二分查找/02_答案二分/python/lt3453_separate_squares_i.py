@@ -1,4 +1,7 @@
 # LeetCode 3453 · 分割正方形 I / Separate Squares I · Medium
+# 配套笔记  ../LT_3453_二分查找_分割正方形_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[[0,0,1],[2,2,1]]] → 1.0
+# 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 # 04_二分查找 / 02_答案二分 · 全局 #617
 # https://leetcode.cn/problems/separate-squares-i/
 # 二分查找、排序
@@ -27,6 +30,7 @@ class SolutionV1:
             t = 0
             for _, y, l in squares:
                 if y < y1:
+                    # 1. 样例 1 中的一步  t=0, l=1, y1=1.5 → t=1。
                     t += l * min(y1 - y, l)
             return t >= s / 2
 
@@ -34,21 +38,21 @@ class SolutionV1:
         l, r = 0, max(a[1] + a[2] for a in squares)
         eps = 1e-5
         while r - l > eps:
+            # 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             mid = (l + r) / 2
             if check(mid):
+                # 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 r = mid
             else:
                 l = mid
         return r
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(sort)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3453.%20Separate%20Squares%20I
 class SolutionV2:
   def separateSquares(self, squares: list[list[int]]) -> float:
     halfArea = sum((l**2 for _, _, l in squares)) / 2
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     events = sorted([(y, True, l) for _, y, l in squares] +
                     [(y + l, False, l) for _, y, l in squares])
     area = 0

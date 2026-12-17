@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3751 · 范围内总波动值 I / Total Waviness of Numbers in Range I · Medium
+ * 配套笔记  ../LT_3751_数学与数论_范围内总波动值_I.md
+ * 手算样例 1（参数列表 → 参考结果）  [120,130] → 3
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1310
  * https://leetcode.cn/problems/total-waviness-of-numbers-in-range-i/
  * 模拟
@@ -34,6 +37,7 @@ public class LT3751TotalWavinessOfNumbersInRangeI {
             public int totalWaviness(int num1, int num2) {
                 int ans = 0;
                 for (int x = num1; x <= num2; x++) {
+                    // 本轮对 ans 的贡献是 f(x)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += f(x);
                 }
                 return ans;

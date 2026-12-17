@@ -18,6 +18,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3552 · 网格传送门旅游 / Grid Teleportation Traversal · Medium
+ * 配套笔记  ../LT_3552_图与网格搜索_网格传送门旅游.md
+ * 手算样例 1（参数列表 → 参考结果）  [["A..",".A.","..."]] → 2
+ * 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
  * 07_图与网格搜索 / 03_最短路 · 全局 #1416
  * https://leetcode.cn/problems/grid-teleportation-traversal/
  * 0-1 BFS、堆、哈希集合
@@ -45,14 +48,17 @@ public class LT3552GridTeleportationTraversal {
                 int m = matrix.length, n = matrix[0].length();
                 Map<Character, List<int[]>> g = new HashMap<>();
                 for (int i = 0; i < m; i++) {
+                    // 1. 样例 1 中，观察本行执行后 row 的变化（节选）  "A.." → ".A." → "..."。
                     String row = matrix[i];
                     for (int j = 0; j < n; j++) {
                         char c = row.charAt(j);
                         if (Character.isAlphabetic(c)) {
+                            // 2. 只有第一次遇到键 c 才创建并写入 g，后续操作都复用同一份值。
                             g.computeIfAbsent(c, k -> new ArrayList<>()).add(new int[] {i, j});
                         }
                     }
                 }
+                // 3. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 int[] dirs = {-1, 0, 1, 0, -1};
                 int INF = Integer.MAX_VALUE / 2;
                 int[][] dist = new int[m][n];
@@ -93,7 +99,6 @@ public class LT3552GridTeleportationTraversal {
 
     /**
      * 解法 2 · 堆、哈希集合
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(mnlog mn)，空间 O(mn)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3552.%20Grid%20Teleportation%20Traversal
      */
@@ -137,7 +142,6 @@ public class LT3552GridTeleportationTraversal {
 
             while (!minHeap.isEmpty()) {
               final int d = minHeap.peek().getKey();
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               final Pair<Integer, Integer> u = minHeap.poll().getValue();
               if (u.equals(dst))
                 return d;
@@ -147,6 +151,7 @@ public class LT3552GridTeleportationTraversal {
                 continue;
               final char c = matrix[i].charAt(j);
               if (Character.isUpperCase(c) && !seen[c - 'A']) {
+                // 记录已访问的位置 c - 'A'。若其他路径也能到达这里，需要判断标记的有效期。
                 seen[c - 'A'] = true;
                 for (Pair<Integer, Integer> pos : teleportPositions[c - 'A']) {
                   final int x = pos.getKey();
@@ -179,7 +184,6 @@ public class LT3552GridTeleportationTraversal {
 
     /**
      * 解法 3 · 队列
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3501_3600/s3552_grid_teleportation_traversal/Solution.java
      */
@@ -195,6 +199,7 @@ public class LT3552GridTeleportationTraversal {
                 }
                 for (int i = 0; i < m; i++) {
                     for (int j = 0; j < n; j++) {
+                        // 1. 样例 1 中，观察本行执行后 curr 的变化（节选）  A → . → . → .。
                         char curr = matrix[i].charAt(j);
                         if (curr >= 'A' && curr <= 'Z') {
                             portalsToPositions[curr - 'A'].add(new int[] {i, j});
@@ -213,11 +218,13 @@ public class LT3552GridTeleportationTraversal {
                     int idx = matrix[0].charAt(0) - 'A';
                     for (int[] pos : portalsToPositions[idx]) {
                         queue.offer(pos);
+                        // 2. 记录已访问的位置 pos[0], pos[1]。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[pos[0]][pos[1]] = true;
                     }
                 } else {
                     queue.offer(new int[] {0, 0});
                 }
+                // 3. 记录已访问的位置 0, 0。若其他路径也能到达这里，需要判断标记的有效期。
                 visited[0][0] = true;
             }
 
@@ -261,7 +268,6 @@ public class LT3552GridTeleportationTraversal {
                 while (!queue.isEmpty()) {
                     int sz = queue.size();
                     while (sz-- > 0) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         int[] curr = queue.poll();
                         for (int[] adj : ADJACENT) {
                             int r = adj[0] + Objects.requireNonNull(curr)[0];
@@ -278,6 +284,7 @@ public class LT3552GridTeleportationTraversal {
                                     return moves + 1;
                                 }
                                 queue.offer(new int[] {r, c});
+                                // 4. 记录已访问的位置 r, c。若其他路径也能到达这里，需要判断标记的有效期。
                                 visited[r][c] = true;
                             }
                         }

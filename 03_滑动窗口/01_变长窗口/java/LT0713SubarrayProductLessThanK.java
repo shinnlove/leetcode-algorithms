@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 713 · 乘积小于 K 的子数组 / Subarray Product Less Than K · Medium
+ * 配套笔记  ../LT_0713_滑动窗口_乘积小于_K_的子数组.md
+ * 正数乘积窗口，k<=1 时答案为零。
+ * 手算样例 1（参数列表 → 参考结果）  [[10,5,2,6],100] → 8
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #311
  * https://leetcode.cn/problems/subarray-product-less-than-k/
  * 双指针、二分查找、滑动窗口
@@ -45,10 +49,12 @@ public class LT0713SubarrayProductLessThanK {
                 int ans = 0, l = 0;
                 int p = 1;
                 for (int r = 0; r < nums.length; ++r) {
+                    // 1. 样例 1 中，观察本行执行后 p 的变化（节选）  10 → 50 → 100 → 60。
                     p *= nums[r];
                     while (l <= r && p >= k) {
                         p /= nums[l++];
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     ans += r - l + 1;
                 }
                 return ans;
@@ -74,6 +80,7 @@ public class LT0713SubarrayProductLessThanK {
                 }
                 int res = 0;
                 for (int i = 0; i < n; i++) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                     int l = i + 1, r = n + 1;
                     while (l < r) {
                         int mid = (l + r) >> 1;
@@ -83,6 +90,7 @@ public class LT0713SubarrayProductLessThanK {
                             r = mid;
                         }
                     }
+                    // 2. 本轮对 res 的贡献是 l - (i + 1)。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += l - (i + 1);
                 }
                 return res;
@@ -103,9 +111,11 @@ public class LT0713SubarrayProductLessThanK {
                 long product = 1;
                 for (int r = 0; r < nums.length; r++) {
                     product *= nums[r];
+                    // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while (l <= r && product >= k) {
                         product /= nums[l++];
                     }
+                    // 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                     res += (r - l + 1);
                 }
                 return res;

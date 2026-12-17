@@ -1,4 +1,6 @@
 # LeetCode 676 · 实现一个魔法字典 / Implement Magic Dictionary · Medium
+# 配套笔记  ../LT_0676_数据结构设计_实现一个魔法字典.md
+# 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 # 14_数据结构设计 / 02_容器与交互设计 · 全局 #1609
 # https://leetcode.cn/problems/implement-magic-dictionary/
 # 前缀树 + DFS、哈希表、字典树
@@ -71,7 +73,6 @@ class MagicDictionaryV1:
 # param_2 = obj.search(searchWord)
 
 # 解法 2 · 哈希表
-# 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。
 # 时间 Constructor: O(1) buildDict(dictionary: list[str]): O(\Sigma ／dictionary[i]／^2) search(searchWord: str): O(／searchWord／^2)，空间 O(\Sigma ／dictionary[i]／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/676.%20Implement%20Magic%20Dictionary
 class TrieNodeV2:
@@ -120,7 +121,6 @@ class MagicDictionaryV2:
     return node.isWord
 
 # 解法 3 · 字典树
-# 完整实现位于本题的 Python 文件。返回处 `return s[:i] + '*' + s[i + 1:]` 给出了这一版最终取值的位置。
 # 时间 Constructor: O(1) buildDict(dictionary: list[str]): O(\Sigma ／dictionary[i]／) search(searchWord: str): O(26／searchWord／ · k), 其中 k is average number of children a node has，空间 O(\Sigma ／dictionary[i]／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/676.%20Implement%20Magic%20Dictionary
 class MagicDictionaryV3:

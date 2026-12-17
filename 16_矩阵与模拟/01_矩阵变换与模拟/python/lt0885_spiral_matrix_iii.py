@@ -1,4 +1,7 @@
 # LeetCode 885 · 螺旋矩阵 III / Spiral Matrix III · Medium
+# 配套笔记  ../LT_0885_矩阵与模拟_螺旋矩阵_III.md
+# 手算样例 1（参数列表 → 参考结果）  [1,4,0,0] → [[0,0],[0,1],[0,2],[0,3]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1692
 # https://leetcode.cn/problems/spiral-matrix-iii/
 # 题解实现
@@ -24,6 +27,7 @@ class SolutionV1:
     def spiralMatrixIII(
         self, rows: int, cols: int, rStart: int, cStart: int
     ) -> list[list[int]]:
+        # 样例 1 中的一步  rStart=0, cStart=0 → ans=[[0,0]]。
         ans = [[rStart, cStart]]
         if rows * cols == 1:
             return ans

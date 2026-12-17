@@ -1,4 +1,7 @@
 // LeetCode 1266 · 访问所有点的最小时间 / Minimum Time Visiting All Points · Easy
+// 配套笔记  ../LT_1266_数学与数论_访问所有点的最小时间.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,1],[3,4],[-1,0]]] → 7
+// 自测  画出边界上恰好相接的情形，核对坐标差的符号以及几何判定是否允许等号。
 // 20_数学与数论 / 02_几何 · 全局 #818
 // https://leetcode.cn/problems/minimum-time-visiting-all-points/
 // 模拟

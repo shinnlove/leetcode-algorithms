@@ -1,4 +1,8 @@
 // LeetCode 125 · 验证回文串 / Valid Palindrome · Easy
+// 配套笔记  ../LT_0125_双指针_验证回文串.md
+// 跳过非字母数字并忽略大小写。
+// 手算样例 1（参数列表 → 参考结果）  ["A man, a plan, a canal: Panama"] → true
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #58
 // https://leetcode.cn/problems/valid-palindrome/
 // 双指针、过滤并反转后整体比较、用显式栈比较过滤后的前后半段
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     bool isPalindrome(string s) {
+        // j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int i = 0, j = s.size() - 1;
         while (i < j) {
             if (!isalnum(s[i])) {

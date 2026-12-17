@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 222 · 完全二叉树的节点个数 / Count Complete Tree Nodes · Medium
+ * 配套笔记  ../LT_0222_二叉树与多叉树_完全二叉树的节点个数.md
+ * 利用完全二叉树特性跳过满子树。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6]] → 6
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #189
  * https://leetcode.cn/problems/count-complete-tree-nodes/
  * 递归、二分查找
@@ -50,6 +54,7 @@ public class LT0222CountCompleteTreeNodes {
                 if (root == null) {
                     return 0;
                 }
+                // 样例 1 中，观察本行执行后 left 的变化（节选）  2 → 1 → 0。
                 int left = depth(root.left);
                 int right = depth(root.right);
                 if (left == right) {
@@ -71,7 +76,6 @@ public class LT0222CountCompleteTreeNodes {
 
     /**
      * 解法 3 · 二分定位实现
-     * 代码使用二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 完全树高度 h=O(log n)。逐节点遍历 O(n)，按左右高度跳过满子树可到 O(log² n)，栈最多 O(h)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_222.java
      */
@@ -81,6 +85,7 @@ public class LT0222CountCompleteTreeNodes {
          * credit: https://leetcode.com/problems/count-complete-tree-nodes/solution/
          */
         public int countNodes(TreeNode root) {
+            // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if (root == null) {
                 return 0;
             }
@@ -137,6 +142,7 @@ public class LT0222CountCompleteTreeNodes {
         private int getDepth(TreeNode root) {
             int depth = 0;
             while (root.left != null) {
+                // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(2) → 树节点(4)。
                 root = root.left;
                 depth++;
             }

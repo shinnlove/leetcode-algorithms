@@ -1,4 +1,7 @@
 // LeetCode 505 · 迷宫 II / The Maze II · Medium
+// 配套笔记  ../LT_0505_图与网格搜索_迷宫_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]],[0,4],[4,4]] → 12
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #564
 // https://leetcode.cn/problems/the-maze-ii/
 // BFS、深度优先搜索、Dijkstra's Algorithm
@@ -23,9 +26,9 @@ public:
         dist[si][sj] = 0;
         queue<pair<int, int>> q;
         q.emplace(si, sj);
+        // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [i, j] = q.front();
             q.pop();
             for (int d = 0; d < 4; ++d) {
@@ -64,6 +67,7 @@ public:
     }
 
 private:
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     int dirs[4][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
 
     void dfs(vector<vector<int>>& maze, int sr, int sc, vector<vector<int>>& distance) {
@@ -107,6 +111,7 @@ public:
 private:
     pair<int, int> minDistance(vector<vector<int>>& distance, vector<vector<bool>>& visited) {
         pair<int, int> minCell = {-1, -1};
+        // 1. 给 minVal 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int minVal = INT_MAX;
 
         for (int i = 0; i < distance.size(); i++) {
@@ -124,12 +129,14 @@ private:
     void dijkstra(vector<vector<int>>& maze, vector<vector<int>>& distance,
                   vector<vector<bool>>& visited) {
         int m = maze.size(), n = maze[0].size();
+        // 2. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[4][2] = {{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
         while (true) {
             auto [sr, sc] = minDistance(distance, visited);
             if (sr < 0) {
                 break;
             }
+            // 3. 记录已访问的位置 sr, sc。若其他路径也能到达这里，需要判断标记的有效期。
             visited[sr][sc] = true;
             for (auto& dir : dirs) {
                 int x = sr + dir[0];

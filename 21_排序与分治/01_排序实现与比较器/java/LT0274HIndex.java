@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 274 · H 指数 / H-Index · Medium
+ * 配套笔记  ../LT_0274_排序与分治_H_指数.md
+ * 排序或桶计数后找满足数量阈值的 H 指数。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,0,6,1,5]] → 3
+ * 自测  当两个排序键相等时，检查是否还要保留原来的相对顺序或增加第二个比较条件。
  * 21_排序与分治 / 01_排序实现与比较器 · 全局 #197
  * https://leetcode.cn/problems/h-index/
  * 排序、计数 + 求和、二分查找
@@ -41,8 +45,7 @@ public class LT0274HIndex {
         public static class Solution {
             public int hIndex(int[] citations) {
                 // h 指数是最大的 h 使得至少 h 篇论文引用不少于 h。降序排序后， citations[h-1]\ge h 即满足，从大到小找第一个即可。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 citations 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(citations);
                 int n = citations.length;
                 for (int h = n; h > 0; --h) {
@@ -68,9 +71,11 @@ public class LT0274HIndex {
                 int n = citations.length;
                 int[] cnt = new int[n + 1];
                 for (int x : citations) {
+                    // 1. cnt 以 Math.min(x, n) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[Math.min(x, n)];
                 }
                 for (int h = n, s = 0;; --h) {
+                    // 2. 本轮对 s 的贡献是 cnt[h]。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += cnt[h];
                     if (s >= h) {
                         return h;
@@ -91,6 +96,7 @@ public class LT0274HIndex {
             public int hIndex(int[] citations) {
                 // “至少 h 篇引用 \ge h”对 h 单调，可二分最大可行 h。每次统计 \ge mid 的篇数以决定收缩哪一侧。
                 int l = 0, r = citations.length;
+                // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     int mid = (l + r + 1) >> 1;
                     int s = 0;

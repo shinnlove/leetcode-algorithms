@@ -1,4 +1,7 @@
 # LeetCode 2360 · 图中的最长环 / Longest Cycle in a Graph · Hard
+# 配套笔记  ../LT_2360_图与网格搜索_图中的最长环.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,-1,3,1]] → -1
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1576
 # https://leetcode.cn/problems/longest-cycle-in-a-graph/
 # 遍历出发点
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def longestCycle(self, edges: list[int]) -> int:
         n = len(edges)
+        # 1. 样例 1 中的一步  n=4 → vis=[False,False,False,False]。
         vis = [False] * n
         ans = -1
         for i in range(n):
@@ -31,6 +35,7 @@ class SolutionV1:
             j = i
             cycle = []
             while j != -1 and not vis[j]:
+                # 2. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                 vis[j] = True
                 cycle.append(j)
                 j = edges[j]
@@ -38,6 +43,7 @@ class SolutionV1:
                 continue
             m = len(cycle)
             k = next((k for k in range(m) if cycle[k] == j), inf)
+            # 3. ans 是滚动维护的历史最大值。新候选 m - k 不能改进时保留原值。
             ans = max(ans, m - k)
         return ans
 

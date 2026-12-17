@@ -1,4 +1,8 @@
 # LeetCode 84 · 柱状图中最大的矩形 / Largest Rectangle in Histogram · Hard
+# 配套笔记  ../LT_0084_栈与队列_柱状图中最大的矩形.md
+# 单调栈确定每根柱子能扩展的范围。
+# 手算样例 1（参数列表 → 参考结果）  [[2,1,5,6,2,3]] → 10
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #88
 # https://leetcode.cn/problems/largest-rectangle-in-histogram/
 # 单调栈、分治 (线段树)、枚举所有候选
@@ -25,9 +29,11 @@ class SolutionV1:
     def largestRectangleArea(self, heights: list[int]) -> int:
         n = len(heights)
         stk = []
+        # 1. 样例 1 中的一步  n=6 → left=[-1,-1,-1,-1,-1,-1]。
         left = [-1] * n
         right = [n] * n
         for i, h in enumerate(heights):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and heights[stk[-1]] >= h:
                 right[stk[-1]] = i
                 stk.pop()
@@ -65,6 +71,7 @@ class MinIdx_SegtreeV2:
     def update(self, i, val):
         self.A[i] = val
         j = (self.n + i) >> 1
+        # 边界自测  令 j 恰好等于 1，仍会进入循环体。若改变比较符号，最小反例是什么？
         while j >= 1:
             a = self.tree[j << 1]
             b = self.tree[(j << 1) + 1]

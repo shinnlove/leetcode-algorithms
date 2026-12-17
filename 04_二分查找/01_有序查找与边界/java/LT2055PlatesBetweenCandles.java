@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2055 · 蜡烛之间的盘子 / Plates Between Candles · Medium
+ * 配套笔记  ../LT_2055_二分查找_蜡烛之间的盘子.md
+ * 手算样例 1（参数列表 → 参考结果）  ["**|**|***|",[[2,5],[5,9]]] → [2,3]
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1443
  * https://leetcode.cn/problems/plates-between-candles/
  * 题解实现、二分查找、Linear
@@ -50,6 +53,7 @@ public class LT2055PlatesBetweenCandles {
                 int[] right = new int[n];
                 for (int i = 0, l = -1; i < n; ++i) {
                     if (s.charAt(i) == '|') {
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 5 → 9。
                         l = i;
                     }
                     left[i] = l;
@@ -75,7 +79,6 @@ public class LT2055PlatesBetweenCandles {
 
     /**
      * 解法 2 · 二分查找
-     * 完整实现位于本题的 Java 文件。返回处 `return ans` 给出了这一版最终取值的位置。
      * 时间 O(n + qlog n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2055.%20Plates%20Between%20Candles
      */
@@ -92,6 +95,7 @@ public class LT2055PlatesBetweenCandles {
 
             for (int i = 0; i < n; ++i) {
               if (s.charAt(i) == '|') {
+                // 样例 1 中，观察本行执行后 candle 的变化（节选）  2 → 5 → 9。
                 candle = i;
                 ++count;
               }
@@ -125,7 +129,6 @@ public class LT2055PlatesBetweenCandles {
 
     /**
      * 解法 3 · Linear
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
      * 时间 O(n + q)，空间 O(n + q)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2055.%20Plates%20Between%20Candles
      */
@@ -144,6 +147,7 @@ public class LT2055PlatesBetweenCandles {
               final int right = queries[i][1];
               final int l = firstGreaterEqual(indices, left);
               final int r = firstGreaterEqual(indices, right + 1) - 1;
+              // 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
               if (l < r) {
                 final int lengthBetweenCandles = indices.get(r) - indices.get(l) + 1;
                 final int numCandles = r - l + 1;

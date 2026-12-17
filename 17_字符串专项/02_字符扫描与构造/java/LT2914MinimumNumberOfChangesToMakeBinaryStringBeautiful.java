@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2914 · 使二进制字符串变美丽的最少修改次数 / Minimum Number of Changes to Make Binary String Beautiful · Medium
+ * 配套笔记  ../LT_2914_字符串专项_使二进制字符串变美丽的最少修改次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1001"] → 2
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1438
  * https://leetcode.cn/problems/minimum-number-of-changes-to-make-binary-string-beautiful/
  * 计数

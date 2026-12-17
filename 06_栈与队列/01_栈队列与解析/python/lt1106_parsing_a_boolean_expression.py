@@ -1,4 +1,7 @@
 # LeetCode 1106 · 解析布尔表达式 / Parsing A Boolean Expression · Hard
+# 配套笔记  ../LT_1106_栈与队列_解析布尔表达式.md
+# 手算样例 1（参数列表 → 参考结果）  ["&(|(f))"] → false
+# 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #918
 # https://leetcode.cn/problems/parsing-a-boolean-expression/
 # 栈、DFS
@@ -31,6 +34,7 @@ class SolutionV1:
                 t = f = 0
                 while stk[-1] in 'tf':
                     t += stk[-1] == 't'
+                    # 样例 1 中的一步  f=0, stk[-1]="f" → f=1。
                     f += stk[-1] == 'f'
                     stk.pop()
                 match stk.pop():
@@ -44,7 +48,7 @@ class SolutionV1:
         return stk[0] == 't'
 
 # 解法 2 · DFS
-# 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+# 以 dfs(left, i - 1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # 顺序解析令牌 O(n) 时间，显式或递归栈 O(括号嵌套深度)，保守上界 O(n)。
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1106.%20Parsing%20A%20Boolean%20Expression
 class SolutionV2:

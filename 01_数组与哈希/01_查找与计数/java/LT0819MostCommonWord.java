@@ -19,6 +19,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 819 · 最常见的单词 / Most Common Word · Easy
+ * 配套笔记  ../LT_0819_数组与哈希_最常见的单词.md
+ * 正则匹配/双指针 + 哈希表：正则只取连续字母，先转小写，标点作为分隔符而不是简单删除。跳过禁用词，统计剩余词频并选最大者。
+ * 手算样例 1（参数列表 → 参考结果）  ["Bob hit a ball, the hit BALL flew far after it was hit.",["hit"]] → "ball"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #720
  * https://leetcode.cn/problems/most-common-word/
  * 正则匹配/双指针 + 哈希表
@@ -47,12 +51,15 @@ public class LT0819MostCommonWord {
                 Map<String, Integer> counter = new HashMap<>();
                 Matcher matcher = pattern.matcher(paragraph.toLowerCase());
                 while (matcher.find()) {
+                    // 1. 样例 1 中，观察本行执行后 word 的变化（节选）  "bob" → "hit" → "a" → "ball"。
                     String word = matcher.group();
                     if (bannedWords.contains(word)) {
                         continue;
                     }
+                    // 2. 查 counter 时，键 word 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     counter.put(word, counter.getOrDefault(word, 0) + 1);
                 }
+                // 3. 给 max 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
                 int max = Integer.MIN_VALUE;
                 String ans = null;
                 for (Map.Entry<String, Integer> entry : counter.entrySet()) {
@@ -69,7 +76,6 @@ public class LT0819MostCommonWord {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g0801_0900/s0819_most_common_word/Solution.java
      */
@@ -83,6 +89,7 @@ public class LT0819MostCommonWord {
                 }
                 Map<String, Integer> map = new HashMap<>();
                 for (String s : a) {
+                    // 查 map 时，键 s 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     int x = map.getOrDefault(s, 0);
                     map.put(s, x + 1);
                 }
@@ -127,6 +134,7 @@ public class LT0819MostCommonWord {
                 String mcw = "";
                 for (Map.Entry<String, Integer> entry : map.entrySet()) {
                     if (entry.getValue() > max) {
+                        // 样例 1 中，观察本行执行后 max 的变化（节选）  1 → 2。
                         max = entry.getValue();
                         mcw = entry.getKey();
                     }

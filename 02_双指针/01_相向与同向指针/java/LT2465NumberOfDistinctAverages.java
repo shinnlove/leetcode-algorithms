@@ -16,6 +16,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2465 · 不同的平均值数目 / Number of Distinct Averages · Easy
+ * 配套笔记  ../LT_2465_双指针_不同的平均值数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,1,4,0,3,5]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1181
  * https://leetcode.cn/problems/number-of-distinct-averages/
  * 排序、题解实现、排序, 双指针, 哈希表
@@ -44,11 +47,12 @@ public class LT2465NumberOfDistinctAverages {
     public static class Method1 {
         public static class Solution {
             public int distinctAverages(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 Set<Integer> s = new HashSet<>();
                 int n = nums.length;
                 for (int i = 0; i < n >> 1; ++i) {
+                    // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  [5] → [5] → [5,7]。
                     s.add(nums[i] + nums[n - i - 1]);
                 }
                 return s.size();
@@ -65,7 +69,7 @@ public class LT2465NumberOfDistinctAverages {
     public static class Method2 {
         public static class Solution {
             public int distinctAverages(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 int[] cnt = new int[201];
                 int n = nums.length;
@@ -82,19 +86,20 @@ public class LT2465NumberOfDistinctAverages {
 
     /**
      * 解法 3 · 排序, 双指针, 哈希表
-     * 更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(nlogn)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2465_number_of_distinct_averages/Solution.java
      */
     public static class Method3 {
         public static class Solution {
             public int distinctAverages(int[] nums) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(nums);
                 Set<Integer> set = new HashSet<>();
                 int l = 0;
+                // 2. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int r = nums.length - 1;
                 while (l < r) {
+                    // 3. 样例 1 中，观察本行执行后 set 的变化（节选）  [5] → [5] → [5,7]。
                     set.add(nums[l++] + nums[r--]);
                 }
                 return set.size();

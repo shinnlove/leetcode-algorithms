@@ -1,4 +1,8 @@
 // LeetCode 297 · 二叉树的序列化与反序列化 / Serialize and Deserialize Binary Tree · Hard
+// 配套笔记  ../LT_0297_二叉树与多叉树_二叉树的序列化与反序列化.md
+// 序列化必须保留空节点或可恢复结构的信息。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,null,null,4,5]] → [1,2,3,null,null,4,5]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #230
 // https://leetcode.cn/problems/serialize-and-deserialize-binary-tree/
 // 层序遍历、深度优先搜索
@@ -31,7 +35,6 @@ public:
         queue<TreeNode*> q{{root}};
         string ans;
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto node = q.front();
             q.pop();
             if (node) {

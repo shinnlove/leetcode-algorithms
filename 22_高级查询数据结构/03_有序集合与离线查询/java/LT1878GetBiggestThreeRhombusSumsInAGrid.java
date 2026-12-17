@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1878 · 矩阵中最大的三个菱形和 / Get Biggest Three Rhombus Sums in a Grid · Medium
+ * 配套笔记  ../LT_1878_高级查询数据结构_矩阵中最大的三个菱形和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[3,4,5,1,3],[3,3,4,2,3],[20,30,200,40,10],[1,5,5,4,1],[4,3,2,2,5]]] → [228,216,211]
+ * 自测  两个事件键值相同时，先更新再查询与先查询再更新可能得到不同答案，按题意检查先后顺序。
  * 22_高级查询数据结构 / 03_有序集合与离线查询 · 全局 #1389
  * https://leetcode.cn/problems/get-biggest-three-rhombus-sums-in-a-grid/
  * 枚举菱形中心点 + 前缀和 + 有序集合
@@ -45,6 +48,7 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
                 TreeSet<Integer> ss = new TreeSet<>();
                 for (int i = 1; i <= m; ++i) {
                     for (int j = 1; j <= n; ++j) {
+                        // 样例 1 中，观察本行执行后 l 的变化（节选）  0 → 0 → 0 → 0。
                         int l = Math.min(Math.min(i - 1, m - i), Math.min(j - 1, n - j));
                         ss.add(grid[i - 1][j - 1]);
                         for (int k = 1; k <= l; ++k) {
@@ -71,7 +75,6 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
 
     /**
      * 解法 2 · 优先队列、前后缀、队列
-     * 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 按操作计，时间 O(L+H log(M+1))。L 计其余扫描、键比较、复制与元素移动，H 为堆或有序索引操作数，M 为最大活跃规模；分块容器的块移动单计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1801_1900/s1878_get_biggest_three_rhombus_sums_in_a_grid/Solution.java
      */
@@ -117,7 +120,6 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
                 int size = minHeap.size();
                 int[] res = new int[size];
                 for (int i = size - 1; i >= 0; i--) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     res[i] = minHeap.poll();
                 }
                 return res;
@@ -125,10 +127,10 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
 
             private void addToMinHeap(PriorityQueue<Integer> minHeap, int num, int capicity) {
                 if (minHeap.isEmpty() || (minHeap.size() < capicity && !minHeap.contains(num))) {
+                    // 样例 1 中，观察本行执行后 minHeap 的变化（节选）  [3] → [3,4] → [3,4,5]。
                     minHeap.offer(num);
                 } else {
                     if (num > minHeap.peek() && !minHeap.contains(num)) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         minHeap.poll();
                         minHeap.offer(num);
                     }
@@ -144,7 +146,6 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
 
     /**
      * 解法 3 · 递归调用实现
-     * 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Java 文件。返回处 `return sum` 给出了这一版最终取值的位置。
      * 时间 O(n^4)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1878.%20Get%20Biggest%20Three%20Rhombus%20Sums%20in%20a%20Grid
      */
@@ -159,6 +160,7 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
               for (int j = 0; j < n; ++j)
                 for (int sz = 0; i + sz < m && i - sz >= 0 && j + 2 * sz < n; ++sz) {
                   final int sum = sz == 0 ? grid[i][j] : getSum(grid, i, j, sz);
+                  // 1. 样例 1 中，观察本行执行后 sums 的变化（节选）  [3] → [3,4] → [3,4,5] → [1,3,4,5]。
                   sums.add(sum);
                   if (sums.size() > 3)
                     sums.pollFirst();
@@ -176,14 +178,17 @@ public class LT1878GetBiggestThreeRhombusSumsInAGrid {
 
             // Go left down.
             for (int k = 0; k < sz; ++k)
+              // 2. 本轮对 sum 的贡献是 grid[--x][++y]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += grid[--x][++y];
 
             // Go right down.
             for (int k = 0; k < sz; ++k)
+              // 3. 本轮对 sum 的贡献是 grid[++x][++y]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += grid[++x][++y];
 
             // Go right up.
             for (int k = 0; k < sz; ++k)
+              // 4. 本轮对 sum 的贡献是 grid[++x][--y]。手推时保留累加前后的两个值，检查是否多算了一次。
               sum += grid[++x][--y];
 
             // Go left up.

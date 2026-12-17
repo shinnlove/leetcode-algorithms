@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3867 · 数对的最大公约数之和 / Sum of GCD of Formed Pairs · Medium
+ * 配套笔记  ../LT_3867_双指针_数对的最大公约数之和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,6,4]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1237
  * https://leetcode.cn/problems/sum-of-gcd-of-formed-pairs/
  * 模拟、前缀和, 排序, 双指针
@@ -44,11 +47,12 @@ public class LT3867SumOfGcdOfFormedPairs {
 
                 for (int i = 0; i < n; i++) {
                     int x = nums[i];
+                    // 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                     prefixGcd[i] = gcd(x, mx);
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先把 prefixGcd 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(prefixGcd);
 
                 long ans = 0;
@@ -72,7 +76,6 @@ public class LT3867SumOfGcdOfFormedPairs {
 
     /**
      * 解法 2 · 前缀和, 排序, 双指针
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 时间 O(nlogr)，空间 O(n)
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3801_3900/s3867_sum_of_gcd_of_formed_pairs/Solution.java
      */
@@ -82,13 +85,15 @@ public class LT3867SumOfGcdOfFormedPairs {
                 int[] prefixGcd = new int[nums.length];
                 int max = -1;
                 for (int i = 0; i < nums.length; i++) {
+                    // 1. max 是滚动维护的历史最大值。新候选 nums[i] 不能改进时保留原值。
                     max = Math.max(max, nums[i]);
                     prefixGcd[i] = gcd(max, nums[i]);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先把 prefixGcd 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(prefixGcd);
                 long sum = 0;
                 int i = 0;
+                // 3. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
                 int j = nums.length - 1;
                 while (i < j) {
                     sum += gcd(prefixGcd[i], prefixGcd[j]);
@@ -124,11 +129,12 @@ public class LT3867SumOfGcdOfFormedPairs {
                 int mx = 0;
                 for (int i = 0; i < n; i++) {
                     int x = nums[i];
+                    // 1. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
                     mx = Math.max(mx, x);
                     pre[i] = gcd(x, mx);
                 }
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 先把 pre 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
                 Arrays.sort(pre);
                 long ans = 0;
                 for (int i = 0; i < n / 2; i++) {

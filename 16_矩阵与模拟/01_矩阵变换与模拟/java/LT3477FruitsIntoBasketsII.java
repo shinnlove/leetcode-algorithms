@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3477 · 水果成篮 II / Fruits Into Baskets II · Easy
+ * 配套笔记  ../LT_3477_矩阵与模拟_水果成篮_II.md
+ * 手算样例 1（参数列表 → 参考结果）  [[4,2,5],[3,5,4]] → 1
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #507
  * https://leetcode.cn/problems/fruits-into-baskets-ii/
  * 模拟
@@ -38,6 +41,7 @@ public class LT3477FruitsIntoBasketsII {
                 for (int x : fruits) {
                     for (int i = 0; i < n; ++i) {
                         if (baskets[i] >= x && !vis[i]) {
+                            // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                             vis[i] = true;
                             --ans;
                             break;

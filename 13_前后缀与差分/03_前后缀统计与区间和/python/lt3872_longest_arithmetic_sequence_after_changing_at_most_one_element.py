@@ -1,4 +1,7 @@
 # LeetCode 3872 · 替换最多一个元素后的最长等差子数组 / Longest Arithmetic Sequence After Changing At Most One Element · Medium
+# 配套笔记  ../LT_3872_前后缀与差分_替换最多一个元素后的最长等差子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[9,7,5,10,1]] → 5
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1757
 # https://leetcode.cn/problems/longest-arithmetic-sequence-after-changing-at-most-one-element/
 # 前后缀分解 + 枚举
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def longestArithmetic(self, nums: list[int]) -> int:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=5 → d=[0,0,0,0,0]。
         d = [0] * n
         for i in range(1, n):
             d[i] = nums[i] - nums[i - 1]
@@ -39,6 +43,7 @@ class SolutionV1:
 
         ans = 3
         for i in range(n):
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, f[i], g[i])
             if i > 0:
                 ans = max(ans, f[i - 1] + 1)
@@ -61,7 +66,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 双指针
-# 代码使用反转顺序、递归调用。 完整实现位于本题的 Python 文件。返回处 `return result` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/longest-arithmetic-sequence-after-changing-at-most-one-element.cpp
 # Time:  O(n)
@@ -81,11 +85,13 @@ class SolutionV2(object):
             for right in range(2, len(nums)):
                 curr = nums[right]-nums[right-1]
                 if curr == diff:
+                    # 1. result 是滚动维护的历史最大值。新候选 right-left+1 不能改进时保留原值。
                     result = max(result, right-left+1)
                     continue
                 r = right
                 while r+1 < len(nums) and nums[r+1]-(nums[r] if r != right else nums[r-1]+diff) == diff:
                     r += 1
+                # 2. result 是滚动维护的历史最大值。新候选 r-left+1 不能改进时保留原值。
                 result = max(result, r-left+1)
                 left = right-1
                 diff = curr
@@ -93,5 +99,6 @@ class SolutionV2(object):
 
         result = f(nums)
         nums.reverse()
+        # 3. result 是滚动维护的历史最大值。新候选 f(nums) 不能改进时保留原值。
         result = max(result, f(nums))
         return result

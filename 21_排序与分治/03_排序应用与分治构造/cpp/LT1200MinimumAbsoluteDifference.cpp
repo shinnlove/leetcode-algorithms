@@ -1,4 +1,7 @@
 // LeetCode 1200 · 最小绝对差 / Minimum Absolute Difference · Easy
+// 配套笔记  ../LT_1200_排序与分治_最小绝对差.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,1,3]] → [[1,2],[2,3],[3,4]]
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #571
 // https://leetcode.cn/problems/minimum-absolute-difference/
 // 排序
@@ -14,11 +17,12 @@ namespace method1 {
 class Solution {
 public:
     vector<vector<int>> minimumAbsDifference(vector<int>& arr) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 arr 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(arr.begin(), arr.end());
         int mi = 1 << 30;
         int n = arr.size();
         for (int i = 0; i < n - 1; ++i) {
+            // 2. mi 是滚动维护的历史最小值。新候选 arr[i + 1] - arr[i] 不能改进时保留原值。
             mi = min(mi, arr[i + 1] - arr[i]);
         }
         vector<vector<int>> ans;

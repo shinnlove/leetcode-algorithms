@@ -1,4 +1,7 @@
 # LeetCode 3546 · 等和矩阵分割 I / Equal Sum Grid Partition I · Medium
+# 配套笔记  ../LT_3546_前后缀与差分_等和矩阵分割_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,4],[2,3]]] → true
+# 自测  分清左上角重复计算的那一块。用只含一个格子的矩形验证加减号和偏移量。
 # 13_前后缀与差分 / 05_二维前缀和 · 全局 #1761
 # https://leetcode.cn/problems/equal-sum-grid-partition-i/
 # 枚举 + 前缀和
@@ -27,6 +30,7 @@ class SolutionV1:
             return False
         pre = 0
         for i, row in enumerate(grid):
+            # 样例 1 中的一步  pre=0, row=[1,4] → pre=5。
             pre += sum(row)
             if pre * 2 == s and i != len(grid) - 1:
                 return True
@@ -42,7 +46,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return canPartition(grid) or canPartition(zip(*grid))` 给出了这一版最终取值的位置。
 # 时间 O(mn)，空间 O(mn)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3546.%20Equal%20Sum%20Grid%20Partition%20I
 class SolutionV2:

@@ -1,4 +1,8 @@
 # LeetCode 523 · 连续的子数组和 / Continuous Subarray Sum · Medium
+# 配套笔记  ../LT_0523_前后缀与差分_连续的子数组和.md
+# 同余外还要求下标距离至少二，保存最早位置。
+# 手算样例 1（参数列表 → 参考结果）  [[23,2,4,6,7],6] → true
+# 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
 # 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #334
 # https://leetcode.cn/problems/continuous-subarray-sum/
 # 前缀和 + 哈希表、枚举所有候选
@@ -26,6 +30,7 @@ class SolutionV1:
         d = {0: -1}
         s = 0
         for i, x in enumerate(nums):
+            # 样例 1 中的一步  s=0, x=23, k=6 → s=5。
             s = (s + x) % k
             if s not in d:
                 d[s] = i
@@ -41,6 +46,7 @@ class SolutionV2:
     def checkSubarraySum(self, nums: List[int], k: int) -> bool:
         for i in range(len(nums) - 1):
             sum = nums[i]
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, len(nums)):
                 sum += nums[j]
                 if sum % k == 0:
@@ -52,7 +58,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return False` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/523.%20Continuous%20Subarray%20Sum
 class SolutionV3:

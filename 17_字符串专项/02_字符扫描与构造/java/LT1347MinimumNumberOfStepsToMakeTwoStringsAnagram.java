@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1347 · 制造字母异位词的最小步骤数 / Minimum Number of Steps to Make Two Strings Anagram · Medium
+ * 配套笔记  ../LT_1347_字符串专项_制造字母异位词的最小步骤数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["bab","aba"] → 1
+ * 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
  * 17_字符串专项 / 02_字符扫描与构造 · 全局 #1759
  * https://leetcode.cn/problems/minimum-number-of-steps-to-make-two-strings-anagram/
  * 计数
@@ -34,6 +37,7 @@ public class LT1347MinimumNumberOfStepsToMakeTwoStringsAnagram {
             public int minSteps(String s, String t) {
                 int[] cnt = new int[26];
                 for (char c : s.toCharArray()) {
+                    // cnt 以 c - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     cnt[c - 'a']++;
                 }
                 int ans = 0;

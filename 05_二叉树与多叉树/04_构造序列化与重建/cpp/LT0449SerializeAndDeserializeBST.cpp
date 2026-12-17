@@ -1,4 +1,7 @@
 // LeetCode 449 · 序列化和反序列化二叉搜索树 / Serialize and Deserialize BST · Medium
+// 配套笔记  ../LT_0449_二叉树与多叉树_序列化和反序列化二叉搜索树.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,3]] → [2,1,3]
+// 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
 // 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1052
 // https://leetcode.cn/problems/serialize-and-deserialize-bst/
 // 先序遍历、BFS
@@ -34,6 +37,7 @@ public:
                 return;
             }
             data += to_string(root->val) + " ";
+            // 1. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left);
             dfs(root->right);
         };
@@ -56,6 +60,7 @@ public:
             int x = nums[i++];
             TreeNode* root = new TreeNode(x);
             root->left = dfs(mi, x);
+            // 2. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             root->right = dfs(x, mx);
             return root;
         };
@@ -82,7 +87,6 @@ public:
 }
 
 // 解法 2 · BFS
-// 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 // 时间 Constructor: O(1) serialize(root: TreeNode): O(n) deserialize(data: str): O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/449.%20Serialize%20and%20Deserialize%20BST
 namespace method2 {
@@ -90,6 +94,7 @@ class Codec {
  public:
   // Encodes a tree to a single string.
   string serialize(TreeNode* root) {
+    // 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
     if (root == nullptr)
       return "";
     string s;
@@ -124,7 +129,6 @@ class Codec {
     if (q.empty())
       return nullptr;
 
-    // 从队首取出待扩展状态；新发现的状态从队尾加入。
     const int val = q.front();
     if (val < mn || val > mx)
       return nullptr;

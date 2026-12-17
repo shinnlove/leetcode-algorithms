@@ -1,4 +1,7 @@
 # LeetCode 1295 · 统计位数为偶数的数字 / Find Numbers with Even Number of Digits · Easy
+# 配套笔记  ../LT_1295_数学与数论_统计位数为偶数的数字.md
+# 手算样例 1（参数列表 → 参考结果）  [[12,345,2,6,7896]] → 2
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #500
 # https://leetcode.cn/problems/find-numbers-with-even-number-of-digits/
 # 模拟
@@ -29,7 +32,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(nlog(logm)), n the length of nums, m is the max value of nums，空间 O(logm)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-numbers-with-even-number-of-digits.cpp
 # Time:  O(nlog(logm)), n the length of nums, m is the max value of nums
@@ -43,6 +45,7 @@ class SolutionV2(object):
         M = 10**5
         self.__lookup = [0]
         i = 10
+        # 边界自测  令 i 恰好等于 M，不会进入循环体。若改变比较符号，最小反例是什么？
         while i < M:
             self.__lookup.append(i)
             i *= 10
@@ -64,7 +67,6 @@ class SolutionV2(object):
 
 
 # 解法 3 · 递归调用实现
-# 代码使用递归调用。 完整实现位于本题的 Python 文件。返回处 `return sum(digit_count(n) % 2 == 0 for n in nums)` 给出了这一版最终取值的位置。
 # 时间 O(nlogm), n the length of nums, m is the max value of nums，空间 O(logm)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-numbers-with-even-number-of-digits.cpp
 import bisect

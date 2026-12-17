@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 96 · 不同的二叉搜索树 / Unique Binary Search Trees · Medium
+ * 配套笔记  ../LT_0096_动态规划_不同的二叉搜索树.md
+ * 枚举根的左右子树规模，用卡特兰式计数。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → 5
+ * 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
  * 11_动态规划 / 07_区间与树形DP · 全局 #322
  * https://leetcode.cn/problems/unique-binary-search-trees/
  * 动态规划、动态规划 (自顶向下)
@@ -45,6 +49,7 @@ public class LT0096UniqueBinarySearchTrees {
                         f[i] += f[j] * f[i - j - 1];
                     }
                 }
+                // 需要交出的状态是 f[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n];
             }
         }
@@ -61,6 +66,7 @@ public class LT0096UniqueBinarySearchTrees {
             private Map<Integer, Integer> dp = new HashMap<>();
 
             public int numTrees(int n) {
+                // 1. 边界自测  令 n 恰好等于 1，仍会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n <= 1) {
                     return 1;
                 }
@@ -70,6 +76,7 @@ public class LT0096UniqueBinarySearchTrees {
 
                 int res = 0;
                 for (int i = 1; i <= n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  1 → 2 → 2 → 3。
                     res += numTrees(i - 1) * numTrees(n - i);
                 }
 
@@ -82,7 +89,6 @@ public class LT0096UniqueBinarySearchTrees {
 
     /**
      * 解法 3 · 记忆化、递归
-     * 同一组递归参数只展开一次；返回值保存在缓存中，后续命中时直接复用。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/13-Dynamic-Programming-1/13-2-Repetitive-Subproblem/0096-unique-binary-search-trees/src/Solution3.java
      */
@@ -108,10 +114,12 @@ public class LT0096UniqueBinarySearchTrees {
 
             private int dfs(int n) {
                 if (memo[n] != 0) {
+                    // 1. 需要交出的状态是 memo[n]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return memo[n];
                 }
                 int sum = 0;
                 for (int i = 1; i <= n; i++) {
+                    // 2. 样例 1 中，观察本行执行后 sum 的变化（节选）  1 → 2 → 2 → 3。
                     sum += dfs(i - 1) * dfs(n - i);
                 }
                 memo[n] = sum;

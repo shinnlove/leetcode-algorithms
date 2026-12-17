@@ -1,4 +1,7 @@
 # LeetCode 1299 · 将每个元素替换为右侧最大元素 / Replace Elements with Greatest Element on Right Side · Easy
+# 配套笔记  ../LT_1299_数组与哈希_将每个元素替换为右侧最大元素.md
+# 手算样例 1（参数列表 → 参考结果）  [[17,18,5,4,6,1]] → [18,6,6,6,1,-1]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #722
 # https://leetcode.cn/problems/replace-elements-with-greatest-element-on-right-side/
 # 逆序遍历、枚举所有候选
@@ -25,8 +28,10 @@ class SolutionV1:
     def replaceElements(self, arr: list[int]) -> list[int]:
         mx = -1
         for i in reversed(range(len(arr))):
+            # 1. 样例 1 中的一步  arr[5]=1, i=5 → x=1。
             x = arr[i]
             arr[i] = mx
+            # 2. mx 是滚动维护的历史最大值。新候选 x 不能改进时保留原值。
             mx = max(mx, x)
         return arr
 
@@ -40,6 +45,7 @@ class SolutionV2:
         ans = [0] * n
         for i in range(n):
             rightMax = -1
+            # 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for j in range(i + 1, n):
                 rightMax = max(rightMax, arr[j])
             ans[i] = rightMax

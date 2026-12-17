@@ -1,4 +1,7 @@
 // LeetCode 2092 · 找出知晓秘密的所有专家 / Find All People With Secret · Hard
+// 配套笔记  ../LT_2092_图与网格搜索_找出知晓秘密的所有专家.md
+// 手算样例 1（参数列表 → 参考结果）  [6,[[1,2,5],[2,3,8],[1,5,10]],1] → [0,1,2,3,5]
+// 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 // 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1836
 // https://leetcode.cn/problems/find-all-people-with-secret/
 // 模拟 + 图遍历、深度优先搜索、迭代 DFS
@@ -16,8 +19,8 @@ class Solution {
 public:
     vector<int> findAllPeople(int n, vector<vector<int>>& meetings, int firstPerson) {
         vector<bool> vis(n);
+        // 1. 记录已访问的位置 firstPerson。若其他路径也能到达这里，需要判断标记的有效期。
         vis[0] = vis[firstPerson] = true;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(meetings.begin(), meetings.end(), [&](const auto& x, const auto& y) {
             return x[2] < y[2];
         });
@@ -42,11 +45,11 @@ public:
                 }
             }
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int u = q.front();
                 q.pop();
                 for (int v : g[u]) {
                     if (!vis[v]) {
+                        // 2. 记录已访问的位置 v。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[v] = true;
                         q.push(v);
                     }
@@ -66,6 +69,7 @@ public:
 }
 
 // 解法 2 · 深度优先搜索
+// 以 dfs(src, time_map[t]) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // The secret spreads through meetings in chronological order. At each point in time, all meetings happening simultaneously form a graph where people can share secrets with each other. If anyone in a connected group already knows the secret, everyone in that group learns it by the end of that time slot. We process meetings time by time, using DFS to propagate the secret through connected components.
 // 时间: O(m log m + n) 空间: O(m + n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/find-all-people-with-secret.md
@@ -88,7 +92,7 @@ public:
         for (auto& [t, _] : time_map) {
             timeKeys.push_back(t);
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 timeKeys 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(timeKeys.begin(), timeKeys.end());
 
         for (int& t : timeKeys) {
@@ -122,7 +126,6 @@ namespace method3 {
 class Solution {
 public:
     vector<int> findAllPeople(int n, vector<vector<int>>& meetings, int firstPerson) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(meetings.begin(), meetings.end(), [](auto& a, auto& b) {
             return a[2] < b[2];
         });
@@ -131,6 +134,7 @@ public:
         secrets[0] = secrets[firstPerson] = true;
 
         int i = 0, m = meetings.size();
+        // 边界自测  令 i 恰好等于 m，不会进入循环体。若改变比较符号，最小反例是什么？
         while (i < m) {
             int time = meetings[i][2];
             unordered_map<int, vector<int>> adj;

@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1718 · 构建字典序最大的可行序列 / Construct the Lexicographically Largest Valid Sequence · Medium
+ * 配套笔记  ../LT_1718_回溯_构建字典序最大的可行序列.md
+ * 按降序试填与回溯：在最左空位优先放更大的数i，同时预留距离i的第二个位置；1只放一次。首次完整解就是字典序最大解，失败时成对撤销。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → [3,1,2,3,2]
+ * 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
  * 10_回溯 / 03_构造枚举与剪枝 · 全局 #857
  * https://leetcode.cn/problems/construct-the-lexicographically-largest-valid-sequence/
  * 题解实现
@@ -25,6 +29,7 @@ public class LT1718ConstructTheLexicographicallyLargestValidSequence {
 
     /**
      * 解法 1 · DFS
+     * 以 dfs(1) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 长度为 $2n-1$ 的序列中， $1$ 出现一次， $2..n$ 各出现两次且间距恰为该数。 $n$ 较小，可回溯搜索。 字典序最大要求优先放置较大的数。从左到右填空位，对每个空位从 $n$ 试到 $2$，再试 $1$。 $path$ 记录已填值， $cnt$ 记录剩余次数。数 $i$ 占用 $u$ 与 $u+i$；一旦填满 $2n-1$ 个位置即得到题目保证存在的解。
      * 回溯按降序尝试 n 个数。保守上界 O(n!·n²)，路径、位置表 O(n)。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1718.Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence/README.md
@@ -86,7 +91,7 @@ public class LT1718ConstructTheLexicographicallyLargestValidSequence {
 
     /**
      * 解法 2 · 深度优先搜索、位运算
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
+     * 以 dfs(n, 0, 0, ans) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间 O(2^n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1718.%20Construct%20the%20Lexicographically%20Largest%20Valid%20Sequence
      */
@@ -132,7 +137,6 @@ public class LT1718ConstructTheLexicographicallyLargestValidSequence {
 
     /**
      * 解法 3 · 回溯
-     * 完整实现位于本题的 Java 文件。返回处 `return false` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g1701_1800/s1718_construct_the_lexicographically_largest_valid_sequence/Solution.java
      */
@@ -156,6 +160,7 @@ public class LT1718ConstructTheLexicographicallyLargestValidSequence {
                         if (visited[i]) {
                             continue;
                         }
+                        // 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
                         visited[i] = true;
                         result[index] = i;
                         if (i == 1) {

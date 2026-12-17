@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2595 · 奇偶位数 / Number of Even and Odd Bits · Easy
+ * 配套笔记  ../LT_2595_位运算_奇偶位数.md
+ * 手算样例 1（参数列表 → 参考结果）  [50] → [1,2]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #1675
  * https://leetcode.cn/problems/number-of-even-and-odd-bits/
  * 枚举、位运算
@@ -65,7 +68,6 @@ public class LT2595NumberOfEvenAndOddBits {
 
     /**
      * 解法 3 · 反转顺序实现
-     * 代码使用反转顺序。与首解相比，省去数位或集合异或。 完整实现位于本题的 Java 文件。返回处 `return new int[] {even, odd}` 给出了这一版最终取值的位置。
      * 扫描机器字的 W 位为 O(W) 时间，两个计数 O(1)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/thirdthousand/_2595.java
      */
@@ -83,6 +85,7 @@ public class LT2595NumberOfEvenAndOddBits {
                     }
                 } else {
                     if (reverse.charAt(i) == '1') {
+                        // 样例 1 中，观察本行执行后 odd 的变化（节选）  1 → 2。
                         odd++;
                     }
                 }

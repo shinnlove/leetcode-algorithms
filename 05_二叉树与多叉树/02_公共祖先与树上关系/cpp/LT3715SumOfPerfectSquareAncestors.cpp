@@ -1,4 +1,7 @@
 // LeetCode 3715 · 完全平方数的祖先个数总和 / Sum of Perfect Square Ancestors · Hard
+// 配套笔记  ../LT_3715_二叉树与多叉树_完全平方数的祖先个数总和.md
+// 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[1,2]],[2,8,2]] → 3
+// 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 // 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #1834
 // https://leetcode.cn/problems/sum-of-perfect-square-ancestors/
 // 平方自由核与路径计数、DFS、哈希计数
@@ -93,6 +96,7 @@ public:
 }
 
 // 解法 2 · DFS、哈希计数
+// 以 dfs(y, x) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 定义 $e_p(n)$ 为 $n$ 的质因子分解中质数 $p$ 的指数。 对于 $x· y = k^2$，我们有 $$ e_p(x) + e_p(y) = e_p(k^2) = 2· e_p(k) $$ 所以 $e_p(x) + e_p(y)$ 是偶数，由于只有奇+奇=偶或者偶+偶=偶，所以 $e_p(x)$ 和 $e_p(y)$ 的奇偶性相同，即 $$ e_p(x)\bmod 2 = e_p(y)\bmod 2 $$ 根据这一等式，定义无平方因子核 $\text{core}(n)$ 为 $n$ 除去完全平方因子后的剩余结果。 例如 $\text{core}(8)=8/4=2,\ \text{core}(12)=12/4=3, \text{core}(25)=25/25=1, \text{core}(5)=5/1=5$。
 // 时间复杂度：O(n)。 空间复杂度：O(n)。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/471/d/README.md

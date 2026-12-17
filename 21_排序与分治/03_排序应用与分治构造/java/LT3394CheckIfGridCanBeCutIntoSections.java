@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3394 · 判断网格图能否被切割成块 / Check if Grid can be Cut into Sections · Medium
+ * 配套笔记  ../LT_3394_排序与分治_判断网格图能否被切割成块.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,5,2],[0,2,2,4],[3,2,5,3],[0,4,4,5]]] → true
+ * 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
  * 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1348
  * https://leetcode.cn/problems/check-if-grid-can-be-cut-into-sections/
  * 题解实现
@@ -51,6 +54,7 @@ public class LT3394CheckIfGridCanBeCutIntoSections {
                     if (coord.type == 0) {
                         overlap--;
                     } else {
+                        // 样例 1 中，观察本行执行后 overlap 的变化（节选）  1 → 1 → 2 → 1。
                         overlap++;
                     }
 
@@ -80,7 +84,6 @@ public class LT3394CheckIfGridCanBeCutIntoSections {
                     return Integer.compare(a.type, b.type); // End (0) before Start (1)
                 };
 
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Collections.sort(yCoordinates, comparator);
                 Collections.sort(xCoordinates, comparator);
 
@@ -92,7 +95,6 @@ public class LT3394CheckIfGridCanBeCutIntoSections {
 
     /**
      * 解法 2 · 位掩码、排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3301_3400/s3394_check_if_grid_can_be_cut_into_sections/Solution.java
      */
@@ -107,7 +109,7 @@ public class LT3394CheckIfGridCanBeCutIntoSections {
                 for (int i = 0; i < n; i++) {
                     start[i] = ((long) rectangles[i][1] << 32) + rectangles[i][3];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 start 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(start);
                 if (validate(start)) {
                     return true;
@@ -124,10 +126,12 @@ public class LT3394CheckIfGridCanBeCutIntoSections {
                 int n = arr.length;
                 int max = (int) arr[0] & MASK;
                 for (long l : arr) {
+                    // 2. 样例 1 中，观察本行执行后 start 的变化（节选）  0 → 2 → 2 → 4。
                     int start = (int) (l >> 32);
                     if (start >= max && ++cut == 2) {
                         return true;
                     }
+                    // 3. max 是滚动维护的历史最大值。新候选 (int) (l & MASK) 不能改进时保留原值。
                     max = Math.max(max, (int) (l & MASK));
                 }
                 return false;

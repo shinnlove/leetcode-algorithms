@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3419 · 图的最大边权的最小值 / Minimize the Maximum Edge Weight of Graph · Medium
+ * 配套笔记  ../LT_3419_二分查找_图的最大边权的最小值.md
+ * 手算样例 1（参数列表 → 参考结果）  [5,[[1,0,1],[2,0,2],[3,0,1],[4,3,1],[2,1,1]],2] → 1
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #1873
  * https://leetcode.cn/problems/minimize-the-maximum-edge-weight-of-graph/
  * 二分查找、哈希集合、双指针、二分答案 + DFS、Dijkstra
@@ -34,7 +37,6 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
 
     /**
      * 解法 1 · 二分查找、哈希集合、双指针
-     * 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3419.%20Minimize%20the%20Maximum%20Edge%20Weight%20of%20Graph
      */
@@ -62,6 +64,7 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
               if (dfs(reversedGraph, 0, m, new boolean[n]) == n)
                 r = m;
               else
+                // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 
@@ -78,6 +81,7 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
               final int w = pair.getValue();
               if (w > maxWeight || seen[v])
                 continue;
+              // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  2 → 3 → 2 → 5。
               res += dfs(reversedGraph, v, maxWeight, seen);
             }
             return res;
@@ -104,6 +108,7 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
                 for (int[] e : edges) {
                     int x = e[0], y = e[1], w = e[2];
                     g[y].add(new int[]{x, w});
+                    // 1. maxW 是滚动维护的历史最大值。新候选 w 不能改进时保留原值。
                     maxW = Math.max(maxW, w);
                 }
 
@@ -111,8 +116,10 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
                 int left = 0;
                 int right = maxW + 1;
                 while (left + 1 < right) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (left + right) >>> 1;
                     if (dfs(0, mid, vis, g) == n) {
+                        // 3. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         right = mid;
                     } else {
                         left = mid;
@@ -127,6 +134,7 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
                 for (int[] e : g[x]) {
                     int y = e[0];
                     if (e[1] <= upper && vis[y] != upper) {
+                        // 4. 样例 1 中，观察本行执行后 cnt 的变化（节选）  2 → 3 → 2 → 5。
                         cnt += dfs(y, upper, vis, g);
                     }
                 }
@@ -162,12 +170,13 @@ public class LT3419MinimizeTheMaximumEdgeWeightOfGraph {
                 pq.offer(new int[]{0, 0}); // (路径最大边权, 节点编号)
                 int ans = 0;
                 while (!pq.isEmpty()) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     int[] p = pq.poll();
                     int d = p[0], x = p[1];
+                    // 1. 边界自测  令 d 恰好等于 dis[x]，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if (d > dis[x]) {
                         continue;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  0 → 1 → 1 → 1。
                     ans = d;
                     n--;
                     for (int[] e : g[x]) {

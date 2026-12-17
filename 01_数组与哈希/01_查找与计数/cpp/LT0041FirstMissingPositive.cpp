@@ -1,4 +1,8 @@
 // LeetCode 41 · 缺失的第一个正数 / First Missing Positive · Hard
+// 配套笔记  ../LT_0041_数组与哈希_缺失的第一个正数.md
+// 把值 x 放到下标 x-1，限制在有效范围。
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,0]] → 3
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #170
 // https://leetcode.cn/problems/first-missing-positive/
 // 原地交换、排序、枚举所有候选
@@ -39,7 +43,7 @@ namespace method2 {
 class Solution {
 public:
     int firstMissingPositive(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         int missing = 1;
         for (int num : nums) {

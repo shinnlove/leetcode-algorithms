@@ -1,4 +1,7 @@
 // LeetCode 1217 · 玩筹码 / Minimum Cost to Move Chips to The Same Position · Easy
+// 配套笔记  ../LT_1217_贪心_玩筹码.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 1
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1321
 // https://leetcode.cn/problems/minimum-cost-to-move-chips-to-the-same-position/
 // 脑筋急转弯

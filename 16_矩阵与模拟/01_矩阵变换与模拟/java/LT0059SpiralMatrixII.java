@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 59 · 螺旋矩阵 II / Spiral Matrix II · Medium
+ * 配套笔记  ../LT_0059_矩阵与模拟_螺旋矩阵_II.md
+ * 同样路径，改为顺序填数。
+ * 手算样例 1（参数列表 → 参考结果）  [3] → [[1,2,3],[8,9,4],[7,6,5]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #381
  * https://leetcode.cn/problems/spiral-matrix-ii/
  * 模拟
@@ -34,6 +38,7 @@ public class LT0059SpiralMatrixII {
             public int[][] generateMatrix(int n) {
                 // 与螺旋读取相对，本题要把 1 到 n^2 按同样顺序填入方阵。若按层填充、每层四条边分别赋值再收缩边界， n \le 20 可以通过，但边界同样容易写错。 沿当前方向前进，下一步越界或已填则右转。空白格子为 0，已填非零，因此不必另开访问数组。 用方向数组循环四种走法，依次填入即可。
                 int[][] ans = new int[n][n];
+                // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
                 final int[] dirs = {0, 1, 0, -1, 0};
                 int i = 0, j = 0, k = 0;
                 for (int v = 1; v <= n * n; ++v) {
@@ -72,6 +77,7 @@ public class LT0059SpiralMatrixII {
                 for (int c = left; c <= right; c++) {
                     mat[top][c] = val++;
                 }
+                // 样例 1 中，观察本行执行后 top 的变化（节选）  1 → 2。
                 top++;
 
                 // Fill every val in right col

@@ -1,4 +1,6 @@
 // LeetCode 1773 · 统计匹配检索规则的物品数量 / Count Items Matching a Rule · Easy
+// 配套笔记  ../LT_1773_字符串专项_统计匹配检索规则的物品数量.md
+// 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 // 17_字符串专项 / 02_字符扫描与构造 · 全局 #1317
 // https://leetcode.cn/problems/count-items-matching-a-rule/
 // 计数模拟
@@ -21,7 +23,6 @@ public:
 }
 
 // 解法 2 · 散列表实现
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-items-matching-a-rule.cpp
 namespace method2 {

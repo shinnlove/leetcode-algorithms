@@ -1,4 +1,7 @@
 // LeetCode 3767 · 选择 K 个任务的最大总分数 / Maximize Points After Choosing K Tasks · Medium
+// 配套笔记  ../LT_3767_贪心_选择_K_个任务的最大总分数.md
+// 手算样例 1（参数列表 → 参考结果）  [[5,2,10],[10,3,8],2] → 22
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1725
 // https://leetcode.cn/problems/maximize-points-after-choosing-k-tasks/
 // 贪心 + 排序
@@ -18,19 +21,20 @@ public:
         vector<int> idx(n);
         iota(idx.begin(), idx.end(), 0);
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(idx.begin(), idx.end(), [&](int i, int j) {
             return (technique1[j] - technique2[j]) < (technique1[i] - technique2[i]);
         });
 
         long long ans = 0;
         for (int x : technique2) {
+            // 1. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += x;
         }
 
         for (int i = 0; i < k; i++) {
             int index = idx[i];
             ans -= technique2[index];
+            // 2. 本轮对 ans 的贡献是 technique1[index]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += technique1[index];
         }
 
@@ -48,7 +52,6 @@ public:
 }
 
 // 解法 2 · 快速选择, 贪心
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximize-points-after-choosing-k-tasks.cpp
 namespace method2 {

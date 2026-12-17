@@ -1,4 +1,8 @@
 # LeetCode 159 · 至多包含两个不同字符的最长子串 / Longest Substring with At Most Two Distinct Characters · Medium
+# 配套笔记  ../LT_0159_滑动窗口_至多包含两个不同字符的最长子串.md
+# 把水果改成字符，仍是至多两种。
+# 手算样例 1（参数列表 → 参考结果）  ["eceba"] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #450
 # https://leetcode.cn/problems/longest-substring-with-at-most-two-distinct-characters/
 # 哈希表 + 滑动窗口、枚举所有候选、逐项迭代
@@ -27,12 +31,16 @@ class SolutionV1:
         cnt = Counter()
         ans = j = 0
         for i, c in enumerate(s):
+            # 1. cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[c] += 1
             while len(cnt) > 2:
+                # 2. cnt 以 s[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 cnt[s[j]] -= 1
                 if cnt[s[j]] == 0:
+                    # 3. 样例 1 中的一步  s[1]="c", j=1, cnt={"e":1,"c":0,"b":1} → cnt={"e":1,"b":1}。
                     cnt.pop(s[j])
                 j += 1
+            # 4. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1)
         return ans
 
@@ -52,12 +60,12 @@ class SolutionV2:
                 if len(seen) > 2:
                     break
                 curLen += 1
+            # 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, curLen)
 
         return res
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(128) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/159.%20Longest%20Substring%20with%20At%20Most%20Two%20Distinct%20Characters
 class SolutionV3:
@@ -68,14 +76,17 @@ class SolutionV3:
 
     l = 0
     for r, c in enumerate(s):
+      # 1. count 以 ord(c) 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       count[ord(c)] += 1
       if count[ord(c)] == 1:
         distinct += 1
       while distinct == 3:
+        # 2. count 以 ord(s[l]) 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
         count[ord(s[l])] -= 1
         if count[ord(s[l])] == 0:
           distinct -= 1
         l += 1
+      # 3. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       ans = max(ans, r - l + 1)
 
     return ans

@@ -1,4 +1,6 @@
 // LeetCode 715 · Range 模块 / Range Module · Hard
+// 配套笔记  ../LT_0715_高级查询数据结构_Range_模块.md
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #686
 // https://leetcode.cn/problems/range-module/
 // 线段树

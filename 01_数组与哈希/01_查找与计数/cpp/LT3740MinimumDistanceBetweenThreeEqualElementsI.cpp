@@ -1,4 +1,7 @@
 // LeetCode 3740 · 三个相等元素之间的最小距离 I / Minimum Distance Between Three Equal Elements I · Easy
+// 配套笔记  ../LT_3740_数组与哈希_三个相等元素之间的最小距离_I.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,1,1,3]] → 6
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1835
 // https://leetcode.cn/problems/minimum-distance-between-three-equal-elements-i/
 // 哈希表
@@ -20,6 +23,7 @@ public:
             g[nums[i]].push_back(i);
         }
         const int inf = 1 << 30;
+        // 1. 给 ans 设置极值作为初始哨兵。若始终没有合法候选，检查返回时怎样处理这个值。
         int ans = inf;
         for (auto& [_, ls] : g) {
             int m = ls.size();
@@ -27,6 +31,7 @@ public:
                 int i = ls[h];
                 int k = ls[h + 2];
                 int t = (k - i) * 2;
+                // 2. ans 是滚动维护的历史最小值。新候选 t 不能改进时保留原值。
                 ans = min(ans, t);
             }
         }
@@ -36,7 +41,6 @@ public:
 }
 
 // 解法 2 · 哈希表, 滑动窗口
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-distance-between-three-equal-elements-i.cpp
 namespace method2 {

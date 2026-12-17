@@ -1,4 +1,8 @@
 // LeetCode 1642 · 可以到达的最远建筑 / Furthest Building You Can Reach · Medium
+// 配套笔记  ../LT_1642_堆与TopK_可以到达的最远建筑.md
+// 梯子留给最大的高度差，用堆重新分配。
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,7,6,9,14,12],5,1] → 4
+// 自测  加入一个新候选后，若资源限制被打破，应当舍弃哪一个？用两个优先级相反的候选检验。
 // 09_堆与TopK / 04_堆辅助贪心 · 全局 #387
 // https://leetcode.cn/problems/furthest-building-you-can-reach/
 // 贪心 + 优先队列（小根堆）、二分查找 On Buildings、二分查找 On Buildings (优化)
@@ -15,6 +19,7 @@ namespace method1 {
 class Solution {
 public:
     int furthestBuilding(vector<int>& heights, int bricks, int ladders) {
+        // greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<int, vector<int>, greater<int>> q;
         int n = heights.size();
         for (int i = 0; i < n - 1; ++i) {
@@ -23,7 +28,6 @@ public:
             if (d > 0) {
                 q.push(d);
                 if (q.size() > ladders) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     bricks -= q.top();
                     q.pop();
                     if (bricks < 0) {
@@ -45,6 +49,7 @@ namespace method2 {
 class Solution {
 public:
     int furthestBuilding(vector<int>& heights, int bricks, int ladders) {
+        // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = ladders - 1, r = heights.size() - 1;
 
         while (l <= r) {
@@ -69,7 +74,7 @@ private:
             }
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 先使 diffs 有序，后面的二分才能根据中点判断整侧元素。
         sort(diffs.begin(), diffs.end());
         long long brickSum = 0;
 
@@ -100,9 +105,9 @@ public:
             }
         }
 
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         sort(diffs.rbegin(), diffs.rend()); // Sort in descending order
 
+        // r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = 1, r = heights.size() - 1;
         while (l <= r) {
             int mid = (l + r) >> 1;

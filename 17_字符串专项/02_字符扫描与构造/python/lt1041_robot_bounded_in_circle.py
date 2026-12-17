@@ -1,4 +1,7 @@
 # LeetCode 1041 · 困于环中的机器人 / Robot Bounded In Circle · Medium
+# 配套笔记  ../LT_1041_字符串专项_困于环中的机器人.md
+# 手算样例 1（参数列表 → 参考结果）  ["GGLLGG"] → true
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #1252
 # https://leetcode.cn/problems/robot-bounded-in-circle/
 # 模拟
@@ -26,10 +29,12 @@ class SolutionV1:
         dist = [0] * 4
         for c in instructions:
             if c == 'L':
+                # 1. 样例 1 中的一步  k=1 → k=2。
                 k = (k + 1) % 4
             elif c == 'R':
                 k = (k + 3) % 4
             else:
+                # 2. dist 以 k 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 dist[k] += 1
         return (dist[0] == dist[2] and dist[1] == dist[3]) or k != 0
 

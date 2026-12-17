@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 299 · 猜数字游戏 / Bulls and Cows · Medium
+ * 配套笔记  ../LT_0299_数组与哈希_猜数字游戏.md
+ * 手算样例 1（参数列表 → 参考结果）  ["1807","7810"] → "1A3B"
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #592
  * https://leetcode.cn/problems/bulls-and-cows/
  * 计数、哈希集合
@@ -48,6 +51,7 @@ public class LT0299BullsAndCows {
                     if (a == b) {
                         ++x;
                     } else {
+                        // cnt1 以 a 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                         ++cnt1[a];
                         ++cnt2[b];
                     }
@@ -62,7 +66,6 @@ public class LT0299BullsAndCows {
 
     /**
      * 解法 2 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return String.valueOf(A) + "A" + String.valueOf(B) + "B"` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(10)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/299.%20Bulls%20and%20Cows
      */
@@ -78,6 +81,7 @@ public class LT0299BullsAndCows {
               if (secret.charAt(i) == guess.charAt(i))
                 ++A;
               else {
+                // count1 以 secret.charAt(i) - '0' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count1[secret.charAt(i) - '0'];
                 ++count2[guess.charAt(i) - '0'];
               }
@@ -93,7 +97,6 @@ public class LT0299BullsAndCows {
 
     /**
      * 解法 3 · 哈希表
-     * 代码使用散列表。 完整实现位于本题的 Java 文件。返回处 `return bulls + "A" + cows + "B"` 给出了这一版最终取值的位置。
      * L 为所有输入字符总数。字符频次或映射的处理通常期望 O(L)，辅助最多 O(L)；对每条字符串排序的实现可用 O(L log(L+1)) 作上界。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/firstthousand/_299.java
      */
@@ -113,6 +116,7 @@ public class LT0299BullsAndCows {
             }
             int cows = 0;
             for (int i = 0; i < 10; i++) {
+                // 样例 1 中，观察本行执行后 cows 的变化（节选）  1 → 2 → 2 → 2。
                 cows += Math.min(secretCows[i], guessCows[i]);
             }
             return bulls + "A" + cows + "B";

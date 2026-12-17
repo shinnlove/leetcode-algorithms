@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 872 · 叶子相似的树 / Leaf-Similar Trees · Easy
+ * 配套笔记  ../LT_0872_二叉树与多叉树_叶子相似的树.md
+ * 比较叶子序列而非整棵树。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,9,8,null,null,7,4],[3,5,1,6,7,4,2,null,null,null,null,null,null,9,8]] → true
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #329
  * https://leetcode.cn/problems/leaf-similar-trees/
  * DFS
@@ -37,13 +41,16 @@ public class LT0872LeafSimilarTrees {
 
             private void dfs(TreeNode root, List<Integer> nums) {
                 if (root.left == root.right) {
+                    // 1. 样例 1 中，观察本行执行后 nums 的变化（节选）  [6] → [6,7] → [6,7,4] → [6,7,4,9]。
                     nums.add(root.val);
                     return;
                 }
                 if (root.left != null) {
+                    // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     dfs(root.left, nums);
                 }
                 if (root.right != null) {
+                    // 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                     dfs(root.right, nums);
                 }
             }
@@ -90,6 +97,7 @@ public class LT0872LeafSimilarTrees {
 
             private int getPathLeaf(Stack<TreeNode> stack) {
                 while (!stack.isEmpty()) {
+                    // 样例 1 中，观察本行执行后 node 的变化（节选）  树节点(3) → 树节点(5) → 树节点(6) → 树节点(3)。
                     TreeNode node = stack.pop();
                     if (node.right != null) {
                         stack.push(node.right);

@@ -1,4 +1,8 @@
 // LeetCode 1448 · 统计二叉树中好节点的数目 / Count Good Nodes in Binary Tree · Medium
+// 配套笔记  ../LT_1448_二叉树与多叉树_统计二叉树中好节点的数目.md
+// 沿路径传递此前最大值。
+// 手算样例 1（参数列表 → 参考结果）  [[3,1,4,3,null,1,5]] → 4
+// 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 // 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #314
 // https://leetcode.cn/problems/count-good-nodes-in-binary-tree/
 // DFS、显式栈、广度优先搜索
@@ -8,6 +12,7 @@
 using namespace std;
 
 // 解法 1 · DFS
+// 以 dfs(root, -1e6) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 好节点要求根到该点路径上没有更大的值。 $n≤ 10^5$，在 DFS 中下传路径最大值 $mx$，当前值不小于 $mx$ 则计数并更新 $mx$。 我们设计一个函数 $dfs(root, mx)$，表示从当前节点 $root$ 开始搜索好节点，其中 $mx$ 表示从根节点到当前节点的路径（不包括当前节点）上的最大值。 函数 $dfs(root, mx)$ 的执行逻辑如下： 如果 $root$ 为空，说明搜索结束，直接返回； 否则，我们判断 $root.val$ 与 $mx$ 的大小关系。如果 $mx ≤ root.val$，说明 $root$ 是好节点，答案加一，并且我们需要更新 $mx$ 的值为 $root.val$。 接下来，我们递归调用 $dfs(root.left, mx)$ 和 $dfs(root.right, mx)$。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 是二叉树的节点数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1400-1499/1448.Count%20Good%20Nodes%20in%20Binary%20Tree/README.md
@@ -35,6 +40,7 @@ public:
                 ++ans;
                 mx = root->val;
             }
+            // 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root->left, mx);
             dfs(root->right, mx);
         };
@@ -109,7 +115,6 @@ public:
         q.push({root, -INT_MAX});
 
         while (!q.empty()) {
-            // 从队首取出待扩展状态；新发现的状态从队尾加入。
             auto [node, maxval] = q.front();
             q.pop();
             if (node->val >= maxval) {

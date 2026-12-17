@@ -1,4 +1,8 @@
 // LeetCode 1456 · 定长子串中元音的最大数目 / Maximum Number of Vowels in a Substring of Given Length · Medium
+// 配套笔记  ../LT_1456_滑动窗口_定长子串中元音的最大数目.md
+// 固定窗口统计元音。
+// 手算样例 1（参数列表 → 参考结果）  ["abciiidef",3] → 3
+// 自测  首个完整窗口只需要加入元素。下一次滑动时，离开窗口的是哪一项？
 // 03_滑动窗口 / 02_定长窗口 · 全局 #213
 // https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/
 // 滑动窗口、Prefix Count、滑动窗口 (Bit Mask)
@@ -22,6 +26,7 @@ public:
         int ans = cnt;
         for (int i = k; i < s.size(); ++i) {
             cnt += isVowel(s[i]) - isVowel(s[i - k]);
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, cnt);
         }
         return ans;
@@ -46,6 +51,7 @@ public:
 
         int res = 0;
         for (int i = k; i <= s.size(); i++) {
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, prefix[i] - prefix[i - k]);
         }
 
@@ -69,10 +75,12 @@ public:
         int l = 0, cnt = 0, res = 0;
         for (int r = 0; r < s.size(); r++) {
             cnt += (mask >> (s[r] - 'a')) & 1;
+            // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
             if (r - l + 1 > k) {
                 cnt -= (mask >> (s[l] - 'a')) & 1;
                 l++;
             }
+            // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, cnt);
         }
 

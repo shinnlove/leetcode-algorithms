@@ -1,4 +1,7 @@
 // LeetCode 3307 · 找出第 K 个字符 II / Find the K-th Character in String Game II · Hard
+// 配套笔记  ../LT_3307_动态规划_找出第_K_个字符_II.md
+// 手算样例 1（参数列表 → 参考结果）  [5,[0,0,0]] → "a"
+// 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 // 11_动态规划 / 01_线性递推 · 全局 #1944
 // https://leetcode.cn/problems/find-the-k-th-character-in-string-game-ii/
 // 递推
@@ -16,6 +19,7 @@ public:
     char kthCharacter(long long k, vector<int>& operations) {
         long long n = 1;
         int i = 0;
+        // 边界自测  令 n 恰好等于 k，不会进入循环体。若改变比较符号，最小反例是什么？
         while (n < k) {
             n *= 2;
             ++i;
@@ -35,7 +39,6 @@ public:
 }
 
 // 解法 2 · 位集合实现
-// 代码使用位集合。 完整实现位于本题的 C++ 文件。返回处 `return 'a' + increases % 26` 给出了这一版最终取值的位置。
 // 时间 O(log k)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3307.%20Find%20the%20K-th%20Character%20in%20String%20Game%20II
 namespace method2 {
@@ -46,6 +49,7 @@ class Solution {
     int increases = 0;
 
     for (int i = operationsCount - 1; i >= 0; --i) {
+      // 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
       const long halfSize = 1L << i;
       if (k > halfSize) {
         k -= halfSize;  // Move k from the right half to the left half.

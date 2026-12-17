@@ -1,4 +1,7 @@
 # LeetCode 1175 · 质数排列 / Prime Arrangements · Easy
+# 配套笔记  ../LT_1175_数学与数论_质数排列.md
+# 手算样例 1（参数列表 → 参考结果）  [5] → 12
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1955
 # https://leetcode.cn/problems/prime-arrangements/
 # 数学
@@ -24,9 +27,11 @@ class SolutionV1:
     def numPrimeArrangements(self, n: int) -> int:
         def count(n):
             cnt = 0
+            # 1. 样例 1 中的一步  n=5 → primes=[True,True,True,True,True,True]。
             primes = [True] * (n + 1)
             for i in range(2, n + 1):
                 if primes[i]:
+                    # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                     cnt += 1
                     for j in range(i + i, n + 1, i):
                         primes[j] = False

@@ -1,4 +1,7 @@
 // LeetCode 3567 · 子矩阵的最小绝对差 / Minimum Absolute Difference in Sliding Submatrix · Medium
+// 配套笔记  ../LT_3567_矩阵与模拟_子矩阵的最小绝对差.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,8],[3,-2]],2] → [[2]]
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1817
 // https://leetcode.cn/problems/minimum-absolute-difference-in-sliding-submatrix/
 // 枚举
@@ -24,11 +27,12 @@ public:
                         nums.push_back(grid[x][y]);
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 ranges::sort(nums);
                 int d = INT_MAX;
                 for (int t = 1; t < nums.size(); ++t) {
                     if (nums[t] != nums[t - 1]) {
+                        // 2. d 是滚动维护的历史最小值。新候选 abs(nums[t] - nums[t - 1]) 不能改进时保留原值。
                         d = min(d, abs(nums[t] - nums[t - 1]));
                     }
                 }
@@ -41,7 +45,6 @@ public:
 }
 
 // 解法 2 · 双指针, 滑动窗口, bst
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(m * n * k^2)，空间 O(k^2)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-absolute-difference-in-sliding-submatrix.cpp
 namespace method2 {
@@ -66,6 +69,7 @@ public:
                 int prev = numeric_limits<int>::min();
                 for (const auto& x : bst2) {
                     if (prev != numeric_limits<int>::min() && x != prev) {
+                        // mn 是滚动维护的历史最小值。新候选 x - prev 不能改进时保留原值。
                         mn = min(mn, x - prev);
                     }
                     prev = x;

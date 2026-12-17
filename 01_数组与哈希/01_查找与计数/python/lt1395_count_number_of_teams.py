@@ -1,4 +1,7 @@
 # LeetCode 1395 · 统计作战单位数 / Count Number of Teams · Medium
+# 配套笔记  ../LT_1395_数组与哈希_统计作战单位数.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,5,3,4,1]] → 3
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1154
 # https://leetcode.cn/problems/count-number-of-teams/
 # 枚举中间元素、树状数组
@@ -26,6 +29,7 @@ class SolutionV1:
         for i, b in enumerate(rating):
             l = sum(a < b for a in rating[:i])
             r = sum(c > b for c in rating[i + 1 :])
+            # 样例 1 中的一步  ans=0, l=0, r=3 → ans=0。
             ans += l * r
             ans += (i - l) * (n - i - 1 - r)
         return ans
@@ -47,6 +51,7 @@ class BinaryIndexedTreeV2:
     def query(self, x: int) -> int:
         s = 0
         while x:
+            # 1. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= x & -x
         return s
@@ -54,7 +59,6 @@ class BinaryIndexedTreeV2:
 
 class SolutionV2:
     def numTeams(self, rating: list[int]) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         nums = sorted(set(rating))
         m = len(nums)
         tree1 = BinaryIndexedTreeV2(m)
@@ -66,6 +70,7 @@ class SolutionV2:
         n = len(rating)
         ans = 0
         for i, v in enumerate(rating):
+            # 2. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             x = bisect_left(nums, v) + 1
             tree1.update(x, 1)
             tree2.update(x, -1)

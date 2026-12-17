@@ -1,4 +1,8 @@
 # LeetCode 645 · 错误的集合 / Set Mismatch · Easy
+# 配套笔记  ../LT_0645_位运算_错误的集合.md
+# 同时找重复值与缺失值。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,2,4]] → [2,3]
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #428
 # https://leetcode.cn/problems/set-mismatch/
 # 数学、哈希表、位运算
@@ -22,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0600-0699/0645.Set%20Mismatch/README.md
 class SolutionV1:
     def findErrorNums(self, nums: list[int]) -> list[int]:
+        # 样例 1 中的一步  nums=[1,2,2,4] → n=4。
         n = len(nums)
         s1 = (1 + n) * n // 2
         s2 = sum(set(nums))
@@ -52,6 +57,7 @@ class SolutionV3:
     def findErrorNums(self, nums: list[int]) -> list[int]:
         xs = 0
         for i, x in enumerate(nums, 1):
+            # 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
             xs ^= i ^ x
         a = 0
         lb = xs & -xs

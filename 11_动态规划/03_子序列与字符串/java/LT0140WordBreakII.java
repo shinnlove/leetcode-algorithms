@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 140 · 单词拆分 II / Word Break II · Hard
+ * 配套笔记  ../LT_0140_动态规划_单词拆分_II.md
+ * 输出全部拆分，结合可达性剪枝与路径恢复。
+ * 手算样例 1（参数列表 → 参考结果）  ["catsanddog",["cat","cats","and","sand","dog"]] → ["cats and dog","cat sand dog"]
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #296
  * https://leetcode.cn/problems/word-break-ii/
  * 回溯、回溯 + Trie、动态规划 (自顶向下)

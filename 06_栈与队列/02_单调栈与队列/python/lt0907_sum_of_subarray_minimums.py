@@ -1,4 +1,8 @@
 # LeetCode 907 · 子数组的最小值之和 / Sum of Subarray Minimums · Medium
+# 配套笔记  ../LT_0907_栈与队列_子数组的最小值之和.md
+# 每个元素贡献由左右边界决定，重复值必须一严一宽。
+# 手算样例 1（参数列表 → 参考结果）  [[3,1,2,4]] → 17
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #250
 # https://leetcode.cn/problems/sum-of-subarray-minimums/
 # 单调栈、动态规划 + 栈、枚举所有候选
@@ -24,10 +28,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def sumSubarrayMins(self, arr: list[int]) -> int:
         n = len(arr)
+        # 1. 样例 1 中的一步  n=4 → left=[-1,-1,-1,-1]。
         left = [-1] * n
         right = [n] * n
         stk = []
         for i, v in enumerate(arr):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and arr[stk[-1]] >= v:
                 stk.pop()
             if stk:
@@ -60,7 +66,6 @@ class SolutionV2:
                 stack.pop()
 
             j = stack[-1] if stack else -1
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[i] = (dp[j] if j != -1 else 0) + arr[i] * (i - j)
             dp[i] %= MOD
             res = (res + dp[i]) % MOD
@@ -80,6 +85,7 @@ class SolutionV3:
         for i in range(n):
             minVal = arr[i]
             for j in range(i, n):
+                # minVal 是滚动维护的历史最小值。新候选 arr[j] 不能改进时保留原值。
                 minVal = min(minVal, arr[j])
                 res = (res + minVal) % MOD
 

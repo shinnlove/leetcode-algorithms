@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3397 · 执行操作后不同元素的最大数量 / Maximum Number of Distinct Elements After Operations · Medium
+ * 配套笔记  ../LT_3397_贪心_执行操作后不同元素的最大数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,3,4],2] → 6
+ * 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
  * 15_贪心 / 01_局部选择与证明 · 全局 #759
  * https://leetcode.cn/problems/maximum-number-of-distinct-elements-after-operations/
  * 贪心 + 排序
@@ -33,12 +36,12 @@ public class LT3397MaximumNumberOfDistinctElementsAfterOperations {
         public static class Solution {
             public int maxDistinctElements(int[] nums, int k) {
                 // 每个 x 可变成 [x-k,x+k] 内任一整数，求最多能得到多少个不同值。 n \le 10^5，排序后从左往右贪心占最小还能用的整数。 已用最大值记为 pre。当前 x 取 \min(x+k,\max(x-k,pre+1))，若仍大于 pre 则占用并计数。 先占较小值给后面更大的区间留下空位，因此必须先排序。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先确定 nums 的处理优先级。相邻两项互换时，检查当前贪心选择的代价会不会变差。
                 Arrays.sort(nums);
                 int n = nums.length;
                 int ans = 0, pre = Integer.MIN_VALUE;
                 for (int x : nums) {
+                    // 2. 样例 1 中，观察本行执行后 cur 的变化（节选）  -1 → 0 → 1 → 2。
                     int cur = Math.min(x + k, Math.max(x - k, pre + 1));
                     if (cur > pre) {
                         ++ans;

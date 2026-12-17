@@ -1,4 +1,8 @@
 // LeetCode 528 · 按权重随机选择 / Random Pick with Weight · Medium
+// 配套笔记  ../LT_0528_前后缀与差分_按权重随机选择.md
+// 权重前缀和映射随机区间，二分找所属项。
+// 手算样例 1（参数列表 → 参考结果）  [["Solution","pickIndex"],[[[1]],[]]] → [null,0]
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #219
 // https://leetcode.cn/problems/random-pick-with-weight/
 // 题解实现、前缀和 + Linear Search、Built-in
@@ -27,6 +31,7 @@ public:
         int n = s.size();
         int x = 1 + rand() % s[n - 1];
         int left = 1, right = n - 1;
+        // 当 left 和 right 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while (left < right) {
             int mid = left + right >> 1;
             if (s[mid] >= x)
@@ -58,6 +63,7 @@ public:
     Solution(vector<int>& w) {
         this->w = w;
         for (int weight : w) {
+            // 本轮对 total 的贡献是 weight。手推时保留累加前后的两个值，检查是否多算了一次。
             total += weight;
         }
     }
@@ -77,7 +83,6 @@ public:
 }
 
 // 解法 3 · Built-in
-// 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
 // 时间 Constructor: O(n) pickIndex(): O(log n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/528.%20Random%20Pick%20with%20Weight
 namespace method3 {
@@ -92,6 +97,7 @@ class Solution {
     int l = 0;
     int r = prefix.size();
 
+    // 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
     while (l < r) {
       const int m = (l + r) / 2;
       if (prefix[m] > target)

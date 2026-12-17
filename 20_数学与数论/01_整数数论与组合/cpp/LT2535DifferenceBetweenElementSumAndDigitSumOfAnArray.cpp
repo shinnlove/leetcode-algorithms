@@ -1,4 +1,7 @@
 // LeetCode 2535 · 数组元素和与数字和的绝对差 / Difference Between Element Sum and Digit Sum of an Array · Easy
+// 配套笔记  ../LT_2535_数学与数论_数组元素和与数字和的绝对差.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,15,6,3]] → 9
+// 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 // 20_数学与数论 / 01_整数数论与组合 · 全局 #1638
 // https://leetcode.cn/problems/difference-between-element-sum-and-digit-sum-of-an-array/
 // 模拟
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 前缀和
-// 完整实现位于本题的 C++ 文件。返回处 `return digitSum` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2535.%20Difference%20Between%20Element%20Sum%20and%20Digit%20Sum%20of%20an%20Array
 namespace method2 {
@@ -49,6 +51,7 @@ class Solution {
 
   int getDigitSum(int num) {
     int digitSum = 0;
+    // 边界自测  令 num 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
     while (num > 0) {
       digitSum += num % 10;
       num /= 10;

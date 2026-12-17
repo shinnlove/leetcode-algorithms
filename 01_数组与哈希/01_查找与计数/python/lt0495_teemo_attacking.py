@@ -1,4 +1,7 @@
 # LeetCode 495 · 提莫攻击 / Teemo Attacking · Easy
+# 配套笔记  ../LT_0495_数组与哈希_提莫攻击.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,4],2] → 4
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1499
 # https://leetcode.cn/problems/teemo-attacking/
 # 一次遍历
@@ -22,6 +25,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0400-0499/0495.Teemo%20Attacking/README.md
 class SolutionV1:
     def findPoisonedDuration(self, timeSeries: list[int], duration: int) -> int:
+        # 样例 1 中的一步  duration=2 → ans=2。
         ans = duration
         for a, b in pairwise(timeSeries):
             ans += min(duration, b - a)

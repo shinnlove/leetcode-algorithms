@@ -1,4 +1,7 @@
 # LeetCode 1404 · 将二进制表示减到 1 的步骤数 / Number of Steps to Reduce a Number in Binary Representation to One · Medium
+# 配套笔记  ../LT_1404_位运算_将二进制表示减到_1_的步骤数.md
+# 手算样例 1（参数列表 → 参考结果）  ["1101"] → 6
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #971
 # https://leetcode.cn/problems/number-of-steps-to-reduce-a-number-in-binary-representation-to-one/
 # 模拟
@@ -32,6 +35,7 @@ class SolutionV1:
                 else:
                     c = '0'
             if c == '1':
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
                 carry = True
             ans += 1

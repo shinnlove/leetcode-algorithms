@@ -1,4 +1,7 @@
 // LeetCode 2190 · 数组中紧跟 key 之后出现最频繁的数字 / Most Frequent Number Following Key In an Array · Easy
+// 配套笔记  ../LT_2190_数组与哈希_数组中紧跟_key_之后出现最频繁的数字.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,100,200,1,100],1] → 100
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1918
 // https://leetcode.cn/problems/most-frequent-number-following-key-in-an-array/
 // 遍历计数

@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3695 · 交换元素后的最大交替和 / Maximize Alternating Sum Using Swaps · Hard
+ * 配套笔记  ../LT_3695_图与网格搜索_交换元素后的最大交替和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[[0,2],[1,2]]] → 4
+ * 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
  * 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1994
  * https://leetcode.cn/problems/maximize-alternating-sum-using-swaps/
  * 连通分量内分配正负位置
@@ -45,7 +48,6 @@ public class LT3695MaximizeAlternatingSumUsingSwaps {
                         int u=todo.remove();values.add(nums[u]);if((u&1)==0)plus++;
                         for(int v:g.get(u))if(!seen[v]){seen[v]=true;todo.add(v);}
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     Collections.sort(values);int cut=values.size()-plus;
                     for(int i=0;i<values.size();i++)ans+=i<cut?-(long)values.get(i):values.get(i);
                 }
@@ -57,7 +59,6 @@ public class LT3695MaximizeAlternatingSumUsingSwaps {
 
     /**
      * 解法 2 · 并查集、排序
-     * 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g3601_3700/s3695_maximize_alternating_sum_using_swaps/Solution.java
      */
@@ -76,7 +77,6 @@ public class LT3695MaximizeAlternatingSumUsingSwaps {
                     list[i] = new ArrayList<>();
                 }
                 for (int[] s : swaps) {
-                    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                     union(s[0], s[1]);
                 }
                 for (int i = 0; i < n; i++) {
@@ -92,9 +92,9 @@ public class LT3695MaximizeAlternatingSumUsingSwaps {
                     if (r != i) {
                         continue;
                     }
-                    // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                     list[i].sort(Integer::compare);
                     for (int j = 0; j < list[i].size(); j++) {
+                        // 1. 样例 1 中，观察本行执行后 result 的变化（节选）  -1 → 1 → 4。
                         result += (long) list[i].get(j) * (j < oddCount[r] ? -1 : 1);
                     }
                 }
@@ -107,6 +107,7 @@ public class LT3695MaximizeAlternatingSumUsingSwaps {
                 if (a == b) {
                     return;
                 }
+                // 2. 边界自测  令 a 恰好等于 b，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (a < b) {
                     root[b] = a;
                 } else {

@@ -1,4 +1,7 @@
 # LeetCode 3932 · 统计区间内的完全 K 次幂数量 / Count K-th Roots in a Range · Medium
+# 配套笔记  ../LT_3932_二分查找_统计区间内的完全_K_次幂数量.md
+# 手算样例 1（参数列表 → 参考结果）  [1,9,3] → 2
+# 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 # 04_二分查找 / 01_有序查找与边界 · 全局 #1879
 # https://leetcode.cn/problems/count-k-th-roots-in-a-range/
 # 枚举
@@ -30,6 +33,7 @@ class SolutionV1:
             if y > r:
                 break
             if l <= y <= r:
+                # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 
@@ -38,7 +42,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 二分查找, fast exponentiation
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(logr * logk)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-k-th-roots-in-a-range.cpp
 # Time:  O(logr * logk)
@@ -55,10 +58,12 @@ class SolutionV2(object):
         """
         def binary_search_right(left, right, check):
             while left <= right:
+                # 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                 mid = left+(right-left)//2
                 if not check(mid):
                     right = mid-1
                 else:
+                    # 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                     left = mid+1
             return right
 
@@ -75,6 +80,7 @@ class SolutionV2(object):
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/502/b/README.md
 class SolutionV3:
     def f(self, n: int, k: int) -> int:
+        # 边界自测  令 n 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if n < 0:
             return 0
         x = floor(n ** (1 / k))

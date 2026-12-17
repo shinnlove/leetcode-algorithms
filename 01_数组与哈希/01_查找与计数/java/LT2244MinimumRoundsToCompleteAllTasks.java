@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2244 · 完成所有任务需要的最少轮数 / Minimum Rounds to Complete All Tasks · Medium
+ * 配套笔记  ../LT_2244_数组与哈希_完成所有任务需要的最少轮数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,2,3,3,2,4,4,4,4,4]] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1581
  * https://leetcode.cn/problems/minimum-rounds-to-complete-all-tasks/
  * 哈希表
@@ -35,6 +38,7 @@ public class LT2244MinimumRoundsToCompleteAllTasks {
             public int minimumRounds(int[] tasks) {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 for (int t : tasks) {
+                    // 1. cnt 用 t 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(t, 1, Integer::sum);
                 }
                 int ans = 0;
@@ -42,6 +46,7 @@ public class LT2244MinimumRoundsToCompleteAllTasks {
                     if (v == 1) {
                         return -1;
                     }
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2 → 4。
                     ans += v / 3 + (v % 3 == 0 ? 0 : 1);
                 }
                 return ans;
@@ -52,14 +57,13 @@ public class LT2244MinimumRoundsToCompleteAllTasks {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2201_2300/s2244_minimum_rounds_to_complete_all_tasks/Solution.java
      */
     public static class Method2 {
         public static class Solution {
             public int minimumRounds(int[] tasks) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 直接重排 tasks 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(tasks);
                 int rounds = 0;
                 int c = 1;

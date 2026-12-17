@@ -1,4 +1,7 @@
 # LeetCode 545 · 二叉树的边界 / Boundary of Binary Tree · Medium
+# 配套笔记  ../LT_0545_二叉树与多叉树_二叉树的边界.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,null,2,3,4]] → [1,3,4,2]
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #535
 # https://leetcode.cn/problems/boundary-of-binary-tree/
 # DFS、Simple Solution、Using PreOrder Traversal
@@ -30,14 +33,17 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def boundaryOfBinaryTree(self, root: Optional[TreeNode]) -> list[int]:
         def dfs(nums: list[int], root: Optional[TreeNode], i: int):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
             if i == 0:
                 if root.left != root.right:
                     nums.append(root.val)
                     if root.left:
+                        # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                         dfs(nums, root.left, i)
                     else:
+                        # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                         dfs(nums, root.right, i)
             elif i == 1:
                 if root.left == root.right:
@@ -53,6 +59,7 @@ class SolutionV1:
                     else:
                         dfs(nums, root.left, i)
 
+        # 4. 样例 1 中的一步  root.val=1, root=节点(1) → ans=[1]。
         ans = [root.val]
         if root.left == root.right:
             return ans
@@ -82,6 +89,7 @@ class SolutionV2:
 
     def boundaryOfBinaryTree(self, root: Optional[TreeNode]) -> List[int]:
         res = []
+        # 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if root is None:
             return res
 
@@ -155,6 +163,7 @@ class SolutionV3:
             return 3
 
     def preorder(self, cur, left_boundary, right_boundary, leaves, flag):
+        # 处理 cur 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
         if cur is None:
             return
 

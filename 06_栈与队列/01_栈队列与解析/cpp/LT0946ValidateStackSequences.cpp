@@ -1,4 +1,7 @@
 // LeetCode 946 · 验证栈序列 / Validate Stack Sequences · Medium
+// 配套笔记  ../LT_0946_栈与队列_验证栈序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5],[4,5,3,2,1]] → true
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #725
 // https://leetcode.cn/problems/validate-stack-sequences/
 // 栈模拟、双指针

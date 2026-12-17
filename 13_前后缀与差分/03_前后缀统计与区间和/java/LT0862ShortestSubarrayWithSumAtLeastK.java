@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 862 · 和至少为 K 的最短子数组 / Shortest Subarray with Sum at Least K · Hard
+ * 配套笔记  ../LT_0862_前后缀与差分_和至少为_K_的最短子数组.md
+ * 存在负数时普通滑窗失效，前缀和配单调队列。
+ * 手算样例 1（参数列表 → 参考结果）  [[1],1] → 1
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #432
  * https://leetcode.cn/problems/shortest-subarray-with-sum-at-least-k/
  * 前缀和 + 单调队列
@@ -42,12 +46,13 @@ public class LT0862ShortestSubarrayWithSumAtLeastK {
                 int ans = n + 1;
                 for (int i = 0; i <= n; ++i) {
                     while (!q.isEmpty() && s[i] - s[q.peek()] >= k) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
+                        // 1. ans 是滚动维护的历史最小值。新候选 i - q.poll() 不能改进时保留原值。
                         ans = Math.min(ans, i - q.poll());
                     }
                     while (!q.isEmpty() && s[q.peekLast()] >= s[i]) {
                         q.pollLast();
                     }
+                    // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [0] → [1]。
                     q.offer(i);
                 }
                 return ans > n ? -1 : ans;
@@ -58,7 +63,6 @@ public class LT0862ShortestSubarrayWithSumAtLeastK {
 
     /**
      * 解法 2 · 广度优先搜索、前缀和
-     * 完整实现位于本题的 Java 文件。返回处 `return ans <= n ? ans : -1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/862.%20Shortest%20Subarray%20with%20Sum%20at%20Least%20K
      */
@@ -75,6 +79,7 @@ public class LT0862ShortestSubarrayWithSumAtLeastK {
 
             for (int i = 0; i < n + 1; ++i) {
               while (!dq.isEmpty() && prefix[i] - prefix[dq.getFirst()] >= k)
+                // ans 是滚动维护的历史最小值。新候选 i - dq.pollFirst() 不能改进时保留原值。
                 ans = Math.min(ans, i - dq.pollFirst());
               while (!dq.isEmpty() && prefix[i] <= prefix[dq.getLast()])
                 dq.pollLast();

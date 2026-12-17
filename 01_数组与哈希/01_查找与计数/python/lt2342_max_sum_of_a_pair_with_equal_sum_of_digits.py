@@ -1,4 +1,7 @@
 # LeetCode 2342 · 数位和相等数对的最大和 / Max Sum of a Pair With Equal Sum of Digits · Medium
+# 配套笔记  ../LT_2342_数组与哈希_数位和相等数对的最大和.md
+# 手算样例 1（参数列表 → 参考结果）  [[18,43,36,13,7]] → 54
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #678
 # https://leetcode.cn/problems/max-sum-of-a-pair-with-equal-sum-of-digits/
 # 哈希表、排序、状态遍历
@@ -29,15 +32,16 @@ class SolutionV1:
         for v in nums:
             x, y = 0, v
             while y:
+                # 1. 样例 1 中的一步  x=0, y=18 → x=8。
                 x += y % 10
                 y //= 10
             if x in d:
+                # 2. ans 是滚动维护的历史最大值。新候选 d[x] + v 不能改进时保留原值。
                 ans = max(ans, d[x] + v)
             d[x] = max(d[x], v)
         return ans
 
 # 解法 2 · 排序
-# 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2342.%20Max%20Sum%20of%20a%20Pair%20With%20Equal%20Sum%20of%20Digits
 class SolutionV2:
@@ -52,8 +56,8 @@ class SolutionV2:
     for groupNums in count:
       if len(groupNums) < 2:
         continue
-      # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
       groupNums.sort(reverse=True)
+      # ans 是滚动维护的历史最大值。新候选 groupNums[0] + groupNums[1] 不能改进时保留原值。
       ans = max(ans, groupNums[0] + groupNums[1])
 
     return ans
@@ -62,7 +66,6 @@ class SolutionV2:
     return sum(int(digit) for digit in str(num))
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return ans` 给出了这一版最终取值的位置。
 # 时间复杂度：O(nlog U)，其中 n 为 nums 的长度，U=max(nums)。 空间复杂度：O(Dlog U)，其中 D=9。
 # 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/302/b/2342.md
 class SolutionV3:

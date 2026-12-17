@@ -1,4 +1,7 @@
 // LeetCode 738 · 单调递增的数字 / Monotone Increasing Digits · Medium
+// 配套笔记  ../LT_0738_贪心_单调递增的数字.md
+// 手算样例 1（参数列表 → 参考结果）  [10] → 9
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1420
 // https://leetcode.cn/problems/monotone-increasing-digits/
 // 贪心
@@ -20,6 +23,7 @@ public:
             ;
         if (i < s.size()) {
             for (; i > 0 && s[i - 1] > s[i]; --i) {
+                // s 以 i - 1 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --s[i - 1];
             }
             ++i;

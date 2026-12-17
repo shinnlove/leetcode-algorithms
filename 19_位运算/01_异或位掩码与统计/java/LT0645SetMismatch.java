@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 645 · 错误的集合 / Set Mismatch · Easy
+ * 配套笔记  ../LT_0645_位运算_错误的集合.md
+ * 同时找重复值与缺失值。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,2,4]] → [2,3]
+ * 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
  * 19_位运算 / 01_异或位掩码与统计 · 全局 #428
  * https://leetcode.cn/problems/set-mismatch/
  * 数学、哈希表、位运算
@@ -47,8 +51,10 @@ public class LT0645SetMismatch {
                 int s = 0;
                 for (int x : nums) {
                     if (set.add(x)) {
+                        // 1. 样例 1 中，观察本行执行后 s2 的变化（节选）  1 → 3 → 7。
                         s2 += x;
                     }
+                    // 2. 本轮对 s 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                     s += x;
                 }
                 return new int[] {s - s2, s1 - s2};
@@ -68,10 +74,12 @@ public class LT0645SetMismatch {
                 int n = nums.length;
                 Map<Integer, Integer> cnt = new HashMap<>(n);
                 for (int x : nums) {
+                    // 1. cnt 用 x 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                     cnt.merge(x, 1, Integer::sum);
                 }
                 int[] ans = new int[2];
                 for (int x = 1; x <= n; ++x) {
+                    // 2. 查 cnt 时，键 x 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     int t = cnt.getOrDefault(x, 0);
                     if (t == 2) {
                         ans[0] = x;
@@ -96,12 +104,14 @@ public class LT0645SetMismatch {
                 int n = nums.length;
                 int xs = 0;
                 for (int i = 1; i <= n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 xs 的变化（节选）  0 → 0 → 1 → 1。
                     xs ^= i ^ nums[i - 1];
                 }
                 int lb = xs & -xs;
                 int a = 0;
                 for (int i = 1; i <= n; ++i) {
                     if ((i & lb) > 0) {
+                        // 2. 相同的比特异或得到 0，对同一个值异或两次会恢复原值。
                         a ^= i;
                     }
                     if ((nums[i - 1] & lb) > 0) {

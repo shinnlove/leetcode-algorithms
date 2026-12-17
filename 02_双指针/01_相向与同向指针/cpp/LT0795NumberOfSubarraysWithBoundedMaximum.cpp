@@ -1,4 +1,7 @@
 // LeetCode 795 · 区间子数组个数 / Number of Subarrays with Bounded Maximum · Medium
+// 配套笔记  ../LT_0795_双指针_区间子数组个数.md
+// 手算样例 1（参数列表 → 参考结果）  [[2,1,4,3],2,3] → 3
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #1776
 // https://leetcode.cn/problems/number-of-subarrays-with-bounded-maximum/
 // 区间计数、单调栈 + 枚举元素计算贡献
@@ -18,6 +21,7 @@ public:
             int cnt = 0, t = 0;
             for (int& v : nums) {
                 t = v > x ? 0 : t + 1;
+                // 本轮对 cnt 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += t;
             }
             return cnt;
@@ -64,7 +68,6 @@ public:
 }
 
 // 解法 3 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-subarrays-with-bounded-maximum.cpp
 namespace method3 {

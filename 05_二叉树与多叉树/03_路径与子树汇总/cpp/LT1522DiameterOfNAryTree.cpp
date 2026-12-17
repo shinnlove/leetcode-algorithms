@@ -1,4 +1,7 @@
 // LeetCode 1522 · N 叉树的直径 / Diameter of N-Ary Tree · Medium
+// 配套笔记  ../LT_1522_二叉树与多叉树_N_叉树的直径.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → 3
+// 自测  先说清楚父节点能从一个子树获得哪些信息，再用只有一个孩子的节点检查空分支的贡献。
 // 05_二叉树与多叉树 / 03_路径与子树汇总 · 全局 #1941
 // https://leetcode.cn/problems/diameter-of-n-ary-tree/
 // DFS（后序求直径）、建图 + 两次 DFS、显式栈（后序求直径）
@@ -7,6 +10,7 @@
 using namespace std;
 
 // 解法 1 · DFS（后序求直径）
+// 以 dfs(root) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 求 $N$ 叉树直径，即最远两点的距离。树的规模可达数千，两次任意遍历若实现不当会重复走边。直径必经过某节点的两条最深子树路径。 后序 DFS 对每个节点收集子节点高度，用最大的两个高度之和更新全局直径，并返回该节点高度。一次遍历同时得到所有候选，无需建额外图。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1522.Diameter%20of%20N-Ary%20Tree/README.md
@@ -52,6 +56,7 @@ public:
             } else if (t > m2)
                 m2 = t;
         }
+        // ans 是滚动维护的历史最大值。新候选 m1 + m2 不能改进时保留原值。
         ans = max(ans, m1 + m2);
         return 1 + m1;
     }
@@ -59,6 +64,7 @@ public:
 }
 
 // 解法 2 · 建图 + 两次 DFS
+// 以 dfs(next, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 方法一把直径计算耦合在树形递归里，若输入只保证邻接关系、或希望复用一般图的直径算法，则不够直接。先把 $N$ 叉树展开为无向图，任选一点找最远点，再从该点找最远点，第二次距离即为直径。两次 DFS 与树形 DP 渐近相同，只是换了一种实现。
 // 时间复杂度 O(n)，空间复杂度 O(n)。其中 n 为节点个数。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1500-1599/1522.Diameter%20of%20N-Ary%20Tree/README.md
@@ -179,6 +185,7 @@ public:
                         m2 = t;
                     }
                 }
+                // ans 是滚动维护的历史最大值。新候选 m1 + m2 不能改进时保留原值。
                 ans = max(ans, m1 + m2);
                 height[node] = m1 + 1;
             }

@@ -1,4 +1,7 @@
 // LeetCode 2407 · 最长递增子序列 II / Longest Increasing Subsequence II · Hard
+// 配套笔记  ../LT_2407_高级查询数据结构_最长递增子序列_II.md
+// 手算样例 1（参数列表 → 参考结果）  [[4,2,1,4,3,4,5,8,15],3] → 5
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #1544
 // https://leetcode.cn/problems/longest-increasing-subsequence-ii/
 // 线段树、动态规划 (自底向上)、动态规划 + 线段树 (Coordinate Compression)
@@ -60,6 +63,7 @@ public:
         int mid = (tr[u]->l + tr[u]->r) >> 1;
         int v = 0;
         if (l <= mid) v = query(u << 1, l, r);
+        // 1. v 是滚动维护的历史最大值。新候选 query(u << 1 | 1, l, r) 不能改进时保留原值。
         if (r > mid) v = max(v, query(u << 1 | 1, l, r));
         return v;
     }
@@ -72,6 +76,7 @@ public:
         int ans = 1;
         for (int v : nums) {
             int t = tree->query(1, v - k, v - 1) + 1;
+            // 2. ans 是滚动维护的历史最大值。新候选 t 不能改进时保留原值。
             ans = max(ans, t);
             tree->modify(1, v, t);
         }
@@ -95,10 +100,11 @@ public:
             for (int j = 0; j < i; j++) {
                 if (nums[j] >= nums[i]) continue;
                 if (nums[i] - nums[j] <= k) {
-                    // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                    // 1. 写入 dp[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     dp[i] = max(dp[i], 1 + dp[j]);
                 }
             }
+            // 2. res 是滚动维护的历史最大值。新候选 dp[i] 不能改进时保留原值。
             res = max(res, dp[i]);
         }
 
@@ -136,6 +142,7 @@ public:
     int query(int ql, int qh) {
         int l = ql + n, r = qh + n + 1, res = 0;
         while (l < r) {
+            // 1. res 是滚动维护的历史最大值。新候选 tree[l++] 不能改进时保留原值。
             if (l & 1) res = max(res, tree[l++]);
             if (r & 1) res = max(res, tree[--r]);
             l >>= 1;
@@ -169,6 +176,7 @@ public:
             int l = mp[num - k];
             int r = mp[num - 1];
             int curr = ST.query(l, r) + 1;
+            // 2. ans 是滚动维护的历史最大值。新候选 curr 不能改进时保留原值。
             ans = max(ans, curr);
             ST.update(mp[num], curr);
         }

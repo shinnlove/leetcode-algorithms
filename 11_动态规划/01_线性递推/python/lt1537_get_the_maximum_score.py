@@ -1,4 +1,7 @@
 # LeetCode 1537 · 最大得分 / Get the Maximum Score · Hard
+# 配套笔记  ../LT_1537_动态规划_最大得分.md
+# 手算样例 1（参数列表 → 参考结果）  [[2,4,5,8,10],[4,6,8,9]] → 30
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1412
 # https://leetcode.cn/problems/get-the-maximum-score/
 # 题解实现
@@ -40,6 +43,7 @@ class SolutionV1:
                 g += nums2[j]
                 j += 1
             else:
+                # 样例 1 中的一步  f=2, g=0, nums1[1]=4 → f=6, g=6。
                 f = g = max(f, g) + nums1[i]
                 i += 1
                 j += 1

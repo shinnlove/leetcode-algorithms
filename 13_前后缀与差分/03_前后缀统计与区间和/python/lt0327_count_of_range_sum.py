@@ -1,4 +1,7 @@
 # LeetCode 327 · 区间和的个数 / Count of Range Sum · Hard
+# 配套笔记  ../LT_0327_前后缀与差分_区间和的个数.md
+# 手算样例 1（参数列表 → 参考结果）  [[-2,5,-1],-2,2] → 3
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #545
 # https://leetcode.cn/problems/count-of-range-sum/
 # 前缀和 + 树状数组、前缀和、分治
@@ -25,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class BinaryIndexedTreeV1:
     def __init__(self, n):
         self.n = n
+        # 1. 样例 1 中的一步  n=8 → self.c=[0,0,0,0,0,0,0,0,0]。
         self.c = [0] * (n + 1)
 
     def update(self, x, v):
@@ -35,6 +39,7 @@ class BinaryIndexedTreeV1:
     def query(self, x):
         s = 0
         while x > 0:
+            # 2. 本轮对 s 的贡献是 self.c[x]。手推时保留累加前后的两个值，检查是否多算了一次。
             s += self.c[x]
             x -= x & -x
         return s
@@ -43,20 +48,19 @@ class BinaryIndexedTreeV1:
 class SolutionV1:
     def countRangeSum(self, nums: list[int], lower: int, upper: int) -> int:
         s = list(accumulate(nums, initial=0))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr = sorted(set(v for x in s for v in (x, x - lower, x - upper)))
         tree = BinaryIndexedTreeV1(len(arr))
         ans = 0
         for x in s:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
             l = bisect_left(arr, x - upper) + 1
+            # 3. 左侧只允许严格小于查找值的项。若全部偏小，得到的是区间末尾之后的插入位置。
             r = bisect_left(arr, x - lower) + 1
             ans += tree.query(r) - tree.query(l - 1)
             tree.update(bisect_left(arr, x) + 1, 1)
         return ans
 
 # 解法 2 · 前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return` 给出了这一版最终取值的位置。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/327.%20Count%20of%20Range%20Sum
 class SolutionV2:
@@ -76,6 +80,7 @@ class SolutionV2:
       lower: int,
       upper: int,
   ) -> None:
+    # 边界自测  令 l 恰好等于 r，仍会进入这一分支。若改变比较符号，最小反例是什么？
     if l >= r:
       return
 
@@ -134,7 +139,6 @@ class SolutionV2:
     prefix[l:l + len(sorted)] = sorted
 
 # 解法 3 · 分治
-# 完整实现位于本题的 Python 文件。返回处 `return countAndMergeSort(sums, 0, len(sums), lower, upper)` 给出了这一版最终取值的位置。
 # 时间 O(nlogn)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-of-range-sum.cpp
 # Time:  O(nlogn)
@@ -162,6 +166,7 @@ class SolutionV3(object):
                     k += 1
                 while j < end and sums[j] - sums[i] <= upper:
                     j += 1
+                # 本轮对 count 的贡献是 j - k。手推时保留累加前后的两个值，检查是否多算了一次。
                 count += j - k
 
                 # Merge the two sorted arrays into tmp.

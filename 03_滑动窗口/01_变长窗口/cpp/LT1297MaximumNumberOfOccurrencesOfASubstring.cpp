@@ -1,4 +1,7 @@
 // LeetCode 1297 · 子串的最大出现次数 / Maximum Number of Occurrences of a Substring · Medium
+// 配套笔记  ../LT_1297_滑动窗口_子串的最大出现次数.md
+// 手算样例 1（参数列表 → 参考结果）  ["aababcaab",2,3,4] → 2
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1084
 // https://leetcode.cn/problems/maximum-number-of-occurrences-of-a-substring/
 // 哈希表 + 枚举、滑动窗口 + 字符串哈希
@@ -20,6 +23,7 @@ public:
             string t = s.substr(i, minSize);
             unordered_set<char> ss(t.begin(), t.end());
             if (ss.size() <= maxLetters) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 ans = max(ans, ++cnt[t]);
             }
         }
@@ -53,6 +57,7 @@ public:
     }
 
     long long query(int l, int r) {
+        // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         return (h[r] - h[l - 1] * p[r - l + 1] % mod + mod) % mod;
     }
 };
@@ -75,6 +80,7 @@ public:
             if (i >= minSize) {
                 if (k <= maxLetters) {
                     long long x = hashing.query(i - minSize + 1, i);
+                    // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, ++cnt[x]);
                 }
                 int j = i - minSize;
@@ -106,10 +112,12 @@ class Solution {
     for (int l = 0, r = 0; r < s.length(); ++r) {
       if (++count[s[r] - 'a'] == 1)
         ++letters;
+      // 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       while (letters > maxLetters || r - l + 1 > minSize)
         if (--count[s[l++] - 'a'] == 0)
           --letters;
       if (r - l + 1 == minSize)
+        // 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, ++substringCount[s.substr(l, minSize)]);
     }
 

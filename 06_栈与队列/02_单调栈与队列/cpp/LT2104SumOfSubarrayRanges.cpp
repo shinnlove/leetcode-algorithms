@@ -1,4 +1,7 @@
 // LeetCode 2104 · 子数组范围和 / Sum of Subarray Ranges · Medium
+// 配套笔记  ../LT_2104_栈与队列_子数组范围和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3]] → 4
+// 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 // 06_栈与队列 / 02_单调栈与队列 · 全局 #567
 // https://leetcode.cn/problems/sum-of-subarray-ranges/
 // 暴力枚举、单调栈
@@ -18,8 +21,10 @@ public:
         int n = nums.size();
         for (int i = 0; i < n - 1; ++i) {
             int mi = nums[i], mx = nums[i];
+            // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 mi = min(mi, nums[j]);
+                // 2. mx 是滚动维护的历史最大值。新候选 nums[j] 不能改进时保留原值。
                 mx = max(mx, nums[j]);
                 ans += (mx - mi);
             }
@@ -44,11 +49,13 @@ public:
     }
 
     long long f(vector<int>& nums) {
+        // 1. 栈内保留尚有可能参与后续比较的项。观察压入的是下标还是数值，二者能恢复的信息不同。
         stack<int> stk;
         int n = nums.size();
         vector<int> left(n, -1);
         vector<int> right(n, n);
         for (int i = 0; i < n; ++i) {
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stk.empty() && nums[stk.top()] <= nums[i]) stk.pop();
             if (!stk.empty()) left[i] = stk.top();
             stk.push(i);
@@ -69,7 +76,6 @@ public:
 }
 
 // 解法 3 · 栈
-// 代码使用显式栈。 完整实现位于本题的 C++ 文件。返回处 `return {prev, next}` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2104.%20Sum%20of%20Subarray%20Ranges
 namespace method3 {

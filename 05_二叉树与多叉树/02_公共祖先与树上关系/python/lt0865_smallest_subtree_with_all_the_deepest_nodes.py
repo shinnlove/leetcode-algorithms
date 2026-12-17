@@ -1,4 +1,7 @@
 # LeetCode 865 · 具有所有最深节点的最小子树 / Smallest Subtree with all the Deepest Nodes · Medium
+# 配套笔记  ../LT_0865_二叉树与多叉树_具有所有最深节点的最小子树.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,5,1,6,2,0,8,null,null,7,4]] → [2,7,4]
+# 自测  画一棵退化为链的树，检查目标是否可以是起点自身，以及需要区分值相同的节点还是节点对象。
 # 05_二叉树与多叉树 / 02_公共祖先与树上关系 · 全局 #872
 # https://leetcode.cn/problems/smallest-subtree-with-all-the-deepest-nodes/
 # 递归
@@ -29,8 +32,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def subtreeWithAllDeepest(self, root: Optional[TreeNode]) -> Optional[TreeNode]:
         def dfs(root: Optional[TreeNode]) -> Tuple[Optional[TreeNode], int]:
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return None, 0
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             l, ld = dfs(root.left)
             r, rd = dfs(root.right)
             if ld > rd:

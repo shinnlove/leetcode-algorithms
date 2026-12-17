@@ -1,4 +1,7 @@
 # LeetCode 20 · 有效的括号 / Valid Parentheses · Easy
+# 配套笔记  ../LT_0020_栈与队列_有效的括号.md
+# 手算样例 1（参数列表 → 参考结果）  ["()"] → true
+# 自测  ([)] 的左右括号数量相同，顺序却不合法。配对时必须先闭合最近打开的那一层。
 # 06_栈与队列 / 01_栈队列与解析 · 全局 #5
 # https://leetcode.cn/problems/valid-parentheses/
 # 栈、逐轮消去相邻匹配括号、最长合法后缀动态规划
@@ -27,9 +30,12 @@ class SolutionV1:
         d = {'(': ')', '[': ']', '{': '}'}
         for c in s:
             if c in d:
+                # 1. 压入的是期望遇到的右括号。读到左括号 ( 时，栈里记下 )。
                 stk.append(d[c])
+            # 2. 不能只比较左右括号数量，当前右括号必须匹配刚刚打开的一层。
             elif not stk or stk.pop() != c:
                 return False
+        # 3. 剩余的待匹配项代表缺少右括号。
         return not stk
 
 # 解法 2 · 逐轮消去相邻匹配括号

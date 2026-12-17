@@ -1,4 +1,7 @@
 # LeetCode 2966 · 划分数组并满足最大差限制 / Divide Array Into Arrays With Max Difference · Medium
+# 配套笔记  ../LT_2966_贪心_划分数组并满足最大差限制.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,3,4,8,7,9,3,5,1],2] → [[1,1,3],[3,4,5],[7,8,9]]
+# 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 # 15_贪心 / 01_局部选择与证明 · 全局 #823
 # https://leetcode.cn/problems/divide-array-into-arrays-with-max-difference/
 # 排序、计数 Sort
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/2900-2999/2966.Divide%20Array%20Into%20Arrays%20With%20Max%20Difference/README.md
 class SolutionV1:
     def divideArray(self, nums: list[int], k: int) -> list[list[int]]:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         nums.sort()
         ans = []
         n = len(nums)
@@ -31,6 +34,7 @@ class SolutionV1:
             t = nums[i : i + 3]
             if t[2] - t[0] > k:
                 return []
+            # 2. 样例 1 中的一步  t=[1,1,3], ans=[] → ans=[[1,1,3]]。
             ans.append(t)
         return ans
 
@@ -43,6 +47,7 @@ class SolutionV2:
         max_num = max(nums)
         count = [0] * (max_num + 1)
         for num in nums:
+            # 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num] += 1
 
         res = []
@@ -51,6 +56,7 @@ class SolutionV2:
         for num in range(max_num + 1):
             while count[num] > 0:
                 group.append(num)
+                # 2. count 以 num 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 count[num] -= 1
 
                 if len(group) == 3:

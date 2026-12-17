@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1260 · 二维网格迁移 / Shift 2D Grid · Easy
+ * 配套笔记  ../LT_1260_矩阵与模拟_二维网格迁移.md
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,5,6],[7,8,9]],1] → [[9,1,2],[3,4,5],[6,7,8]]
+ * 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
  * 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #864
  * https://leetcode.cn/problems/shift-2d-grid/
  * 二维数组展开、Convert to One Dimensional Array
@@ -42,6 +45,7 @@ public class LT1260Shift2dGrid {
                 for (int i = 0; i < m; ++i) {
                     List<Integer> row = new ArrayList<>();
                     for (int j = 0; j < n; ++j) {
+                        // 样例 1 中，观察本行执行后 row 的变化（节选）  [0] → [0,0] → [0,0,0] → [0]。
                         row.add(0);
                     }
                     ans.add(row);
@@ -94,10 +98,12 @@ public class LT1260Shift2dGrid {
             }
 
             private void reverse(int[] arr, int l, int r) {
+                // 1. 当 l 和 r 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
                 while (l < r) {
                     int temp = arr[l];
                     arr[l] = arr[r];
                     arr[r] = temp;
+                    // 2. 样例 1 中，观察本行执行后 l 的变化（节选）  1 → 2 → 3 → 4。
                     l++;
                     r--;
                 }
@@ -117,6 +123,7 @@ public class LT1260Shift2dGrid {
             public List<List<Integer>> shiftGrid(int[][] grid, int k) {
                 int m = grid.length, n = grid[0].length;
 
+                // 1. 边界自测  令 k 恰好等于 0，不会进入循环体。若改变比较符号，最小反例是什么？
                 while (k > 0) {
                     int[][] cur = new int[m][n];
 
@@ -140,6 +147,7 @@ public class LT1260Shift2dGrid {
                     for (int c = 0; c < n; c++) {
                         tmp.add(grid[r][c]);
                     }
+                    // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  [[9,1,2]] → [[9,1,2],[3,4,5]] → [[9,1,2],[3,4,5],[6,7,8]]。
                     res.add(tmp);
                 }
                 return res;

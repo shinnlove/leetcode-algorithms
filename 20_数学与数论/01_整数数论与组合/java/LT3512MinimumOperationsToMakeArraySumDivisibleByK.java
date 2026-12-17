@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3512 · 使数组和能被 K 整除的最少操作次数 / Minimum Operations to Make Array Sum Divisible by K · Easy
+ * 配套笔记  ../LT_3512_数学与数论_使数组和能被_K_整除的最少操作次数.md
+ * 手算样例 1（参数列表 → 参考结果）  [[3,9,7],5] → 4
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #1006
  * https://leetcode.cn/problems/minimum-operations-to-make-array-sum-divisible-by-k/
  * 求和取模
@@ -41,17 +44,17 @@ public class LT3512MinimumOperationsToMakeArraySumDivisibleByK {
 
     /**
      * 解法 2 · 排序
-     * 先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1))。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键）。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/fourththousand/_3512.java
      */
     public static class Method2 {
         public static class Solution {
         public int minOperations(int[] nums, int k) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(nums);
             long sum = 0;
             for (int i = 0; i < nums.length; i++) {
+                // 2. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 sum += nums[i];
             }
             long remainder = sum % k;

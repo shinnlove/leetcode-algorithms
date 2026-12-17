@@ -1,4 +1,7 @@
 // LeetCode 128 · 最长连续序列 / Longest Consecutive Sequence · Medium
+// 配套笔记  ../LT_0128_数组与哈希_最长连续序列.md
+// 手算样例 1（参数列表 → 参考结果）  [[100,4,200,1,3,2]] → 4
+// 自测  [100,4,200,1,3,2,2] 中最长连续段是 1 到 4，重复的 2 不增加长度，输入位置也不必相邻。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #16
 // https://leetcode.cn/problems/longest-consecutive-sequence/
 // 哈希表、哈希表（优化）、排序
@@ -21,8 +24,10 @@ public:
         for (int x : nums) {
             int y = x;
             while (s.contains(y)) {
+                // 1. 删除已遍历的值，使每个不同的数字最多被这一层循环消费一次。
                 s.erase(y++);
             }
+            // 2. 若 y 恰好是已算过的连续段起点，可以把它的长度接在刚走过的区间后。
             d[x] = (d.contains(y) ? d[y] : 0) + y - x;
             ans = max(ans, d[x]);
         }
@@ -47,6 +52,7 @@ public:
                 while (s.contains(y)) {
                     y++;
                 }
+                // ans 是滚动维护的历史最大值。新候选 y - x 不能改进时保留原值。
                 ans = max(ans, y - x);
             }
         }
@@ -64,7 +70,7 @@ class Solution {
 public:
     int longestConsecutive(vector<int>& nums) {
         if (nums.empty()) return 0;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
 
         int res = 0, curr = nums[0], streak = 0, i = 0;
@@ -79,6 +85,7 @@ public:
             }
             streak++;
             curr++;
+            // 2. res 是滚动维护的历史最大值。新候选 streak 不能改进时保留原值。
             res = max(res, streak);
         }
         return res;

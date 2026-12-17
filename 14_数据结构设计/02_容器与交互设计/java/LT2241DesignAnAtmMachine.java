@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2241 · 设计一个 ATM 机器 / Design an ATM Machine · Medium
+ * 配套笔记  ../LT_2241_数据结构设计_设计一个_ATM_机器.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1594
  * https://leetcode.cn/problems/design-an-atm-machine/
  * 模拟
@@ -44,8 +46,10 @@ public class LT2241DesignAnAtmMachine {
                 int[] ans = new int[m];
                 for (int i = m - 1; i >= 0; --i) {
                     ans[i] = (int) Math.min(amount / d[i], cnt[i]);
+                    // 1. 样例 1 中，观察本行执行后 amount 的变化（节选）  100 → 100 → 0 → 0。
                     amount -= ans[i] * d[i];
                 }
+                // 2. 边界自测  令 amount 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (amount > 0) {
                     return new int[] {-1};
                 }

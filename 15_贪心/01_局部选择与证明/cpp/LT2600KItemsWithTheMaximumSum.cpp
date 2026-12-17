@@ -1,4 +1,7 @@
 // LeetCode 2600 · K 件物品的最大和 / K Items With the Maximum Sum · Easy
+// 配套笔记  ../LT_2600_贪心_K_件物品的最大和.md
+// 手算样例 1（参数列表 → 参考结果）  [3,2,0,2] → 2
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1572
 // https://leetcode.cn/problems/k-items-with-the-maximum-sum/
 // 贪心
@@ -14,6 +17,7 @@ namespace method1 {
 class Solution {
 public:
     int kItemsWithMaximumSum(int numOnes, int numZeros, int numNegOnes, int k) {
+        // 边界自测  令 numOnes 恰好等于 k，仍会进入这一分支。若改变比较符号，最小反例是什么？
         if (numOnes >= k) {
             return k;
         }

@@ -1,4 +1,7 @@
 # LeetCode 1000 · 合并石头的最低成本 / Minimum Cost to Merge Stones · Hard
+# 配套笔记  ../LT_1000_动态规划_合并石头的最低成本.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,4,1],2] → 20
+# 自测  用一棵叶子树或长度为 1 的区间开始，分清局部子问题的返回值和整个问题的目标。
 # 11_动态规划 / 07_区间与树形DP · 全局 #821
 # https://leetcode.cn/problems/minimum-cost-to-merge-stones/
 # 动态规划（区间 DP）+ 前缀和
@@ -31,11 +34,14 @@ class SolutionV1:
             f[i][i][1] = 0
         for l in range(2, n + 1):
             for i in range(1, n - l + 2):
+                # 1. 样例 1 中的一步  i=1, l=2 → j=2。
                 j = i + l - 1
                 for k in range(1, K + 1):
                     for h in range(i, j):
+                        # 2. 写入 f[i][j][k] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                         f[i][j][k] = min(f[i][j][k], f[i][h][1] + f[h + 1][j][k - 1])
                 f[i][j][1] = f[i][j][K] + s[j] - s[i - 1]
+        # 3. 需要交出的状态是 f[1][n][1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[1][n][1]
 
 Solution = SolutionV1
@@ -43,7 +49,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return dp[0][len(stones)-1]` 给出了这一版最终取值的位置。
 # 时间 O(n^3 / k)，空间 O(n^2)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-cost-to-merge-stones.cpp
 # Time:  O(n^3 / k)
@@ -64,8 +69,9 @@ class SolutionV2(object):
         dp = [[0]*len(stones) for _ in range(len(stones))]
         for l in range(K-1, len(stones)):
             for i in range(len(stones)-l):
-                # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
+                # 1. 写入 dp[i][i+l] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 dp[i][i+l] = min(dp[i][j]+dp[j+1][i+l] for j in range(i, i+l, K-1))
                 if l % (K-1) == 0:
                     dp[i][i+l] += prefix[i+l+1] - prefix[i]
+        # 2. 需要交出的状态是 dp[0][len(stones)-1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return dp[0][len(stones)-1]

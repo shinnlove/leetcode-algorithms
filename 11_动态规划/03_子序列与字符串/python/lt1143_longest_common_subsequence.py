@@ -1,4 +1,8 @@
 # LeetCode 1143 · 最长公共子序列 / Longest Common Subsequence · Medium
+# 配套笔记  ../LT_1143_动态规划_最长公共子序列.md
+# 两个字符串的最长公共子序列。
+# 手算样例 1（参数列表 → 参考结果）  ["abcde","ace"] → 3
+# 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
 # 11_动态规划 / 03_子序列与字符串 · 全局 #72
 # https://leetcode.cn/problems/longest-common-subsequence/
 # 动态规划、递归、动态规划 (自顶向下)
@@ -28,12 +32,15 @@ class SolutionV1:
         for i in range(1, m + 1):
             for j in range(1, n + 1):
                 if text1[i - 1] == text2[j - 1]:
+                    # 1. 样例 1 中的一步  j=1, f[0][0]=0, i=1 → f[1][1]=1。
                     f[i][j] = f[i - 1][j - 1] + 1
                 else:
+                    # 2. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i - 1][j], f[i][j - 1])
         return f[m][n]
 
 # 解法 2 · 递归
+# 以 dfs(i, j) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A subsequence is a sequence derived by deleting some or no characters without changing the order of the remaining elements. To find the longest common subsequence (LCS) of two strings, we compare characters one by one. If the current characters match, they contribute to the LCS, and we move both pointers forward. If they don't match, we try skipping a character from either string and take the best result. This naturally lea…
 # 时间: O(2 ^ {m + n}) 空间: O(m + n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/longest-common-subsequence.md
@@ -61,11 +68,13 @@ class SolutionV3:
             if i == len(text1) or j == len(text2):
                 return 0
             if (i, j) in memo:
+                # 1. 需要交出的状态是 memo[(i, j)]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return memo[(i, j)]
 
             if text1[i] == text2[j]:
                 memo[(i, j)] = 1 + dfs(i + 1, j + 1)
             else:
+                # 2. 写入 memo[(i, j)] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 memo[(i, j)] = max(dfs(i + 1, j), dfs(i, j + 1))
 
             return memo[(i, j)]

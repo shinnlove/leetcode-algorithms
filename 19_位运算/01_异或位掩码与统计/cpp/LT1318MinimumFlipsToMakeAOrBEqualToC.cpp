@@ -1,4 +1,7 @@
 // LeetCode 1318 · 或运算的最小翻转次数 / Minimum Flips to Make a OR b Equal to c · Medium
+// 配套笔记  ../LT_1318_位运算_或运算的最小翻转次数.md
+// 手算样例 1（参数列表 → 参考结果）  [2,6,5] → 3
+// 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 // 19_位运算 / 01_异或位掩码与统计 · 全局 #736
 // https://leetcode.cn/problems/minimum-flips-to-make-a-or-b-equal-to-c/
 // 位运算、位异或
@@ -17,6 +20,7 @@ public:
     int minFlips(int a, int b, int c) {
         int ans = 0;
         for (int i = 0; i < 32; ++i) {
+            // 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             int x = a >> i & 1, y = b >> i & 1, z = c >> i & 1;
             ans += z == 0 ? x + y : (x == 0 && y == 0 ? 1 : 0);
         }
@@ -26,7 +30,6 @@ public:
 }
 
 // 解法 2 · 位异或
-// 完整实现位于本题的 C++ 文件。返回处 `return n` 给出了这一版最终取值的位置。
 // 时间 O(5)，空间 O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-flips-to-make-a-or-b-equal-to-c.cpp
 namespace method2 {

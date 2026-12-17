@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2411 · 按位或最大的最小子数组长度 / Smallest Subarrays With Maximum Bitwise OR · Medium
+ * 配套笔记  ../LT_2411_滑动窗口_按位或最大的最小子数组长度.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,0,2,1,3]] → [3,3,2,2,1]
+ * 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
  * 03_滑动窗口 / 01_变长窗口 · 全局 #814
  * https://leetcode.cn/problems/smallest-subarrays-with-maximum-bitwise-or/
  * 逆序遍历、LogTrick
@@ -48,6 +51,7 @@ public class LT2411SmallestSubarraysWithMaximumBitwiseOr {
                         if (((nums[i] >> j) & 1) == 1) {
                             f[j] = i;
                         } else if (f[j] != -1) {
+                            // t 是滚动维护的历史最大值。新候选 f[j] - i + 1 不能改进时保留原值。
                             t = Math.max(t, f[j] - i + 1);
                         }
                     }
@@ -86,7 +90,6 @@ public class LT2411SmallestSubarraysWithMaximumBitwiseOr {
 
     /**
      * 解法 3 · 位掩码
-     * 完整实现位于本题的 Java 文件。返回处 `return res` 给出了这一版最终取值的位置。
      * 按操作计：设 L 为实际扫描的元素总数（重复扫描分别计），C 为复制、移动、字符串及索引操作的累计成本，则时间 O(L+C+1)；同时存活的临时元素与调用栈共 M 项时，辅助 O(M+1)。该补充实现未单独核实输入规模的紧界。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2411_smallest_subarrays_with_maximum_bitwise_or/Solution.java
      */

@@ -1,4 +1,7 @@
 // LeetCode 411 · 最短独占单词缩写 / Minimum Unique Word Abbreviation · Hard
+// 配套笔记  ../LT_0411_回溯_最短独占单词缩写.md
+// 手算样例 1（参数列表 → 参考结果）  ["apple",["blade"]] → "a4"
+// 自测  检查最早可以排除哪一段搜索空间。若一个前缀还可以通过后续选择补救，就不应剪去它。
 // 10_回溯 / 03_构造枚举与剪枝 · 全局 #1843
 // https://leetcode.cn/problems/minimum-unique-word-abbreviation/
 // 位运算
@@ -7,7 +10,6 @@
 using namespace std;
 
 // 解法 1 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return abbrLen` 给出了这一版最终取值的位置。
 // 时间 O(2^m · nm)，空间 O(2^m · m)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/411.%20Minimum%20Unique%20Word%20Abbreviation
 namespace method1 {
@@ -66,6 +68,7 @@ class Solution {
     for (int i = 0; i < m; ++i)
       if (cand >> m - 1 - i & 1) {
         // If cand[i] = 1, `abbr` should show the original character.
+        // 边界自测  令 replacedCount 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (replacedCount > 0)
           abbr += to_string(replacedCount);
         abbr += target[i];

@@ -1,4 +1,8 @@
 # LeetCode 344 · 反转字符串 / Reverse String · Easy
+# 配套笔记  ../LT_0344_双指针_反转字符串.md
+# 原地反转全部字符。
+# 手算样例 1（参数列表 → 参考结果）  [["h","e","l","l","o"]] → ["o","l","l","e","h"]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #263
 # https://leetcode.cn/problems/reverse-string/
 # 双指针、Array、递归
@@ -24,6 +28,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def reverseString(self, s: list[str]) -> None:
         i, j = 0, len(s) - 1
+        # 当 i 和 j 指向同一位置，循环结束。检查这最后一个位置的结果如何确定。
         while i < j:
             s[i], s[j] = s[j], s[i]
             i, j = i + 1, j - 1
@@ -53,6 +58,7 @@ class SolutionV3:
         Do not return anything, modify s in-place instead.
         """
         def reverse(l, r):
+            # 边界自测  令 l 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
             if l < r:
                 reverse(l + 1, r - 1)
                 s[l], s[r] = s[r], s[l]

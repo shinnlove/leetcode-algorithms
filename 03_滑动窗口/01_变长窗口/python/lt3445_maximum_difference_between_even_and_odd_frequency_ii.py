@@ -1,4 +1,7 @@
 # LeetCode 3445 · 奇偶频次间的最大差值 II / Maximum Difference Between Even and Odd Frequency II · Hard
+# 配套笔记  ../LT_3445_滑动窗口_奇偶频次间的最大差值_II.md
+# 手算样例 1（参数列表 → 参考结果）  ["12233",4] → -1
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #1108
 # https://leetcode.cn/problems/maximum-difference-between-even-and-odd-frequency-ii/
 # 枚举字符对 + 滑动窗口 + 前缀状态压缩、哈希计数
@@ -36,16 +39,18 @@ class SolutionV1:
                 for r, x in enumerate(s):
                     curA += x == a
                     curB += x == b
+                    # 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
                     while r - l >= k and curB - preB >= 2:
                         t[preA & 1][preB & 1] = min(t[preA & 1][preB & 1], preA - preB)
+                        # 2. 样例 1 中的一步  l=-1 → l=0。
                         l += 1
                         preA += s[l] == a
                         preB += s[l] == b
+                    # 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     ans = max(ans, curA - curB - t[curA & 1 ^ 1][curB & 1])
         return ans
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(20n) = O(n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/3445.%20Maximum%20Difference%20Between%20Even%20and%20Odd%20Frequency%20II
 class SolutionV2:
@@ -64,6 +69,7 @@ class SolutionV2:
       for r, c in enumerate(s):
         prefixA.append(prefixA[-1] + int(c == a))
         prefixB.append(prefixB[-1] + int(c == b))
+        # 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
         while (r - l + 1 >= k and  # the window size >= k
                prefixA[l] < prefixA[-1] and  # the number of 'a's > 0
                prefixB[l] < prefixB[-1]):  # the number of 'b's > 0
@@ -71,6 +77,7 @@ class SolutionV2:
           minDiff[paritiesKey] = min(minDiff[paritiesKey],
                                      prefixA[l] - prefixB[l])
           l += 1
+        # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
         ans = max(ans, (prefixA[-1] - prefixB[-1]) -
                   minDiff[(1 - prefixA[-1] % 2, prefixB[-1] % 2)])
 
@@ -81,7 +88,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 前缀和, 双指针, 滑动窗口
-# 代码使用二维状态表、前缀或后缀表、哈希集合、递归调用。与首解相比，省去数位或集合异或。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(d^2 * n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/maximum-difference-between-even-and-odd-frequency-ii.cpp
 # Time:  O(d^2 * n)
@@ -105,11 +111,13 @@ class SolutionV3(object):
             mn = [[float("inf")]*2 for _ in range(2)]
             left = 0
             for right in range(k-1, len(s)):
+                # 1. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
                 while k <= right-left+1 and prefix1[right+1]-prefix1[left] and prefix2[right+1]-prefix2[left]:
                     i, j = prefix1[left]%2, prefix2[left]%2
                     mn[i][j] = min(mn[i][j], prefix[left])
                     left += 1
                 i, j = prefix1[right+1]%2, prefix2[right+1]%2
+                # 2. result 是滚动维护的历史最大值。新候选 prefix[right+1]-mn[i^1][j] 不能改进时保留原值。
                 result = max(result, prefix[right+1]-mn[i^1][j])
             return result
         

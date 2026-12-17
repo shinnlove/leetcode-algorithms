@@ -13,6 +13,8 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3508 · 设计路由器 / Implement Router · Medium
+ * 配套笔记  ../LT_3508_数据结构设计_设计路由器.md
+ * 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
  * 14_数据结构设计 / 02_容器与交互设计 · 全局 #1485
  * https://leetcode.cn/problems/implement-router/
  * 哈希表 + 队列 + 二分查找
@@ -47,6 +49,7 @@ public class LT3508ImplementRouter {
                     forwardPacket();
                 }
                 q.offer(new int[] {source, destination, timestamp});
+                // 1. 只有第一次遇到键 destination 才创建并写入 d，后续操作都复用同一份值。
                 d.computeIfAbsent(destination, k -> new ArrayList<>()).add(timestamp);
                 return true;
             }
@@ -55,10 +58,11 @@ public class LT3508ImplementRouter {
                 if (q.isEmpty()) {
                     return new int[] {};
                 }
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 int[] packet = q.poll();
+                // 2. 样例 1 中，观察本行执行后 s 的变化（节选）  1 → 2。
                 int s = packet[0], d_ = packet[1], t = packet[2];
                 vis.remove(f(s, d_, t));
+                // 3. idx 用 d_ 作键，初次记录为 1，重复出现时累加，不能直接覆盖。
                 idx.merge(d_, 1, Integer::sum);
                 return new int[] {s, d_, t};
             }
@@ -71,6 +75,7 @@ public class LT3508ImplementRouter {
 
             public int getCount(int destination, int startTime, int endTime) {
                 List<Integer> ls = d.getOrDefault(destination, List.of());
+                // 4. 查 idx 时，键 destination 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                 int k = idx.getOrDefault(destination, 0);
                 int i = lowerBound(ls, startTime, k);
                 int j = lowerBound(ls, endTime + 1, k);

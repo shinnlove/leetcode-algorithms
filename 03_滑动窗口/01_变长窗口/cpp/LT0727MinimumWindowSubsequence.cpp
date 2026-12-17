@@ -1,4 +1,7 @@
 // LeetCode 727 · 最小窗口子序列 / Minimum Window Subsequence · Hard
+// 配套笔记  ../LT_0727_滑动窗口_最小窗口子序列.md
+// 手算样例 1（参数列表 → 参考结果）  ["abcdebdde","bde"] → "bcde"
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1038
 // https://leetcode.cn/problems/minimum-window-subsequence/
 // 动态规划
@@ -42,7 +45,6 @@ public:
 }
 
 // 解法 2 · 二维状态表、字符编码表实现
-// 代码使用二维状态表、字符编码表。 完整实现位于本题的 C++ 文件。返回处 `return min_i != -1 ? S.substr(min_i, min_len) : ""` 给出了这一版最终取值的位置。
 // 时间 O(s * t)，空间 O(s)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-window-subsequence.cpp
 namespace method2 {

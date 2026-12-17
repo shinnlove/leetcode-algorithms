@@ -1,4 +1,7 @@
 # LeetCode 1950 · 所有子数组最小值中的最大值 / Maximum of Minimum Values in All Subarrays · Medium
+# 配套笔记  ../LT_1950_栈与队列_所有子数组最小值中的最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[0,1,2,4]] → [4,2,1,0]
+# 自测  用两个相等元素检查出栈或出队条件。比较符号是否含等号会决定哪个下标继续作为候选。
 # 06_栈与队列 / 02_单调栈与队列 · 全局 #1718
 # https://leetcode.cn/problems/maximum-of-minimum-values-in-all-subarrays/
 # 单调栈、滑动窗口 (Monotonic Deque)、并查集
@@ -24,10 +27,12 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def findMaximums(self, nums: list[int]) -> list[int]:
         n = len(nums)
+        # 1. 样例 1 中的一步  n=4 → left=[-1,-1,-1,-1]。
         left = [-1] * n
         right = [n] * n
         stk = []
         for i, x in enumerate(nums):
+            # 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while stk and nums[stk[-1]] >= x:
                 stk.pop()
             if stk:
@@ -49,7 +54,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 滑动窗口 (Monotonic Deque)
-# 用队列保存当前待处理的节点或状态，出队后再扩展下一批。
 # 时间: O(n ^ 2) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-of-minimum-values-in-all-subarrays.md
 class SolutionV2:
@@ -63,14 +67,12 @@ class SolutionV2:
                     q.pop()
                 q.append(r)
                 if q[0] <= r - k:
-                    # 从队首取出待扩展状态；新发现的状态从队尾加入。
                     q.popleft()
                 if r >= k - 1:
                     res[k - 1] = max(res[k - 1], nums[q[0]])
         return res
 
 # 解法 3 · 并查集
-# 先把关系映射到代表元，再对代表元做合并或比较。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间: O(n log n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/maximum-of-minimum-values-in-all-subarrays.md
 class DSUV3:
@@ -103,7 +105,6 @@ class DSUV3:
 class SolutionV3:
     def findMaximums(self, nums: List[int]) -> List[int]:
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         order = sorted(range(n), key=lambda i: -nums[i])
         dsu = DSUV3(n)
         active = [False] * n
@@ -112,11 +113,11 @@ class SolutionV3:
         for i in order:
             active[i] = True
             if i > 0 and active[i - 1]:
-                # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 dsu.union(i, i - 1)
             if i < n - 1 and active[i + 1]:
                 dsu.union(i, i + 1)
             size = dsu.getSize(i)
+            # 边界自测  令 filled 恰好等于 size，不会进入循环体。若改变比较符号，最小反例是什么？
             while filled < size:
                 res[filled] = nums[i]
                 filled += 1

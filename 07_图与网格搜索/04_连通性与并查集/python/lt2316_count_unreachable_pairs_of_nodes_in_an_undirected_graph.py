@@ -1,4 +1,7 @@
 # LeetCode 2316 · 统计无向图中无法互相到达点对数 / Count Unreachable Pairs of Nodes in an Undirected Graph · Medium
+# 配套笔记  ../LT_2316_图与网格搜索_统计无向图中无法互相到达点对数.md
+# 手算样例 1（参数列表 → 参考结果）  [3,[[0,1],[0,2],[1,2]]] → 0
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1188
 # https://leetcode.cn/problems/count-unreachable-pairs-of-nodes-in-an-undirected-graph/
 # DFS、显式栈、逐项迭代
@@ -26,11 +29,13 @@ class SolutionV1:
         def dfs(i: int) -> int:
             if vis[i]:
                 return 0
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             return 1 + sum(dfs(j) for j in g[i])
 
         g = [[] for _ in range(n)]
         for a, b in edges:
+            # 2. 样例 1 中的一步  b=1, g[0]=[], a=0 → g[0]=[1]。
             g[a].append(b)
             g[b].append(a)
         vis = [False] * n
@@ -38,6 +43,7 @@ class SolutionV1:
         for i in range(n):
             t = dfs(i)
             ans += s * t
+            # 3. 本轮对 s 的贡献是 t。手推时保留累加前后的两个值，检查是否多算了一次。
             s += t
         return ans
 
@@ -50,14 +56,17 @@ class SolutionV2:
         def dfs(i: int) -> int:
             if vis[i]:
                 return 0
+            # 1. 记录已访问的位置 i。若其他路径也能到达这里，需要判断标记的有效期。
             vis[i] = True
             stk = [i]
             cnt = 0
             while stk:
                 u = stk.pop()
+                # 2. 本轮对 cnt 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 cnt += 1
                 for j in g[u]:
                     if not vis[j]:
+                        # 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[j] = True
                         stk.append(j)
             return cnt
@@ -75,7 +84,6 @@ class SolutionV2:
         return ans
 
 # 解法 3 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return functools.reduce(lambda subtotal, v:` 给出了这一版最终取值的位置。
 # 时间 O(／V／ + ／E／)，空间 O(／V／ + ／E／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2316.%20Count%20Unreachable%20Pairs%20of%20Nodes%20in%20an%20Undirected%20Graph
 class SolutionV3:
@@ -99,6 +107,7 @@ class SolutionV3:
   def _dfs(self, graph: list[list[int]], u: int, seen: list[bool]) -> int:
     if seen[u]:
       return 0
+    # 记录已访问的位置 u。若其他路径也能到达这里，需要判断标记的有效期。
     seen[u] = True
     return functools.reduce(lambda subtotal, v:
                             subtotal + self._dfs(graph, v, seen), graph[u], 1)

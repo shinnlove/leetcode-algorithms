@@ -14,6 +14,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 421 · 数组中两个数的最大异或值 / Maximum XOR of Two Numbers in an Array · Medium
+ * 配套笔记  ../LT_0421_Trie与字典检索_数组中两个数的最大异或值.md
+ * 二进制 Trie 每位优先走相反位以增大异或值。
+ * 手算样例 1（参数列表 → 参考结果）  [[3,10,5,25,2,8]] → 28
+ * 自测  一个词可能是另一个词的前缀。能够到达某个节点，和已经读到了完整的词是两件事。
  * 18_Trie与字典检索 / 01_前缀与字典检索 · 全局 #489
  * https://leetcode.cn/problems/maximum-xor-of-two-numbers-in-an-array/
  * 前缀树、Bit 字典树
@@ -60,6 +64,7 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
                 for (int i = 30; i >= 0; --i) {
                     int v = x >> i & 1;
                     if (node.children[v ^ 1] != null) {
+                        // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  8 → 9 → 8 → 12。
                         ans |= 1 << i;
                         node = node.children[v ^ 1];
                     } else {
@@ -76,6 +81,7 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
                 int ans = 0;
                 for (int x : nums) {
                     trie.insert(x);
+                    // 2. ans 是滚动维护的历史最大值。新候选 trie.search(x) 不能改进时保留原值。
                     ans = Math.max(ans, trie.search(x));
                 }
                 return ans;
@@ -85,7 +91,6 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
 
     /**
      * 解法 2 · Bit 字典树
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(nlog_2(max(nums)))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/421.%20Maximum%20XOR%20of%20Two%20Numbers%20in%20an%20Array
      */
@@ -103,6 +108,7 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
             // bits, 11100 is the maximum XOR we have, and we're going to explore if we
             // can get another two 1s and put them into `ans`.
             for (int i = maxBit; i >= 0; --i) {
+              // 样例 1 中，观察本行执行后 prefixMask 的变化（节选）  16 → 24 → 28 → 30。
               prefixMask |= 1 << i;
               Set<Integer> prefixes = new HashSet<>();
               // We only care about the left parts,
@@ -129,7 +135,6 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
 
     /**
      * 解法 3 · 字典树、位掩码、哈希表
-     * 沿字符前缀进入子节点，终止标记决定当前位置是否构成完整匹配。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/liweiwei1419/LeetCode-Solutions-in-Good-Style/blob/acc8661338cc7c1ae067915fb16079a9e3e66847/23-trie/0421-maximum-xor-of-two-numbers-in-an-array/src/Solution.java
      */
@@ -146,6 +151,7 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
             public int findMaximumXOR(int[] nums) {
                 // Compute length L of max number in a binary representation
                 int maxNum = nums[0];
+                // 1. maxNum 是滚动维护的历史最大值。新候选 num 不能改进时保留原值。
                 for(int num : nums) maxNum = Math.max(maxNum, num);
                 int L = (Integer.toBinaryString(maxNum)).length();
 
@@ -178,10 +184,12 @@ public class LT0421MaximumXorOfTwoNumbersInAnArray {
                             currXor = (currXor << 1) | 1;
                             xorNode = xorNode.children.get(toggledBit);
                         } else {
+                            // 2. 样例 1 中，观察本行执行后 currXor 的变化（节选）  0 → 0 → 0 → 0。
                             currXor = currXor << 1;
                             xorNode = xorNode.children.get(bit);
                         }
                     }
+                    // 3. maxXor 是滚动维护的历史最大值。新候选 currXor 不能改进时保留原值。
                     maxXor = Math.max(maxXor, currXor);
                 }
 

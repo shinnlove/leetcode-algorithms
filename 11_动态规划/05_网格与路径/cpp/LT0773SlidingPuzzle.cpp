@@ -1,4 +1,7 @@
 // LeetCode 773 · 滑动谜题 / Sliding Puzzle · Hard
+// 配套笔记  ../LT_0773_动态规划_滑动谜题.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[4,0,5]]] → 1
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1095
 // https://leetcode.cn/problems/sliding-puzzle/
 // BFS、A* 算法
@@ -24,7 +27,6 @@ public:
         while (!q.empty()) {
             ++ans;
             for (int n = q.size(); n > 0; --n) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 string x = q.front();
                 q.pop();
                 setb(x, board);
@@ -107,13 +109,13 @@ public:
         }
         if (!check(seq)) return -1;
         typedef pair<int, string> PIS;
+        // 1. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<PIS, vector<PIS>, greater<PIS>> q;
         unordered_map<string, int> dist;
         dist[start] = 0;
         q.push({f(start), start});
         vector<int> dirs = {-1, 0, 1, 0, -1};
         while (!q.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             PIS t = q.top();
             q.pop();
             string state = t.second;
@@ -146,6 +148,7 @@ public:
         return cnt % 2 == 0;
     }
 
+    // 2. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
     int f(string s) {
         int ans = 0;
         for (int i = 0; i < m * n; ++i) {
@@ -159,7 +162,6 @@ public:
 }
 
 // 解法 3 · 堆、哈希集合
-// 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O((m * n) * (m * n)!)，空间 O((m * n) * (m * n)!)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/sliding-puzzle.cpp
 namespace method3 {

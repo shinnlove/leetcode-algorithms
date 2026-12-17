@@ -1,4 +1,8 @@
 # LeetCode 541 · 反转字符串 II / Reverse String II · Easy
+# 配套笔记  ../LT_0541_字符串专项_反转字符串_II.md
+# 每 2k 个字符反转前 k 个。
+# 手算样例 1（参数列表 → 参考结果）  ["abcdefg",2] → "bacdfeg"
+# 自测  用最后一个字符刚好触发状态变化的输入自测。确认读完字符串时最后一段是否需要单独处理。
 # 17_字符串专项 / 02_字符扫描与构造 · 全局 #402
 # https://leetcode.cn/problems/reverse-string-ii/
 # 双指针、逐项迭代
@@ -23,13 +27,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0500-0599/0541.Reverse%20String%20II/README.md
 class SolutionV1:
     def reverseStr(self, s: str, k: int) -> str:
+        # 样例 1 中的一步  s="abcdefg" → cs=["a","b","c","d","e","f","g"]。
         cs = list(s)
         for i in range(0, len(cs), 2 * k):
             cs[i : i + k] = reversed(cs[i : i + k])
         return "".join(cs)
 
 # 解法 2 · 逐项维护状态
-# 完整实现位于本题的 Python 文件。返回处 `return s[:k][::-1] + s[k:2 * k] + self.reverseStr(s[2 * k:], k) if s else ""` 给出了这一版最终取值的位置。
 # 时间 O(／s／k)，空间 O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/541.%20Reverse%20String%20II
 class SolutionV2:

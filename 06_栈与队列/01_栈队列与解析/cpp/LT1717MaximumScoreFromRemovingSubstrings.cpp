@@ -1,4 +1,7 @@
 // LeetCode 1717 · 删除子字符串的最大得分 / Maximum Score From Removing Substrings · Medium
+// 配套笔记  ../LT_1717_栈与队列_删除子字符串的最大得分.md
+// 手算样例 1（参数列表 → 参考结果）  ["cdbcbbaaabab",4,5] → 19
+// 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
 // 06_栈与队列 / 01_栈队列与解析 · 全局 #910
 // https://leetcode.cn/problems/maximum-score-from-removing-substrings/
 // 贪心
@@ -15,6 +18,7 @@ class Solution {
 public:
     int maximumGain(string s, int x, int y) {
         char a = 'a', b = 'b';
+        // 边界自测  令 x 恰好等于 y，不会进入这一分支。若改变比较符号，最小反例是什么？
         if (x < y) {
             swap(x, y);
             swap(a, b);
@@ -44,7 +48,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return points` 给出了这一版最终取值的位置。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1717.%20Maximum%20Score%20From%20Removing%20Substrings
 namespace method2 {

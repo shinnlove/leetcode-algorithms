@@ -1,4 +1,8 @@
 // LeetCode 340 · 至多包含 K 个不同字符的最长子串 / Longest Substring with At Most K Distinct Characters · Medium
+// 配套笔记  ../LT_0340_滑动窗口_至多包含_K_个不同字符的最长子串.md
+// 把种类上限推广到 K。
+// 手算样例 1（参数列表 → 参考结果）  ["eceba",2] → 3
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #471
 // https://leetcode.cn/problems/longest-substring-with-at-most-k-distinct-characters/
 // 滑动窗口 + 哈希表、二分查找 + Fixed Size 滑动窗口
@@ -18,6 +22,7 @@ public:
         unordered_map<char, int> cnt;
         int l = 0;
         for (char& c : s) {
+            // cnt 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[c];
             if (cnt.size() > k) {
                 if (--cnt[s[l]] == 0) {
@@ -45,6 +50,7 @@ public:
         }
 
         int left = k, right = n;
+        // 1. 注意一次移出未必足够。每次移动边界后，都要让窗口内的统计量同步变化。
         while (left < right) {
             int mid = (left + right + 1) / 2;
 
@@ -65,6 +71,7 @@ private:
 
         for (int i = 0; i < size; i++) {
             char c = s[i];
+            // 2. counter 以 c 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             counter[c]++;
         }
 
@@ -74,6 +81,7 @@ private:
 
         for (int i = size; i < n; i++) {
             char c1 = s[i];
+            // 3. counter 以 c1 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             counter[c1]++;
             char c2 = s[i - size];
             counter[c2]--;

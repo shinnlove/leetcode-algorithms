@@ -1,4 +1,8 @@
 # LeetCode 137 · 只出现一次的数字 II / Single Number II · Medium
+# 配套笔记  ../LT_0137_位运算_只出现一次的数字_II.md
+# 其余每个数出现三次，按位模三或有限状态机。
+# 手算样例 1（参数列表 → 参考结果）  [[2,2,3,2]] → 3
+# 自测  画出最低三位，用全零和仅一位置位的值自测，区分第几位和这一位对应的数值。
 # 19_位运算 / 01_异或位掩码与统计 · 全局 #172
 # https://leetcode.cn/problems/single-number-ii/
 # 位运算、数字电路
@@ -24,9 +28,11 @@ class SolutionV1:
     def singleNumber(self, nums: list[int]) -> int:
         ans = 0
         for i in range(32):
+            # 1. 把目标位移到最低位，再用掩码 1 去掉更高位，所得结果只能是 0 或 1。
             cnt = sum(num >> i & 1 for num in nums)
             if cnt % 3:
                 if i == 31:
+                    # 2. 把下标变成只含一个置位的掩码。与操作可以检查该位，或操作可以加入该位。
                     ans -= 1 << i
                 else:
                     ans |= 1 << i

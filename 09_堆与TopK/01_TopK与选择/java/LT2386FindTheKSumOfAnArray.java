@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2386 · 找出数组的第 K 大和 / Find the K-Sum of an Array · Hard
+ * 配套笔记  ../LT_2386_堆与TopK_找出数组的第_K_大和.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,-2],5] → 2
+ * 自测  检查 k 恰好为 1 以及两个候选优先级相同的情况，确认留下的是题目要求的候选。
  * 09_堆与TopK / 01_TopK与选择 · 全局 #1681
  * https://leetcode.cn/problems/find-the-k-sum-of-an-array/
  * 优先队列（小根堆）、二分答案 + 暴搜
@@ -41,18 +44,18 @@ public class LT2386FindTheKSumOfAnArray {
                 int n = nums.length;
                 for (int i = 0; i < n; ++i) {
                     if (nums[i] > 0) {
+                        // 1. 样例 1 中，观察本行执行后 mx 的变化（节选）  2 → 6。
                         mx += nums[i];
                     } else {
                         nums[i] *= -1;
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(nums);
                 PriorityQueue<Pair<Long, Integer>> pq
                     = new PriorityQueue<>(Comparator.comparing(Pair::getKey));
                 pq.offer(new Pair<>(0L, 0));
                 while (--k > 0) {
-                    // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                     var p = pq.poll();
                     long s = p.getKey();
                     int i = p.getValue();
@@ -80,13 +83,15 @@ public class LT2386FindTheKSumOfAnArray {
                 long sum = 0, right = 0;
                 for (int i = 0; i < nums.length; i++) {
                     if (nums[i] >= 0) {
+                        // 1. 本轮对 sum 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                         sum += nums[i];
                     } else {
                         nums[i] = -nums[i];
                     }
+                    // 2. 样例 1 中，观察本行执行后 right 的变化（节选）  2 → 6 → 8。
                     right += nums[i];
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(nums);
 
                 long left = -1;
@@ -120,7 +125,6 @@ public class LT2386FindTheKSumOfAnArray {
 
     /**
      * 解法 3 · 堆、排序
-     * 代码使用双端队列、递归调用。与首解相比，省去显式栈。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(max(sort(nums), klog k))，空间 O(n + k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2386.%20Find%20the%20K-Sum%20of%20an%20Array
      */
@@ -136,10 +140,10 @@ public class LT2386FindTheKSumOfAnArray {
             maxHeap.offer(new Pair<>(maxSum - absNums[0], 0));
 
             for (int j = 0; j < k - 1; ++j) {
-              // 取出当前优先级最高的候选，后续更新可能产生新的候选。
               Pair<Long, Integer> pair = maxHeap.poll();
               final long nextMaxSum = pair.getKey();
               final int i = pair.getValue();
+              // 1. 样例 1 中，观察本行执行后 ans 的变化（节选）  4 → 4 → 2 → 2。
               ans = nextMaxSum;
               if (i + 1 < absNums.length) {
                 maxHeap.offer(new Pair<>(nextMaxSum - absNums[i + 1], i + 1));
@@ -161,7 +165,7 @@ public class LT2386FindTheKSumOfAnArray {
           private int[] getAbsNums(int[] nums) {
             for (int i = 0; i < nums.length; ++i)
               nums[i] = Math.abs(nums[i]);
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 2. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
             Arrays.sort(nums);
             return nums;
           }

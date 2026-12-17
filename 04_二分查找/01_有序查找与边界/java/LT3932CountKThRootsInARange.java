@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3932 · 统计区间内的完全 K 次幂数量 / Count K-th Roots in a Range · Medium
+ * 配套笔记  ../LT_3932_二分查找_统计区间内的完全_K_次幂数量.md
+ * 手算样例 1（参数列表 → 参考结果）  [1,9,3] → 2
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1879
  * https://leetcode.cn/problems/count-k-th-roots-in-a-range/
  * 枚举
@@ -40,6 +43,7 @@ public class LT3932CountKThRootsInARange {
                     long y = 1;
                     for (int i = 0; i < k; i++) {
                         y *= x;
+                        // 1. 边界自测  令 y 恰好等于 r，不会进入这一分支。若改变比较符号，最小反例是什么？
                         if (y > r) {
                             break;
                         }
@@ -48,6 +52,7 @@ public class LT3932CountKThRootsInARange {
                         break;
                     }
                     if (l <= y && y <= r) {
+                        // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  1 → 2。
                         ans++;
                     }
                 }
@@ -70,6 +75,7 @@ public class LT3932CountKThRootsInARange {
             }
 
             private int f(int n, int k) {
+                // 1. 边界自测  令 n 恰好等于 0，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if (n < 0) {
                     return 0;
                 }
@@ -86,6 +92,7 @@ public class LT3932CountKThRootsInARange {
                 long res = 1;
                 for (; k > 0; k /= 2) {
                     if (k % 2 > 0) {
+                        // 2. 样例 1 中，观察本行执行后 res 的变化（节选）  3 → 27 → 1 → 1。
                         res *= x;
                     }
                     x *= x;

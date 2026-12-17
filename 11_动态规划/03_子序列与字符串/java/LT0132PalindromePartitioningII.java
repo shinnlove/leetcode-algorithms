@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 132 · 分割回文串 II / Palindrome Partitioning II · Hard
+ * 配套笔记  ../LT_0132_动态规划_分割回文串_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["aab"] → 1
+ * 自测  空前缀与首个元素相差一个位置。若状态下标代表长度，最后一个元素的下标要减一。
  * 11_动态规划 / 03_子序列与字符串 · 全局 #532
  * https://leetcode.cn/problems/palindrome-partitioning-ii/
  * 动态规划、递归、动态规划 (自顶向下)
@@ -48,6 +51,7 @@ public class LT0132PalindromePartitioningII {
                     Arrays.fill(row, true);
                 }
                 for (int i = n - 1; i >= 0; --i) {
+                    // 1. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
                     for (int j = i + 1; j < n; ++j) {
                         g[i][j] = s.charAt(i) == s.charAt(j) && g[i + 1][j - 1];
                     }
@@ -59,10 +63,12 @@ public class LT0132PalindromePartitioningII {
                 for (int i = 1; i < n; ++i) {
                     for (int j = 0; j <= i; ++j) {
                         if (g[j][i]) {
+                            // 2. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                             f[i] = Math.min(f[i], j > 0 ? 1 + f[j - 1] : 0);
                         }
                     }
                 }
+                // 3. 需要交出的状态是 f[n - 1]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[n - 1];
             }
         }
@@ -70,7 +76,7 @@ public class LT0132PalindromePartitioningII {
 
     /**
      * 解法 2 · 递归
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
+     * 以 dfs(s, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
      * 时间: O(n * 2 ^ n) 空间: O(n) for the recursion stack.
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning-ii.md
      */
@@ -88,6 +94,7 @@ public class LT0132PalindromePartitioningII {
                 int res = s.length();
                 for (int j = i; j < s.length(); j++) {
                     if (isPalindrome(s, i, j)) {
+                        // res 是滚动维护的历史最小值。新候选 1 + dfs(s, j + 1) 不能改进时保留原值。
                         res = Math.min(res, 1 + dfs(s, j + 1));
                     }
                 }
@@ -109,7 +116,6 @@ public class LT0132PalindromePartitioningII {
 
     /**
      * 解法 3 · 动态规划 (自顶向下)
-     * 递归参数保存本次分支的状态，返回值或回溯负责把该分支贡献带回上一层。
      * 时间: O(n ^ 2) 空间: O(n ^ 2)
      * 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/palindrome-partitioning-ii.md
      */
@@ -131,16 +137,17 @@ public class LT0132PalindromePartitioningII {
                     return 0;
                 }
                 if (dp[i] != -1) {
+                    // 1. 需要交出的状态是 dp[i]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return dp[i];
                 }
 
                 int res = s.length();
                 for (int j = i; j < s.length(); j++) {
                     if (isPalindrome(s, i, j)) {
+                        // 2. res 是滚动维护的历史最小值。新候选 1 + dfs(s, j + 1) 不能改进时保留原值。
                         res = Math.min(res, 1 + dfs(s, j + 1));
                     }
                 }
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i] = res;
                 return res;
             }
@@ -150,6 +157,7 @@ public class LT0132PalindromePartitioningII {
                     return true;
                 }
                 if (isPal[l][r] != null) {
+                    // 3. 需要交出的状态是 isPal[l][r]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                     return isPal[l][r];
                 }
                 isPal[l][r] = s.charAt(l) == s.charAt(r) && isPalindrome(s, l + 1, r - 1);

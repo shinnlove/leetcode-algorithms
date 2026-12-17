@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1552 · 两球之间的磁力 / Magnetic Force Between Two Balls · Medium
+ * 配套笔记  ../LT_1552_二分查找_两球之间的磁力.md
+ * 间距越大越难放满，求最大可行间距。
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,7],3] → 3
+ * 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
  * 04_二分查找 / 02_答案二分 · 全局 #498
  * https://leetcode.cn/problems/magnetic-force-between-two-balls/
  * 二分查找
@@ -35,12 +39,12 @@ public class LT1552MagneticForceBetweenTwoBalls {
 
             public int maxDistance(int[] position, int m) {
                 // 在篮子上放 m 个球，最大化任意两球间距的最小值。位置坐标达 10^9，不能按间距枚举所有放法； n\le 10^5，需要更快的判定。 间距越大能放下的球越少，存在单调性。排序后二分间距 f，从左到右贪心：与上一球距离至少为 f 才放入。用「无法放下 m 个」作为二分键，第一个失败的 f 的前驱即为最大可行间距。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 1. 先使 position 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(position);
                 this.position = position;
                 int l = 1, r = position[position.length - 1];
                 while (l < r) {
+                    // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     int mid = (l + r + 1) >> 1;
                     if (count(mid) >= m) {
                         l = mid;
@@ -57,6 +61,7 @@ public class LT1552MagneticForceBetweenTwoBalls {
                 for (int curr : position) {
                     if (curr - prev >= f) {
                         ++cnt;
+                        // 3. 样例 1 中，观察本行执行后 prev 的变化（节选）  7 → 3 → 7 → 4。
                         prev = curr;
                     }
                 }
@@ -75,13 +80,14 @@ public class LT1552MagneticForceBetweenTwoBalls {
     public static class Method2 {
         public static class Solution {
           public int maxDistance(int[] position, int m) {
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+            // 1. 先把 position 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
             Arrays.sort(position);
 
             int l = 1;
             int r = position[position.length - 1] - position[0];
 
             while (l < r) {
+              // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
               final int mid = r - (r - l) / 2;
               if (numBalls(position, mid) >= m) // There're too many balls.
                 l = mid;
@@ -94,6 +100,7 @@ public class LT1552MagneticForceBetweenTwoBalls {
 
           private int numBalls(int[] position, int force) {
             int balls = 0;
+            // 3. 样例 1 中，观察本行执行后 prevPosition 的变化（节选）  -4 → -2 → -3。
             int prevPosition = -force;
             for (final int pos : position)
               if (pos - prevPosition >= force) {

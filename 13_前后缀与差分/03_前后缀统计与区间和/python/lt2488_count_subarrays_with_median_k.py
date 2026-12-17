@@ -1,4 +1,7 @@
 # LeetCode 2488 · 统计中位数为 K 的子数组 / Count Subarrays With Median K · Hard
+# 配套笔记  ../LT_2488_前后缀与差分_统计中位数为_K_的子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,1,4,5],4] → 3
+# 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 # 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1147
 # https://leetcode.cn/problems/count-subarrays-with-median-k/
 # 遍历 + 计数、写法一：哈希表
@@ -28,13 +31,16 @@ class SolutionV1:
         ans = 1
         x = 0
         for v in nums[i + 1 :]:
+            # 1. 样例 1 中的一步  x=0, v=5, k=4 → x=1。
             x += 1 if v > k else -1
             ans += 0 <= x <= 1
+            # 2. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[x] += 1
         x = 0
         for j in range(i - 1, -1, -1):
             x += 1 if nums[j] > k else -1
             ans += 0 <= x <= 1
+            # 3. 本轮对 ans 的贡献是 cnt[-x] + cnt[-x + 1]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += cnt[-x] + cnt[-x + 1]
         return ans
 
@@ -55,10 +61,12 @@ class SolutionV2:
             elif x < k:
                 s -= 1
             else:
+                # 1. 本轮对 s 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += 1
             if not found_k:
                 cnt[s] += 1  # 统计 k 左边的前缀和的出现次数
             else:
+                # 2. 本轮对 ans 的贡献是 cnt[s] + cnt[s - 1]。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += cnt[s] + cnt[s - 1]
         return ans
 

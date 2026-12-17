@@ -1,4 +1,7 @@
 # LeetCode 2476 · 二叉搜索树最近节点查询 / Closest Nodes Queries in a Binary Search Tree · Medium
+# 配套笔记  ../LT_2476_二叉树与多叉树_二叉搜索树最近节点查询.md
+# 手算样例 1（参数列表 → 参考结果）  [[6,2,13,1,4,9,15,null,null,null,null,null,null,14],[2,5,16]] → [[2,2],[4,6],[15,-1]]
+# 自测  仅比较父子值可能漏掉祖先的限制。检查左、右子树中更深的节点是否也满足对应的范围。
 # 05_二叉树与多叉树 / 05_二叉搜索树 · 全局 #1645
 # https://leetcode.cn/problems/closest-nodes-queries-in-a-binary-search-tree/
 # 中序遍历 + 二分查找、显式栈深搜, 二分查找
@@ -32,10 +35,13 @@ class SolutionV1:
         self, root: Optional[TreeNode], queries: list[int]
     ) -> list[list[int]]:
         def dfs(root: Optional[TreeNode]):
+            # 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
             if root is None:
                 return
+            # 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.left)
             nums.append(root.val)
+            # 3. 跟踪右子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
             dfs(root.right)
 
         nums = []
@@ -43,6 +49,7 @@ class SolutionV1:
         ans = []
         for x in queries:
             # 定位第一个不小于目标值的位置，插入点可以等于区间右端。
+            # 4. 样例 1 中的一步  nums=[1,2,4,6,9,13,14,15], x=2 → i=1。
             i = bisect_left(nums, x + 1) - 1
             j = bisect_left(nums, x)
             mi = nums[i] if 0 <= i < len(nums) else -1
@@ -51,7 +58,6 @@ class SolutionV1:
         return ans
 
 # 解法 2 · 显式栈深搜, 二分查找
-# 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。
 # 时间 O(n + qlogn)，空间 O(n)；时间 O(n + qlog n)，空间 O(n + q)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/closest-nodes-queries-in-a-binary-search-tree.cpp
 # Time:  O(n + qlogn)

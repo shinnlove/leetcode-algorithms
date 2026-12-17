@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 387 · 字符串中的第一个唯一字符 / First Unique Character in a String · Easy
+ * 配套笔记  ../LT_0387_数组与哈希_字符串中的第一个唯一字符.md
+ * 找首个频数为一的位置。
+ * 手算样例 1（参数列表 → 参考结果）  ["leetcode"] → 0
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #268
  * https://leetcode.cn/problems/first-unique-character-in-a-string/
  * 计数、Iteration、枚举所有候选
@@ -44,6 +48,7 @@ public class LT0387FirstUniqueCharacterInAString {
                 int[] cnt = new int[26];
                 int n = s.length();
                 for (int i = 0; i < n; ++i) {
+                    // cnt 以 s.charAt(i) - 'a' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[s.charAt(i) - 'a'];
                 }
                 for (int i = 0; i < n; ++i) {
@@ -68,8 +73,10 @@ public class LT0387FirstUniqueCharacterInAString {
                 int res = s.length();
 
                 for (char ch = 'a'; ch <= 'z'; ch++) {
+                    // 1. 样例 1 中，观察本行执行后 firstIndex 的变化（节选）  -1 → -1 → 4 → 6。
                     int firstIndex = s.indexOf(ch);
                     if (firstIndex != -1 && s.lastIndexOf(ch) == firstIndex) {
+                        // 2. res 是滚动维护的历史最小值。新候选 firstIndex 不能改进时保留原值。
                         res = Math.min(res, firstIndex);
                     }
                 }

@@ -1,4 +1,7 @@
 // LeetCode 2222 · 选择建筑的方案数 / Number of Ways to Select Buildings · Medium
+// 配套笔记  ../LT_2222_前后缀与差分_选择建筑的方案数.md
+// 手算样例 1（参数列表 → 参考结果）  ["001101"] → 6
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1627
 // https://leetcode.cn/problems/number-of-ways-to-select-buildings/
 // 计数 + 枚举
@@ -22,8 +25,10 @@ public:
         long long ans = 0;
         for (int i = 0; i < n; ++i) {
             int x = s[i] - '0';
+            // 1. r 以 x 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             r[x]--;
             ans += 1LL * l[x ^ 1] * r[x ^ 1];
+            // 2. l 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             l[x]++;
         }
         return ans;
@@ -32,7 +37,6 @@ public:
 }
 
 // 解法 2 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return dp.back()[0] + dp.back()[1]` 给出了这一版最终取值的位置。
 // 时间 O(k * n) = O(n)，空间 O(k) = O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/number-of-ways-to-select-buildings.cpp
 namespace method2 {
@@ -47,9 +51,9 @@ public:
         vector<vector<int64_t>> dp(K, vector<int64_t>(2));  // dp[i][j]: number of ways of selecting i+1 buildings ending with type j
         for (const auto& c : s) {
             int j = c - '0';
+            // dp 以 0][j 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++dp[0][j];
             for (int i = 1; i < size(dp); ++i) {
-                // 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
                 dp[i][j] += dp[i - 1][1 ^ j];
             }
         }

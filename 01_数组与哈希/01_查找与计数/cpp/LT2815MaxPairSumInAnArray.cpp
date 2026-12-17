@@ -1,4 +1,7 @@
 // LeetCode 2815 · 数组中的最大数对和 / Max Pair Sum in an Array · Easy
+// 配套笔记  ../LT_2815_数组与哈希_数组中的最大数对和.md
+// 手算样例 1（参数列表 → 参考结果）  [[51,71,17,24,42]] → 88
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #1577
 // https://leetcode.cn/problems/max-pair-sum-in-an-array/
 // 枚举
@@ -19,11 +22,13 @@ public:
         auto f = [](int x) {
             int y = 0;
             for (; x; x /= 10) {
+                // 1. y 是滚动维护的历史最大值。新候选 x % 10 不能改进时保留原值。
                 y = max(y, x % 10);
             }
             return y;
         };
         for (int i = 0; i < n; ++i) {
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n; ++j) {
                 int v = nums[i] + nums[j];
                 if (ans < v && f(nums[i]) == f(nums[j])) {
@@ -37,7 +42,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。 完整实现位于本题的 C++ 文件。返回处 `return maxDigit` 给出了这一版最终取值的位置。
 // 时间 O(\Sigmalog(nums[i]))，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2815.%20Max%20Pair%20Sum%20in%20an%20Array
 namespace method2 {
@@ -51,6 +55,7 @@ class Solution {
     for (const int num : nums) {
       const int d = getMaxDigit(num);
       if (maxNum[d] > 0)
+        // 1. ans 是滚动维护的历史最大值。新候选 num + maxNum[d] 不能改进时保留原值。
         ans = max(ans, num + maxNum[d]);
       maxNum[d] = max(maxNum[d], num);
     }
@@ -62,6 +67,7 @@ class Solution {
   int getMaxDigit(int num) {
     int maxDigit = 0;
     while (num > 0) {
+      // 2. maxDigit 是滚动维护的历史最大值。新候选 num % 10 不能改进时保留原值。
       maxDigit = max(maxDigit, num % 10);
       num /= 10;
     }

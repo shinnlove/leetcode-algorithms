@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 3434 · 子数组操作后的最大频率 / Maximum Frequency After Subarray Operation · Medium
+ * 配套笔记  ../LT_3434_动态规划_子数组操作后的最大频率.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6],1] → 2
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1089
  * https://leetcode.cn/problems/maximum-frequency-after-subarray-operation/
  * 枚举所有候选、Kadane's Algorithm - I、Kadane's Algorithm - II
@@ -56,6 +59,7 @@ public class LT3434MaximumFrequencyAfterSubarrayOperation {
                             } else if (nums[j] == k) {
                                 cntK--;
                             }
+                            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                             res = Math.max(res, cnt + cntK);
                         }
                         cntK = tmp;
@@ -87,6 +91,7 @@ public class LT3434MaximumFrequencyAfterSubarrayOperation {
                     for (int num : nums) {
                         if (num == i) cnt++;
                         if (num == k) cnt--;
+                        // cnt 是滚动维护的历史最大值。新候选 0 不能改进时保留原值。
                         cnt = Math.max(cnt, 0);
                         res = Math.max(res, cntK + cnt);
                     }
@@ -108,8 +113,10 @@ public class LT3434MaximumFrequencyAfterSubarrayOperation {
                 Map<Integer, Integer> cnt = new HashMap<>();
                 int res = 0;
                 for (int num : nums) {
+                    // 1. 查 cnt 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     int prev = Math.max(cnt.getOrDefault(num, 0), cnt.getOrDefault(k, 0));
                     cnt.put(num, prev + 1);
+                    // 2. 查 cnt 时，键 k 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     res = Math.max(res, cnt.get(num) - cnt.getOrDefault(k, 0));
                 }
                 return cnt.getOrDefault(k, 0) + res;

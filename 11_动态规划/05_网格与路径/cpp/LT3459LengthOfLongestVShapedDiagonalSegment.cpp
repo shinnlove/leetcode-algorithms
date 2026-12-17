@@ -1,4 +1,7 @@
 // LeetCode 3459 · 最长 V 形对角线段的长度 / Length of Longest V-Shaped Diagonal Segment · Hard
+// 配套笔记  ../LT_3459_动态规划_最长_V_形对角线段的长度.md
+// 手算样例 1（参数列表 → 参考结果）  [[[2,2,1,2,2],[2,0,2,2,0],[2,0,1,1,0],[1,0,2,2,2],[2,0,0,2,2]]] → 5
+// 自测  先推一个只有一行的输入，检查起点与第一条边的处理，避免从不存在的相邻位置转移。
 // 11_动态规划 / 05_网格与路径 · 全局 #1524
 // https://leetcode.cn/problems/length-of-longest-v-shaped-diagonal-segment/
 // 记忆化搜索
@@ -14,6 +17,7 @@ namespace method1 {
 class Solution {
 public:
     static constexpr int MAXN = 501;
+    // 1. 分开记录 f 的初始状态和递推结果。检查初值是否也可能是一个有效答案。
     int f[MAXN][MAXN][4][2];
 
     int lenOfVDiagonal(vector<vector<int>>& grid) {
@@ -23,6 +27,7 @@ public:
 
         auto dfs = [&](this auto&& dfs, int i, int j, int k, int cnt) -> int {
             if (f[i][j][k][cnt] != -1) {
+                // 2. 需要交出的状态是 f[i][j][k][cnt]。从这一格反推，检查最小输入时是否已经填入了正确初值。
                 return f[i][j][k][cnt];
             }
             int x = i + dirs[k];
@@ -34,6 +39,7 @@ public:
             }
             int res = dfs(x, y, k, cnt);
             if (cnt > 0) {
+                // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, dfs(x, y, (k + 1) % 4, 0));
             }
             f[i][j][k][cnt] = 1 + res;
@@ -56,6 +62,7 @@ public:
 }
 
 // 解法 2 · 优化前
+// 以 dfs(i, j, k, true, 2) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // 想象有一个人在网格图上移动，按照题目要求，移动经过的值必须为 $1,2,0,2,0,\dots$ 由于至多转弯一次，所以移动路径不会形成环，可以写一个记忆化搜索，模拟人在网格图上的移动。 定义 $dfs(i,j,k,canTurn,target)$ 表示在如下约束下的最长移动步数。 - 上一步的位置在 $(i,j)$。（定义成上一步，方便编程实现） - 移动方向为 $DIRS[k]$，其中 $DIRS$ 是一个长为 $4$ 的方向数组。 - 是否可以右转，用布尔值 $canTurn$ 表示。 - 当前位置的目标值必须等于 $target$。 转移： - 设 $(i',j')$ 是从 $(i,j)$ 向 $DIRS[k]$ 方向移动一步后的位置。 - 直行：递归到 $dfs(i',j',k,canTurn, 2-target)$。这里用 $2-target$ 来实现 $2$ 和 $0$ 的切换。也可以写成 $target\oplus 2$。
 // 按状态计：若实际展开 S 个调用、所有调用合计枚举 E 个转移，则时间 O(S+E+C)，C 为容器操作、复制及字符串处理的总成本；调用深度 D，活跃表项及缓冲 M，辅助 O(D+M)。该补充实现未单独核实仅用输入长度表示的紧界。
 // 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/weekly/437/d/README.md
@@ -81,6 +88,7 @@ public:
             }
             res = dfs(i, j, k, can_turn, 2 - target) + 1; // 直行
             if (can_turn) {
+                // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                 res = max(res, dfs(i, j, (k + 1) % 4, false, 2 - target) + 1); // 右转
             }
             return res;
@@ -102,7 +110,6 @@ public:
 }
 
 // 解法 3 · 动态规划
-// 完整实现位于本题的 C++ 文件。返回处 `return result` 给出了这一版最终取值的位置。
 // 时间 O(n * m)，空间 O(n * m)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/length-of-longest-v-shaped-diagonal-segment.cpp
 namespace method3 {

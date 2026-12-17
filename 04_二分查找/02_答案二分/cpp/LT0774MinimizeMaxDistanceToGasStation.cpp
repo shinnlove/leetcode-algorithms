@@ -1,4 +1,7 @@
 // LeetCode 774 · 最小化去加油站的最大距离 / Minimize Max Distance to Gas Station · Hard
+// 配套笔记  ../LT_0774_二分查找_最小化去加油站的最大距离.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,3,4,5,6,7,8,9,10],9] → 0.5
+// 自测  选两个相邻候选值检验可行性。判断从假到真还是从真到假，再决定最终取哪一侧的边界。
 // 04_二分查找 / 02_答案二分 · 全局 #1570
 // https://leetcode.cn/problems/minimize-max-distance-to-gas-station/
 // 二分查找（浮点数二分）
@@ -23,8 +26,10 @@ public:
             return s <= k;
         };
         while (right - left > 1e-6) {
+            // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             double mid = (left + right) / 2.0;
             if (check(mid)) {
+                // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                 right = mid;
             } else {
                 left = mid;
@@ -36,7 +41,6 @@ public:
 }
 
 // 解法 2 · 递归调用实现
-// 代码使用递归调用。与首解相比，省去二分定位。 完整实现位于本题的 C++ 文件。返回处 `return true` 给出了这一版最终取值的位置。
 // 时间 O(nlog \frac{max - min}{10^{-6}})，空间 O(1)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/774.%20Minimize%20Max%20Distance%20to%20Gas%20Station
 namespace method2 {
@@ -64,6 +68,7 @@ class Solution {
   bool check(const vector<int>& stations, int k, double m) {
     for (int i = 1; i < stations.size(); ++i) {
       const int diff = stations[i] - stations[i - 1];
+      // 边界自测  令 diff 恰好等于 m，不会进入这一分支。若改变比较符号，最小反例是什么？
       if (diff > m) {
         k -= ceil(diff / m) - 1;
         if (k < 0)

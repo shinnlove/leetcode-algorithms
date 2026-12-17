@@ -1,4 +1,8 @@
 // LeetCode 1631 · 最小体力消耗路径 / Path With Minimum Effort · Medium
+// 配套笔记  ../LT_1631_图与网格搜索_最小体力消耗路径.md
+// 给定体力阈值后判断可达。
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,2],[3,8,2],[5,3,5]]] → 2
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #418
 // https://leetcode.cn/problems/path-with-minimum-effort/
 // 并查集、二分查找 + BFS、堆优化的 Dijkstra 算法
@@ -19,7 +23,6 @@ public:
         iota(p.begin(), p.end(), 0);
     }
 
-    // 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
     bool unite(int a, int b) {
         int pa = find(a), pb = find(b);
         if (pa == pb) {
@@ -37,6 +40,7 @@ public:
 
     int find(int x) {
         if (p[x] != x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             p[x] = find(p[x]);
         }
         return p[x];
@@ -66,7 +70,7 @@ public:
                 }
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 2. 直接重排 edges 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(edges.begin(), edges.end());
         UnionFind uf(m * n);
         for (auto& [h, a, b] : edges) {
@@ -93,10 +97,10 @@ public:
             bool vis[m][n];
             memset(vis, false, sizeof(vis));
             queue<pair<int, int>> q{{{0, 0}}};
+            // 1. 记录已访问的位置 0, 0。若其他路径也能到达这里，需要判断标记的有效期。
             vis[0][0] = true;
             int dirs[5] = {-1, 0, 1, 0, -1};
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [i, j] = q.front();
                 q.pop();
                 if (i == m - 1 && j == n - 1) {
@@ -106,6 +110,7 @@ public:
                     int x = i + dirs[k], y = j + dirs[k + 1];
                     if (x >= 0 && x < m && y >= 0 && y < n && !vis[x][y] && abs(heights[x][y] - heights[i][j]) <= h) {
                         q.push({x, y});
+                        // 2. 记录已访问的位置 x, y。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[x][y] = true;
                     }
                 }
@@ -138,12 +143,13 @@ public:
         int dist[m][n];
         memset(dist, 0x3f, sizeof(dist));
         dist[0][0] = 0;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         int dirs[5] = {0, 1, 0, -1, 0};
         using T = tuple<int, int, int>;
+        // 2. greater 使优先队列先取较小项，和 C++ 默认的最大值优先相反。
         priority_queue<T, vector<T>, greater<T>> pq;
         pq.emplace(0, 0, 0);
         while (!pq.empty()) {
-            // 取出当前优先级最高的候选，后续更新可能产生新的候选。
             auto [t, i, j] = pq.top();
             pq.pop();
             for (int k = 0; k < 4; ++k) {

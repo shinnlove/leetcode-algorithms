@@ -1,4 +1,8 @@
 # LeetCode 1838 · 最高频元素的频数 / Frequency of the Most Frequent Element · Medium
+# 配套笔记  ../LT_1838_滑动窗口_最高频元素的频数.md
+# 排序后用窗口总差计算提升到右端值的成本。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,4],5] → 3
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #372
 # https://leetcode.cn/problems/frequency-of-the-most-frequent-element/
 # 排序 + 前缀和 + 二分查找、排序 + 双指针、前缀和 + 二分查找
@@ -30,13 +34,14 @@ class SolutionV1:
             return False
 
         n = len(nums)
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         s = list(accumulate(nums, initial=0))
         l, r = 1, n
         while l < r:
             mid = (l + r + 1) >> 1
             if check(mid):
+                # 2. 样例 1 中的一步  mid=2 → l=2。
                 l = mid
             else:
                 r = mid - 1
@@ -48,7 +53,7 @@ class SolutionV1:
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1800-1899/1838.Frequency%20of%20the%20Most%20Frequent%20Element/README.md
 class SolutionV2:
     def maxFrequency(self, nums: list[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums.sort()
         ans = 1
         s = j = 0
@@ -57,6 +62,7 @@ class SolutionV2:
             while s > k:
                 s -= nums[i] - nums[j]
                 j += 1
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, i - j + 1)
         return ans
 
@@ -66,7 +72,7 @@ class SolutionV2:
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/frequency-of-the-most-frequent-element.md
 class SolutionV3:
     def maxFrequency(self, nums: List[int], k: int) -> int:
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 1. 先使 nums 有序，后面的二分才能根据中点判断整侧元素。
         nums.sort()
         n = len(nums)
         prefix_sum = [0] * (n + 1)
@@ -82,6 +88,7 @@ class SolutionV3:
                 need = (i - m + 1) * nums[i] - curSum
                 if need <= k:
                     r = m - 1
+                    # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
                     res = max(res, i - m + 1)
                 else:
                     l = m + 1

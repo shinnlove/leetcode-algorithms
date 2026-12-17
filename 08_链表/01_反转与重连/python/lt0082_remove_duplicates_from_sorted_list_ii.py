@@ -1,4 +1,8 @@
 # LeetCode 82 · 删除排序链表中的重复元素 II / Remove Duplicates from Sorted List II · Medium
+# 配套笔记  ../LT_0082_链表_删除排序链表中的重复元素_II.md
+# 整组重复值都要删除。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,3,4,4,5]] → [1,2,5]
+# 自测  画出前驱、当前节点和原后继。改写一条链接前，确认余下节点仍然可以找到。
 # 08_链表 / 01_反转与重连 · 全局 #156
 # https://leetcode.cn/problems/remove-duplicates-from-sorted-list-ii/
 # 一次遍历
@@ -27,6 +31,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 #         self.next = next
 class SolutionV1:
     def deleteDuplicates(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        # 1. 哨兵给第一个真实节点补一个前驱，接链时无须为头节点另写一套逻辑。
         dummy = pre = ListNode(next=head)
         cur = head
         while cur:
@@ -35,6 +40,7 @@ class SolutionV1:
             if pre.next == cur:
                 pre = cur
             else:
+                # 2. 样例 1 中的一步  cur.next=4→4→5, cur=3→4→4→5 → pre.next=4→4→5。
                 pre.next = cur.next
             cur = cur.next
         return dummy.next

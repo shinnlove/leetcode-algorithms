@@ -1,4 +1,8 @@
 # LeetCode 88 · 合并两个有序数组 / Merge Sorted Array · Easy
+# 配套笔记  ../LT_0088_双指针_合并两个有序数组.md
+# 从后往前合并，避免覆盖未读数据。
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,0,0,0],3,[2,5,6],3] → [1,2,2,3,5,6]
+# 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 # 02_双指针 / 01_相向与同向指针 · 全局 #89
 # https://leetcode.cn/problems/merge-sorted-array/
 # 双指针、排序、Three Pointers With Extra Space
@@ -23,8 +27,10 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0000-0099/0088.Merge%20Sorted%20Array/README.md
 class SolutionV1:
     def merge(self, nums1: list[int], m: int, nums2: list[int], n: int) -> None:
+        # 1. 样例 1 中的一步  m=3, n=3 → k=5。
         k = m + n - 1
         i, j = m - 1, n - 1
+        # 2. 边界自测  令 j 恰好等于 0，仍会进入循环体。若改变比较符号，最小反例是什么？
         while j >= 0:
             if i >= 0 and nums1[i] > nums2[j]:
                 nums1[k] = nums1[i]
@@ -44,7 +50,7 @@ class SolutionV2:
         Do not return anything, modify nums1 in-place instead.
         """
         nums1[m:] = nums2[:n]
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        # 先把 nums1 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         nums1.sort()
 
 # 解法 3 · Three Pointers With 使用辅助缓冲区

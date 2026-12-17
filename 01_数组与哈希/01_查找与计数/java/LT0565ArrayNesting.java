@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 565 · 数组嵌套 / Array Nesting · Medium
+ * 配套笔记  ../LT_0565_数组与哈希_数组嵌套.md
+ * 手算样例 1（参数列表 → 参考结果）  [[5,4,0,3,1,6,2]] → 4
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #1848
  * https://leetcode.cn/problems/array-nesting/
  * 图、原地标记
@@ -43,6 +46,7 @@ public class LT0565ArrayNesting {
                     if (vis[i]) {
                         continue;
                     }
+                    // 1. 样例 1 中，观察本行执行后 cur 的变化（节选）  5 → 4 → 3。
                     int cur = nums[i], m = 1;
                     vis[cur] = true;
                     while (nums[cur] != nums[i]) {
@@ -50,6 +54,7 @@ public class LT0565ArrayNesting {
                         m++;
                         vis[cur] = true;
                     }
+                    // 2. res 是滚动维护的历史最大值。新候选 m 不能改进时保留原值。
                     res = Math.max(res, m);
                 }
                 return res;
@@ -76,6 +81,7 @@ public class LT0565ArrayNesting {
                         j = k;
                         ++cnt;
                     }
+                    // ans 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
                     ans = Math.max(ans, cnt);
                 }
                 return ans;

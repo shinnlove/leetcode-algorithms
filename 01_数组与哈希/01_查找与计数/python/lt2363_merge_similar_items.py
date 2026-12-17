@@ -1,4 +1,7 @@
 # LeetCode 2363 · 合并相似的物品 / Merge Similar Items · Easy
+# 配套笔记  ../LT_2363_数组与哈希_合并相似的物品.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,1],[4,5],[3,8]],[[3,1],[1,5]]] → [[1,6],[3,9],[4,5]]
+# 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 # 01_数组与哈希 / 01_查找与计数 · 全局 #1992
 # https://leetcode.cn/problems/merge-similar-items/
 # 哈希表或数组
@@ -26,8 +29,8 @@ class SolutionV1:
     ) -> list[list[int]]:
         cnt = Counter()
         for v, w in chain(items1, items2):
+            # 样例 1 中的一步  v=1, w=1 → cnt[1]=1。
             cnt[v] += w
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         return [[v, w] for v, w in sorted(cnt.items())]
 
 Solution = SolutionV1

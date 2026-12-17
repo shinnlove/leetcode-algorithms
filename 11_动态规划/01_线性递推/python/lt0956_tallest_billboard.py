@@ -1,4 +1,7 @@
 # LeetCode 956 · 最高的广告牌 / Tallest Billboard · Hard
+# 配套笔记  ../LT_0956_动态规划_最高的广告牌.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,2,3,6]] → 6
+# 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
 # 11_动态规划 / 01_线性递推 · 全局 #1894
 # https://leetcode.cn/problems/tallest-billboard/
 # 记忆化搜索、动态规划
@@ -22,12 +25,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0956.Tallest%20Billboard/README.md
 class SolutionV1:
     def tallestBillboard(self, rods: list[int]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, j: int) -> int:
             if i >= len(rods):
                 return 0 if j == 0 else -inf
             ans = max(dfs(i + 1, j), dfs(i + 1, j + rods[i]))
+            # 2. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, dfs(i + 1, abs(rods[i] - j)) + min(j, rods[i]))
             return ans
 
@@ -49,11 +53,13 @@ class SolutionV2:
             for j in range(t + 1):
                 f[i][j] = f[i - 1][j]
                 if j >= x:
+                    # 1. 写入 f[i][j] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                     f[i][j] = max(f[i][j], f[i - 1][j - x])
                 if j + x <= t:
                     f[i][j] = max(f[i][j], f[i - 1][j + x] + x)
                 if j < x:
                     f[i][j] = max(f[i][j], f[i - 1][x - j] + x - j)
+        # 2. 需要交出的状态是 f[n][0]。从这一格反推，检查最小输入时是否已经填入了正确初值。
         return f[n][0]
 
 Solution = SolutionV1
@@ -61,7 +67,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 动态规划、哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n * 3^(n/2))，空间 O(3^(n/2))
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/tallest-billboard.cpp
 # Time:  O(n * 3^(n/2))

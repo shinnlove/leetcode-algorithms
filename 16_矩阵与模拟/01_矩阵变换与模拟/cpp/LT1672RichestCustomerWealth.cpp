@@ -1,4 +1,7 @@
 // LeetCode 1672 · 最富有客户的资产总量 / Richest Customer Wealth · Easy
+// 配套笔记  ../LT_1672_矩阵与模拟_最富有客户的资产总量.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2,3],[3,2,1]]] → 6
+// 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 // 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #531
 // https://leetcode.cn/problems/richest-customer-wealth/
 // 求和
@@ -16,6 +19,7 @@ public:
     int maximumWealth(vector<vector<int>>& accounts) {
         int ans = 0;
         for (auto& v : accounts) {
+            // ans 是滚动维护的历史最大值。新候选 accumulate(v.begin(), v.end(), 0) 不能改进时保留原值。
             ans = max(ans, accumulate(v.begin(), v.end(), 0));
         }
         return ans;

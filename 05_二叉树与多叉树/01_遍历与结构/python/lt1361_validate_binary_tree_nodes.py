@@ -1,4 +1,7 @@
 # LeetCode 1361 · 验证二叉树 / Validate Binary Tree Nodes · Medium
+# 配套笔记  ../LT_1361_二叉树与多叉树_验证二叉树.md
+# 手算样例 1（参数列表 → 参考结果）  [4,[1,-1,3,-1],[2,-1,-1,-1]] → true
+# 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
 # 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1224
 # https://leetcode.cn/problems/validate-binary-tree-nodes/
 # 并查集、入度统计 + BFS、深度优先搜索
@@ -27,10 +30,12 @@ class SolutionV1:
     ) -> bool:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         p = list(range(n))
+        # 2. 样例 1 中的一步  n=4 → vis=[False,False,False,False]。
         vis = [False] * n
         for i, (a, b) in enumerate(zip(leftChild, rightChild)):
             for j in (a, b):
@@ -38,6 +43,7 @@ class SolutionV1:
                     if vis[j] or find(i) == find(j):
                         return False
                     p[find(i)] = find(j)
+                    # 3. 记录已访问的位置 j。若其他路径也能到达这里，需要判断标记的有效期。
                     vis[j] = True
                     n -= 1
         return n == 1
@@ -60,7 +66,6 @@ class SolutionV2:
         q = deque([root])
         vis = {root}
         while q:
-            # 从队首取出待扩展状态；新发现的状态从队尾加入。
             i = q.popleft()
             for j in (leftChild[i], rightChild[i]):
                 if j != -1:
@@ -71,6 +76,7 @@ class SolutionV2:
         return len(vis) == n
 
 # 解法 3 · 深度优先搜索
+# 以 dfs(i) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 # A valid binary tree must have exactly one root (a node with no parent), every other node must have exactly one parent, and all nodes must be reachable from the root without cycles. The key insight is that we can identify the root as the only node that never appears as a child, then use DFS to verify that we can reach all n nodes without revisiting any node.
 # 时间: O(n) 空间: O(n)
 # 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/validate-binary-tree-nodes.md

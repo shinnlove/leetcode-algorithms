@@ -15,6 +15,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1541 · 平衡括号字符串的最少插入次数 / Minimum Insertions to Balance a Parentheses String · Medium
+ * 配套笔记  ../LT_1541_栈与队列_平衡括号字符串的最少插入次数.md
+ * 手算样例 1（参数列表 → 参考结果）  ["(()))"] → 1
+ * 自测  用只剩一个待处理元素的状态推演最后一次取出。检查取出前的空容器判定以及结束时的剩余元素。
  * 06_栈与队列 / 01_栈队列与解析 · 全局 #801
  * https://leetcode.cn/problems/minimum-insertions-to-balance-a-parentheses-string/
  * 贪心、逐项迭代
@@ -66,7 +69,6 @@ public class LT1541MinimumInsertionsToBalanceAParenthesesString {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return neededRight + missingLeft + missingRight` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1541.%20Minimum%20Insertions%20to%20Balance%20a%20Parentheses%20String
      */
@@ -84,6 +86,7 @@ public class LT1541MinimumInsertionsToBalanceAParenthesesString {
                   ++missingRight;
                   --neededRight;
                 }
+                // 样例 1 中，观察本行执行后 neededRight 的变化（节选）  2 → 4。
                 neededRight += 2;
               } else if (--neededRight < 0) { // c == ')'
                 // e.g. "()))..."
@@ -99,7 +102,6 @@ public class LT1541MinimumInsertionsToBalanceAParenthesesString {
 
     /**
      * 解法 3 · 单调栈
-     * 代码使用双端队列、显式栈。 完整实现位于本题的 Java 文件。返回处 `return insertions` 给出了这一版最终取值的位置。
      * 设 n 为输入中被读入的元素或字符总数。逐项扫描与栈/索引操作合计 O(n)，哈希操作按期望常数计。含缓冲的辅助空间上界 O(n)。
      * 参考 https://github.com/fishercoder1534/Leetcode/blob/2f4222c1daa9cd58d2a8d4074d9637f52e240e9f/src/main/java/com/fishercoder/solutions/secondthousand/_1541.java
      */
@@ -120,6 +122,7 @@ public class LT1541MinimumInsertionsToBalanceAParenthesesString {
             for (int i = 0; i < s.length(); i++) {
                 char c = s.charAt(i);
                 if (c == '(') {
+                    // 1. 样例 1 中，观察本行执行后 stack 的变化（节选）  [(] → [(,(]。
                     stack.push(c);
                 } else {
                     if (stack.isEmpty()) {
@@ -136,6 +139,7 @@ public class LT1541MinimumInsertionsToBalanceAParenthesesString {
                     }
                 }
             }
+            // 2. 相等时是否移除旧候选由比较符号决定。把连续两个相等值代入这里自测。
             while (!stack.isEmpty()) {
                 insertions += 2;
                 stack.pop();

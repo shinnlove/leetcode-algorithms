@@ -1,4 +1,7 @@
 // LeetCode 3005 · 最大频率元素计数 / Count Elements With Maximum Frequency · Easy
+// 配套笔记  ../LT_3005_数组与哈希_最大频率元素计数.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,2,2,3,1,4]] → 4
+// 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
 // 01_数组与哈希 / 01_查找与计数 · 全局 #841
 // https://leetcode.cn/problems/count-elements-with-maximum-frequency/
 // 计数
@@ -16,6 +19,7 @@ public:
     int maxFrequencyElements(vector<int>& nums) {
         int cnt[101]{};
         for (int x : nums) {
+            // 1. cnt 以 x 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++cnt[x];
         }
         int ans = 0, mx = -1;
@@ -24,6 +28,7 @@ public:
                 mx = x;
                 ans = x;
             } else if (mx == x) {
+                // 2. 本轮对 ans 的贡献是 x。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += x;
             }
         }
@@ -33,7 +38,6 @@ public:
 }
 
 // 解法 2 · 频数表
-// 代码使用散列表。 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 // 时间 O(n)，空间 O(n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/count-elements-with-maximum-frequency.cpp
 namespace method2 {
@@ -47,6 +51,7 @@ public:
         unordered_map<int, int> cnt;
         int mx = 0;
         for (const auto& x : nums) {
+            // mx 是滚动维护的历史最大值。新候选 ++cnt[x] 不能改进时保留原值。
             mx = max(mx, ++cnt[x]);
         }
         int result = 0;

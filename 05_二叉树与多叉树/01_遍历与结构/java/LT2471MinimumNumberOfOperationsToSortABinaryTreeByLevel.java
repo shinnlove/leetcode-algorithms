@@ -19,6 +19,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2471 · 逐层排序二叉树所需的最少操作数目 / Minimum Number of Operations to Sort a Binary Tree by Level · Medium
+ * 配套笔记  ../LT_2471_二叉树与多叉树_逐层排序二叉树所需的最少操作数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,4,3,7,6,8,5,null,null,null,null,9,null,10]] → 3
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1157
  * https://leetcode.cn/problems/minimum-number-of-operations-to-sort-a-binary-tree-by-level/
  * BFS + 离散化 + 元素交换
@@ -54,17 +57,19 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
                 int ans = 0;
                 while (!q.isEmpty()) {
                     List<Integer> t = new ArrayList<>();
+                    // 1. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
                         t.add(node.val);
                         if (node.left != null) {
+                            // 2. 样例 1 中，观察本行执行后 q 的变化（节选）  [树节点(4)] → [树节点(3),树节点(7)] → [树节点(7),树节点(6),树节点(8)] → [树节点(5),树节点(9)]。
                             q.offer(node.left);
                         }
                         if (node.right != null) {
                             q.offer(node.right);
                         }
                     }
+                    // 3. 本轮对 ans 的贡献是 f(t)。手推时保留累加前后的两个值，检查是否多算了一次。
                     ans += f(t);
                 }
                 return ans;
@@ -73,7 +78,6 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
             private int f(List<Integer> t) {
                 int n = t.size();
                 List<Integer> alls = new ArrayList<>(t);
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 alls.sort((a, b) -> a - b);
                 Map<Integer, Integer> m = new HashMap<>();
                 for (int i = 0; i < n; ++i) {
@@ -104,7 +108,6 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
 
     /**
      * 解法 2 · 广度优先搜索、排序
-     * 用队列保存当前待处理的节点或状态，出队后再扩展下一批。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2471.%20Minimum%20Number%20of%20Operations%20to%20Sort%20a%20Binary%20Tree%20by%20Level
      */
@@ -122,8 +125,8 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
               List<Integer> vals = new ArrayList<>();
               List<Integer> ids = new ArrayList<>();
               for (int sz = q.size(); sz > 0; --sz) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 TreeNode node = q.poll();
+                // 样例 1 中，观察本行执行后 vals 的变化（节选）  [1] → [4] → [4,3] → [7]。
                 vals.add(node.val);
                 if (node.left != null)
                   q.offer(node.left);
@@ -132,7 +135,6 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
               }
               for (int i = 0; i < vals.size(); ++i)
                 ids.add(i);
-              // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
               Collections.sort(ids, (i, j) -> vals.get(i) - vals.get(j));
               for (int i = 0; i < ids.size(); ++i)
                 for (; ids.get(i) != i; ++ans)
@@ -153,7 +155,6 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
 
     /**
      * 解法 3 · 哈希表、哈希集合、排序、队列
-     * 代码使用哈希集合。 用队列保存当前待处理的节点或状态，出队后再扩展下一批。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
      * 按操作计，时间 O(L+Σ sⱼ log(sⱼ+1)+K)。L 计其余扫描、键比较、复制与元素移动，sⱼ 为第 j 次排序的元素数（按常数时间比较键），K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2401_2500/s2471_minimum_number_of_operations_to_sort_a_binary_tree_by_level/Solution.java
      */
@@ -172,10 +173,10 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
                     q.add(root.right);
                 }
                 while (!q.isEmpty()) {
+                    // 1. 样例 1 中，观察本行执行后 size 的变化（节选）  2 → 4 → 2。
                     int size = q.size();
                     List<Integer> al = new ArrayList<>();
                     while (size-- > 0) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         TreeNode node = q.poll();
                         assert node != null;
                         if (node.left != null) {
@@ -187,6 +188,7 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
                             q.add(node.right);
                         }
                     }
+                    // 2. 本轮对 count 的贡献是 helper(al)。手推时保留累加前后的两个值，检查是否多算了一次。
                     count += helper(al);
                 }
                 return count;
@@ -198,7 +200,7 @@ public class LT2471MinimumNumberOfOperationsToSortABinaryTreeByLevel {
                 for (int i = 0; i < sorted.length; i++) {
                     sorted[i] = list.get(i);
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 3. 直接重排 sorted 会改变下标对应的元素。后面若需要原下标，必须另行保留。
                 Arrays.sort(sorted);
                 Map<Integer, Integer> ind = new HashMap<>();
                 for (int i = 0; i < list.size(); i++) {

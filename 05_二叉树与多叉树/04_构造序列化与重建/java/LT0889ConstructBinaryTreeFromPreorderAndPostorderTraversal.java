@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 889 · 从前序与后序遍历序列构造二叉树 / Construct Binary Tree from Preorder and Postorder Traversal · Medium
+ * 配套笔记  ../LT_0889_二叉树与多叉树_从前序与后序遍历序列构造二叉树.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,4,5,3,6,7],[4,5,2,6,7,3,1]] → [1,2,3,4,5,6,7]
+ * 自测  用只有右孩子的树试推。缺失的左孩子和已经读完输入是两种不同情况。
  * 05_二叉树与多叉树 / 04_构造序列化与重建 · 全局 #1542
  * https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-postorder-traversal/
  * 递归、递归的另一种写法、逐项迭代
@@ -49,6 +52,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
             public TreeNode constructFromPrePost(int[] preorder, int[] postorder) {
                 this.preorder = preorder;
                 for (int i = 0; i < postorder.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 pos 的变化（节选）  {4:0} → {4:0,5:1} → {2:2,4:0,5:1} → {2:2,4:0,5:1,6:3}。
                     pos.put(postorder[i], i);
                 }
                 return dfs(0, preorder.length - 1, 0, postorder.length - 1);
@@ -64,6 +68,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
                 }
                 int i = pos.get(preorder[a + 1]);
                 int m = i - c + 1;
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 root.left = dfs(a + 1, a + m, c, i);
                 root.right = dfs(a + m + 1, b, i + 1, d - 1);
                 return root;
@@ -100,6 +105,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
             public TreeNode constructFromPrePost(int[] preorder, int[] postorder) {
                 this.preorder = preorder;
                 for (int i = 0; i < postorder.length; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 pos 的变化（节选）  {4:0} → {4:0,5:1} → {2:2,4:0,5:1} → {2:2,4:0,5:1,6:3}。
                     pos.put(postorder[i], i);
                 }
                 return dfs(0, 0, preorder.length);
@@ -115,6 +121,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
                 }
                 int k = pos.get(preorder[i + 1]);
                 int m = k - j + 1;
+                // 2. 跟踪左子树的调用。子节点为空时，递归出口会怎样影响父节点的结果？
                 root.left = dfs(i + 1, j, m);
                 root.right = dfs(i + m + 1, k + 1, n - m - 1);
                 return root;
@@ -124,7 +131,6 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
 
     /**
      * 解法 3 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(n)，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/889.%20Construct%20Binary%20Tree%20from%20Preorder%20and%20Postorder%20Traversal
      */
@@ -141,6 +147,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
 
           private TreeNode build(int[] pre, int preStart, int preEnd, int[] post, int postStart,
                                  int postEnd, Map<Integer, Integer> postToIndex) {
+            // 1. 边界自测  令 preStart 恰好等于 preEnd，不会进入这一分支。若改变比较符号，最小反例是什么？
             if (preStart > preEnd)
               return null;
             if (preStart == preEnd)
@@ -151,6 +158,7 @@ public class LT0889ConstructBinaryTreeFromPreorderAndPostorderTraversal {
             final int leftRootPostIndex = postToIndex.get(leftRootVal);
             final int leftSize = leftRootPostIndex - postStart + 1;
 
+            // 2. 样例 1 中，观察本行执行后 root 的变化（节选）  树节点(1) → 树节点(2) → 树节点(3)。
             TreeNode root = new TreeNode(rootVal);
             root.left = build(pre, preStart + 1, preStart + leftSize, post, postStart, leftRootPostIndex,
                               postToIndex);

@@ -1,4 +1,7 @@
 // LeetCode 1052 · 爱生气的书店老板 / Grumpy Bookstore Owner · Medium
+// 配套笔记  ../LT_1052_滑动窗口_爱生气的书店老板.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,1,2,1,1,7,5],[0,1,0,1,0,1,0,1],3] → 16
+// 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 // 03_滑动窗口 / 01_变长窗口 · 全局 #1034
 // https://leetcode.cn/problems/grumpy-bookstore-owner/
 // 滑动窗口、枚举所有候选
@@ -26,6 +29,7 @@ public:
         for (int i = minutes; i < n; ++i) {
             cnt += customers[i] * grumpy[i];
             cnt -= customers[i - minutes] * grumpy[i - minutes];
+            // mx 是滚动维护的历史最大值。新候选 cnt 不能改进时保留原值。
             mx = max(mx, cnt);
             tot += customers[i] * (grumpy[i] ^ 1);
         }
@@ -45,6 +49,7 @@ public:
         int res = 0, n = customers.size();
         for (int i = 0; i < n; i++) {
             if (grumpy[i] == 0) {
+                // 1. 本轮对 res 的贡献是 customers[i]。手推时保留累加前后的两个值，检查是否多算了一次。
                 res += customers[i];
             }
         }
@@ -54,9 +59,11 @@ public:
             int cur = 0;
             for (int j = i; j < i + minutes; j++) {
                 if (grumpy[j] == 1) {
+                    // 2. 本轮对 cur 的贡献是 customers[j]。手推时保留累加前后的两个值，检查是否多算了一次。
                     cur += customers[j];
                 }
             }
+            // 3. 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, satisfied + cur);
         }
 

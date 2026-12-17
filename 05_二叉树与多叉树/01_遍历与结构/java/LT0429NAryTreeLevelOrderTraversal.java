@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 429 · N 叉树的层序遍历 / N-ary Tree Level Order Traversal · Medium
+ * 配套笔记  ../LT_0429_二叉树与多叉树_N_叉树的层序遍历.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,null,3,2,4,null,5,6]] → [[1],[3,2,4],[5,6]]
+ * 自测  用单节点和只有一侧孩子的树手推一轮。空孩子的处理决定了递归返回值或队列的结束条件。
  * 05_二叉树与多叉树 / 01_遍历与结构 · 全局 #1771
  * https://leetcode.cn/problems/n-ary-tree-level-order-traversal/
  * BFS、DFS
@@ -48,6 +51,7 @@ public class LT0429NAryTreeLevelOrderTraversal {
         public static class Solution {
             public List<List<Integer>> levelOrder(Node root) {
                 List<List<Integer>> ans = new ArrayList<>();
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return ans;
                 }
@@ -55,12 +59,13 @@ public class LT0429NAryTreeLevelOrderTraversal {
                 q.offer(root);
                 while (!q.isEmpty()) {
                     List<Integer> t = new ArrayList<>();
+                    // 2. 先固定这一层的长度，新加入的节点留给下一轮，避免深度或时间多算一层。
                     for (int n = q.size(); n > 0; --n) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         root = q.poll();
                         t.add(root.val);
                         q.addAll(root.children);
                     }
+                    // 3. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[1]] → [[1],[3,2,4]] → [[1],[3,2,4],[5,6]]。
                     ans.add(t);
                 }
                 return ans;
@@ -103,10 +108,12 @@ public class LT0429NAryTreeLevelOrderTraversal {
             }
 
             private void dfs(Node root, int i) {
+                // 1. 处理 root 为空的分支。在继续访问节点字段之前，要先确定空输入对应的结果。
                 if (root == null) {
                     return;
                 }
                 if (ans.size() <= i) {
+                    // 2. 样例 1 中，观察本行执行后 ans 的变化（节选）  [[]] → [[1],[]] → [[1],[3],[]]。
                     ans.add(new ArrayList<>());
                 }
                 ans.get(i++).add(root.val);

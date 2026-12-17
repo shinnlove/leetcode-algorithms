@@ -1,4 +1,7 @@
 # LeetCode 2373 · 矩阵中的局部最大值 / Largest Local Values in a Matrix · Easy
+# 配套笔记  ../LT_2373_矩阵与模拟_矩阵中的局部最大值.md
+# 手算样例 1（参数列表 → 参考结果）  [[[9,9,8,1],[5,6,2,6],[8,2,6,4],[6,2,2,2]]] → [[9,9],[8,6]]
+# 自测  用最小尺寸测试上下左右的边界。若在原矩阵上回写，还要确认后续读取的是哪一版值。
 # 16_矩阵与模拟 / 01_矩阵变换与模拟 · 全局 #1352
 # https://leetcode.cn/problems/largest-local-values-in-a-matrix/
 # 枚举、Generalized Approach (Sparse Table)
@@ -24,6 +27,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class SolutionV1:
     def largestLocal(self, grid: list[list[int]]) -> list[list[int]]:
         n = len(grid)
+        # 样例 1 中的一步  n=4 → ans=[[0,0],[0,0]]。
         ans = [[0] * (n - 2) for _ in range(n - 2)]
         for i in range(n - 2):
             for j in range(n - 2):
@@ -100,7 +104,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · array
-# 代码使用递归调用。与首解相比，省去二维状态表。 完整实现位于本题的 Python 文件。返回处 `return [[find_max(i, j) for j in range(len(grid[0])-2)] for i in range(len(grid)-2)]` 给出了这一版最终取值的位置。
 # 时间 O(m * n)，空间 O(1)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/largest-local-values-in-a-matrix.cpp
 # Time:  O(m * n)

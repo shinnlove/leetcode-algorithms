@@ -14,6 +14,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2949 · 统计美丽子字符串 II / Count Beautiful Substrings II · Hard
+ * 配套笔记  ../LT_2949_前后缀与差分_统计美丽子字符串_II.md
+ * 手算样例 1（参数列表 → 参考结果）  ["baeyh",2] → 2
+ * 自测  从下标 0 开始的区间没有非空的左前缀，检查空前缀的初值和查表时机。
  * 13_前后缀与差分 / 02_前缀和与哈希 · 全局 #1967
  * https://leetcode.cn/problems/count-beautiful-substrings-ii/
  * 哈希计数
@@ -26,7 +29,6 @@ public class LT2949CountBeautifulSubstringsIi {
 
     /**
      * 解法 1 · 哈希计数
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 时间 O(／s／ + k)，空间 O(／s／ + k)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2949.%20Count%20Beautiful%20Substrings%20II
      */
@@ -44,12 +46,14 @@ public class LT2949CountBeautifulSubstringsIi {
 
             for (final char c : s.toCharArray()) {
               if (isVowel(c)) {
+                // 1. 样例 1 中，观察本行执行后 vowels 的变化（节选）  1 → 0。
                 vowels = (vowels + 1) % root;
                 ++vowelsMinusConsonants;
               } else {
                 --vowelsMinusConsonants;
               }
               Pair<Integer, Integer> prefix = new Pair<>(vowels, vowelsMinusConsonants);
+              // 2. 查 prefixCount 时，键 prefix 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
               ans += prefixCount.getOrDefault(prefix, 0);
               prefixCount.merge(prefix, 1, Integer::sum);
             }
@@ -73,7 +77,6 @@ public class LT2949CountBeautifulSubstringsIi {
 
     /**
      * 解法 2 · 哈希表
-     * 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
      * 按操作计，时间 O(L+K)。L 计其余扫描、键比较、复制与元素移动，K 为散列操作数，按期望常数和定长键计。辅助空间取同时存活的表项、缓冲和调用栈的峰值。
      * 参考 https://github.com/LeetCode-in-Java/LeetCode-in-Java/blob/a4cc9d55cab05d3c982b1dbef70cacfd4cde85da/src/main/java/g2901_3000/s2949_count_beautiful_substrings_ii/Solution.java
      */
@@ -85,6 +88,7 @@ public class LT2949CountBeautifulSubstringsIi {
                 int n = s.length();
                 int l = 1;
                 while ((l * l) % (4 * k) != 0) {
+                    // 1. 样例 1 中，观察本行执行后 l 的变化（节选）  2 → 3 → 4。
                     l++;
                 }
                 HashMap<Integer, Integer>[] seen = new HashMap[l];
@@ -101,6 +105,7 @@ public class LT2949CountBeautifulSubstringsIi {
                         v -= 1;
                     }
                     int cnt = seen[i % l].getOrDefault(v, 0);
+                    // 2. 本轮对 res 的贡献是 cnt。手推时保留累加前后的两个值，检查是否多算了一次。
                     res += cnt;
                     seen[i % l].put(v, cnt + 1);
                 }

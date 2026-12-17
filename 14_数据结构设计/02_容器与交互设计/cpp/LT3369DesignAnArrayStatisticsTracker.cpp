@@ -1,4 +1,6 @@
 // LeetCode 3369 · 设计数组统计跟踪器 / Design an Array Statistics Tracker  · Hard
+// 配套笔记  ../LT_3369_数据结构设计_设计数组统计跟踪器.md
+// 自测  不要只单独测试一次调用。连续执行两次改变状态的操作，再检查下一次读取能看到什么。
 // 14_数据结构设计 / 02_容器与交互设计 · 全局 #1859
 // https://leetcode.cn/problems/design-an-array-statistics-tracker/
 // 队列 + 哈希表 + 有序集合
@@ -14,7 +16,6 @@ namespace method1 {
 class MedianFinder {
 public:
     void addNum(int num) {
-        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
         if (small.empty() || num <= small.top()) {
             small.push(num);
             ++smallSize;
@@ -46,6 +47,7 @@ public:
     }
 
 private:
+    // 默认优先队列先取最大值。若存放的是相反数，比较时要把符号换回。
     priority_queue<int> small;
     priority_queue<int, vector<int>, greater<int>> large;
     unordered_map<int, int> delayed;
@@ -100,7 +102,6 @@ public:
     }
 
     void removeFirstAddedNumber() {
-        // 从队首取出待扩展状态；新发现的状态从队尾加入。
         int number = q.front();
         q.pop();
         s -= number;

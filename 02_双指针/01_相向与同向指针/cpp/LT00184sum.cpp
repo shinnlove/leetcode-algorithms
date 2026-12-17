@@ -1,4 +1,7 @@
 // LeetCode 18 · 四数之和 / 4Sum · Medium
+// 配套笔记  ../LT_0018_双指针_四数之和.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,0,-1,0,-2,2],0] → [[-2,-1,1,2],[-2,0,0,2],[-1,0,0,1]]
+// 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
 // 02_双指针 / 01_相向与同向指针 · 全局 #256
 // https://leetcode.cn/problems/4sum/
 // 排序 + 双指针、哈希表、枚举所有候选
@@ -20,12 +23,13 @@ public:
         if (n < 4) {
             return ans;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         for (int i = 0; i < n - 3; ++i) {
             if (i && nums[i] == nums[i - 1]) {
                 continue;
             }
+            // 2. 从 i 的后一项开始，保证 i 与 j 不重合，同一对位置也不会交换次序再查一次。
             for (int j = i + 1; j < n - 2; ++j) {
                 if (j > i + 1 && nums[j] == nums[j - 1]) {
                     continue;
@@ -62,15 +66,17 @@ namespace method2 {
 class Solution {
 public:
     vector<vector<int>> fourSum(vector<int>& nums, int target) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         unordered_map<int, int> count;
         for (int num : nums) {
+            // 2. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             count[num]++;
         }
         vector<vector<int>> res;
 
         for (int i = 0; i < nums.size(); i++) {
+            // 3. count 以 nums[i] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             count[nums[i]]--;
             if (i > 0 && nums[i] == nums[i - 1]) continue;
 
@@ -113,7 +119,7 @@ class Solution {
 public:
     vector<vector<int>> fourSum(vector<int>& nums, int target) {
         int n = nums.size();
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 先把 nums 排好序。两端向内移动时，才能利用数值的单调性一次排除多个配对。
         sort(nums.begin(), nums.end());
         set<vector<int>> res;
 

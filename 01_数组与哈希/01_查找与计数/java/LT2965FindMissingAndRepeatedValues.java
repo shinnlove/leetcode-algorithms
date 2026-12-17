@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2965 · 找出缺失和重复的数字 / Find Missing and Repeated Values · Easy
+ * 配套笔记  ../LT_2965_数组与哈希_找出缺失和重复的数字.md
+ * 矩阵展平后仍是重复与缺失计数。
+ * 手算样例 1（参数列表 → 参考结果）  [[[1,3],[2,2]]] → [2,4]
+ * 自测  若两个位置的值相等，交换这两个位置会改变答案吗？用重复值区分要保留的下标、次数或唯一值。
  * 01_数组与哈希 / 01_查找与计数 · 全局 #379
  * https://leetcode.cn/problems/find-missing-and-repeated-values/
  * 计数、哈希表、哈希集合
@@ -75,6 +79,7 @@ public class LT2965FindMissingAndRepeatedValues {
 
                 for (int i = 0; i < N; i++) {
                     for (int j = 0; j < N; j++) {
+                        // 1. 查 count 时，键 grid[i][j] 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         count.put(grid[i][j], count.getOrDefault(grid[i][j], 0) + 1);
                     }
                 }
@@ -82,6 +87,7 @@ public class LT2965FindMissingAndRepeatedValues {
                 int doubleVal = 0, missing = 0;
 
                 for (int num = 1; num <= N * N; num++) {
+                    // 2. 查 count 时，键 num 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     int freq = count.getOrDefault(num, 0);
                     if (freq == 0) missing = num;
                     if (freq == 2) doubleVal = num;
@@ -110,6 +116,7 @@ public class LT2965FindMissingAndRepeatedValues {
                         if (seen.contains(grid[i][j])) {
                             doubleVal = grid[i][j];
                         }
+                        // 样例 1 中，观察本行执行后 seen 的变化（节选）  [1] → [1,3] → [1,2,3] → [1,2,3]。
                         seen.add(grid[i][j]);
                     }
                 }

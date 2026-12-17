@@ -1,4 +1,7 @@
 # LeetCode 3318 · 计算子数组的 x-sum I / Find X-Sum of All K-Long Subarrays I · Easy
+# 配套笔记  ../LT_3318_滑动窗口_计算子数组的_x-sum_I.md
+# 手算样例 1（参数列表 → 参考结果）  [[1,1,2,2,3,4,2,3],6,2] → [6,10,12]
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #815
 # https://leetcode.cn/problems/find-x-sum-of-all-k-long-subarrays-i/
 # 哈希表 + 有序集合
@@ -50,9 +53,11 @@ class SolutionV1:
         cnt = Counter()
         s = 0
         n = len(nums)
+        # 1. 样例 1 中的一步  n=8, k=6 → ans=[0,0,0]。
         ans = [0] * (n - k + 1)
         for i, v in enumerate(nums):
             remove(v)
+            # 2. cnt 以 v 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             cnt[v] += 1
             add(v)
             j = i - k + 1
@@ -69,6 +74,7 @@ class SolutionV1:
             ans[j] = s
 
             remove(nums[j])
+            # 3. cnt 以 nums[j] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
             cnt[nums[j]] -= 1
             add(nums[j])
         return ans

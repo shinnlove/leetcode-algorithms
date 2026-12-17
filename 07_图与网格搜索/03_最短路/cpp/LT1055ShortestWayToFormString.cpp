@@ -1,4 +1,7 @@
 // LeetCode 1055 · 形成字符串的最短路径 / Shortest Way to Form String · Medium
+// 配套笔记  ../LT_1055_图与网格搜索_形成字符串的最短路径.md
+// 手算样例 1（参数列表 → 参考结果）  ["abc","abcbc"] → 2
+// 自测  同一节点可能先经长路径到达，再由较短路径改写。检查第一次发现和最终确定距离的时机。
 // 07_图与网格搜索 / 03_最短路 · 全局 #1784
 // https://leetcode.cn/problems/shortest-way-to-form-string/
 // 双指针、Concatenate until Subsequence、Inverted Index and 二分查找
@@ -17,6 +20,7 @@ public:
     int shortestWay(string source, string target) {
         int m = source.size(), n = target.size();
         int ans = 0, j = 0;
+        // 边界自测  令 j 恰好等于 n，不会进入循环体。若改变比较符号，最小反例是什么？
         while (j < n) {
             int i = 0;
             bool ok = false;

@@ -1,4 +1,8 @@
 # LeetCode 1353 · 最多可以参加的会议数目 / Maximum Number of Events That Can Be Attended · Medium
+# 配套笔记  ../LT_1353_堆与TopK_最多可以参加的会议数目.md
+# 按天选最早结束的可参加会议。
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3],[3,4]]] → 3
+# 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
 # 09_堆与TopK / 02_多路归并与调度 · 全局 #360
 # https://leetcode.cn/problems/maximum-number-of-events-that-can-be-attended/
 # 哈希表 + 贪心 + 优先队列、堆、排序
@@ -27,23 +31,24 @@ class SolutionV1:
         l, r = inf, 0
         for s, e in events:
             g[s].append(e)
+            # 1. l 是滚动维护的历史最小值。新候选 s 不能改进时保留原值。
             l = min(l, s)
             r = max(r, e)
         pq = []
         ans = 0
         for s in range(l, r + 1):
             while pq and pq[0] < s:
-                # 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 heappop(pq)
             for e in g[s]:
+                # 2. 样例 1 中的一步  pq=[], e=2 → pq=[2]。
                 heappush(pq, e)
             if pq:
                 heappop(pq)
+                # 3. 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
                 ans += 1
         return ans
 
 # 解法 2 · 堆、排序
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。先按代码中的比较键建立顺序，再在排序后的数据上选择或聚合。
 # 时间 O(nlog n)，空间 O(n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1353.%20Maximum%20Number%20of%20Events%20That%20Can%20Be%20Attended
 class SolutionV2:
@@ -52,7 +57,6 @@ class SolutionV2:
     minHeap = []
     i = 0  # events' index
 
-    # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
     events.sort(key=lambda x: x[0])
 
     while minHeap or i < len(events):
@@ -66,8 +70,8 @@ class SolutionV2:
         i += 1
       # Greedily attend the event that'll end the earliest since it has higher
       # chance can't be attended in the future.
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       heapq.heappop(minHeap)
+      # 本轮对 ans 的贡献是 1。手推时保留累加前后的两个值，检查是否多算了一次。
       ans += 1
       d += 1
       # Pop the events that can't be attended.

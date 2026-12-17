@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1537 · 最大得分 / Get the Maximum Score · Hard
+ * 配套笔记  ../LT_1537_动态规划_最大得分.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,4,5,8,10],[4,6,8,9]] → 30
+ * 自测  把输入缩到只能发生一次转移，先写出最小状态，再核对第一轮依赖的下标。
  * 11_动态规划 / 01_线性递推 · 全局 #1412
  * https://leetcode.cn/problems/get-the-maximum-score/
  * 题解实现
@@ -42,6 +45,7 @@ public class LT1537GetTheMaximumScore {
                     } else if (j == n) {
                         f += nums1[i++];
                     } else if (nums1[i] < nums2[j]) {
+                        // 样例 1 中，观察本行执行后 f 的变化（节选）  2 → 11。
                         f += nums1[i++];
                     } else if (nums1[i] > nums2[j]) {
                         g += nums2[j++];

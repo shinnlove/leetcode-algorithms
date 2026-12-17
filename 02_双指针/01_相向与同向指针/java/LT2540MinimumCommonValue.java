@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2540 · 最小公共值 / Minimum Common Value · Easy
+ * 配套笔记  ../LT_2540_双指针_最小公共值.md
+ * 手算样例 1（参数列表 → 参考结果）  [[1,2,3],[2,4]] → 2
+ * 自测  对照相等与不等两种情形，说明本轮移动后丢弃了哪些候选，以及为什么它们不再有用。
  * 02_双指针 / 01_相向与同向指针 · 全局 #1599
  * https://leetcode.cn/problems/minimum-common-value/
  * 双指针、逐项迭代、哈希集合
@@ -60,7 +63,6 @@ public class LT2540MinimumCommonValue {
 
     /**
      * 解法 2 · 逐项维护状态
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 时间 O(n)，空间 O(1)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2540.%20Minimum%20Common%20Value
      */
@@ -86,7 +88,6 @@ public class LT2540MinimumCommonValue {
 
     /**
      * 解法 3 · 哈希集合
-     * 完整实现位于本题的 Java 文件。返回处 `return -1` 给出了这一版最终取值的位置。
      * 构建一侧哈希集合并扫描另一侧，期望 O(n+m) 时间，O(n+m) 空间上界。
      * 参考 https://github.com/EndlessCheng/codeforces-go/blob/ff26624540d786c5efd7aa3fbccc36e1aa1040fa/leetcode/biweekly/96/a/README.md
      */

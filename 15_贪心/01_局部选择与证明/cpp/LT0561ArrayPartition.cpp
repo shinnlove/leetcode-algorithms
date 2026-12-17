@@ -1,4 +1,7 @@
 // LeetCode 561 · 数组拆分 / Array Partition · Easy
+// 配套笔记  ../LT_0561_贪心_数组拆分.md
+// 手算样例 1（参数列表 → 参考结果）  [[1,4,3,2]] → 4
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #605
 // https://leetcode.cn/problems/array-partition/
 // 排序
@@ -14,10 +17,11 @@ namespace method1 {
 class Solution {
 public:
     int arrayPairSum(vector<int>& nums) {
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         int ans = 0;
         for (int i = 0; i < nums.size(); i += 2) {
+            // 2. 本轮对 ans 的贡献是 nums[i]。手推时保留累加前后的两个值，检查是否多算了一次。
             ans += nums[i];
         }
         return ans;
@@ -26,7 +30,6 @@ public:
 }
 
 // 解法 2 · 逐项维护状态
-// 完整实现位于本题的 C++ 文件。返回处 `return ret` 给出了这一版最终取值的位置。
 // n 个元素排序 O(n log n)，随后线性扫描或每项 O(log n) 的查找。辅助 O(n) 上界；按字符串排序时另计每次键比较的长度。
 // 参考 https://github.com/ShusenTang/LeetCode/blob/17fdd4c39a37f2466eac3e1059f6485e0397371e/solutions/561.%20Array%20Partition%20I.md
 namespace method2 {
@@ -36,6 +39,7 @@ public:
         vector<int> hashtable(20001,0);
         for(size_t i=0;i<nums.size();i++)
         {
+            // 1. hashtable 以 nums[i]+10000 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             hashtable[nums[i]+10000]++;
         }
         int ret=0;
@@ -44,6 +48,7 @@ public:
             if((hashtable[i]>0)&&(flag==0)){
                 ret=ret+i-10000;
                 flag=1;
+                // 2. hashtable 以 i 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 hashtable[i]--;
             }else if((hashtable[i]>0)&&(flag==1)){
                 hashtable[i]--;

@@ -1,4 +1,7 @@
 # LeetCode 685 · 冗余连接 II / Redundant Connection II · Hard
+# 配套笔记  ../LT_0685_图与网格搜索_冗余连接_II.md
+# 手算样例 1（参数列表 → 参考结果）  [[[1,2],[1,3],[2,3]]] → [2,3]
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1884
 # https://leetcode.cn/problems/redundant-connection-ii/
 # 并查集、并查集（模板做法）
@@ -24,10 +27,12 @@ class SolutionV1:
     def findRedundantDirectedConnection(self, edges: list[list[int]]) -> list[int]:
         def find(x: int) -> int:
             if p[x] != x:
+                # 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
                 p[x] = find(p[x])
             return p[x]
 
         n = len(edges)
+        # 2. 样例 1 中的一步  n=3 → ind=[0,0,0]。
         ind = [0] * n
         for _, v in edges:
             ind[v - 1] += 1
@@ -89,7 +94,6 @@ class SolutionV2:
             for i, (u, v) in enumerate(edges):
                 if i == dup[1]:
                     continue
-                # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 if not uf.union(u - 1, v - 1):
                     return edges[dup[0]]
             return edges[dup[1]]

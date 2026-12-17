@@ -1,4 +1,7 @@
 # LeetCode 2024 · 考试的最大困扰度 / Maximize the Confusion of an Exam · Medium
+# 配套笔记  ../LT_2024_滑动窗口_考试的最大困扰度.md
+# 手算样例 1（参数列表 → 参考结果）  ["TTFF",2] → 4
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #916
 # https://leetcode.cn/problems/maximize-the-confusion-of-an-exam/
 # 滑动窗口、哈希计数
@@ -27,6 +30,7 @@ class SolutionV1:
             cnt = l = 0
             for ch in answerKey:
                 cnt += ch == c
+                # 边界自测  令 cnt 恰好等于 k，不会进入这一分支。若改变比较符号，最小反例是什么？
                 if cnt > k:
                     cnt -= answerKey[l] == c
                     l += 1
@@ -35,7 +39,6 @@ class SolutionV1:
         return max(f("T"), f("F"))
 
 # 解法 2 · 哈希计数
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n)，空间 O(2) = O(1)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2024.%20Maximize%20the%20Confusion%20of%20an%20Exam
 class SolutionV2:
@@ -46,8 +49,10 @@ class SolutionV2:
 
     l = 0
     for r, c in enumerate(answerKey):
+      # 1. count 以 c == 'T' 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
       count[c == 'T'] += 1
       maxCount = max(maxCount, count[c == 'T'])
+      # 2. 这里左右两个端点都算入窗口。令左右相等，窗口长度应当是 1。
       while maxCount + k < r - l + 1:
         count[answerKey[l] == 'T'] -= 1
         l += 1

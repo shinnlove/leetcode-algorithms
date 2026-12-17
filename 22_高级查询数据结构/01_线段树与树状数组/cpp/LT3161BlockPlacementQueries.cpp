@@ -1,4 +1,7 @@
 // LeetCode 3161 · 物块放置查询 / Block Placement Queries · Hard
+// 配套笔记  ../LT_3161_高级查询数据结构_物块放置查询.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,2],[2,3,3],[2,3,1],[2,2,2]]] → [false,true,true]
+// 自测  将查询缩为一个点，再扩展到整个范围，分别验证边界的包含关系和下标偏移。
 // 22_高级查询数据结构 / 01_线段树与树状数组 · 全局 #559
 // https://leetcode.cn/problems/block-placement-queries/
 // 树状数组 + 有序集合、倒序回答询问+并查集+树状数组
@@ -26,6 +29,7 @@ public:
     void update(int x, int v) {
         while (x <= n) {
             c[x] = max(c[x], v);
+            // 1. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
             x += x & -x;
         }
     }
@@ -33,6 +37,7 @@ public:
     int query(int x) {
         int mx = 0;
         while (x > 0) {
+            // 2. mx 是滚动维护的历史最大值。新候选 c[x] 不能改进时保留原值。
             mx = max(mx, c[x]);
             x -= x & -x;
         }
@@ -45,6 +50,7 @@ public:
     vector<bool> getResults(vector<vector<int>>& queries) {
         int m = 0;
         for (auto& q : queries) {
+            // 3. m 是滚动维护的历史最大值。新候选 q[1] 不能改进时保留原值。
             m = max(m, q[1]);
         }
         set<int> ts{0, m + 1};
@@ -97,6 +103,7 @@ public:
 
     int find(int x) {
         if (fa[x] != x) {
+            // 1. 路径压缩让沿途节点直接指向根，下一次查同一分量时可以跳过中间层。
             fa[x] = find(fa[x]);
         }
         return fa[x];
@@ -107,6 +114,7 @@ class Solution {
     vector<int> t;
 
     void update(int i, int val) {
+        // 2. 最低有效位代表当前节点覆盖的段长，也决定跳往下一个节点的距离。
         for (; i < t.size(); i += i & -i) {
             t[i] = max(t[i], val);
         }
@@ -114,6 +122,7 @@ class Solution {
 
     int pre_max(int i) {
         int res = 0;
+        // 3. 减一会翻转最低的 1 及它右边的所有位，再做按位与就只清除了这个 1。
         for (; i; i &= i - 1) {
             res = max(res, t[i]);
         }
@@ -131,7 +140,6 @@ public:
             }
         }
         m++;
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         ranges::sort(pos);
 
         UnionFind left(m + 1);
@@ -212,6 +220,7 @@ public:
     vector<bool> getResults(vector<vector<int>>& queries) {
         int m = 0;
         for (auto& q : queries) {
+            // m 是滚动维护的历史最大值。新候选 q[1] 不能改进时保留原值。
             m = max(m, q[1]);
         }
         m++;

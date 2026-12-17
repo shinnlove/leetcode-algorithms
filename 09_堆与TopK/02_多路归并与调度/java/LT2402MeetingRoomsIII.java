@@ -13,6 +13,10 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2402 · 会议室 III / Meeting Rooms III · Hard
+ * 配套笔记  ../LT_2402_堆与TopK_会议室_III.md
+ * 空闲会议室堆与忙碌结束时间堆协作。
+ * 手算样例 1（参数列表 → 参考结果）  [2,[[0,10],[1,5],[2,7],[3,4]]] → 0
+ * 自测  某一路已经耗尽时，检查下一项应由哪一路补入，空来源是否仍可能被取到。
  * 09_堆与TopK / 02_多路归并与调度 · 全局 #336
  * https://leetcode.cn/problems/meeting-rooms-iii/
  * 优先队列（小根堆）、排序 + 枚举所有候选
@@ -38,25 +42,22 @@ public class LT2402MeetingRoomsIII {
         public static class Solution {
             public int mostBooked(int n, int[][] meetings) {
                 // n \le 100、 m \le 10^5，若每次为会议线性扫描全部会议室找最早空闲者，时间为 O(mn)，在上限附近偏紧。会议开始时间互不相同，必须按时间顺序分配。 空闲会议室只需按编号取最小者，占用中的会议室则按结束时间出队。用两个堆分别维护这两类：会议按开始时间排序后，先把已结束的房间归还空闲堆；有空闲则取编号最小者，否则取出最早结束的那间并顺延时长。顺延后的结束时刻等于上一场结束时刻加上会议时长，连续占用可以超过 2^{31}，因此该时刻用 64 位整数。
-                // 此处排序会修改被排序数组；若它直接引用入参，需留意调用方是否要求保留原顺序。
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(meetings, (a, b) -> a[0] - b[0]);
                 PriorityQueue<long[]> busy = new PriorityQueue<>(
                     (a, b) -> a[0] == b[0] ? Long.compare(a[1], b[1]) : Long.compare(a[0], b[0]));
                 PriorityQueue<Integer> idle = new PriorityQueue<>();
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 idle 的变化（节选）  [0] → [0,1]。
                     idle.offer(i);
                 }
                 int[] cnt = new int[n];
                 for (int[] v : meetings) {
                     int s = v[0], e = v[1];
                     while (!busy.isEmpty() && busy.peek()[0] <= s) {
-                        // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                         idle.offer((int) busy.poll()[1]);
                     }
                     int i = 0;
                     if (!idle.isEmpty()) {
-                        // 从队首取出待扩展状态；新发现的状态从队尾加入。
                         i = idle.poll();
                         busy.offer(new long[] {e, i});
                     } else {
@@ -64,6 +65,7 @@ public class LT2402MeetingRoomsIII {
                         i = (int) x[1];
                         busy.offer(new long[] {x[0] + e - s, i});
                     }
+                    // 2. cnt 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     ++cnt[i];
                 }
                 int ans = 0;
@@ -86,18 +88,19 @@ public class LT2402MeetingRoomsIII {
     public static class Method2 {
         public static class Solution {
             public int mostBooked(int n, int[][] meetings) {
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
                 Arrays.sort(meetings, (a, b) -> Integer.compare(a[0], b[0]));
                 long[] rooms = new long[n]; // end times of meetings in rooms
                 int[] meetingCount = new int[n];
 
                 for (int[] meeting : meetings) {
+                    // 1. 样例 1 中，观察本行执行后 start 的变化（节选）  0 → 1 → 2 → 3。
                     int start = meeting[0], end = meeting[1];
                     int minRoom = 0;
                     boolean found = false;
 
                     for (int i = 0; i < n; i++) {
                         if (rooms[i] <= start) {
+                            // 2. meetingCount 以 i 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                             meetingCount[i]++;
                             rooms[i] = end;
                             found = true;
@@ -109,6 +112,7 @@ public class LT2402MeetingRoomsIII {
                     }
                     if (found) continue;
 
+                    // 3. meetingCount 以 minRoom 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                     meetingCount[minRoom]++;
                     rooms[minRoom] += end - start;
                 }
@@ -127,7 +131,6 @@ public class LT2402MeetingRoomsIII {
 
     /**
      * 解法 3 · 堆、排序
-     * 代码使用双端队列。 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。用队列保存当前待处理的节点或状态，出队后再扩展下一批。
      * 时间 O(sort(meetings))，空间 O(n)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2402.%20Meeting%20Rooms%20III
      */
@@ -137,7 +140,6 @@ public class LT2402MeetingRoomsIII {
             record T(long endTime, int roomId) {}
             int[] count = new int[n];
 
-            // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
             Arrays.sort(meetings, Comparator.comparingInt(meeting -> meeting[0]));
 
             Queue<T> occupied =
@@ -155,13 +157,13 @@ public class LT2402MeetingRoomsIII {
               while (!occupied.isEmpty() && occupied.peek().endTime <= start)
                 availableRoomIds.offer(occupied.poll().roomId);
               if (availableRoomIds.isEmpty()) {
-                // 取出当前优先级最高的候选，后续更新可能产生新的候选。
                 T t = occupied.poll();
+                // 1. count 以 t.roomId 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[t.roomId];
                 occupied.offer(new T(t.endTime + (end - start), t.roomId));
               } else {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 final int roomId = availableRoomIds.poll();
+                // 2. count 以 roomId 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
                 ++count[roomId];
                 occupied.offer(new T(end, roomId));
               }

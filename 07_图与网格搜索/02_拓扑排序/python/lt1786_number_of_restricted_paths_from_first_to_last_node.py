@@ -1,4 +1,7 @@
 # LeetCode 1786 · 从第一个节点出发到最后一个节点的受限路径数 / Number of Restricted Paths From First to Last Node · Medium
+# 配套笔记  ../LT_1786_图与网格搜索_从第一个节点出发到最后一个节点的受限路径数.md
+# 手算样例 1（参数列表 → 参考结果）  [5,[[1,2,3],[1,3,3],[2,3,1],[1,4,2],[5,2,2],[3,5,1],[5,4,10]]] → 3
+# 自测  分别画出一条依赖链与一个环。确认每条边的方向，以及没有任何依赖的节点怎样进入流程。
 # 07_图与网格搜索 / 02_拓扑排序 · 全局 #1643
 # https://leetcode.cn/problems/number-of-restricted-paths-from-first-to-last-node/
 # 堆优化 Dijkstra + 记忆化搜索、堆优化 Dijkstra + 动态规划、堆
@@ -23,7 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/1700-1799/1786.Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node/README.md
 class SolutionV1:
     def countRestrictedPaths(self, n: int, edges: list[list[int]]) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i):
             if i == n:
@@ -36,6 +39,7 @@ class SolutionV1:
 
         g = defaultdict(list)
         for u, v, w in edges:
+            # 2. 样例 1 中的一步  v=2, w=3, g={} → g[1]=[(2,3)]。
             g[u].append((v, w))
             g[v].append((u, w))
         q = [(0, n)]
@@ -43,7 +47,6 @@ class SolutionV1:
         dist[n] = 0
         mod = 10**9 + 7
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _, u = heappop(q)
             for v, w in g[u]:
                 if dist[v] > dist[u] + w:
@@ -66,14 +69,12 @@ class SolutionV2:
         q = [(0, n)]
         mod = 10**9 + 7
         while q:
-            # 取出当前优先级最高的候选，后续更新可能产生新的候选。
             _, u = heappop(q)
             for v, w in g[u]:
                 if dist[v] > dist[u] + w:
                     dist[v] = dist[u] + w
                     heappush(q, (dist[v], v))
         arr = list(range(1, n + 1))
-        # 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
         arr.sort(key=lambda i: dist[i])
         f = [0] * (n + 1)
         f[n] = 1
@@ -84,7 +85,6 @@ class SolutionV2:
         return f[1]
 
 # 解法 3 · 堆
-# 候选集合按堆顶顺序处理；每次弹出后，只把本轮新增的候选放回堆。
 # 时间 O((／V／ + ／E／)log ／V／)，空间 O(／E／ + ／V／)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/1786.%20Number%20of%20Restricted%20Paths%20From%20First%20to%20Last%20Node
 class SolutionV3:
@@ -114,8 +114,8 @@ class SolutionV3:
     minHeap = [(dist[dst], dst)]  # (d, u)
 
     while minHeap:
-      # 取出当前优先级最高的候选，后续更新可能产生新的候选。
       d, u = heapq.heappop(minHeap)
+      # 边界自测  令 d 恰好等于 dist[u]，不会进入这一分支。若改变比较符号，最小反例是什么？
       if d > dist[u]:
         continue
       for v, w in graph[u]:

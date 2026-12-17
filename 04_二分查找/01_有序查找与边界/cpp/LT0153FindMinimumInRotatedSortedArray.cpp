@@ -1,4 +1,8 @@
 // LeetCode 153 · 寻找旋转排序数组中的最小值 / Find Minimum in Rotated Sorted Array · Medium
+// 配套笔记  ../LT_0153_二分查找_寻找旋转排序数组中的最小值.md
+// 无重复旋转数组找最小值。
+// 手算样例 1（参数列表 → 参考结果）  [[3,4,5,1,2]] → 1
+// 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
 // 04_二分查找 / 01_有序查找与边界 · 全局 #65
 // https://leetcode.cn/problems/find-minimum-in-rotated-sorted-array/
 // 二分查找、枚举所有候选、用尾值作阈值寻找第一个可行下标
@@ -15,10 +19,13 @@ namespace method1 {
 class Solution {
 public:
     int findMin(vector<int>& nums) {
+        // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = 0, r = nums.size() - 1;
         while (l < r) {
+            // 2. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
             int mid = (l + r) >> 1;
             if (nums[mid] > nums.back()) {
+                // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = mid + 1;
             } else {
                 r = mid;
@@ -50,12 +57,14 @@ namespace method3 {
 class Solution {
 public:
     int findMin(vector<int>& nums) {
+        // 1. r 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
         int l = 0, r = nums.size() - 1;
         while (l < r) {
             int m = l + (r - l) / 2;
             if (nums[m] < nums[r]) {
                 r = m;
             } else {
+                // 2. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
         }

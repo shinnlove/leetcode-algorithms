@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 2040 · 两个有序数组的第 K 小乘积 / Kth Smallest Product of Two Sorted Arrays · Hard
+ * 配套笔记  ../LT_2040_二分查找_两个有序数组的第_K_小乘积.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,5],[3,4],2] → 8
+ * 自测  把区间缩到只剩一个位置，手算查找成功与失败时分别落在哪里。尤其注意相等时保留哪一侧。
  * 04_二分查找 / 01_有序查找与边界 · 全局 #1445
  * https://leetcode.cn/problems/kth-smallest-product-of-two-sorted-arrays/
  * 二分查找、枚举所有候选
@@ -49,10 +52,13 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
                 long r = (long) a * b;
                 long l = (long) -a * b;
                 while (l < r) {
+                    // 1. 先判断中点能否成为答案，再决定更新边界时是否需要跨过它。
                     long mid = (l + r) >> 1;
                     if (count(mid) >= k) {
+                        // 2. 这一支仍保留中点，长度只剩 2 时要保证中点不会一直停在右端。
                         r = mid;
                     } else {
+                        // 3. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                         l = mid + 1;
                     }
                 }
@@ -66,6 +72,7 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
                     if (x > 0) {
                         int l = 0, r = n;
                         while (l < r) {
+                            // 4. 样例 1 中，观察本行执行后 mid 的变化（节选）  1 → 0 → 1 → 0。
                             int mid = (l + r) >> 1;
                             if ((long) x * nums2[mid] > p) {
                                 r = mid;
@@ -111,7 +118,7 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
                         prod[idx++] = 1L * nums1[i] * nums2[j];
                     }
                 }
-                // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+                // 先使 prod 有序，后面的二分才能根据中点判断整侧元素。
                 Arrays.sort(prod);
                 return prod[(int)k - 1];
             }
@@ -121,7 +128,6 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
 
     /**
      * 解法 3 · 二分查找、双指针
-     * 代码使用反转顺序。与首解相比，省去二分定位。 搜索区间每轮缩短到一侧，核对源码中等号归属以及最终返回的是下标还是插入点。更新边界前先消费当前位置的贡献，并保持下一轮的候选区间有效。
      * 时间 O(／nums1／／nums2／ · log 10^10)，空间 O(／nums1／ + ／nums2／)
      * 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/2040.%20Kth%20Smallest%20Product%20of%20Two%20Sorted%20Arrays
      */
@@ -157,6 +163,7 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
               if (numProductNoGreaterThan(A1, B1, m) + numProductNoGreaterThan(A2, B2, m) >= k)
                 r = m;
               else
+                // 1. 舍弃中点及其左侧，下一轮最小候选变为中点后一位。
                 l = m + 1;
             }
 
@@ -174,12 +181,14 @@ public class LT2040KthSmallestProductOfTwoSortedArrays {
 
           private long numProductNoGreaterThan(List<Integer> A, List<Integer> B, long m) {
             long count = 0;
+            // 2. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
             int j = B.size() - 1;
             // For each a, find the first index j s.t. a * B[j] <= m
             // So numProductNoGreaterThan m for this row will be j + 1
             for (final long a : A) {
               while (j >= 0 && a * B.get(j) > m)
                 --j;
+              // 3. 本轮对 count 的贡献是 j + 1。手推时保留累加前后的两个值，检查是否多算了一次。
               count += j + 1;
             }
             return count;

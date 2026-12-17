@@ -1,4 +1,7 @@
 # LeetCode 1477 · 找两个和为目标值且不重叠的子数组 / Find Two Non-overlapping Sub-arrays Each With Target Sum · Medium
+# 配套笔记  ../LT_1477_滑动窗口_找两个和为目标值且不重叠的子数组.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,2,2,4,3],3] → 2
+# 自测  区分加入、移出、取答案三个时点。窗口刚失去合法性时，想清楚哪些起点还可以计入答案。
 # 03_滑动窗口 / 01_变长窗口 · 全局 #777
 # https://leetcode.cn/problems/find-two-non-overlapping-sub-arrays-each-with-target-sum/
 # 哈希表 + 前缀和 + 动态规划
@@ -24,13 +27,16 @@ class SolutionV1:
     def minSumOfLengths(self, arr: list[int], target: int) -> int:
         d = {0: 0}
         s, n = 0, len(arr)
+        # 1. 样例 1 中的一步  n=5 → f=[inf,inf,inf,inf,inf,inf]。
         f = [inf] * (n + 1)
         ans = inf
         for i, v in enumerate(arr, 1):
+            # 2. 本轮对 s 的贡献是 v。手推时保留累加前后的两个值，检查是否多算了一次。
             s += v
             f[i] = f[i - 1]
             if s - target in d:
                 j = d[s - target]
+                # 3. 写入 f[i] 之前，先确认转移依赖已经计算完成。若改成滚动数组，旧值的读取次序不能颠倒。
                 f[i] = min(f[i], i - j)
                 ans = min(ans, f[j] + i - j)
             d[s] = i
@@ -41,7 +47,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 动态规划、前缀和
-# 完整实现位于本题的 Python 文件。返回处 `return result if result != float("inf") else -1` 给出了这一版最终取值的位置。
 # 时间 O(n)，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/find-two-non-overlapping-sub-arrays-each-with-target-sum.cpp
 # Time:  O(n)
@@ -62,9 +67,10 @@ class SolutionV2(object):
             prefix[accu] = right
             if accu-target in prefix:
                 left = prefix[accu-target]
+                # 1. min_len 是滚动维护的历史最小值。新候选 right-left 不能改进时保留原值。
                 min_len = min(min_len, right-left)
                 if left != -1:
+                    # 2. result 是滚动维护的历史最小值。新候选 dp[left] + (right-left) 不能改进时保留原值。
                     result = min(result, dp[left] + (right-left))
-            # 此处写入当前状态，依赖项要在本轮之前或本轮的正确方向上完成。
             dp[right] = min_len
         return result if result != float("inf") else -1

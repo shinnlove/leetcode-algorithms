@@ -1,4 +1,7 @@
 // LeetCode 2160 · 拆分数位后四位数字的最小和 / Minimum Sum of Four Digit Number After Splitting Digits · Easy
+// 配套笔记  ../LT_2160_贪心_拆分数位后四位数字的最小和.md
+// 手算样例 1（参数列表 → 参考结果）  [2932] → 52
+// 自测  考虑把最优方案的第一步换成当前的局部选择。换完是否仍可行？后续代价是否更差？
 // 15_贪心 / 01_局部选择与证明 · 全局 #1856
 // https://leetcode.cn/problems/minimum-sum-of-four-digit-number-after-splitting-digits/
 // 题解实现
@@ -19,7 +22,7 @@ public:
             nums.push_back(num % 10);
             num /= 10;
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 直接重排 nums 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(nums.begin(), nums.end());
         return 10 * (nums[0] + nums[1]) + nums[2] + nums[3];
     }
@@ -27,7 +30,6 @@ public:
 }
 
 // 解法 2 · 贪心
-// 完整实现位于本题的 C++ 文件。返回处 `return a + b` 给出了这一版最终取值的位置。
 // 时间 O(d) = O(1), d is the number of digits，空间 O(d) = O(1)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/minimum-sum-of-four-digit-number-after-splitting-digits.cpp
 namespace method2 {
@@ -56,6 +58,7 @@ private:
         const int max_num = *max_element(cbegin(*nums), cend(*nums));
         vector<int> count(max_num + 1);
         for (const auto& num : *nums) {
+            // 1. count 以 num 作索引，对应项在原值上加一。重复命中同一项时需要累计作用。
             ++count[num];
         }
         for (int i = 1; i < size(count); ++i) {
@@ -63,6 +66,7 @@ private:
         }
         for (int i = size(*nums) - 1; i >= 0; --i) {  // inplace but unstable sort
             while ((*nums)[i] >= 0) {
+                // 2. count 以 (*nums)[i] 作索引，对应项在原值上减一。重复命中同一项时需要累计作用。
                 --count[(*nums)[i]];
                 const int j = count[(*nums)[i]];
                 tie((*nums)[i], (*nums)[j]) = pair((*nums)[j], ~(*nums)[i]);

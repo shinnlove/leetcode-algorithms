@@ -1,4 +1,7 @@
 # LeetCode 3512 · 使数组和能被 K 整除的最少操作次数 / Minimum Operations to Make Array Sum Divisible by K · Easy
+# 配套笔记  ../LT_3512_数学与数论_使数组和能被_K_整除的最少操作次数.md
+# 手算样例 1（参数列表 → 参考结果）  [[3,9,7],5] → 4
+# 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
 # 20_数学与数论 / 01_整数数论与组合 · 全局 #1006
 # https://leetcode.cn/problems/minimum-operations-to-make-array-sum-divisible-by-k/
 # 求和取模

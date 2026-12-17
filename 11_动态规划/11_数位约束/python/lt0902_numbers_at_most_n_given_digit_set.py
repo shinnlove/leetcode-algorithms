@@ -1,4 +1,7 @@
 # LeetCode 902 · 最大为 N 的数字组合 / Numbers At Most N Given Digit Set · Hard
+# 配套笔记  ../LT_0902_动态规划_最大为_N_的数字组合.md
+# 手算样例 1（参数列表 → 参考结果）  [["1","3","5","7"],100] → 20
+# 自测  前缀一旦严格小于上界，后续数位的选择范围会变宽。另行检查前导零是否算有效数位。
 # 11_动态规划 / 11_数位约束 · 全局 #848
 # https://leetcode.cn/problems/numbers-at-most-n-given-digit-set/
 # 数位 DP、逐项迭代
@@ -23,12 +26,13 @@ from operator import itemgetter, add, mul, xor, and_, or_
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0900-0999/0902.Numbers%20At%20Most%20N%20Given%20Digit%20Set/README.md
 class SolutionV1:
     def atMostNGivenDigitSet(self, digits: list[str], n: int) -> int:
-        # 参数相同的子问题复用结果，缓存键必须覆盖所有会影响后续选择的状态。
+        # 1. 相同参数对应的子问题可以直接复用。修改外层共享状态时，要检查它是否也会影响缓存结果。
         @cache
         def dfs(i: int, lead: int, limit: bool) -> int:
             if i >= len(s):
                 return lead ^ 1
 
+            # 2. 样例 1 中的一步  limit=True, s[0]="1", i=0 → up=1。
             up = int(s[i]) if limit else 9
             ans = 0
             for j in range(up + 1):
@@ -43,7 +47,6 @@ class SolutionV1:
         return dfs(0, 1, True)
 
 # 解法 2 · 状态递推
-# 完整实现位于本题的 Python 文件。返回处 `return ans + 1` 给出了这一版最终取值的位置。
 # 时间 O(log n)，空间 O(log n)
 # 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/902.%20Numbers%20At%20Most%20N%20Given%20Digit%20Set
 class SolutionV2:
@@ -57,6 +60,7 @@ class SolutionV2:
     for i, c in enumerate(num):
       dHasSameNum = False
       for digit in digits:
+        # 边界自测  令 digit[0] 恰好等于 c，不会进入这一分支。若改变比较符号，最小反例是什么？
         if digit[0] < c:
           ans += pow(len(digits), len(num) - i - 1)
         elif digit[0] == c:
@@ -71,7 +75,6 @@ Solution = SolutionV1
 
 
 # 解法 3 · 哈希集合
-# 表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(logn)，空间 O(logn)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/numbers-at-most-n-given-digit-set.cpp
 # Time:  O(logn)

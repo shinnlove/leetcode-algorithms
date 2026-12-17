@@ -1,4 +1,7 @@
 # LeetCode 839 · 相似字符串组 / Similar String Groups · Hard
+# 配套笔记  ../LT_0839_图与网格搜索_相似字符串组.md
+# 手算样例 1（参数列表 → 参考结果）  [["tars","rats","arts","star"]] → 2
+# 自测  给同一组节点加入一条内部边，观察连通块数量是否改变。区分新增边与合并连通块。
 # 07_图与网格搜索 / 04_连通性与并查集 · 全局 #1074
 # https://leetcode.cn/problems/similar-string-groups/
 # 并查集
@@ -23,6 +26,7 @@ from operator import itemgetter, add, mul, xor, and_, or_
 class UnionFindV1:
     def __init__(self, n):
         self.p = list(range(n))
+        # 样例 1 中的一步  n=4 → self.size=[1,1,1,1]。
         self.size = [1] * n
 
     def find(self, x):
@@ -49,7 +53,6 @@ class SolutionV1:
         uf = UnionFindV1(n)
         for i, s in enumerate(strs):
             for j, t in enumerate(strs[:i]):
-                # 合并的是两个代表元；连通分量的计数只在它们原先不同时变化。
                 if sum(s[k] != t[k] for k in range(m)) <= 2 and uf.union(i, j):
                     n -= 1
         return n
@@ -59,7 +62,6 @@ Solution = SolutionV1
 
 
 # 解法 2 · 并查集、哈希计数、哈希集合
-# 先把关系映射到代表元，再对代表元做合并或比较。表内的键代表已经处理的值或状态，查询时注意该键保存的是出现次数、位置还是可达性。
 # 时间 O(n^2 * l), l is the average length of words，空间 O(n)
 # 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/similar-string-groups.cpp
 # Time:  O(n^2 * l) ~ O(n * l^4)
@@ -98,6 +100,7 @@ class SolutionV2(object):
             for x, y in zip(a, b):
                 if x != y:
                     diff += 1
+                    # 边界自测  令 diff 恰好等于 2，不会进入这一分支。若改变比较符号，最小反例是什么？
                     if diff > 2:
                         return False
             return diff == 2

@@ -1,4 +1,7 @@
 // LeetCode 296 · 最佳的碰头地点 / Best Meeting Point · Hard
+// 配套笔记  ../LT_0296_排序与分治_最佳的碰头地点.md
+// 手算样例 1（参数列表 → 参考结果）  [[[1,0,0,0,1],[0,0,0,0,0],[0,0,1,0,0]]] → 6
+// 自测  排序会改变原来的位置，检查题目是否仍需要用原下标恢复结果。
 // 21_排序与分治 / 03_排序应用与分治构造 · 全局 #1051
 // https://leetcode.cn/problems/best-meeting-point/
 // 排序 + 中位数、逐项迭代
@@ -26,13 +29,14 @@ public:
                 }
             }
         }
-        // 按本行指定的比较顺序整理输入，后续判断依赖这个顺序。
+        // 1. 直接重排 cols 会改变下标对应的元素。后面若需要原下标，必须另行保留。
         sort(cols.begin(), cols.end());
         int i = rows[rows.size() / 2];
         int j = cols[cols.size() / 2];
         auto f = [](vector<int>& arr, int x) {
             int s = 0;
             for (int v : arr) {
+                // 2. 本轮对 s 的贡献是 abs(v - x)。手推时保留累加前后的两个值，检查是否多算了一次。
                 s += abs(v - x);
             }
             return s;
@@ -43,7 +47,6 @@ public:
 }
 
 // 解法 2 · 位运算
-// 完整实现位于本题的 C++ 文件。返回处 `return sum` 给出了这一版最终取值的位置。
 // 时间 O(mn)，空间 O(mn)
 // 参考 https://github.com/walkccc/LeetCode/blob/9b85aa15e086d0b5dc1ead7184bca547942e6ff6/solutions/296.%20Best%20Meeting%20Point
 namespace method2 {
@@ -73,8 +76,10 @@ class Solution {
   int minTotalDistance(const vector<int>& grid) {
     int sum = 0;
     int i = 0;
+    // 1. j 从最后一个合法下标起步。若左右端重合，要按题意决定是否处理最后这一项。
     int j = grid.size() - 1;
     while (i < j)
+      // 2. 本轮对 sum 的贡献是 grid[j--] - grid[i++]。手推时保留累加前后的两个值，检查是否多算了一次。
       sum += grid[j--] - grid[i++];
     return sum;
   }
@@ -82,7 +87,6 @@ class Solution {
 }
 
 // 解法 3 · 选择算法实现
-// 代码使用选择算法。与首解相比，省去字符排序键、排序。 完整实现位于本题的 C++ 文件。返回处 `return sum` 给出了这一版最终取值的位置。
 // 时间 O(m * n)，空间 O(m + n)
 // 参考 https://github.com/kamyu104/LeetCode-Solutions/blob/59c79316b78700350de3f2099f42057a47fe653f/C%2B%2B/best-meeting-point.cpp
 namespace method3 {

@@ -1,4 +1,8 @@
 // LeetCode 417 · 太平洋大西洋水流问题 / Pacific Atlantic Water Flow · Medium
+// 配套笔记  ../LT_0417_图与网格搜索_太平洋大西洋水流问题.md
+// 从两片海岸反向走向不低的格子，取两次可达集合的交集。
+// 手算样例 2（参数列表 → 参考结果）  [[[1]]] → [[0,0]]
+// 自测  从同一位置沿两条路径到达另一位置，分析第二次到达时应当复用、更新还是跳过这个状态。
 // 07_图与网格搜索 / 01_DFS与BFS · 全局 #240
 // https://leetcode.cn/problems/pacific-atlantic-water-flow/
 // BFS、深度优先搜索、枚举所有候选 (回溯) (Time Limit Exceeded)
@@ -18,6 +22,7 @@ public:
         int m = heights.size(), n = heights[0].size();
         vector<vector<bool>> vis1(m, vector<bool>(n, false)), vis2(m, vector<bool>(n, false));
         queue<pair<int, int>> q1, q2;
+        // 1. 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
         vector<int> dirs = {-1, 0, 1, 0, -1};
 
         for (int i = 0; i < m; ++i) {
@@ -35,7 +40,6 @@ public:
 
         auto bfs = [&](queue<pair<int, int>>& q, vector<vector<bool>>& vis) {
             while (!q.empty()) {
-                // 从队首取出待扩展状态；新发现的状态从队尾加入。
                 auto [x, y] = q.front();
                 q.pop();
                 for (int k = 0; k < 4; ++k) {
@@ -43,6 +47,7 @@ public:
                     if (nx >= 0 && nx < m && ny >= 0 && ny < n
                         && !vis[nx][ny]
                         && heights[nx][ny] >= heights[x][y]) {
+                        // 2. 记录已访问的位置 nx, ny。若其他路径也能到达这里，需要判断标记的有效期。
                         vis[nx][ny] = true;
                         q.emplace(nx, ny);
                     }
@@ -64,11 +69,13 @@ public:
 }
 
 // 解法 2 · 深度优先搜索
+// 以 dfs(0, c, pac, heights) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // Instead of starting DFS from every cell (slow), we reverse the thinking: A cell can reach an ocean if water can flow from that cell to the ocean (downhill/flat). Reverse it: start from the ocean borders and move uphill/flat (to neighbors with height >= current). If you can climb from the ocean to a cell, then that cell can flow down to that ocean. So we do 2 DFS runs: - From all Pacific border cells (top row + left column) …
 // 时间: O(m * n) 空间: O(m * n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/pacific-atlantic-water-flow.md
 namespace method2 {
 class Solution {
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<pair<int, int>> directions = {{1, 0}, {-1, 0},
                                          {0, 1}, {0, -1}};
 public:
@@ -113,6 +120,7 @@ private:
 }
 
 // 解法 3 · 枚举所有候选 (回溯) (Time Limit Exceeded)
+// 以 dfs(heights, r, c, INT_MAX) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
 // For each cell, we try to see where water can flow if it starts there. Rule: water can flow from a cell to a neighbor only if the neighbor’s height is <= current height (downhill or flat). So for every (r, c): - Run DFS exploring all paths that keep going to same or lower heights. - If during DFS we ever step out of the grid: - Out of top/left boundary ⇒ it can reach the Pacific. - Out of bottom/right boundary ⇒ it can reach…
 // 时间: O(m * n * 4 ^ {m * n}) 空间: O(m * n)
 // 参考 https://github.com/neetcode-gh/leetcode/blob/e3ba7727bd2bfefa0f3ba7970c9663f95c884cf4/articles/pacific-atlantic-water-flow.md
@@ -121,6 +129,7 @@ class Solution {
 public:
     int ROWS, COLS;
     bool pacific, atlantic;
+    // 从当前坐标加上方向偏移得到邻居。先检查边界，再读取对应格子。
     vector<vector<int>> directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     vector<vector<int>> pacificAtlantic(vector<vector<int>>& heights) {

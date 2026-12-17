@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1518 · 换水问题 / Water Bottles · Easy
+ * 配套笔记  ../LT_1518_数学与数论_换水问题.md
+ * 手算样例 1（参数列表 → 参考结果）  [9,3] → 13
+ * 自测  先把最小合法输入代入公式，再估计最大中间值。特别检查整除时是否丢掉了需要保留的余数。
  * 20_数学与数论 / 01_整数数论与组合 · 全局 #716
  * https://leetcode.cn/problems/water-bottles/
  * 模拟
@@ -34,6 +37,7 @@ public class LT1518WaterBottles {
             public int numWaterBottles(int numBottles, int numExchange) {
                 int ans = numBottles;
                 for (; numBottles >= numExchange; ++ans) {
+                    // 样例 1 中，观察本行执行后 numBottles 的变化（节选）  7 → 5 → 3 → 1。
                     numBottles -= (numExchange - 1);
                 }
                 return ans;

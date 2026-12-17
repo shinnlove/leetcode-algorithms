@@ -1,4 +1,7 @@
 // LeetCode 1422 · 分割字符串的最大得分 / Maximum Score After Splitting a String · Easy
+// 配套笔记  ../LT_1422_前后缀与差分_分割字符串的最大得分.md
+// 手算样例 1（参数列表 → 参考结果）  ["011101"] → 5
+// 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
 // 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #673
 // https://leetcode.cn/problems/maximum-score-after-splitting-a-string/
 // 计数、枚举所有候选
@@ -20,6 +23,7 @@ public:
         for (int i = 0; i < s.size() - 1; ++i) {
             l += (s[i] - '0') ^ 1;
             r -= s[i] - '0';
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             ans = max(ans, l + r);
         }
         return ans;
@@ -48,6 +52,7 @@ public:
                     rightOne++;
                 }
             }
+            // 把当前候选和历史最优值比较。最后一次遇到的候选不一定是最大的。
             res = max(res, leftZero + rightOne);
         }
         return res;

@@ -13,6 +13,9 @@ import java.util.stream.*;
 
 /**
  * LeetCode 1442 · 形成两个异或相等数组的三元组数目 / Count Triplets That Can Form Two Arrays of Equal XOR · Medium
+ * 配套笔记  ../LT_1442_前后缀与差分_形成两个异或相等数组的三元组数目.md
+ * 手算样例 1（参数列表 → 参考结果）  [[2,3,1,6,7]] → 4
+ * 自测  将区间起点取为数组开头，核对前缀长度与元素下标相差的那一位。
  * 13_前后缀与差分 / 03_前后缀统计与区间和 · 全局 #1439
  * https://leetcode.cn/problems/count-triplets-that-can-form-two-arrays-of-equal-xor/
  * 枚举、数学 + Bitwise XOR (优化)
@@ -39,10 +42,12 @@ public class LT1442CountTripletsThatCanFormTwoArraysOfEqualXor {
             public int countTriplets(int[] arr) {
                 int ans = 0, n = arr.length;
                 for (int i = 0; i < n; ++i) {
+                    // 1. 样例 1 中，观察本行执行后 s 的变化（节选）  2 → 3 → 1 → 6。
                     int s = arr[i];
                     for (int k = i + 1; k < n; ++k) {
                         s ^= arr[k];
                         if (s == 0) {
+                            // 2. 本轮对 ans 的贡献是 k - i。手推时保留累加前后的两个值，检查是否多算了一次。
                             ans += k - i;
                         }
                     }
@@ -67,10 +72,13 @@ public class LT1442CountTripletsThatCanFormTwoArraysOfEqualXor {
                 count.put(0, 1);
 
                 for (int i = 0; i < N; i++) {
+                    // 1. 样例 1 中，观察本行执行后 prefix 的变化（节选）  2 → 1 → 0 → 6。
                     prefix ^= arr[i];
                     if (count.containsKey(prefix)) {
+                        // 2. 查 indexSum 时，键 prefix 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                         res += i * count.get(prefix) - indexSum.getOrDefault(prefix, 0);
                     }
+                    // 3. 查 count 时，键 prefix 不存在就按 0 处理。仅读取默认值不会向表里插入新键。
                     count.put(prefix, count.getOrDefault(prefix, 0) + 1);
                     indexSum.put(prefix, indexSum.getOrDefault(prefix, 0) + i + 1);
                 }
