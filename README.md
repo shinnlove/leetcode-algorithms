@@ -62,7 +62,20 @@ python3 run.py --practice Nomura002 --lang cpp
 python3 run.py --practice all --lang java
 ```
 
-`--all`、`--through`、`--id` 保留原题库用法。场景题按文件自测，`--practice` 不提供按方法导出。每份新笔记的第 09 节可展开 Java 实现。
+想跑完 12 道练习，还要分别运行 TR02、TR04 和 TR06。它们复用 LeetCode 253、252 和 692，验证的是原题样例。例如，TR04 跑的是 `canAttendMeetings`，返回 `true` 表示没有冲突。
+
+`--practice` 不能和 `--method` 或 `--export` 一起用。以 TR02 为例，想单独验证或导出表中推荐的稀疏差分解法，改用原题号 `--id 253`。
+
+```sh
+# 运行第 253 题的全部 Java 解法
+python3 run.py --practice TR02 --lang java
+
+# 只验证第 2 种解法，再将这份实现输出到终端
+python3 run.py --id 253 --lang java --method 2
+python3 run.py --id 253 --lang java --method 2 --export
+```
+
+9 道独立练习按文件自测，每份笔记的第 09 节可展开 Java 实现。`--all`、`--through`、`--id` 保留原题库用法。
 
 ## 复习题单
 
@@ -157,7 +170,7 @@ python3 run.py --id 1 --lang java --method 2 --export > Solution.java
 - **本地验证**时，只有 Java 单题可以用 `--method` 指定一种解法。以两数之和为例，选第 2 种解法会跑 5 个样例，省略 `--method` 则三种解法各跑一次这 5 个样例，共 15 次检查。Python 和 C++ 会验证所选题目的全部实现。
 - **导出代码**时，三种语言都支持 `--id` 搭配 `--export`，省略 `--method` 时默认导出第 1 种解法。导出只输出代码，不运行样例。
 
-Java 首次验证会编译全库，源码未变时复用 `.build/java/` 中的编译结果。平台提供的树节点、链表节点和交互接口在本地由 [support](<support/>) 配合[测试用例](<tests/cases.json>)提供。[完整使用说明](<使用指南.md>)
+独立场景题直接运行单个 Java 源文件。验证 LeetCode 原题（包括复用题）时，Java 首次运行会编译全库，源码未变时复用 `.build/java/` 中的编译结果。平台提供的树节点、链表节点和交互接口在本地由 [support](<support/>) 配合[测试用例](<tests/cases.json>)提供。[完整使用说明](<使用指南.md>)
 
 ## 验证与来源
 
