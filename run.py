@@ -41,10 +41,10 @@ def compile_java(manifest):
     return java, classes
 
 def export(m, k, index):
-    src = (ROOT / m[k]).read_text(encoding='utf-8')
     names = m[{'java':'javatypes','py':'pytypes','cpp':'cpptypes'}[k]]
     if not 1 <= index <= len(names):
-        raise SystemExit('该语言收录 '+str(len(names))+' 个实现。')
+        raise SystemExit(f'--method {index} 越界，该题所选语言的解法编号范围为 1 到 {len(names)}。')
+    src = (ROOT / m[k]).read_text(encoding='utf-8')
     target = names[index-1]
     if k == 'java':
         mark = re.search(r'(?m)^    public static class Method'+str(index)+r' \{\n', src)
@@ -141,7 +141,7 @@ def main():
     pick.add_argument('--through',type=int,help='运行全局排名 1…N 的题目')
     pick.add_argument('--all',action='store_true',help='运行全部 2000 题')
     p.add_argument('--lang',choices=LANG_KEYS,default='java')
-    p.add_argument('--method',type=int,help='导出时选择方法，或指定 Java 的单个本地方法')
+    p.add_argument('--method',type=int,help='解法编号从 1 开始，导出时默认选第 1 种，本地运行仅支持 Java 单题')
     p.add_argument('--export',action='store_true',help='将单个方法的平台代码输出到标准输出')
     p.add_argument('--jobs',type=int,default=4)
     p.add_argument('--compiler',help='C++ 编译器路径，例如 clang++-19')
@@ -155,7 +155,8 @@ def main():
     if not rows:p.error('这个题号未入选本版')
     if args.export:
         if args.id is None:p.error('--export 需要一个 --id')
-        sys.stdout.write(export(rows[0],LANG_KEYS[args.lang],args.method or 1))
+        method = 1 if args.method is None else args.method
+        sys.stdout.write(export(rows[0], LANG_KEYS[args.lang], method))
         return
     if args.method is not None:
         if args.id is None or args.lang!='java':p.error('运行单个方法需 --lang java --id；Python/C++ 一次验证该题的全部方法')
