@@ -22,8 +22,8 @@ from string import ascii_lowercase, ascii_uppercase, ascii_letters, digits
 from operator import itemgetter, add, mul, xor, and_, or_
 
 # 解法 1 · DFS
-# 每条根到叶子路径表示一个整数，求这些整数之和。深度不超过 $10$，路径不多，但不必先把数字转成字符串。向下走时用 $s × 10 + val$ 累加当前数，到叶子把该数加入答案，左右子树的和相加即可。 我们可以设计一个函数 $dfs(root, s)$，表示从当前节点 $root$ 出发，且当前路径数字为 $s$，返回从当前节点到叶子节点的所有路径数字之和。那么答案就是 $dfs(root, 0)$。 函数 $dfs(root, s)$ 的计算如下： - 如果当前节点 $root$ 为空，则返回 $0$。 - 否则，将当前节点的值加到 $s$ 中，即 $s = s × 10 + root.val$。 - 如果当前节点是叶子节点，则返回 $s$。 - 否则，返回 $dfs(root.left, s) + dfs(root.right, s)$。
-# 时间复杂度 O(n)，空间复杂度 O(log n)。其中 n 是二叉树的节点数。
+# 进入节点前，s 表示到父节点的数字。追加当前位后，只有叶子才返回一个完整数字。
+# 时间 O(n)，递归栈 O(h)，h 为树高。
 # 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0129.Sum%20Root%20to%20Leaf%20Numbers/README.md
 # Definition for a binary tree node.
 # class TreeNode:
@@ -122,3 +122,37 @@ class SolutionV3:
         return res
 
 Solution = SolutionV1
+
+
+# Follow-up · 节点 ID 唯一，更新累积生效，树形固定。
+class DigitNode:
+    def __init__(self, nodeId: int, digit: int):
+        self.nodeId = nodeId
+        self.digit = digit
+        self.left = self.right = None
+
+
+def sumAfterUpdates(root: Optional[DigitNode], updates: list[list[int]]) -> list[int]:
+    treeNodeMap = {}
+    weightMap = {}
+    total = 0
+
+    def build(node):
+        nonlocal total
+        if node is None:
+            return 0
+        leaf = node.left is None and node.right is None
+        w = 1 if leaf else 10 * (build(node.left) + build(node.right))
+        treeNodeMap[node.nodeId] = node
+        weightMap[node.nodeId] = w
+        total += node.digit * w
+        return w
+
+    build(root)
+    result = []
+    for node_id, new_digit in updates:
+        node = treeNodeMap[node_id]
+        total += (new_digit - node.digit) * weightMap[node_id]
+        node.digit = new_digit
+        result.append(total)
+    return result

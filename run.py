@@ -60,6 +60,8 @@ def export(m, k, index):
         body=src[a:b].rsplit('\n}',1)[0]
         includes=[s for s in src.splitlines() if s.startswith('#include')]
         return '\n'.join(dict.fromkeys(includes))+'\nusing namespace std;\n\n'+body.strip()+'\n'
+    # Python 的最后一解通常延伸到文件末尾。追问使用独立接口，不能随原题导出。
+    src = src.partition('\n# Follow-up · ')[0]
     marks=list(re.finditer(r'(?m)^# (?:语言补充)?解法\s*(\d+)\s*·',src))
     body=src[marks[index-1].start():marks[index].start() if index<len(marks) else len(src)]
     public=names[0].removesuffix('V1')

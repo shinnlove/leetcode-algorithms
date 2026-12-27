@@ -26,14 +26,13 @@ import java.util.stream.*;
 public class LT0129SumRootToLeafNumbers {
     /**
      * 解法 1 · DFS
-     * 每条根到叶子路径表示一个整数，求这些整数之和。深度不超过 $10$，路径不多，但不必先把数字转成字符串。向下走时用 $s × 10 + val$ 累加当前数，到叶子把该数加入答案，左右子树的和相加即可。 我们可以设计一个函数 $dfs(root, s)$，表示从当前节点 $root$ 出发，且当前路径数字为 $s$，返回从当前节点到叶子节点的所有路径数字之和。那么答案就是 $dfs(root, 0)$。 函数 $dfs(root, s)$ 的计算如下： - 如果当前节点 $root$ 为空，则返回 $0$。 - 否则，将当前节点的值加到 $s$ 中，即 $s = s × 10 + root.val$。 - 如果当前节点是叶子节点，则返回 $s$。 - 否则，返回 $dfs(root.left, s) + dfs(root.right, s)$。
-     * 时间复杂度 O(n)，空间复杂度 O(log n)。其中 n 是二叉树的节点数。
+     * 进入节点前，s 表示到父节点的数字。追加当前位后，只有叶子才返回一个完整数字。
+     * 时间 O(n)，递归栈 O(h)，h 为树高。连续改数字的追问见本文件的 sumAfterUpdates。
      * 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0129.Sum%20Root%20to%20Leaf%20Numbers/README.md
      */
     public static class Method1 {
         public static class Solution {
             public int sumNumbers(TreeNode root) {
-                // 每条根到叶子路径表示一个整数，求这些整数之和。深度不超过 10，路径不多，但不必先把数字转成字符串。向下走时用 s \times 10 + val 累加当前数，到叶子把该数加入答案，左右子树的和相加即可。
                 return dfs(root, 0);
             }
 
@@ -161,6 +160,49 @@ public class LT0129SumRootToLeafNumbers {
                 return res;
             }
         }
+    }
+
+    // Follow-up · 按唯一 ID 依次改写数字。树形固定，每次输出保证在 int 范围内。
+    public static class DigitNode {
+        public final int nodeId;
+        public int digit;
+        public DigitNode left, right;
+
+        public DigitNode(int nodeId, int digit) {
+            this.nodeId = nodeId;
+            this.digit = digit;
+        }
+    }
+
+    private static class Index {
+        final Map<Integer, DigitNode> treeNodeMap = new HashMap<>();
+        final Map<Integer, Long> weightMap = new HashMap<>();
+        long total;
+
+        // 该节点的数字增加 1 时，所有路径的总和会增加多少？
+        long build(DigitNode node) {
+            if (node == null) return 0L;
+            boolean leaf = node.left == null && node.right == null;
+            long w = leaf ? 1L : 10L * (build(node.left) + build(node.right));
+            treeNodeMap.put(node.nodeId, node);
+            weightMap.put(node.nodeId, w);
+            total += node.digit * w;
+            return w;
+        }
+    }
+
+    public static int[] sumAfterUpdates(DigitNode root, int[][] updates) {
+        Index index = new Index();
+        index.build(root);
+        int[] result = new int[updates.length];
+        for (int i = 0; i < updates.length; i++) {
+            int id = updates[i][0], next = updates[i][1];
+            DigitNode node = index.treeNodeMap.get(id);
+            index.total += (next - node.digit) * index.weightMap.get(id);
+            node.digit = next;  // 后续更新以本次写回的值为准。
+            result[i] = Math.toIntExact(index.total);
+        }
+        return result;
     }
 
     public static void main(String[] args) {

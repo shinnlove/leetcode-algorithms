@@ -9,11 +9,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ExportMethodTest(unittest.TestCase):
-    def export(self, lang, *args):
+    def export(self, lang, *args, number=1):
         return subprocess.run(
-            [sys.executable, "run.py", "--id", "1", "--lang", lang, "--export", *args],
+            [sys.executable, "run.py", "--id", str(number), "--lang", lang, "--export", *args],
             cwd=ROOT, capture_output=True, encoding="utf-8", timeout=30,
         )
+
+    def test_judge_exports_exclude_interview_follow_up(self):
+        for lang in ("java", "python", "cpp"):
+            for method in ("1", "2", "3"):
+                with self.subTest(lang=lang, method=method):
+                    result = self.export(lang, "--method", method, number=129)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("sumNumbers", result.stdout)
+                    self.assertNotIn("sumAfterUpdates", result.stdout)
+                    self.assertNotIn("DigitNode", result.stdout)
 
     def test_invalid_method_writes_no_code(self):
         for lang in ("java", "python", "cpp"):

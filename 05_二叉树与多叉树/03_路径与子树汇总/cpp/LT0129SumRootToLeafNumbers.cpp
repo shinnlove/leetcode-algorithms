@@ -13,8 +13,8 @@ using namespace std;
 
 // 解法 1 · DFS
 // 以 dfs(root, 0) 为例，写下进入下一层时传入的状态，再找出停止递归的条件。
-// 每条根到叶子路径表示一个整数，求这些整数之和。深度不超过 $10$，路径不多，但不必先把数字转成字符串。向下走时用 $s × 10 + val$ 累加当前数，到叶子把该数加入答案，左右子树的和相加即可。 我们可以设计一个函数 $dfs(root, s)$，表示从当前节点 $root$ 出发，且当前路径数字为 $s$，返回从当前节点到叶子节点的所有路径数字之和。那么答案就是 $dfs(root, 0)$。 函数 $dfs(root, s)$ 的计算如下： - 如果当前节点 $root$ 为空，则返回 $0$。 - 否则，将当前节点的值加到 $s$ 中，即 $s = s × 10 + root.val$。 - 如果当前节点是叶子节点，则返回 $s$。 - 否则，返回 $dfs(root.left, s) + dfs(root.right, s)$。
-// 时间复杂度 O(n)，空间复杂度 O(log n)。其中 n 是二叉树的节点数。
+// 进入节点前，s 表示到父节点的数字。追加当前位后，只有叶子才返回一个完整数字。
+// 时间 O(n)，递归栈 O(h)，h 为树高。连续改数字的追问见本文件的 sumAfterUpdates。
 // 参考 https://github.com/doocs/leetcode/blob/77f55aea847125c31c708bc26bd8bfa66e800242/solution/0100-0199/0129.Sum%20Root%20to%20Leaf%20Numbers/README.md
 namespace method1 {
 /**
@@ -140,3 +140,38 @@ public:
 }
 
 using Solution = method1::Solution;
+
+// Follow-up · 节点 ID 唯一，更新累积生效，树形固定。每次输出保证在 int 范围内。
+namespace followup {
+struct DigitNode {
+    int nodeId, digit;
+    DigitNode *left = nullptr, *right = nullptr;
+    DigitNode(int id, int d) : nodeId(id), digit(d) {}
+};
+
+vector<int> sumAfterUpdates(DigitNode* root, const vector<array<int, 2>>& updates) {
+    unordered_map<int, DigitNode*> treeNodeMap;
+    unordered_map<int, long long> weightMap;
+    long long total = 0;
+    function<long long(DigitNode*)> build = [&](DigitNode* node) -> long long {
+        if (!node) return 0;
+        bool leaf = !node->left && !node->right;
+        long long w = leaf ? 1 : 10LL * (build(node->left) + build(node->right));
+        treeNodeMap[node->nodeId] = node;
+        weightMap[node->nodeId] = w;
+        total += node->digit * w;
+        return w;
+    };
+
+    build(root);
+    vector<int> result;
+    result.reserve(updates.size());
+    for (auto [id, next] : updates) {
+        DigitNode* node = treeNodeMap.at(id);
+        total += (next - node->digit) * weightMap.at(id);
+        node->digit = next;
+        result.push_back(static_cast<int>(total));
+    }
+    return result;
+}
+}  // namespace followup
