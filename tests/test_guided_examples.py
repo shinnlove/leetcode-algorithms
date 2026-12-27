@@ -13,6 +13,26 @@ PROBLEMS = {item["id"]: item for item in json.loads(
 
 
 class GuidedExamples(unittest.TestCase):
+    def test_root_to_leaf_updates(self):
+        module = runpy.run_path(str(ROOT / PROBLEMS[129]["py"]))
+        Node, update = module["DigitNode"], module["sumAfterUpdates"]
+        root = Node(1, 4)
+        root.left, root.right = Node(2, 5), Node(3, 3)
+        root.left.left, root.left.right = Node(4, 8), Node(5, 9)
+        self.assertEqual(update(root, [[1, 7], [3, 8], [2, 6]]), [1590, 1595, 1615])
+        # 根改为 0 后，068 + 069 + 08 = 145。重复赋值不应改变总和。
+        self.assertEqual(update(root, [[1, 0], [1, 0], [1, 4]]), [145, 145, 985])
+        self.assertEqual((root.digit, root.left.digit, root.right.digit), (4, 6, 8))
+
+    def test_root_to_leaf_sparse_ids(self):
+        module = runpy.run_path(str(ROOT / PROBLEMS[129]["py"]))
+        Node, update = module["DigitNode"], module["sumAfterUpdates"]
+        root = Node(42, 0)
+        self.assertEqual(update(root, []), [])
+        self.assertEqual(update(root, [[42, 5], [42, 1]]), [5, 1])
+        root.right = Node(7, 1)
+        self.assertEqual(update(root, [[7, 0], [42, 2], [7, 9]]), [10, 20, 29])
+
     def check_all_methods(self, number, examples):
         item = PROBLEMS[number]
         module = runpy.run_path(str(ROOT / item["py"]))
