@@ -83,15 +83,18 @@ def run_java(rows, method, jobs, manifest):
 def run_other(rows, lang, selected_all, args):
     BUILD.mkdir(exist_ok=True)
     log=BUILD/(lang+'-last.json')
-    if log.exists():log.unlink()
     script=ROOT/'tests'/('python_run.py' if lang=='python' else 'cpp_run.py')
-    cmd=[sys.executable,str(script),'--result',str(log)]
+    cmd=[sys.executable,str(script)]
     if not selected_all:cmd+=['--id',*[str(m['id']) for m in rows]]
     if lang=='cpp':
         cmd+=['--jobs',str(args.jobs)]
         if args.compiler:cmd+=['--compiler',args.compiler]
-    subprocess.run(cmd,cwd=ROOT,check=True)
-    results=json.loads(log.read_text())
+    # 同语言的并发运行各自读取独立结果，解析成功后再原子替换最近一次报告。
+    with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
+        report = Path(tmp) / log.name
+        subprocess.run([*cmd, '--result', str(report)], cwd=ROOT, check=True)
+        results = json.loads(report.read_text())
+        report.replace(log)
     return sum(bool(ds) and all(not v['error'] and v['passed']==m['cases'] for v in ds)
                for m in rows for ds in [results.get(str(m['id']),[])])
 
